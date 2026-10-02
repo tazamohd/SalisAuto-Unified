@@ -24,8 +24,13 @@
  *  non-zero exit rather than an empty, green report.
  *
  *  ── How the gate is probed without mutating anything real ──────────────────
- *  `requirePermission` is always the *first* thing a handler does, and it is the
- *  only thing in the codebase that throws `forbidden`. Every other failure —
+ *  `requirePermission` is the *first* thing every probed handler does, and on
+ *  these surfaces it is the only thing that can throw `forbidden` — the few
+ *  handlers with a *second*, scope-conditioned `forbidden` (`requireStaff`,
+ *  `requireCustomerPortal`, `requireOrgWide`, …) are deliberately excluded from
+ *  the matrix sweep and listed where `GENERATED_BESPOKE_SURFACES` is built,
+ *  because a role-only oracle cannot judge a scope decision. Every other
+ *  failure —
  *  a bad body (`bad_request` / `validation_failed`), a missing record
  *  (`not_found`), an over-ceiling approval (`approval_required`) — carries a
  *  different code, even when it shares the 403 status. So the permission
@@ -39,7 +44,7 @@
 import { granted, GRANT_ACTIONS, type GrantAction } from '../src/security/actions'
 import { COLLECTIONS } from '../src/registry'
 import { startHarness, SEED, type Harness } from '../tests/harness'
-import { MODULE_IDS, ROLE_IDS, type ModuleId, type RoleId } from '@salis/contract'
+import { MODULE_IDS, ROLE_IDS, scopeOf, type ModuleId, type RoleId } from '@salis/contract'
 
 const API_PREFIX = '/api/v1'
 
@@ -56,7 +61,7 @@ interface Surface {
   action: GrantAction
   /** Human label for the report, e.g. `GET /customers`. */
   label: string
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
   url: string
   body?: unknown
 }
@@ -86,6 +91,11 @@ export interface LabReport {
   cells: CellResult[]
   surfaces: Surface[]
   unexpected: CellResult[]
+  /** The deliberately-ungated pass: one row per `(ungated surface × role)`. */
+  ungated: UngatedResult[]
+  /** Rows where the ungated expectation did not hold — a gate grew onto an
+   *  open endpoint, or a scope guard refused a role it documents letting in. */
+  ungatedViolations: UngatedResult[]
   isolation: IsolationCheck[]
   isolationBreaches: IsolationCheck[]
   /** `(module, action)` pairs the matrix grants to someone but no surface
@@ -304,8 +314,201 @@ const BESPOKE_SURFACES: readonly Surface[] = [
   },
 ]
 
+/** One-line constructor for the generated list below: the label is derived so
+ *  every entry stays a single row with its citation. Writes carry an empty
+ *  `{}` body on purpose — each cited handler validates the body (or loads the
+ *  record) *after* the gate, so a granted role answers 400/404 without a row
+ *  ever being written, and a denied role answers 403 `forbidden` first. */
+function s(
+  module: ModuleId,
+  action: GrantAction,
+  method: Surface['method'],
+  url: string,
+  body?: unknown,
+): Surface {
+  return { module, action, label: `${method} ${url.replace(ABSENT_ID, ':id')}`, method, url, body }
+}
+
+/** S2-2: the bespoke sweep, generated rather than hand-grown. Each row below
+ *  was extracted from `src/routes/*.ts` by scanning for `app.METHOD('path')`
+ *  registrations whose handler opens with a literal
+ *  `requirePermission(principal, '<module>', '<action>')` before any other
+ *  meaningful statement — so for these surfaces a 403 `forbidden` *is* the
+ *  permission gate and nothing downstream. The citation on every row is the
+ *  `requirePermission` call's file:line under `src/routes/`.
+ *
+ *  Deliberately NOT probed here, because their decision is conditioned on the
+ *  principal's *scope*, not only the role matrix — the matrix-only oracle
+ *  would mislabel them (the grant exists, a scope guard still refuses):
+ *    – `/portal/chat/threads(/:id)` and `/portal/loyalty`: `requireCustomerPortal`
+ *      refuses every non-`self` scope (chat.ts:281,290; loyalty.ts:636) although
+ *      staff hold `portalcustomer:v` for the preview nav.
+ *    – `/appointment-reminders` (+ its writes): `requireStaff` refuses `self`
+ *      scope (appointment-reminders.ts:112,213,279) although the customer holds
+ *      `appointments:v`.
+ *    – `/zatca/chain/verify` and `/zatca/submissions`(+drain): `requireOrgWide`
+ *      refuses branch scope (zatca.ts:436,446,478) although manager/advisor/
+ *      frontdesk hold the module grant.
+ *    – `/customer-app/payment-methods|notifications`: `requireCustomer` refuses
+ *      staff scopes (customer-app.ts:137–361).
+ *  Those guards are deliberate (scope is a second, orthogonal axis); probing
+ *  them against `granted()` alone would manufacture false UNEXPECTEDs. The
+ *  ungated trio (`/organization`, `/security/summary`, `/org-settings/effective`)
+ *  is probed separately by `UNGATED_SURFACES` below. */
+const GENERATED_BESPOKE_SURFACES: readonly Surface[] = [
+  /* ── reads (v) ─────────────────────────────────────────────────────── */
+  s('ai', 'v', 'GET', '/ai/reports/usage-summary'), // ai-reports.ts:63
+  s('ai', 'v', 'GET', '/ai/settings'), // ai.ts:151
+  s('ai', 'v', 'GET', '/ai/templates'), // ai.ts:171
+  s('aiadmin', 'v', 'GET', '/ai/outputs'), // ai.ts:215
+  s('ai', 'v', 'GET', '/ai/assistant/threads'), // ai.ts:232
+  s('ai', 'v', 'GET', `/ai/assistant/threads/${ABSENT_ID}`), // ai.ts:246
+  s('estimates', 'v', 'GET', '/ai/recommend/parts'), // ai.ts:278
+  s('jobcards', 'v', 'GET', '/ai/recommend/assignment'), // ai.ts:286
+  s('appointments', 'v', 'GET', '/ai/recommend/schedule'), // ai.ts:294
+  s('vehicles', 'v', 'GET', '/ai/predict/maintenance'), // ai.ts:305
+  s('jobcards', 'v', 'GET', '/ai/predict/diagnostics'), // ai.ts:313
+  s('inventory', 'v', 'GET', '/ai/predict/inventory'), // ai.ts:321
+  s('jobcards', 'v', 'GET', '/ai/damage-assessments'), // ai.ts:346
+  s('aiadmin', 'v', 'GET', '/ai/automation/rules'), // ai.ts:370
+  s('aiadmin', 'v', 'GET', '/ai/automation/runs'), // ai.ts:470
+  s('audit', 'v', 'GET', '/audit-log'), // audit-log.ts:149
+  s('callcenter', 'v', 'GET', '/call-center/follow-ups'), // call-center.ts:40
+  s('estimates', 'v', 'GET', `/canned-jobs/${ABSENT_ID}/lines`), // canned-jobs.ts:188
+  s('callcenter', 'v', 'GET', '/support/chat/threads'), // chat.ts:164
+  s('callcenter', 'v', 'GET', `/support/chat/threads/${ABSENT_ID}`), // chat.ts:224
+  s('crm', 'v', 'GET', '/crm/reports/feedback-summary'), // crm-reports.ts:55
+  s('portalcustomer', 'v', 'GET', '/customer-app/marketplace'), // customer-app.ts:431
+  s('invoices', 'v', 'GET', `/debit-notes/${ABSENT_ID}`), // debit-notes.ts:299
+  s('invoices', 'v', 'GET', `/invoices/${ABSENT_ID}/debit-notes`), // debit-notes.ts:309
+  s('invoices', 'v', 'GET', `/debit-notes/${ABSENT_ID}/credit-notes`), // debit-notes.ts:738
+  s('estimates', 'v', 'GET', '/reports/declined-jobs'), // declined-jobs-report.ts:47
+  s('jobcards', 'v', 'GET', `/delivery-signoffs/${ABSENT_ID}/signature`), // delivery.ts:128
+  s('jobcards', 'v', 'GET', '/diagnostics/hub-summary'), // diagnostics-hub.ts:46
+  s('estimates', 'v', 'GET', `/estimate-videos/${ABSENT_ID}/file`), // estimate-videos.ts:133
+  s('estimates', 'v', 'GET', '/video-estimates'), // estimate-videos.ts:145
+  s('estimates', 'v', 'GET', `/estimates/${ABSENT_ID}/lines`), // estimates.ts:194
+  s('invoices', 'v', 'GET', '/invoices/summary'), // finance-reports.ts:131
+  s('accounting', 'v', 'GET', '/accounting/tax/return'), // finance-reports.ts:267
+  s('accounting', 'v', 'GET', '/accounting/reports/trial-balance'), // finance-reports.ts:413
+  s('accounting', 'v', 'GET', '/accounting/reports/net-income-by-year'), // finance-reports.ts:568
+  s('admin', 'v', 'GET', '/franchise/royalty-summary'), // franchise.ts:84
+  s('hr', 'v', 'GET', '/hr/reports/timesheet-summary'), // hr-reports.ts:64
+  s('jobcards', 'v', 'GET', `/inspection-media/${ABSENT_ID}/file`), // inspection.ts:189
+  s('jobcards', 'v', 'GET', `/jobs/${ABSENT_ID}/health-check-report`), // inspection.ts:211
+  s('inventory', 'v', 'GET', `/inventory/${ABSENT_ID}/movements`), // inventory.ts:278
+  s('invoices', 'v', 'GET', `/invoices/${ABSENT_ID}/lines`), // invoices.ts:794
+  s('payments', 'v', 'GET', `/invoices/${ABSENT_ID}/payments`), // invoices.ts:853
+  s('invoices', 'v', 'GET', `/credit-notes/${ABSENT_ID}`), // invoices.ts:1461
+  s('invoices', 'v', 'GET', `/invoices/${ABSENT_ID}/credit-notes`), // invoices.ts:1478
+  s('invoices', 'v', 'GET', '/credit-notes'), // invoices.ts:1562
+  s('crm', 'v', 'GET', '/crm/loyalty/settings'), // loyalty.ts:294
+  s('crm', 'v', 'GET', '/crm/loyalty/summary'), // loyalty.ts:372
+  s('crm', 'v', 'GET', '/crm/loyalty/members'), // loyalty.ts:406
+  s('crm', 'v', 'GET', `/crm/loyalty/customers/${ABSENT_ID}`), // loyalty.ts:471
+  s('crm', 'v', 'GET', '/crm/automation/rules'), // marketing-automation.ts:162
+  s('crm', 'v', 'GET', '/crm/automation/runs'), // marketing-automation.ts:270
+  s('jobcards', 'v', 'GET', `/diagnostics/devices/${ABSENT_ID}/readings`), // obd.ts:169
+  s('jobcards', 'v', 'GET', '/diagnostics/integrations'), // obd.ts:188
+  s('insurance', 'v', 'GET', '/insurance/claims/summary'), // product-reports.ts:38
+  s('insurance', 'v', 'GET', '/loans/summary'), // product-reports.ts:96
+  s('crm', 'v', 'GET', '/crm/referrals'), // referrals.ts:92
+  s('callcenter', 'v', 'GET', '/support/reports/queue-summary'), // support-reports.ts:53
+  s('hr', 'v', 'GET', '/reports/technician-leaderboard'), // technician-leaderboard.ts:78
+  s('jobcards', 'v', 'GET', '/towing/summary'), // towing.ts:48
+  s('jobcards', 'v', 'GET', '/towing/route-plan'), // towing.ts:120
+  s('vehicles', 'v', 'GET', '/vehicle-health'), // vehicle-health.ts:67
+  s('vehicles', 'v', 'GET', '/vin/decodes/summary'), // vin.ts:111
+  s('vehicles', 'v', 'GET', '/loaners/summary'), // workshop-ops/loaners.ts:196
+  s('jobcards', 'v', 'GET', '/workshop/bays/board'), // workshop-ops/service-bays.ts:41
+  s('estimates', 'v', 'GET', '/workshop/service-templates/summary'), // workshop-ops/service-templates.ts:27
+  s('vehicles', 'v', 'GET', '/vehicles/tyres/summary'), // workshop-ops/tyres.ts:95
+  s('jobcards', 'v', 'GET', '/workshop/checklists/summary'), // workshop-ops/vehicle-checklists.ts:197
+  s('vehicles', 'v', 'GET', '/vehicle-storage/summary'), // workshop-ops/vehicle-storage.ts:182
+  s('jobcards', 'v', 'GET', '/workshop/walkarounds/summary'), // workshop-ops/walkarounds.ts:151
+  s('jobcards', 'v', 'GET', '/workshop/qc/results'), // workshop-ops/workshop-qc.ts:58
+  s('jobcards', 'v', 'GET', `/workshop-photos/${ABSENT_ID}/file`), // workshop-ops/workshop-qc.ts:223
+  s('jobcards', 'v', 'GET', '/reports/workshop'), // workshop-reports.ts:56
+  s('admin', 'v', 'GET', '/zatca/status'), // zatca.ts:158
+  s('invoices', 'v', 'GET', `/zatca/documents/invoice/${ABSENT_ID}`), // zatca.ts:488
+  /* ── writes aimed at ABSENT_ID (side-effect-free past the gate) ────── */
+  s('jobcards', 'e', 'POST', `/ai/damage-assessments/${ABSENT_ID}/discard`, {}), // ai.ts:361
+  s('aiadmin', 'e', 'PATCH', `/ai/automation/rules/${ABSENT_ID}`, {}), // ai.ts:422
+  s('aiadmin', 'd', 'DELETE', `/ai/automation/rules/${ABSENT_ID}`), // ai.ts:447
+  s('aiadmin', 'e', 'POST', `/ai/automation/rules/${ABSENT_ID}/test`, {}), // ai.ts:462
+  s('estimates', 'e', 'PATCH', `/canned-jobs/${ABSENT_ID}`, {}), // canned-jobs.ts:118
+  s('callcenter', 'c', 'POST', `/support/chat/threads/${ABSENT_ID}/messages`, {}), // chat.ts:231
+  s('callcenter', 'e', 'POST', `/support/chat/threads/${ABSENT_ID}/status`, {}), // chat.ts:254
+  /* convert is dual-gated `crm:c` *then* `crm:e` (crm.ts:59-60); the matrix
+   * grants the two together for every role today, so the `c` oracle holds. */
+  s('crm', 'c', 'POST', `/crm/leads/${ABSENT_ID}/convert`, {}), // crm.ts:59
+  s('crm', 'e', 'POST', `/crm/campaigns/${ABSENT_ID}/send`, {}), // crm.ts:146
+  s('dashboard', 'e', 'PUT', `/dashboard-widgets/${ABSENT_ID}`, {}), // dashboard-widgets.ts:39
+  s('invoices', 'e', 'POST', `/invoices/${ABSENT_ID}/debit-notes`, {}), // debit-notes.ts:216
+  s('invoices', 'e', 'POST', `/debit-notes/${ABSENT_ID}/issue`, {}), // debit-notes.ts:334
+  s('jobcards', 'e', 'POST', `/job-cards/${ABSENT_ID}/delivery-signoff`, {}), // delivery.ts:48
+  s('estimates', 'a', 'POST', `/estimates/${ABSENT_ID}/reject`, {}), // estimates.ts:262
+  s('customers', 'e', 'POST', `/fleets/${ABSENT_ID}/renew`, {}), // fleets.ts:31
+  s('inventory', 'e', 'POST', `/inventory/${ABSENT_ID}/reservation`, {}), // inventory.ts:236
+  s('inventory', 'e', 'DELETE', `/inventory/${ABSENT_ID}/reservation`), // inventory.ts:259
+  s('invoices', 'c', 'POST', `/estimates/${ABSENT_ID}/invoice`, {}), // invoices.ts:421
+  s('crm', 'e', 'POST', `/crm/loyalty/entries/${ABSENT_ID}/reverse`, {}), // loyalty.ts:599
+  s('crm', 'e', 'PATCH', `/crm/automation/rules/${ABSENT_ID}`, {}), // marketing-automation.ts:234
+  s('jobcards', 'e', 'POST', `/diagnostics/devices/${ABSENT_ID}/rescan`, {}), // obd.ts:92
+  s('network', 'a', 'POST', `/parts-network/quotations/${ABSENT_ID}/accept`, {}), // parts-network.ts:82
+  s('vehicles', 'e', 'POST', `/vin/decodes/${ABSENT_ID}/save-to-vehicle`, {}), // vin.ts:149
+  s('vehicles', 'e', 'POST', `/loaners/agreements/${ABSENT_ID}/return`, {}), // workshop-ops/loaners.ts:123
+  s('jobcards', 'e', 'PUT', `/jobs/${ABSENT_ID}/bay`, {}), // workshop-ops/service-bays.ts:139
+  s('vehicles', 'e', 'POST', `/vehicle-storage/items/${ABSENT_ID}/release`, {}), // workshop-ops/vehicle-storage.ts:146
+  s('jobcards', 'c', 'POST', `/appointments/${ABSENT_ID}/job-card`, {}), // workshop.ts:210
+  s('invoices', 'e', 'POST', `/zatca/invoices/${ABSENT_ID}/cancel`, {}), // zatca.ts:526
+]
+
 export function allSurfaces(): Surface[] {
-  return [...collectionSurfaces(), ...BESPOKE_SURFACES]
+  return [...collectionSurfaces(), ...BESPOKE_SURFACES, ...GENERATED_BESPOKE_SURFACES]
+}
+
+/* ─────────────────────────────────────────── deliberately-ungated surfaces */
+
+/** Endpoints that carry **no** `requirePermission` on purpose: what every
+ *  authenticated member of the org needs is not an administrative disclosure.
+ *  They have no `(module, action)` cell to compare against `granted()`, so the
+ *  expectation is a different shape — *no role* may see 403 `forbidden`,
+ *  except the roles a documented scope guard refuses. A gate quietly growing
+ *  onto one of these (or a scope guard quietly widening) fails the lab. */
+interface UngatedSurface {
+  label: string
+  method: 'GET'
+  url: string
+  /** Roles the handler's own scope guard refuses (403 `forbidden`); every
+   *  other role must get anything *but* that. */
+  refusedRoles: readonly RoleId[]
+}
+
+const UNGATED_SURFACES: readonly UngatedSurface[] = [
+  /* organization.ts:73 — "Deliberately no requirePermission (S0-T13)". */
+  { label: 'GET /organization', method: 'GET', url: '/organization', refusedRoles: [] },
+  /* security.ts:66 — ungated; `settings:v` only widens the count org-wide. */
+  { label: 'GET /security/summary', method: 'GET', url: '/security/summary', refusedRoles: [] },
+  /* org-settings.ts:259 — ungated shell read, but OUTSIDE_SCOPES (`self`,
+   * `external`) are refused at org-settings.ts:261-263: a portal login is not
+   * staff of the organization. Derived live from `scopeOf` so a matrix scope
+   * change re-derives the expectation. */
+  {
+    label: 'GET /org-settings/effective',
+    method: 'GET',
+    url: '/org-settings/effective',
+    refusedRoles: ROLE_IDS.filter((r) => scopeOf(r) === 'self' || scopeOf(r) === 'external'),
+  },
+]
+
+interface UngatedResult {
+  surface: UngatedSurface
+  role: RoleId
+  /** True when the outcome matched the expectation stated on the surface. */
+  ok: boolean
+  status: number
+  code?: string
 }
 
 /* ─────────────────────────────────────────────────────────────── the probe */
@@ -317,7 +520,7 @@ interface Injected {
 
 async function inject(
   harness: Harness,
-  surface: Surface,
+  surface: Pick<Surface, 'method' | 'url' | 'body'>,
   bearer: string,
 ): Promise<Injected> {
   const res = await harness.app.inject({
@@ -579,6 +782,30 @@ export async function runRbacLab(harness: Harness): Promise<LabReport> {
   }
 
   const unexpected = cells.filter((c) => c.verdict === 'UNEXPECTED')
+
+  /* The deliberately-ungated pass. No `granted()` oracle: a refused role must
+   * see exactly 403 `forbidden`; every other role must see anything but. */
+  const ungated: UngatedResult[] = []
+  for (const surface of UNGATED_SURFACES) {
+    for (const role of ROLE_IDS) {
+      const injected = await inject(
+        harness,
+        { method: surface.method, url: surface.url },
+        tokens.get(role) as string,
+      )
+      const refused = injected.status === 403 && injected.code === 'forbidden'
+      const expectRefusal = surface.refusedRoles.includes(role)
+      ungated.push({
+        surface,
+        role,
+        ok: expectRefusal ? refused : !refused,
+        status: injected.status,
+        code: injected.code,
+      })
+    }
+  }
+  const ungatedViolations = ungated.filter((u) => !u.ok)
+
   const isolation = await runIsolation(harness)
   const isolationBreaches = isolation.filter((c) => !c.ok)
 
@@ -606,6 +833,8 @@ export async function runRbacLab(harness: Harness): Promise<LabReport> {
     cells,
     surfaces,
     unexpected,
+    ungated,
+    ungatedViolations,
     isolation,
     isolationBreaches,
     skipped,
@@ -715,6 +944,22 @@ export function formatReport(report: LabReport): string {
     out.push('')
   }
 
+  out.push('── deliberately-ungated surfaces (no role may be forbidden) ─────────')
+  for (const surface of UNGATED_SURFACES) {
+    const rows = report.ungated.filter((u) => u.surface === surface)
+    const bad = rows.filter((u) => !u.ok)
+    out.push(
+      ` ${bad.length ? '✗' : '✓'} ${pad(surface.label, 32)} ${rows.length} roles probed` +
+        (surface.refusedRoles.length
+          ? `, scope guard refuses: ${surface.refusedRoles.join(', ')}`
+          : ''),
+    )
+    for (const u of bad) {
+      out.push(`     ✗ ${u.role} → HTTP ${u.status}${u.code ? ` (${u.code})` : ''}`)
+    }
+  }
+  out.push('')
+
   out.push('── tenant isolation / IDOR ──────────────────────────────────────────')
   for (const check of report.isolation) {
     out.push(` ${check.ok ? '✓' : '✗'} ${pad(check.name, 52)} ${check.detail}`)
@@ -729,12 +974,15 @@ export function formatReport(report: LabReport): string {
     out.push('')
   }
 
-  const failed = report.unexpected.length > 0 || report.isolationBreaches.length > 0
+  const failed =
+    report.unexpected.length > 0 ||
+    report.isolationBreaches.length > 0 ||
+    report.ungatedViolations.length > 0
   out.push('══════════════════════════════════════════════════════════════════')
   out.push(
     failed
-      ? ` GATE: FAIL — ${report.unexpected.length} unexpected cell(s), ${report.isolationBreaches.length} isolation breach(es)`
-      : ' GATE: PASS — no unexpected cells, no isolation breaches',
+      ? ` GATE: FAIL — ${report.unexpected.length} unexpected cell(s), ${report.isolationBreaches.length} isolation breach(es), ${report.ungatedViolations.length} ungated-surface violation(s)`
+      : ' GATE: PASS — no unexpected cells, no isolation breaches, no ungated-surface violations',
   )
   out.push('══════════════════════════════════════════════════════════════════')
   out.push('')
@@ -765,7 +1013,12 @@ async function main(): Promise<void> {
   try {
     const report = await runRbacLab(harness)
     process.stdout.write(formatReport(report))
-    code = report.unexpected.length > 0 || report.isolationBreaches.length > 0 ? 1 : 0
+    code =
+      report.unexpected.length > 0 ||
+      report.isolationBreaches.length > 0 ||
+      report.ungatedViolations.length > 0
+        ? 1
+        : 0
   } catch (error) {
     process.stderr.write(`\nRBAC lab crashed:\n${(error as Error).stack ?? String(error)}\n`)
     code = 1

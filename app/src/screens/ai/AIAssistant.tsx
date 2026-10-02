@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useToast } from '@/components/ui/Toast'
 import {
@@ -253,8 +254,13 @@ export function AIAssistant() {
     </div>
   )
 
+  const loadingPane = threads.isLoading || (activeId !== null && detail.isLoading) ? (
+    <Loading label={t('Loading conversations…')} />
+  ) : null
+
   const transcript =
-    thread && thread.messages.length > 0 ? (
+    loadingPane ??
+    (thread && thread.messages.length > 0 ? (
       <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4">
         {thread.messages.map((message) => (
           <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
@@ -294,6 +300,7 @@ export function AIAssistant() {
         {suggestionGrid}
       </div>
     )
+  )
 
   const composer = (
     <form
@@ -326,19 +333,28 @@ export function AIAssistant() {
     </form>
   )
 
-  const threadList = (threads.data?.data ?? []).map((item) => (
-    <button
-      key={item.id}
-      type="button"
-      onClick={() => setSelected(item.id)}
-      className={
-        'w-full truncate rounded-lg px-3 py-2 text-start text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue ' +
-        (item.id === activeId ? 'bg-tint-blue font-semibold text-salis-blue' : 'text-body hover:bg-inset')
-      }
-    >
-      {item.title}
-    </button>
-  ))
+  const threadList =
+    (threads.data?.data ?? []).length === 0 ? (
+      <EmptyState
+        icon="MessagesSquare"
+        title={t('No conversations yet')}
+        description={t('Start a new conversation to ask SALIS AI for help.')}
+      />
+    ) : (
+      (threads.data?.data ?? []).map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => setSelected(item.id)}
+          className={
+            'w-full truncate rounded-lg px-3 py-2 text-start text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue ' +
+            (item.id === activeId ? 'bg-tint-blue font-semibold text-salis-blue' : 'text-body hover:bg-inset')
+          }
+        >
+          {item.title}
+        </button>
+      ))
+    )
 
   if (isMobile) {
     return (

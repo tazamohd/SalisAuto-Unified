@@ -390,8 +390,43 @@
     {
       "idx": 55,
       "version": "7",
-      "when": 1792763900000,
-      "tag": "0055_device_tokens_push",
+      "when": 1792850200000,
+      "tag": "0055_ns3_collections",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1792936600000,
+      "tag": "0056_ns4_finance_bi",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1793023000000,
+      "tag": "0057_ns5_portals_crm",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1793109400000,
+      "tag": "0058_ns6_pricing_partners",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1793195800000,
+      "tag": "0059_client_portal_self_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1793195900000,
+      "tag": "0060_device_tokens_push",
       "breakpoints": true
     }
   ]

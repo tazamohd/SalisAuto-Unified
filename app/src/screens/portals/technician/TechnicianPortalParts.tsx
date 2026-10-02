@@ -1,41 +1,107 @@
+import { useState } from 'react'
+import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
+import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { EmptyState } from '@/components/ui/States'
-import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { EmptyState, ErrorState } from '@/components/ui/States'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { isLive } from '@/data/repository'
+import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { usePreferences } from '@/providers/PreferencesProvider'
 
-/* This screen was MOCK_ONLY (BLK-004): every KPI and every "parts request"
- * row (a brake-pad request against a work order, ...) was a hardcoded
- * fixture, and the KPIs didn't even match the fixture rows' own status
- * counts.
- *
- * This is a request/approval workflow — a technician asking for parts
- * against a job — not the parts catalog itself (that's the real `parts`
- * collection SparePartsList.tsx and Inventory.tsx already read). There is
- * no partRequests collection in Repository (app/src/data/repository.ts) or
- * API_REGISTRY.json for that workflow. Rather than invent a request queue,
- * this is an honest GAP state, following CallCenterLogs.tsx's pattern. */
+type Row = RowOf<'technicianParts'>
+
+const STATUS_TONE: Record<string, [string, string]> = {
+  requested: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
+  issued: ['var(--tint-blue)', 'var(--salis-blue)'],
+  returned: ['var(--tint-neutral)', 'var(--text-muted)'],
+  consumed: ['var(--tint-blue)', 'var(--salis-blue)'],
+}
+
+function StatusBadge({ value }: { value: string }) {
+  const { t } = usePreferences()
+  const [bg, fg] = STATUS_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
+  return <Badge background={bg} color={fg}>{t(value)}</Badge>
+}
+
 export function TechnicianPortalParts() {
   const { t } = usePreferences()
 
-  return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Package" title={t('Parts Requests')} subtitle={t('Request and track parts')} />
+  if (!isLive) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        <PageHeader icon="Package" title={t('Parts Requests')} subtitle={t('Request and track parts')} />
+        <Card className="p-4">
+          <EmptyState icon="Package" title={t('No requests')} description={t('Parts requests are read from the API.')} />
+          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+            {t('Connect the API — no data source yet:')}{' '}
+            <span dir="ltr" translate="no" className="font-mono text-body">technicianParts</span>
+          </p>
+        </Card>
+      </div>
+    )
+  }
 
-      <Card className="p-4">
-        <EmptyState
-          icon="Package"
-          title={t('Parts Requests has no data source yet')}
-          description={t(
-            'Requesting parts against a job and tracking their approval has no collection this API serves. Nothing is shown here rather than invented requests.',
-          )}
-        />
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-          <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-          {t('Connect the API — no data source yet:')}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-body">partRequests</span>
-        </p>
-      </Card>
+  return <PartsLive />
+}
+
+function PartsLive() {
+  const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+
+  const query: Record<string, string> = { page: String(page) }
+  if (search) query['filter[search]'] = search
+
+  const q = usePagedCollection('technicianParts', query, { keepPrevious: true })
+  const rows = (q.data?.rows ?? []) as Row[]
+  const total = q.data?.page?.total ?? 0
+
+  const columns: Column<Row>[] = [
+    { header: t('Part #'), cell: (r) => <span className="font-mono">{r.partNumber}</span> },
+    { header: t('Part Name'), cell: (r) => r.partName },
+    { header: t('Requested'), cell: (r) => <span className="font-mono tabular-nums">{r.quantityRequested}</span> },
+    { header: t('Issued'), cell: (r) => <span className="font-mono tabular-nums">{r.quantityIssued}</span> },
+    { header: t('Status'), cell: (r) => <StatusBadge value={r.status} /> },
+  ]
+
+  const header = isMobile
+    ? <MobilePageHeader icon="Package" title={t('Parts')} subtitle={t('Parts requests')} />
+    : <PageHeader icon="Package" title={t('Parts Requests')} subtitle={t('Request and track parts')} />
+
+  if (q.error) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        {header}
+        <ErrorState title={t('Failed to load parts')} onRetry={() => q.refetch()} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+      {header}
+      <Search value={search} onChange={setSearch} placeholder={t('Search parts…')} className="w-60" />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.id}
+        loading={q.isLoading}
+        empty={<EmptyState icon="Package" title={t('No requests')} description={t('No parts requests found.')} />}
+        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
+        mobileCard={(r) => (
+          <Card key={r.id} className="p-3">
+            <MobileCardHeader title={`${r.partNumber} — ${r.partName}`} trailing={<StatusBadge value={r.status} />} />
+            <MobileCardRow label={t('Requested')} value={String(r.quantityRequested)} />
+            <MobileCardRow label={t('Issued')} value={String(r.quantityIssued)} />
+          </Card>
+        )}
+      />
     </div>
   )
 }

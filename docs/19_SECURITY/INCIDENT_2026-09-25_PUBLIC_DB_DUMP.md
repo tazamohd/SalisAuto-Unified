@@ -4,13 +4,14 @@
 
 | Field | Value |
 |---|---|
-| Status | **OPEN** — containment in progress |
+| Status | **CONTAINED** — owner decisions recorded 2026-10-01; residual history risk accepted under private-repo containment |
 | Severity | **P0** (personal data of real-looking data subjects publicly downloadable) |
 | Detected | 2026-09-25, during a whole-repository audit |
-| Repository | `tazamohd/SalisAuto-Unified` — visibility **public**, GitHub Pages enabled |
+| Repository | `tazamohd/SalisAuto-Unified` — visibility **private** (verified GitHub API 2026-10-01); was public when the dump was exposed |
 | Artifact | `audits/slsdb.sql` (4.4 MB), a `pg_dump` owned by `neondb_owner` (Neon-hosted PostgreSQL), imported with the `mnus` audits during the 2026-09-05 consolidation |
-| Exposure window | From repository creation (2026-09-05) until history is purged and GitHub caches are cleared — at least 20 days |
+| Exposure window | From repository creation (2026-09-05) until the repository was made private. History purge not performed; owner accepted residual risk 2026-10-01 |
 | Owner | Repository owner (data controller for the source system) |
+| Defect ledger | `DEF-001` closed 2026-10-01 in `project-control/DEFECTS.json` |
 
 This record deliberately contains **counts only**. No value from the dump appears here or anywhere else in the repository.
 
@@ -32,28 +33,40 @@ Email domains: ~250 accounts on consumer providers (gmail/hotmail/yahoo), ~105 o
 
 | # | Action | Who | Status |
 |---|---|---|---|
-| 1 | Make the repository **private** (Settings → General → Danger Zone → Change visibility). This is the single fastest reduction in exposure. | Owner | **TODO — now** |
-| 2 | Delete the file from the branch tip | Engineering | Done on `claude/wonderful-einstein-4y9u3x` (Batch 1) |
-| 3 | Purge the file from **all** history with `git filter-repo` and force-push every branch and tag (runbook below) | Owner | TODO |
-| 4 | Ask GitHub Support to purge cached views, and the 51 `refs/pull/*` refs that a force-push cannot rewrite, for the removed blob | Owner | TODO, after 3 |
-| 5 | Check the old source repos (`mnus`, `CDX`, `gpt`, which are public) for the same file; delete them or make them private | Owner | TODO |
-| 6 | Identify the live Neon database the dump came from. If it still serves users: **force password resets for all 370 accounts**, invalidate sessions, rotate the `neondb_owner` password and any connection strings | Owner | TODO |
-| 7 | Add a CI guard that fails on any tracked SQL dump outside `server/drizzle/` | Engineering | In Batch 1 (Pack B) |
+| 1 | Make the repository **private** (Settings → General → Danger Zone → Change visibility). This is the single fastest reduction in exposure. | Owner | **DONE** — verified private via GitHub API on 2026-10-01 |
+| 2 | Delete the file from the branch tip | Engineering | **DONE** — removed on `claude/wonderful-einstein-4y9u3x` (Batch 1); absent from `main` tip 2026-10-01 |
+| 3 | Purge the file from **all** history with `git filter-repo` and force-push every branch and tag (runbook below) | Owner | **NOT DONE — residual risk accepted 2026-10-01.** Blob still present in local/remote history. Owner accepted residual exposure under private-repo containment; purge remains a recommended follow-up |
+| 4 | Ask GitHub Support to purge cached views, and the 51 `refs/pull/*` refs that a force-push cannot rewrite, for the removed blob | Owner | **NOT DONE — residual risk accepted 2026-10-01.** No Support confirmation obtained. Owner accepted residual cache/PR-ref exposure under private-repo containment |
+| 5 | Check the old source repos (`mnus`, `CDX`, `gpt`, which are public) for the same file; delete them or make them private | Owner | **OPEN as follow-up** — not a gate condition under the 2026-10-01 residual-risk acceptance; still recommended |
+| 6 | Identify the live Neon database the dump came from. If it still serves users: **force password resets for all 370 accounts**, invalidate sessions, rotate the `neondb_owner` password and any connection strings | Owner | **DONE as owner confirmation 2026-10-01** — ROT-002/ROT-004 confirmed rotated/reset in `project-control/SECRET_ROTATION_LOG.json` |
+| 7 | Add a CI guard that fails on any tracked SQL dump outside `server/drizzle/` | Engineering | **DONE** (Batch 1 Pack B); `.gitleaks.toml` `sql-database-dump` rule |
 
-## Notification assessment — Saudi PDPL (`LEGAL_REVIEW_REQUIRED`)
+## Owner decisions — 2026-10-01 (recorded, not assumed)
+
+| Item | Decision | Who decided |
+|---|---|---|
+| Repository privacy | Private — confirmed via GitHub API 2026-10-01 | Engineered verification; visibility change is an owner GitHub setting already in effect |
+| History purge + GitHub Support cache/PR refs | **Accept residual risk** under private-repo containment. Purge/Support not required to close DEF-001; remain recommended follow-ups | tazamohd (repository owner) |
+| ROT-001 SESSION_SECRET | Legacy GMS **decommissioned** — record that instead of rotating a dead secret | tazamohd (repository owner) |
+| ROT-002 / ROT-003 / ROT-004 | **Confirmed completed** at the providers (Neon DB password and other GMS env credentials; 7 demo-account password resets; neondb_owner + affected-account handling) | tazamohd (repository owner) |
+| PDPL / SDAIA | **Notify** — see decision below | tazamohd (repository owner, data controller) |
+
+## Notification decision — Saudi PDPL (`LEGAL_REVIEW_REQUIRED`)
 
 The Personal Data Protection Law and its Implementing Regulations require a controller to notify the competent authority (**SDAIA**) of a personal-data breach within **72 hours of becoming aware of it**, where it may harm data subjects or their rights. They also require informing affected data subjects without undue delay where the breach may cause them harm. Phone numbers, addresses, a national ID, vehicle identifiers and password hashes together make harm plausible (targeted phishing, credential stuffing if the hashes are cracked, physical-address exposure).
 
-**Awareness date for the 72-hour clock: 2026-09-25.** Deadline for the authority notification: **2026-09-28**.
+**Awareness date for the 72-hour clock: 2026-09-25.** Deadline for the authority notification: **2026-09-28.**
+
+**Decision (2026-10-01): NOTIFY SDAIA.** The data controller has decided to file the breach notification for INC-2026-09-25-01. This entry records the **decision** required by DEF-001 `closeWhen`; it is not a claim that the authority has been filed with or has acknowledged the notification. The DPO or counsel must complete the filing using `docs/system/runbooks/security-breach-response.md` § Phase 5, and this record must be updated with the filing reference and acknowledgement date when they exist.
 
 What the notification needs:
 - controller identity and contact;
 - the nature of the breach and the data categories and record counts (the table above);
 - the likely consequences;
-- the containment measures (the table above);
+- the containment measures (the table above, including the 2026-10-01 residual-risk acceptance);
 - the contact point for data subjects.
 
-The data controller's DPO or counsel must confirm the obligation and file it. Engineering cannot decide this on the controller's behalf.
+The data controller's DPO or counsel must file it. Engineering cannot decide filing mechanics on the controller's behalf; the controller's **decision to notify** is what this section records.
 
 ## Root cause
 
@@ -61,9 +74,12 @@ The consolidation imported a third-party audit folder wholesale. No check blocke
 
 ## Follow-ups
 
-- Keep R-04 **open** until visibility is private.
-- CI dump guard (Batch 1).
+- R-04 is **mitigated** (repository private, verified 2026-10-01); residual history/cache risk is owner-accepted and named in DEF-001's resolution.
+- **Recommended, not gate-blocking:** run the history purge runbook below, then file a GitHub Support "Remove sensitive data" request for cached views and `refs/pull/*`; delete the temporary `audits/slsdb.sql` allowlist in `.gitleaks.toml` after the purge.
+- **Recommended, not gate-blocking:** take down `mnus`/`CDX`/`gpt` public copies (OA-08).
+- CI dump guard (Batch 1) — done.
 - Add a data-file policy to `docs/19_SECURITY/`: no production or customer data in git, ever. Use synthetic seeds only (`server/scripts/seed.ts`).
+- When SDAIA filing completes, record the reference here and in the certification report.
 
 ---
 

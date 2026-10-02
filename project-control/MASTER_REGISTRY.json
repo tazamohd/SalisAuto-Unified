@@ -3,38 +3,38 @@
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 435,
-    "product": 376,
+    "capabilities": 430,
+    "product": 371,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 435,
+    "rendered": 430,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 42,
-    "dataBacked": 264,
-    "e2eCovered": 435,
-    "contentAsserted": 435,
+    "noBackend": 0,
+    "dataBacked": 301,
+    "e2eCovered": 430,
+    "contentAsserted": 430,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 288,
-    "hasErrorState": 263,
-    "hasEmptyState": 316,
-    "tabletVerified": 435,
-    "arabicVerified": 407,
+    "hasLoadingState": 330,
+    "hasErrorState": 302,
+    "hasEmptyState": 322,
+    "tabletVerified": 430,
+    "arabicVerified": 430,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 55,
-    "crudRead": 212,
+    "crudCreate": 54,
+    "crudRead": 252,
     "crudUpdate": 53,
     "crudDelete": 38,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 24
+    "productionReady": 23
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -501,8 +501,8 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -766,232 +766,6 @@
       "flags": []
     },
     {
-      "screenId": "D-DeclinedJobs",
-      "name": "DeclinedJobs",
-      "title": "DeclinedJobs",
-      "route": "/declined-jobs",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "estimates",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vceax",
-        "advisor:vce",
-        "technician:v",
-        "parts:v",
-        "accountant:vx",
-        "frontdesk:v",
-        "callcenter:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "admin",
-      "owner": "—",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Track declined estimate lines for advisor follow-up and recovered revenue",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "declinedJobs"
-      ],
-      "crud": {
-        "create": false,
-        "read": true,
-        "update": true,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": true,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": true,
-      "status": "TESTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-CannedJobs",
-      "name": "CannedJobs",
-      "title": "CannedJobs",
-      "route": "/canned-jobs",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "estimates",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vceax",
-        "advisor:vce",
-        "technician:v",
-        "parts:v",
-        "accountant:vx",
-        "frontdesk:v",
-        "callcenter:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "admin",
-      "owner": "—",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Maintain predefined, priced service packages and apply one to an estimate",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "cannedJobs"
-      ],
-      "crud": {
-        "create": false,
-        "read": true,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": true,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "TESTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-HealthCheckReport",
-      "name": "HealthCheckReport",
-      "title": "HealthCheckReport",
-      "route": "/customer-portal/health-check-report",
-      "surface": "app",
-      "shell": "PortalShell",
-      "module": "jobcards",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedax",
-        "advisor:vcea",
-        "technician:ve",
-        "qc:va",
-        "parts:v",
-        "accountant:vx",
-        "frontdesk:vc",
-        "callcenter:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "admin",
-      "owner": "—",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": "project/HealthCheckReport.Mobile.dc.html",
-      "featureMapSource": null,
-      "mobileType": "A-designed",
-      "purpose": "Customer-facing digital vehicle health check: findings, severity and photo/video evidence for one visit",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "inspectionFindings"
-      ],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": true,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "PRODUCTION_READY",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
       "screenId": "D-AuditLog",
       "name": "AuditLog",
       "title": "AuditLog",
@@ -1161,7 +935,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -2470,11 +2244,11 @@
       "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
         "customer:vx",
         "superadmin:v",
         "test:vcedax"
@@ -2543,11 +2317,11 @@
       "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
         "customer:vx",
         "superadmin:v",
         "test:vcedax"
@@ -2618,11 +2392,11 @@
       "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
         "customer:vx",
         "superadmin:v",
         "test:vcedax"
@@ -2826,11 +2600,11 @@
       "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
         "customer:vx",
         "superadmin:v",
         "test:vcedax"
@@ -3131,11 +2905,11 @@
       "shell": "PortalShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
         "customer:vx",
         "superadmin:v",
         "test:vcedax"
@@ -3208,11 +2982,11 @@
       "shell": "PortalShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
         "customer:vx",
         "superadmin:v",
         "test:vcedax"
@@ -3269,145 +3043,6 @@
       "performanceTest": false,
       "inNav": false,
       "status": "TESTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-CustomerPortal.Vehicles",
-      "name": "CustomerPortal.Vehicles",
-      "title": "CustomerPortal · Vehicles",
-      "route": "/customer-portal/vehicles",
-      "surface": "portal",
-      "shell": "PortalShell",
-      "module": "portalcustomer",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vx",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "portals",
-      "owner": "16",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "The customer's own vehicles, and adding one",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "vehicles"
-      ],
-      "crud": {
-        "create": true,
-        "read": true,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-CustomerRegister",
-      "name": "CustomerRegister",
-      "title": "CustomerRegister",
-      "route": "/customer-register",
-      "surface": "auth",
-      "shell": "none",
-      "module": null,
-      "permissions": [],
-      "category": "PRODUCT",
-      "domain": "auth",
-      "owner": "06",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Car-owner sign-up with the garage picked on the map",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "public/customers/register",
-        "public/customers/resend-otp",
-        "public/customers/verify-otp"
-      ],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -3726,6 +3361,81 @@
       "performanceTest": false,
       "inNav": true,
       "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-DeclinedJobs",
+      "name": "DeclinedJobs",
+      "title": "DeclinedJobs",
+      "route": "/declined-jobs",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "estimates",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vceax",
+        "advisor:vce",
+        "technician:v",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:v",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "admin",
+      "owner": "—",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Track declined estimate lines for advisor follow-up and recovered revenue",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "MISSING",
+      "accessibility": "MISSING",
+      "dataBacked": true,
+      "dataSource": [
+        "declinedJobs"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": true,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": false,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": true,
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -4666,7 +4376,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -4702,9 +4412,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ForgotPassword",
@@ -4949,7 +4657,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -4985,9 +4693,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-InsuranceReports",
@@ -5376,7 +5082,7 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
@@ -8564,7 +8270,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -9240,70 +8946,6 @@
       "flags": [
         "CONTENT_ONLY"
       ]
-    },
-    {
-      "screenId": "D-PublicPortal.FindGarage",
-      "name": "PublicPortal.FindGarage",
-      "title": "PublicPortal · FindGarage",
-      "route": "/find-a-garage",
-      "surface": "public",
-      "shell": "PublicShell",
-      "module": null,
-      "permissions": [],
-      "category": "PRODUCT",
-      "domain": "website",
-      "owner": "17",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Public garage directory on a map, for car owners",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "public/garages"
-      ],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
     },
     {
       "screenId": "D-PublicPortal.CRM",
@@ -11260,7 +10902,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -11296,9 +10938,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Receipts",
@@ -12103,7 +11743,7 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
@@ -13433,7 +13073,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13469,9 +13109,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.AdvancedFilters",
@@ -13497,7 +13135,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13533,9 +13171,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Attachments",
@@ -13561,7 +13197,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13597,9 +13233,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.CalendarView",
@@ -13625,7 +13259,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13661,9 +13295,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.CardView",
@@ -13689,7 +13321,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13725,9 +13357,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Charts",
@@ -13753,7 +13383,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13789,9 +13419,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Comments",
@@ -13817,7 +13445,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13853,9 +13481,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.EmptyStates",
@@ -13881,7 +13507,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13917,9 +13543,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ExportCenter",
@@ -13945,7 +13569,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13981,9 +13605,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.FormValidation",
@@ -14009,7 +13631,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14045,9 +13667,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ImportCenter",
@@ -14073,7 +13693,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14109,9 +13729,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.KanbanView",
@@ -14137,7 +13755,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14173,9 +13791,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ListView",
@@ -14201,7 +13817,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14237,9 +13853,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.LoadingStates",
@@ -14265,7 +13879,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14301,9 +13915,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.MapView",
@@ -14329,7 +13941,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14365,9 +13977,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.MediaGallery",
@@ -14393,7 +14003,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14429,9 +14039,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Messages",
@@ -14457,7 +14065,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14493,9 +14101,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Actions",
@@ -14521,7 +14127,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14557,9 +14163,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Capture",
@@ -14585,7 +14189,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14621,9 +14225,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.CRUD",
@@ -14649,7 +14251,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14685,9 +14287,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Data",
@@ -14713,7 +14313,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14749,9 +14349,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Lifecycle",
@@ -14777,7 +14375,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14813,9 +14411,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Status",
@@ -14841,7 +14437,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14877,9 +14473,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.TableView",
@@ -14905,7 +14499,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14941,9 +14535,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.TimelineView",
@@ -14969,7 +14561,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -15005,9 +14597,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Unauthorized",
@@ -15612,16 +15202,18 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "workflowBuilder"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -15642,13 +15234,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-WorkshopCheckIn",
@@ -16838,22 +16428,24 @@
       "featureMapSource": "project/spec-shots/011-Customer-LTV-Analysis.png",
       "mobileType": "B-responsive",
       "purpose": "Analyzing Customer Lifetime Value and retention metrics.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "customerLtv"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -16874,12 +16466,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -17070,7 +16661,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "jobs"
+        "appointments",
+        "jobs",
+        "serviceBays"
       ],
       "crud": {
         "create": false,
@@ -19047,22 +18640,24 @@
       "featureMapSource": "project/spec-shots/045-Quality-Control.png",
       "mobileType": "B-responsive",
       "purpose": "Final inspection process before vehicle delivery.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "qualityControl"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -19083,12 +18678,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -19537,22 +19131,24 @@
       "featureMapSource": "project/spec-shots/055-Parts-Availability.png",
       "mobileType": "B-responsive",
       "purpose": "Checking stock across multiple branches or suppliers.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "partsAvailability"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -19573,12 +19169,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -19602,22 +19197,24 @@
       "featureMapSource": "project/spec-shots/056-Parts-Auto-Reorder.png",
       "mobileType": "B-responsive",
       "purpose": "Automatic purchasing based on threshold levels.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "automatedReordering"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -19638,12 +19235,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -19899,16 +19495,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "automatedReordering"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -19929,12 +19527,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -20031,7 +19628,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -20245,16 +19842,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "partsMarketplace"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -20275,12 +19874,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -20310,16 +19908,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "dynamicPricing"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -20340,12 +19940,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -20375,16 +19974,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "intelligentPriceOptimizer"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -20405,12 +20006,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -20572,16 +20172,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "vendorSupplierPortal"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -20602,12 +20204,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -20909,16 +20510,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "purchaseTasks"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -20939,12 +20542,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21114,16 +20716,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "shipments"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21144,12 +20748,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21384,16 +20987,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "partsNetworkQuotes"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21414,12 +21019,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21449,16 +21053,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "shipments"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21479,12 +21085,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21514,16 +21119,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "procurementReports"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21544,12 +21151,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21810,16 +21416,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "technicianParts"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21840,12 +21448,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21875,16 +21482,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "technicianDocs"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21905,12 +21514,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -22152,16 +21760,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "technicianSoftware"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -22182,12 +21792,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -22357,16 +21966,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "technicianPerformance"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -22387,12 +21998,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -23141,16 +22751,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "clientProfiles"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23171,12 +22783,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -23338,16 +22949,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "clientReminders"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23368,12 +22981,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -23403,16 +23015,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "clientReviewChat"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23433,12 +23047,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -23666,16 +23279,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "portalActivity"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23696,12 +23311,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -23929,16 +23543,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "portalCommunications"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23959,12 +23575,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -23994,16 +23609,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "businessIntelligence"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24024,12 +23641,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -24059,16 +23675,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "businessIntelligenceDashboard"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24089,12 +23707,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -24124,16 +23741,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "businessHeatmaps"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24154,12 +23773,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -24189,16 +23807,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "profitAnalysis"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24219,12 +23839,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -24254,16 +23873,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "kPIDashboard"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24284,12 +23905,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25376,16 +24996,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "cashFlowStatement"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -25406,12 +25028,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25648,16 +25269,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "budgetManagement"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -25678,12 +25301,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25713,16 +25335,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "capitalManagement"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -25743,12 +25367,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -26109,16 +25732,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "lossAccount"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -26139,12 +25764,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -26174,16 +25798,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "partnersCurrentAccount"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -26204,12 +25830,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -26640,16 +26265,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "contractManagement"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -26670,12 +26297,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -27394,16 +27020,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "complianceManagement"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -27424,12 +27052,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -27670,16 +27297,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "safetyIncidents"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -27700,12 +27329,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -27735,16 +27363,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "environmentalCompliance"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -27765,12 +27395,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -27800,16 +27429,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "isoQuality"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -27830,12 +27461,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -27865,16 +27495,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "equipmentCalibration"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -27895,12 +27527,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -28135,16 +27766,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "emergingTechnologies"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -28165,12 +27798,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -28200,16 +27832,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "nextGenTechnologies"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -28230,12 +27864,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -29299,9 +28932,9 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,

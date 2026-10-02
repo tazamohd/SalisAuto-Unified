@@ -12,22 +12,22 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 72 API endpoints and 1 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 126 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
 
 | Role | Data scope | Approval ceiling | Grants in this domain |
 | --- | --- | --- | --- |
-| owner | all | unlimited | `accounting:vax` |
-| superadmin | platform | unlimited | `accounting:v` |
-| manager | branch | SAR 50,000 | `accounting:vx` |
-| accountant | all | SAR 25,000 | `accounting:vcedax` |
-| test | all | unlimited | `accounting:vcedax` |
+| owner | all | unlimited | `accounting:vax` `insurance:vax` |
+| superadmin | platform | unlimited | `accounting:v` `insurance:v` |
+| manager | branch | SAR 50,000 | `accounting:vx` `insurance:vx` |
+| accountant | all | SAR 25,000 | `accounting:vcedax` `insurance:vcedax` |
+| test | all | unlimited | `accounting:vcedax` `insurance:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
 
@@ -36,6 +36,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `expenses` | 15 | yes | yes | yes | yes | `amount_halalas` |
+| `budgets` | 17 | yes | yes | yes | yes | `planned_halalas`, `actual_halalas` |
 
 ### Relationships
 
@@ -43,6 +44,8 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- |
 | `expenses` | `org_id` | `organizations` | mandatory | FK |
 | `expenses` | `branch_id` | `branches` | optional | **convention only** |
+| `budgets` | `org_id` | `organizations` | mandatory | FK |
+| `budgets` | `branch_id` | `branches` | optional | **convention only** |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -54,6 +57,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/coa/:id` | accounting:v | generated | — | **0** |
 | GET | `/api/v1/accounting/coa/:id/history` | accounting:v | explicit | — | **0** |
 | GET | `/api/v1/accounting/coa/export` | accounting:x | generated | — | **0** |
+| GET | `/api/v1/accounting/contracts` | accounting:v | generated | — | **0** |
+| POST | `/api/v1/accounting/contracts` | accounting:c | generated | — | **0** |
+| DELETE | `/api/v1/accounting/contracts/:id` | accounting:d | generated | — | **0** |
+| GET | `/api/v1/accounting/contracts/:id` | accounting:v | generated | — | **0** |
+| PATCH | `/api/v1/accounting/contracts/:id` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/accounting/contracts/:id/history` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/accounting/contracts/bulk-delete` | accounting:d | generated | — | **0** |
+| POST | `/api/v1/accounting/contracts/bulk-update` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/accounting/contracts/export` | accounting:x | generated | — | **0** |
 | GET | `/api/v1/accounting/expenses` | accounting:v | generated | — | 5 |
 | GET | `/api/v1/accounting/expenses/:id` | accounting:v | generated | — | **0** |
 | POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | explicit | — | 2 |
@@ -64,6 +76,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:v | generated | — | **0** |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | **0** |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:x | generated | — | **0** |
+| GET | `/api/v1/accounting/partners-account` | accounting:v | generated | — | **0** |
+| POST | `/api/v1/accounting/partners-account` | accounting:c | generated | — | **0** |
+| DELETE | `/api/v1/accounting/partners-account/:id` | accounting:d | generated | — | **0** |
+| GET | `/api/v1/accounting/partners-account/:id` | accounting:v | generated | — | **0** |
+| PATCH | `/api/v1/accounting/partners-account/:id` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/accounting/partners-account/:id/history` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/accounting/partners-account/bulk-delete` | accounting:d | generated | — | **0** |
+| POST | `/api/v1/accounting/partners-account/bulk-update` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/accounting/partners-account/export` | accounting:x | generated | — | **0** |
 | GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | explicit | — | 3 |
@@ -91,6 +112,42 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/equipment-warranties/bulk-delete` | accounting:d | generated | — | **0** |
 | POST | `/api/v1/equipment-warranties/bulk-update` | accounting:e | generated | — | **0** |
 | GET | `/api/v1/equipment-warranties/export` | accounting:x | generated | — | **0** |
+| GET | `/api/v1/finance/budgets` | accounting:v | generated | — | 1 |
+| POST | `/api/v1/finance/budgets` | accounting:c | generated | — | 1 |
+| DELETE | `/api/v1/finance/budgets/:id` | accounting:d | generated | — | **0** |
+| GET | `/api/v1/finance/budgets/:id` | accounting:v | generated | — | **0** |
+| PATCH | `/api/v1/finance/budgets/:id` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/finance/budgets/:id/history` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/finance/budgets/bulk-delete` | accounting:d | generated | — | **0** |
+| POST | `/api/v1/finance/budgets/bulk-update` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/finance/budgets/export` | accounting:x | generated | — | **0** |
+| GET | `/api/v1/finance/capital-assets` | accounting:v | generated | — | 1 |
+| POST | `/api/v1/finance/capital-assets` | accounting:c | generated | — | 1 |
+| DELETE | `/api/v1/finance/capital-assets/:id` | accounting:d | generated | — | **0** |
+| GET | `/api/v1/finance/capital-assets/:id` | accounting:v | generated | — | **0** |
+| PATCH | `/api/v1/finance/capital-assets/:id` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/finance/capital-assets/:id/history` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/finance/capital-assets/bulk-delete` | accounting:d | generated | — | **0** |
+| POST | `/api/v1/finance/capital-assets/bulk-update` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/finance/capital-assets/export` | accounting:x | generated | — | **0** |
+| GET | `/api/v1/finance/cash-flow` | accounting:v | generated | — | 1 |
+| POST | `/api/v1/finance/cash-flow` | accounting:c | generated | — | 1 |
+| DELETE | `/api/v1/finance/cash-flow/:id` | accounting:d | generated | — | **0** |
+| GET | `/api/v1/finance/cash-flow/:id` | accounting:v | generated | — | **0** |
+| PATCH | `/api/v1/finance/cash-flow/:id` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/finance/cash-flow/:id/history` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/finance/cash-flow/bulk-delete` | accounting:d | generated | — | **0** |
+| POST | `/api/v1/finance/cash-flow/bulk-update` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/finance/cash-flow/export` | accounting:x | generated | — | **0** |
+| GET | `/api/v1/finance/loss-entries` | accounting:v | generated | — | 1 |
+| POST | `/api/v1/finance/loss-entries` | accounting:c | generated | — | 1 |
+| DELETE | `/api/v1/finance/loss-entries/:id` | accounting:d | generated | — | **0** |
+| GET | `/api/v1/finance/loss-entries/:id` | accounting:v | generated | — | **0** |
+| PATCH | `/api/v1/finance/loss-entries/:id` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/finance/loss-entries/:id/history` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/finance/loss-entries/bulk-delete` | accounting:d | generated | — | **0** |
+| POST | `/api/v1/finance/loss-entries/bulk-update` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/finance/loss-entries/export` | accounting:x | generated | — | **0** |
 | GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 6 |
 | POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 6 |
 | GET | `/api/v1/insurance-claims/:id` | insurance:v | generated | — | **0** |
@@ -211,8 +268,8 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **50 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **96 of 126 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence

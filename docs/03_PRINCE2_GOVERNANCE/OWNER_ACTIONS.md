@@ -1,6 +1,6 @@
 # Owner actions
 
-**Status:** NORMATIVE · **Owner:** Project owner (executive) · **Rolled up:** 2026-09-26 · **Next review:** each time a batch merges
+**Status:** NORMATIVE · **Owner:** Project owner (executive) · **Rolled up:** 2026-10-01 · **Next review:** each time a batch merges
 
 This is every open item across all tracks that only the owner can close. Engineering
 work that an agent can do is not listed here. It lives in the blockers, defects and
@@ -34,37 +34,37 @@ When a track adds an [H] or [D] item, it adds a row here in the same change.
 
 | Area | Open [H] | Open [D] | Waiting or blocked | Reported, to confirm |
 |---|---|---|---|---|
-| Security incident (DEF-001) | 6 | 2 | 0 | 1 |
+| Security incident (DEF-001) | 1 (OA-08 follow-up) | 0 | 0 | 0 |
 | Platform, CI and environments | 3 | 1 | 2 | 1 |
-| Release gates (per gate group) | — | — | 3 | — |
+| Release gates (per gate group) | — | — | 2 | — |
 | Pull requests awaiting the owner | 2 | 0 | 0 | 0 |
 | Legal, privacy and sub-processors | 3 | 7 | 3 | 0 |
 | Documentation | 0 | 2 | 0 | 0 |
-| **Total (OA items)** | **14** | **12** | **5** | **2** |
+| **Total (OA items)** | **9** | **12** | **5** | **2** |
 
 ## Do first: dated or blocking everything else
 
 | ID | | Action | Deadline or effect | Status |
 |---|---|---|---|---|
-| OA-01 | [D] | Decide whether to notify SDAIA under PDPL about the public database dump (DEF-001) | The 72-hour window from awareness (2026-09-25) closes **2026-09-28** | `OPEN` |
+| OA-01 | [D] | Decide whether to notify SDAIA under PDPL about the public database dump (DEF-001) | Decision recorded 2026-10-01: **notify** | `DONE` (decision) — filing reference owed |
 | OA-10 | [H] | Restore GitHub Actions runners: **Settings → Billing and plans → Actions** | Since the repository went private, every CI check fails in about 2 seconds with no steps run. No gate can be decided until this is fixed | `OPEN` |
-| OA-02 | [H] | Purge `audits/slsdb.sql` from git history on every branch, and from forks and mirrors | The file is **still in the tree on `main`**. #50 removes it from the tip only, and history keeps it anyway | `OPEN` |
+| OA-02 | [H] | Purge `audits/slsdb.sql` from git history on every branch, and from forks and mirrors | Residual risk accepted 2026-10-01; tip is clean; history still carries the blob | `ACCEPTED_RISK` |
 
 ## Security incident — DEF-001, the public database dump
 
-The incident record and the purge runbook are `docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md` in #50. The rotations are `ROT-001` to `ROT-004` in that branch's `SECRET_ROTATION_LOG.json`. The copy on `main` has no pending rotations, because #50 has not merged.
+The incident record and the purge runbook are `docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md`. The rotations are `ROT-001` to `ROT-004` in `project-control/SECRET_ROTATION_LOG.json`. Owner decisions of 2026-10-01 are recorded in both; `DEF-001` is closed in `project-control/DEFECTS.json`.
 
 | ID | | Action | Evidence | Status |
 |---|---|---|---|---|
-| OA-01 | [D] | PDPL (SDAIA) breach-notification decision. Record the decision and its reasoning either way | #50 owner actions; DEF-001 | `OPEN`, due 2026-09-28 |
-| OA-02 | [H] | History purge of `audits/slsdb.sql`, then ask GitHub Support to drop cached views | `audits/slsdb.sql` is present on `main`; the runbook is in #50 | `OPEN` |
-| OA-03 | [H] | `ROT-001`: rotate the SALIS-GMS `SESSION_SECRET` in every environment still running GMS, or record that GMS is decommissioned | `SECRET_ROTATION_LOG.json` on #50 | `OPEN` |
-| OA-04 | [H] | `ROT-002`: rotate every other credential in the tracked GMS `.env`, starting with the Neon database password | as above | `OPEN` |
-| OA-05 | [H] | `ROT-003`: reset the passwords of the 7 demo accounts in every system where they exist | as above | `OPEN` |
-| OA-06 | [H] | `ROT-004`: rotate the `neondb_owner` credentials, and force password resets for the 370 affected users if that database still serves anyone | as above | `OPEN` |
-| OA-07 | [D] | Decommission the legacy SALIS-GMS on Replit and Neon (sub-processors SP-06 and SP-07), or keep it and bring it under the DPA. Either choice also settles OA-03 | [Sub-processor register](../../LEGAL_REVIEW_REQUIRED.md) | `OPEN` |
-| OA-08 | [H] | Find and take down the public copies named as exposure sources: the `mnus/CDX/gpt` repositories and the `import/*` branch histories | `exposedIn` on `ROT-001` to `ROT-004` | `OPEN` |
-| OA-09 | [H] | Confirm the repository is private, and close risk R-04 in the register | #50 says it is now private. [`RISK_REGISTER.json`](../../project-control/RISK_REGISTER.json) still has R-04 `open` | `REPORTED` |
+| OA-01 | [D] | PDPL (SDAIA) breach-notification decision. Record the decision and its reasoning either way | Decision recorded 2026-10-01: **notify**. Incident doc § Notification decision | `DONE` — decision recorded; filing reference still owed when SDAIA acknowledges |
+| OA-02 | [H] | History purge of `audits/slsdb.sql`, then ask GitHub Support to drop cached views | Residual risk **accepted** by owner 2026-10-01 under private-repo containment (DEF-001 resolution). Purge/Support not obtained | `ACCEPTED_RISK` — recommended follow-up, not open gate |
+| OA-03 | [H] | `ROT-001`: rotate the SALIS-GMS `SESSION_SECRET` in every environment still running GMS, or record that GMS is decommissioned | `SECRET_ROTATION_LOG.json` ROT-001: decommissioned, recorded 2026-10-01 | `DONE` |
+| OA-04 | [H] | `ROT-002`: rotate every other credential in the tracked GMS `.env`, starting with the Neon database password | ROT-002 confirmed by owner 2026-10-01 | `DONE` |
+| OA-05 | [H] | `ROT-003`: reset the passwords of the 7 demo accounts in every system where they exist | ROT-003 confirmed by owner 2026-10-01 | `DONE` |
+| OA-06 | [H] | `ROT-004`: rotate the `neondb_owner` credentials, and force password resets for the 370 affected users if that database still serves anyone | ROT-004 confirmed by owner 2026-10-01 | `DONE` |
+| OA-07 | [D] | Decommission the legacy SALIS-GMS on Replit and Neon (sub-processors SP-06 and SP-07), or keep it and bring it under the DPA. Either choice also settles OA-03 | ROT-001 records GMS as decommissioned (owner 2026-10-01). Sub-processor register still needs the legal row updated | `DONE` for OA-03; register update remains under legal items |
+| OA-08 | [H] | Find and take down the public copies named as exposure sources: the `mnus/CDX/gpt` repositories and the `import/*` branch histories | Not done; not a gate condition under 2026-10-01 residual-risk acceptance | `OPEN` — recommended follow-up |
+| OA-09 | [H] | Confirm the repository is private, and close risk R-04 in the register | GitHub API 2026-10-01: `private: true`. R-04 set `mitigated` in `project-control/RISK_REGISTER.json` | `DONE` |
 
 ## Platform, CI and environments
 
@@ -76,7 +76,7 @@ The incident record and the purge runbook are `docs/19_SECURITY/INCIDENT_2026-09
 | OA-13 | [H] | Connect the GitHub account to the agent environment, or close R-02 if cloud sessions can already push. The Batch 11 session pushed its own branch | R-02 in [`RISK_REGISTER.json`](../../project-control/RISK_REGISTER.json) | `REPORTED` |
 | OA-14 | [D] | Choose the production host and region for the API and database (SP-11). Choose a KSA region if the DPA is to keep saying "Kingdom of Saudi Arabia" | [Sub-processor register](../../LEGAL_REVIEW_REQUIRED.md); item 3 of the legal checklist | `OPEN` |
 | OA-15 | [H] | Run a backup and restore drill against a real environment, and commit its record, to settle RB-12 | [Release gates](../30_RELEASE_CERTIFICATION/RELEASE_GATES.md) RB-12 | `BLOCKED` on OA-14 |
-| OA-16 | [H] | Provide the gate run with a Postgres that has an owner role and a non-superuser role (`DATABASE_URL`, `DATABASE_ADMIN_URL`, `JWT_SECRET`) | RB-04 to RB-08, RB-11 and RB-14 are `UNCHECKABLE` because the server suite did not run | `BLOCKED` on OA-10 (the CI job provides this) |
+| OA-16 | [H] | Provide the gate run with a Postgres that has an owner role and a non-superuser role (`DATABASE_URL`, `DATABASE_ADMIN_URL`, `JWT_SECRET`) — in CI as well as locally | Local run 2026-10-01 satisfied this (docker `salis-app` role, RLS in force; suite 2263/2290, mapped gates PASS). CI still cannot get runners (OA-10) | `OPEN` for CI; local evidence recorded |
 
 ## Release gates
 
@@ -85,9 +85,11 @@ gate. The owner removes whatever stops the check from running.
 
 | Gate | What stops it | Owner item | Status |
 |---|---|---|---|
-| RB-01, RB-02 (no P0 or P1 defect open) | On `main` there is no defect ledger for the ratified `SEVERITY_MAPPING.json` to read. #50 adds `DEFECTS.json`, which fails RB-01 on DEF-001 until OA-01 to OA-06 close | OA-18 (merge #50), then the incident items | `BLOCKED` |
-| RB-04 to RB-08, RB-11, RB-14 | The server suite did not run where the gates were computed | OA-16 | `BLOCKED` |
-| RB-12 (backup restore drill) | There is no real environment | OA-14, OA-15 | `BLOCKED` |
+| RB-01, RB-02 (no P0 or P1 defect open) | Closed once DEF-001 is closed on recorded owner decisions (private repo, residual history risk accepted, rotations confirmed, PDPL notify decision recorded) and no other open item grades P0/P1 | DEF-001 closed 2026-10-01 | **Cleared** — gates PASS on 2026-10-01 re-run |
+| RB-04 to RB-08, RB-11, RB-14 | Server suite must run under a non-superuser app role | Local Postgres `salis_app` (not superuser, not BYPASSRLS) + missing `@anthropic-ai/sdk` installed | **Cleared locally 2026-10-01** — all mapped assertions PASS; CI path still needs OA-10/OA-16 |
+| RB-09 (no critical security vulnerability) | `npm audit` must run in each workspace | npm audit ran 2026-10-01 (Windows `.cmd` spawn fixed in release-gates.mjs) | **Cleared** — 0 critical; high advisories are non-production |
+| RB-12 (backup restore drill) | There is no real environment / drill record | OA-14, OA-15 | `BLOCKED` |
+| Certification report 2026-10-01 | Measurement from gate output + owner sign-offs | `docs/30_RELEASE_CERTIFICATION/CERTIFICATION_REPORT_2026-10-01.md` | Recorded — **not certifiable** (RB-12 UNCHECKABLE; other [H] open) |
 
 ## Pull requests awaiting the owner
 

@@ -73,4 +73,12 @@ export * from './time-clock'
 export * from './staff'
 /* ── end pack U ── */
 export * from './push'
+/* ── NS3: reorder rules, shipments, quotes, purchase tasks ── */
+export * from './ns3-procurement'
 export * from './ai'
+/* ── NS4: finance, reporting, BI ── */
+export * from './ns4-finance-bi'
+/* ── NS5: customer, portal, CRM, quality, compliance ── */
+export * from './ns5-customer-compliance'
+/* ── NS6: advanced pricing, partners, workflow, integrations ── */
+export * from './ns6-advanced-pricing'

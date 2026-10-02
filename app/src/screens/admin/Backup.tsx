@@ -3,6 +3,8 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { backupDrillsApi, type BackupDrillInput, type BackupDrills } from '@/data/repository'
+import { Card } from '@/components/ui/Card'
+import { EmptyState } from '@/components/ui/States'
 import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote } from './backup-drills'
 
 /** Backup & Export (BLK-013, pack AH1).
@@ -47,7 +49,17 @@ export function Backup() {
   const body = drills.data ? (
     <>
       <BlockerBanner drills={drills.data} />
-      <DrillList drills={drills.data.drills} />
+      {drills.data.drills.length === 0 ? (
+        <Card className="p-4">
+          <EmptyState
+            icon="Database"
+            title={t('No restore drill recorded')}
+            description={t('Recorded drills appear here with their date, operator, backup, duration and outcome.')}
+          />
+        </Card>
+      ) : (
+        <DrillList drills={drills.data.drills} />
+      )}
       <RecordDrillForm
         onSubmit={(input) => record.mutate(input)}
         submitting={record.isPending}

@@ -87,6 +87,20 @@ const ARGS = new Set(process.argv.slice(2))
 const SKIP_SUITE = ARGS.has('--skip-server-suite')
 const REPORT_ONLY = ARGS.has('--report-only')
 
+/** Windows cannot spawn `npx`/`npm` without a shell — they are `.cmd` shims,
+ *  and `spawnSync('npx')` fails with ENOENT (status null, empty stderr), which
+ *  previously made every suite-backed gate UNCHECKABLE for a reason that had
+ *  nothing to do with the suite. Prefer the local vitest entry via `node` when
+ *  one exists; otherwise go through the shim with `shell: true`. */
+const IS_WIN = process.platform === 'win32'
+
+function spawnNpmLike(cmd, args, options) {
+  if (IS_WIN) {
+    return spawnSync(`${cmd}.cmd`, args, { ...options, shell: true })
+  }
+  return spawnSync(cmd, args, options)
+}
+
 const PASS = 'PASS'
 const FAIL = 'FAIL'
 const UNCHECKABLE = 'UNCHECKABLE'
@@ -190,7 +204,11 @@ async function probeAppRole() {
  * detectable.
  */
 async function runServerSuite() {
-  const command = 'npx vitest run --reporter=json --outputFile=<tmp> (in server/)'
+  const vitestEntry = join(SERVER, 'node_modules', 'vitest', 'vitest.mjs')
+  const canUseLocalVitest = existsSync(vitestEntry)
+  const command = canUseLocalVitest
+    ? `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`
+    : `npx vitest run --reporter=json --outputFile=<tmp> (in server/)`
   if (SKIP_SUITE) {
     return { ran: false, skipped: true, command, reason: 'the operator passed --skip-server-suite' }
   }
@@ -223,13 +241,22 @@ async function runServerSuite() {
 
   const outFile = join(mkdtempSync(join(tmpdir(), 'release-gates-')), 'vitest.json')
   const started = Date.now()
-  const proc = spawnSync('npx', ['vitest', 'run', '--reporter=json', `--outputFile=${outFile}`], {
-    cwd: SERVER,
-    env: process.env,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-    timeout: 20 * 60 * 1000,
-  })
+  const vitestArgs = ['run', '--reporter=json', `--outputFile=${outFile}`]
+  const proc = canUseLocalVitest
+    ? spawnSync(process.execPath, [vitestEntry, ...vitestArgs], {
+        cwd: SERVER,
+        env: process.env,
+        encoding: 'utf8',
+        maxBuffer: 256 * 1024 * 1024,
+        timeout: 20 * 60 * 1000,
+      })
+    : spawnNpmLike('npx', ['vitest', ...vitestArgs], {
+        cwd: SERVER,
+        env: process.env,
+        encoding: 'utf8',
+        maxBuffer: 256 * 1024 * 1024,
+        timeout: 20 * 60 * 1000,
+      })
   /* Re-read the role now that the migration has had its chance to create it.
    * This is the probe that matters: it describes the role the suite actually
    * connected as, not the one it was going to. */
@@ -252,13 +279,16 @@ async function runServerSuite() {
 
   const report = readJson(outFile)
   if (!report) {
+    const spawnError = proc.error ? String(proc.error.message) : null
     return {
       ran: false,
       command,
       roleProbe,
-      reason:
-        `vitest produced no JSON report (exit ${proc.status}). Last stderr: ` +
-        `${String(proc.stderr || '').trim().split('\n').slice(-4).join(' / ') || '(empty)'}`,
+      reason: spawnError
+        ? `vitest could not be spawned (${spawnError}). Last stderr: ` +
+          `${String(proc.stderr || '').trim().split('\n').slice(-4).join(' / ') || '(empty)'}`
+        : `vitest produced no JSON report (exit ${proc.status}). Last stderr: ` +
+          `${String(proc.stderr || '').trim().split('\n').slice(-4).join(' / ') || '(empty)'}`,
     }
   }
 
@@ -376,7 +406,8 @@ function npmAudit(dir, label) {
   if (!existsSync(join(dir, 'package.json'))) {
     return { name: label, ran: false, reason: 'no package.json' }
   }
-  const proc = spawnSync('npm', ['audit', '--json'], {
+  const lockfile = existsSync(join(dir, 'package-lock.json'))
+  const proc = spawnNpmLike('npm', ['audit', '--json'], {
     cwd: dir,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
@@ -386,10 +417,13 @@ function npmAudit(dir, label) {
   try {
     report = JSON.parse(proc.stdout)
   } catch {
+    const spawnError = proc.error ? String(proc.error.message) : null
     return {
       name: label,
       ran: false,
-      reason: `npm audit produced no JSON (exit ${proc.status}); offline or the lockfile is missing`,
+      reason: spawnError
+        ? `npm audit could not be spawned (${spawnError}); lockfile present: ${lockfile}`
+        : `npm audit produced no JSON (exit ${proc.status}); offline or the lockfile is missing (present: ${lockfile})`,
     }
   }
   if (report.error) {
