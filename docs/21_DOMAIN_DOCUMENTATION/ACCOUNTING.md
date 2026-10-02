@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
@@ -23,11 +23,11 @@ This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It compr
 
 | Role | Data scope | Approval ceiling | Grants in this domain |
 | --- | --- | --- | --- |
-| owner | all | unlimited | `accounting:vax` |
-| superadmin | platform | unlimited | `accounting:v` |
-| manager | branch | SAR 50,000 | `accounting:vx` |
-| accountant | all | SAR 25,000 | `accounting:vcedax` |
-| test | all | unlimited | `accounting:vcedax` |
+| owner | all | unlimited | `accounting:vax` `insurance:vax` |
+| superadmin | platform | unlimited | `accounting:v` `insurance:v` |
+| manager | branch | SAR 50,000 | `accounting:vx` `insurance:vx` |
+| accountant | all | SAR 25,000 | `accounting:vcedax` `insurance:vcedax` |
+| test | all | unlimited | `accounting:vcedax` `insurance:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
 
@@ -112,8 +112,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/equipment-warranties/bulk-delete` | accounting:d | generated | — | **0** |
 | POST | `/api/v1/equipment-warranties/bulk-update` | accounting:e | generated | — | **0** |
 | GET | `/api/v1/equipment-warranties/export` | accounting:x | generated | — | **0** |
-| GET | `/api/v1/finance/budgets` | accounting:v | generated | — | **0** |
-| POST | `/api/v1/finance/budgets` | accounting:c | generated | — | **0** |
+| GET | `/api/v1/finance/budgets` | accounting:v | generated | — | 1 |
+| POST | `/api/v1/finance/budgets` | accounting:c | generated | — | 1 |
 | DELETE | `/api/v1/finance/budgets/:id` | accounting:d | generated | — | **0** |
 | GET | `/api/v1/finance/budgets/:id` | accounting:v | generated | — | **0** |
 | PATCH | `/api/v1/finance/budgets/:id` | accounting:e | generated | — | **0** |
@@ -121,8 +121,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/finance/budgets/bulk-delete` | accounting:d | generated | — | **0** |
 | POST | `/api/v1/finance/budgets/bulk-update` | accounting:e | generated | — | **0** |
 | GET | `/api/v1/finance/budgets/export` | accounting:x | generated | — | **0** |
-| GET | `/api/v1/finance/capital-assets` | accounting:v | generated | — | **0** |
-| POST | `/api/v1/finance/capital-assets` | accounting:c | generated | — | **0** |
+| GET | `/api/v1/finance/capital-assets` | accounting:v | generated | — | 1 |
+| POST | `/api/v1/finance/capital-assets` | accounting:c | generated | — | 1 |
 | DELETE | `/api/v1/finance/capital-assets/:id` | accounting:d | generated | — | **0** |
 | GET | `/api/v1/finance/capital-assets/:id` | accounting:v | generated | — | **0** |
 | PATCH | `/api/v1/finance/capital-assets/:id` | accounting:e | generated | — | **0** |
@@ -130,8 +130,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/finance/capital-assets/bulk-delete` | accounting:d | generated | — | **0** |
 | POST | `/api/v1/finance/capital-assets/bulk-update` | accounting:e | generated | — | **0** |
 | GET | `/api/v1/finance/capital-assets/export` | accounting:x | generated | — | **0** |
-| GET | `/api/v1/finance/cash-flow` | accounting:v | generated | — | **0** |
-| POST | `/api/v1/finance/cash-flow` | accounting:c | generated | — | **0** |
+| GET | `/api/v1/finance/cash-flow` | accounting:v | generated | — | 1 |
+| POST | `/api/v1/finance/cash-flow` | accounting:c | generated | — | 1 |
 | DELETE | `/api/v1/finance/cash-flow/:id` | accounting:d | generated | — | **0** |
 | GET | `/api/v1/finance/cash-flow/:id` | accounting:v | generated | — | **0** |
 | PATCH | `/api/v1/finance/cash-flow/:id` | accounting:e | generated | — | **0** |
@@ -139,8 +139,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/finance/cash-flow/bulk-delete` | accounting:d | generated | — | **0** |
 | POST | `/api/v1/finance/cash-flow/bulk-update` | accounting:e | generated | — | **0** |
 | GET | `/api/v1/finance/cash-flow/export` | accounting:x | generated | — | **0** |
-| GET | `/api/v1/finance/loss-entries` | accounting:v | generated | — | **0** |
-| POST | `/api/v1/finance/loss-entries` | accounting:c | generated | — | **0** |
+| GET | `/api/v1/finance/loss-entries` | accounting:v | generated | — | 1 |
+| POST | `/api/v1/finance/loss-entries` | accounting:c | generated | — | 1 |
 | DELETE | `/api/v1/finance/loss-entries/:id` | accounting:d | generated | — | **0** |
 | GET | `/api/v1/finance/loss-entries/:id` | accounting:v | generated | — | **0** |
 | PATCH | `/api/v1/finance/loss-entries/:id` | accounting:e | generated | — | **0** |
@@ -268,7 +268,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **104 of 126 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **96 of 126 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

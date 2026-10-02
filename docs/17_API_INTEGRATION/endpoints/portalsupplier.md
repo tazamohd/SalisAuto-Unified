@@ -10,11 +10,11 @@
 
 # API — portalsupplier
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 4 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · 4 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/portal/suppliers` | portalsupplier:v | token | `suppliers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/portal/suppliers` | portalsupplier:v | token | `suppliers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/portal/suppliers/:id` | portalsupplier:v | token | `suppliers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/portal/suppliers/:id/history` | portalsupplier:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/portal/suppliers/export` | portalsupplier:x | token | `suppliers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

@@ -10,7 +10,7 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 104 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · 104 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -73,8 +73,8 @@
 | POST | `/api/v1/equipment-warranties/bulk-delete` | accounting:d | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/equipment-warranties/bulk-update` | accounting:e | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/equipment-warranties/export` | accounting:x | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/finance/budgets` | accounting:v | token | `budgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/finance/budgets` | accounting:c | token | `budgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/finance/budgets` | accounting:v | token | `budgets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/finance/budgets` | accounting:c | token | `budgets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/finance/budgets/:id` | accounting:d | token | `budgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/finance/budgets/:id` | accounting:v | token | `budgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/finance/budgets/:id` | accounting:e | token | `budgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -82,8 +82,8 @@
 | POST | `/api/v1/finance/budgets/bulk-delete` | accounting:d | token | `budgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/finance/budgets/bulk-update` | accounting:e | token | `budgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/finance/budgets/export` | accounting:x | token | `budgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/finance/capital-assets` | accounting:v | token | `capitalAssets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/finance/capital-assets` | accounting:c | token | `capitalAssets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/finance/capital-assets` | accounting:v | token | `capitalAssets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/finance/capital-assets` | accounting:c | token | `capitalAssets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/finance/capital-assets/:id` | accounting:d | token | `capitalAssets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/finance/capital-assets/:id` | accounting:v | token | `capitalAssets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/finance/capital-assets/:id` | accounting:e | token | `capitalAssets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -91,8 +91,8 @@
 | POST | `/api/v1/finance/capital-assets/bulk-delete` | accounting:d | token | `capitalAssets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/finance/capital-assets/bulk-update` | accounting:e | token | `capitalAssets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/finance/capital-assets/export` | accounting:x | token | `capitalAssets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/finance/cash-flow` | accounting:v | token | `cashFlowEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/finance/cash-flow` | accounting:c | token | `cashFlowEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/finance/cash-flow` | accounting:v | token | `cashFlowEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/finance/cash-flow` | accounting:c | token | `cashFlowEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/finance/cash-flow/:id` | accounting:d | token | `cashFlowEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/finance/cash-flow/:id` | accounting:v | token | `cashFlowEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/finance/cash-flow/:id` | accounting:e | token | `cashFlowEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -100,8 +100,8 @@
 | POST | `/api/v1/finance/cash-flow/bulk-delete` | accounting:d | token | `cashFlowEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/finance/cash-flow/bulk-update` | accounting:e | token | `cashFlowEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/finance/cash-flow/export` | accounting:x | token | `cashFlowEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/finance/loss-entries` | accounting:v | token | `lossEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/finance/loss-entries` | accounting:c | token | `lossEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/finance/loss-entries` | accounting:v | token | `lossEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/finance/loss-entries` | accounting:c | token | `lossEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/finance/loss-entries/:id` | accounting:d | token | `lossEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/finance/loss-entries/:id` | accounting:v | token | `lossEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/finance/loss-entries/:id` | accounting:e | token | `lossEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

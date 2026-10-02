@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
@@ -61,8 +61,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/procurement/network-quotes` | procurement:v | generated | — | **0** |
-| POST | `/api/v1/procurement/network-quotes` | procurement:c | generated | — | **0** |
+| GET | `/api/v1/procurement/network-quotes` | procurement:v | generated | — | 1 |
+| POST | `/api/v1/procurement/network-quotes` | procurement:c | generated | — | 1 |
 | DELETE | `/api/v1/procurement/network-quotes/:id` | procurement:d | generated | — | **0** |
 | GET | `/api/v1/procurement/network-quotes/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/network-quotes/:id` | procurement:e | generated | — | **0** |
@@ -79,8 +79,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | **0** |
 | POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | **0** |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:x | generated | — | **0** |
-| GET | `/api/v1/procurement/reports` | procurement:v | generated | — | 1 |
-| POST | `/api/v1/procurement/reports` | procurement:c | generated | — | 1 |
+| GET | `/api/v1/procurement/reports` | procurement:v | generated | — | 2 |
+| POST | `/api/v1/procurement/reports` | procurement:c | generated | — | 2 |
 | DELETE | `/api/v1/procurement/reports/:id` | procurement:d | generated | — | **0** |
 | GET | `/api/v1/procurement/reports/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/reports/:id` | procurement:e | generated | — | **0** |
@@ -98,8 +98,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 1 |
 | POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | **0** |
 | GET | `/api/v1/procurement/requisitions/export` | procurement:x | generated | — | **0** |
-| GET | `/api/v1/procurement/shipments` | procurement:v | generated | — | **0** |
-| POST | `/api/v1/procurement/shipments` | procurement:c | generated | — | **0** |
+| GET | `/api/v1/procurement/shipments` | procurement:v | generated | — | 1 |
+| POST | `/api/v1/procurement/shipments` | procurement:c | generated | — | 1 |
 | DELETE | `/api/v1/procurement/shipments/:id` | procurement:d | generated | — | **0** |
 | GET | `/api/v1/procurement/shipments/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/shipments/:id` | procurement:e | generated | — | **0** |
@@ -116,8 +116,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/procurement/suppliers/bulk-delete` | procurement:d | generated | — | **0** |
 | POST | `/api/v1/procurement/suppliers/bulk-update` | procurement:e | generated | — | **0** |
 | GET | `/api/v1/procurement/suppliers/export` | procurement:x | generated | — | **0** |
-| GET | `/api/v1/procurement/tasks` | procurement:v | generated | — | **0** |
-| POST | `/api/v1/procurement/tasks` | procurement:c | generated | — | **0** |
+| GET | `/api/v1/procurement/tasks` | procurement:v | generated | — | 1 |
+| POST | `/api/v1/procurement/tasks` | procurement:c | generated | — | 1 |
 | DELETE | `/api/v1/procurement/tasks/:id` | procurement:d | generated | — | **0** |
 | GET | `/api/v1/procurement/tasks/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/tasks/:id` | procurement:e | generated | — | **0** |
@@ -201,7 +201,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **53 of 64 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **47 of 64 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

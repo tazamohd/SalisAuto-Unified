@@ -14,7 +14,7 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-02
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
@@ -149,34 +149,34 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | capitalManagement | `/finance/capital-assets` | accounting | yes | 3 | 5 | 2 |
 | cashFlowStatement | `/finance/cash-flow` | accounting | yes | 3 | 4 | 1 |
 | lossAccount | `/finance/loss-entries` | accounting | yes | 3 | 5 | 1 |
-| profitAnalysis | `/bi/profit-analysis` | bi | yes | 1 | 4 | 1 |
-| businessHeatmaps | `/bi/heatmaps` | bi | yes | 3 | 4 | 1 |
-| businessIntelligence | `/bi/insights` | bi | yes | 2 | 5 | 2 |
-| businessIntelligenceDashboard | `/bi/dashboard-widgets` | bi | yes | 1 | 4 | 1 |
-| kPIDashboard | `/bi/kpi-snapshots` | bi | yes | 2 | 5 | 2 |
-| portalActivity | `/portal/activity` | portals | yes | 4 | 4 | 1 |
+| profitAnalysis | `/bi/profit-analysis` | execreports | yes | 1 | 4 | 1 |
+| businessHeatmaps | `/bi/heatmaps` | execreports | yes | 3 | 4 | 1 |
+| businessIntelligence | `/bi/insights` | execreports | yes | 2 | 5 | 2 |
+| businessIntelligenceDashboard | `/bi/dashboard-widgets` | execreports | yes | 1 | 4 | 1 |
+| kPIDashboard | `/bi/kpi-snapshots` | execreports | yes | 2 | 5 | 2 |
+| portalActivity | `/portal/activity` | dashboard | yes | 4 | 4 | 1 |
 | procurementReports | `/procurement/reports` | procurement | yes | 1 | 4 | 1 |
-| clientProfiles | `/customer/profiles` | customer | yes | 4 | 4 | 1 |
-| clientReminders | `/customer/reminders` | customer | yes | 3 | 5 | 2 |
-| clientReviewChat | `/customer/reviews` | customer | yes | 3 | 3 | 1 |
-| customerLtv | `/customer/ltv` | customer | yes | 2 | 6 | 2 |
-| isoQuality | `/quality/iso` | quality | yes | 3 | 5 | 2 |
-| qualityControl | `/quality/control` | quality | yes | 3 | 5 | 1 |
-| technicianPerformance | `/technician/performance` | workshop | yes | 2 | 5 | 1 |
-| technicianDocs | `/technician/docs` | workshop | yes | 3 | 4 | 2 |
-| technicianParts | `/technician/parts` | workshop | yes | 3 | 4 | 1 |
-| technicianSoftware | `/technician/software` | workshop | yes | 2 | 5 | 2 |
-| complianceManagement | `/compliance/management` | compliance | yes | 3 | 5 | 2 |
-| environmentalCompliance | `/compliance/environmental` | compliance | yes | 3 | 5 | 2 |
+| clientProfiles | `/customer/profiles` | customers | yes | 4 | 4 | 1 |
+| clientReminders | `/customer/reminders` | customers | yes | 3 | 5 | 2 |
+| clientReviewChat | `/customer/reviews` | customers | yes | 3 | 3 | 1 |
+| customerLtv | `/customer/ltv` | customers | yes | 2 | 6 | 2 |
+| isoQuality | `/quality/iso` | jobcards | yes | 3 | 5 | 2 |
+| qualityControl | `/quality/control` | jobcards | yes | 3 | 5 | 1 |
+| technicianPerformance | `/technician/performance` | technicians | yes | 2 | 5 | 1 |
+| technicianDocs | `/technician/docs` | technicians | yes | 3 | 4 | 2 |
+| technicianParts | `/technician/parts` | technicians | yes | 3 | 4 | 1 |
+| technicianSoftware | `/technician/software` | technicians | yes | 2 | 5 | 2 |
+| complianceManagement | `/compliance/management` | admin | yes | 3 | 5 | 2 |
+| environmentalCompliance | `/compliance/environmental` | admin | yes | 3 | 5 | 2 |
 | contractManagement | `/accounting/contracts` | accounting | yes | 2 | 5 | 2 |
-| dynamicPricing | `/parts/dynamic-pricing` | parts | yes | 2 | 4 | 2 |
-| emergingTechnologies | `/emerging/technologies` | emerging | yes | 2 | 5 | 3 |
-| equipmentCalibration | `/compliance/equipment-calibration` | compliance | yes | 3 | 5 | 1 |
+| dynamicPricing | `/parts/dynamic-pricing` | inventory | yes | 2 | 4 | 2 |
+| emergingTechnologies | `/emerging/technologies` | ai | yes | 2 | 5 | 3 |
+| equipmentCalibration | `/compliance/equipment-calibration` | admin | yes | 3 | 5 | 1 |
 | intelligentPriceOptimizer | `/ai/price-optimizer` | ai | yes | 2 | 5 | 1 |
-| nextGenTechnologies | `/emerging/next-gen` | emerging | yes | 2 | 5 | 3 |
+| nextGenTechnologies | `/emerging/next-gen` | ai | yes | 2 | 5 | 3 |
 | partnersCurrentAccount | `/accounting/partners-account` | accounting | yes | 2 | 5 | 2 |
-| partsMarketplace | `/parts/marketplace` | parts | yes | 4 | 5 | 2 |
-| portalCommunications | `/portals/communications` | portals | yes | 3 | 6 | 2 |
-| safetyIncidents | `/compliance/safety-incidents` | compliance | yes | 3 | 6 | 3 |
+| partsMarketplace | `/parts/marketplace` | inventory | yes | 4 | 5 | 2 |
+| portalCommunications | `/portals/communications` | dashboard | yes | 3 | 6 | 2 |
+| safetyIncidents | `/compliance/safety-incidents` | admin | yes | 3 | 6 | 3 |
 | workflowBuilder | `/admin/workflow-builder` | admin | yes | 2 | 5 | 2 |
-| partsAvailability | `/parts/availability` | parts | yes | 3 | 5 | 1 |
+| partsAvailability | `/parts/availability` | inventory | yes | 3 | 5 | 1 |
