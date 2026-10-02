@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-02
 
-413 spec files containing 4246 test cases.
+414 spec files containing 4251 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 318 | 2948 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 319 | 2953 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 16 | 241 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 14 | 201 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 129 | 1796 |
-| app | 234 | 2053 |
+| server | 129 | 1798 |
+| app | 235 | 2056 |
 | browser | 50 | 397 |
 
 ## Suites
@@ -305,6 +305,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/crm-api.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/customer-app-contract-parity.test.ts` | CONTRACT | 2 | — |
 | `app/tests/unit/dashboard-metrics.test.ts` | UNIT_OR_API | 6 | — |
+| `app/tests/unit/default-services.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/derivations.test.ts` | UNIT_OR_API | 13 | owner, advisor, technician, accountant |
 | `app/tests/unit/estimate-otp-api.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/format.test.ts` | UNIT_OR_API | 7 | — |
@@ -339,7 +340,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/appointment-reminders.test.ts` | UNIT_OR_API | 11 | frontdesk, customer, accountant, technician, owner |
 | `server/tests/approvals-queue.test.ts` | UNIT_OR_API | 13 | manager, advisor, technician, owner, accountant, procurement, hr |
 | `server/tests/audit-log-read.test.ts` | UNIT_OR_API | 7 | technician, owner, customer |
-| `server/tests/auth-test-account.test.ts` | UNIT_OR_API | 23 | test, superadmin, technician, customer, accountant, manager, owner, supplier |
+| `server/tests/auth-test-account.test.ts` | UNIT_OR_API | 25 | test, superadmin, technician, customer, accountant, manager, owner, supplier |
 | `server/tests/auth.test.ts` | UNIT_OR_API | 47 | owner, manager, technician, frontdesk, parts, superadmin, customer, supplier, test |
 | `server/tests/authz-matrix.test.ts` | SECURITY | 20 | owner, accountant, manager, superadmin, qc, technician |
 | `server/tests/authz-sod.test.ts` | SECURITY | 7 | manager, qc, parts |

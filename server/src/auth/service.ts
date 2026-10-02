@@ -20,6 +20,7 @@ import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   ORGANIZATION_KIND_META,
+  defaultServicesFor,
   ROLE_IDS,
   roleId,
   scopeOf,
@@ -29,7 +30,7 @@ import {
   type RoleId,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
-import { branches, customers, organizations, technicians, users } from '../db/schema'
+import { branches, customers, organizations, services, technicians, users } from '../db/schema'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
@@ -704,6 +705,7 @@ export function createAuthService(deps: AuthDeps) {
       const orgId = ulid()
       const branchId = ulid()
       const userId = ulid()
+      const defaultServices = defaultServicesFor(kind)
 
       const created = await withAuthPlane(db, async (tx) => {
         await tx.insert(organizations).values({
@@ -738,6 +740,24 @@ export function createAuthService(deps: AuthDeps) {
             updatedBy: userId,
           })
           .returning()
+        /* A garage opens with the design's eight services, so its first
+         * booking has a list to pick from; see `DEFAULT_GARAGE_SERVICES`.
+         * Org-wide (no branch), so every branch's picker reads them. In the
+         * same transaction as the organization: a workshop with no services
+         * is a half-registered one. */
+        if (defaultServices.length > 0) {
+          await tx.insert(services).values(
+            defaultServices.map((service) => ({
+              id: ulid(),
+              orgId,
+              branchId: null,
+              icon: service.icon,
+              label: service.label,
+              createdBy: userId,
+              updatedBy: userId,
+            })),
+          )
+        }
         return toUser(row as UserRow)
       })
 
@@ -749,7 +769,7 @@ export function createAuthService(deps: AuthDeps) {
           action: 'create',
           entity: 'organization',
           entityId: orgId,
-          after: { event: 'registered', name: orgName, kind, branchId },
+          after: { event: 'registered', name: orgName, kind, branchId, defaultServices: defaultServices.length },
           ...facts,
         })
         await writeAudit(tx, {
