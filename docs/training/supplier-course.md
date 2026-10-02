@@ -335,7 +335,7 @@ Upon completing this course, the Supplier will be able to:
 |--------|---------------------------------|----------|-----------------------------------------|
 | 1      | Registration & Catalog          | 60 min   | Self-service catalog management         |
 | 2      | Order Management                | 60 min   | Full PO lifecycle with delivery tracking|
-| 3      | Invoicing & Payment Tracking    | 60 min   | ZATCA-compliant invoicing and payments  |
+| 3      | Invoicing & Payment Tracking    | 60 min   | ZATCA e-invoicing and payments          |
 
 ### 5.1 Support Resources
 

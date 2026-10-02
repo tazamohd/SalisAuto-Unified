@@ -25,7 +25,7 @@ Title EN "Approve an estimate from your phone." AR "اعتمد عرض السعر
 
 ## YouTube description
 
-EN: The SALIS AUTO customer app: live stage tracking, estimate approval with SMS-verified e-signature, messages to the advisor, and the invoice with its ZATCA QR. Demo data throughout. Book a demo: salisauto.app
+EN: The SALIS AUTO customer app: live stage tracking, estimate approval from the phone (the one-time code needs an SMS provider connected), messages to the advisor, and the invoice with its ZATCA QR. Demo data throughout. Book a demo: salisauto.app
 
 AR: تطبيق العميل في SALIS AUTO: متابعة المراحل لحظياً، اعتماد عرض السعر بتوقيع إلكتروني بعد رمز الرسالة، رسائل إلى المستشار، والفاتورة برمز الهيئة. بيانات تجريبية طوال الفيديو. احجز عرضاً: salisauto.app
 

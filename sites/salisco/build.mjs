@@ -21,8 +21,8 @@ const PAGES = [
     desc: ['SALISCO builds operational software for Saudi Arabia on one backbone: Arabic, ZATCA, SAR and an audit trail. Four product lines: Garage, Spare Parts, Fleet, Insurance.',
            'ساليسكو تبني برمجيات تشغيلية للمملكة على أساس واحد: العربية، الهيئة، الريال، وسجل التدقيق. أربعة خطوط: الورشة، قطع الغيار، الأساطيل، التأمين.'] },
   { path: 'products/garage.html', key: 'garage', title: ['SALIS Garage', 'SALIS Garage'],
-    desc: ['SALIS Garage is workshop management for Saudi workshops, shipping today as SALIS AUTO: check-in to invoice, ZATCA e-invoicing, Arabic and English, one audit trail.',
-           'SALIS Garage هو إدارة الورش للورش السعودية، يعمل اليوم باسم SALIS AUTO: من الاستقبال إلى الفاتورة، فوترة إلكترونية، عربي وإنجليزي، سجل تدقيق واحد.'] },
+    desc: ['SALIS Garage is workshop management for Saudi workshops, built and tested as SALIS AUTO, pre-launch: check-in to invoice, ZATCA e-invoicing, Arabic and English, one audit trail.',
+           'SALIS Garage هو إدارة الورش للورش السعودية، مبني ومُختبَر باسم SALIS AUTO، قبل الإطلاق: من الاستقبال إلى الفاتورة، فوترة إلكترونية، عربي وإنجليزي، سجل تدقيق واحد.'] },
   { path: 'products/spare-parts.html', key: 'parts', title: ['SALIS Spare Parts', 'SALIS Spare Parts'],
     desc: ['SALIS Spare Parts is the supplier network inside SALIS AUTO: catalogue, price comparison, purchase orders, automatic reorder and the supplier portal.',
            'SALIS Spare Parts هي شبكة الموردين داخل SALIS AUTO: الكتالوج، مقارنة الأسعار، أوامر الشراء، إعادة الطلب تلقائياً، وبوابة الموردين.'] },
@@ -108,7 +108,7 @@ function footer(page) {
     <div>
       <span class="k">${t('Family', 'العائلة')}</span>
       <ul>
-        <li><a href="${r}products/garage.html" dir="ltr">SALIS Garage</a> <em>${t('shipping', 'متاح')}</em></li>
+        <li><a href="${r}products/garage.html" dir="ltr">SALIS Garage</a> <em>${t('pre-launch', 'قبل الإطلاق')}</em></li>
         <li><a href="${r}products/spare-parts.html" dir="ltr">SALIS Spare Parts</a> <em>${t('in SALIS AUTO', 'داخل SALIS AUTO')}</em></li>
         <li><a href="${r}products/fleet.html" dir="ltr">SALIS Fleet</a> <em>${t('in SALIS AUTO', 'داخل SALIS AUTO')}</em></li>
         <li><a href="${r}products/insurance.html" dir="ltr">SALIS Insurance</a> <em>${t('planned', 'مخطط')}</em></li>
@@ -275,7 +275,7 @@ function tabs(items, label) {
 
 /* ---------------------------------------------------------------- home sections */
 const lineCards = [
-  { id: 'garage', href: 'products/garage.html', st: chip('Shipping as SALIS AUTO', 'متاح باسم SALIS AUTO', 'live'), name: 'SALIS Garage',
+  { id: 'garage', href: 'products/garage.html', st: chip('Built as SALIS AUTO — pre-launch', 'مبني باسم SALIS AUTO — قبل الإطلاق', 'live'), name: 'SALIS Garage',
     p: t('Workshop management, Saudi standard. The full lifecycle from check-in to delivery, finance and ZATCA e-invoicing, a customer app, and portals for technicians and suppliers.', 'إدارة ورش السيارات بمعيار سعودي. دورة الورشة كاملة من الاستقبال إلى التسليم، المالية والفوترة الإلكترونية، تطبيق للعملاء، وبوابات للفنيين والموردين.'),
     more: t('Read about Garage', 'اقرأ عن الورشة'), mock: mockGarage },
   { id: 'parts', href: 'products/spare-parts.html', st: chip('In SALIS AUTO today', 'داخل SALIS AUTO اليوم', 'in'), name: 'SALIS Spare Parts',
@@ -304,7 +304,7 @@ const backboneTabs = tabs([
   { label: ['One audit row', 'سطر تدقيق واحد'], panel: `<div class="tp"><div><h3>${t('Actor, before, after and request id, written in the same transaction as the change.', 'الفاعل والقيمة قبل وبعد ورقم الطلب، تُكتب في المعاملة نفسها مع التغيير.')}</h3><p>${t('Traceability is enforced by the database, not promised by the copy. Every mutation across every product line writes its audit row in the transaction that made it, so “who changed this” always has an answer and a request id to quote.', 'التتبع تفرضه قاعدة البيانات لا يعِد به النص. كل تعديل عبر كل خط منتج يكتب سطر تدقيقه في المعاملة نفسها التي أحدثته، فلسؤال «من غيّر هذا» جواب دائماً ورقم طلب يُقتبس.')}</p></div>${bez(mockAudit)}</div>` },
 ], 'The backbone every product shares');
 
-const roleGrid = (rows) => `<div class="rg">${rows.map(([line, cls, en, ar]) => `<div class="rgi"><b dir="ltr" translate="no">${line}</b><span class="st ${cls}">${cls === 'plan' ? t('Planned', 'مخطط') : cls === 'live' ? t('Shipping', 'متاح') : t('In SALIS AUTO', 'داخل SALIS AUTO')}</span><p>${t(en, ar)}</p></div>`).join('')}</div>`;
+const roleGrid = (rows) => `<div class="rg">${rows.map(([line, cls, en, ar]) => `<div class="rgi"><b dir="ltr" translate="no">${line}</b><span class="st ${cls}">${cls === 'plan' ? t('Planned', 'مخطط') : cls === 'live' ? t('Built — pre-launch', 'مبني — قبل الإطلاق') : t('In SALIS AUTO', 'داخل SALIS AUTO')}</span><p>${t(en, ar)}</p></div>`).join('')}</div>`;
 
 const rolesTabs = tabs([
   { label: ['Owner', 'المالك'], panel: roleGrid([
@@ -328,7 +328,7 @@ const rolesTabs = tabs([
   { label: ['Accountant', 'المحاسب'], panel: roleGrid([
     ['SALIS Garage', 'live', 'ZATCA correctness, journals from invoices, and an audit trail that answers who changed this.', 'صحة الامتثال للهيئة، وقيود من الفواتير، وسجل تدقيق يجيب عن سؤال من غيّر هذا.'],
     ['SALIS Spare Parts', 'in', 'Stock value and cost of parts sold reconcile to the ledger by construction.', 'قيمة المخزون وتكلفة القطع المباعة تتطابق مع الدفتر بحكم البناء.'],
-    ['SALIS Fleet', 'in', 'One consolidated invoice per contract period, itemised per vehicle, ZATCA-compliant.', 'فاتورة موحدة لكل فترة عقد، مفصّلة لكل مركبة، متوافقة مع الهيئة.'],
+    ['SALIS Fleet', 'in', 'One consolidated e-invoice per contract period, itemised per vehicle.', 'فاتورة إلكترونية موحدة لكل فترة عقد، مفصّلة لكل مركبة.'],
     ['SALIS Insurance', 'plan', 'Two invoices, two payers, one job card, one audit trail. Planned.', 'فاتورتان، ودافعان، وبطاقة عمل واحدة، وسجل تدقيق واحد. مخطط.'],
   ]) },
   { label: ['Fleet manager', 'مدير الأسطول'], panel: roleGrid([
@@ -341,14 +341,14 @@ const rolesTabs = tabs([
 
 const proofCards = `
 <div class="pgrid">
-  <div class="pc bezel"><div class="core"><div class="pair" dir="ltr"><span class="from">48 h</span><span class="to">4 h</span></div><div class="what">${t('Estimate approval', 'اعتماد عرض السعر')}</div><div class="base">${t('Baseline: paper estimates signed at the counter.', 'الأساس: عروض أسعار ورقية تُوقَّع عند الكاونتر.')}</div></div></div>
-  <div class="pc bezel"><div class="core"><div class="pair" dir="ltr"><span class="from">15 min</span><span class="to">2 min</span></div><div class="what">${t('Invoice at the counter', 'الفاتورة عند الكاونتر')}</div><div class="base">${t('Baseline: handwritten invoice copied to a spreadsheet at day’s end.', 'الأساس: فاتورة بخط اليد تُنسخ إلى جدول في نهاية اليوم.')}</div></div></div>
-  <div class="pc bezel"><div class="core"><div class="pair" dir="ltr"><span class="to">+25%</span></div><div class="what">${t('Workshop throughput', 'إنتاجية الورشة')}</div><div class="base">${t('Measured across deployments against each workshop’s prior twelve months.', 'مقاسة عبر عمليات التشغيل مقارنة بالاثني عشر شهراً السابقة لكل ورشة.')}</div></div></div>
+  <div class="pc bezel"><div class="core"><div class="pair" dir="ltr"><span class="to">1</span></div><div class="what">${t('Job card from check-in to invoice', 'بطاقة عمل من الاستقبال إلى الفاتورة')}</div><div class="base">${t('Each stage is gated by the one before it.', 'كل مرحلة مشروطة بسابقتها.')}</div></div></div>
+  <div class="pc bezel"><div class="core"><div class="pair" dir="ltr"><span class="to">14</span></div><div class="what">${t('Business roles', 'دوراً وظيفياً')}</div><div class="base">${t('Each with its own permissions and spending limit.', 'لكل دور صلاحياته وسقف اعتماده.')}</div></div></div>
+  <div class="pc bezel"><div class="core"><div class="pair" dir="ltr"><span class="to">13</span></div><div class="what">${t('Domains on one record', 'مجالاً على سجل واحد')}</div><div class="base">${t('Workshop, parts, finance, CRM, HR and more, writing to one ledger.', 'الورشة والقطع والمالية وإدارة العملاء والموارد البشرية وغيرها، في دفتر واحد.')}</div></div></div>
 </div>`;
 
 const roadmap = (r = '') => `
 <ol class="road">
-  <li><a href="${r}products/garage.html" dir="ltr" translate="no">SALIS Garage</a>${chip('Shipping', 'متاح', 'live')}<p>${t('Workshops sign in today, as SALIS AUTO. Releases are announced on the SALIS AUTO accounts, with release notes.', 'تسجّل الورش الدخول اليوم باسم SALIS AUTO. تُعلن الإصدارات على حسابات SALIS AUTO مع ملاحظات الإصدار.')}</p></li>
+  <li><a href="${r}products/garage.html" dir="ltr" translate="no">SALIS Garage</a>${chip('Built — pre-launch', 'مبني — قبل الإطلاق', 'live')}<p>${t('Built and tested as SALIS AUTO, pre-launch. Releases will be announced on the SALIS AUTO accounts, with release notes.', 'مبني ومُختبَر باسم SALIS AUTO، قبل الإطلاق. ستُعلن الإصدارات على حسابات SALIS AUTO مع ملاحظات الإصدار.')}</p></li>
   <li><a href="${r}products/spare-parts.html" dir="ltr" translate="no">SALIS Spare Parts</a>${chip('In SALIS AUTO', 'داخل SALIS AUTO', 'in')}<p>${t('Available to every SALIS AUTO workshop. Access for buyers outside the workshop is planned, with no date promised.', 'متاح لكل ورشة على SALIS AUTO. الوصول لمشترين من خارج الورشة مخطط، دون وعد بتاريخ.')}</p></li>
   <li><a href="${r}products/fleet.html" dir="ltr" translate="no">SALIS Fleet</a>${chip('In SALIS AUTO', 'داخل SALIS AUTO', 'in')}<p>${t('Available inside SALIS AUTO. A standalone product for fleet managers who do not run a workshop is planned, with no date promised.', 'متاح داخل SALIS AUTO. منتج مستقل لمديري الأساطيل الذين لا يديرون ورشة مخطط، دون وعد بتاريخ.')}</p></li>
   <li><a href="${r}products/insurance.html" dir="ltr" translate="no">SALIS Insurance</a>${chip('Planned', 'مخطط', 'plan')}<p>${t('Not available. Described here so the family is complete and honest. Insurers and workshops who want to shape it are the first people we want to hear from.', 'غير متاح. يُذكر هنا لتكون العائلة كاملة وصادقة. شركات التأمين والورش الراغبة في تشكيله أول من نريد سماعهم.')}</p></li>
@@ -358,9 +358,9 @@ const faqList = (items) => `<div class="faq">${items.map(([q, qa, a, aa]) => `<d
 
 const homeFaq = faqList([
   ['Is SALISCO a product or a company?', 'هل ساليسكو منتج أم شركة؟', 'A company in Riyadh with one engineering backbone and four product lines. The product a workshop uses today is SALIS AUTO, which is the Garage line.', 'شركة في الرياض بأساس هندسي واحد وأربعة خطوط منتجات. المنتج الذي تستخدمه الورشة اليوم هو SALIS AUTO، وهو خط الورشة.'],
-  ['Which lines can I sign in to today?', 'أي الخطوط يمكنني تسجيل الدخول إليها اليوم؟', 'Garage, as SALIS AUTO. Spare Parts and Fleet run inside it, so a SALIS AUTO workshop already has them. Insurance is planned and not available.', 'الورشة، باسم SALIS AUTO. قطع الغيار والأساطيل تعمل داخله، فأي ورشة على SALIS AUTO تملكهما. التأمين مخطط وغير متاح.'],
+  ['Which lines are built?', 'أي الخطوط مبنية؟', 'Garage, as SALIS AUTO: built and tested, pre-launch. Spare Parts and Fleet are built inside it, so a SALIS AUTO workshop will have them. Insurance is planned and not available.', 'الورشة، باسم SALIS AUTO: مبنية ومُختبَرة، قبل الإطلاق. قطع الغيار والأساطيل مبنية داخله، فأي ورشة على SALIS AUTO ستملكهما. التأمين مخطط وغير متاح.'],
   ['Do the lines share data, or integrate?', 'هل تتشارك الخطوط البيانات أم تتكامل؟', 'They share one ledger. An estimate, a purchase order, a fleet contract and a claim are rows in one system, and every change writes its audit row in the same transaction.', 'تتشارك دفتراً واحداً. عرض السعر وأمر الشراء وعقد الأسطول والمطالبة سطور في نظام واحد، وكل تغيير يكتب سطر تدقيقه في المعاملة نفسها.'],
-  ['Where do the numbers on this page come from?', 'من أين تأتي الأرقام في هذه الصفحة؟', 'From SALIS AUTO deployments, each quoted with its baseline. A number without a baseline does not appear here.', 'من عمليات تشغيل SALIS AUTO، وكل رقم مذكور مع أساس قياسه. الرقم بلا أساس لا يظهر هنا.'],
+  ['Where do the numbers on this page come from?', 'من أين تأتي الأرقام في هذه الصفحة؟', 'They are facts about the product, not results. SALIS AUTO is pre-launch, so there are no measured results yet; when there are, each will carry its baseline.', 'هي حقائق عن المنتج، لا نتائج. SALIS AUTO قبل الإطلاق، فلا نتائج مقاسة بعد؛ وحين توجد سيحمل كل منها أساس قياسه.'],
   ['Does it work in Arabic?', 'هل يعمل بالعربية؟', 'Arabic is written first and rendered right-to-left, with English beside it. Compliance terms keep their official Arabic forms.', 'العربية تُكتب أولاً وتُعرض من اليمين إلى اليسار، والإنجليزية بجانبها. مصطلحات الامتثال تحتفظ بصيغها العربية الرسمية.'],
   ['How do I see it?', 'كيف أراه؟', 'Book a 20-minute SALIS AUTO demo, in Arabic or English, on a job card from your own floor. For the company, insurers and partnerships, write to SALISCO.', 'احجز عرض SALIS AUTO لعشرين دقيقة، بالعربية أو الإنجليزية، على بطاقة عمل من ورشتك. لشؤون الشركة وشركات التأمين والشراكات، راسل ساليسكو.'],
 ]);
@@ -392,9 +392,9 @@ const home = `
 </section>
 
 <section class="wrap stack" id="family" aria-labelledby="fam-h">
-  <div class="sec-head"><div class="eyebrow">${t('The family', 'العائلة')}</div><h2 id="fam-h">${t('One family. Four products. Status stated on every line.', 'عائلة واحدة. أربعة منتجات. الحالة مذكورة في كل سطر.')}</h2><p>${t('Garage is what a workshop signs in to today. Spare Parts and Fleet ship inside it. Insurance is planned and is described as planned.', 'الورشة هي ما تسجّل الورش الدخول إليه اليوم. قطع الغيار والأساطيل تعمل داخلها. التأمين مخطط ويوصف بأنه مخطط.')}</p></div>
+  <div class="sec-head"><div class="eyebrow">${t('The family', 'العائلة')}</div><h2 id="fam-h">${t('One family. Four products. Status stated on every line.', 'عائلة واحدة. أربعة منتجات. الحالة مذكورة في كل سطر.')}</h2><p>${t('Garage is built and tested, pre-launch. Spare Parts and Fleet are built inside it. Insurance is planned and is described as planned.', 'الورشة مبنية ومُختبَرة، قبل الإطلاق. قطع الغيار والأساطيل مبنية داخلها. التأمين مخطط ويوصف بأنه مخطط.')}</p></div>
   ${stackCards()}
-  <div class="note">${t('Product lines confirmed by the owner on 4 September 2026. Statuses describe what a workshop can sign in to today, not the roadmap.', 'خطوط المنتجات كما أكدها المالك في ٤ سبتمبر ٢٠٢٦. تصف الحالات ما تستطيع الورشة تسجيل الدخول إليه اليوم، لا خارطة الطريق.')}</div>
+  <div class="note">${t('Product lines confirmed by the owner on 4 September 2026. Statuses describe what is built and tested before launch, not the roadmap.', 'خطوط المنتجات كما أكدها المالك في ٤ سبتمبر ٢٠٢٦. تصف الحالات ما هو مبني ومُختبَر قبل الإطلاق، لا خارطة الطريق.')}</div>
 </section>
 
 <section class="wrap" id="backbone" aria-labelledby="bb-h">
@@ -408,12 +408,12 @@ const home = `
 </div></section>
 
 <section class="wrap" id="roles" aria-labelledby="roles-h">
-  <div class="sec-head"><div class="eyebrow">${t('Who it is for', 'لمن هو')}</div><h2 id="roles-h">${t('Judged on whether it survives the floor.', 'يُحكم عليه بما إذا كان يصمد على أرض الورشة.')}</h2><p>${t('Pick a role. Each line says what that person gets from it, and whether it ships today.', 'اختر دوراً. كل خط يقول ما الذي يحصل عليه هذا الشخص منه، وهل هو متاح اليوم.')}</p></div>
+  <div class="sec-head"><div class="eyebrow">${t('Who it is for', 'لمن هو')}</div><h2 id="roles-h">${t('Judged on whether it survives the floor.', 'يُحكم عليه بما إذا كان يصمد على أرض الورشة.')}</h2><p>${t('Pick a role. Each line says what that person gets from it, and whether it is built yet.', 'اختر دوراً. كل خط يقول ما الذي يحصل عليه هذا الشخص منه، وهل هو مبني بعد.')}</p></div>
   ${rolesTabs}
 </section>
 
 <section class="wrap" id="proof" aria-labelledby="proof-h">
-  <div class="sec-head"><div class="eyebrow">${t('Results from SALIS AUTO deployments', 'نتائج من تشغيل SALIS AUTO')}</div><h2 id="proof-h">${t('Numbers carry their baseline or they do not appear.', 'الأرقام تحمل أساس قياسها أو لا تظهر.')}</h2></div>
+  <div class="sec-head"><div class="eyebrow">${t('SALIS AUTO: built and tested — pre-launch', 'SALIS AUTO: مبني ومُختبَر — قبل الإطلاق')}</div><h2 id="proof-h">${t('Facts about the product, not results. No workshop runs it in production yet.', 'حقائق عن المنتج، لا نتائج. لا تشغّله أي ورشة في الإنتاج بعد.')}</h2></div>
   ${proofCards}
 </section>
 
@@ -440,11 +440,11 @@ const home = `
 
 /* ---------------------------------------------------------------- product pages */
 function productPage(o) {
-  const shipsList = `<ul class="ships">${o.ships.map(([en, ar, cls]) => `<li><span class="st ${cls}">${cls === 'live' ? t('Shipping', 'متاح') : cls === 'in' ? t('In SALIS AUTO', 'داخل SALIS AUTO') : cls === 'cfg' ? t('Requires configuration', 'يتطلب إعداداً') : t('Planned', 'مخطط')}</span><span>${t(en, ar)}</span></li>`).join('')}</ul>`;
-  const connects = `<div class="connect">${o.connects.map(([name, href, cls, en, ar]) => `<a class="bezel" href="${href}"><span class="core"><b dir="ltr" translate="no">${name}</b><span class="st ${cls}">${cls === 'live' ? t('Shipping', 'متاح') : cls === 'in' ? t('In SALIS AUTO', 'داخل SALIS AUTO') : t('Planned', 'مخطط')}</span><p>${t(en, ar)}</p></span></a>`).join('')}</div>`;
+  const shipsList = `<ul class="ships">${o.ships.map(([en, ar, cls]) => `<li><span class="st ${cls}">${cls === 'live' ? t('Built — pre-launch', 'مبني — قبل الإطلاق') : cls === 'in' ? t('In SALIS AUTO', 'داخل SALIS AUTO') : cls === 'cfg' ? t('Requires configuration', 'يتطلب إعداداً') : t('Planned', 'مخطط')}</span><span>${t(en, ar)}</span></li>`).join('')}</ul>`;
+  const connects = `<div class="connect">${o.connects.map(([name, href, cls, en, ar]) => `<a class="bezel" href="${href}"><span class="core"><b dir="ltr" translate="no">${name}</b><span class="st ${cls}">${cls === 'live' ? t('Built — pre-launch', 'مبني — قبل الإطلاق') : cls === 'in' ? t('In SALIS AUTO', 'داخل SALIS AUTO') : t('Planned', 'مخطط')}</span><p>${t(en, ar)}</p></span></a>`).join('')}</div>`;
   const body = tabs([
     { label: ['Overview', 'نظرة عامة'], panel: `<div class="tp"><div><h3>${o.whatH}</h3><ul class="facts">${o.facts.map(([en, ar]) => `<li>${t(en, ar)}</li>`).join('')}</ul></div>${bez(o.mock2 || o.mock)}</div>` },
-    { label: ['What ships today', 'ما هو متاح اليوم'], panel: `<div class="tp one"><div><h3>${o.shipsH}</h3><p class="lead">${o.status}</p>${shipsList}</div></div>` },
+    { label: ['What is built', 'ما هو مبني'], panel: `<div class="tp one"><div><h3>${o.shipsH}</h3><p class="lead">${o.status}</p>${shipsList}</div></div>` },
     { label: ['Who it is for', 'لمن هو'], panel: `<div class="roles">${o.roles.map(([r, ra, d, da]) => `<div><b>${t(r, ra)}</b><p>${t(d, da)}</p></div>`).join('')}</div>` },
     { label: ['How it connects', 'كيف يرتبط'], panel: `<div class="tp one"><div><h3>${t('Same ledger, no seams.', 'الدفتر نفسه، بلا فواصل.')}</h3><p class="lead">${o.connectP}</p>${connects}</div></div>` },
     { label: ['FAQ', 'أسئلة'], panel: faqList(o.faq) },
@@ -469,7 +469,7 @@ function productPage(o) {
   ${body}
 </section>
 
-${o.proof ? `<section class="wrap" id="proof" aria-labelledby="proof-h"><div class="sec-head"><div class="eyebrow">${t('Results from SALIS AUTO deployments', 'نتائج من تشغيل SALIS AUTO')}</div><h2 id="proof-h">${t('Numbers carry their baseline or they do not appear.', 'الأرقام تحمل أساس قياسها أو لا تظهر.')}</h2></div>${proofCards}</section>` : ''}
+${o.proof ? `<section class="wrap" id="proof" aria-labelledby="proof-h"><div class="sec-head"><div class="eyebrow">${t('SALIS AUTO: built and tested — pre-launch', 'SALIS AUTO: مبني ومُختبَر — قبل الإطلاق')}</div><h2 id="proof-h">${t('Facts about the product, not results. No workshop runs it in production yet.', 'حقائق عن المنتج، لا نتائج. لا تشغّله أي ورشة في الإنتاج بعد.')}</h2></div>${proofCards}</section>` : ''}
 
 <section class="wrap" aria-labelledby="fam2-h">
   <div class="sec-head"><div class="eyebrow">${t('The rest of the family', 'بقية العائلة')}</div><h2 id="fam2-h">${t('Four lines, one backbone.', 'أربعة خطوط، أساس واحد.')}</h2></div>
@@ -485,26 +485,26 @@ ${o.proof ? `<section class="wrap" id="proof" aria-labelledby="proof-h"><div cla
 
 const garage = productPage({
   name: 'SALIS Garage',
-  eyebrow: t('Workshop management · shipping as SALIS AUTO', 'إدارة الورش · متاح باسم SALIS AUTO'),
+  eyebrow: t('Workshop management · SALIS AUTO, pre-launch', 'إدارة الورش · SALIS AUTO، قبل الإطلاق'),
   lede: t('Workshop management, Saudi standard. One job card carries the vehicle from check-in to delivery, and the invoice at the end is the sum of what happened, with the ZATCA QR and hash already on it.', 'إدارة ورش السيارات بمعيار سعودي. بطاقة عمل واحدة ترافق المركبة من الاستقبال إلى التسليم، والفاتورة في النهاية هي مجموع ما حدث، ومعها رمز الهيئة وسلسلة التجزئة.'),
   ctas: `<a class="btn on-dark" href="${DEMO}">${t('Book a 20-minute demo', 'احجز عرضاً لعشرين دقيقة')}<span class="arr" aria-hidden="true">→</span></a><a class="btn ghost-dark" href="https://salisauto.app" dir="ltr">salisauto.app<span class="arr" aria-hidden="true">→</span></a>`,
-  status: t('<b>Status: shipping.</b> Workshops sign in to it today under the product name SALIS AUTO.', '<b>الحالة: متاح.</b> تسجّل الورش الدخول إليه اليوم باسم المنتج SALIS AUTO.'),
+  status: t('<b>Status: built and tested — pre-launch.</b> Sold under the product name SALIS AUTO; not yet in production with customers.', '<b>الحالة: مبني ومُختبَر — قبل الإطلاق.</b> يُباع باسم المنتج SALIS AUTO، ولم يُشغَّل بعد لدى العملاء.'),
   mock: mockGarage,
   depthH: t('Thirteen domains on one record of the job.', 'ثلاثة عشر مجالاً على سجل واحد للعمل.'),
   whatH: t('Check-in to invoice, on one job card.', 'من الاستقبال إلى الفاتورة، على بطاقة عمل واحدة.'),
   facts: [
-    ['Check-in with photos and customer lookup, a multi-point inspection with severity, and an itemised estimate with VAT sent to the customer’s phone for an SMS-verified signature.', 'استقبال بالصور والبحث عن العميل، فحص متعدد النقاط بدرجات الخطورة، وعرض سعر مفصّل بالضريبة يُرسل إلى هاتف العميل لتوقيع موثّق برسالة نصية.'],
+    ['Check-in with photos and customer lookup, a multi-point inspection with severity, and an itemised estimate with VAT sent to the customer’s phone for approval.', 'استقبال بالصور والبحث عن العميل، فحص متعدد النقاط بدرجات الخطورة، وعرض سعر مفصّل بالضريبة يُرسل إلى هاتف العميل لاعتماده.'],
     ['Bay board, technician assignment, parts consumption from stock, quality control sign-off, delivery with e-signature.', 'لوحة الخلجان، إسناد الفنيين، صرف القطع من المخزون، توقيع مراقبة الجودة، والتسليم بتوقيع إلكتروني.'],
     ['ZATCA Phase 2 e-invoice generated by the same transaction that posts the sale: QR, hash chain, seven-year retention.', 'فاتورة إلكترونية للمرحلة الثانية تولدها المعاملة نفسها التي ترحّل البيع: رمز الاستجابة، سلسلة التجزئة، وحفظ لسبع سنوات.'],
     ['Accounting, payroll, CRM and HR on the same ledger. Every mutation writes its audit row in the same transaction.', 'المحاسبة والرواتب وإدارة العملاء والموارد البشرية على الدفتر نفسه. كل تعديل يكتب سطر تدقيقه في المعاملة نفسها.'],
     ['Arabic and English as first-class renderings, fourteen roles, multi-branch from the first branch.', 'العربية والإنجليزية كواجهتين أصليتين، أربعة عشر دوراً، وتعدد الفروع من الفرع الأول.'],
   ],
-  shipsH: t('What a workshop can use today.', 'ما تستطيع الورشة استخدامه اليوم.'),
+  shipsH: t('What is built and tested, before launch.', 'ما هو مبني ومُختبَر، قبل الإطلاق.'),
   ships: [
     ['Check-in, inspection, estimate, repair, quality control, delivery, on one job card.', 'الاستقبال والفحص وعرض السعر والإصلاح ومراقبة الجودة والتسليم، على بطاقة عمل واحدة.', 'live'],
     ['ZATCA Phase 2 e-invoice with QR and hash chain; cancel-and-reissue for corrections.', 'فاتورة إلكترونية للمرحلة الثانية برمز الاستجابة وسلسلة التجزئة، والتصحيح بالإلغاء وإعادة الإصدار.', 'live'],
     ['Accounting, payroll, CRM, HR, reports, technician and supplier portals, customer app.', 'المحاسبة والرواتب وإدارة العملاء والموارد البشرية والتقارير وبوابتا الفني والمورّد وتطبيق العميل.', 'live'],
-    ['SMS-verified estimate approval: needs an SMS provider connected at deployment.', 'اعتماد عرض السعر برمز رسالة نصية: يحتاج إلى مزوّد رسائل مربوط عند النشر.', 'cfg'],
+    ['The one-time code for estimate approval needs an SMS provider connected at deployment.', 'اعتماد عرض السعر برمز رسالة نصية: يحتاج إلى مزوّد رسائل مربوط عند النشر.', 'cfg'],
     ['AI assistant, smart scheduling and agents: need an AI API connected at deployment.', 'المساعد الذكي والجدولة الذكية والوكلاء: تحتاج إلى واجهة ذكاء اصطناعي مربوطة عند النشر.', 'cfg'],
     ['Credit and debit notes.', 'الإشعارات الدائنة والمدينة.', 'plan'],
   ],
@@ -546,7 +546,7 @@ const parts = productPage({
     ['Suppliers publish catalogues, prices and delivery times in their own portal; the workshop compares before it orders.', 'ينشر الموردون الكتالوجات والأسعار ومدد التوصيل في بوابتهم، وتقارن الورشة قبل الطلب.'],
     ['Parts consumed on a job card leave stock and land on the invoice as the same line, priced in SAR to the halala.', 'القطع المصروفة على بطاقة العمل تخرج من المخزون وتظهر في الفاتورة كالبند نفسه، مسعّرة بالريال حتى الهللة.'],
   ],
-  shipsH: t('What a SALIS AUTO workshop has today.', 'ما تملكه ورشة SALIS AUTO اليوم.'),
+  shipsH: t('What is built inside SALIS AUTO, before launch.', 'ما هو مبني داخل SALIS AUTO، قبل الإطلاق.'),
   ships: [
     ['Supplier catalogue and the supplier portal.', 'كتالوج الموردين وبوابة الموردين.', 'in'],
     ['Price comparison across suppliers before the order is placed.', 'مقارنة الأسعار بين الموردين قبل وضع الطلب.', 'in'],
@@ -592,11 +592,11 @@ const fleet = productPage({
     ['Cost per vehicle and per kilometre from the invoices already posted, in SAR to the halala.', 'التكلفة لكل مركبة ولكل كيلومتر من الفواتير المرحّلة أصلاً، بالريال حتى الهللة.'],
     ['Preventive maintenance scheduled by interval; the appointment lands on the bay board like any other job.', 'الصيانة الوقائية تُجدول بالفترة، ويظهر الموعد على لوحة الخلجان كأي عمل آخر.'],
   ],
-  shipsH: t('What a SALIS AUTO workshop has today.', 'ما تملكه ورشة SALIS AUTO اليوم.'),
+  shipsH: t('What is built inside SALIS AUTO, before launch.', 'ما هو مبني داخل SALIS AUTO، قبل الإطلاق.'),
   ships: [
     ['Fleet accounts and contracts with their own pricing, ceiling and SLA.', 'حسابات الأساطيل والعقود بتسعيرها وسقفها واتفاقية مستوى خدمتها.', 'in'],
     ['Utilisation and cost per vehicle, per branch, from job cards and invoices.', 'نسبة الاستخدام والتكلفة لكل مركبة ولكل فرع، من بطاقات العمل والفواتير.', 'in'],
-    ['One consolidated ZATCA-compliant invoice per contract period, itemised per vehicle.', 'فاتورة موحدة متوافقة مع الهيئة لكل فترة عقد، مفصّلة لكل مركبة.', 'in'],
+    ['One consolidated e-invoice per contract period, itemised per vehicle.', 'فاتورة إلكترونية موحدة لكل فترة عقد، مفصّلة لكل مركبة.', 'in'],
     ['Preventive maintenance by interval on the bay board.', 'الصيانة الوقائية بالفترة على لوحة الخلجان.', 'in'],
     ['A standalone product for fleet managers who do not run a workshop.', 'منتج مستقل لمديري الأساطيل الذين لا يديرون ورشة.', 'plan'],
   ],
@@ -604,7 +604,7 @@ const fleet = productPage({
     ['Fleet manager', 'مدير الأسطول', 'Utilisation and cost per vehicle across branches, without a spreadsheet export.', 'الاستخدام والتكلفة لكل مركبة عبر الفروع، دون تصدير إلى جدول.'],
     ['Workshop owner', 'صاحب الورشة', 'Contract revenue tracked against SLA, so a breach is visible before the customer says so.', 'إيراد العقد يُتابع مقابل اتفاقية مستوى الخدمة، فيُرى الإخلال قبل أن يقوله العميل.'],
     ['Service advisor', 'مستشار الخدمة', 'A fleet vehicle checks in with its contract terms already applied.', 'تُستقبل مركبة الأسطول وشروط عقدها مطبقة سلفاً.'],
-    ['Accountant', 'المحاسب', 'One consolidated invoice per contract period, itemised per vehicle, ZATCA-compliant.', 'فاتورة موحدة لكل فترة عقد، مفصّلة لكل مركبة، متوافقة مع الهيئة.'],
+    ['Accountant', 'المحاسب', 'One consolidated e-invoice per contract period, itemised per vehicle.', 'فاتورة إلكترونية موحدة لكل فترة عقد، مفصّلة لكل مركبة.'],
   ],
   connectP: t('Fleet reads the job cards and invoices the workshop already writes.', 'الأساطيل تقرأ بطاقات العمل والفواتير التي تكتبها الورشة أصلاً.'),
   connects: [
@@ -627,7 +627,7 @@ const insurance = productPage({
   name: 'SALIS Insurance',
   eyebrow: t('Claims between workshops and insurers · planned', 'المطالبات بين الورش وشركات التأمين · مخطط'),
   lede: t('Claims and approvals on the estimate and invoice records that already exist in SALIS Garage. The insurer sees the same estimate the customer signed; the invoice splits between insurer and customer with a ZATCA e-invoice for each.', 'المطالبات والموافقات على سجلات عروض الأسعار والفواتير الموجودة أصلاً في SALIS Garage. ترى شركة التأمين عرض السعر نفسه الذي وقّعه العميل، وتنقسم الفاتورة بين شركة التأمين والعميل بفاتورة إلكترونية لكل طرف.'),
-  ctas: `<a class="btn on-dark" href="../contact.html">${t('Ask about the plan', 'اسأل عن الخطة')}<span class="arr" aria-hidden="true">→</span></a><a class="btn ghost-dark" href="garage.html">${t('See what ships today', 'اطّلع على المتاح اليوم')}<span class="arr" aria-hidden="true">→</span></a>`,
+  ctas: `<a class="btn on-dark" href="../contact.html">${t('Ask about the plan', 'اسأل عن الخطة')}<span class="arr" aria-hidden="true">→</span></a><a class="btn ghost-dark" href="garage.html">${t('See what is built', 'اطّلع على ما هو مبني')}<span class="arr" aria-hidden="true">→</span></a>`,
   status: t('<b>Status: planned. Not available.</b> No date is promised on this page.', '<b>الحالة: مخطط. غير متاح.</b> لا يُوعد بتاريخ في هذه الصفحة.'),
   mock: mockInsurance,
   depthH: t('The intent, stated plainly.', 'النية، مذكورة بوضوح.'),
@@ -638,7 +638,7 @@ const insurance = productPage({
     ['On approval the job card moves to repair; on delivery the invoice splits by the approved amount.', 'عند الموافقة تنتقل بطاقة العمل إلى الإصلاح، وعند التسليم تنقسم الفاتورة بحسب المبلغ المعتمد.'],
     ['Nothing in this line is available today. It appears here so the family is described completely and honestly.', 'لا شيء في هذا الخط متاح اليوم. يظهر هنا لتوصف العائلة كاملة وبصدق.'],
   ],
-  shipsH: t('Nothing ships today. This is the plan.', 'لا شيء متاح اليوم. هذه هي الخطة.'),
+  shipsH: t('Nothing is built yet. This is the plan.', 'لا شيء مبني بعد. هذه هي الخطة.'),
   ships: [
     ['Claim opened on the signed estimate.', 'مطالبة تُفتح على عرض السعر الموقّع.', 'plan'],
     ['Insurer approval, partial approval and rejection as audit rows on the job card.', 'موافقة شركة التأمين والموافقة الجزئية والرفض كسطور تدقيق على بطاقة العمل.', 'plan'],
@@ -712,7 +712,7 @@ ${assumptionCards.map(([en, ar, den, dar, mock], i) => `    <article class="card
 </section>
 
 <section class="wrap cta-end" aria-label="Next step">
-  <h2>${t('See the shipping product on your own numbers.', 'شاهد المنتج المتاح على أرقامك.')}</h2>
+  <h2>${t('See the product on your own numbers.', 'شاهد المنتج على أرقامك.')}</h2>
   <p>${t('A 20-minute SALIS AUTO demo, in Arabic or English, on a job card from your floor.', 'عرض SALIS AUTO لعشرين دقيقة، بالعربية أو الإنجليزية، على بطاقة عمل من ورشتك.')}</p>
   <div class="ctas"><a class="btn" href="${DEMO}">${t('Book a demo', 'احجز عرضاً')}<span class="arr" aria-hidden="true">→</span></a><a class="btn ghost" href="contact.html">${t('Contact SALISCO', 'تواصل مع ساليسكو')}<span class="arr" aria-hidden="true">→</span></a></div>
 </section>`;
@@ -722,7 +722,7 @@ const contact = `
   <div class="wrap">
     <div class="eyebrow">${t('Contact', 'تواصل')}</div>
     <h1 id="ch">${t('Write, or book the demo.', 'راسلنا، أو احجز العرض.')}</h1>
-    <p class="lede">${t('No form on this page. An email reaches a person; the demo link opens the SALIS AUTO booking page, which is the fastest way to see the shipping product.', 'لا نموذج في هذه الصفحة. البريد يصل إلى شخص، ورابط العرض يفتح صفحة الحجز في SALIS AUTO، وهي أسرع طريقة لرؤية المنتج المتاح.')}</p>
+    <p class="lede">${t('No form on this page. An email reaches a person; the demo link opens the SALIS AUTO booking page, which is the fastest way to see the product.', 'لا نموذج في هذه الصفحة. البريد يصل إلى شخص، ورابط العرض يفتح صفحة الحجز في SALIS AUTO، وهي أسرع طريقة لرؤية المنتج.')}</p>
   </div>
 </section>
 <section class="wrap" aria-label="Contact channels">
@@ -736,7 +736,7 @@ const contact = `
     <table>
       <thead><tr><th>${t('Platform', 'المنصة')}</th><th>${t('Handle', 'المعرّف')}</th><th>${t('Bio, English', 'النبذة بالإنجليزية')}</th><th>${t('Bio, Arabic', 'النبذة بالعربية')}</th></tr></thead>
       <tbody>
-        <tr><td><b>LinkedIn</b></td><td class="mono" dir="ltr">linkedin.com/company/salisco</td><td class="bio" dir="ltr">SALISCO builds operational software for Saudi Arabia. One backbone across four product lines: Garage, Spare Parts, Fleet, Insurance. Arabic, ZATCA, the riyal, and an audit trail. Shipping today as SALIS AUTO.<span class="lim">215 / 2,000</span></td><td class="bio arabic" dir="rtl">ساليسكو تبني برمجيات تشغيلية للمملكة العربية السعودية. أساس واحد لأربعة خطوط منتجات: الورشة، قطع الغيار، الأساطيل، التأمين. العربية، الهيئة، الريال، وسجل تدقيق. متاح اليوم باسم <span dir="ltr">SALIS AUTO</span>.</td></tr>
+        <tr><td><b>LinkedIn</b></td><td class="mono" dir="ltr">linkedin.com/company/salisco</td><td class="bio" dir="ltr">SALISCO builds operational software for Saudi Arabia. One backbone across four product lines: Garage, Spare Parts, Fleet, Insurance. Arabic, ZATCA, the riyal, and an audit trail. Built and tested as SALIS AUTO; pre-launch.<span class="lim">215 / 2,000</span></td><td class="bio arabic" dir="rtl">ساليسكو تبني برمجيات تشغيلية للمملكة العربية السعودية. أساس واحد لأربعة خطوط منتجات: الورشة، قطع الغيار، الأساطيل، التأمين. العربية، الهيئة، الريال، وسجل تدقيق. مبني ومُختبَر باسم <span dir="ltr">SALIS AUTO</span>، قبل الإطلاق.</td></tr>
         <tr><td><b>X</b></td><td class="mono" dir="ltr">@salisco</td><td class="bio" dir="ltr">Operational software built in Saudi Arabia. Garage, Spare Parts, Fleet, Insurance on one backbone. Makers of SALIS AUTO.<span class="lim">121 / 160</span></td><td class="bio arabic" dir="rtl">برمجيات تشغيلية مبنية في السعودية. الورشة، قطع الغيار، الأساطيل، التأمين على أساس واحد. صانعو <span dir="ltr">SALIS AUTO</span>.</td></tr>
         <tr><td><b>Instagram</b></td><td class="mono" dir="ltr">@salisco</td><td class="bio" dir="ltr">Saudi-built operational software.<br>Garage · Spare Parts · Fleet · Insurance<br>Makers of SALIS AUTO. Riyadh.<span class="lim">104 / 150</span></td><td class="bio arabic" dir="rtl">برمجيات تشغيلية مبنية في السعودية.<br>الورشة · قطع الغيار · الأساطيل · التأمين<br>صانعو <span dir="ltr">SALIS AUTO</span>. الرياض.</td></tr>
         <tr><td><b>YouTube</b></td><td class="mono" dir="ltr">youtube.com/@salisco</td><td class="bio" dir="ltr">Company channel for SALISCO: releases across the four product lines, engineering talks, recorded webinars. Product demos live on each product’s own channel.<span class="lim">168 / 1,000</span></td><td class="bio arabic" dir="rtl">قناة شركة ساليسكو: إصدارات خطوط المنتجات الأربعة، وأحاديث هندسية، وندوات مسجلة. العروض التوضيحية على قناة كل منتج.</td></tr>

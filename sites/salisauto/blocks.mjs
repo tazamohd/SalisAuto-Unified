@@ -53,11 +53,11 @@ export function proofBand() {
   return `
 <section id="proof" class="proof band" aria-labelledby="proof-h">
   <div class="wrap">
-    ${head2('proof-h', 'Results from deployments', 'نتائج من مواقع التشغيل', 'Numbers carry their baseline or they do not appear.', 'الأرقام تحمل أساس قياسها أو لا تظهر.', 'Measured across the workshops running SALIS AUTO, each against its own prior practice.', 'مقاسة عبر الورش التي تشغّل SALIS AUTO، كل منها مقارنة بممارستها السابقة.')}
+    ${head2('proof-h', 'Built and tested — pre-launch', 'مبني ومُختبَر — قبل الإطلاق', 'Facts about the product, not results.', 'حقائق عن المنتج، لا نتائج.', 'No workshop runs SALIS AUTO in production yet, so this site shows no measured results. They will appear with their baseline once workshops have run it and agreed to share them.', 'لا تشغّل أي ورشة SALIS AUTO في الإنتاج بعد، لذا لا يعرض هذا الموقع نتائج مقاسة. ستظهر مع أساس قياسها بعد أن تشغّله الورش وتوافق على نشرها.')}
     <div class="pgrid">
-      ${cell('48 h', '4 h', '4', ' h', '', 'Estimate approval', 'اعتماد عرض السعر', 'Baseline: paper estimates signed at the counter.', 'الأساس: عروض أسعار ورقية تُوقَّع عند الكاونتر.')}
-      ${cell('15 min', '2 min', '2', ' min', '', 'Invoice at the counter', 'الفاتورة عند الكاونتر', 'Baseline: handwritten invoice copied to a spreadsheet at day’s end.', 'الأساس: فاتورة بخط اليد تُنسخ إلى جدول في نهاية اليوم.')}
-      ${cell('', '+25%', '25', '%', '+', 'Workshop throughput', 'إنتاجية الورشة', 'Measured against each workshop’s prior twelve months.', 'مقاسة مقارنة بالاثني عشر شهراً السابقة لكل ورشة.')}
+      ${cell('', '1', '1', '', '', 'Job card from check-in to invoice', 'بطاقة عمل من الاستقبال إلى الفاتورة', 'Each stage is gated by the one before it.', 'كل مرحلة مشروطة بسابقتها.')}
+      ${cell('', '14', '14', '', '', 'Business roles', 'دوراً وظيفياً', 'Each with its own permissions and spending limit.', 'لكل دور صلاحياته وسقف اعتماده.')}
+      ${cell('', '13', '13', '', '', 'Domains on one record', 'مجالاً على سجل واحد', 'Workshop, parts, finance, CRM, HR and more, writing to one ledger.', 'الورشة والقطع والمالية وإدارة العملاء والموارد البشرية وغيرها، في دفتر واحد.')}
     </div>
   </div>
 </section>`;
@@ -159,7 +159,7 @@ export const aiSection = `
 export const DOMAINS = [
   ['Workshop', 'الورشة', ['Job cards', 'بطاقات العمل'], ['Bay board', 'لوحة الخلجان'], ['Inspection', 'الفحص'], ['Technician assignment', 'إسناد الفنيين']],
   ['Registry', 'السجل', ['Vehicles, VIN decoding', 'المركبات، فك رقم الهيكل'], ['Customers', 'العملاء'], ['Service history', 'سجل الخدمة'], ['Fleet accounts', 'حسابات الأساطيل']],
-  ['Finance', 'المالية', ['ZATCA Phase 2 e-invoicing', 'الفوترة الإلكترونية للمرحلة الثانية'], ['VAT 15%', 'ضريبة القيمة المضافة ١٥٪'], ['Payments, Mada', 'المدفوعات، مدى'], ['Receivables', 'الذمم المدينة']],
+  ['Finance', 'المالية', ['ZATCA Phase 2 e-invoicing', 'الفوترة الإلكترونية للمرحلة الثانية'], ['VAT 15%', 'ضريبة القيمة المضافة ١٥٪'], ['Payments', 'المدفوعات'], ['Receivables', 'الذمم المدينة']],
   ['Accounting', 'المحاسبة', ['Chart of accounts', 'دليل الحسابات'], ['Journals from invoices', 'قيود من الفواتير'], ['Statements', 'القوائم المالية'], ['Bank reconciliation', 'التسوية البنكية']],
   ['CRM and marketing', 'إدارة العملاء والتسويق', ['Service reminders', 'تذكيرات الخدمة'], ['Campaigns: SMS, email, WhatsApp', 'حملات: رسائل، بريد، واتساب'], ['Loyalty', 'الولاء'], ['Leads', 'العملاء المحتملون']],
   ['Administration', 'الإدارة', ['Organisation, branch, user', 'المنشأة، الفرع، المستخدم'], ['14 roles, 28 modules', '١٤ دوراً، ٢٨ وحدة'], ['Branch settings', 'إعدادات الفرع'], ['Audit log', 'سجل التدقيق']],

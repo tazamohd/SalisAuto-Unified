@@ -103,11 +103,11 @@ ${ctaEnd('Not sure which tier? Bring your branch count and user list.', 'لست 
 export const about = fieldHero({
   crumb: ['About', 'عن المنتج'], eyebrow: ['About SALIS AUTO', 'عن SALIS AUTO'],
   h1: ['Built in Riyadh <span class="o">for Saudi workshops.</span>', 'مبني في الرياض <span class="o">للورش السعودية.</span>'],
-  lede: ['SALIS AUTO is SALIS Garage, the shipping product of the SALISCO family. Four assumptions from day one: Arabic, ZATCA, the riyal, and an audit trail that answers who changed what.',
-         'SALIS AUTO هو SALIS Garage، المنتج المتاح من عائلة ساليسكو. أربعة افتراضات من اليوم الأول: العربية، والهيئة، والريال، وسجل تدقيق يجيب عن سؤال من غيّر ماذا.'],
+  lede: ['SALIS AUTO is SALIS Garage, the first product of the SALISCO family, built, tested and pre-launch. Four assumptions from day one: Arabic, ZATCA, the riyal, and an audit trail that answers who changed what.',
+         'SALIS AUTO هو SALIS Garage، أول منتجات عائلة ساليسكو، مبني ومُختبَر وقبل الإطلاق. أربعة افتراضات من اليوم الأول: العربية، والهيئة، والريال، وسجل تدقيق يجيب عن سؤال من غيّر ماذا.'],
   cta2: `<a class="btn ghost-dark" href="${FAMILY}" dir="ltr">salisco.com</a>`,
   mock: mockOwner,
-  status: ['<b>One of four SALISCO lines.</b> Only SALIS AUTO is shown as shipping. Spare Parts and Fleet run inside it; Insurance is planned and is described as planned.', '<b>واحد من أربعة خطوط ساليسكو.</b> وحده SALIS AUTO يُعرض كمتاح. قطع الغيار والأساطيل تعمل داخله؛ والتأمين مخطط ويوصف بأنه مخطط.'],
+  status: ['<b>One of four SALISCO lines.</b> Only SALIS AUTO is shown as built. Spare Parts and Fleet run inside it; Insurance is planned and is described as planned.', '<b>واحد من أربعة خطوط ساليسكو.</b> وحده SALIS AUTO يُعرض كمبني. قطع الغيار والأساطيل تعمل داخله؛ والتأمين مخطط ويوصف بأنه مخطط.'],
 }) + `
 <section class="wrap" aria-label="About SALIS AUTO">
   ${tabs([
@@ -123,9 +123,9 @@ export const about = fieldHero({
     </div>${bez(mockHalala)}</div>` },
     { label: ['The family', 'العائلة'], panel: `<div class="tp one"><div>
       <h3>${t('One of four SALISCO lines, on one backbone.', 'واحد من أربعة خطوط ساليسكو، على أساس واحد.')}</h3>
-      <p class="lead">${t('The status on each line is what a workshop can sign in to today.', 'الحالة على كل سطر هي ما تستطيع الورشة تسجيل الدخول إليه اليوم.')}</p>
+      <p class="lead">${t('The status on each line is what is built and tested before launch.', 'الحالة على كل سطر هي ما هو مبني ومُختبَر قبل الإطلاق.')}</p>
       ${ships([
-        ['live', 'Shipping', 'متاح', 'SALIS Garage, this product. Workshops sign in to it today as SALIS AUTO.', 'SALIS Garage، هذا المنتج. تسجّل الورش الدخول إليه اليوم باسم SALIS AUTO.'],
+        ['live', 'Built', 'مبني', 'SALIS Garage, this product, sold as SALIS AUTO. Built and tested; pre-launch.', 'SALIS Garage، هذا المنتج، ويُباع باسم SALIS AUTO. مبني ومُختبَر؛ قبل الإطلاق.'],
         ['in', 'Inside it today', 'داخله اليوم', 'SALIS Spare Parts: the supplier network, reorder and the supplier portal.', 'SALIS Spare Parts: شبكة الموردين وإعادة الطلب وبوابة المورّد.'],
         ['in', 'Inside it today', 'داخله اليوم', 'SALIS Fleet: contract accounts, utilisation and cost per vehicle across branches.', 'SALIS Fleet: حسابات العقود ونسبة الاستخدام والتكلفة لكل مركبة عبر الفروع.'],
         ['plan', 'Planned', 'مخطط', 'SALIS Insurance: claims and approvals on the estimate and invoice records that already exist. Not available yet, and not described as if it were.', 'SALIS Insurance: المطالبات والموافقات على سجلات عروض الأسعار والفواتير الموجودة أصلاً. غير متاح بعد، ولا يوصف كأنه متاح.'],
@@ -136,8 +136,8 @@ export const about = fieldHero({
       <h3>${t('Four words, and each one means something.', 'أربع كلمات، ولكل منها معنى.')}</h3>
       <p>${t('A product page is easy to write if nothing on it has to be true next month. These four labels appear throughout this site, and they are not interchangeable.', 'من السهل كتابة صفحة منتج إن لم يكن على شيء فيها أن يكون صحيحاً الشهر القادم. وتظهر هذه التسميات الأربع في هذا الموقع كله، وهي ليست مترادفة.')}</p>
       ${ships([
-        ['live', 'Shipping', 'متاح', 'A workshop can sign in and use it today.', 'تستطيع الورشة تسجيل الدخول واستخدامه اليوم.'],
-        ['in', 'Inside SALIS AUTO', 'داخل SALIS AUTO', 'It runs today, but as part of this product rather than as one you buy separately.', 'يعمل اليوم، لكن كجزء من هذا المنتج لا كمنتج يُشترى منفصلاً.'],
+        ['live', 'Built', 'مبني', 'Built and tested in the product. Before launch, workshops see it in the demo and the pilot.', 'مبني ومُختبَر في المنتج. وقبل الإطلاق تراه الورش في العرض التجريبي والتجربة الأولى.'],
+        ['in', 'Inside SALIS AUTO', 'داخل SALIS AUTO', 'It is built, but as part of this product rather than as one you buy separately.', 'مبني، لكن كجزء من هذا المنتج لا كمنتج يُشترى منفصلاً.'],
         ['cfg', 'Needs configuration', 'يحتاج إعداداً', 'It is built, and it needs a provider or a connection set up at deployment. The product says so on the screen until it is connected.', 'مبني، ويحتاج مزوّداً أو وصلة تُهيَّأ عند النشر. ويقول المنتج ذلك على الشاشة حتى تُربط.'],
         ['plan', 'Planned', 'مخطط', 'It is not built. It carries no date, because a date we cannot keep is worse than none.', 'غير مبني. ولا يحمل تاريخاً، لأن التاريخ الذي لا نستطيع الوفاء به أسوأ من غيابه.'],
       ])}
