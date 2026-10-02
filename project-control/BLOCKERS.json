@@ -1,29 +1,14 @@
 {
-  "generatedAt": "2026-10-01",
+  "generatedAt": "2026-10-02",
   "open": 1,
   "blockers": [
     {
       "id": "BLK-013",
       "severity": "HIGH",
-      "title": "1 rendered capabilities have no backend collection yet",
+      "title": "42 rendered capabilities have no backend collection yet",
       "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
       "owner": "05",
-      "wave": "W3",
-      "inventorySource": "project-control/MASTER_REGISTRY.json flags:NO_BACKEND",
-      "inventoryCount": 1,
-      "screens": [
-        {
-          "screenId": "F-056",
-          "name": "Parts-Auto-Reorder",
-          "title": "Parts Auto Reorder",
-          "route": "/parts-auto-reorder",
-          "surface": "app",
-          "module": null,
-          "domain": "featuremap",
-          "purpose": "Automatic purchasing based on threshold levels.",
-          "owner": "08–17"
-        }
-      ]
+      "wave": "W3"
     }
   ]
 }

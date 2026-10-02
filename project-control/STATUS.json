@@ -1,34 +1,34 @@
 {
-  "generatedAt": "2026-10-01",
+  "generatedAt": "2026-10-02",
   "totals": {
-    "capabilities": 432,
-    "product": 373,
+    "capabilities": 435,
+    "product": 376,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 432,
+    "rendered": 435,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 1,
-    "dataBacked": 302,
-    "e2eCovered": 432,
-    "contentAsserted": 432,
+    "noBackend": 42,
+    "dataBacked": 264,
+    "e2eCovered": 435,
+    "contentAsserted": 435,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 331,
-    "hasErrorState": 303,
-    "hasEmptyState": 323,
-    "tabletVerified": 432,
-    "arabicVerified": 432,
+    "hasLoadingState": 288,
+    "hasErrorState": 263,
+    "hasEmptyState": 316,
+    "tabletVerified": 435,
+    "arabicVerified": 407,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 54,
-    "crudRead": 252,
-    "crudUpdate": 52,
+    "crudCreate": 55,
+    "crudRead": 212,
+    "crudUpdate": 53,
     "crudDelete": 38,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
@@ -38,8 +38,8 @@
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 73,
-      "DATA_BACKED": 210,
+      "IMPLEMENTED": 114,
+      "DATA_BACKED": 172,
       "TESTED": 66,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 24,
@@ -59,12 +59,12 @@
   },
   "bySurface": {
     "auth": {
-      "total": 29,
-      "rendered": 29,
+      "total": 30,
+      "rendered": 30,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 29,
-      "dataBacked": 1
+      "e2e": 30,
+      "dataBacked": 2
     },
     "app": {
       "total": 312,
@@ -72,7 +72,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 312,
-      "dataBacked": 280
+      "dataBacked": 239
     },
     "call-center": {
       "total": 2,
@@ -91,12 +91,12 @@
       "dataBacked": 10
     },
     "portal": {
-      "total": 8,
-      "rendered": 8,
+      "total": 9,
+      "rendered": 9,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 8,
-      "dataBacked": 8
+      "e2e": 9,
+      "dataBacked": 9
     },
     "reference": {
       "total": 28,
@@ -123,22 +123,22 @@
       "dataBacked": 0
     },
     "public": {
-      "total": 39,
-      "rendered": 39,
+      "total": 40,
+      "rendered": 40,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 39,
-      "dataBacked": 0
+      "e2e": 40,
+      "dataBacked": 1
     }
   },
   "byDomain": {
     "auth": {
-      "total": 29,
-      "rendered": 29,
+      "total": 30,
+      "rendered": 30,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 29,
-      "dataBacked": 1
+      "e2e": 30,
+      "dataBacked": 2
     },
     "admin": {
       "total": 25,
@@ -154,7 +154,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 11,
-      "dataBacked": 11
+      "dataBacked": 10
     },
     "workshop": {
       "total": 22,
@@ -173,12 +173,12 @@
       "dataBacked": 23
     },
     "portals": {
-      "total": 13,
-      "rendered": 13,
+      "total": 14,
+      "rendered": 14,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 13,
-      "dataBacked": 11
+      "e2e": 14,
+      "dataBacked": 12
     },
     "crm": {
       "total": 17,
@@ -221,12 +221,12 @@
       "dataBacked": 10
     },
     "website": {
-      "total": 39,
-      "rendered": 39,
+      "total": 40,
+      "rendered": 40,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 39,
-      "dataBacked": 0
+      "e2e": 40,
+      "dataBacked": 1
     },
     "procurement": {
       "total": 1,
@@ -242,7 +242,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 202,
-      "dataBacked": 175
+      "dataBacked": 135
     }
   },
   "byModule": {
@@ -276,7 +276,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 6,
-      "dataBacked": 6
+      "dataBacked": 5
     },
     "appointments": {
       "total": 5,
@@ -367,12 +367,12 @@
       "dataBacked": 17
     },
     "portalcustomer": {
-      "total": 6,
-      "rendered": 6,
+      "total": 7,
+      "rendered": 7,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 6,
-      "dataBacked": 6
+      "e2e": 7,
+      "dataBacked": 7
     },
     "customers": {
       "total": 4,

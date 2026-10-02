@@ -49,7 +49,7 @@ describe('PortalShell', () => {
     expect(logout).toHaveAttribute('href', '/logout-confirmation')
   })
 
-  it('gives the customer portal its two real destinations and no more', () => {
+  it('gives the customer portal its three real destinations and no more', () => {
     mount('/customer-portal', 'customer')
     // Header nav and bottom tab bar both render; each named after the surface.
     const navs = screen.getAllByRole('navigation', { name: 'Customer Portal' })
@@ -57,6 +57,7 @@ describe('PortalShell', () => {
     const tabs = within(navs[0]).getAllByRole('link')
     expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual([
       '/customer-portal',
+      '/customer-portal/vehicles',
       '/customer-portal/booking',
     ])
   })

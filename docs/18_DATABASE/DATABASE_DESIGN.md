@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-02
 
-PostgreSQL, accessed through Drizzle ORM. 189 tables, 3331 columns, 56 migrations.
+PostgreSQL, accessed through Drizzle ORM. 150 tables, 2683 columns, 55 migrations.
 
 ## Migrations
 
@@ -68,28 +68,27 @@ PostgreSQL, accessed through Drizzle ORM. 189 tables, 3331 columns, 56 migration
 | `server/drizzle/0049_debit_notes.sql` | — |
 | `server/drizzle/0050_credit_note_clearance.sql` | — |
 | `server/drizzle/0051_debit_note_reversal.sql` | — |
-| `server/drizzle/0052_ns3_collections.sql` | — |
-| `server/drizzle/0053_ns4_finance_bi.sql` | — |
-| `server/drizzle/0054_ns5_portals_crm.sql` | — |
-| `server/drizzle/0055_ns6_pricing_partners.sql` | — |
+| `server/drizzle/0052_job_card_vehicle_details.sql` | — |
+| `server/drizzle/0053_branch_location.sql` | — |
+| `server/drizzle/0054_organization_kind.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 185 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 185 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 146 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 146 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 13 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 185 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 146 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 178 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 63 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 139 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 50 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **193 of 499** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 306 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **154 of 405** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 251 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -306,46 +305,3 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `performance_reviews` | `performance_reviews_once_per_period_idx` | yes | orgId, employeeId, periodStart, periodEnd |
 | `performance_reviews` | `performance_reviews_org_idx` | no | orgId, branchId, status |
 | `performance_reviews` | `performance_reviews_subject_idx` | no | orgId, employeeUserId |
-| `reorder_rules` | `reorder_rules_org_part_idx` | yes | orgId, partId |
-| `reorder_rules` | `reorder_rules_org_idx` | no | orgId, branchId, status |
-| `shipments` | `shipments_org_code_idx` | yes | orgId, code |
-| `shipments` | `shipments_org_idx` | no | orgId, branchId, status |
-| `parts_network_quotes` | `parts_network_quotes_org_idx` | no | orgId, branchId, status |
-| `parts_network_quotes` | `parts_network_quotes_part_idx` | no | orgId, partSku |
-| `purchase_tasks` | `purchase_tasks_org_idx` | no | orgId, branchId, status |
-| `purchase_tasks` | `purchase_tasks_assignee_idx` | no | orgId, assignedTo, status |
-| `budgets` | `budgets_org_idx` | no | orgId, branchId, fiscalYear |
-| `capital_assets` | `capital_assets_org_idx` | no | orgId, branchId, status |
-| `cash_flow_entries` | `cash_flow_entries_org_idx` | no | orgId, branchId, entryDate |
-| `loss_entries` | `loss_entries_org_idx` | no | orgId, branchId, status |
-| `profit_reports` | `profit_reports_org_idx` | no | orgId, branchId, periodType |
-| `business_heatmap_cells` | `business_heatmap_cells_org_idx` | no | orgId, branchId, metric |
-| `bi_insights` | `bi_insights_org_idx` | no | orgId, branchId, category |
-| `bi_dashboard_widgets` | `bi_dashboard_widgets_org_idx` | no | orgId, branchId, widgetType |
-| `kpi_snapshots` | `kpi_snapshots_org_idx` | no | orgId, branchId, category |
-| `portal_activities` | `portal_activities_org_idx` | no | orgId, branchId, portal |
-| `procurement_reports` | `procurement_reports_org_idx` | no | orgId, branchId, reportType |
-| `client_profiles` | `client_profiles_org_idx` | no | orgId, branchId, customerId |
-| `client_reminders` | `client_reminders_org_idx` | no | orgId, branchId, status |
-| `client_review_chat` | `client_review_chat_org_idx` | no | orgId, branchId, status |
-| `customer_ltv` | `customer_ltv_org_idx` | no | orgId, branchId, ltvSegment |
-| `iso_quality` | `iso_quality_org_idx` | no | orgId, branchId, status |
-| `quality_control` | `quality_control_org_idx` | no | orgId, branchId, status |
-| `technician_performance` | `technician_performance_org_idx` | no | orgId, branchId, technicianId |
-| `technician_docs` | `technician_docs_org_idx` | no | orgId, branchId, status |
-| `technician_parts` | `technician_parts_org_idx` | no | orgId, branchId, technicianId |
-| `technician_software` | `technician_software_org_idx` | no | orgId, branchId, licenseStatus |
-| `compliance_management` | `compliance_management_org_idx` | no | orgId, branchId, status |
-| `environmental_compliance` | `environmental_compliance_org_idx` | no | orgId, branchId, status |
-| `contract_management` | `contract_management_org_idx` | no | orgId, branchId, status |
-| `dynamic_pricing` | `dynamic_pricing_org_idx` | no | orgId, branchId, partNumber |
-| `emerging_technologies` | `emerging_technologies_org_idx` | no | orgId, branchId, category |
-| `equipment_calibration` | `equipment_calibration_org_idx` | no | orgId, branchId, status |
-| `intelligent_price_optimizer` | `intelligent_price_optimizer_org_idx` | no | orgId, branchId, status |
-| `next_gen_technologies` | `next_gen_technologies_org_idx` | no | orgId, branchId, status |
-| `partners_current_account` | `partners_current_account_org_idx` | no | orgId, branchId, partnerType |
-| `parts_marketplace` | `parts_marketplace_org_idx` | no | orgId, branchId, status |
-| `portal_communications` | `portal_communications_org_idx` | no | orgId, branchId, channel |
-| `safety_incidents` | `safety_incidents_org_idx` | no | orgId, branchId, status |
-| `workflow_builder` | `workflow_builder_org_idx` | no | orgId, branchId, status |
-| `parts_availability` | `parts_availability_org_idx` | no | orgId, branchId, status |

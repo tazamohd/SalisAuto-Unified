@@ -231,6 +231,12 @@ export function Login() {
                 {t('Register')}
               </Link>
             </p>
+            <p className="text-center font-action text-sm text-muted">
+              {t('Car owner?')}{' '}
+              <Link to="/find-a-garage" className="font-semibold">
+                {t('Find a Garage')}
+              </Link>
+            </p>
           </form>
         </div>
 

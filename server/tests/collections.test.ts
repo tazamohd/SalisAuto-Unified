@@ -35,7 +35,10 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
      * stage machine, the technician assignment, and the appointment this card
      * was opened from (DF-007) — and all three are part of the contract shape. */
     expect(domainKeys(res.body.rows[0])).toEqual([
-      'appointmentId', 'assignedTechId', 'cust', 'id', 'pr', 'st', 'stage', 'svc', 'veh',
+      'appointmentId', 'assignedTechId', 'cust', 'id', 'odometerKm', 'pr', 'st', 'stage', 'svc', 'veh',
+      /* The vehicle label's parts and the check-in odometer (0052): null on a
+       * seeded card, which was opened with a label only. */
+      'vehicleBrand', 'vehicleModel', 'vehicleSeries', 'vehicleYear',
     ])
     expect(Object.keys(res.body.rows[0]).filter((k) => k.startsWith('_')).sort()).toEqual(ENVELOPE)
     expect(res.body.rows[0]).toMatchObject({ id: 'A3F8B2C1', cust: 'Ahmed Al-Rashid', svc: 'maintenance', st: 'in_progress', pr: 'medium' })

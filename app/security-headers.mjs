@@ -61,7 +61,13 @@ export const SECURITY_HEADERS = {
     // pin in scenes.ts (r128) should carry an SRI hash.
     "script-src 'self' https://cdnjs.cloudflare.com",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    // The garage directory (`screens/public/FindGarage.tsx`) draws its map
+    // from OpenStreetMap's tile servers — images only, no script and no
+    // connect, so this is the only directive the map needs. A production
+    // deployment should point `GarageMap.tsx` at a tile provider with a
+    // commercial SLA (OSM's own policy asks heavy users to) and swap the
+    // host here in the same change.
+    "img-src 'self' data: https://*.tile.openstreetmap.org",
     "font-src 'self'",
     "connect-src 'self'",
     "manifest-src 'self'",
@@ -92,7 +98,10 @@ export const SECURITY_HEADERS = {
     'autoplay=()',
     'camera=()',
     'display-capture=()',
-    'geolocation=()',
+    // Own origin only: "garages near me" on the public directory asks for the
+    // visitor's position, and the browser still prompts them. No third-party
+    // frame can ask.
+    'geolocation=(self)',
     'gyroscope=()',
     'magnetometer=()',
     'microphone=()',

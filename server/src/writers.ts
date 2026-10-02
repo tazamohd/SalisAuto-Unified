@@ -37,6 +37,9 @@ import {
   inspectionMediaUpdate,
   jobCardCreate,
   jobCardUpdate,
+  branchCreate,
+  branchUpdate,
+  composeVehicleLabel,
   leadCreate,
   leadUpdate,
   leaveRequestCreate,
@@ -250,7 +253,42 @@ export interface Writer {
 
 const passthrough = async (input: Record<string, unknown>) => input
 
+/** The one-line vehicle label and its parts (0052) must agree. The forms send
+ *  both; a caller that sends only the parts gets the label composed here, so
+ *  the board never shows a stale "Toyota Camry" over a Nissan. A caller that
+ *  sends only a label keeps it — the parts stay null rather than guessed. */
+function fillVehicleLabel(value: Record<string, unknown>, labelKey: 'vehicleLabel' | 'makeModel'): void {
+  if (value[labelKey] !== undefined || typeof value.vehicleBrand !== 'string') return
+  const label = composeVehicleLabel({
+    brand: value.vehicleBrand,
+    series: value.vehicleSeries as string | undefined,
+    model: value.vehicleModel as string | undefined,
+    year: value.vehicleYear as number | undefined,
+  })
+  if (label) value[labelKey] = label
+}
+
 const RAW_WRITERS: Record<string, Writer> = {
+  branches: {
+    create: branchCreate,
+    update: branchUpdate,
+    /* The schemas carry no `isMain` and no tenant columns, so a PATCH cannot
+     * promote a branch or move it; a new branch is never the main one. */
+    async toColumns(input, _ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      if (!existing) value.isMain = false
+      /* The contract refuses half a pin within one body; a PATCH that sends
+       * only `latMicro` onto a branch with no longitude stored is half a pin
+       * too, and only the merged row can say so. Checked here, so the caller
+       * gets a 400 naming the field rather than the CHECK's 500. */
+      const merged = { ...(existing ?? {}), ...value }
+      if ((merged.latMicro == null) !== (merged.lngMicro == null)) {
+        throw badRequest('A pin needs both a latitude and a longitude.', 'lngMicro')
+      }
+      return value
+    },
+  },
+
   customers: {
     create: customerCreate,
     update: customerUpdate,
@@ -264,9 +302,15 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: vehicleCreate,
     update: vehicleUpdate,
     lifecycle: 'vehicle',
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!value.ownerName && !existing) value.ownerName = ''
+      /* A customer adding their own car is its owner; the name comes from the
+       * principal, never the body — overwritten, not defaulted, so a body
+       * that names somebody else is ignored the way `selfColumns` ignores a
+       * `customerId` it did not decide. Staff name the owner themselves. */
+      if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
+      else if (!value.ownerName && !existing) value.ownerName = ''
+      fillVehicleLabel(value, 'makeModel')
       return value
     },
   },
@@ -297,6 +341,7 @@ const RAW_WRITERS: Record<string, Writer> = {
         }
         value.code = jobCode()
       }
+      fillVehicleLabel(value, 'vehicleLabel')
       return value
     },
   },
@@ -310,6 +355,7 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
+      fillVehicleLabel(value, 'vehicleLabel')
       const merged = { ...(existing ?? {}), ...value }
       const bay = merged.bay as string | undefined
       const scheduledDate = merged.scheduledDate as string | undefined

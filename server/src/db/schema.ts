@@ -53,6 +53,10 @@ export const organizations = pgTable('organizations', {
   slug: varchar('slug', { length: 80 }).notNull(),
   crNumber: varchar('cr_number', { length: 20 }),
   vatNumber: varchar('vat_number', { length: 20 }),
+  /** `garage` · `fleet` · `insurer` · `parts_store` · `supplier` — chosen on
+   *  the registration form (`ORGANIZATION_KINDS` in the contract; 0054's
+   *  CHECK). Presentation, not authority: every kind runs the same matrix. */
+  kind: varchar('kind', { length: 16 }).notNull().default('garage'),
   plan: varchar('plan', { length: 40 }).notNull().default('starter'),
   status: varchar('status', { length: 20 }).notNull().default('active'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -106,6 +110,12 @@ export const branches = pgTable(
     nameAr: varchar('name_ar', { length: 200 }),
     city: varchar('city', { length: 120 }),
     isMain: boolean('is_main').notNull().default(false),
+    /** Where the branch is (0053): the public directory lists a branch on the
+     *  map once it has a pin. Micro-degrees like `tow_requests`. */
+    address: varchar('address', { length: 300 }),
+    phone: varchar('phone', { length: 32 }),
+    latMicro: integer('lat_micro'),
+    lngMicro: integer('lng_micro'),
   },
   (t) => ({ byOrg: index('branches_org_idx').on(t.orgId) }),
 )
@@ -218,6 +228,11 @@ export const vehicles = pgTable(
     ...tenant,
     plate: varchar('plate', { length: 16 }).notNull(),
     makeModel: varchar('make_model', { length: 160 }).notNull(),
+    /** `make_model`'s parts (0052) — see `jobCards.vehicleBrand`. */
+    vehicleBrand: varchar('vehicle_brand', { length: 60 }),
+    vehicleSeries: varchar('vehicle_series', { length: 80 }),
+    vehicleModel: varchar('vehicle_model', { length: 60 }),
+    vehicleYear: integer('vehicle_year'),
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     ownerName: varchar('owner_name', { length: 200 }),
     vin: varchar('vin', { length: 17 }),
@@ -252,6 +267,18 @@ export const jobCards = pgTable(
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    /** The label's parts (0052): brand, series, model and model year, so a
+     *  report groups by brand or year without parsing `vehicle_label`. Null on
+     *  a card opened before they were recorded, or by a caller that only had
+     *  the label (the appointment hand-off). Year and odometer are bounded by
+     *  CHECKs in 0052. */
+    vehicleBrand: varchar('vehicle_brand', { length: 60 }),
+    vehicleSeries: varchar('vehicle_series', { length: 80 }),
+    vehicleModel: varchar('vehicle_model', { length: 60 }),
+    vehicleYear: integer('vehicle_year'),
+    /** The odometer at check-in, whole kilometres. Distinct from the vehicle
+     *  record's `mileage_km`, which is the car's latest known reading. */
+    odometerKm: integer('odometer_km'),
     service: varchar('service', { length: 32 }).notNull(),
     status: varchar('status', { length: 24 }).notNull().default('pending'),
     stage: varchar('stage', { length: 24 }).notNull().default('checkin'),
@@ -290,6 +317,15 @@ export const appointments = pgTable(
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    /** `vehicle_label`'s parts (0052), copied onto the job card the
+     *  appointment opens — see `jobCards.vehicleBrand`. */
+    vehicleBrand: varchar('vehicle_brand', { length: 60 }),
+    vehicleSeries: varchar('vehicle_series', { length: 80 }),
+    vehicleModel: varchar('vehicle_model', { length: 60 }),
+    vehicleYear: integer('vehicle_year'),
+    /** Taken at booking when the customer has it; not unique here — the
+     *  vehicle record is where a VIN is one per tenant. */
+    vin: varchar('vin', { length: 17 }),
     plate: varchar('plate', { length: 16 }).notNull(),
     serviceLabel: varchar('service_label', { length: 80 }).notNull(),
     bay: varchar('bay', { length: 32 }).notNull(),

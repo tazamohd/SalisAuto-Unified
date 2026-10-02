@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 17 screens, 10 API endpoints and 1 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 18 screens, 6 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -42,18 +42,9 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 ## Entities
 
-| Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
-| --- | --- | --- | --- | --- | --- | --- |
-| `suppliers` | 17 | yes | yes | yes | yes | — |
+_No entity is owned exclusively by this domain._
 
-### Relationships
 
-| From | Column | To | Optionality | Enforcement |
-| --- | --- | --- | --- | --- |
-| `suppliers` | `org_id` | `organizations` | mandatory | FK |
-| `suppliers` | `branch_id` | `branches` | optional | **convention only** |
-
-Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
 ## API surface
 
@@ -63,10 +54,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | **0** |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/portal/suppliers` | portalsupplier:v | generated | — | 1 |
-| GET | `/api/v1/portal/suppliers/:id` | portalsupplier:v | generated | — | **0** |
-| GET | `/api/v1/portal/suppliers/:id/history` | portalsupplier:v | explicit | — | **0** |
-| GET | `/api/v1/portal/suppliers/export` | portalsupplier:x | generated | — | **0** |
 | GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 1 |
 | PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 1 |
 
@@ -76,20 +63,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
-### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
-
-**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
-
-```mermaid
-stateDiagram-v2
-  draft --> posted
-  draft --> void
-  posted --> partially_paid
-  posted --> paid
-  posted --> void
-  partially_paid --> paid
-```
-
+_No lifecycle in the contract belongs to this domain._
 
 ## Screens
 
@@ -101,6 +75,7 @@ stateDiagram-v2
 | D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | yes | verified | yes |
+| D-CustomerPortal.Vehicles | `/customer-portal/vehicles` | portal | yes | yes | yes | yes | verified | yes |
 | D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | verified | yes |
 | D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
 | D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
@@ -115,9 +90,8 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 17 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **4 of 10 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **2 of 18 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 6 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
@@ -126,7 +100,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/chat.ts`, `server/src/routes/loyalty.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/chat.ts`, `server/src/routes/loyalty.ts`, `server/src/routes/technician-profile.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

@@ -16,16 +16,16 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 42 screens, 205 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 42 screens, 145 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
 
 | Role | Data scope | Approval ceiling | Grants in this domain |
 | --- | --- | --- | --- |
-| owner | all | unlimited | `admin:vcedax` `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:vcedax` |
-| superadmin | platform | unlimited | `admin:vcedax` `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:v` |
-| manager | branch | SAR 50,000 | `admin:v` `departments:v` `settings:ve` `dashboard:vedx` `network:vcedx` |
+| owner | all | unlimited | `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:vcedax` |
+| superadmin | platform | unlimited | `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:v` |
+| manager | branch | SAR 50,000 | `departments:v` `settings:ve` `dashboard:vedx` `network:vcedx` |
 | advisor | branch | SAR 5,000 | `dashboard:ved` |
 | technician | own | may not approve | `dashboard:ved` |
 | qc | branch | may not approve | `dashboard:ved` |
@@ -36,7 +36,7 @@ This domain serves the objective **OBJ-CONTROL** (Keep financial control auditab
 | callcenter | all | may not approve | `dashboard:ved` |
 | procurement | all | SAR 20,000 | `dashboard:ved` `network:vcedax` |
 | supplier | external | may not approve | `network:vce` |
-| test | all | unlimited | `admin:vcedax` `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vcedax` `network:vcedax` |
+| test | all | unlimited | `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vcedax` `network:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
 
@@ -44,7 +44,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `branches` | 13 | yes | yes | yes | yes | — |
+| `branches` | 17 | yes | yes | yes | yes | — |
 | `departments` | 15 | yes | yes | yes | yes | — |
 | `notifications` | 15 | yes | yes | yes | yes | — |
 | `integrations` | 16 | yes | yes | yes | yes | — |
@@ -82,57 +82,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/admin/departments/export` | departments:x | generated | — | **0** |
 | GET | `/api/v1/admin/staff` | admin:v | explicit | — | 2 |
 | POST | `/api/v1/admin/staff` | admin:c | explicit | — | 2 |
-| GET | `/api/v1/admin/workflow-builder` | admin:v | generated | — | **0** |
-| POST | `/api/v1/admin/workflow-builder` | admin:c | generated | — | **0** |
-| DELETE | `/api/v1/admin/workflow-builder/:id` | admin:d | generated | — | **0** |
-| GET | `/api/v1/admin/workflow-builder/:id` | admin:v | generated | — | **0** |
-| PATCH | `/api/v1/admin/workflow-builder/:id` | admin:e | generated | — | **0** |
-| GET | `/api/v1/admin/workflow-builder/:id/history` | admin:v | explicit | — | **0** |
-| POST | `/api/v1/admin/workflow-builder/bulk-delete` | admin:d | generated | — | **0** |
-| POST | `/api/v1/admin/workflow-builder/bulk-update` | admin:e | generated | — | **0** |
-| GET | `/api/v1/admin/workflow-builder/export` | admin:x | generated | — | **0** |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
 | GET | `/api/v1/branches` | dashboard:v | generated | — | 2 |
+| POST | `/api/v1/branches` | dashboard:c | generated | — | 2 |
 | GET | `/api/v1/branches/:id` | dashboard:v | generated | — | **0** |
+| PATCH | `/api/v1/branches/:id` | dashboard:e | generated | — | **0** |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | **0** |
+| POST | `/api/v1/branches/bulk-update` | dashboard:e | generated | — | **0** |
 | GET | `/api/v1/branches/export` | dashboard:x | generated | — | **0** |
-| GET | `/api/v1/compliance/environmental` | admin:v | generated | — | **0** |
-| POST | `/api/v1/compliance/environmental` | admin:c | generated | — | **0** |
-| DELETE | `/api/v1/compliance/environmental/:id` | admin:d | generated | — | **0** |
-| GET | `/api/v1/compliance/environmental/:id` | admin:v | generated | — | **0** |
-| PATCH | `/api/v1/compliance/environmental/:id` | admin:e | generated | — | **0** |
-| GET | `/api/v1/compliance/environmental/:id/history` | admin:v | explicit | — | **0** |
-| POST | `/api/v1/compliance/environmental/bulk-delete` | admin:d | generated | — | **0** |
-| POST | `/api/v1/compliance/environmental/bulk-update` | admin:e | generated | — | **0** |
-| GET | `/api/v1/compliance/environmental/export` | admin:x | generated | — | **0** |
-| GET | `/api/v1/compliance/equipment-calibration` | admin:v | generated | — | **0** |
-| POST | `/api/v1/compliance/equipment-calibration` | admin:c | generated | — | **0** |
-| DELETE | `/api/v1/compliance/equipment-calibration/:id` | admin:d | generated | — | **0** |
-| GET | `/api/v1/compliance/equipment-calibration/:id` | admin:v | generated | — | **0** |
-| PATCH | `/api/v1/compliance/equipment-calibration/:id` | admin:e | generated | — | **0** |
-| GET | `/api/v1/compliance/equipment-calibration/:id/history` | admin:v | explicit | — | **0** |
-| POST | `/api/v1/compliance/equipment-calibration/bulk-delete` | admin:d | generated | — | **0** |
-| POST | `/api/v1/compliance/equipment-calibration/bulk-update` | admin:e | generated | — | **0** |
-| GET | `/api/v1/compliance/equipment-calibration/export` | admin:x | generated | — | **0** |
-| GET | `/api/v1/compliance/management` | admin:v | generated | — | **0** |
-| POST | `/api/v1/compliance/management` | admin:c | generated | — | **0** |
-| DELETE | `/api/v1/compliance/management/:id` | admin:d | generated | — | **0** |
-| GET | `/api/v1/compliance/management/:id` | admin:v | generated | — | **0** |
-| PATCH | `/api/v1/compliance/management/:id` | admin:e | generated | — | **0** |
-| GET | `/api/v1/compliance/management/:id/history` | admin:v | explicit | — | **0** |
-| POST | `/api/v1/compliance/management/bulk-delete` | admin:d | generated | — | **0** |
-| POST | `/api/v1/compliance/management/bulk-update` | admin:e | generated | — | **0** |
-| GET | `/api/v1/compliance/management/export` | admin:x | generated | — | **0** |
-| GET | `/api/v1/compliance/safety-incidents` | admin:v | generated | — | **0** |
-| POST | `/api/v1/compliance/safety-incidents` | admin:c | generated | — | **0** |
-| DELETE | `/api/v1/compliance/safety-incidents/:id` | admin:d | generated | — | **0** |
-| GET | `/api/v1/compliance/safety-incidents/:id` | admin:v | generated | — | **0** |
-| PATCH | `/api/v1/compliance/safety-incidents/:id` | admin:e | generated | — | **0** |
-| GET | `/api/v1/compliance/safety-incidents/:id/history` | admin:v | explicit | — | **0** |
-| POST | `/api/v1/compliance/safety-incidents/bulk-delete` | admin:d | generated | — | **0** |
-| POST | `/api/v1/compliance/safety-incidents/bulk-update` | admin:e | generated | — | **0** |
-| GET | `/api/v1/compliance/safety-incidents/export` | admin:x | generated | — | **0** |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 3 |
 | GET | `/api/v1/customer-app/notifications` | — | explicit | — | 4 |
 | POST | `/api/v1/customer-app/notifications/:id/read` | — | explicit | — | **0** |
@@ -202,7 +160,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | **0** |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
 | PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 2 |
-| GET | `/api/v1/organization` | — | explicit | — | 3 |
+| GET | `/api/v1/organization` | — | explicit | — | 4 |
 | GET | `/api/v1/parts-network/members` | network:v | generated | — | 2 |
 | POST | `/api/v1/parts-network/members` | network:c | generated | — | 2 |
 | DELETE | `/api/v1/parts-network/members/:id` | network:d | generated | — | **0** |
@@ -245,24 +203,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/platform/organizations/:id` | — | explicit | — | **0** |
 | POST | `/api/v1/platform/organizations/:id/activate` | — | explicit | — | **0** |
 | POST | `/api/v1/platform/organizations/:id/suspend` | — | explicit | — | **0** |
-| GET | `/api/v1/portal/activity` | dashboard:v | generated | — | 1 |
-| POST | `/api/v1/portal/activity` | dashboard:c | generated | — | 1 |
-| DELETE | `/api/v1/portal/activity/:id` | dashboard:d | generated | — | **0** |
-| GET | `/api/v1/portal/activity/:id` | dashboard:v | generated | — | **0** |
-| PATCH | `/api/v1/portal/activity/:id` | dashboard:e | generated | — | **0** |
-| GET | `/api/v1/portal/activity/:id/history` | dashboard:v | explicit | — | **0** |
-| POST | `/api/v1/portal/activity/bulk-delete` | dashboard:d | generated | — | **0** |
-| POST | `/api/v1/portal/activity/bulk-update` | dashboard:e | generated | — | **0** |
-| GET | `/api/v1/portal/activity/export` | dashboard:x | generated | — | **0** |
-| GET | `/api/v1/portals/communications` | dashboard:v | generated | — | **0** |
-| POST | `/api/v1/portals/communications` | dashboard:c | generated | — | **0** |
-| DELETE | `/api/v1/portals/communications/:id` | dashboard:d | generated | — | **0** |
-| GET | `/api/v1/portals/communications/:id` | dashboard:v | generated | — | **0** |
-| PATCH | `/api/v1/portals/communications/:id` | dashboard:e | generated | — | **0** |
-| GET | `/api/v1/portals/communications/:id/history` | dashboard:v | explicit | — | **0** |
-| POST | `/api/v1/portals/communications/bulk-delete` | dashboard:d | generated | — | **0** |
-| POST | `/api/v1/portals/communications/bulk-update` | dashboard:e | generated | — | **0** |
-| GET | `/api/v1/portals/communications/export` | dashboard:x | generated | — | **0** |
 | POST | `/api/v1/public/leads` | — | explicit | — | 2 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 2 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
@@ -298,13 +238,13 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-AccountLocked | `/account-locked` | auth | **mock** | — | — | — | verified | yes |
 | D-AdvancedSettings | `/advanced-settings` | app | yes | yes | yes | yes | verified | yes |
-| D-Backup | `/backup` | app | yes | yes | yes | yes | verified | yes |
+| D-Backup | `/backup` | app | yes | yes | yes | — | verified | yes |
 | D-Branches | `/branches` | app | yes | yes | yes | yes | verified | yes |
 | D-Dashboard | `/dashboard` | app | yes | yes | yes | yes | verified | yes |
 | D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
-| D-FlowSpec | `/flow-spec` | reference | **mock** | yes | — | yes | verified | yes |
+| D-FlowSpec | `/flow-spec` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-GlobalSearch | `/global-search` | app | yes | yes | yes | yes | verified | yes |
-| D-Index | `/index` | reference | **mock** | yes | — | yes | verified | yes |
+| D-Index | `/index` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-Integrations | `/integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Login | `/login` | auth | **mock** | — | — | — | verified | yes |
 | D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
@@ -315,7 +255,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
 | D-Profile | `/profile` | app | yes | yes | yes | yes | verified | yes |
-| D-RBACSpec | `/rbacspec` | reference | **mock** | yes | — | yes | verified | yes |
+| D-RBACSpec | `/rbacspec` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-RolesPermissions | `/roles-permissions` | app | **mock** | — | — | — | verified | yes |
 | D-SessionExpired | `/session-expired` | auth | **mock** | — | — | — | verified | yes |
 | D-Settings | `/settings` | app | yes | yes | yes | yes | verified | yes |
@@ -325,9 +265,9 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Templates | `/templates` | app | yes | yes | yes | yes | verified | yes |
 | D-TermsConditions | `/terms-conditions` | auth | **mock** | — | — | — | verified | yes |
-| D-UI.EmptyStates | `/ui/empty-states` | reference | **mock** | yes | — | yes | verified | yes |
-| D-UI.FormValidation | `/ui/form-validation` | reference | **mock** | yes | — | yes | verified | yes |
-| D-UI.LoadingStates | `/ui/loading-states` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.EmptyStates | `/ui/empty-states` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-UI.FormValidation | `/ui/form-validation` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-UI.LoadingStates | `/ui/loading-states` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
 | D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
@@ -336,17 +276,17 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | F-190 | `/franchise-management` | app | yes | yes | yes | yes | verified | yes |
 | F-191 | `/globalization-layer` | app | yes | yes | yes | — | verified | yes |
 | F-219 | `/document-management` | app | yes | yes | yes | yes | verified | yes |
-| F-221 | `/data-import-export` | app | yes | yes | yes | yes | verified | yes |
+| F-221 | `/data-import-export` | app | yes | — | — | — | verified | yes |
 | F-222 | `/data-backup` | app | yes | yes | yes | — | verified | yes |
 
 ## Known gaps in this domain
 
 - **17 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **148 of 205 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **89 of 145 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`templateStatus`, `franchiseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **11 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **12 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
