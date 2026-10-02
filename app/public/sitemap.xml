@@ -20,6 +20,8 @@
   <url><loc>https://salisauto.sa/public-portal/blog</loc><lastmod>2026-08-12</lastmod></url>
   <url><loc>https://salisauto.sa/public-portal/faq</loc><lastmod>2026-08-21</lastmod></url>
   <url><loc>https://salisauto.sa/public-portal/contact</loc><lastmod>2026-08-12</lastmod></url>
+  <!-- The car-owner directory: a visitor finds a garage on the map and registers with it. -->
+  <url><loc>https://salisauto.sa/find-a-garage</loc><lastmod>2026-10-02</lastmod></url>
   <url><loc>https://salisauto.sa/public-portal/support</loc><lastmod>2026-08-12</lastmod></url>
   <!-- Tier B — design-system pages -->
   <url><loc>https://salisauto.sa/public-portal/solutions</loc><lastmod>2026-08-21</lastmod></url>

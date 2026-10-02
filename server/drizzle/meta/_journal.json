@@ -370,28 +370,49 @@
       "idx": 52,
       "version": "7",
       "when": 1792591000000,
-      "tag": "0052_ns3_collections",
+      "tag": "0052_job_card_vehicle_details",
       "breakpoints": true
     },
     {
       "idx": 53,
       "version": "7",
       "when": 1792677400000,
-      "tag": "0053_ns4_finance_bi",
+      "tag": "0053_branch_location",
       "breakpoints": true
     },
     {
       "idx": 54,
       "version": "7",
       "when": 1792763800000,
-      "tag": "0054_ns5_portals_crm",
+      "tag": "0054_organization_kind",
       "breakpoints": true
     },
     {
       "idx": 55,
       "version": "7",
       "when": 1792850200000,
-      "tag": "0055_ns6_pricing_partners",
+      "tag": "0055_ns3_collections",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1792936600000,
+      "tag": "0056_ns4_finance_bi",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1793023000000,
+      "tag": "0057_ns5_portals_crm",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1793109400000,
+      "tag": "0058_ns6_pricing_partners",
       "breakpoints": true
     }
   ]

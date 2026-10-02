@@ -133,6 +133,12 @@ export interface BranchRow extends EntityMeta {
   nameAr: string
   city: string
   isMain: boolean
+  /** Where the branch is (0053). The pin is integer micro-degrees, null
+   *  until the branch chose to be found on the public directory. */
+  address: string
+  phone: string
+  latMicro: number | null
+  lngMicro: number | null
 }
 
 /** Customer feedback, as `GET /customer-feedback` presents it (F-027). The
@@ -888,6 +894,16 @@ export interface WarehouseZoneRow extends EntityMeta {
 export type AppointmentRow = WithMeta<(typeof T.APPOINTMENTS)[number]> & {
   scheduledDate?: string | null
   startMinute?: number
+  /** The vehicle label's parts and the VIN taken at booking (0052), plus the
+   *  ids behind the names, so an edit reopens on the same records. Null on a
+   *  booking made with a label only; absent on a fixture row. */
+  vehicleBrand?: string | null
+  vehicleSeries?: string | null
+  vehicleModel?: string | null
+  vehicleYear?: number | null
+  vin?: string | null
+  technicianId?: string | null
+  customerId?: string | null
 }
 
 /** The VAT breakdown and document chain `GET /invoices` serves beside the
@@ -4782,6 +4798,103 @@ export function createVinApi(baseUrl: string): VinApi {
 }
 
 export const vinApi: VinApi | null = API_URL ? createVinApi(API_URL) : null
+
+/** `POST /appointments/:id/job-card` (DF-007): a kept booking becomes a job
+ *  card. The server copies the customer, the vehicle and the booked
+ *  technician from the appointment and marks it completed; only the job-card
+ *  service (an enum the free-text booking label cannot be mapped to), the
+ *  priority and the complaint come from the caller. Answers the job card as
+ *  `GET /jobs` presents it. */
+export interface AppointmentsApi {
+  openJobCard(
+    appointmentId: string,
+    body: { service: string; priority?: string; complaint?: string },
+  ): Promise<JobCardRowLike>
+}
+
+/** The job card row as `GET /jobs` presents it — enough of it to land on the
+ *  record (`id` is the human code the detail route takes). */
+export interface JobCardRowLike extends EntityMeta {
+  id: string
+  cust: string
+  veh: string
+}
+
+export function createAppointmentsApi(baseUrl: string): AppointmentsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async openJobCard(appointmentId, body) {
+      return request<JobCardRowLike>(
+        `${root}/appointments/${encodeURIComponent(appointmentId)}/job-card`,
+        { method: 'POST', body: JSON.stringify(body) },
+      )
+    },
+  }
+}
+
+export const appointmentsApi: AppointmentsApi | null = API_URL ? createAppointmentsApi(API_URL) : null
+
+/* ------------------------------------------------------- public plane */
+
+/** A listed garage branch, as `GET /public/garages` presents it — the shop
+ *  front only. `garageId` is what registration takes. */
+export interface PublicGarage {
+  garageId: string
+  branchId: string
+  name: string
+  nameAr: string | null
+  branchName: string
+  branchNameAr: string | null
+  city: string | null
+  address: string | null
+  phone: string | null
+  lat: number
+  lng: number
+  distanceKm: number | null
+}
+
+/** The unauthenticated routes a visitor uses before they have an account:
+ *  the garage directory, and registering with the garage they picked. The
+ *  server answers registration with 202 and nothing identifying; the account
+ *  is usable once the SMS code is verified. */
+export interface PublicApi {
+  garages(query: { lat?: number; lng?: number; q?: string; limit?: number }): Promise<PublicGarage[]>
+  registerCustomer(input: {
+    garageId: string
+    name: string
+    phone: string
+    email: string
+    password: string
+  }): Promise<{ status: 'pending'; message: string; expiresAt: string }>
+  verifyCustomer(input: { phone: string; code: string }): Promise<{ verified: boolean }>
+  resendCustomerCode(input: { phone: string }): Promise<unknown>
+}
+
+export function createPublicApi(baseUrl: string): PublicApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async garages(query) {
+      const url = new URL(`${root}/public/garages`)
+      if (query.lat !== undefined) url.searchParams.set('lat', String(query.lat))
+      if (query.lng !== undefined) url.searchParams.set('lng', String(query.lng))
+      if (query.q) url.searchParams.set('q', query.q)
+      if (query.limit) url.searchParams.set('limit', String(query.limit))
+      const body = await request<{ garages: PublicGarage[] }>(url.toString())
+      return body.garages
+    },
+    async registerCustomer(input) {
+      return request(`${root}/public/customers/register`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async verifyCustomer(input) {
+      return request(`${root}/public/customers/verify-otp`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async resendCustomerCode(input) {
+      return request(`${root}/public/customers/resend-otp`, { method: 'POST', body: JSON.stringify(input) })
+    },
+  }
+}
+
+export const publicApi: PublicApi | null = API_URL ? createPublicApi(API_URL) : null
 
 export type TowRequestStatus = 'requested' | 'dispatched' | 'en_route' | 'arrived' | 'towing' | 'delivered' | 'cancelled'
 

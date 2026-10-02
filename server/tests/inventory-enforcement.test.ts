@@ -342,7 +342,11 @@ describe('the branches directory a transfer destination is picked from', () => {
     expect(rows.map((row) => row._id)).not.toContain(SEED.otherBranchId)
   })
 
-  it('is read-only: there is no write surface to it', async () => {
+  it('cannot be grown from here: creating a branch is refused even to the owner', async () => {
+    /* Writable since 0053 so a branch can give itself an address and a pin
+     * for the public directory — but on `dashboard`, where no operating role
+     * holds `c`. A transfer destination is still never invented through this
+     * surface; the owner's POST is refused, not merely absent. */
     const response = await harness.app.inject({
       method: 'POST',
       url: '/api/v1/branches',
@@ -352,7 +356,7 @@ describe('the branches directory a transfer destination is picked from', () => {
       },
       payload: { name: 'Rogue Branch' },
     })
-    expect(response.statusCode).toBe(404)
+    expect(response.statusCode).toBe(403)
   })
 
   it('is hidden from external roles', async () => {

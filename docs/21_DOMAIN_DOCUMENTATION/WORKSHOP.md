@@ -12,11 +12,11 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 43 screens, 193 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 43 screens, 175 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -43,7 +43,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `services` | 11 | yes | yes | yes | yes | — |
-| `appointments` | 23 | yes | yes | yes | yes | — |
+| `appointments` | 28 | yes | yes | yes | yes | — |
 | `estimates` | 28 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas` |
 
 ### Relationships
@@ -78,13 +78,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/recommend/schedule` | appointments:v | explicit | — | **0** |
 | GET | `/api/v1/appointment-reminders` | appointments:v | explicit | — | 1 |
 | POST | `/api/v1/appointment-reminders/:id/send` | appointments:e | explicit | — | **0** |
-| GET | `/api/v1/appointments` | appointments:v | generated | — | 8 |
-| POST | `/api/v1/appointments` | appointments:c | generated | — | 8 |
+| GET | `/api/v1/appointments` | appointments:v | generated | — | 9 |
+| POST | `/api/v1/appointments` | appointments:c | generated | — | 9 |
 | DELETE | `/api/v1/appointments/:id` | appointments:d | generated | — | **0** |
 | GET | `/api/v1/appointments/:id` | appointments:v | generated | — | **0** |
 | PATCH | `/api/v1/appointments/:id` | appointments:e | generated | — | **0** |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | **0** |
-| POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | **0** |
+| POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | 1 |
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | explicit | — | **0** |
 | POST | `/api/v1/appointments/bulk-delete` | appointments:d | generated | — | **0** |
 | POST | `/api/v1/appointments/bulk-update` | appointments:e | generated | — | **0** |
@@ -188,8 +188,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/inspection-media/export` | jobcards:x | generated | — | **0** |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | **0** |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 1 |
-| GET | `/api/v1/jobs` | jobcards:v | generated | — | 9 |
-| POST | `/api/v1/jobs` | jobcards:c | generated | — | 9 |
+| GET | `/api/v1/jobs` | jobcards:v | generated | — | 10 |
+| POST | `/api/v1/jobs` | jobcards:c | generated | — | 10 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:d | generated | — | **0** |
 | GET | `/api/v1/jobs/:id` | jobcards:v | generated | — | **0** |
 | PATCH | `/api/v1/jobs/:id` | jobcards:e | generated | — | **0** |
@@ -208,24 +208,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/kb/procedures/:id` | jobcards:v | generated | — | **0** |
 | GET | `/api/v1/kb/procedures/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/kb/procedures/export` | jobcards:x | generated | — | **0** |
-| GET | `/api/v1/quality/control` | jobcards:v | generated | — | **0** |
-| POST | `/api/v1/quality/control` | jobcards:c | generated | — | **0** |
-| DELETE | `/api/v1/quality/control/:id` | jobcards:d | generated | — | **0** |
-| GET | `/api/v1/quality/control/:id` | jobcards:v | generated | — | **0** |
-| PATCH | `/api/v1/quality/control/:id` | jobcards:e | generated | — | **0** |
-| GET | `/api/v1/quality/control/:id/history` | jobcards:v | explicit | — | **0** |
-| POST | `/api/v1/quality/control/bulk-delete` | jobcards:d | generated | — | **0** |
-| POST | `/api/v1/quality/control/bulk-update` | jobcards:e | generated | — | **0** |
-| GET | `/api/v1/quality/control/export` | jobcards:x | generated | — | **0** |
-| GET | `/api/v1/quality/iso` | jobcards:v | generated | — | **0** |
-| POST | `/api/v1/quality/iso` | jobcards:c | generated | — | **0** |
-| DELETE | `/api/v1/quality/iso/:id` | jobcards:d | generated | — | **0** |
-| GET | `/api/v1/quality/iso/:id` | jobcards:v | generated | — | **0** |
-| PATCH | `/api/v1/quality/iso/:id` | jobcards:e | generated | — | **0** |
-| GET | `/api/v1/quality/iso/:id/history` | jobcards:v | explicit | — | **0** |
-| POST | `/api/v1/quality/iso/bulk-delete` | jobcards:d | generated | — | **0** |
-| POST | `/api/v1/quality/iso/bulk-update` | jobcards:e | generated | — | **0** |
-| GET | `/api/v1/quality/iso/export` | jobcards:x | generated | — | **0** |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | explicit | — | 2 |
 | GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/services` | jobcards:v | generated | — | 1 |
@@ -359,7 +341,7 @@ stateDiagram-v2
 | D-JobCards | `/job-cards` | app | yes | yes | yes | yes | verified | yes |
 | D-JobDetail | `/job-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-OBDDiagnostics | `/obddiagnostics` | app | yes | yes | yes | yes | verified | yes |
-| D-Smart-Damage-Assessment | `/smart-damage-assessment` | app | yes | yes | yes | yes | verified | yes |
+| D-Smart-Damage-Assessment | `/smart-damage-assessment` | app | yes | — | yes | yes | verified | yes |
 | D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopDelivery | `/workshop-delivery` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopEstimate | `/workshop-estimate` | app | yes | yes | yes | yes | verified | yes |
@@ -392,7 +374,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **153 of 193 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **134 of 175 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

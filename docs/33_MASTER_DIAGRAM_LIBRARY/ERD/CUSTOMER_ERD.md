@@ -46,6 +46,10 @@ erDiagram
     varchar id PK
     varchar plate
     varchar make_model
+    varchar vehicle_brand
+    varchar vehicle_series
+    varchar vehicle_model
+    integer vehicle_year
     varchar customer_id FK
     varchar owner_name
     varchar vin
