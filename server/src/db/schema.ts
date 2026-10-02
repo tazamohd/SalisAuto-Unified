@@ -25,6 +25,7 @@ import {
   boolean,
   date,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -52,6 +53,10 @@ export const organizations = pgTable('organizations', {
   slug: varchar('slug', { length: 80 }).notNull(),
   crNumber: varchar('cr_number', { length: 20 }),
   vatNumber: varchar('vat_number', { length: 20 }),
+  /** `garage` · `fleet` · `insurer` · `parts_store` · `supplier` — chosen on
+   *  the registration form (`ORGANIZATION_KINDS` in the contract; 0054's
+   *  CHECK). Presentation, not authority: every kind runs the same matrix. */
+  kind: varchar('kind', { length: 16 }).notNull().default('garage'),
   plan: varchar('plan', { length: 40 }).notNull().default('starter'),
   status: varchar('status', { length: 20 }).notNull().default('active'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -105,6 +110,12 @@ export const branches = pgTable(
     nameAr: varchar('name_ar', { length: 200 }),
     city: varchar('city', { length: 120 }),
     isMain: boolean('is_main').notNull().default(false),
+    /** Where the branch is (0053): the public directory lists a branch on the
+     *  map once it has a pin. Micro-degrees like `tow_requests`. */
+    address: varchar('address', { length: 300 }),
+    phone: varchar('phone', { length: 32 }),
+    latMicro: integer('lat_micro'),
+    lngMicro: integer('lng_micro'),
   },
   (t) => ({ byOrg: index('branches_org_idx').on(t.orgId) }),
 )
@@ -217,6 +228,11 @@ export const vehicles = pgTable(
     ...tenant,
     plate: varchar('plate', { length: 16 }).notNull(),
     makeModel: varchar('make_model', { length: 160 }).notNull(),
+    /** `make_model`'s parts (0052) — see `jobCards.vehicleBrand`. */
+    vehicleBrand: varchar('vehicle_brand', { length: 60 }),
+    vehicleSeries: varchar('vehicle_series', { length: 80 }),
+    vehicleModel: varchar('vehicle_model', { length: 60 }),
+    vehicleYear: integer('vehicle_year'),
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     ownerName: varchar('owner_name', { length: 200 }),
     vin: varchar('vin', { length: 17 }),
@@ -251,6 +267,18 @@ export const jobCards = pgTable(
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    /** The label's parts (0052): brand, series, model and model year, so a
+     *  report groups by brand or year without parsing `vehicle_label`. Null on
+     *  a card opened before they were recorded, or by a caller that only had
+     *  the label (the appointment hand-off). Year and odometer are bounded by
+     *  CHECKs in 0052. */
+    vehicleBrand: varchar('vehicle_brand', { length: 60 }),
+    vehicleSeries: varchar('vehicle_series', { length: 80 }),
+    vehicleModel: varchar('vehicle_model', { length: 60 }),
+    vehicleYear: integer('vehicle_year'),
+    /** The odometer at check-in, whole kilometres. Distinct from the vehicle
+     *  record's `mileage_km`, which is the car's latest known reading. */
+    odometerKm: integer('odometer_km'),
     service: varchar('service', { length: 32 }).notNull(),
     status: varchar('status', { length: 24 }).notNull().default('pending'),
     stage: varchar('stage', { length: 24 }).notNull().default('checkin'),
@@ -289,6 +317,15 @@ export const appointments = pgTable(
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    /** `vehicle_label`'s parts (0052), copied onto the job card the
+     *  appointment opens — see `jobCards.vehicleBrand`. */
+    vehicleBrand: varchar('vehicle_brand', { length: 60 }),
+    vehicleSeries: varchar('vehicle_series', { length: 80 }),
+    vehicleModel: varchar('vehicle_model', { length: 60 }),
+    vehicleYear: integer('vehicle_year'),
+    /** Taken at booking when the customer has it; not unique here — the
+     *  vehicle record is where a VIN is one per tenant. */
+    vin: varchar('vin', { length: 17 }),
     plate: varchar('plate', { length: 16 }).notNull(),
     serviceLabel: varchar('service_label', { length: 80 }).notNull(),
     bay: varchar('bay', { length: 32 }).notNull(),
@@ -541,7 +578,7 @@ export const invoices = pgTable(
     estimateId: varchar('estimate_id', { length: ULID_LENGTH }),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     dueDate: date('due_date').notNull(),
-    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
     subtotalHalalas: money('subtotal_halalas').notNull().default(0),
     taxHalalas: money('tax_halalas').notNull().default(0),
     discountHalalas: money('discount_halalas').notNull().default(0),
@@ -564,9 +601,38 @@ export const invoices = pgTable(
     hashSelf: varchar('hash_self', { length: 64 }),
     issuedAt: timestamp('issued_at', { withTimezone: true }),
     notes: text('notes'),
+    /* ZATCA Phase 2 (`drizzle/0047`). `hashScheme` says which recipe derives
+     * `hashSelf`: 'v1' (the pre-Phase-2 pipe hash, hex) or 'zatca' (the
+     * canonical-XML invoice hash, base64). `icv` is the document's position
+     * in the org's INV-CHAIN. A signed document carries its XML, UUID and
+     * authority status together (CHECK `*_zatca_signed`). */
+    hashScheme: varchar('hash_scheme', { length: 8 }),
+    icv: bigint('icv', { mode: 'number' }),
+    zatcaStatus: varchar('zatca_status', { length: 20 }),
+    zatcaProfile: varchar('zatca_profile', { length: 10 }),
+    zatcaUuid: varchar('zatca_uuid', { length: 36 }),
+    signedXml: text('signed_xml'),
+    /** The authority's cleared document (standard profile), as returned. */
+    clearedXml: text('cleared_xml'),
+    zatcaMessages: jsonb('zatca_messages'),
+    zatcaSettledAt: timestamp('zatca_settled_at', { withTimezone: true }),
+    /** The buyer's postal address (a standard B2B document requires it). */
+    buyerAddress: jsonb('buyer_address').$type<{
+      street: string
+      buildingNumber: string
+      district: string
+      city: string
+      postalCode: string
+      country?: string
+      additionalNumber?: string | null
+    } | null>(),
   },
   (t) => ({
     codePerOrg: uniqueIndex('invoices_org_code_idx').on(t.orgId, t.code),
+    icvPerOrg: uniqueIndex('invoices_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
+    zatcaUuidPerOrg: uniqueIndex('invoices_org_zatca_uuid_idx')
+      .on(t.orgId, t.zatcaUuid)
+      .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
   }),
@@ -631,12 +697,16 @@ export const creditNotes = pgTable(
   {
     ...tenant,
     code: varchar('code', { length: 32 }).notNull(),
-    invoiceId: varchar('invoice_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => invoices.id, { onDelete: 'restrict' }),
+    /** Exactly one of the invoice or the debit note the note corrects
+     *  (`drizzle/0051`): a debit-note reversal never touches the invoice. */
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).references(() => invoices.id, { onDelete: 'restrict' }),
     /** ZATCA BG-3: the original invoice's number and issue date. */
-    invoiceCode: varchar('invoice_code', { length: 32 }).notNull(),
-    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }).notNull(),
+    invoiceCode: varchar('invoice_code', { length: 32 }),
+    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }),
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH }),
+    /** ZATCA BG-3 for a debit-note reversal: the debit note's number and date. */
+    debitNoteCode: varchar('debit_note_code', { length: 32 }),
+    debitNoteIssuedAt: timestamp('debit_note_issued_at', { withTimezone: true }),
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     status: varchar('status', { length: 16 }).notNull().default('draft'),
@@ -658,10 +728,38 @@ export const creditNotes = pgTable(
     hashPrev: varchar('hash_prev', { length: 64 }),
     hashSelf: varchar('hash_self', { length: 64 }),
     notes: text('notes'),
+    /** The Phase-2 QR (tags 1–9), set when the note is signed. */
+    qrCode: text('qr_code'),
+    /* ZATCA Phase 2 (`drizzle/0047`). `hashScheme` says which recipe derives
+     * `hashSelf`: 'v1' (the pre-Phase-2 pipe hash, hex) or 'zatca' (the
+     * canonical-XML invoice hash, base64). `icv` is the document's position
+     * in the org's INV-CHAIN. A signed document carries its XML, UUID and
+     * authority status together (CHECK `*_zatca_signed`). */
+    hashScheme: varchar('hash_scheme', { length: 8 }),
+    icv: bigint('icv', { mode: 'number' }),
+    zatcaStatus: varchar('zatca_status', { length: 20 }),
+    zatcaProfile: varchar('zatca_profile', { length: 10 }),
+    zatcaUuid: varchar('zatca_uuid', { length: 36 }),
+    signedXml: text('signed_xml'),
+    /** The authority's cleared document (standard profile), as returned. */
+    clearedXml: text('cleared_xml'),
+    zatcaMessages: jsonb('zatca_messages'),
+    zatcaSettledAt: timestamp('zatca_settled_at', { withTimezone: true }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('credit_notes_org_code_idx').on(t.orgId, t.code),
+    icvPerOrg: uniqueIndex('credit_notes_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
+    zatcaUuidPerOrg: uniqueIndex('credit_notes_org_zatca_uuid_idx')
+      .on(t.orgId, t.zatcaUuid)
+      .where(sql`${t.zatcaUuid} is not null`),
     byInvoice: index('credit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+    byDebitNote: index('credit_notes_debit_note_idx').on(t.orgId, t.debitNoteId).where(sql`${t.debitNoteId} is not null`),
+    /* Composite, so a reversal can only name a debit note of its own org. */
+    debitNote: foreignKey({
+      name: 'credit_notes_debit_note_fk',
+      columns: [t.orgId, t.debitNoteId],
+      foreignColumns: [debitNotes.orgId, debitNotes.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -672,9 +770,11 @@ export const creditNoteLines = pgTable(
     creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => creditNotes.id, { onDelete: 'restrict' }),
-    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => invoiceLines.id, { onDelete: 'restrict' }),
+    /** Exactly one of an invoice line or a debit-note line (`drizzle/0051`). */
+    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH }).references(() => invoiceLines.id, {
+      onDelete: 'restrict',
+    }),
+    debitNoteLineId: varchar('debit_note_line_id', { length: ULID_LENGTH }),
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
@@ -688,6 +788,17 @@ export const creditNoteLines = pgTable(
     oncePerNote: uniqueIndex('credit_note_lines_once_per_note_idx')
       .on(t.creditNoteId, t.invoiceLineId)
       .where(sql`${t.deletedAt} is null`),
+    oncePerDebitLine: uniqueIndex('credit_note_lines_once_per_debit_line_idx')
+      .on(t.creditNoteId, t.debitNoteLineId)
+      .where(sql`${t.deletedAt} is null and ${t.debitNoteLineId} is not null`),
+    byDebitNoteLine: index('credit_note_lines_debit_line_idx')
+      .on(t.orgId, t.debitNoteLineId)
+      .where(sql`${t.debitNoteLineId} is not null`),
+    debitNoteLine: foreignKey({
+      name: 'credit_note_lines_debit_note_line_fk',
+      columns: [t.orgId, t.debitNoteLineId],
+      foreignColumns: [debitNoteLines.orgId, debitNoteLines.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -698,14 +809,121 @@ export const creditNoteRefunds = pgTable(
     creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => creditNotes.id, { onDelete: 'restrict' }),
-    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    /** Exactly one: the invoice or the debit note whose collected money this
+     *  pays back (`drizzle/0051`). */
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }),
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH }),
     paidOn: date('paid_on').notNull(),
     method: varchar('method', { length: 40 }).notNull(),
     reference: varchar('reference', { length: 64 }),
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
   },
-  (t) => ({ byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId) }),
+  (t) => ({
+    byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId),
+    debitNote: foreignKey({
+      name: 'credit_note_refunds_debit_note_fk',
+      columns: [t.orgId, t.debitNoteId],
+      foreignColumns: [debitNotes.orgId, debitNotes.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/* ------------------------------------------------------ debit notes (0049) */
+
+/** A debit note (ZATCA 383): additional charges on an issued invoice, as its
+ *  own receivable. See `packages/contract/src/entities/debitNote.ts`. */
+export const debitNotes = pgTable(
+  'debit_notes',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => invoices.id, { onDelete: 'restrict' }),
+    /** ZATCA BG-3: the original invoice's number and issue date. */
+    invoiceCode: varchar('invoice_code', { length: 32 }).notNull(),
+    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    /** ZATCA KSA-10, as a code and as mandatory text. */
+    reasonCode: varchar('reason_code', { length: 32 }).notNull(),
+    reason: text('reason').notNull(),
+    subtotalHalalas: money('subtotal_halalas').notNull().default(0),
+    discountHalalas: money('discount_halalas').notNull().default(0),
+    taxHalalas: money('tax_halalas').notNull().default(0),
+    totalHalalas: money('total_halalas').notNull().default(0),
+    paidHalalas: money('paid_halalas').notNull().default(0),
+    /** Σ issued reversal credit notes, and the part of that which reduced
+     *  the receivable (`drizzle/0051`). Balance = total − paid − creditApplied. */
+    creditedHalalas: money('credited_halalas').notNull().default(0),
+    creditAppliedHalalas: money('credit_applied_halalas').notNull().default(0),
+    sellerVatNumber: varchar('seller_vat_number', { length: 20 }),
+    buyerVatNumber: varchar('buyer_vat_number', { length: 20 }),
+    issuedAt: timestamp('issued_at', { withTimezone: true }),
+    issuedBy: varchar('issued_by', { length: ULID_LENGTH }),
+    notes: text('notes'),
+    qrCode: text('qr_code'),
+    hashPrev: varchar('hash_prev', { length: 64 }),
+    hashSelf: varchar('hash_self', { length: 64 }),
+    hashScheme: varchar('hash_scheme', { length: 8 }),
+    icv: bigint('icv', { mode: 'number' }),
+    zatcaStatus: varchar('zatca_status', { length: 20 }),
+    zatcaProfile: varchar('zatca_profile', { length: 10 }),
+    zatcaUuid: varchar('zatca_uuid', { length: 36 }),
+    signedXml: text('signed_xml'),
+    clearedXml: text('cleared_xml'),
+    zatcaMessages: jsonb('zatca_messages'),
+    zatcaSettledAt: timestamp('zatca_settled_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('debit_notes_org_code_idx').on(t.orgId, t.code),
+    byInvoice: index('debit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+    icvPerOrg: uniqueIndex('debit_notes_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
+    zatcaUuidPerOrg: uniqueIndex('debit_notes_org_zatca_uuid_idx')
+      .on(t.orgId, t.zatcaUuid)
+      .where(sql`${t.zatcaUuid} is not null`),
+    /** The target of the composite (org_id, id) foreign keys (`drizzle/0051`). */
+    orgAndId: uniqueIndex('debit_notes_org_id_id_idx').on(t.orgId, t.id),
+  }),
+)
+
+export const debitNoteLines = pgTable(
+  'debit_note_lines',
+  {
+    ...tenant,
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => debitNotes.id, { onDelete: 'restrict' }),
+    description: varchar('description', { length: 300 }).notNull(),
+    descriptionAr: varchar('description_ar', { length: 300 }),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    qty: quantity('qty').notNull(),
+    unitPriceHalalas: money('unit_price_halalas').notNull(),
+    partSku: varchar('part_sku', { length: 64 }),
+    sort: integer('sort').notNull().default(0),
+  },
+  (t) => ({
+    byNote: index('debit_note_lines_note_idx').on(t.orgId, t.debitNoteId),
+    orgAndId: uniqueIndex('debit_note_lines_org_id_id_idx').on(t.orgId, t.id),
+  }),
+)
+
+export const debitNotePayments = pgTable(
+  'debit_note_payments',
+  {
+    ...tenant,
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => debitNotes.id, { onDelete: 'restrict' }),
+    paidOn: date('paid_on').notNull(),
+    method: varchar('method', { length: 40 }).notNull(),
+    reference: varchar('reference', { length: 64 }),
+    amountHalalas: money('amount_halalas').notNull(),
+    note: text('note'),
+  },
+  (t) => ({ byNote: index('debit_note_payments_note_idx').on(t.orgId, t.debitNoteId) }),
 )
 
 /* --------------------------------------------------------- parts & purchase */
@@ -1040,6 +1258,14 @@ export const journalEntries = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('journal_org_code_idx').on(t.orgId, t.code),
     bySource: index('journal_entries_source_idx').on(t.orgId, t.source, t.sourceId),
+    /* ── a6-defects/DEF-009 ── */
+    /** One posting per business event (DEF-009, drizzle/0048). The database
+     *  half of `alreadyPosted`/`postOnce`, with the same predicate: manual
+     *  entries (no source) and soft-deleted entries are outside it. */
+    oncePerSource: uniqueIndex('journal_entries_source_uniq')
+      .on(t.orgId, t.source, t.sourceId)
+      .where(sql`${t.source} is not null and ${t.deletedAt} is null`),
+    /* ── end ── */
   }),
 )
 
@@ -2351,6 +2577,85 @@ export const documentSequences = pgTable(
   },
   (t) => ({
     pk: primaryKey({ name: 'document_sequences_pk', columns: [t.orgId, t.docType, t.period] }),
+  }),
+)
+
+/* ------------------------------------------------------------- ZATCA (0047) */
+
+/** An EGS unit — the solution instance ZATCA issued a CSID to. One live unit
+ *  per org. The private key and the CSID secrets are stored only as sealed
+ *  ciphertext (`src/zatca/keys.ts`); never select them into a response. */
+export const zatcaEgsUnits = pgTable(
+  'zatca_egs_units',
+  {
+  id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+  orgId: varchar('org_id', { length: ULID_LENGTH })
+    .notNull()
+    .references(() => organizations.id, { onDelete: 'restrict' }),
+  status: varchar('status', { length: 20 }).notNull(),
+  environment: varchar('environment', { length: 12 }).notNull(),
+  commonName: varchar('common_name', { length: 200 }).notNull(),
+  egsSerial: varchar('egs_serial', { length: 200 }).notNull(),
+  invoiceType: varchar('invoice_type', { length: 4 }).notNull(),
+  sellerName: varchar('seller_name', { length: 200 }).notNull(),
+  vatNumber: varchar('vat_number', { length: 15 }).notNull(),
+  crNumber: varchar('cr_number', { length: 20 }).notNull(),
+  street: varchar('street', { length: 200 }).notNull(),
+  buildingNumber: varchar('building_number', { length: 4 }).notNull(),
+  district: varchar('district', { length: 120 }).notNull(),
+  city: varchar('city', { length: 120 }).notNull(),
+  postalCode: varchar('postal_code', { length: 5 }).notNull(),
+  additionalNumber: varchar('additional_number', { length: 4 }),
+  privateKeySealed: text('private_key_sealed').notNull(),
+  csr: text('csr').notNull(),
+  complianceRequestId: varchar('compliance_request_id', { length: 64 }),
+  complianceToken: text('compliance_token'),
+  complianceSecretSealed: text('compliance_secret_sealed'),
+  complianceChecks: jsonb('compliance_checks'),
+  productionToken: text('production_token'),
+  productionSecretSealed: text('production_secret_sealed'),
+  certificate: text('certificate'),
+  certificateExpiresAt: timestamp('certificate_expires_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  createdBy: varchar('created_by', { length: ULID_LENGTH }),
+  updatedBy: varchar('updated_by', { length: ULID_LENGTH }),
+  version: integer('version').notNull().default(1),
+  },
+  (t) => ({
+    oneLive: uniqueIndex('zatca_egs_units_one_live_idx').on(t.orgId).where(sql`${t.status} <> 'revoked'`),
+  }),
+)
+
+/** The durable clearance/reporting queue: one row per signed document. */
+export const zatcaSubmissions = pgTable(
+  'zatca_submissions',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    documentType: varchar('document_type', { length: 12 }).notNull(),
+    documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
+    /** The unit that signed the document; it is submitted under that CSID. */
+    egsUnitId: varchar('egs_unit_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => zatcaEgsUnits.id, { onDelete: 'restrict' }),
+    mode: varchar('mode', { length: 10 }).notNull(),
+    status: varchar('status', { length: 10 }).notNull().default('pending'),
+    attempts: integer('attempts').notNull().default(0),
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
+    deadlineAt: timestamp('deadline_at', { withTimezone: true }).notNull(),
+    lastHttpStatus: integer('last_http_status'),
+    lastError: text('last_error'),
+    response: jsonb('response'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byDocument: uniqueIndex('zatca_submissions_document_idx').on(t.orgId, t.documentType, t.documentId),
+    due: index('zatca_submissions_due_idx').on(t.orgId, t.nextAttemptAt).where(sql`${t.status} = 'pending'`),
+    recent: index('zatca_submissions_recent_idx').on(t.orgId, t.createdAt),
   }),
 )
 

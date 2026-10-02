@@ -14,12 +14,12 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 538 |
-| In the numbered architecture | 176 |
+| Documents in `docs/` | 539 |
+| In the numbered architecture | 177 |
 | In the pre-existing folders (classified, not yet migrated) | 362 |
 | Machine-generated from source | 132 |
-| Authored | 393 |
-| Substantive (> 1.2 kB) | 531 |
+| Authored | 394 |
+| Substantive (> 1.2 kB) | 532 |
 | Thin — placeholder or stub | 7 |
 | Required documents present | 37 of 37 |
 
@@ -27,16 +27,16 @@
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 147 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 395 relationships |
-| API reference | the route files | 808 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 152 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 412 relationships |
+| API reference | the route files | 831 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 540 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 52 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 58 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 304 policies |
-| Test catalogue | the spec files | 405 suites |
-| Screen registry view | `project-control/MASTER_REGISTRY.json` | 432 screens |
-| Capability map, requirements, traceability | all of the above | 242 requirements |
+| Business rules | `packages/contract/src/rules/*.ts` | 53 rules |
+| State machines | `packages/contract/src/entities/*.ts` | 60 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 317 policies |
+| Test catalogue | the spec files | 418 suites |
+| Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
+| Capability map, requirements, traceability | all of the above | 248 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

@@ -7,7 +7,10 @@
       "id": "name",
       "what": "Name of staff users and of workshop customers",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "name: varchar('name', { length: 200 }).notNull()" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "name: varchar('name', { length: 200 }).notNull()"
+        }
       ],
       "apple": "NAME",
       "play": "Personal info: Name",
@@ -18,7 +21,10 @@
       "id": "email",
       "what": "Email address of staff users (sign-in) and, optionally, of customers",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "email: varchar('email', { length: 254 }).notNull()" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "email: varchar('email', { length: 254 }).notNull()"
+        }
       ],
       "apple": "EMAIL_ADDRESS",
       "play": "Personal info: Email address",
@@ -29,7 +35,10 @@
       "id": "phone",
       "what": "Customer phone number (booking, one-time codes for estimate approval)",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "phone: varchar('phone', { length: 32 }).notNull()" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "phone: varchar('phone', { length: 32 }).notNull()"
+        }
       ],
       "apple": "PHONE_NUMBER",
       "play": "Personal info: Phone number",
@@ -40,7 +49,10 @@
       "id": "user-id",
       "what": "Account identifier of each signed-in user",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "export const users = pgTable(" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "export const users = pgTable("
+        }
       ],
       "apple": "USER_ID",
       "play": "Personal info: User IDs",
@@ -51,8 +63,14 @@
       "id": "push-token",
       "what": "Push token (FCM on Android, APNs on iOS) of a device whose user allowed notifications",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "export const deviceTokens = pgTable(" },
-        { "file": "app/src/lib/push.ts", "contains": "/devices/push-token" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "export const deviceTokens = pgTable("
+        },
+        {
+          "file": "app/src/lib/push.ts",
+          "contains": "/devices/push-token"
+        }
       ],
       "apple": "DEVICE_ID",
       "play": "Device or other IDs",
@@ -63,8 +81,14 @@
       "id": "session-network",
       "what": "IP address and browser/device string of each sign-in session and audited change, for security",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "userAgent: text('user_agent')" },
-        { "file": "server/src/db/schema.ts", "contains": "ip: varchar('ip', { length: 64 })" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "userAgent: text('user_agent')"
+        },
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "ip: varchar('ip', { length: 64 })"
+        }
       ],
       "apple": "OTHER_DATA_TYPES",
       "play": "Device or other IDs",
@@ -75,10 +99,22 @@
       "id": "photos-videos",
       "what": "Walkaround photos taken with the camera at check-in, inspection photos and videos a technician attaches, and the customer's delivery sign-off signature image. Barcode and VIN scanning reads the code only; no camera frame is kept",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "export const inspectionMedia = pgTable(" },
-        { "file": "server/src/db/schema.ts", "contains": "export const deliverySignoffs = pgTable(" },
-        { "file": "app/src/screens/workshop/InspectionEvidence.tsx", "contains": "video/mp4" },
-        { "file": "app/src/lib/capture.ts", "contains": "export async function takePhoto(): Promise<File | null>" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "export const inspectionMedia = pgTable("
+        },
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "export const deliverySignoffs = pgTable("
+        },
+        {
+          "file": "app/src/screens/workshop/InspectionEvidence.tsx",
+          "contains": "video/mp4"
+        },
+        {
+          "file": "app/src/lib/capture.ts",
+          "contains": "export async function takePhoto(): Promise<File | null>"
+        }
       ],
       "apple": "PHOTOS_OR_VIDEOS",
       "play": "Photos and videos: Photos; Videos",
@@ -89,9 +125,18 @@
       "id": "financial",
       "what": "Invoice and payment amounts, VAT numbers, staff salary (HR)",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "export const payments = pgTable(" },
-        { "file": "server/src/db/schema.ts", "contains": "buyerVatNumber: varchar('buyer_vat_number', { length: 20 })" },
-        { "file": "server/src/db/schema.ts", "contains": "salaryHalalas: money('salary_halalas')" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "export const payments = pgTable("
+        },
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "buyerVatNumber: varchar('buyer_vat_number', { length: 20 })"
+        },
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "salaryHalalas: money('salary_halalas')"
+        }
       ],
       "apple": "OTHER_FINANCIAL_INFO",
       "play": "Financial info: Other financial info",
@@ -102,7 +147,10 @@
       "id": "purchases",
       "what": "A customer's service history: estimates and invoices issued to them",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "export const invoices = pgTable(" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "export const invoices = pgTable("
+        }
       ],
       "apple": "PURCHASE_HISTORY",
       "play": "Financial info: Purchase history",
@@ -113,7 +161,10 @@
       "id": "support",
       "what": "Support tickets: subject and body",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "export const supportTickets = pgTable('support_tickets'" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "export const supportTickets = pgTable('support_tickets'"
+        }
       ],
       "apple": "CUSTOMER_SUPPORT",
       "play": "Messages: Other in-app messages",
@@ -124,8 +175,14 @@
       "id": "user-content",
       "what": "Vehicle plate and VIN, job and customer notes",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "plate: varchar('plate', { length: 16 }).notNull()" },
-        { "file": "server/src/db/schema.ts", "contains": "vin: varchar('vin', { length: 17 })" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "plate: varchar('plate', { length: 16 }).notNull()"
+        },
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "vin: varchar('vin', { length: 17 })"
+        }
       ],
       "apple": "OTHER_USER_CONTENT",
       "play": "App activity: Other user-generated content",
@@ -136,16 +193,36 @@
       "id": "audit",
       "what": "Audit trail of who changed which record, and when",
       "evidence": [
-        { "file": "server/src/db/schema.ts", "contains": "export const auditLog = pgTable(" }
+        {
+          "file": "server/src/db/schema.ts",
+          "contains": "export const auditLog = pgTable("
+        }
       ],
       "apple": "PRODUCT_INTERACTION",
       "play": "App activity: App interactions",
       "purpose": "Security; App functionality",
       "optional": false
+    },
+    {
+      "id": "location",
+      "what": "The device's location, only when a visitor taps Garages near me on Find a Garage. It is sent once, as the lat/lng of GET /public/garages, to rank garages by distance. It is not stored, and request logs keep the path without the query string.",
+      "evidence": [
+        {
+          "file": "app/src/screens/public/FindGarage.tsx",
+          "contains": "navigator.geolocation.getCurrentPosition("
+        },
+        {
+          "file": "server/src/logger.ts",
+          "contains": "url: request.url.split('?')[0]"
+        }
+      ],
+      "apple": "PRECISE_LOCATION",
+      "play": "Location: Precise location (processed ephemerally)",
+      "purpose": "App functionality",
+      "optional": true
     }
   ],
   "notCollected": [
-    "Location (precise or approximate) — no geolocation call anywhere in app/src",
     "Contacts, calendar, SMS or email content, audio, health, fitness",
     "Browsing or search history",
     "Advertising data or identifiers — no ad or analytics SDK is a dependency",
@@ -153,8 +230,30 @@
     "Card or bank payment details — the app records that a payment was made, it does not take one"
   ],
   "recipients": [
-    { "who": "Hosting provider (per DPA §4.1)", "role": "service provider", "data": "all of the above, encrypted at rest" },
-    { "who": "Google Firebase Cloud Messaging (Android)", "role": "service provider", "data": "push token; a fixed category sentence and an opaque notification id — no personal data (server/src/notify/templates.ts)" },
-    { "who": "Apple Push Notification service (iOS)", "role": "service provider", "data": "push token; the same fixed sentence and id" }
+    {
+      "who": "Hosting provider (per DPA §4.1)",
+      "role": "service provider",
+      "data": "all of the above, encrypted at rest"
+    },
+    {
+      "who": "Google Firebase Cloud Messaging (Android)",
+      "role": "service provider",
+      "data": "push token; a fixed category sentence and an opaque notification id — no personal data (server/src/notify/templates.ts)"
+    },
+    {
+      "who": "Apple Push Notification service (iOS)",
+      "role": "service provider",
+      "data": "push token; the same fixed sentence and id"
+    },
+    {
+      "who": "OpenStreetMap tile servers (tile.openstreetmap.org)",
+      "role": "third party, map tiles",
+      "data": "the visitor's IP address and the map area being viewed, when Find a Garage shows its map (app/src/components/ui/GarageMap.tsx)"
+    },
+    {
+      "who": "ZATCA Fatoora",
+      "role": "tax authority, legal obligation",
+      "data": "signed e-invoices (seller and buyer details, VAT numbers, amounts), only when ZATCA_MODE is sandbox, simulation or production (server/src/zatca/fatoora.ts)"
+    }
   ]
 }

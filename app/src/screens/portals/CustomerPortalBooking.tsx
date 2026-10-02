@@ -222,7 +222,12 @@ export function CustomerPortalBooking() {
             <EmptyState
               icon="Car"
               title={t('No vehicles on file')}
-              description={t('No vehicles on file — the front desk can register one for you.')}
+              description={t('Add your car once, and every booking starts from it.')}
+              action={
+                <Link to="/customer-portal/vehicles" className="font-action text-[13px] font-medium">
+                  {t('Add Vehicle')}
+                </Link>
+              }
             />
           ) : (
             <div role="radiogroup" aria-label={t('Select Vehicle')} className="flex flex-col gap-2">

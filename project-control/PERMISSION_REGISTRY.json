@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -413,7 +413,7 @@
       "callcenter": "v",
       "procurement": "",
       "supplier": "",
-      "customer": "v",
+      "customer": "vc",
       "test": "vcedax"
     },
     "inventory": {
@@ -1702,9 +1702,10 @@
     {
       "module": "vehicles",
       "role": "customer",
-      "grant": "v",
+      "grant": "vc",
       "actions": [
-        "view"
+        "view",
+        "create"
       ],
       "denied": false
     },

@@ -236,7 +236,15 @@ function MobileLayout({
           <Stat label={t('Check-In')} value={<CreatedAt value={job._createdAt} short />} />
           <Stat
             label={t('Odometer Reading')}
-            value={vehicle ? <span dir="ltr">{vehicle.mileage}</span> : NOT_RECORDED}
+            value={
+              job.odometerKm !== null && job.odometerKm !== undefined ? (
+                <span dir="ltr">{formatKm(job.odometerKm)}</span>
+              ) : vehicle ? (
+                <span dir="ltr">{vehicle.mileage}</span>
+              ) : (
+                NOT_RECORDED
+              )
+            }
           />
         </div>
 
@@ -370,7 +378,17 @@ function CustomerPanel({
       <div className="grid grid-cols-2 gap-2.5">
         <Cell label={t('Vehicle')} value={job.veh} />
         <Cell label={t('Plate')} value={vehicle?.plate ?? NOT_RECORDED} code />
-        <Cell label={t('Odometer Reading')} value={vehicle?.mileage ?? NOT_RECORDED} code />
+        {/* The card's own check-in reading first; the vehicle record's latest
+            known mileage only for a card opened before the reading was taken. */}
+        <Cell
+          label={t('Odometer Reading')}
+          value={
+            job.odometerKm !== null && job.odometerKm !== undefined
+              ? formatKm(job.odometerKm)
+              : (vehicle?.mileage ?? NOT_RECORDED)
+          }
+          code
+        />
         {/* The design's fourth cell is Fuel Level. Check-In captures it, no
             column stores it, and inventing "3/4" here would be exactly the
             fabricated data this rebuild exists to remove — so the cell carries
@@ -558,6 +576,12 @@ function halalas(value: number | undefined): number {
 }
 
 const NOT_RECORDED = '—'
+
+/** `42180` → `42,180 km` — the same shape the vehicle record's `mileage` string
+ *  already has, so the two readings sit in the same cell without a seam. */
+function formatKm(value: number): string {
+  return `${value.toLocaleString('en-US')} km`
+}
 
 function Cell({
   label,

@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-58 lifecycles exist in the contract. **37 declares a machine-readable transition table**; the other 21 declare a set of states with no table of legal moves.
+60 lifecycles exist in the contract. **39 declares a machine-readable transition table**; the other 21 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -124,6 +124,29 @@ stateDiagram-v2
 | `done` | `in_progress` |
 
 Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## debitNote — `DEBIT_NOTE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/debitNote.ts` · 3 states, 4 legal transitions
+
+The debit-note lifecycle (enforced by `checkTransition('debitNote', …)`). - draft to issued is `POST /debit-notes/:id/issue`: the approval ceiling is applied, the note is signed and chained when the org is onboarded to ZATCA Phase 2, and the receivable is posted (for a standard B2B note, at clearance instead — as for invoices). - draft to cancelled is `POST /debit-notes/:id/cancel`; a draft moved nothing, so cancelling moves nothing. - issued and cancelled are final. How much of an issued note has been paid lives in its money columns (`paidHalalas`), not in its status, so a payment is not a transition.
+
+```mermaid
+stateDiagram-v2
+  draft --> issued
+  draft --> cancelled
+  issued --> [*]
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `issued` |
+| `draft` | `cancelled` |
+| `issued` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `issued`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## declined-job — `DECLINED_JOB_STATUS_TRANSITIONS`
 
@@ -425,14 +448,18 @@ Terminal states: `rejected`, `paid`. Enforced by `canTransition` via `checkStage
 
 ## invoice — `INVOICE_STATUS_TRANSITIONS`
 
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/invoice.ts` · 7 states, 15 legal transitions
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/invoice.ts` · 9 states, 19 legal transitions
 
-The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by `checkTransition('invoice', …)` in `rules/transitions.ts`). - draft to unpaid is `POST /invoices/:id/issue`: the ZATCA hash chain, the QR and the ledger posting all happen there, so no edit may perform it. - draft to cancelled is a plain `PATCH` (the finance screen cancels a draft by patching its status). Once issued, an invoice is never cancelled here: that is a credit note, and the issued row stays immutable. - unpaid, partial and overdue to partial or paid are the payment moves made by `settleInvoice` (payments and receipts), after `checkPayment`. - to overdue is reserved for an ageing job. No route performs it yet; seeded overdue rows exist, and payments against them must keep working. - unpaid, partial and overdue to credited is `POST /credit-notes/:id/issue` when the issued credit notes together reach the invoice total (`applyCreditToInvoice`). A partial credit moves no status; it lowers the balance through `creditAppliedHalalas`. If the credit and the payments together settle the invoice without a full credit, the move is to paid instead (the same edge a payment takes). - paid, cancelled and credited are final. A paid invoice stays paid when it is credited, partly or fully: its credit becomes refundable on the credit note, and `creditedHalalas` shows the reversal. ZATCA Phase 2 (Batch 6) will add `pending_clearance`, `cleared`, `reported` and `rejected`. Issue will then move draft to pending_clearance, and the clearance or reporting response will move it to cleared or reported (from which payments apply) or to rejected. That ZATCA `rejected` is a submission failure to be corrected and resubmitted; it is not a customer refusal and must not inherit terminal semantics by analogy with the estimate's `rejected`. Adding those enum members makes this Record fail to compile until their edges are declared here, which is intended.
+The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by `checkTransition('invoice', …)` in `rules/transitions.ts`). - draft to unpaid is `POST /invoices/:id/issue`: the ZATCA hash chain, the QR and the ledger posting all happen there, so no edit may perform it. - draft to cancelled is a plain `PATCH` (the finance screen cancels a draft by patching its status). Once issued, an invoice is never cancelled here: that is a credit note, and the issued row stays immutable. - unpaid, partial and overdue to partial or paid are the payment moves made by `settleInvoice` (payments and receipts), after `checkPayment`. - to overdue is reserved for an ageing job. No route performs it yet; seeded overdue rows exist, and payments against them must keep working. - unpaid, partial and overdue to credited is `POST /credit-notes/:id/issue` when the issued credit notes together reach the invoice total (`applyCreditToInvoice`). A partial credit moves no status; it lowers the balance through `creditAppliedHalalas`. If the credit and the payments together settle the invoice without a full credit, the move is to paid instead (the same edge a payment takes). - paid, cancelled and credited are final. A paid invoice stays paid when it is credited, partly or fully: its credit becomes refundable on the credit note, and `creditedHalalas` shows the reversal. ZATCA Phase 2 (`docs/26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md` §8) joins the authority into this table where it gates money: - draft to pending_clearance is issue for a **standard** (B2B) document of an onboarded org: the invoice is signed and chained, but it is not a tax invoice until ZATCA clears it, so it takes no payment, carries no QR on the wire and posts nothing to the ledger yet. - pending_clearance to unpaid is the clearance response (the ledger posting happens then); pending_clearance to rejected is a clearance refusal. A transport failure is neither: the invoice stays pending and the durable queue retries it. - rejected to cancelled voids it. A rejected invoice is a submission failure, not a customer's refusal, and it is not final: it is cancelled (it never reached the ledger) and the corrected supply is invoiced anew, under the next ICV — resubmitting the identical signed document would only be refused again. - a **simplified** (B2C) document is shareable at the point of sale and reported within 24 hours, so its issue is draft to unpaid, as before; its reporting runs on `zatcaStatus`, which payments do not wait for. `cleared` and `reported` are facts about the authority, not about money, so they live on `zatcaStatus` (`INVOICE_ZATCA_TRANSITIONS`), declared here beside this table and enforced by the same `checkTransition`. A cleared invoice is `unpaid` + `zatcaStatus = cleared`: putting `cleared` in this column would have to be un-set by the first payment, and a B2C invoice paid before it is reported could never record that it was.
 
 ```mermaid
 stateDiagram-v2
   draft --> unpaid
+  draft --> pending_clearance
   draft --> cancelled
+  pending_clearance --> unpaid
+  pending_clearance --> rejected
+  rejected --> cancelled
   unpaid --> partial
   unpaid --> paid
   unpaid --> overdue
@@ -451,7 +478,11 @@ stateDiagram-v2
 | From | To |
 | --- | --- |
 | `draft` | `unpaid` |
+| `draft` | `pending_clearance` |
 | `draft` | `cancelled` |
+| `pending_clearance` | `unpaid` |
+| `pending_clearance` | `rejected` |
+| `rejected` | `cancelled` |
 | `unpaid` | `partial` |
 | `unpaid` | `paid` |
 | `unpaid` | `overdue` |
@@ -467,6 +498,37 @@ stateDiagram-v2
 | `credited` | _terminal_ |
 
 Terminal states: `cancelled`, `paid`, `credited`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## invoice — `INVOICE_ZATCA_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/invoice.ts` · 5 states, 8 legal transitions
+
+Clearance and reporting outcomes are final: a cleared or reported document is the authority's record, and a rejected one is corrected by a new document, never by re-deciding this one. A transport failure is not a transition — the queue retries from the pending state. pending_clearance to reported is the one cross-over: when the authority switches clearance off (Fatoora answers 303), a standard document is reported instead.
+
+```mermaid
+stateDiagram-v2
+  pending_clearance --> cleared
+  pending_clearance --> reported
+  pending_clearance --> rejected
+  pending_reporting --> reported
+  pending_reporting --> rejected
+  cleared --> [*]
+  reported --> [*]
+  rejected --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending_clearance` | `cleared` |
+| `pending_clearance` | `reported` |
+| `pending_clearance` | `rejected` |
+| `pending_reporting` | `reported` |
+| `pending_reporting` | `rejected` |
+| `cleared` | _terminal_ |
+| `reported` | _terminal_ |
+| `rejected` | _terminal_ |
+
+Terminal states: `cleared`, `reported`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## jobCard — `JOB_STATUS_TRANSITIONS`
 
@@ -1074,7 +1136,7 @@ Terminal states: `expired`. Enforced by `canTransition` via `checkStageTransitio
 
 States: `pending` · `confirmed` · `rejected` · `failed`
 
-Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `checkTransition` (packages/contract/src/rules/transitions.ts).
+Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `checkTransition` (packages/contract/src/rules/transitions.ts).
 
 ### crm-loyalty — `referralStatus`
 

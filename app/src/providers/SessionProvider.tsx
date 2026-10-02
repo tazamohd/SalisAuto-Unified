@@ -19,6 +19,7 @@ import {
   roleMeta,
 } from '@/data/rbac'
 import type { Action, NavGroup, Role, RoleId } from '@/data/types'
+import { isOrganizationKind, type OrganizationKind } from '@/data/organization-kinds'
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
@@ -132,10 +133,14 @@ export type RegisterInput = {
   password: string
   phone?: string
   organizationName?: string
+  /** What is being registered — garage, fleet operator, insurance company,
+   *  spare parts store or supplier. Omitted means garage. Not a role: every
+   *  kind's first account is the `owner` of its own tenant. */
+  organizationKind?: OrganizationKind
 }
 
 export type RegisterResult =
-  | { ok: true; role: RoleId }
+  | { ok: true; role: RoleId; organizationKind: OrganizationKind }
   | { ok: false; message: string; field?: string }
 
 export type SwitchRoleResult = { ok: true; role: RoleId } | { ok: false; message: string }
@@ -634,6 +639,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           name: input.name,
           email: input.email,
           organizationName: input.organizationName,
+          organizationKind: input.organizationKind,
         })
         if (!outcome.ok) return { ok: false, message: outcome.message, field: outcome.field }
         /* Signed in immediately, as the live path does: an account created by a
@@ -645,7 +651,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setDemoRole(outcome.account.role)
         setDemoBaseRole(outcome.account.role)
         setDemoSignedIn(true)
-        return { ok: true, role: outcome.account.role }
+        return {
+          ok: true,
+          role: outcome.account.role,
+          organizationKind: outcome.account.organizationKind ?? 'garage',
+        }
       }
 
       const result = await authFetch('/register', {
@@ -663,9 +673,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           field: body?.error?.field,
         }
       }
-      const tokens = result.body as TokenResponse
+      const tokens = result.body as TokenResponse & { organizationKind?: unknown }
       adopt(tokens)
-      return { ok: true, role: isRoleId(tokens.user?.role) ? tokens.user.role : REGISTERED_ROLE }
+      /* The server echoes the kind it stored (`POST /auth/register`), which is
+       * the one the form sent or `garage`; it is read back rather than assumed
+       * so the landing screen follows what was actually recorded. */
+      const echoed = tokens.organizationKind
+      return {
+        ok: true,
+        role: isRoleId(tokens.user?.role) ? tokens.user.role : REGISTERED_ROLE,
+        organizationKind: isOrganizationKind(echoed) ? echoed : (input.organizationKind ?? 'garage'),
+      }
     },
     [adopt],
   )

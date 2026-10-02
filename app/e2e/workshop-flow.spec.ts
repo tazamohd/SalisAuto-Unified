@@ -35,7 +35,9 @@ test.describe('Workshop golden path', () => {
     // Form fields should be present
     // "Customer *" — not the "Customer Authorization" label further down.
     await expect(dialog.locator('label', { hasText: /^Customer\s*\*?$/ })).toBeVisible()
-    await expect(dialog.locator('label:has-text("Vehicle")')).toBeVisible()
+    await expect(dialog.locator('label:has-text("Brand")')).toBeVisible()
+    await expect(dialog.locator('label:has-text("Model Year")')).toBeVisible()
+    await expect(dialog.locator('label:has-text("Odometer")')).toBeVisible()
     await expect(dialog.locator('label:has-text("Service")')).toBeVisible()
     await expect(dialog.locator('label:has-text("Priority")')).toBeVisible()
   })
@@ -54,10 +56,18 @@ test.describe('Workshop golden path', () => {
     await customerField.fill('Test Customer')
     await expect(customerField).toHaveValue('Test Customer')
 
-    // Fill in the vehicle
-    const vehicleField = dialog.locator('input[name="vehicleLabel"]')
-    await vehicleField.fill('Toyota Camry 2024')
-    await expect(vehicleField).toHaveValue('Toyota Camry 2024')
+    // Fill in the vehicle, in parts: the brand picker keeps a native select
+    // behind the visual control, which is the test (and no-JS) path.
+    const brandSelect = dialog.locator('select[name="vehicleBrand"]')
+    await brandSelect.selectOption('toyota')
+    await expect(brandSelect).toHaveValue('toyota')
+    const seriesField = dialog.locator('input[name="vehicleSeries"]')
+    await seriesField.fill('Camry')
+    await expect(seriesField).toHaveValue('Camry')
+    await dialog.locator('select[name="vehicleYear"]').selectOption('2024')
+    const odometerField = dialog.locator('input[name="odometerKm"]')
+    await odometerField.fill('48100')
+    await expect(odometerField).toHaveValue('48100')
 
     // Select a service type
     const serviceSelect = dialog.locator('select[name="service"]')

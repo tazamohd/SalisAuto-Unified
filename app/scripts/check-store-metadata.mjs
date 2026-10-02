@@ -12,7 +12,8 @@
  *     Connect) must list exactly the inventory's categories — nothing the code
  *     does not collect, nothing it does left off.
  *  3. **"Not collected" stays true.** No analytics, ads or crash SDK in the
- *     app's dependencies; no geolocation call in `src/`.
+ *     app's dependencies; a geolocation call only in a file the inventory's
+ *     location entry cites.
  *  4. **The listing promises only what exists.** No description may advertise
  *     a feature `native-build.ts` lists as a gap (camera VIN scan, barcode,
  *     NFC, offline sync, biometrics) — the same rule `check-native` applies to
@@ -143,9 +144,14 @@ function walk(dir) {
   }
   return out
 }
+/* Location is declared, so a geolocation call is allowed only in a file the
+ * location entry cites: a new caller has to be added to the inventory (and
+ * its purpose to the label) before this passes. */
+const locationEntry = inventory.collected.find((e) => /LOCATION/.test(e.apple))
+const locationFiles = new Set((locationEntry?.evidence ?? []).map((e) => join(REPO, e.file)))
 for (const file of walk(join(APP, 'src'))) {
-  if (/navigator\.geolocation|@capacitor\/geolocation/.test(readFileSync(file, 'utf8'))) {
-    note(`privacy: ${relative(APP, file)} reads location, but the inventory says location is not collected`)
+  if (/navigator\.geolocation|@capacitor\/geolocation/.test(readFileSync(file, 'utf8')) && !locationFiles.has(file)) {
+    note(`privacy: ${relative(APP, file)} reads location, but the inventory's location entry does not cite it`)
   }
 }
 
