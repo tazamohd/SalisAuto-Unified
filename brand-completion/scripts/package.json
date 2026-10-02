@@ -1,0 +1,11 @@
+{
+  "name": "salis-brand-completion-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Generators for the SALIS AUTO brand-completion package (Word/PowerPoint sources).",
+  "dependencies": {
+    "docx": "9.5.1",
+    "lottie-web": "^5.12.2",
+    "pptxgenjs": "3.12.0"
+  }
+}

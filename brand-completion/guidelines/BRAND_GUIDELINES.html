@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>SALIS AUTO Brand Guidelines</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="guidelines.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">SALIS AUTO — Brand Guidelines</h1>
+<p class="subtitle">Brand-completion edition · سلس أوتو · SALISCO</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#how-to-use-this-guide" id="toc-how-to-use-this-guide">How
+to use this guide</a></li>
+<li><a href="#logo" id="toc-logo">Logo</a>
+<ul>
+<li><a href="#clear-space-and-minimum-size"
+id="toc-clear-space-and-minimum-size">Clear space and minimum
+size</a></li>
+<li><a href="#misuse" id="toc-misuse">Misuse</a></li>
+</ul></li>
+<li><a href="#colour" id="toc-colour">Colour</a></li>
+<li><a href="#typography" id="toc-typography">Typography</a></li>
+<li><a href="#arabic-rtl-and-english-ltr"
+id="toc-arabic-rtl-and-english-ltr">Arabic RTL and English LTR</a></li>
+<li><a href="#print-and-screen" id="toc-print-and-screen">Print and
+screen</a></li>
+<li><a href="#photography-direction"
+id="toc-photography-direction">Photography direction</a></li>
+<li><a href="#illustration-direction"
+id="toc-illustration-direction">Illustration direction</a></li>
+<li><a href="#applications" id="toc-applications">Applications</a>
+<ul>
+<li><a href="#documents" id="toc-documents">Documents</a></li>
+<li><a href="#social" id="toc-social">Social</a></li>
+<li><a href="#event" id="toc-event">Event</a></li>
+<li><a href="#motion" id="toc-motion">Motion</a></li>
+</ul></li>
+<li><a href="#sample-data-and-replacement-procedure"
+id="toc-sample-data-and-replacement-procedure">Sample data and
+replacement procedure</a></li>
+</ul>
+</nav>
+<h1 id="how-to-use-this-guide">How to use this guide</h1>
+<p>This guide governs every file in the brand-completion package. It
+extends the product’s own guidelines
+(<code>docs/brand-guidelines.md</code>) and the colour tokens in
+<code>app/src/styles/tokens/colors.css</code>, which remain the source
+of truth. Where older material disagreed, the latest approved product
+identity won; each decision is recorded in
+<code>ASSUMPTIONS.md</code>.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Source of truth</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Logo</td>
+<td><code>sites/salisauto/assets/logo-*.svg</code> (copied unchanged to
+<code>brand/logo/</code>, SHA-256 in <code>SHA256SUMS.txt</code>)</td>
+<td>Never redrawn; the redrawn kit in
+<code>docs/brand-kit/logo-redrawn</code> is an optional alternate, not
+used here</td>
+</tr>
+<tr class="even">
+<td>Brand name</td>
+<td>Latest fix (#71, 2026-09-27)</td>
+<td><strong>SALIS AUTO</strong> / <strong>سلس أوتو</strong>; parent
+company <strong>SALISCO</strong> / <strong>ساليسكو</strong></td>
+</tr>
+<tr class="odd">
+<td>Colour</td>
+<td>Product token file</td>
+<td>The press kit’s older palette (#1B4F9C, green, red) is retired</td>
+</tr>
+<tr class="even">
+<td>Arabic type</td>
+<td><code>docs/brand-guidelines.md</code></td>
+<td><strong>Noto Sans Arabic</strong> (the press kit’s IBM Plex Sans
+Arabic is retired)</td>
+</tr>
+<tr class="odd">
+<td>Latin type</td>
+<td>Product typography tokens</td>
+<td><strong>Montserrat</strong> (display) and <strong>Inter</strong>
+(body/UI); JetBrains Mono for identifiers</td>
+</tr>
+<tr class="even">
+<td>Claims</td>
+<td><code>handoff/CLAIMS_EVIDENCE.md</code></td>
+<td>Pre-launch wording; no unverified results, partnerships or
+certifications</td>
+</tr>
+</tbody>
+</table>
+<h1 id="logo">Logo</h1>
+<figure>
+<img src="figures/fig_logo-versions.png" alt="Logo versions" />
+<figcaption aria-hidden="true">Logo versions</figcaption>
+</figure>
+<p>Use the <strong>full-colour</strong> logo on white or light surfaces
+and the <strong>reversed</strong> logo (white wordmark) on navy or dark
+photography. One-colour versions exist for single-ink processes: mono
+navy for one-colour print, mono black for fax and thermal printers, mono
+blue for stamps.</p>
+<p><strong>Arabic logo.</strong> <code>logo-arabic-*.svg</code> is a
+traced draft whose wordmark reads «سلس اوتو», while the approved name is
+«سلس أوتو» (with hamza). Until a type designer corrects it, this package
+uses the primary logo in both languages and sets the Arabic name as live
+text in Noto Sans Arabic. The draft is listed in
+<code>INVENTORY.md</code> as <em>needing correction</em>.</p>
+<h2 id="clear-space-and-minimum-size">Clear space and minimum size</h2>
+<figure>
+<img src="figures/fig_clear-space.png"
+alt="Clear space and minimum size" />
+<figcaption aria-hidden="true">Clear space and minimum size</figcaption>
+</figure>
+<ul>
+<li><strong>Clear space:</strong> keep X = 25% of the logo’s height free
+on every side. This is how this package applies the “one icon height”
+rule in <code>docs/brand-guidelines.md</code> to the full lockup.</li>
+<li><strong>Minimum size:</strong> 120 px wide on screen, 30 mm wide in
+print.</li>
+<li><strong>Exception:</strong> the 40 mm round company stamp carries
+the logo at 16 mm in one colour. Check it on a physical proof, or make
+the stamp without the logo.</li>
+</ul>
+<h2 id="misuse">Misuse</h2>
+<figure>
+<img src="figures/fig_misuse.png" alt="Logo misuse" />
+<figcaption aria-hidden="true">Logo misuse</figcaption>
+</figure>
+<p>Do not stretch, rotate, recolour, outline, add shadows or glows,
+place the logo on busy backgrounds, separate or rearrange its parts, or
+retype the wordmark in another font.</p>
+<h1 id="colour">Colour</h1>
+<figure>
+<img src="figures/fig_palette.png" alt="Palette" />
+<figcaption aria-hidden="true">Palette</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>HEX</th>
+<th>Token</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SALIS Navy</td>
+<td><code>#0B1F3B</code></td>
+<td><code>--salis-navy</code></td>
+<td>Primary dark, headings, formal print</td>
+</tr>
+<tr class="even">
+<td>SALIS Blue</td>
+<td><code>#0A5ED7</code></td>
+<td><code>--salis-blue</code></td>
+<td>Primary action, links, success</td>
+</tr>
+<tr class="odd">
+<td>SALIS Blue Bright</td>
+<td><code>#0BB3FF</code></td>
+<td><code>--salis-blue-bright</code></td>
+<td>Information; highlight text on navy</td>
+</tr>
+<tr class="even">
+<td>SALIS Orange</td>
+<td><code>#F97316</code></td>
+<td><code>--salis-orange</code></td>
+<td>Warnings and critical calls to action only</td>
+</tr>
+<tr class="odd">
+<td>Navy Dark</td>
+<td><code>#1E3A5F</code></td>
+<td><code>--navy-dark</code></td>
+<td>Raised navy surfaces</td>
+</tr>
+<tr class="even">
+<td>Page</td>
+<td><code>#F8FAFC</code></td>
+<td><code>--bg-page</code></td>
+<td>Light page background</td>
+</tr>
+<tr class="odd">
+<td>Border</td>
+<td><code>#E2E8F0</code></td>
+<td><code>--border-default</code></td>
+<td>Dividers, table rules</td>
+</tr>
+<tr class="even">
+<td>Text body</td>
+<td><code>#2A2F3A</code></td>
+<td><code>--text-body</code></td>
+<td>Body copy</td>
+</tr>
+<tr class="odd">
+<td>Text muted</td>
+<td><code>#64748B</code></td>
+<td><code>--text-muted</code></td>
+<td>Captions, labels</td>
+</tr>
+<tr class="even">
+<td>Ring light</td>
+<td><code>#D7E5FA</code></td>
+<td><code>--ring-light</code></td>
+<td>Placeholder shading in templates</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Prohibited in brand graphics:</strong> green, red, yellow,
+purple, pink and teal, in any shade. Blue means success and orange means
+warning. These rules come from the product.</li>
+<li>Authentic photography and third-party logos are <strong>not</strong>
+recoloured to fit the palette.</li>
+<li>Use orange sparingly: one warning or one primary CTA per view.</li>
+<li><strong>Print:</strong> masters stay RGB. The CMYK files in
+<code>exports/cmyk/</code> are soft proofs made with <em>Artifex CMYK
+SWOP</em> (Ghostscript <code>default_cmyk.icc</code>), a generic
+profile. The printer must convert with their own press profile.
+<strong>Pantone equivalents are pending</strong> a physical drawdown
+with the printer; none are given here.</li>
+</ul>
+<h1 id="typography">Typography</h1>
+<figure>
+<img src="figures/fig_typography.png" alt="Type specimen" />
+<figcaption aria-hidden="true">Type specimen</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Latin</th>
+<th>Arabic</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Display / headlines</td>
+<td>Montserrat ExtraBold–Bold</td>
+<td>Noto Sans Arabic Bold–ExtraBold</td>
+<td>Short lines, tight leading (1.1–1.2)</td>
+</tr>
+<tr class="even">
+<td>Body / documents</td>
+<td>Inter Regular–SemiBold</td>
+<td>Noto Sans Arabic Regular–SemiBold</td>
+<td>Arabic ≈ 1 pt larger than Latin at the same role; leading
+1.4–1.5</td>
+</tr>
+<tr class="odd">
+<td>Identifiers, money</td>
+<td>JetBrains Mono</td>
+<td>—</td>
+<td>Invoice numbers, plates, VINs, amounts (SAR, 2 decimals)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fallback stacks</strong> (web/e-mail):
+<code>Inter, "Noto Sans Arabic", system-ui, sans-serif</code> for body,
+and <code>Montserrat, "Noto Sans Arabic", sans-serif</code> for display.
+In Word and PowerPoint the Latin slot is set to Inter or Montserrat and
+the complex-script slot to Noto Sans Arabic, so mixed lines render
+correctly. All fonts are OFL and are bundled in
+<code>brand/fonts/</code>. Install them before editing.</p>
+<h1 id="arabic-rtl-and-english-ltr">Arabic RTL and English LTR</h1>
+<figure>
+<img src="figures/fig_rtl-ltr.png" alt="RTL and LTR mirroring" />
+<figcaption aria-hidden="true">RTL and LTR mirroring</figcaption>
+</figure>
+<ul>
+<li>Arabic layouts mirror: reading start, alignment, logo position,
+progress direction and directional arrows all move to the right.</li>
+<li><strong>Do not mirror</strong> the logo artwork, numbers, phone
+numbers, plates, VINs, e-mail addresses or product screenshots.</li>
+<li>Latin runs inside Arabic text are wrapped in bidi isolates
+(LRI…PDI). The generators do this automatically, which keeps
+<code>+966 …</code>, <code>SAMPLE-CR-0000</code> and e-mail addresses in
+order.</li>
+<li>Use bilingual layouts (EN + AR in one piece) for forms, receipts and
+signage, where people scan labels. Use separate EN and AR files for
+letters, decks, posts and long reading.</li>
+<li>Keep Arabic as long as it needs to be. Fix length differences in the
+layout, never by abbreviating Arabic.</li>
+</ul>
+<h1 id="print-and-screen">Print and screen</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Print</th>
+<th>Screen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Colour</td>
+<td>RGB masters → printer converts with their profile; soft proofs in
+<code>exports/cmyk</code></td>
+<td>sRGB</td>
+</tr>
+<tr class="even">
+<td>Logo minimum</td>
+<td>30 mm</td>
+<td>120 px</td>
+</tr>
+<tr class="odd">
+<td>Body text minimum</td>
+<td>7 pt documents, 6 pt cards (fine print only)</td>
+<td>14 px (e-mail 14–16 px)</td>
+</tr>
+<tr class="even">
+<td>Bleed / safe</td>
+<td>3 mm bleed; 4–12 mm safe area (per item in
+<code>data/printer-assumptions.json</code>)</td>
+<td>Story/reel: keep 250 px clear at top and bottom</td>
+</tr>
+<tr class="odd">
+<td>Text</td>
+<td>Live text in masters; outlined copies in
+<code>exports/outlined/</code> for printers who require them</td>
+<td>Live text</td>
+</tr>
+<tr class="even">
+<td>Thermal receipts</td>
+<td>One colour (black); mono-black logo</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h1 id="photography-direction">Photography direction</h1>
+<p>Real photographs of real workshops, not stock imagery of supercars.
+No photographs were supplied with this brief, so <strong>every image
+area in this package is a labelled placeholder or a real product
+screenshot</strong>. Never present illustrations or generated scenes as
+photographs of the business.</p>
+<figure>
+<img src="figures/ph_technician-diagnostics.png" alt="Placeholder" />
+<figcaption aria-hidden="true">Placeholder</figcaption>
+</figure>
+<p><strong>Shot list (minimum set):</strong></p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Subject</th>
+<th>Framing</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Technician running computer diagnostics</td>
+<td>Medium, eye level, laptop/tablet visible</td>
+<td>Real work in progress, not posed thumbs-up</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Vehicle inspection with a checklist</td>
+<td>Over-the-shoulder</td>
+<td>Hands and tool in focus</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Brake/suspension work on a lift</td>
+<td>Low angle, wide</td>
+<td>Clean bay, tools in order</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Service advisor explaining an estimate</td>
+<td>Two-shot at the desk</td>
+<td>Screen readable, customer’s face optional</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Customer handover with keys</td>
+<td>Medium</td>
+<td>Natural smile, no staged handshake</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Workshop exterior and signage</td>
+<td>Wide, golden hour</td>
+<td>Shows the branch as customers see it</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Team portrait</td>
+<td>Group, natural light</td>
+<td>Uniforms clean; consent from each person</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Detail shots: parts, gauges, tyre tread</td>
+<td>Macro</td>
+<td>For backgrounds and social</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lighting:</strong> soft daylight or bright, even workshop
+light. Avoid harsh flash and coloured gels.
+<strong>Backgrounds:</strong> tidy bays and neutral walls; remove
+clutter and competitor branding. <strong>Treatment:</strong> natural
+colour and contrast. Do not recolour photos to the brand palette. Navy
+overlays at 60–80% are allowed behind text. <strong>Consent and
+privacy:</strong> - Get written model releases from staff and customers.
+- Blur or crop <strong>licence plates, VINs, faces of bystanders,
+customer names on screens and documents</strong>. - Never photograph a
+real customer’s invoice or job card. - Keep release forms with the image
+files.</p>
+<h1 id="illustration-direction">Illustration direction</h1>
+<p>Illustration is limited to the logo’s own <strong>circuit-trace
+motif</strong>: straight runs, 45° turns and round terminals, drawn as
+navy, blue and bright-blue lines with occasional orange nodes. Use it
+for patterns, dividers and empty states. Do not use characters, 3D
+renders or AI-generated “photographs”.</p>
+<h1 id="applications">Applications</h1>
+<h2 id="documents">Documents</h2>
+<p>Word templates (<code>editable/office/word/*.dotx</code>) carry
+descriptive placeholders shaded light blue. Sample versions are
+watermarked <strong>SAMPLE — NOT FOR ISSUE</strong>. Invoices are
+<em>layouts</em>: legal tax invoices must come from a ZATCA-compliant
+e-invoicing system, which also generates the QR code.</p>
+<h2 id="social">Social</h2>
+<p>Testimonials and statistics in the samples are
+<strong>fictional</strong> and carry that label on the artwork. Publish
+only real quotes with written consent and measured results with a stated
+baseline.</p>
+<h2 id="event">Event</h2>
+<p>Large-format pieces are <strong>concepts</strong>: verify every size
+against the supplier’s template.</p>
+<h2 id="motion">Motion</h2>
+<figure>
+<img src="figures/ex_motion.jpg" alt="Motion" />
+<figcaption aria-hidden="true">Motion</figcaption>
+</figure>
+<p>Motion is restrained: - Reveals use fades and slides of no more than
+0.5 s, with ease-out curves. - The logo animates only by revealing its
+existing parts; the final frame is the logo unchanged. - No music is
+supplied. Add only licensed audio.</p>
+<h1 id="sample-data-and-replacement-procedure">Sample data and
+replacement procedure</h1>
+<ol type="1">
+<li>Edit the files in <code>data/</code>: company, staff, hours,
+testimonials, results, printer assumptions. Keep CR and VAT numbers as
+<strong>text</strong> so leading zeros survive.</li>
+<li>Run <code>python3 scripts/build.py</code>. Every SVG, Word file,
+deck, HTML piece and video is regenerated from the data.</li>
+<li>Search the outputs for <code>SAMPLE</code>,
+<code>example.com</code>, <code>FICTIONAL</code> and <code>عيّنة</code>.
+Nothing should remain in a piece you intend to issue. Use the checklist
+in <code>REPLACE_BEFORE_RELEASE.md</code>.</li>
+<li>For one-off edits, open the template directly (Word, PowerPoint,
+Inkscape/Illustrator, a text editor for HTML). You do not need to run
+any code.</li>
+</ol>
+</body>
+</html>
