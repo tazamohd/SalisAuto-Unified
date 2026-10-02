@@ -99,7 +99,7 @@ export function PublicContact() {
       '@context': 'https://schema.org',
       '@type': 'AutoRepair',
       name: 'SALIS AUTO',
-      url: 'https://salisauto.sa',
+      url: 'https://salisauto.app',
       telephone: '+966112345678',
       email: 'info@salisauto.sa',
       address: {
