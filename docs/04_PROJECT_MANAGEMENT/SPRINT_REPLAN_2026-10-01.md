@@ -23,10 +23,10 @@ These are the authoritative files used for this replan:
 
 | Evidence | Current reading |
 | --- | --- |
-| `project-control/STATUS.json` | 432 capabilities; 432 rendered; 432 E2E/content asserted; 261 API-backed; 42 no backend; 432 Arabic verified; 432 tablet verified; 23/23 golden paths passing; readiness 10/15 after NS7. |
-| `project-control/BLOCKERS.json` | 1 open blocker: `BLK-013`, HIGH, 42 rendered capabilities have no backend collection yet. |
+| `project-control/STATUS.json` | 432 capabilities; 432 rendered; 432 E2E/content asserted; 302 API-backed; **1 no backend**; 432 Arabic verified; 432 tablet verified; 23/23 golden paths passing; 24 production-ready. |
+| `project-control/BLOCKERS.json` | 1 open blocker: `BLK-013`, HIGH, **1 rendered capability has no backend collection yet**: `F-056` Parts Auto Reorder (`/parts-auto-reorder`). |
 | `project-control/DEFECTS.json` | **0 open defects.** DEF-001 (P0) closed 2026-10-01 on recorded owner decisions; DEF-090 (P2, Workshop Calendar hardcoded bay schedule) closed 2026-10-01 on live-data implementation + component test evidence. |
-| `project-control/RELEASE_GATES.json` | **2026-10-01 re-run after DEF-090 closure: 13 PASS, 0 FAIL, 1 UNCHECKABLE (RB-12 drill).** RB-01 and RB-10 PASS after DEF-001 closure and completed rotations. Suite-backed gates PASS under `salis_app` with RLS. CI still cannot run runners (OA-10). |
+| `project-control/RELEASE_GATES.json` | **2026-10-02 re-run: 13 PASS, 0 FAIL, 1 UNCHECKABLE (RB-12 drill).** RB-01 and RB-10 PASS. Suite-backed gate mappings PASS under `salis_app` with RLS, but the full server run still reports 96 non-gate failures. |
 | `docs/00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md` | 37/37 required docs present; 1175 endpoints documented; only 287/1175 path-matched tests; 39/77 lifecycles declare transition tables; 41 authenticated endpoints need guard confirmation; 888 endpoint paths unmatched by tests. |
 | `docs/30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md` | Generated readiness is current at 10/15; PR-10 Arabic is met at 432/432. Remaining unmet: PR-04, PR-12, PR-13, PR-14, PR-15. |
 | `docs/04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md` | Generated dashboard says "No wave plan recorded"; this document fills that planning gap. |
@@ -55,11 +55,11 @@ These are the remaining release-relevant gaps. They are sprint inputs, not backg
 | --- | --- | --- |
 | ~~`DEF-001` P0 public data dump~~ | Closed 2026-10-01 on recorded owner decisions. | ~~Repo/history exposure remediated or contained, affected credentials reset, GitHub/cache/PR refs cleared or risk accepted by owner, PDPL decision recorded.~~ Done; residual history risk accepted; PDPL notify decision recorded (filing reference still owed). |
 | ~~`RB-10` secret rotation gate~~ | Cleared 2026-10-01. | ~~Every item in `project-control/SECRET_ROTATION_LOG.json` has `rotatedAt` and `confirmedBy`; run release gates again.~~ `pending: []`; RB-10 PASS. |
-| `BLK-013` 42 no-backend product capabilities | Main product implementation gap. Screens render, but do not work against the API. | 42 reduced to 0, with registry regenerated and screen/API tests linked. |
+| `BLK-013` 1 no-backend product capability | Final backend implementation gap: `F-056` Parts Auto Reorder (`/parts-auto-reorder`). | 1 reduced to 0, with registry regenerated and screen/API tests linked. |
 | ~~`DEF-090` Workshop Calendar hardcoded bay schedule~~ | Closed 2026-10-01. | ~~Bay grid reads real appointments/job cards with bay/time, or honest gap state; component/live test blocks literal slots.~~ Done: `WorkshopCalendar` reads `serviceBays` + `appointments` + `jobs`; `app/tests/component/workshop-calendar-honesty.test.tsx` (5 tests) pins that `JC-2026-0481..0484` cannot render. |
-| Arabic verification gap | 404/432 verified; 28 still not verified. | 432/432 Arabic verified; no RTL hazards remain. |
-| Endpoint traceability gap | 537/820 endpoint paths unmatched by tests; this over-reports but is still actionable. | Path-matched endpoint tests added/pruned until remaining unmatched routes are documented exceptions. |
-| Lifecycle guard gap | 39/60 lifecycles declare transition tables. | 60/60 declared or each exception documented with handler-level guard evidence. |
+| ~~Arabic verification gap~~ | Closed: 432/432 Arabic verified and 0 RTL hazards. | Keep it green while final screens change. |
+| Endpoint traceability gap | Current docs report 888/1175 endpoint paths unmatched by tests; this over-reports but is still actionable. | Path-matched endpoint tests added/pruned until remaining unmatched routes are documented exceptions. |
+| Lifecycle guard gap | Current docs report 39/77 lifecycles declare transition tables. | 77/77 declared or each exception documented with handler-level guard evidence. |
 | Permission guard confirmation | 41 authenticated endpoints have no parser-visible permission guard. | Human/code audit classifies each as guarded by helper/preHandler or fixes missing guards. |
 | Backup restore drill (RB-12) | Only remaining UNCHECKABLE gate. | `project-control/BACKUP_RESTORE_DRILL.json` generated by the documented drill and RB-12 passes (OA-14 → OA-15). |
 | 27 unmapped server-suite failures | Suite is not green outside gate mappings (storage/media, pg_dump PATH, openssl PATH). | Triage each cluster; fix product defects or document host prerequisites. |
@@ -75,7 +75,7 @@ These are the remaining release-relevant gaps. They are sprint inputs, not backg
 Tasks:
 - Regenerate docs/control artefacts from the current source.
 - Verify whether `PRODUCTION_READINESS.md` still reports 9/15 after current release-gate evidence.
-- Produce a per-screen `BLK-013` inventory from `MASTER_REGISTRY.json` or update the generator so the 42 no-backend screens are explicitly listable.
+- Verify the per-screen `BLK-013` inventory from `BLOCKERS.json`; current inventory is 1 screen: `F-056` Parts Auto Reorder.
 - Re-run `project-control/release-gates.mjs` after any register updates.
 
 Checkpoint:
@@ -109,146 +109,68 @@ Tasks:
 Checkpoint:
 - ~~`DEF-090` closed with test evidence and no fake slot/KPI data visible.~~ **Met 2026-10-01.**
 
-### Sprint NS3: Parts, Inventory, And Procurement Backend Fill
+### Sprint NS3: Final BLK-013 Closure - Parts Auto Reorder
 
-**Goal:** close the procurement and parts no-backend screens first because they connect directly to stock availability, supplier ordering, and purchase-agent workflows.
+**Goal:** close the last no-backend product capability.
 
-Screens in scope from `BLK-013`:
+Only screen still in scope from `BLK-013`:
 
-| ID | Screen | Route |
-| --- | --- | --- |
-| `F-060` | Automated Reordering | `/automated-reordering` |
-| `F-056` | Parts Auto Reorder | `/parts-auto-reorder` |
-| `F-083` | Purchase Agent Delivery | `/purchase-agent-delivery` |
-| `F-087` | Purchase Agent Price Compare | `/purchase-agent-price-compare` |
-| `F-080` | Purchase Agent Tasks | `/purchase-agent-tasks` |
-| `F-070` | Vendor Supplier Portal | `/vendor-supplier-portal` |
+| ID | Screen | Route | Purpose |
+| --- | --- | --- | --- |
+| `F-056` | Parts Auto Reorder | `/parts-auto-reorder` | Automatic purchasing based on threshold levels. |
 
 Tasks:
-- Model reorder rules, supplier quotes, delivery tracking, purchase-agent tasks, and supplier portal read/write boundaries.
-- Implement backend collections/routes/repositories with permission checks and audit entries.
-- Wire screens to API data with real loading/error/empty states.
-- Add server tests for reorder threshold, supplier quote comparison, delivery status, and task ownership.
-- Regenerate registry, blockers, API docs, and endpoint test traceability.
+- Define the reorder-rule contract: threshold, target stock, supplier preference, branch/org scope, approval behavior, and audit trail.
+- Implement or wire the backend collection/route/repository that serves Parts Auto Reorder.
+- Wire `/parts-auto-reorder` to real API data with honest loading, empty, error, and permission states.
+- Add focused server/component tests for threshold detection, branch isolation, permission boundaries, and no fake fixture rows.
+- Regenerate registry, blockers, API docs, and status so `noBackend` becomes 0.
 
 Checkpoint:
-- These six screens are no longer counted under `BLK-013`; procurement and parts golden-path smoke remains green.
+- `BLK-013` closed; `project-control/STATUS.json` reports `noBackend: 0`; `project-control/BLOCKERS.json` reports `open: 0` or no release-blocking no-backend item.
 
-### Sprint NS4: Finance, Reporting, And BI Backend Fill
-
-**Goal:** connect management reporting, financial analysis, and BI screens to real accounting/reporting data instead of gap states.
-
-Screens in scope from `BLK-013`:
-
-| ID | Screen | Route |
-| --- | --- | --- |
-| `F-155` | Budget Management | `/budget-management` |
-| `F-156` | Capital Management | `/capital-management` |
-| `F-151` | Cash Flow Statement | `/cash-flow-statement` |
-| `F-162` | Loss Account | `/loss-account` |
-| `F-132` | Profit Analysis | `/profit-analysis` |
-| `F-131` | Business Heatmaps | `/business-heatmaps` |
-| `F-129` | Business Intelligence | `/business-intelligence` |
-| `F-130` | Business Intelligence Dashboard | `/business-intelligence-dashboard` |
-| `F-133` | KPI Dashboard | `/kpi-dashboard` |
-| `F-122` | Portal Dashboard | `/portal-dashboard` |
-| `F-089` | Purchase Agent Reports | `/purchase-agent-reports` |
-
-Tasks:
-- Define report contracts for cash flow, loss, profit, capital, budget, KPI, heatmap, and purchase-agent performance.
-- Reuse accounting and procurement facts where possible; avoid duplicate derived numbers drifting from ledger truth.
-- Implement server-side report endpoints and date/org/branch filters.
-- Add tests for financial totals, empty periods, branch scoping, and tenant isolation.
-- Wire BI/reporting screens and regenerate docs/status.
-
-Checkpoint:
-- These eleven screens leave `BLK-013`; finance/reporting numbers are backed by tested API endpoints.
-
-### Sprint NS5: Customer, Portal, CRM, Workshop, And Compliance Fill
-
-**Goal:** connect user-facing portal work and operational quality/compliance workflows before moving to speculative integrations.
-
-Screens in scope from `BLK-013`:
-
-| Module | IDs and screens |
-| --- | --- |
-| Customer Portal | `F-112` Client Portal Profile; `F-115` Client Portal Reminders; `F-116` Client Portal Review Chat |
-| CRM & Customer Success | `F-011` Customer LTV Analysis |
-| Workshop / Technician / Quality | `F-188` ISO Quality Management; `F-045` Quality Control; `F-101` Technician Performance; `F-094` Technician Portal Documentation; `F-093` Technician Portal Parts; `F-098` Technician Portal Software |
-| Governance & Compliance | `F-182` Compliance Management; `F-187` Environmental Compliance |
-| Fleet / Tracking | `F-088` Purchase Agent Tracking |
-
-Tasks:
-- Wire customer profile, reminders, review chat, and LTV to customer/appointment/job-card/service history data.
-- Implement quality, ISO, technician performance, documentation, technician parts, and diagnostic software data flows.
-- Implement compliance and environmental compliance registers with owner, due date, evidence, and audit trail.
-- Implement purchase-agent tracking from delivery/shipment events.
-- Add component/server tests for portal privacy, technician permissions, compliance auditability, and branch scoping.
-
-Checkpoint:
-- These thirteen screens leave `BLK-013`; customer/technician/compliance workflows are backed by permissioned APIs.
-
-### Sprint NS6: Advanced Pricing, Partners, Workflow, And External Integrations
-
-**Goal:** settle the remaining advanced or integration-heavy no-backend screens honestly: build the core ones, feature-flag external ones, or reclassify accepted future scope.
-
-Screens in scope from `BLK-013`:
-
-| ID | Screen | Route |
-| --- | --- | --- |
-| `F-170` | Contract Management | `/contract-management` |
-| `F-066` | Dynamic Pricing | `/dynamic-pricing` |
-| `F-202` | Emerging Technologies | `/emerging-technologies` |
-| `F-189` | Equipment Calibration | `/equipment-calibration` |
-| `F-067` | Intelligent Price Optimizer | `/intelligent-price-optimizer` |
-| `F-203` | NextGen Technologies | `/next-gen-technologies` |
-| `F-163` | Partners Current Account | `/partners-current-account` |
-| `F-065` | Parts Marketplace | `/parts-marketplace` |
-| `F-126` | Portal Communications | `/portal-communications` |
-| `F-186` | Safety Incidents | `/safety-incidents` |
-| `D-WorkflowBuilder` | WorkflowBuilder | `/workflow-builder` |
-| `F-055` | Parts Availability | `/parts-availability` |
-
-Tasks:
-- Classify each screen as build-now, feature-flagged integration, external dependency, or future/reference.
-- Build core internal modules: contracts, partners current account, safety incidents, equipment calibration, portal communications, workflow builder, and parts availability.
-- Put dynamic pricing, intelligent price optimizer, marketplace, emerging technologies, and next-gen technology surfaces behind explicit contracts or feature flags if external inputs are needed.
-- Add adapter contract tests and documented environment/vendor requirements.
-- Regenerate registry and blockers until `BLK-013` reaches 0 or only owner-accepted out-of-release scope remains.
-
-Checkpoint:
-- `BLK-013` is closed or every remaining item is explicitly reclassified outside the release scope with owner acceptance.
-
-### Sprint NS7: Arabic, RTL, Accessibility, And UI State Ratchet
+### Sprint NS4: Arabic, RTL, Accessibility, And UI State Ratchet
 
 **Goal:** move verified user experience from broad sweep to release-grade proof.
 
 Tasks:
-- Raise Arabic verification from 404/432 to 432/432.
+- Keep Arabic verification at 432/432 while Parts Auto Reorder changes.
 - Keep RTL hazards at 0.
 - Raise loading/error/empty state coverage where product screens remain below release expectations.
-- Run accessibility and responsive checks after the no-backend tranches.
+- Run accessibility and responsive checks after the last no-backend screen is wired.
 
 Checkpoint:
 - PR-10 passes; generated status shows Arabic 432/432 and no RTL hazards.
 
-### Sprint NS8: Endpoint Traceability And Lifecycle Controls
+### Sprint NS5: Endpoint Traceability And Lifecycle Controls
 
 **Goal:** close the documentation/test/control gaps that still weaken certification.
 
 Tasks:
-- Triage 537 path-unmatched endpoints into true gaps and parser false positives.
+- Triage 888 path-unmatched endpoints into true gaps and parser false positives.
 - Add path-matched tests for money, stock, auth, tenant, export, and write routes first.
 - Confirm the 41 authenticated endpoints with no parser-visible guard.
-- Declare transition tables for the remaining 21 lifecycles or document handler-level guards with tests.
+- Declare transition tables for the remaining 38 lifecycles or document handler-level guards with tests.
 - Decide and record the foreign-key strategy for the 251 convention-only relationships.
 
 Checkpoint:
 - PR-12 and PR-14 pass or remaining exceptions are explicit, reviewed, and non-release-blocking.
 
-### Sprint NS9: Restore Drill And Operations Certification
+### Sprint NS6: Server Suite Failure Triage
 
-**Goal:** make operations evidence checkable instead of assumed.
+**Goal:** separate real product failures from host/tooling prerequisites in the non-gate server-suite failures.
+
+Tasks:
+- Triage the 96 non-gate server-suite failures from the 2026-10-02 release-gates run.
+- Group failures by root cause: storage/media expectations, `pg_dump` PATH, `openssl` PATH, seeded data, or product regression.
+- Fix product regressions in code.
+- Document host prerequisites for tool/path failures, with smoke checks that fail clearly.
+- Re-run the smallest relevant suites, then the release-gates runner.
+
+Checkpoint:
+- Full server suite is green, or remaining failures are documented host prerequisites outside product behavior.
+
+### Sprint NS7: Restore Drill And Operations Certification
 
 Tasks:
 - Run the backup restore drill against the database intended for certification.
@@ -259,7 +181,7 @@ Tasks:
 Checkpoint:
 - `RB-12` PASS.
 
-### Sprint NS10: Requirements Baseline And Owner Sign-Off
+### Sprint NS8: Requirements Baseline And Owner Sign-Off
 
 **Goal:** prove the product matches business intent, not only implementation shape.
 
@@ -272,7 +194,7 @@ Tasks:
 Checkpoint:
 - PR-15 passes; release candidate scope is signed and auditable.
 
-### Sprint NS11: Final Release Candidate
+### Sprint NS9: Final Release Candidate
 
 **Goal:** produce the release decision package.
 
@@ -287,14 +209,14 @@ Checkpoint:
 
 ## 6. Recommended Execution Order
 
-1. NS0 first, because agents need synchronized evidence and the dashboard currently says no wave plan exists.
-2. NS1 next, because `DEF-001` and `RB-10` are stop-ship security gates.
-3. NS2 in parallel with NS1 if a frontend/backend pair is available, because it is a small known fake-data defect.
-4. NS3 through NS6 in module tranches, regenerating registry/blockers after each tranche.
-5. NS7 alongside NS3-NS6, but final Arabic/a11y proof only after the no-backend screens stop changing.
-6. NS8 after the backend surface stabilizes.
-7. NS9 when the target database and credentials are available.
-8. NS10 and NS11 last, after the evidence is stable enough to sign.
+1. NS0 first, to keep the control files synchronized with the large amount of current workspace change.
+2. NS1 and NS2 remain complete unless fresh evidence reopens their gates or defects.
+3. NS3 next, because only `F-056` Parts Auto Reorder remains under `BLK-013`.
+4. NS4 runs immediately after NS3, to keep Arabic/RTL/a11y and UI states green after the last screen changes.
+5. NS5 follows once the endpoint surface is stable.
+6. NS6 follows in parallel where possible, but product regressions must be fixed before release-candidate claims.
+7. NS7 runs when the target database and restore credentials are available.
+8. NS8 and NS9 are last, after implementation, controls, and operations evidence are stable enough to sign.
 
 ## 7. Agent Handoff Notes
 
@@ -302,4 +224,4 @@ Checkpoint:
 - Do not mark a sprint done from route rendering alone. Require API wiring, tests, registry regeneration, and release-gate impact.
 - Do not count public/static/reference/external screens as `BLK-013` backend work unless the registry classifies them as product no-backend.
 - Preserve tenant/RLS boundaries. Server tests must run under the app role, not a superuser/BYPASSRLS role.
-- Do not publish release readiness as unconditional while `DEF-001`, `RB-10`, `RB-12`, or `BLK-013` remain open.
+- Do not publish release readiness as unconditional while `RB-12`, `BLK-013`, untriaged server-suite failures, or requirements sign-off remain open.
