@@ -1,42 +1,128 @@
+import type { ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { EmptyState } from '@/components/ui/States'
+import { KpiCard, TONES } from '@/components/ui/KpiCard'
+import { StatusBadge } from '@/components/ui/Badge'
+import { formatSar } from '@/components/ui/Money'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { portalApi, type CustomerSummary } from '@/data/repository'
+import { LiveOnlyNotice, PortalLoadError, PortalPage, sarFrom } from '../portal-live'
 
-/* This screen was MOCK_ONLY (BLK-004): every KPI (128 active users, 24
- * appointments today, ...), the four quick-action tiles and every "recent
- * portal activity" row (Ahmed Al-Rashid's oil change, INV-2026-1284, ...)
- * were hardcoded fixture data.
+/* Portal Dashboard (BLK-013 wave 2, pack AE).
  *
- * "Portal Dashboard" has no defined owner — it isn't the customer, technician
- * or supplier portal's own dashboard (those exist separately and are real),
- * and there is no cross-portal activity-feed collection in Repository
- * (app/src/data/repository.ts) or API_REGISTRY.json for the row-level
- * content this screen exists to show. Rather than invent a portal activity
- * log, this is an honest GAP state, following the same pattern as
- * CallCenterLogs.tsx. */
+ * Was an honest gap because it was pictured as a cross-portal activity feed
+ * nobody owns. It is the customer portal's overview, read from
+ * `GET /portal/customer/summary`: the signed-in customer's own jobs in the
+ * workshop, estimates waiting for their approval, what they owe, their next
+ * appointment and the service desk's latest replies. Every figure is counted
+ * or summed by the server over the customer's own rows (`r_self`), money in
+ * halalas with the one division here — never added up from a page. */
 export function PortalDashboard() {
   const { t } = usePreferences()
+  const summary = useQuery<CustomerSummary>({
+    queryKey: ['portal', 'customer', 'summary'],
+    queryFn: () => portalApi!.customerSummary(),
+    enabled: portalApi !== null,
+  })
 
-  return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="LayoutDashboard" title={t('Portal Dashboard')} subtitle={t('Overview of portal activity and quick actions')} />
+  const frame = (body: ReactNode) => (
+    <PortalPage icon="LayoutDashboard" title={t('Portal Dashboard')} subtitle={t('Your vehicles, visits and balance at a glance')}>
+      {body}
+    </PortalPage>
+  )
 
-      <Card className="p-4">
-        <EmptyState
-          icon="LayoutDashboard"
-          title={t('Portal Dashboard has no data source yet')}
-          description={t(
-            'A cross-portal activity feed (appointments booked, invoices paid, vehicles added, messages received across every portal) has no collection this API serves. Nothing is shown here rather than invented activity.',
+  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/customer/summary" />)
+  if (summary.isError) return frame(<PortalLoadError error={summary.error} onRetry={() => void summary.refetch()} />)
+  if (summary.isLoading || !summary.data) return frame(<Loading />)
+
+  const { counts, jobs, nextAppointment, latestReplies } = summary.data
+  const kpis = [
+    { label: t('In the workshop'), value: String(counts.activeJobs), icon: 'Wrench', tone: TONES.blue },
+    { label: t('Ready for collection'), value: String(counts.readyJobs), icon: 'CheckCircle', tone: TONES.bright },
+    { label: t('Estimates awaiting you'), value: String(counts.estimatesAwaiting), icon: 'FileText', tone: TONES.orange },
+    { label: t('Outstanding balance'), value: formatSar(sarFrom(counts.outstandingHalalas)), icon: 'Wallet', tone: TONES.navy, mono: true },
+  ]
+
+  return frame(
+    <>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        {kpis.map((k) => (
+          <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg={k.tone.bg} fg={k.tone.fg} mono={k.mono} />
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card className="rounded-2xl p-6 shadow-sm">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="Car" size={16} /></span>
+            <h2 className="text-sm font-semibold text-heading">{t('Your jobs')}</h2>
+          </div>
+          {jobs.length === 0 ? (
+            <EmptyState icon="Car" title={t('Nothing in the workshop')} description={t('Jobs on your vehicles appear here while the workshop is working on them.')} />
+          ) : (
+            <ul className="m-0 grid list-none gap-3 p-0">
+              {jobs.map((job) => (
+                <li key={job.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3">
+                  <div className="min-w-0">
+                    <p className="m-0 text-sm font-semibold text-heading">{job.vehicle}</p>
+                    <p className="m-0 font-mono text-[12px] text-muted" dir="ltr">{job.code}</p>
+                  </div>
+                  <StatusBadge value={job.status} label={t(job.status)} />
+                </li>
+              ))}
+            </ul>
           )}
-        />
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-          <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-          {t('Connect the API — no data source yet:')}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-body">portalActivity</span>
-        </p>
-      </Card>
-    </div>
+        </Card>
+
+        <div className="flex flex-col gap-6">
+          <Card className="rounded-2xl p-6 shadow-sm">
+            <div className="mb-3 flex items-center gap-2">
+              <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="CalendarClock" size={16} /></span>
+              <h2 className="text-sm font-semibold text-heading">{t('Next appointment')}</h2>
+            </div>
+            {nextAppointment ? (
+              <p className="m-0 text-sm text-heading">
+                {nextAppointment.service ?? t('Service')}{' '}
+                <span dir="ltr" className="font-mono text-[13px] text-body">{nextAppointment.date} · {nextAppointment.time}</span>
+              </p>
+            ) : (
+              <p className="m-0 text-[13px] text-muted">{t('No upcoming appointments')}</p>
+            )}
+            {counts.upcomingAppointments > 1 ? (
+              <p className="mb-0 mt-2 text-[12.5px] text-muted">
+                {t('Upcoming appointments')}: <span dir="ltr" className="font-mono">{counts.upcomingAppointments}</span>
+              </p>
+            ) : null}
+            {counts.estimatesAwaiting > 0 ? (
+              <p className="mb-0 mt-2 text-[12.5px] text-muted">
+                {t('Estimates awaiting your approval total')}{' '}
+                <span dir="ltr" className="font-mono text-body">{formatSar(sarFrom(counts.estimatesAwaitingHalalas))}</span>
+              </p>
+            ) : null}
+          </Card>
+
+          <Card className="rounded-2xl p-6 shadow-sm">
+            <div className="mb-3 flex items-center gap-2">
+              <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange" aria-hidden><Icon name="MessageSquare" size={16} /></span>
+              <h2 className="text-sm font-semibold text-heading">{t('Latest replies from the workshop')}</h2>
+            </div>
+            {latestReplies.length === 0 ? (
+              <p className="m-0 text-[13px] text-muted">{t('No replies yet.')}</p>
+            ) : (
+              <ul className="m-0 grid list-none gap-2 p-0">
+                {latestReplies.map((m) => (
+                  <li key={m.id} className="rounded-xl bg-inset px-3 py-2 text-[13px] text-heading">
+                    <p className="m-0 text-[11px] font-semibold text-muted">{m.authorName}</p>
+                    <p className="m-0 whitespace-pre-wrap">{m.body}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      </div>
+    </>,
   )
 }

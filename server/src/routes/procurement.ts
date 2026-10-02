@@ -673,8 +673,13 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       /* Backstop against the table; the entry check above already admitted
        * the order, so legal data cannot trip it. */
       assertTransition('purchaseOrder', order.status, nextStatus)
+      /* `receivedAt` (BLK-013 wave 2) is the moment the order finished
+       * arriving — derived from this transition, never posted — so the
+       * lead-time report can read order → receipt. Set once: a later approved
+       * over-receipt on a received order does not move it. */
       const updated = await updateRow(tx, purchaseOrders, order, {
         status: nextStatus,
+        ...(complete && !order.receivedAt ? { receivedAt: sql`now()` } : {}),
         updatedBy: principal.userId,
       })
 

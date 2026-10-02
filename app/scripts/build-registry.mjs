@@ -28,6 +28,7 @@ import { execFileSync } from 'node:child_process'
 import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
 import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
+import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
@@ -566,8 +567,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
@@ -579,6 +580,17 @@ const REPORT_HOOK_ENDPOINT = {
   TimesheetSummary: 'hr/reports/timesheet-summary',
   AiUsageSummary: 'ai/reports/usage-summary',
   SupportQueueSummary: 'support/reports/queue-summary',
+  /* BLK-013 wave 2 — pack AA (Finance/BI): screens/accounting/useFinanceStatements.ts
+   * and screens/bi/useBiReports.ts. */
+  FinancialStatements: 'accounting/reports/statements',
+  CashFlow: 'accounting/reports/cash-flow',
+  AccountActivity: 'accounting/reports/account-activity',
+  Budgets: 'budgets',
+  BiOverview: 'bi/reports/overview',
+  ProfitReport: 'bi/reports/profit',
+  BusinessHeatmap: 'bi/reports/heatmap',
+  KpiReport: 'bi/reports/kpis',
+  CustomerValue: 'crm/reports/customer-value',
   // ── BLK-013 wave 2 · pack AC ── (hooks in screens/workshop-ops/useWorkshopOps.ts)
   BayBoard: 'workshop/bays/board',
   QcResults: 'workshop/qc/results',
@@ -1716,8 +1728,19 @@ for (const e of entries) {
    * screen is honest because a CI gate would fail if it drifted from the
    * project it describes, not because a server returned it. */
   const verifiedBuildContent = e.name === 'Native.Android' || e.name === 'Native.iOS'
+  /* `Sales-Guide` (BLK-013 wave 2, pack AG) is a training handbook for
+   * service advisors — the stages of a service sale, suggested answers to
+   * objections, links to the real tools. Its reference screen
+   * (project/spec-shots/235-Sales-Guide.png) shows fixed guidance and no
+   * record of anything: nothing is created, no customer or figure appears,
+   * so there is no collection it could read even in principle. It used to
+   * render a GapCard waiting for a `salesGuide` collection that would only
+   * ever have held the same fixed text. Named, like the entries above, rather
+   * than a rule a fabricated screen could fall into by accident; the screen
+   * itself claims no statistic (see its docblock). */
+  const guideContent = e.name === 'Sales-Guide'
   const contentSurface =
-    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent
+    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent || guideContent
   const noBackend = isHonestGap(e.name, e.route)
   if (product && rendered && !e.dataBacked && !contentSurface && !noBackend) f.push('MOCK_ONLY')
   if (product && rendered && !e.dataBacked && contentSurface) f.push('CONTENT_ONLY')
@@ -2289,6 +2312,10 @@ export const REGISTRY: readonly RegistryEntry[] = ${JSON.stringify(
     featureMapSource: e.featureMapSource,
   })), null, 2)}
 `))
+
+/* BLK-013 wave 2 — pack AH: Globalization Layer's translation coverage, which
+ * needs the source and the dictionaries and so can only be measured here. */
+outputs.push(write(path.join(APP, 'src/data/generated/i18n-coverage.ts'), renderI18nCoverage(computeI18nCoverage(APP))))
 
 // ── documents ────────────────────────────────────────────────────────────────
 

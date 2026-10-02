@@ -7,6 +7,7 @@
  *  the write cannot be separated by another writer.
  */
 import { randomBytes } from 'node:crypto'
+import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from './db/document-sequences'
@@ -79,6 +80,10 @@ import {
   partsNetworkQuotationUpdate,
   partsNetworkRequestCreate,
   partsNetworkRequestUpdate,
+  canTransitionReorderRule,
+  reorderRuleCreate,
+  reorderRuleUpdate,
+  type ReorderRuleStatus,
   // ── BLK-013 wave 2 · pack AD ──
   TOW_TRANSITIONS,
   canTransitionTow,
@@ -103,8 +108,11 @@ import {
   equipmentWarranties,
   partsNetworkMembers,
   partsNetworkRequests,
+  parts,
   payrollRuns,
+  reorderRules,
   suppliers,
+  technicians,
   trainingCourses,
   trainingEnrolments,
   warehouseZones,
@@ -112,7 +120,8 @@ import {
   towProviders,
   towTrucks,
 } from './db/schema'
-import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
 // ── BLK-013 wave 2 · pack AH2 ──
@@ -230,7 +239,7 @@ const RAW_WRITERS: Record<string, Writer> = {
     /* `jobCardUpdate` omits `status` and `stage`, so over HTTP zod strips
      * them; the board-status guard is the backstop should that ever change. */
     lifecycle: 'jobStatus',
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing) {
         /* A job card opens at the start of the stage machine, always. The
@@ -251,6 +260,19 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.code = jobCode()
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* The same check `POST /jobs/:id/assign` makes: `assigned_tech_id` has
+       * no foreign key, so without this a create or PATCH could store any id,
+       * including another organization's technician. Looked up under the
+       * caller's RLS context, so a technician outside the tenant reads as
+       * absent. */
+      if (typeof value.assignedTechId === 'string') {
+        const [tech] = await ctx.tx
+          .select({ id: technicians.id })
+          .from(technicians)
+          .where(and(eq(technicians.id, value.assignedTechId), isNull(technicians.deletedAt)))
+          .limit(1)
+        if (!tech) throw badRequest('No such technician in this organization.', 'assignedTechId')
+      }
       return value
     },
   },
@@ -664,6 +686,67 @@ const RAW_WRITERS: Record<string, Writer> = {
     },
   },
 
+  /* Auto-reorder rules (BLK-013 wave 2, pack AB). Three rules live here
+   * because each reads another row inside the request's transaction:
+   *
+   *   1. the part must be one of this tenant's live parts — RLS makes another
+   *      organization's part invisible, so a foreign id is a 404, never a 403;
+   *   2. a preferred supplier, when named, must likewise be this tenant's;
+   *   3. one live rule per part (also a partial unique index in 0031, so a
+   *      race cannot slip two past this check).
+   *
+   * The lifecycle is `REORDER_RULE_TRANSITIONS` (`active` ⇄ `paused`), enforced
+   * here; `pausedAt` is derived from the move and never accepted as input. The
+   * evaluation's own columns (`lastTriggeredAt`,
+   * `lastRequisitionId`) are absent from the contract, so no body can set them. */
+  reorderRules: {
+    create: reorderRuleCreate,
+    update: reorderRuleUpdate,
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+
+      if (!existing) {
+        const partId = String(value.partId)
+        const [part] = await ctx.tx
+          .select({ id: parts.id })
+          .from(parts)
+          .where(and(eq(parts.id, partId), isNull(parts.deletedAt)))
+          .limit(1)
+        if (!part) throw notFound('Part')
+        const [duplicate] = await ctx.tx
+          .select({ id: reorderRules.id })
+          .from(reorderRules)
+          .where(and(eq(reorderRules.partId, partId), isNull(reorderRules.deletedAt)))
+          .limit(1)
+        if (duplicate) throw conflict('That part already has a reorder rule; edit it instead.')
+      }
+
+      if (typeof value.preferredSupplierId === 'string') {
+        const [supplier] = await ctx.tx
+          .select({ id: suppliers.id })
+          .from(suppliers)
+          .where(and(eq(suppliers.id, value.preferredSupplierId), isNull(suppliers.deletedAt)))
+          .limit(1)
+        if (!supplier) throw notFound('Supplier')
+      }
+
+      if ('status' in value && value.status !== undefined) {
+        const to = value.status as ReorderRuleStatus
+        const from = (existing?.status as ReorderRuleStatus | undefined) ?? 'active'
+        if (existing && !canTransitionReorderRule(from, to)) {
+          throw ruleViolated(`A ${from} reorder rule cannot move to ${to}.`, 'status')
+        }
+        if (to === 'paused') {
+          /* Pausing an already-paused rule keeps the date it was first paused. */
+          value.pausedAt = from === 'paused' && existing?.pausedAt ? existing.pausedAt : new Date()
+        } else {
+          value.pausedAt = null
+        }
+      }
+      return value
+    },
+  },
+
   /* Equipment warranties (BLK-004). A tenant-owned directory, writable
    * through the generic router — RBAC (`accounting:c/e/d`), tenant RLS,
    * audit and optimistic concurrency all come from it. The server assigns
@@ -781,8 +864,30 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'partsNetworkQuotation',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!existing) {
+      if (!existing && ctx.principal.scope === 'external') {
+        /* A supplier quoting from its own portal (0032). Two things differ
+         * from a quotation the workshop records:
+         *
+         * - It is filed as the supplier's own directory entry, whatever the
+         *   body says. `r_external` would refuse the row otherwise; resolving
+         *   the member here turns that into a clear refusal for an unlinked
+         *   login rather than a policy violation.
+         * - Its code cannot be "count + 1". The supplier sees only its own
+         *   quotations, so a count taken under its RLS would collide with the
+         *   workshop's numbering. It gets a code of its own shape instead —
+         *   unique by construction, and never mistaken for a workshop one. */
+        const [own] = await ctx.tx
+          .select({ id: partsNetworkMembers.id, name: partsNetworkMembers.name })
+          .from(partsNetworkMembers)
+          .where(isNull(partsNetworkMembers.deletedAt))
+          .limit(1)
+        if (!own) throw forbidden('This supplier login is not linked to a member of the parts network.')
+        value.memberId = own.id
+        value.code = `NQT-EXT-${ulid().slice(-12)}`
+      } else if (!existing) {
         value.code = await nextPartsNetworkCode(ctx.tx, 'quotation')
+      }
+      if (!existing) {
         const request = await loadNetworkRequest(ctx.tx, value.requestId as string)
         if (request.status === 'closed' || request.status === 'cancelled') {
           throw ruleViolated(`Request ${request.code} is ${request.status} and takes no more quotations.`)
@@ -900,6 +1005,12 @@ const RAW_WRITERS: Record<string, Writer> = {
       return { ...input }
     },
   },
+
+  /* The compliance registers (BLK-013 wave 2, pack AF) — obligations,
+   * nonconformities, waste disposals, safety incidents, calibration equipment
+   * and records, and contracts. Each enforces its explicit transition table;
+   * see `compliance-writers.ts`. */
+  ...COMPLIANCE_WRITERS,
 
   // ── BLK-013 wave 2 · pack AD ──
   /* Towing (BLK-013). RBAC (`jobcards:c/e/d`), tenant RLS, audit and

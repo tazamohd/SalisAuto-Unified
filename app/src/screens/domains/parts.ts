@@ -18,6 +18,7 @@ import { PartsMarketplace } from '../parts/PartsMarketplace'
 import { DynamicPricing } from '../parts/DynamicPricing'
 import { SuppliersList } from '../parts/SuppliersList'
 import { AutomatedReordering } from '../parts/AutomatedReordering'
+import { PartsAvailability } from '../parts/PartsAvailability'
 import { BarcodeScanner } from '../parts/BarcodeScanner'
 import { Interactive3DParts } from '../parts/Interactive3DParts'
 import { PurchaseOrdersList } from '../parts/PurchaseOrdersList'
@@ -36,6 +37,12 @@ export const SCREENS: DomainScreens = {
   'Dynamic-Pricing': DynamicPricing,
   Suppliers: SuppliersList,
   'Automated-Reordering': AutomatedReordering,
+  // BLK-013 wave 2 (pack AB): the feature-map auto-reorder route is the same
+  // capability as Automated-Reordering — one reorderRules collection, one
+  // evaluation — so both names mount the one component rather than two that
+  // could disagree about what a reorder rule is.
+  'Parts-Auto-Reorder': AutomatedReordering,
+  'Parts-Availability': PartsAvailability,
   'Barcode-Scanner': BarcodeScanner,
   'Interactive-3D-Parts': Interactive3DParts,
   'Purchase-Orders': PurchaseOrdersList,

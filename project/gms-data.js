@@ -481,8 +481,8 @@ export const PERMS={
  approvals:      {owner:"vax",manager:"vax",advisor:"va",technician:"",qc:"",parts:"va",accountant:"vax",hr:"va",frontdesk:"",callcenter:"",procurement:"vax",supplier:"",customer:"",superadmin:"vx",test:"vcedax"},
  kiosk:          {owner:"v",manager:"v",advisor:"v",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"vcex",callcenter:"v",procurement:"",supplier:"",customer:"",superadmin:"v",test:"vcedax"},
  execreports:    {owner:"vx",manager:"vx",advisor:"",technician:"",qc:"",parts:"",accountant:"vx",hr:"",frontdesk:"",callcenter:"",procurement:"",superadmin:"vx",test:"vcedax"},
- portaltech:     {owner:"v",manager:"v",advisor:"v",technician:"vx",qc:"vx",parts:"",accountant:"",hr:"",frontdesk:"",callcenter:"",procurement:"",superadmin:"v",test:"vcedax"},
- portalcustomer: {owner:"v",manager:"v",advisor:"v",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"v",callcenter:"v",procurement:"",customer:"vx",superadmin:"v",test:"vcedax"},
+ portaltech:     {owner:"v",manager:"v",advisor:"v",technician:"vcex",qc:"vx",parts:"",accountant:"",hr:"",frontdesk:"",callcenter:"",procurement:"",superadmin:"v",test:"vcedax"},
+ portalcustomer: {owner:"v",manager:"v",advisor:"v",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"v",callcenter:"v",procurement:"",customer:"vcex",superadmin:"v",test:"vcedax"},
  portalsupplier: {owner:"v",manager:"v",advisor:"",technician:"",qc:"",parts:"v",accountant:"",hr:"",frontdesk:"",callcenter:"",procurement:"v",supplier:"vx",superadmin:"v",test:"vcedax"},
  portalprocure:  {owner:"v",manager:"v",advisor:"",technician:"",qc:"",parts:"v",accountant:"v",hr:"",frontdesk:"",callcenter:"",procurement:"vx",superadmin:"v",test:"vcedax"},
  // Insurance policies/claims and loan contracts/repayments (F-034): these were
@@ -517,7 +517,16 @@ export const PERMS={
  // Owner/Super Admin gets any action here, not even view.
  superadmin:     {owner:"vcedax",superadmin:"vcedax",test:"vcedax"},
  audit:          {owner:"vx",manager:"vx",accountant:"vx",superadmin:"vx",test:"vcedax"},
- network:        {owner:"vcedax",manager:"vcedx",parts:"vced",procurement:"vcedax",supplier:"vce",superadmin:"v",test:"vcedax"}
+ network:        {owner:"vcedax",manager:"vcedx",parts:"vced",procurement:"vcedax",supplier:"vce",superadmin:"v",test:"vcedax"},
+ // Compliance registers (BLK-013 wave 2, pack AF). Three modules because the
+ // registers have three audiences: "compliance" (obligations register, waste
+ // disposal records) is owner and branch manager; "quality" (nonconformities/
+ // CAPA, equipment calibration) adds QC, whose work these are; "safety" (the
+ // incident log) adds HR, view only. No external role holds any of them.
+ // Proposals recorded as D-072 in project-control/DECISIONS.md.
+ compliance:     {owner:"vcedax",manager:"vce",superadmin:"v",test:"vcedax"},
+ quality:        {owner:"vcedax",manager:"vce",qc:"vce",superadmin:"v",test:"vcedax"},
+ safety:         {owner:"vcedax",manager:"vce",hr:"v",superadmin:"v",test:"vcedax"}
 };
 
 // screen -> module
@@ -550,7 +559,9 @@ export const SCREEN_MODULE={
  "Interactive-3D-Parts":"inventory","Purchase-Agent-Payments":"procurement","Purchase-Agent-Suppliers":"procurement",
  "Client-Portal-Appointments":"appointments","Client-Portal-Vehicles":"vehicles",
  "Technician-App-Jobs":"jobcards","Technician-Mobile":"jobcards","Technician-Portal-Dashboard":"jobcards","Technician-Portal-My-Jobs":"jobcards","Workshop-Calendar":"jobcards",
- "Email-Marketing-Campaigns":"crm","Customers-List":"customers"
+ "Email-Marketing-Campaigns":"crm","Customers-List":"customers",
+ "Client-Portal-Profile":"portalcustomer","Client-Portal-Reminders":"portalcustomer","Client-Portal-Review-Chat":"portalcustomer","Portal-Dashboard":"portalcustomer","Portal-Communications":"portalcustomer","Vendor-Supplier-Portal":"portalsupplier","Technician-Portal-Parts":"portaltech","Technician-Portal-Documentation":"portaltech","Technician-Portal-Profile":"portaltech","Technician-Portal-Software":"portaltech","Technician-Portal-Time-Clock":"portaltech","Technician-Portal-Attendance":"portaltech","Technician-App-Clock":"portaltech","Technician-App-Profile":"portaltech",
+ "Customer-Loyalty":"crm","Loyalty-Program":"crm","Referral-Program":"crm","Marketing-Automation":"crm","Chat":"crm","Refund-Management":"payments","CustomerApp.Wallet":"portalcustomer","CustomerApp.Orders":"portalcustomer","CustomerApp.Marketplace":"portalcustomer","CustomerApp.Notifications":"portalcustomer"
 };
 
 // field-level redaction: which roles may NOT see these

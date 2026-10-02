@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 18 screens, 115 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 19 screens, 115 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -65,8 +65,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/employees` | hr:v | generated | — | 2 |
-| POST | `/api/v1/employees` | hr:c | generated | — | 2 |
+| GET | `/api/v1/employees` | hr:v | generated | — | 3 |
+| POST | `/api/v1/employees` | hr:c | generated | — | 3 |
 | DELETE | `/api/v1/employees/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/employees/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/employees/:id` | hr:e | generated | — | **0** |
@@ -75,8 +75,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/employees/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/employees/export` | hr:x | generated | — | **0** |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/leave-requests` | hr:v | generated | — | 4 |
-| POST | `/api/v1/leave-requests` | hr:c | generated | — | 4 |
+| GET | `/api/v1/leave-requests` | hr:v | generated | — | 5 |
+| POST | `/api/v1/leave-requests` | hr:c | generated | — | 5 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/leave-requests/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/leave-requests/:id` | hr:e | generated | — | **0** |
@@ -86,8 +86,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/leave-requests/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/leave-requests/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/leave-requests/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 2 |
-| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 2 |
+| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 3 |
+| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 3 |
 | DELETE | `/api/v1/payroll/lines/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/payroll/lines/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/payroll/lines/:id` | hr:e | generated | — | **0** |
@@ -153,8 +153,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/time-clock/entries/export` | timeclock:x | generated | — | 1 |
 | GET | `/api/v1/time-clock/policy` | timeclock:v | explicit | — | 1 |
 | GET | `/api/v1/time-clock/summary` | timeclock:v | explicit | — | 1 |
-| GET | `/api/v1/timesheets` | hr:v | generated | — | 2 |
-| POST | `/api/v1/timesheets` | hr:c | generated | — | 2 |
+| GET | `/api/v1/timesheets` | hr:v | generated | — | 3 |
+| POST | `/api/v1/timesheets` | hr:c | generated | — | 3 |
 | DELETE | `/api/v1/timesheets/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/timesheets/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/timesheets/:id` | hr:e | generated | — | **0** |
@@ -241,6 +241,7 @@ stateDiagram-v2
 | F-092 | `/technician-portal-time-clock` | app | yes | yes | yes | — | verified | yes |
 | F-096 | `/technician-portal-attendance` | app | yes | yes | yes | yes | verified | yes |
 | F-100 | `/technician-leaderboards` | app | yes | yes | yes | yes | verified | yes |
+| F-101 | `/technician-performance` | app | yes | yes | — | — | verified | yes |
 | F-105 | `/technician-app-clock` | app | yes | yes | yes | — | verified | yes |
 | F-134 | `/productivity-tracker` | app | yes | yes | yes | yes | verified | yes |
 | F-135 | `/hr-management` | app | yes | yes | yes | yes | verified | yes |

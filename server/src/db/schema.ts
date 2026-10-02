@@ -145,6 +145,12 @@ export const users = pgTable(
      *  to write a policy against. Null for staff, whose scope is decided by
      *  branch or by assignment instead. */
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    /** The `suppliers` row this account *is*, for a supplier-portal login —
+     *  the `external` scope's counterpart of `customerId`.
+     *  `drizzle/0059_portal_scopes.sql`'s `app_supplier()` resolves it from the
+     *  caller's own row and every `r_external` policy narrows by it. Null for
+     *  everyone else, and null for an unlinked supplier, who then sees nothing. */
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),
     status: varchar('status', { length: 20 }).notNull().default('active'),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
@@ -152,6 +158,7 @@ export const users = pgTable(
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
     byCustomer: index('users_customer_idx').on(t.orgId, t.customerId),
+    bySupplier: index('users_supplier_idx').on(t.orgId, t.supplierId),
     /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
      * (`drizzle/0040`); `id` is the primary key, so it adds no uniqueness. */
     orgScopedId: uniqueIndex('users_org_id_key').on(t.orgId, t.id),
@@ -1063,6 +1070,11 @@ export const purchaseOrders = pgTable(
     submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
     approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
     approvedAt: timestamp('approved_at', { withTimezone: true }),
+    /** When the last outstanding line was met (BLK-013 wave 2, pack AB).
+     *  Written by the receiving route from that transition, never accepted as
+     *  input; null until the order has fully arrived. The lead-time report
+     *  reads `ordered_at → received_at`. */
+    receivedAt: timestamp('received_at', { withTimezone: true }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('purchase_orders_org_code_idx').on(t.orgId, t.code),
@@ -1086,6 +1098,44 @@ export const purchaseOrderLines = pgTable(
     sort: integer('sort').notNull().default(0),
   },
   (t) => ({ byPo: index('po_lines_po_idx').on(t.orgId, t.purchaseOrderId) }),
+)
+
+/** Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the
+ *  recorded point at which available stock is low enough to reorder, the
+ *  quantity to ask for, and an optional preferred supplier. The evaluation
+ *  turns a due rule into a **draft** row in `requisitions` — never a parallel
+ *  requisition model, never submitted, approved or ordered. `pausedAt` is
+ *  derived from the `active` ⇄ `paused` transition; the two `last*` columns
+ *  are written by the evaluation only. See `drizzle/0058_reorder_rules.sql`. */
+export const reorderRules = pgTable(
+  'reorder_rules',
+  {
+    ...tenant,
+    partId: varchar('part_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => parts.id, { onDelete: 'restrict' }),
+    reorderPoint: integer('reorder_point').notNull(),
+    reorderQty: integer('reorder_qty').notNull(),
+    preferredSupplierId: varchar('preferred_supplier_id', { length: ULID_LENGTH }).references(
+      () => suppliers.id,
+      { onDelete: 'set null' },
+    ),
+    /** `active` · `paused`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    pausedAt: timestamp('paused_at', { withTimezone: true }),
+    lastTriggeredAt: timestamp('last_triggered_at', { withTimezone: true }),
+    lastRequisitionId: varchar('last_requisition_id', { length: ULID_LENGTH }).references(
+      () => requisitions.id,
+      { onDelete: 'set null' },
+    ),
+    notes: text('notes'),
+  },
+  (t) => ({
+    livePerPart: uniqueIndex('reorder_rules_org_part_live_idx')
+      .on(t.orgId, t.partId)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('reorder_rules_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
 )
 
 /* ------------------------------------------------------------------- people */
@@ -1296,6 +1346,46 @@ export const journalLines = pgTable(
   (t) => ({
     byEntry: index('journal_lines_entry_idx').on(t.orgId, t.journalEntryId),
     byAccount: index('journal_lines_account_idx').on(t.orgId, t.accountId),
+  }),
+)
+
+/** A planned amount for one account over one period (BLK-013 wave 2, pack AA,
+ *  `drizzle/0057_budgets.sql`). Only the plan is stored: the actual it is
+ *  compared against is derived from posted `journal_lines` on the same account
+ *  and period, every time it is read.
+ *
+ *  `status` walks `BUDGET_TRANSITIONS` in `@salis/contract` (draft → submitted
+ *  → approved → closed, with submitted → draft to return one), enforced by
+ *  `routes/budgets.ts`. `submittedAt`/`approvedAt`/`closedAt` and the matching
+ *  `*By` columns are written by the transition, never accepted from a client.
+ *  Organization-owned, so `branch_id` is null. */
+export const budgets = pgTable(
+  'budgets',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    accountId: varchar('account_id', { length: ULID_LENGTH }).notNull(),
+    accountCode: varchar('account_code', { length: 24 }).notNull(),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    notes: text('notes'),
+    submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    closedBy: varchar('closed_by', { length: ULID_LENGTH }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('budgets_org_code_idx').on(t.orgId, t.code),
+    accountPeriod: uniqueIndex('budgets_org_account_period_idx').on(
+      t.orgId,
+      t.accountCode,
+      t.periodStart,
+      t.periodEnd,
+    ),
   }),
 )
 
@@ -1544,6 +1634,24 @@ export const warehouseZones = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('warehouse_zones_org_code_idx').on(t.orgId, t.code),
     byOrg: index('warehouse_zones_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Organization configuration (BLK-013 wave 2, `drizzle/0056_org_decisions.sql`).
+ *  One row per configured key; a key with no row is *unconfigured* and the
+ *  screens that need it say so rather than applying a default. The keys, their
+ *  types and the open decision each one records are declared once, in
+ *  `@salis/contract`'s `ORG_DECISIONS`; `value` is validated against that on
+ *  every write by `routes/org-decisions.ts`. */
+export const orgDecisions = pgTable(
+  'org_decisions',
+  {
+    ...tenant,
+    key: varchar('key', { length: 64 }).notNull(),
+    value: jsonb('value').notNull(),
+  },
+  (t) => ({
+    keyPerOrg: uniqueIndex('org_decisions_org_key_idx').on(t.orgId, t.key),
   }),
 )
 
@@ -1890,6 +1998,54 @@ export const timesheets = pgTable(
   }),
 )
 
+/** Each portal person's self-editable contact preferences (0032): the one
+ *  row a customer, technician or supplier login may change about how the
+ *  workshop reaches them. Narrowed to `user_id = app_user()` under every
+ *  portal scope by `r_self` / `r_own` / `r_external`. A customer's phone is not
+ *  here — it lives on their `customers` row, which is the number the workshop
+ *  actually calls — so `phone` is used by the other portal personas, whose
+ *  records carry no phone of their own. */
+export const portalContactPrefs = pgTable(
+  'portal_contact_prefs',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    /** `ar` · `en`, or null for "not stated". */
+    preferredLanguage: varchar('preferred_language', { length: 2 }),
+    notifySms: boolean('notify_sms').notNull().default(false),
+    notifyEmail: boolean('notify_email').notNull().default(false),
+    notifyWhatsapp: boolean('notify_whatsapp').notNull().default(false),
+  },
+  (t) => ({
+    userPerOrg: uniqueIndex('portal_contact_prefs_org_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
+/** A customer <-> workshop message thread (0032), optionally about one of the
+ *  customer's reviews (`customer_feedback`) or job cards. `customer_id` is
+ *  stamped from the principal on a customer's message and from the review or
+ *  job on a staff reply — never read from a request body — and `r_self`
+ *  narrows every read and write to `customer_id = app_customer()`. */
+export const portalMessages = pgTable(
+  'portal_messages',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    feedbackId: varchar('feedback_id', { length: ULID_LENGTH }),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    /** `customer` · `staff`. */
+    authorKind: varchar('author_kind', { length: 16 }).notNull(),
+    authorUserId: varchar('author_user_id', { length: ULID_LENGTH }).notNull(),
+    authorName: varchar('author_name', { length: 200 }).notNull(),
+    body: text('body').notNull(),
+  },
+  (t) => ({
+    byCustomer: index('portal_messages_customer_idx').on(t.orgId, t.customerId, t.createdAt),
+    byFeedback: index('portal_messages_feedback_idx').on(t.orgId, t.feedbackId),
+  }),
+)
+
 /** Leave requests — a range of days an employee asks off. The approval (approve
  *  / reject) is the bespoke router, gated on the `hr` `a` grant and audited; the
  *  approver is recorded for segregation of duties. Gated on `hr`. */
@@ -1992,6 +2148,225 @@ export const trainingEnrolments = pgTable(
       .where(sql`${t.deletedAt} is null`),
     byOrg: index('training_enrolments_org_idx').on(t.orgId, t.branchId, t.status),
     byEmployee: index('training_enrolments_employee_idx').on(t.orgId, t.employeeId),
+  }),
+)
+
+/* ---------------------------------------- compliance registers (pack AF) */
+
+/** Compliance obligations (BLK-013 wave 2) — the register behind Compliance
+ *  Management: a duty, who imposes it, who owns it, and when it falls due.
+ *  `overdue` is not a column and not a status: it is derived on read from
+ *  `due_date`, so it cannot be set or go stale. `met_at` comes from the
+ *  transition into `met` (`COMPLIANCE_OBLIGATION_TRANSITIONS`), never from the
+ *  request. Gated on `compliance`. */
+export const complianceObligations = pgTable(
+  'compliance_obligations',
+  {
+    ...tenant,
+    /** `CMP-0001`, counted within the tenant. */
+    code: varchar('code', { length: 16 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    regulator: varchar('regulator', { length: 120 }).notNull(),
+    reference: varchar('reference', { length: 120 }),
+    category: varchar('category', { length: 24 }).notNull().default('other'),
+    ownerName: varchar('owner_name', { length: 200 }),
+    dueDate: date('due_date'),
+    /** `open` · `in_progress` · `met` · `waived`. */
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    metAt: timestamp('met_at', { withTimezone: true }),
+    evidenceNote: text('evidence_note'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('compliance_obligations_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('compliance_obligations_org_idx').on(t.orgId, t.branchId, t.status, t.dueDate),
+  }),
+)
+
+/** Nonconformities and their corrective actions (CAPA) — ISO Quality
+ *  Management's register. `raised_by_name` is the signed-in user's, and
+ *  `verified_at`/`verified_by`/`closed_at` come from the transitions in
+ *  `NONCONFORMITY_TRANSITIONS`, never from the request. `job_card_id` is
+ *  resolved server-side from the job code a person types, so a link always
+ *  names one of this tenant's job cards. Gated on `quality`. */
+export const qualityNonconformities = pgTable(
+  'quality_nonconformities',
+  {
+    ...tenant,
+    /** `NCR-0001`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    description: text('description'),
+    severity: varchar('severity', { length: 16 }).notNull().default('minor'),
+    source: varchar('source', { length: 24 }).notNull().default('other'),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    jobCardCode: varchar('job_card_code', { length: 32 }),
+    rootCause: text('root_cause'),
+    correctiveAction: text('corrective_action'),
+    actionDueDate: date('action_due_date'),
+    /** `raised` · `investigating` · `action` · `verified` · `closed`. */
+    status: varchar('status', { length: 16 }).notNull().default('raised'),
+    raisedByName: varchar('raised_by_name', { length: 200 }),
+    verifiedAt: timestamp('verified_at', { withTimezone: true }),
+    verifiedBy: varchar('verified_by', { length: ULID_LENGTH }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('quality_nonconformities_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('quality_nonconformities_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Waste consignments — Environmental Compliance's register: what went, how
+ *  much of it in which unit, who took it and under which manifest. Quantities
+ *  are whole numbers of a named unit and are only ever summed within the same
+ *  unit. `cost_halalas` is money. `confirmed_at` comes from the transition into
+ *  `confirmed`, which the writer only allows once a manifest reference is
+ *  recorded. Gated on `compliance`. */
+export const wasteDisposals = pgTable(
+  'waste_disposals',
+  {
+    ...tenant,
+    /** `WST-0001`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    wasteType: varchar('waste_type', { length: 24 }).notNull(),
+    quantity: integer('quantity').notNull(),
+    /** `litre` · `kg` · `piece`. */
+    unit: varchar('unit', { length: 8 }).notNull(),
+    method: varchar('method', { length: 16 }).notNull(),
+    carrierName: varchar('carrier_name', { length: 200 }).notNull(),
+    carrierLicence: varchar('carrier_licence', { length: 120 }),
+    manifestRef: varchar('manifest_ref', { length: 120 }),
+    collectedOn: date('collected_on'),
+    costHalalas: money('cost_halalas').notNull().default(0),
+    /** `pending_collection` · `collected` · `confirmed` · `cancelled`. */
+    status: varchar('status', { length: 24 }).notNull().default('pending_collection'),
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('waste_disposals_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('waste_disposals_org_idx').on(t.orgId, t.branchId, t.status, t.collectedOn),
+  }),
+)
+
+/** Workplace safety incidents — Safety Incidents' log. Branch-scoped by
+ *  `r_branch`: a row takes the reporter's branch from the access token, and a
+ *  branch manager sees only their own branch's incidents. `occurred_at` is
+ *  recorded (a report is often filed after the fact); `reported_by_name` and
+ *  `closed_at` are derived. Gated on `safety`. */
+export const safetyIncidents = pgTable(
+  'safety_incidents',
+  {
+    ...tenant,
+    /** `INC-0001`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    location: varchar('location', { length: 200 }),
+    /** `near_miss` · `minor` · `serious` · `critical`. */
+    severity: varchar('severity', { length: 16 }).notNull(),
+    injury: boolean('injury').notNull().default(false),
+    description: text('description').notNull(),
+    immediateAction: text('immediate_action'),
+    rootCause: text('root_cause'),
+    correctiveActions: text('corrective_actions'),
+    /** `reported` · `investigating` · `actions` · `closed`. */
+    status: varchar('status', { length: 16 }).notNull().default('reported'),
+    reportedByName: varchar('reported_by_name', { length: 200 }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('safety_incidents_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('safety_incidents_org_idx').on(t.orgId, t.branchId, t.status, t.occurredAt),
+  }),
+)
+
+/** Equipment that must be calibrated — Equipment Calibration's register.
+ *  `interval_days` is a recorded property of the tool, entered by a person;
+ *  null means nobody has recorded one, and the tool's next due date is then
+ *  reported as unknown rather than assumed. There is no next-due, last-
+ *  calibrated or overdue column: all three are derived from
+ *  `calibration_records` on read. Gated on `quality`. */
+export const calibrationEquipment = pgTable(
+  'calibration_equipment',
+  {
+    ...tenant,
+    /** The asset tag, or `EQP-0001` when none is given. */
+    code: varchar('code', { length: 32 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 32 }).notNull().default('other'),
+    serialNumber: varchar('serial_number', { length: 120 }),
+    manufacturer: varchar('manufacturer', { length: 120 }),
+    location: varchar('location', { length: 200 }),
+    intervalDays: integer('interval_days'),
+    /** `active` · `out_of_service` · `retired`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('calibration_equipment_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('calibration_equipment_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** One calibration of one tool on one day. The tool reference is composite in
+ *  `drizzle/0033` — `(org_id, equipment_id)` → `calibration_equipment
+ *  (org_id, id)` — so it is same-tenant by construction. `equipment_code` is
+ *  read from the tool, never posted. Gated on `quality`. */
+export const calibrationRecords = pgTable(
+  'calibration_records',
+  {
+    ...tenant,
+    equipmentId: varchar('equipment_id', { length: ULID_LENGTH }).notNull(),
+    equipmentCode: varchar('equipment_code', { length: 32 }).notNull(),
+    calibratedOn: date('calibrated_on').notNull(),
+    performedBy: varchar('performed_by', { length: 200 }).notNull(),
+    certificateRef: varchar('certificate_ref', { length: 120 }),
+    /** `pass` · `adjusted` · `fail`. */
+    result: varchar('result', { length: 16 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byEquipment: index('calibration_records_equipment_idx').on(t.orgId, t.equipmentId, t.calibratedOn),
+  }),
+)
+
+/** Contracts — Contract Management's register, for every agreement that is not
+ *  already an entity of its own (fleet service contracts live on `fleets`,
+ *  loans on `loan_contracts`, insurance on `insurance_policies`).
+ *  `value_halalas` is money. The counterparty is a real customer or supplier
+ *  row when it is one, and its name is read from that row. `expiring` and
+ *  `lapsed` are derived on read from `end_date` and the contract's own
+ *  `notice_days`; `activated_at`/`ended_at` from the transitions. Gated on
+ *  `accounting`. */
+export const contracts = pgTable(
+  'contracts',
+  {
+    ...tenant,
+    /** `CTR-0001`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    /** `customer` · `supplier` · `other`. */
+    counterpartyType: varchar('counterparty_type', { length: 16 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    counterpartyName: varchar('counterparty_name', { length: 200 }).notNull(),
+    contractType: varchar('contract_type', { length: 24 }).notNull(),
+    startDate: date('start_date').notNull(),
+    endDate: date('end_date'),
+    valueHalalas: money('value_halalas').notNull().default(0),
+    autoRenew: boolean('auto_renew').notNull().default(false),
+    noticeDays: integer('notice_days'),
+    renewalTerms: text('renewal_terms'),
+    /** `draft` · `active` · `expired` · `terminated`. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    activatedAt: timestamp('activated_at', { withTimezone: true }),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('contracts_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('contracts_org_idx').on(t.orgId, t.branchId, t.status, t.endDate),
   }),
 )
 
