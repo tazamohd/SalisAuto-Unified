@@ -761,24 +761,32 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
    * `GET /reports/technician-leaderboard` — which reaches the technician
    * through `customer_feedback.job_card_id` → `job_cards.assigned_tech_id` —
    * could only ever report "no rated jobs". A customer with no job card keeps a
-   * null, rather than being attached to somebody else's work. */
+   * null, rather than being attached to somebody else's work.
+   *
+   * BLK-013 wave 2 (pack AE): each row also names its customer by id, by the
+   * same join. `r_self` shows a customer the feedback whose `customer_id` is
+   * theirs, so a review carrying only a name was invisible to its own author
+   * in the customer portal's Reviews & Chat. */
   await tx.insert(s.customerFeedback).values([
     row({
       rating: 5,
       comment: 'Excellent service, my car was ready ahead of schedule.',
       customerName: 'Ahmed Al-Rashid',
+      customerId: customerIdFor('Ahmed Al-Rashid'),
       jobCardId: jobIdByCustomer.get('Ahmed Al-Rashid') ?? null,
     }),
     row({
       rating: 4,
       comment: 'Friendly staff and clear pricing. Waiting area could be better.',
       customerName: 'Layla Al-Sulaiman',
+      customerId: customerIdFor('Layla Al-Sulaiman'),
       jobCardId: jobIdByCustomer.get('Layla Al-Sulaiman') ?? null,
     }),
     row({
       rating: 5,
       comment: 'Diagnostics were thorough and the estimate was honest.',
       customerName: 'Fahad Al-Qahtani',
+      customerId: customerIdFor('Fahad Al-Qahtani'),
       jobCardId: jobIdByCustomer.get('Fahad Al-Qahtani') ?? null,
     }),
   ])
@@ -2134,6 +2142,32 @@ export async function seedAll(tx: Tx): Promise<void> {
       .set({ customerId: customer.id })
       .where(and(eq(s.users.orgId, SEED.orgId), eq(s.users.email, demo.email)))
   }
+
+  /* The two portal links 0032 added (BLK-013 wave 2, pack AE), written after
+   * `seed()` for the same reason as the customer link above: the rows they
+   * point at do not exist until it has run.
+   *
+   * - The supplier demo login *is* Al Jazira Auto Parts (SUP-0001), the vendor
+   *   the seeded purchase order is raised against and the network member that
+   *   quotes. Unlinked, `app_supplier()` is NULL and the supplier portal is
+   *   empty — which is what an unlinked supplier login should see.
+   * - The demo technician (Saeed Al-Zahrani) is also an employee in the seeded
+   *   HR roster; linking that record to his login is what lets his time clock
+   *   read and write his own timesheets through `r_own`, without `hr`. */
+  const [aljaziraSupplier] = await tx
+    .select({ id: s.suppliers.id })
+    .from(s.suppliers)
+    .where(and(eq(s.suppliers.orgId, SEED.orgId), eq(s.suppliers.code, 'SUP-0001')))
+    .limit(1)
+  if (!aljaziraSupplier) throw new Error('the seed creates no SUP-0001 for the supplier login to be')
+  await tx
+    .update(s.users)
+    .set({ supplierId: aljaziraSupplier.id })
+    .where(and(eq(s.users.orgId, SEED.orgId), eq(s.users.email, 'supplier@aljazira.sa')))
+  await tx
+    .update(s.employees)
+    .set({ userId: SEED.techUserId })
+    .where(and(eq(s.employees.orgId, SEED.orgId), eq(s.employees.name, 'Saeed Al-Zahrani')))
 
   /* A minimal neighbour: enough rows for a cross-tenant read to have something
    * real to be refused. */

@@ -10,7 +10,7 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 50 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 67 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,8 +29,11 @@
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:x | token | `journalEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/payables/summary` | accounting:v | token | — | — | 1 | `server/src/routes/payables.ts` |
-| GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | token | — | — | 1 | `server/src/routes/finance-reports.ts` |
-| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | token | — | — | 3 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/accounting/reports/account-activity` | accounting:v | token | — | — | — | `server/src/routes/finance-statements.ts` |
+| GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | token | — | — | 1 | `server/src/routes/finance-statements.ts` |
+| GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | token | — | — | 2 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/accounting/reports/statements` | accounting:v | token | — | — | 1 | `server/src/routes/finance-statements.ts` |
+| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | token | — | — | 4 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/accounting/supplier-bills` | accounting:v | token | `supplierBills` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/supplier-bills` | accounting:c | token | — | yes | 2 | `server/src/routes/payables.ts` |
 | GET | `/api/v1/accounting/supplier-bills/:id` | accounting:v | token | `supplierBills` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -46,6 +49,20 @@
 | GET | `/api/v1/bank-statements/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/bank-statements/:id/match` | accounting:e | token | — | — | — | `server/src/routes/bank.ts` |
 | GET | `/api/v1/bank-statements/export` | accounting:x | token | `bankStatements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/budgets` | accounting:v | token | — | — | 1 | `server/src/routes/budgets.ts` |
+| POST | `/api/v1/budgets` | accounting:c | token | — | — | 1 | `server/src/routes/budgets.ts` |
+| PATCH | `/api/v1/budgets/:id` | accounting:e | token | — | — | — | `server/src/routes/budgets.ts` |
+| POST | `/api/v1/budgets/:id/transition` | accounting:v | token | — | — | — | `server/src/routes/budgets.ts` |
+| GET | `/api/v1/contracts` | accounting:v | token | `contracts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/contracts` | accounting:c | token | `contracts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/contracts/:id` | accounting:d | token | `contracts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/contracts/:id` | accounting:v | token | `contracts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/contracts/:id` | accounting:e | token | `contracts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/contracts/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/contracts/bulk-delete` | accounting:d | token | `contracts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/contracts/bulk-update` | accounting:e | token | `contracts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/contracts/export` | accounting:x | token | `contracts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/contracts/summary` | accounting:v | token | — | — | 1 | `server/src/routes/compliance-reports.ts` |
 | GET | `/api/v1/equipment-warranties` | accounting:v | token | `equipmentWarranties` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/equipment-warranties` | accounting:c | token | `equipmentWarranties` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/equipment-warranties/:id` | accounting:d | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -75,6 +92,7 @@
 | bankStatements | `/bank-statements` | `description`, `reference` | `statementDate`, `amountHalalas`, `createdAt` | `matched`, `direction` | statementDate desc | read-only |
 | savedReports | `/saved-reports` | `name`, `source` | `name`, `createdAt` | `source` | createdAt desc | yes |
 | equipmentWarranties | `/equipment-warranties` | `warrantyNumber`, `itemName`, `provider` | `warrantyNumber`, `itemName`, `endDate`, `status`, `createdAt` | `status`, `coverage` | endDate asc | yes |
+| contracts | `/contracts` | `code`, `title`, `counterpartyName` | `code`, `title`, `counterpartyName`, `startDate`, `endDate`, `valueHalalas`, `status`, `createdAt` | `status`, `counterpartyType`, `contractType` | createdAt desc | yes |
 | supplierBills | `/accounting/supplier-bills` | `code`, `supplierName`, `supplierBillNumber` | `code`, `billDate`, `dueDate`, `grossHalalas`, `status`, `supplierName`, `createdAt` | `status`, `supplierId`, `purchaseOrderId` | dueDate asc | read-only |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

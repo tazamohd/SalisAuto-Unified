@@ -1,34 +1,154 @@
+import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { DataTable, type Column } from '@/components/ui/DataTable'
+import { formatSar } from '@/components/ui/Money'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
-import { GapCard } from '@/components/ui/GapCard'
+import { biReports, type BiBranch, type ProfitReport } from '@/data/repository'
+import { fromHalalas } from '@/screens/finance/money'
+import {
+  formatBps,
+  PeriodNote,
+  PeriodPicker,
+  ReportState,
+  usePeriodChoice,
+} from '@/screens/accounting/PeriodControls'
+import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
+import { HalalasCell } from '@/screens/accounting/StatementViews'
+import { BarList } from './BiViews'
+import { useProfitReport } from './useBiReports'
 
-/** Profit Analysis.
+/** Profit Analysis (BLK-013 wave 2, pack AA), from `GET /bi/reports/profit`.
  *
- *  Rendered invented rows and figures from local constants until BLK-004
- *  bucket C (2026-09). No collection in `packages/contract` or
- *  `API_REGISTRY.json` serves this screen, so it now shows the honest gap
- *  state (`GapCard`) instead of fixture data presented as real. Wire it to
- *  `profitAnalysis` once the API serves it. */
+ *  The period's profit from the posted ledger, taken apart three ways: by
+ *  account (each revenue and expense account, with its share of revenue), by
+ *  month, and by the branch each line was posted in. The total is the same
+ *  one the Profit and Loss Account and `net-income-by-year` report for the same
+ *  dates. Margin and shares are the server's basis points — one division,
+ *  done there — and absent, not zero, when there is no revenue to divide by. */
+type ProfitAccount = ProfitReport['accounts'][number]
+
 export function ProfitAnalysis() {
   const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const gap = <GapCard icon="DollarSign" collection="profitAnalysis" />
+  const { choice, setChoice, query } = usePeriodChoice()
+  const report = useProfitReport(query)
+  const data = report.data
 
-  if (isMobile) {
+  const header = (
+    <FeatureHeader
+      icon="TrendingUp"
+      title="Profit Analysis"
+      subtitle="Profit by account, month and branch, from the posted ledger"
+      actions={
+        biReports ? <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} /> : null
+      }
+    />
+  )
+
+  if (biReports === null) {
     return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="DollarSign" title={t('Profit Analysis')} subtitle={t('Profit breakdown by service and period')} />
-        {gap}
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        {header}
+        <ReportGap
+          icon="TrendingUp"
+          title="Profit Analysis"
+          collection="GET /bi/reports/profit"
+          detail="Profit is derived by the server from the posted ledger. This build has no API configured, so no figure is shown."
+        />
       </div>
     )
   }
 
+  const stats: Stat[] = data
+    ? [
+        {
+          label: 'Net Income',
+          value: formatSar(fromHalalas(data.netIncomeHalalas)),
+          caption: 'Revenue less expense',
+          highlight: true,
+        },
+        { label: 'Net Margin', value: formatBps(data.marginBps), caption: 'Net income over revenue', tone: 'info' },
+        { label: 'Revenue', value: formatSar(fromHalalas(data.revenueHalalas)), caption: 'Posted in period' },
+        { label: 'Expense', value: formatSar(fromHalalas(data.expenseHalalas)), caption: 'Posted in period' },
+      ]
+    : []
+
+  const accountColumns: Column<ProfitAccount>[] = [
+    { header: 'Code', cell: (a) => a.code, code: true },
+    { header: 'Account', cell: (a) => <span className="font-medium text-heading">{a.name}</span> },
+    { header: 'Class', cell: (a) => t(a.type) },
+    { header: 'Amount', cell: (a) => <HalalasCell value={a.amountHalalas} strong />, className: 'text-end' },
+    {
+      header: 'Share Of Revenue',
+      cell: (a) => (
+        <span dir="ltr" className="font-mono">
+          {formatBps(a.shareOfRevenueBps)}
+        </span>
+      ),
+      className: 'text-end',
+    },
+  ]
+
+  const branchColumns: Column<BiBranch>[] = [
+    { header: 'Branch', cell: (b) => <span className="font-medium text-heading">{b.branchName ?? t('No branch')}</span> },
+    { header: 'Revenue', cell: (b) => <HalalasCell value={b.revenueHalalas} />, className: 'text-end' },
+    { header: 'Expense', cell: (b) => <HalalasCell value={b.expenseHalalas} />, className: 'text-end' },
+    { header: 'Net Income', cell: (b) => <HalalasCell value={b.netIncomeHalalas} strong />, className: 'text-end' },
+  ]
+
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="DollarSign" title={t('Profit Analysis')} subtitle={t('Profit breakdown by service and period')} />
-      {gap}
+      {header}
+      <ReportState
+        isLoading={report.isLoading}
+        error={report.error}
+        onRetry={() => void report.refetch()}
+        label="Loading profit analysis..."
+      />
+      {data ? (
+        <>
+          <PeriodNote period={data.period} />
+          <ServerTotalsNote endpoint="GET /bi/reports/profit" />
+          <StatRow stats={stats} />
+          <Section title="By account" subtitle="Each revenue and expense account's movement in the period">
+            <DataTable
+              caption="Profit by account"
+              columns={accountColumns}
+              rows={data.accounts}
+              rowKey={(a) => a.code}
+              mobileCard={(a) => (
+                <>
+                  <MobileCardHeader title={`${a.code} · ${a.name}`} trailing={<HalalasCell value={a.amountHalalas} strong />} />
+                  <MobileCardRow label={t('Share Of Revenue')} value={formatBps(a.shareOfRevenueBps)} />
+                </>
+              )}
+            />
+          </Section>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Section title="By month">
+              <BarList
+                caption="Net income by month"
+                rows={data.byMonth.map((m) => ({
+                  key: m.month,
+                  label: <span dir="ltr" className="font-mono">{m.month}</span>,
+                  value: m.netIncomeHalalas,
+                }))}
+                format={(v) => <HalalasCell value={v} />}
+              />
+            </Section>
+            <Section title="By branch">
+              <DataTable
+                caption="Profit by branch"
+                columns={branchColumns}
+                rows={data.byBranch}
+                rowKey={(b) => b.branchId ?? 'none'}
+                mobileCard={(b) => (
+                  <MobileCardHeader title={b.branchName ?? t('No branch')} trailing={<HalalasCell value={b.netIncomeHalalas} strong />} />
+                )}
+              />
+            </Section>
+          </div>
+        </>
+      ) : null}
     </div>
   )
 }

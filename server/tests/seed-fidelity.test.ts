@@ -146,6 +146,24 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  over with a seeded row that no code path could have produced. Exercised
    *  with real rows, inserted directly, in tests/support-queue-summary.test.ts. */
   supportTickets: [],
+  /** No design fixture — auto-reorder rules are new (BLK-013 wave 2, pack AB)
+   *  and not seeded: a reorder point is a figure a person records against a
+   *  part, so the collection serves an empty set until someone sets one.
+   *  Exercised with real rows in tests/reorder-procurement.test.ts. */
+  reorderRules: [],
+  /** No design fixture — the compliance registers are new (BLK-013 wave 2,
+   *  pack AF) and nothing is seeded into any of them: every row is a record a
+   *  person makes (an obligation, a nonconformity, a waste consignment, an
+   *  incident, a tool and its calibrations, a contract), and a seeded one would
+   *  be an invented compliance history. Each collection serves an empty set
+   *  until a test or a user records something. */
+  complianceObligations: [],
+  qualityNonconformities: [],
+  wasteDisposals: [],
+  safetyIncidents: [],
+  calibrationEquipment: [],
+  calibrationRecords: [],
+  contracts: [],
   // ── BLK-013 wave 2 · pack AD ──
   /** No design fixture, and none seeded. Every row is born from a real write
    *  path: a VIN decode from `POST /vin/decode`, a tow operator/truck/request
@@ -223,6 +241,18 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   performanceReviews: [],
   /* ── end pack U ── */
 }
+
+/** The compliance registers (pack AF): new, unseeded, and filled only by
+ *  people recording things. */
+const COMPLIANCE_REGISTERS = new Set([
+  'complianceObligations',
+  'qualityNonconformities',
+  'wasteDisposals',
+  'safetyIncidents',
+  'calibrationEquipment',
+  'calibrationRecords',
+  'contracts',
+])
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
  *  the halalas values a screen may want, and extra keys are additive by
@@ -312,6 +342,16 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * inserted rows in tests/support-queue-summary.test.ts; when a support
        * flow lands, this skip should go. */
       if (def.key === 'supportTickets') continue
+      /* reorderRules starts genuinely empty: every rule is a person's record
+       * against a part. `_id`/`_version` are exercised on real rows in
+       * tests/reorder-procurement.test.ts. */
+      if (def.key === 'reorderRules') continue
+      /* The compliance registers (BLK-013 wave 2, pack AF) start genuinely
+       * empty: every row is a record a person makes, and a seeded one would be
+       * an invented compliance history. `_id` and `_version` are exercised on
+       * real rows, created through the API, in
+       * tests/compliance-registers.test.ts. */
+      if (COMPLIANCE_REGISTERS.has(def.key)) continue
       /* ── BLK-013 wave 2 · pack AD ── Same reasoning as the bespoke-route
        * collections above: each starts genuinely empty and is filled only by
        * its own write path. `_id`/`_version` are exercised against real rows

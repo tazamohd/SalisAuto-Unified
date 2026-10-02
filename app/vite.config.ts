@@ -59,6 +59,16 @@ export default defineConfig({
    *  break the app fails a test instead of reaching a user. `dev` is left
    *  unrestricted: Vite's HMR client injects inline script, so a production CSP
    *  there would block the dev server and teach everyone to disable it. */
-  preview: { port: 4173, headers: SECURITY_HEADERS },
+  preview: {
+    port: 4173,
+    headers: SECURITY_HEADERS,
+    /* The live Playwright suite (`playwright.live.config.ts`) only: the API is
+     * proxied so the build calls its own origin, which keeps the production
+     * `connect-src 'self'` in force rather than loosening it for a test. Unset
+     * everywhere else, so an ordinary preview proxies nothing. */
+    ...(process.env.E2E_LIVE_API_TARGET
+      ? { proxy: { '/api': { target: process.env.E2E_LIVE_API_TARGET, changeOrigin: false } } }
+      : {}),
+  },
   server: { port: 5173, host: true },
 })

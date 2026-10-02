@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 413,
-    "cases": 4246,
+    "suites": 435,
+    "cases": 4483,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
-      "INVENTORY_INTEGRITY": 201,
-      "FINANCIAL_INTEGRITY": 241,
+      "INVENTORY_INTEGRITY": 237,
+      "FINANCIAL_INTEGRITY": 265,
       "SECURITY": 262,
-      "UNIT_OR_API": 2948,
-      "CONTRACT": 253,
+      "UNIT_OR_API": 3122,
+      "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
   },
@@ -2332,6 +2332,66 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-COMPLIANCE-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/compliance-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ComplianceManagement"
+      ],
+      "cases": [
+        "records an obligation through the form, and it appears in the register",
+        "offers only the moves the transition table allows, and a move is a real write",
+        "fixture build: explains the missing aggregates instead of counting the rows it holds",
+        "live build: shows each register the role may view from its own server aggregate",
+        "hides create and lifecycle controls from a role without the compliance grant"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "hr"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-COMPLIANCE-REGISTERS-TEST-TSX",
+      "file": "app/tests/component/compliance-registers.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ISOQualityManagement",
+        "EnvironmentalCompliance",
+        "SafetyIncidents",
+        "EquipmentCalibration",
+        "ContractManagement"
+      ],
+      "cases": [
+        "raises a nonconformity through the form and walks it one legal step",
+        "fixture build names the aggregate; live build shows the server figures and no score",
+        "gives a technician no write controls",
+        "adds a disposal record through the form and offers only collect or cancel",
+        "live build: names the unconfigured permit limits (D-071) instead of assuming one",
+        "reports an incident through the form and moves it to investigating",
+        "live build: says \"none on record\" rather than counting days from nowhere",
+        "adds equipment with its own interval and takes it out of service",
+        "live build: derives next due from the server and names the due-soon decision (D-070)",
+        "drafts a contract with an other counterparty and activates it",
+        "links to the fleet contracts rather than duplicating them, and gives owner read only"
+      ],
+      "caseCount": 11,
+      "touchesPaths": [
+        "/fleet-contract"
+      ],
+      "touchesRoles": [
+        "qc",
+        "technician",
+        "manager",
+        "hr",
+        "accountant",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-COMPUTER-VISION-QC-TEST-TSX",
       "file": "app/tests/component/computer-vision-qc.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3404,6 +3464,86 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PACK-AA-BI-TEST-TSX",
+      "file": "app/tests/component/pack-aa-bi.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "fixture build: every BI screen names its endpoint and shows no money",
+        "live BI screens"
+      ],
+      "cases": [
+        "Business Intelligence shows the ledger and invoicing figures and says completions are not dated",
+        "the BI Dashboard lists only months with activity",
+        "Business Heatmaps says the grid is UTC and names D-016 while unset",
+        "Profit Analysis shows the server margin and shares",
+        "the KPI Dashboard shows a configured target, and names the decision for the rest",
+        "Customer LTV Analysis calls the figure value to date and labels nobody lapsing without D-017",
+        "Technician Performance divides the server counts at display and shows no efficiency"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PACK-AA-FINANCE-TEST-TSX",
+      "file": "app/tests/component/pack-aa-finance.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "fixture build: every screen names its endpoint and shows no money",
+        "live: statements screens display the server totals",
+        "live: Budget Management"
+      ],
+      "cases": [
+        "CashFlowStatement",
+        "states that a year is a calendar year while D-001 is unset",
+        "asks the server for a year when one is picked",
+        "Capital reports an unbalanced balance sheet as unbalanced",
+        "the Profit and Loss Account calls a loss a loss",
+        "Partners’ Current Account says the chart has no per-partner accounts",
+        "Cash Flow states the method, reconciles, and invents no activity split",
+        "shows each budget with its derived actual and variance, and the server totals",
+        "offers the accountant Submit on a draft, and sends the transition to the server",
+        "offers approval only to a role holding accounting:a"
+      ],
+      "caseCount": 10,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PACK-AH-ADMIN-TEST-TSX",
+      "file": "app/tests/component/pack-ah-admin.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Advanced Settings — the [D] decisions section",
+        "Settings — the organization profile"
+      ],
+      "cases": [
+        "fixture: says it needs the live API rather than showing invented settings",
+        "live: shows each key with its decision id and \"Not configured\", and saves SAR as halalas",
+        "live: a month key is a month picker that stores the month number, and a configured key can be cleared",
+        "live: refuses an out-of-range value before sending it",
+        "fixture: renders nothing, so no invented workshop name",
+        "live: warns that invoicing is blocked without a VAT number, and the owner records one",
+        "live: a branch manager sees the profile read-only"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "test",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PARTS-CATALOG-SEAM-TEST-TSX",
       "file": "app/tests/component/parts-catalog-seam.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3493,6 +3633,101 @@
       "caseCount": 7,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
+      "file": "app/tests/component/portal-self-service.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "fixture build",
+        "a refusal",
+        "customer screens",
+        "supplier screen",
+        "technician screens"
+      ],
+      "cases": [
+        "names the endpoint each screen reads instead of showing anyone",
+        "explains that staff have no records of their own in a portal, rather than offering a retry",
+        "Profile: shows the linked record and saves only the caller’s own fields",
+        "Profile: an unlinked account says so rather than showing an empty form",
+        "Reminders: names D-050 while the interval is unset, and shows no due date",
+        "Reminders: shows the server’s due date once configured",
+        "Reviews & Chat: rates a finished job and shows the service desk’s reply in the thread",
+        "Portal Dashboard: shows the server’s outstanding balance, not a sum of rows",
+        "Communications: sends a message about one of the customer’s own jobs",
+        "Vendor Portal: an unlinked login is told so",
+        "Vendor Portal: lists the supplier’s own orders and quotations",
+        "Parts: lists part lines on the technician’s own jobs, and no prices",
+        "Documentation: lists the procedures matched to each of the technician’s jobs",
+        "Software: marks the tools that cover the technician’s own jobs"
+      ],
+      "caseCount": 14,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "customer",
+        "supplier",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PREDICTIVE-SCREENS-TEST-TSX",
+      "file": "app/tests/component/predictive-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "fixture build: every screen names its endpoint instead of inventing figures",
+        "Dynamic Pricing",
+        "Intelligent Price Optimizer"
+      ],
+      "cases": [
+        "shows cost, sell and margin with the server’s counts, and withholds cost from a hidden role",
+        "suggests nothing until the band is configured",
+        "applies a suggestion only through a person’s part update"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PROCUREMENT-INSIGHTS-TEST-TSX",
+      "file": "app/tests/component/procurement-insights.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "fixture build: every screen names its endpoint instead of inventing figures",
+        "PurchaseAgentTasks",
+        "PurchaseAgentDelivery and Tracking",
+        "PurchaseAgentPriceCompare",
+        "PurchaseAgentReports",
+        "PartsAvailability",
+        "AutomatedReordering",
+        "PartsMarketplace"
+      ],
+      "cases": [
+        "shows the server counts per group and says tasks are derived",
+        "Delivery: receipt progress from the lines and the recorded tracking reference",
+        "Tracking: asks for every order and shows a dash for a milestone not yet reached",
+        "lays quotations side by side and never claims a saving",
+        "renders the server totals and states that savings are not tracked",
+        "shows stock per part and withholds what the role may not see",
+        "says the lead time is not configured and names the decision, rather than assuming one",
+        "runs the evaluation and reports the drafts it created",
+        "fixture build: shows the recorded network (empty here) and no invented listings"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "procurement",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-PRODUCTIVITY-TRACKER-TEST-TSX",
@@ -5135,7 +5370,7 @@
         "TrialBalance — trialBalance accounts",
         "BalanceSheet — trialBalance accounts",
         "IncomeStatement — trialBalance accounts",
-        "CashFlowStatement — no activity classification exists",
+        "CashFlowStatement — no activity classification is invented",
         "BankReconciliation — bankStatements + match",
         "CustomReports — savedReports persistence"
       ],
@@ -5158,7 +5393,7 @@
         "fixture: names the gap, invents no line items",
         "live: Revenue and Expense sections are real accounts, totals are the server’s P&L",
         "fixture: names the gap, invents no line items",
-        "live: still names the gap — a live API does not create an activity classification",
+        "live finance reports alone do not fill it: the statement has its own endpoint",
         "fixture: honest that no statement source is connected",
         "live: renders the imported statement lines with a reconcile action",
         "fixture: honest that saved definitions need a server collection",
@@ -6419,7 +6654,7 @@
       ],
       "cases": [
         "defines exactly 15 roles",
-        "defines exactly 34 modules",
+        "defines exactly 37 modules",
         "ROLES ids match the expected list",
         "PERMS keys match the expected module list",
         "every role has required metadata fields",
@@ -7348,6 +7583,22 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-I18N-COVERAGE-TEST-TS",
+      "file": "app/tests/unit/i18n-coverage.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "generated i18n coverage"
+      ],
+      "cases": [
+        "matches a fresh measurement of the source",
+        "reports every literal key as covered, as check-i18n requires"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-MOBILE-VERSION-TEST-TS",
       "file": "app/tests/unit/mobile-version.test.ts",
       "kind": "UNIT_OR_API",
@@ -7444,7 +7695,7 @@
         "canScreen() · Accounts Payable and Refund Management (BLK-013 pack S)"
       ],
       "cases": [
-        "is the documented 15 roles × 34 modules × 5 actions",
+        "is the documented 15 roles × 37 modules × 5 actions",
         "grants no action to a role the module never names",
         "denies an unknown module and an unknown role outright",
         "agrees with the matrix for all role × module × action combinations",
@@ -7856,6 +8107,36 @@
       "touchesPaths": [],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
+      "file": "server/tests/admin-platform.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "org settings editor support",
+        "PATCH /organization"
+      ],
+      "cases": [
+        "describes each key’s input from its schema and says whether the caller may edit it",
+        "returns a key to \"not configured\" on DELETE, audited, and only with the module’s edit grant",
+        "cannot clear another organization’s value",
+        "lets the owner record the VAT and CR numbers, and GET /organization reads them back",
+        "refuses a malformed VAT number rather than stamping it on invoices",
+        "refuses a branch manager (admin view only) and a technician",
+        "changes only the caller’s own organization"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/org-decisions",
+        "/organization"
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "manager",
+        "technician"
       ]
     },
     {
@@ -8678,6 +8959,93 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
+      "file": "server/tests/bi-reports.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /bi/reports/overview",
+        "GET /bi/reports/profit",
+        "GET /bi/reports/heatmap",
+        "GET /bi/reports/kpis",
+        "GET /crm/reports/customer-value",
+        "isolation and refusal"
+      ],
+      "cases": [
+        "reports the ledger P&L the statements endpoint derives for the same period",
+        "reports the invoiced total /invoices/summary reports, less drafts and cancellations",
+        "counts every job card opened, split by status",
+        "splits the same net income by account, month and branch, each summing back",
+        "has no margin without revenue, rather than a division by zero",
+        "draws the weekday × hour grid in UTC and says so while D-016 is unset",
+        "reads the configured time zone once set, and refuses one that is not a zone",
+        "reports each actual with its target unset and its decision named",
+        "shows a target once the organization sets it",
+        "has no average or rate over an empty month",
+        "refuses a malformed month",
+        "totals to the invoiced value the overview reports, and does not model a forecast",
+        "labels nobody lapsing until D-017 is set",
+        "shows another organization only its own records",
+        "refuses roles without execreports on the BI reads",
+        "refuses roles without crm on customer value"
+      ],
+      "caseCount": 16,
+      "touchesPaths": [
+        "/invoices/summary",
+        "/bi/reports/overview",
+        "/bi/reports/heatmap",
+        "/crm/reports/customer-value",
+        "/bi/reports/profit",
+        "/bi/reports/kpis"
+      ],
+      "touchesRoles": [
+        "owner",
+        "test",
+        "accountant",
+        "technician",
+        "advisor",
+        "parts",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BUDGETS-TEST-TS",
+      "file": "server/tests/budgets.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "recording a draft",
+        "the lifecycle",
+        "budget against actual",
+        "isolation and refusal"
+      ],
+      "cases": [
+        "creates a draft with a server-assigned code and no lifecycle stamps",
+        "refuses an account the chart does not have, a second budget for the same account and dates, and a backwards period",
+        "does not accept a status or a lifecycle timestamp from the client",
+        "edits a draft, then walks draft → submitted → approved → closed under approval authority",
+        "holds an approval to the role’s SAR ceiling against the budgeted amount",
+        "reports the posted movement on the account over the budget’s own period",
+        "filters to budgets whose period overlaps the one asked for",
+        "shows another organization none of it, and answers its writes on our ids with 404",
+        "refuses roles without accounting",
+        "lets a viewer read but not record"
+      ],
+      "caseCount": 10,
+      "touchesPaths": [
+        "/budgets"
+      ],
+      "touchesRoles": [
+        "owner",
+        "test",
+        "accountant",
+        "manager",
+        "technician",
+        "advisor",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
       "file": "server/tests/call-logs.test.ts",
       "kind": "UNIT_OR_API",
@@ -8902,6 +9270,83 @@
         "/api/v1/kb/procedures"
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS",
+      "file": "server/tests/compliance-registers.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "compliance obligations",
+        "nonconformities (CAPA)",
+        "waste disposals",
+        "safety incidents",
+        "equipment calibration",
+        "contracts"
+      ],
+      "cases": [
+        "starts every obligation open, whatever the body claims, and never takes metAt",
+        "derives overdue from the due date, and clears it once the duty is met",
+        "enforces the transition table: met cannot jump to waived, and reopening clears metAt",
+        "refuses \"overdue\" as a stored status",
+        "counts over every obligation on the server",
+        "keeps another organization's obligation out of reach: 404, never 403",
+        "refuses the roles the matrix does not grant",
+        "narrows a branch manager to their own branch's obligations",
+        "is raised by QC, names who raised it, and links a real job card by its code",
+        "walks the CAPA loop only as the table allows, with verification dated by the server",
+        "derives an overdue action and counts the register on the server",
+        "refuses roles without quality, and hides another organization",
+        "needs a collection date to be collected and a manifest to be confirmed",
+        "refuses a collection date in the future",
+        "sums this month within one unit only, and compares against the permit only once configured",
+        "refuses qc and the external roles, and hides another organization",
+        "reports no days-since figure while nothing is on record",
+        "records the reporter and the branch from the token, and refuses a future occurrence",
+        "enforces reported → investigating → actions → closed",
+        "lets HR read the log but not write it, and refuses technicians and external roles",
+        "narrows a branch manager to their own branch's incidents",
+        "keeps another organization's incident out of reach",
+        "derives each tool’s next due date from its own recorded interval, never a default",
+        "shows \"due soon\" only once the organization has set its window (D-070)",
+        "enforces the equipment lifecycle and refuses calibrating a retired tool",
+        "refuses a future calibration date",
+        "refuses to record against another organization's tool, and hides it",
+        "refuses roles without quality",
+        "reads a customer counterparty's name from the customer, and starts as a draft",
+        "refuses an unknown or foreign counterparty, a nameless one, and an end before the start",
+        "enforces draft → active → expired | terminated, dating each move on the server",
+        "derives \"lapsed\" for an active contract past its end, and counts on the server",
+        "follows the existing accounting grants: only the accountant writes, owner and manager read",
+        "keeps another organization's contract out of reach"
+      ],
+      "caseCount": 34,
+      "touchesPaths": [
+        "/compliance/obligations",
+        "/compliance/summary",
+        "/quality/nonconformities",
+        "/quality/summary",
+        "/environment/waste-disposals",
+        "/safety/incidents",
+        "/safety/summary",
+        "/quality/calibration/equipment",
+        "/quality/calibration/records",
+        "/quality/calibration/status",
+        "/contracts",
+        "/contracts/summary"
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "qc",
+        "hr",
+        "accountant",
+        "advisor",
+        "supplier",
+        "customer",
+        "manager",
+        "parts"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
@@ -9956,6 +10401,52 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
+      "file": "server/tests/finance-statements.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "GET /accounting/reports/statements — the seeded ledger",
+        "with postings through the production posting path",
+        "GET /accounting/reports/cash-flow",
+        "GET /accounting/reports/account-activity",
+        "periods",
+        "scope, isolation and refusal"
+      ],
+      "cases": [
+        "ties to the trial balance, account by account, before anything is posted",
+        "still ties to the trial balance with no period",
+        "balances the period: Δassets = Δliabilities + Δequity + net income",
+        "reports the same net income as the existing income statement for the year",
+        "carries one year’s closing balance into the next year’s opening",
+        "nets to the change in the cash account’s balance over the same period",
+        "groups each flow by its counter account and that account’s recorded class",
+        "lists the equity lines with a running balance that ends at the closing balance",
+        "refuses a class the chart does not record",
+        "refuses a year and a range together, and a range that ends before it starts",
+        "reads a year as a fiscal year once D-001 is configured",
+        "shows another organization none of this ledger",
+        "refuses roles without accounting:v",
+        "leaves the organization-level carried balances out for a branch-scoped caller"
+      ],
+      "caseCount": 14,
+      "touchesPaths": [
+        "/accounting/reports/trial-balance",
+        "/accounting/reports/statements",
+        "/accounting/reports/net-income-by-year",
+        "/accounting/reports/cash-flow"
+      ],
+      "touchesRoles": [
+        "owner",
+        "test",
+        "accountant",
+        "technician",
+        "advisor",
+        "customer",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
       "file": "server/tests/gl-coverage.test.ts",
       "kind": "UNIT_OR_API",
@@ -10275,6 +10766,25 @@
         "procurement",
         "supplier",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
+      "file": "server/tests/job-tech-tenant.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "job card technician assignment stays inside the tenant"
+      ],
+      "cases": [
+        "refuses a PATCH naming another organization's technician",
+        "accepts the organization's own technician",
+        "refuses the same foreign id through the dedicated assign route"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -10882,6 +11392,34 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-ORG-DECISIONS-TEST-TS",
+      "file": "server/tests/org-decisions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "org settings"
+      ],
+      "cases": [
+        "reports an unset key as unconfigured with no value — never a default",
+        "sets a key the caller may edit, and reads it back",
+        "refuses a value outside the key's own schema",
+        "answers 404 for a key that is not in the catalog",
+        "refuses an edit without the key's module grant (owner holds accounting vax, no e)",
+        "hides keys whose module the caller cannot view, and refuses a role that can view none",
+        "never shows one organization's configuration to another"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/api/v1/org-decisions"
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "technician",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS",
       "file": "server/tests/org-settings.test.ts",
       "kind": "UNIT_OR_API",
@@ -11266,6 +11804,199 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",
+      "file": "server/tests/portal-customer.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who may call the customer portal",
+        "profile",
+        "reviews",
+        "and its thread",
+        "reminders",
+        "summary (Portal Dashboard)"
+      ],
+      "cases": [
+        "refuses staff who hold the portal module but are not a customer",
+        "refuses staff-only roles and the other portals",
+        "reads the caller’s own customer record",
+        "writes the phone to the caller’s own record and the preferences to their own row",
+        "refuses a body that tries to name somebody else, and a nonsense phone",
+        "narrows the preference table by RLS alone, with no predicate naming anyone",
+        "shows another organization’s customer nothing, even claiming Ahmed’s customer id",
+        "lists the caller’s finished jobs as reviewable, not the neighbour’s",
+        "records a review against the caller’s own finished job, once",
+        "refuses a job still in the workshop",
+        "answers 404 — not 403 — when a customer reviews somebody else’s job",
+        "shows the review to its author and to nobody else on the portal",
+        "lets the customer write about their own review, and the neighbour cannot attach to it",
+        "lets the service desk reply (crm), and the reply lands in that customer’s thread only",
+        "keeps the staff side behind crm",
+        "refuses a staff reply that names a customer the review does not belong to",
+        "narrows the thread table by RLS alone",
+        "refuses, at the database, a customer row stamped with somebody else’s id",
+        "says service-due dates are not configured until the organization sets D-050",
+        "derives the due date from the last recorded service once configured",
+        "lists the caller’s own upcoming appointments only",
+        "sums the caller’s own outstanding invoices on the server, in halalas",
+        "counts nothing for another organization",
+        "keeps invoices as a table the customer can only see their own of"
+      ],
+      "caseCount": 24,
+      "touchesPaths": [
+        "/crm/portal-messages",
+        "/portal/customer/profile",
+        "/portal/customer/reminders",
+        "/portal/customer/summary",
+        "/portal/customer/reviews",
+        "/portal/customer/messages"
+      ],
+      "touchesRoles": [
+        "customer",
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "accountant",
+        "hr",
+        "technician",
+        "supplier",
+        "qc",
+        "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
+      "file": "server/tests/portal-supplier.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who may call the supplier portal",
+        "a supplier sees its own business and nobody else’s",
+        "the deny-by-default rule itself"
+      ],
+      "cases": [
+        "refuses staff who hold the portal module but are not a supplier",
+        "refuses staff-only roles and the other portals",
+        "reads its own directory row and the orders sent to it",
+        "shows the other supplier of the same workshop only its own order",
+        "never shows a competitor’s quotation, but does show a broadcast request to quote on",
+        "is narrowed on the generic collections too — the same policy, not the route",
+        "narrows by RLS alone, with no predicate naming the supplier",
+        "shows an unlinked supplier login an empty portal, never a full one",
+        "shows another organization’s supplier nothing at all",
+        "covers every table row-level security is enabled on"
+      ],
+      "caseCount": 10,
+      "touchesPaths": [
+        "/portal/supplier/overview",
+        "/procurement/purchase-orders",
+        "/procurement/requisitions"
+      ],
+      "touchesRoles": [
+        "supplier",
+        "owner",
+        "manager",
+        "parts",
+        "procurement",
+        "accountant",
+        "hr",
+        "technician",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+      "file": "server/tests/portal-technician.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who may call the technician portal",
+        "the database narrows a technician to their own HR rows",
+        "parts, documentation and software on the technician’s own jobs"
+      ],
+      "cases": [
+        "refuses QC, which holds the portal module but is branch-scoped, and staff who preview it",
+        "refuses staff-only roles and the other portals",
+        "still grants the technician no hr: payroll and the timesheet collection stay 403",
+        "shows each technician exactly one employee record — their own",
+        "shows no payroll and no leave under own scope, though the seed has both for Saeed",
+        "keeps one technician’s timesheets out of the other’s reach",
+        "refuses, at the database, a timesheet written against somebody else",
+        "lists part lines from the technician’s own jobs only, and no prices",
+        "matches knowledge-base procedures to the vehicles on the technician’s own jobs",
+        "flags the OEM tools that cover the technician’s own jobs"
+      ],
+      "caseCount": 10,
+      "touchesPaths": [
+        "/technician-profile/me",
+        "/portal/technician/parts",
+        "/portal/technician/documentation",
+        "/portal/technician/software",
+        "/timesheets",
+        "/employees",
+        "/payroll/lines",
+        "/leave-requests"
+      ],
+      "touchesRoles": [
+        "technician",
+        "qc",
+        "owner",
+        "manager",
+        "advisor",
+        "hr",
+        "accountant",
+        "parts",
+        "customer",
+        "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PREDICTIVE-RULES-TEST-TS",
+      "file": "server/tests/predictive-rules.test.ts",
+      "kind": "CONTRACT",
+      "surface": "server",
+      "describes": [
+        "margins"
+      ],
+      "cases": [
+        "gross margin on the sell price, in basis points",
+        "finds the lowest whole-halala price that reaches a target margin",
+        "suggests the nearest band edge and nothing inside the band"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
+      "file": "server/tests/predictive.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "pricing and margins"
+      ],
+      "cases": [
+        "reports cost, sell and margin, and no suggestion until the band is configured",
+        "suggests the nearest band edge, and changes no price",
+        "withholds cost and margin from a role the field rule hides them from",
+        "lists a part’s invoiced price history, a 404 across tenants, and refuses a role without inventory"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [
+        "/api/v1",
+        "/inventory",
+        "/predictive/pricing"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "parts",
+        "advisor",
+        "hr"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
       "file": "server/tests/procurement.test.ts",
       "kind": "INVENTORY_INTEGRITY",
@@ -11451,6 +12182,73 @@
       "touchesRoles": [
         "owner",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
+      "file": "server/tests/reorder-procurement.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "reorder rules: a per-part record, with an explicit active ⇄ paused lifecycle",
+        "the evaluation drafts requisitions — and only drafts",
+        "auto-reorder RBAC",
+        "the tenant boundary",
+        "Purchase-Agent-Tasks: derived from where each document sits",
+        "Delivery, tracking and the lead-time report",
+        "Price compare and parts availability"
+      ],
+      "cases": [
+        "records a rule against a real part and refuses a second live rule for it",
+        "refuses a zero reorder quantity and a negative reorder point",
+        "derives pausedAt from the transition and ignores one sent in the body",
+        "refuses a preferred supplier that is not one of this tenant’s",
+        "refuses rule writes to a role that only views stock",
+        "turns the due rule into one draft, unapproved requisition priced from the last PO",
+        "never duplicates: a second run finds the draft and reports the part as covered",
+        "never duplicates under concurrency either",
+        "skips a part an open purchase order already carries, and a paused rule",
+        "never produces a submitted or approved requisition, whoever runs it",
+        "stamps the needed-by date from D-030 once it is configured",
+        "the status view joins each rule to its stock and to the document covering it",
+        "refuses the evaluation to roles without procurement:c, and the status to roles without both views",
+        "a neighbouring organization sees no rules, gets 404 on ours, and its evaluation touches nothing of ours",
+        "every procurement read model is empty for the neighbouring organization",
+        "lists the auto-drafted requisitions to submit and the order to receive",
+        "omits the network groups for a role without network access, and says so",
+        "refuses roles without procurement access",
+        "refuses a supplier portal login, although it holds procurement:v for its portal",
+        "reports PO-0001 as inbound with its receipt progress summed from the lines",
+        "records receivedAt when the last line arrives, which the lead-time report then reads",
+        "sums committed spend on the server and keeps drafts out of it",
+        "refuses a malformed range rather than ignoring it",
+        "lays the brake-pad quotations side by side, cheapest first, beside the last PO price",
+        "refuses price compare to a role without network access",
+        "counts availability over every part and joins network offers where recorded",
+        "withholds on-order and network figures from a role that may only see stock"
+      ],
+      "caseCount": 27,
+      "touchesPaths": [
+        "/api/v1",
+        "/reorder-rules",
+        "/procurement/reorder/evaluate",
+        "/inventory",
+        "/procurement/reorder/status",
+        "/procurement/tasks",
+        "/procurement/reports/summary",
+        "/procurement/reports/price-compare",
+        "/inventory/reports/availability",
+        "/procurement/deliveries"
+      ],
+      "touchesRoles": [
+        "procurement",
+        "owner",
+        "parts",
+        "technician",
+        "customer",
+        "accountant",
+        "hr",
+        "supplier"
       ]
     },
     {

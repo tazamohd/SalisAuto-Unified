@@ -27,10 +27,17 @@ import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
 import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
+import { registerFinanceStatementRoutes } from './routes/finance-statements'
+import { registerBudgetRoutes } from './routes/budgets'
+import { registerBiReportRoutes } from './routes/bi-reports'
 import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
 import { registerSubscriptionRoutes } from './routes/subscription'
+import { registerPortalRoutes } from './routes/portal'
+import { registerOrgDecisionsRoutes } from './routes/org-decisions'
+import { registerOrgAdminRoutes } from './routes/org-admin'
 import { registerSupportReportRoutes } from './routes/support-reports'
+import { registerComplianceReportRoutes } from './routes/compliance-reports'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
@@ -41,6 +48,9 @@ import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
+import { registerReorderRoutes } from './routes/reorder'
+import { registerProcurementReportRoutes } from './routes/procurement-reports'
+import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicRoutes } from './routes/public'
@@ -667,13 +677,21 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDebitNoteRoutes(api, { db: deps.db, zatca })
       registerDebitReversalRoutes(api, { db: deps.db, zatca })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
+      registerFinanceStatementRoutes(api, { db: deps.db })
+      registerBudgetRoutes(api, { db: deps.db })
+      registerBiReportRoutes(api, { db: deps.db })
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })
       registerAiReportRoutes(api, { db: deps.db })
       registerSupportReportRoutes(api, { db: deps.db })
+      registerComplianceReportRoutes(api, { db: deps.db })
       registerOrganizationRoutes(api, { db: deps.db, env: deps.env })
       registerSecurityRoutes(api, { db: deps.db, authConfig: auth.config })
       registerSubscriptionRoutes(api, { db: deps.db })
+      registerOrgDecisionsRoutes(api, { db: deps.db })
+      /* Administration (BLK-013 wave 2, pack AH). */
+      registerOrgAdminRoutes(api, { db: deps.db, env: deps.env })
+      registerPortalRoutes(api, { db: deps.db })
       registerEstimateRoutes(api, { db: deps.db })
       registerWorkshopRoutes(api, { db: deps.db })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
@@ -718,6 +736,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerLeaveRoutes(api, { db: deps.db })
       registerProcurementRoutes(api, { db: deps.db })
       registerPartsNetworkRoutes(api, { db: deps.db })
+      registerReorderRoutes(api, { db: deps.db })
+      registerProcurementReportRoutes(api, { db: deps.db })
+      registerPredictiveRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerAiRoutes(api, { db: deps.db, config: aiConfig, model: modelClient, automation, root: app })
       registerProductReportRoutes(api, { db: deps.db })
