@@ -97,6 +97,12 @@ const SURFACES: readonly PortalConfig[] = [
     nav: [
       { to: '/customer-portal', icon: 'Home', label: 'Home', screen: 'CustomerPortal', end: true },
       {
+        to: '/customer-portal/vehicles',
+        icon: 'Car',
+        label: 'My Vehicles',
+        screen: 'CustomerPortal.Vehicles',
+      },
+      {
         to: '/customer-portal/booking',
         icon: 'Calendar',
         label: 'Book',

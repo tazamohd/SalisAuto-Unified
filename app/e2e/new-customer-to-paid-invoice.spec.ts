@@ -29,14 +29,29 @@ test.describe('New Customer to Paid Invoice (Golden Path 1)', () => {
     await gotoReady(page, '/job-cards')
     await page.getByRole('button', { name: 'New Job Card' }).click()
 
-    const customer = page.getByPlaceholder('Ahmed Al-Rashid')
-    const vehicle = page.getByPlaceholder('Toyota Camry 2022')
+    const dialog = page.getByRole('dialog')
+    const customer = dialog.getByPlaceholder('Ahmed Al-Rashid')
     await expect(customer).toBeVisible()
-
     await customer.fill('Fatima Al-Zahrani')
-    await vehicle.fill('Lexus ES 350')
+
+    // The vehicle is taken in parts — brand from the built-in catalogue (the
+    // native select behind the picker is the keyboard and test path), series,
+    // model and model year — plus the odometer reading at check-in.
+    const brand = dialog.locator('select[name="vehicleBrand"]')
+    const series = dialog.locator('input[name="vehicleSeries"]')
+    const model = dialog.locator('input[name="vehicleModel"]')
+    const odometer = dialog.locator('input[name="odometerKm"]')
+    await brand.selectOption('lexus')
+    await series.fill('ES')
+    await model.fill('350')
+    await dialog.locator('select[name="vehicleYear"]').selectOption('2020')
+    await odometer.fill('48213')
+
     await expect(customer).toHaveValue('Fatima Al-Zahrani')
-    await expect(vehicle).toHaveValue('Lexus ES 350')
+    await expect(brand).toHaveValue('lexus')
+    await expect(series).toHaveValue('ES')
+    await expect(model).toHaveValue('350')
+    await expect(odometer).toHaveValue('48213')
 
     // No live API is configured for this build, so the form is filled but not
     // submitted — cancel rather than assert a save this build cannot perform.

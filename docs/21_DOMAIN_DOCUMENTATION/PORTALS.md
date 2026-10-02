@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 26 screens, 6 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 27 screens, 6 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -75,6 +75,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | yes | verified | yes |
+| D-CustomerPortal.Vehicles | `/customer-portal/vehicles` | portal | yes | yes | yes | yes | verified | yes |
 | D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | verified | yes |
 | D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
 | D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
@@ -98,7 +99,7 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **2 of 26 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **2 of 27 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **1 of 6 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

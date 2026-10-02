@@ -1,5 +1,5 @@
 /** Budgets — a planned amount for one chart-of-accounts account over one
- *  period (BLK-013 wave 2, pack AA, `drizzle/0048_budgets.sql`).
+ *  period (BLK-013 wave 2, pack AA, `drizzle/0056_budgets.sql`).
  *
  *  A budget is the one thing on the finance screens the ledger cannot answer:
  *  what the organization *intended* to spend or earn. Everything beside it —

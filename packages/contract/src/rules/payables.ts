@@ -57,3 +57,33 @@ export function checkBillPayment(args: {
   }
   return null
 }
+
+/* ── a6-defects/minors ── */
+/** A payment's date lies between the bill's own date and today, both inclusive.
+ *
+ *  Before `billDate` there was nothing to pay: the supplier's tax invoice did
+ *  not exist, and the ledger would carry a Dr 2000 settling a payable that was
+ *  only credited later. After `today` it is a payment not yet made, and the
+ *  entry would sit in a period nobody has reached. All three are plain
+ *  `YYYY-MM-DD` calendar dates, so the string comparison is the date
+ *  comparison. No clock here: the caller passes `today` — the server its
+ *  Riyadh calendar date (`riyadhToday` in `routes/payables.ts`), the screen
+ *  the same. The field is the route's own body field, `paidOn`. */
+export function checkBillPaidOn(args: { paidOn: string; billDate: string; today: string }): RuleFailure | null {
+  if (args.paidOn < args.billDate) {
+    return {
+      code: 'rule_violated',
+      message: `A payment cannot be dated before the bill date (${args.billDate}).`,
+      field: 'paidOn',
+    }
+  }
+  if (args.paidOn > args.today) {
+    return {
+      code: 'rule_violated',
+      message: `A payment cannot be dated in the future (today is ${args.today}).`,
+      field: 'paidOn',
+    }
+  }
+  return null
+}
+/* ── end ── */

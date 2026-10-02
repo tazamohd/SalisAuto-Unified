@@ -1,5 +1,6 @@
 import type { DomainScreens } from '../registry'
 import { Register } from '../auth/Register'
+import { CustomerRegister } from '../auth/CustomerRegister'
 import { SSOLogin } from '../auth/SSOLogin'
 import { SocialLogin } from '../auth/SocialLogin'
 import { RoleSelection } from '../auth/RoleSelection'
@@ -11,6 +12,7 @@ import { Onboarding } from '../auth/Onboarding'
 
 export const SCREENS: DomainScreens = {
   Register: { component: Register, ungated: true },
+  CustomerRegister: { component: CustomerRegister, ungated: true },
   SSOLogin: { component: SSOLogin, ungated: true },
   SocialLogin: { component: SocialLogin, ungated: true },
   RoleSelection,

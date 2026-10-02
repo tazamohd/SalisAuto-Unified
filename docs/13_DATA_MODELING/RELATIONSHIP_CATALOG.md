@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 423 relationships in the model, **160 are backed by a database foreign key** and **263 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 440 relationships in the model, **169 are backed by a database foreign key** and **271 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -96,16 +96,29 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-RECEIPTS-BRANCH-ID | `receipts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-CREDIT-NOTES-ORG-ID | `credit_notes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CREDIT-NOTES-BRANCH-ID | `credit_notes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-CREDIT-NOTES-INVOICE-ID | `credit_notes` | `invoice_id` | `invoices` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CREDIT-NOTES-INVOICE-ID | `credit_notes` | `invoice_id` | `invoices` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-CREDIT-NOTES-DEBIT-NOTE-ID | `credit_notes` | `debit_note_id` | `debit_notes` | many-to-one | optional | **INFERRED** | yes |
 | REL-CREDIT-NOTES-CUSTOMER-ID | `credit_notes` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
 | REL-CREDIT-NOTE-LINES-ORG-ID | `credit_note_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CREDIT-NOTE-LINES-BRANCH-ID | `credit_note_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-CREDIT-NOTE-LINES-CREDIT-NOTE-ID | `credit_note_lines` | `credit_note_id` | `credit_notes` | many-to-one | mandatory | DECLARED (FK) | yes |
-| REL-CREDIT-NOTE-LINES-INVOICE-LINE-ID | `credit_note_lines` | `invoice_line_id` | `invoice_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CREDIT-NOTE-LINES-INVOICE-LINE-ID | `credit_note_lines` | `invoice_line_id` | `invoice_lines` | many-to-one | optional | DECLARED (FK) | yes |
+| REL-CREDIT-NOTE-LINES-DEBIT-NOTE-LINE-ID | `credit_note_lines` | `debit_note_line_id` | `debit_note_lines` | many-to-one | optional | **INFERRED** | yes |
 | REL-CREDIT-NOTE-REFUNDS-ORG-ID | `credit_note_refunds` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CREDIT-NOTE-REFUNDS-BRANCH-ID | `credit_note_refunds` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-CREDIT-NOTE-REFUNDS-CREDIT-NOTE-ID | `credit_note_refunds` | `credit_note_id` | `credit_notes` | many-to-one | mandatory | DECLARED (FK) | yes |
-| REL-CREDIT-NOTE-REFUNDS-INVOICE-ID | `credit_note_refunds` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | no |
+| REL-CREDIT-NOTE-REFUNDS-INVOICE-ID | `credit_note_refunds` | `invoice_id` | `invoices` | many-to-one | optional | **INFERRED** | no |
+| REL-CREDIT-NOTE-REFUNDS-DEBIT-NOTE-ID | `credit_note_refunds` | `debit_note_id` | `debit_notes` | many-to-one | optional | **INFERRED** | no |
+| REL-DEBIT-NOTES-ORG-ID | `debit_notes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DEBIT-NOTES-BRANCH-ID | `debit_notes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-DEBIT-NOTES-INVOICE-ID | `debit_notes` | `invoice_id` | `invoices` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DEBIT-NOTES-CUSTOMER-ID | `debit_notes` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
+| REL-DEBIT-NOTE-LINES-ORG-ID | `debit_note_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DEBIT-NOTE-LINES-BRANCH-ID | `debit_note_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-DEBIT-NOTE-LINES-DEBIT-NOTE-ID | `debit_note_lines` | `debit_note_id` | `debit_notes` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DEBIT-NOTE-PAYMENTS-ORG-ID | `debit_note_payments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DEBIT-NOTE-PAYMENTS-BRANCH-ID | `debit_note_payments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-DEBIT-NOTE-PAYMENTS-DEBIT-NOTE-ID | `debit_note_payments` | `debit_note_id` | `debit_notes` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PARTS-ORG-ID | `parts` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PARTS-BRANCH-ID | `parts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-INVENTORY-MOVEMENTS-ORG-ID | `inventory_movements` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -307,6 +320,10 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-AUDIT-LOG-BRANCH-ID | `audit_log` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-IDEMPOTENCY-KEYS-ORG-ID | `idempotency_keys` | `org_id` | `organizations` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-DOCUMENT-SEQUENCES-ORG-ID | `document_sequences` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-ZATCA-EGS-UNITS-ORG-ID | `zatca_egs_units` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ZATCA-SUBMISSIONS-ORG-ID | `zatca_submissions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ZATCA-SUBMISSIONS-DOCUMENT-ID | `zatca_submissions` | `document_id` | `documents` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-ZATCA-SUBMISSIONS-EGS-UNIT-ID | `zatca_submissions` | `egs_unit_id` | `zatca_egs_units` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-PAYMENT-TOKENS-ORG-ID | `payment_tokens` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PAYMENT-TOKENS-BRANCH-ID | `payment_tokens` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-PAYMENT-TOKENS-CUSTOMER-ID | `payment_tokens` | `customer_id` | `customers` | many-to-one | mandatory | **INFERRED** | yes |
@@ -480,6 +497,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `audit_log` | `actor_id` |
 | `audit_log` | `entity_id` |
 | `audit_log` | `request_id` |
+| `zatca_egs_units` | `compliance_request_id` |
 | `loyalty_entries` | `reverses_entry_id` |
 | `referrals` | `referrer_customer_id` |
 | `referrals` | `referred_customer_id` |

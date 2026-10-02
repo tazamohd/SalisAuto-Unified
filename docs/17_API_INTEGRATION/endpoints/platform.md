@@ -21,7 +21,7 @@
 | POST | `/api/v1/customer-app/wallet/tokens` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | token | — | — | — | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/org-settings/effective` | — | token | — | — | 1 | `server/src/routes/org-settings.ts` |
-| GET | `/api/v1/organization` | — | token | — | — | 4 | `server/src/routes/organization.ts` |
+| GET | `/api/v1/organization` | — | token | — | — | 5 | `server/src/routes/organization.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
 | GET | `/api/v1/platform/organizations` | — | token | — | — | 4 | `server/src/routes/platform.ts` |
 | GET | `/api/v1/platform/organizations/:id` | — | token | — | — | — | `server/src/routes/platform.ts` |

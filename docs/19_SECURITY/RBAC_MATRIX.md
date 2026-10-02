@@ -35,7 +35,7 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | appointments | vcedax | v | vcedax | vced | v | · | · | · | · | vced | vced | · | · | vc | vcedax |
 | estimates | vcedax | v | vceax | vce | v | · | v | vx | · | v | v | · | · | v | vcedax |
 | customers | vcedax | v | vcedx | vce | v | · | · | vx | · | vce | vce | · | · | · | vcedax |
-| vehicles | vcedax | v | vcedx | vce | v | v | · | v | · | vce | v | · | · | v | vcedax |
+| vehicles | vcedax | v | vcedx | vce | v | v | · | v | · | vce | v | · | · | vc | vcedax |
 | inventory | vcedax | v | vcedax | v | v | · | vcedax | vx | · | · | · | vcex | · | · | vcedax |
 | procurement | vcedax | v | vcax | · | · | · | vc | vax | · | · | · | vcedax | v | · | vcedax |
 | invoices | vcedax | v | vceax | vc | · | · | · | vcedax | · | vc | v | · | · | v | vcedax |

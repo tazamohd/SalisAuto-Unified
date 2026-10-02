@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 255 requirements
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 261 requirements
 
 ## What these requirements are, and what they are not
 
@@ -41,17 +41,17 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-VEHICLES-001 | The system provides vehicle management through 11 screens and 18 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 18 | 11 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-INVENTORY-001 | The system provides parts and inventory through 14 screens and 53 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 53 | 14 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PROCUREMENT-001 | The system provides procurement through 9 screens and 31 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 31 | 9 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-BILLING-001 | The system provides invoicing and payments through 7 screens and 33 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 33 | 7 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-BILLING-001 | The system provides invoicing and payments through 7 screens and 45 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 45 | 7 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-ACCOUNTING-001 | The system provides accounting and finance through 21 screens and 89 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 89 | 21 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-HR-001 | The system provides hr and payroll through 19 screens and 115 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 115 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CRM-001 | The system provides crm and sales through 22 screens and 101 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 101 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-REPORTING-001 | The system provides reporting and analytics through 16 screens and 4 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 4 | 16 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-GOVERNANCE-001 | The system provides approvals, governance and compliance through 7 screens and 64 API endpoints, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules. | CAP-GOVERNANCE | 64 | 7 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-PORTALS-001 | The system provides portals and channels through 26 screens and 6 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules. | CAP-PORTALS | 6 | 26 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-GOVERNANCE-001 | The system provides approvals, governance and compliance through 7 screens and 65 API endpoints, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules. | CAP-GOVERNANCE | 65 | 7 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-PORTALS-001 | The system provides portals and channels through 27 screens and 6 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules. | CAP-PORTALS | 6 | 27 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-AI-001 | The system provides ai and automation through 15 screens and 27 API endpoints, gated by the `ai`, `aiadmin` permission modules. | CAP-AI | 27 | 15 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-PLATFORM-001 | The system provides administration and platform through 44 screens and 150 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 150 | 44 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-IDENTITY-001 | The system provides identity and access through 19 screens and 28 API endpoints, gated by the `auth` permission module. | CAP-IDENTITY | 28 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-WEBSITE-001 | The system provides public website and acquisition through 39 screens and 0 API endpoints, gated by the domain permission modules. | CAP-WEBSITE | — | 39 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-PLATFORM-001 | The system provides administration and platform through 44 screens and 159 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 159 | 44 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-IDENTITY-001 | The system provides identity and access through 20 screens and 29 API endpoints, gated by the `auth` permission module. | CAP-IDENTITY | 29 | 20 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-WEBSITE-001 | The system provides public website and acquisition through 40 screens and 0 API endpoints, gated by the domain permission modules. | CAP-WEBSITE | — | 40 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERAPP-001 | The system provides customer mobile application through 7 screens and 0 API endpoints, gated by the domain permission modules. | CAP-CUSTOMERAPP | — | 7 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-DESIGNSYSTEM-001 | The system provides design system and reference surfaces through 109 screens and 0 API endpoints, gated by the domain permission modules. | CAP-DESIGNSYSTEM | — | 109 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-RULE-APPROVALS-checkApprovalCeiling | A value above the role's ceiling must escalate rather than be approved. | — | — | — | `packages/contract/src/rules/approvals.ts` |
@@ -68,6 +68,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-RULE-MONEY-checkRefund | `Refund ≤ amount collected`. Called by `POST /credit-notes/:id/refund` with the invoice's payments net of refunds already made; the route renames the field to its own body field, `amountHalalas`. | — | — | — | `packages/contract/src/rules/money.ts` |
 | FR-RULE-MONEY-computeCreditNoteTotals | One credit note's amounts: `creditedTotals(after) − creditedTotals(before)`, component by component, where `before` is what the invoice's issued credit notes have already credited and `after` is that plus this note. Why differencing and not pricing the note on its own. Each note rounded on its own (its own 15 %, its own discount share) drifts by up to a halala per note, so a run of partial credits could sum to more than the invoice — and a per-line quantity cap does not bound money. Differencing telescopes: the notes always sum to `creditedTotals(everything credited so far)`, which is bounded by the header and equals it once everything is credited. Every delta is ≥ 0 by the monotonicity stated on `creditedTotals`. Worked example: lines 3 × 3333 and 1 × 1001, discount 500 (header 11000 / 500 / 1575 / 12075). Crediting 1 × L1, then 2 × L1, then L2 gives totals of 3658, 7318 and 1099 — 12075 exactly. | — | — | — | `packages/contract/src/rules/money.ts` |
 | FR-RULE-MONEY-computeInvoiceTotals | `total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. The arithmetic is exact: each line contributes `qty in thousandths × unit price in halalas` as a BigInt count of milli-halalas, and the sum is divided by 1000 once, half-up. The float version this replaced summed `0.7 × 45` three times to 94.4999… and rounded to 94; the exact sum is 94.5, which rounds to 95. BigInt because `100,000 × 1000 × price` passes 2^53 long before any single total does. | — | — | — | `packages/contract/src/rules/money.ts` |
+| FR-RULE-PAYABLES-checkBillPaidOn | A payment's date lies between the bill's own date and today, both inclusive. Before `billDate` there was nothing to pay: the supplier's tax invoice did not exist, and the ledger would carry a Dr 2000 settling a payable that was only credited later. After `today` it is a payment not yet made, and the entry would sit in a period nobody has reached. All three are plain `YYYY-MM-DD` calendar dates, so the string comparison is the date comparison. No clock here: the caller passes `today` — the server its Riyadh calendar date (`riyadhToday` in `routes/payables.ts`), the screen the same. The field is the route's own body field, `paidOn`. | — | — | — | `packages/contract/src/rules/payables.ts` |
 | FR-RULE-PAYABLES-checkBillPayment | A payment against a bill may not exceed what is still owed on it, and must move something. The field is the route's own body field, `amountHalalas`. | — | — | — | `packages/contract/src/rules/payables.ts` |
 | FR-RULE-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | — | — | — | `packages/contract/src/rules/procurement.ts` |
 | FR-RULE-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | — | — | — | `packages/contract/src/rules/procurement.ts` |
@@ -92,8 +93,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | NFR-REL-001 | A replayed Idempotency-Key returns the stored response and creates no second business effect; the same key with a different body is refused. | server/src/http/idempotency.ts + idempotency_keys unique index | CODE_AND_SCHEMA |
 | NFR-REL-002 | Concurrent updates are resolved optimistically on a database-maintained version column; a stale write is refused, not silently applied. | bump_version trigger on every tenant table | DATABASE_CONSTRAINT |
 | NFR-A11Y-001 | Colour-contrast violations do not increase. The axe sweep is ratcheted per route and per viewport. | project-control/BASELINE.json axeColourContrastNodes + app/e2e/a11y.spec.ts | RATCHETED_BASELINE |
-| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 404 of 432, rtlHazards 0 | MEASURED_REGISTRY |
-| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 432 of 432 | MEASURED_REGISTRY |
+| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 407 of 435, rtlHazards 0 | MEASURED_REGISTRY |
+| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 435 of 435 | MEASURED_REGISTRY |
 | NFR-PERF-001 | Bundle size and golden-path timings stay within the recorded ratchet. | app/scripts/check-bundle.mjs, app/scripts/golden-paths.mjs | RATCHETED_BASELINE |
 | NFR-OPS-001 | The service exposes liveness and readiness probes that are reachable without a token. | GET /health, GET /ready (server/src/routes/health.ts) | CODE |
 
@@ -101,16 +102,16 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 
 | ID | Statement |
 | --- | --- |
-| DR-ORGANIZATIONS | `organizations` holds 15 columns, is not tenant-scoped and is protected by row-level security. |
-| DR-BRANCHES | `branches` holds 13 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ORGANIZATIONS | `organizations` holds 16 columns, is not tenant-scoped and is protected by row-level security. |
+| DR-BRANCHES | `branches` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-USERS | `users` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-USER-SESSIONS | `user_sessions` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-FLEETS | `fleets` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CUSTOMERS | `customers` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-VEHICLES | `vehicles` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-VEHICLES | `vehicles` holds 22 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-SERVICES | `services` holds 11 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-JOB-CARDS | `job_cards` holds 23 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-APPOINTMENTS | `appointments` holds 23 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-JOB-CARDS | `job_cards` holds 28 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-APPOINTMENTS | `appointments` holds 28 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-ESTIMATES | `estimates` holds 28 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-ESTIMATE-LINES | `estimate_lines` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DECLINED-JOBS | `declined_jobs` holds 27 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
@@ -119,13 +120,16 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-DELIVERY-SIGNOFFS | `delivery_signoffs` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CANNED-JOBS | `canned_jobs` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CANNED-JOB-LINES | `canned_job_lines` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-INVOICES | `invoices` holds 31 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-INVOICES | `invoices` holds 41 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-INVOICE-LINES | `invoice_lines` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PAYMENTS | `payments` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-RECEIPTS | `receipts` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-CREDIT-NOTES | `credit_notes` holds 33 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-CREDIT-NOTE-LINES | `credit_note_lines` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-CREDIT-NOTE-REFUNDS | `credit_note_refunds` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-CREDIT-NOTES | `credit_notes` holds 46 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-CREDIT-NOTE-LINES | `credit_note_lines` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-CREDIT-NOTE-REFUNDS | `credit_note_refunds` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-DEBIT-NOTES | `debit_notes` holds 42 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-DEBIT-NOTE-LINES | `debit_note_lines` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-DEBIT-NOTE-PAYMENTS | `debit_note_payments` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PARTS | `parts` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-INVENTORY-MOVEMENTS | `inventory_movements` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-SUPPLIERS | `suppliers` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
@@ -212,6 +216,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-AUDIT-LOG | `audit_log` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-IDEMPOTENCY-KEYS | `idempotency_keys` holds 8 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DOCUMENT-SEQUENCES | `document_sequences` holds 6 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ZATCA-EGS-UNITS | `zatca_egs_units` holds 31 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ZATCA-SUBMISSIONS | `zatca_submissions` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-PAYMENT-TOKENS | `payment_tokens` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CUSTOMER-NOTIFICATIONS | `customer_notifications` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-BACKUP-DRILL-RESULTS | `backup_drill_results` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

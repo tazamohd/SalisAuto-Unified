@@ -18,7 +18,10 @@
     "rbac-lab": "tsx scripts/rbac-lab.ts",
     "ops:record-backup": "tsx scripts/record-backup-run.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "zatca:mock": "tsx scripts/zatca-mock.ts",
+    "zatca:drain": "tsx scripts/zatca-drain.ts",
+    "zatca:sandbox": "tsx scripts/zatca-sandbox.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",
@@ -32,13 +35,16 @@
     "jose": "^5.9.6",
     "postgres": "^3.4.5",
     "ulid": "^2.3.0",
+    "xmllint-wasm": "5.3.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.10.1",
+    "@xmldom/xmldom": "0.9.12",
     "drizzle-kit": "^0.31.10",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "xml-crypto": "6.3.2"
   }
 }

@@ -120,7 +120,10 @@ export type CreditNoteRefundCreate = z.infer<typeof creditNoteRefundCreate>
 
 export const creditNoteLineRow = z.object({
   _id: ulid,
-  invoiceLineId: ulid,
+  /** Exactly one of the two: the invoice line credited, or — for a note that
+   *  reverses a debit note — the debit-note line. */
+  invoiceLineId: ulid.nullable(),
+  debitNoteLineId: ulid.nullable(),
   desc: z.string(),
   ar: z.string(),
   kind: z.string(),
@@ -144,8 +147,12 @@ export const creditNoteRefundRow = z.object({
 export const creditNoteRow = appRow({
   id: z.string(),
   code: z.string(),
-  invoiceId: ulid,
-  invoiceCode: z.string(),
+  /** Exactly one of the invoice or the debit note the note corrects
+   *  (`debitNoteReversalCreate`); the other pair is null. */
+  invoiceId: ulid.nullable(),
+  invoiceCode: z.string().nullable(),
+  debitNoteId: ulid.nullable(),
+  debitNoteCode: z.string().nullable(),
   status: creditNoteStatus,
   reasonCode: creditNoteReasonCode,
   reason: z.string(),

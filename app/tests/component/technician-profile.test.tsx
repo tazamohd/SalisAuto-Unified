@@ -11,7 +11,7 @@ import { renderWithProviders } from '../helpers/render'
  *  number is invented. */
 
 type Api = Record<string, (...args: unknown[]) => Promise<unknown>>
-const live = vi.hoisted(() => ({ api: null as Api | null }))
+const live = vi.hoisted(() => ({ api: null as Api | null, attendanceFails: false }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
@@ -20,6 +20,20 @@ vi.mock('@/data/repository', async (importOriginal) => {
     get technicianProfileApi() {
       return live.api
     },
+    /* The attendance strip's read, failing on demand (A6 minor). */
+    repository: new Proxy(mod.repository, {
+      get(target, key: string) {
+        const collection = (target as unknown as Record<string, Record<string, unknown>>)[key]
+        if (key !== 'timeClockEntries' || !collection) return collection
+        return {
+          ...collection,
+          async list(...args: unknown[]) {
+            if (live.attendanceFails) throw new mod.RepositoryError('network', 'Attendance service unreachable')
+            return (collection.list as (...a: unknown[]) => Promise<unknown>)(...args)
+          },
+        }
+      },
+    }),
   }
 })
 
@@ -36,6 +50,7 @@ const ME = {
 
 beforeEach(() => {
   live.api = null
+  live.attendanceFails = false
 })
 
 const SCREENS = [
@@ -72,6 +87,20 @@ for (const [name, load] of SCREENS) {
 
       await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
       expect(update).toHaveBeenCalledWith({ phone: '0559998888' })
+    })
+
+    it('attendance: a failed read says so and retries, instead of claiming no entries', async () => {
+      live.attendanceFails = true
+      const mod = (await load()) as Record<string, () => JSX.Element>
+      const Screen = mod[name]!
+      renderWithProviders(<Screen />, { role: 'technician' })
+
+      expect(await screen.findByText('Attendance could not be loaded', {}, { timeout: 5000 })).toBeInTheDocument()
+      expect(screen.queryByText('No time entries recorded')).not.toBeInTheDocument()
+
+      live.attendanceFails = false
+      fireEvent.click(screen.getByRole('button', { name: /Try again|Retry/ }))
+      await waitFor(() => expect(screen.queryByText('Attendance could not be loaded')).not.toBeInTheDocument())
     })
 
     it('live: an unlinked account cannot edit', async () => {

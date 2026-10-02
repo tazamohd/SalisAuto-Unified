@@ -9,13 +9,13 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 914,
-    "generated": 539,
-    "explicit": 375,
-    "unauthenticated": 6,
-    "withPermissionGuard": 856,
-    "idempotent": 10,
-    "withTests": 323
+    "endpoints": 937,
+    "generated": 542,
+    "explicit": 395,
+    "unauthenticated": 7,
+    "withPermissionGuard": 878,
+    "idempotent": 14,
+    "withTests": 338
   },
   "collections": [
     {
@@ -34,14 +34,16 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "codeColumn": null,
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": true,
+      "deletable": false
     },
     {
       "key": "customers",
@@ -70,7 +72,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "vehicles",
@@ -100,7 +103,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "fleets",
@@ -128,7 +132,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "services",
@@ -149,7 +154,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "jobs",
@@ -181,7 +187,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "appointments",
@@ -214,7 +221,8 @@
         "column": "startMinute",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "estimates",
@@ -243,7 +251,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "cannedJobs",
@@ -269,7 +278,8 @@
         "column": "name",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "declinedJobs",
@@ -301,7 +311,8 @@
         "column": "declinedAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "inspectionFindings",
@@ -327,7 +338,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "inspectionMedia",
@@ -350,7 +362,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "deliverySignoffs",
@@ -370,7 +383,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "invoices",
@@ -400,7 +414,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "invoiceLines",
@@ -425,7 +440,8 @@
         "column": "sort",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "invoicePayments",
@@ -451,7 +467,8 @@
         "column": "paidOn",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "receipts",
@@ -479,7 +496,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "parts",
@@ -506,7 +524,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "warehouseZones",
@@ -535,7 +554,8 @@
         "column": "code",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "technicians",
@@ -559,7 +579,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "departments",
@@ -583,7 +604,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "leads",
@@ -612,7 +634,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "opportunities",
@@ -640,7 +663,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "campaigns",
@@ -666,7 +690,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "segments",
@@ -689,7 +714,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "crmTasks",
@@ -718,7 +744,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "feedback",
@@ -744,7 +771,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "chartOfAccounts",
@@ -770,7 +798,8 @@
         "column": "code",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "journalEntries",
@@ -797,7 +826,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "expenses",
@@ -825,7 +855,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "bankStatements",
@@ -851,7 +882,8 @@
         "column": "statementDate",
         "dir": "desc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "savedReports",
@@ -875,7 +907,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "insurancePolicies",
@@ -908,7 +941,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "insuranceClaims",
@@ -940,7 +974,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "loanContracts",
@@ -968,7 +1003,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "loanRepayments",
@@ -995,7 +1031,8 @@
         "column": "sequence",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "equipmentWarranties",
@@ -1024,7 +1061,8 @@
         "column": "endDate",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "notifications",
@@ -1051,7 +1089,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "dashboardWidgets",
@@ -1074,7 +1113,8 @@
         "column": "position",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "partsNetworkMembers",
@@ -1106,7 +1146,8 @@
         "column": "name",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "partsNetworkRequests",
@@ -1141,7 +1182,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "partsNetworkQuotations",
@@ -1172,7 +1214,8 @@
         "column": "unitPriceHalalas",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "partsNetworkOrders",
@@ -1206,7 +1249,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "employees",
@@ -1236,7 +1280,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "payrollRuns",
@@ -1263,7 +1308,8 @@
         "column": "period",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "payrollLines",
@@ -1288,7 +1334,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "timesheets",
@@ -1314,7 +1361,8 @@
         "column": "workDate",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "leaveRequests",
@@ -1342,7 +1390,8 @@
         "column": "startDate",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "trainingCourses",
@@ -1372,7 +1421,8 @@
         "column": "code",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "trainingEnrolments",
@@ -1401,7 +1451,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "complianceObligations",
@@ -1433,7 +1484,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "qualityNonconformities",
@@ -1465,7 +1517,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "wasteDisposals",
@@ -1497,7 +1550,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "safetyIncidents",
@@ -1528,7 +1582,8 @@
         "column": "occurredAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "calibrationEquipment",
@@ -1559,7 +1614,8 @@
         "column": "code",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "calibrationRecords",
@@ -1587,7 +1643,8 @@
         "column": "calibratedOn",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "contracts",
@@ -1620,7 +1677,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "aiAgents",
@@ -1646,7 +1704,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "conversations",
@@ -1669,7 +1728,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "supportTickets",
@@ -1696,7 +1756,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "obdDevices",
@@ -1724,7 +1785,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "obdReadings",
@@ -1752,7 +1814,8 @@
         "column": "readAt",
         "dir": "desc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "dtcCodes",
@@ -1777,7 +1840,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "oemTools",
@@ -1803,7 +1867,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "integrations",
@@ -1828,7 +1893,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "kbProcedures",
@@ -1857,7 +1923,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "approvalLines",
@@ -1880,7 +1947,8 @@
         "column": "seq",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "diagStages",
@@ -1903,7 +1971,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "diagFindings",
@@ -1928,7 +1997,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "diagParts",
@@ -1951,7 +2021,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "diagLabour",
@@ -1971,7 +2042,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "diagCopies",
@@ -1993,7 +2065,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "suppliers",
@@ -2021,7 +2094,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "requisitions",
@@ -2051,7 +2125,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "purchaseOrders",
@@ -2081,7 +2156,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "reorderRules",
@@ -2108,7 +2184,8 @@
         "column": "createdAt",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "vinDecodes",
@@ -2135,7 +2212,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "towProviders",
@@ -2160,7 +2238,8 @@
         "column": "name",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "towTrucks",
@@ -2187,7 +2266,8 @@
         "column": "plate",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "towRequests",
@@ -2220,7 +2300,8 @@
         "column": "requestedAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "estimateVideos",
@@ -2242,7 +2323,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "documentTemplates",
@@ -2272,7 +2354,8 @@
         "column": "name",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "documents",
@@ -2301,7 +2384,8 @@
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "franchiseUnits",
@@ -2329,7 +2413,8 @@
         "column": "code",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "workshopTools",
@@ -2362,7 +2447,8 @@
         "column": "code",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "workshopToolCheckouts",
@@ -2388,7 +2474,8 @@
         "column": "recordedAt",
         "dir": "desc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "salesPlaybookEntries",
@@ -2416,7 +2503,8 @@
         "column": "position",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "callLogs",
@@ -2459,7 +2547,8 @@
         "column": "startedAt",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "supplierBills",
@@ -2491,7 +2580,8 @@
         "column": "dueDate",
         "dir": "asc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "timeClockEntries",
@@ -2520,7 +2610,8 @@
         "column": "clockInAt",
         "dir": "desc"
       },
-      "writable": false
+      "writable": false,
+      "deletable": true
     },
     {
       "key": "staffSchedules",
@@ -2549,7 +2640,8 @@
         "column": "workDate",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "performanceCriteria",
@@ -2575,7 +2667,8 @@
         "column": "sort",
         "dir": "asc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     },
     {
       "key": "performanceReviews",
@@ -2603,7 +2696,8 @@
         "column": "periodEnd",
         "dir": "desc"
       },
-      "writable": true
+      "writable": true,
+      "deletable": true
     }
   ],
   "endpoints": [
@@ -3519,7 +3613,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
-        "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS"
+        "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
     {
@@ -3557,7 +3652,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
-        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS"
+        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -3595,7 +3691,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
-        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS"
+        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -3849,7 +3946,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -3872,7 +3970,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -4876,6 +4975,7 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -4929,6 +5029,7 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -5104,7 +5205,9 @@
       "transactional": false,
       "validates": true,
       "capability": "CAP-WORKSHOP",
-      "tests": []
+      "tests": [
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX"
+      ]
     },
     {
       "id": "API-POST-APPOINTMENTS-ID-REMINDERS",
@@ -6361,7 +6464,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -6369,6 +6473,46 @@
       },
       "idempotent": false,
       "audited": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-BRANCHES-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/branches",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "dashboard",
+      "purpose": "Create one row — branch.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "dashboard",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "branch",
+      "table": "branches",
+      "search": [
+        "name",
+        "city"
+      ],
+      "sortable": [
+        "name",
+        "city",
+        "createdAt"
+      ],
+      "filterable": [
+        "isMain",
+        "orgId"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
@@ -6400,7 +6544,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -6408,6 +6553,43 @@
       },
       "idempotent": false,
       "audited": false,
+      "capability": "CAP-PLATFORM",
+      "tests": []
+    },
+    {
+      "id": "API-BRANCHES-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/branches/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "dashboard",
+      "purpose": "Update one row (optimistic concurrency on version) — branch.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "dashboard",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "branch",
+      "table": "branches",
+      "search": [
+        "name",
+        "city"
+      ],
+      "sortable": [
+        "name",
+        "city",
+        "createdAt"
+      ],
+      "filterable": [
+        "isMain",
+        "orgId"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": []
     },
@@ -6429,6 +6611,43 @@
       "audited": false,
       "transactional": false,
       "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": []
+    },
+    {
+      "id": "API-BRANCHES-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/branches/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "dashboard",
+      "purpose": "Apply one patch to many rows — branch.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "dashboard",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "branch",
+      "table": "branches",
+      "search": [
+        "name",
+        "city"
+      ],
+      "sortable": [
+        "name",
+        "city",
+        "createdAt"
+      ],
+      "filterable": [
+        "isMain",
+        "orgId"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": []
     },
@@ -6457,7 +6676,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -11046,7 +11266,8 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
-        "TS-SERVER-TESTS-EXPORT-TEST-TS"
+        "TS-SERVER-TESTS-EXPORT-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -11215,6 +11436,139 @@
       "validates": true,
       "capability": "CAP-PLATFORM",
       "tests": []
+    },
+    {
+      "id": "API-GET-DEBIT-NOTES-ID",
+      "method": "GET",
+      "path": "/api/v1/debit-notes/:id",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-DEBIT-NOTES-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/debit-notes/:id/cancel",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-GET-DEBIT-NOTES-ID-CREDIT-NOTES",
+      "method": "GET",
+      "path": "/api/v1/debit-notes/:id/credit-notes",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-DEBIT-NOTES-ID-CREDIT-NOTES",
+      "method": "POST",
+      "path": "/api/v1/debit-notes/:id/credit-notes",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-DEBIT-NOTES-ID-ISSUE",
+      "method": "POST",
+      "path": "/api/v1/debit-notes/:id/issue",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-DEBIT-NOTES-ID-PAYMENTS",
+      "method": "POST",
+      "path": "/api/v1/debit-notes/:id/payments",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-APP-E2E-INVOICES-SPEC-TS",
+        "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS"
+      ]
     },
     {
       "id": "API-DECLINEDJOBS-GET-LIST",
@@ -16695,6 +17049,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-APP-E2E-INSURANCE-CLAIM-SPEC-TS",
+        "TS-APP-TESTS-TEST-ACCOUNT-TEST-TSX",
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
@@ -16722,6 +17077,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-APP-E2E-INSURANCE-CLAIM-SPEC-TS",
+        "TS-APP-TESTS-TEST-ACCOUNT-TEST-TSX",
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
@@ -18050,6 +18406,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
@@ -18059,6 +18416,7 @@
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -18092,6 +18450,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
@@ -18101,6 +18460,7 @@
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -18211,6 +18571,48 @@
       "tests": [
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
       ]
+    },
+    {
+      "id": "API-GET-INVOICES-ID-DEBIT-NOTES",
+      "method": "GET",
+      "path": "/api/v1/invoices/:id/debit-notes",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-INVOICES-ID-DEBIT-NOTES",
+      "method": "POST",
+      "path": "/api/v1/invoices/:id/debit-notes",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
     },
     {
       "id": "API-GET-INVOICES-ID-HISTORY",
@@ -18386,7 +18788,8 @@
       "tests": [
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
-        "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -18483,7 +18886,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
     {
@@ -18536,7 +18940,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
     {
@@ -20173,7 +20578,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ORG-DECISIONS",
@@ -20332,6 +20739,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
@@ -20358,6 +20766,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
@@ -25046,6 +25455,27 @@
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS"
       ]
+    },
+    {
+      "id": "API-GET-PUBLIC-GARAGES",
+      "method": "GET",
+      "path": "/api/v1/public/garages",
+      "source": "server/src/auth/routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "requiresApproval": false,
+      "tenantScope": "none — unauthenticated surface",
+      "branchScope": "n/a",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-IDENTITY",
+      "tests": []
     },
     {
       "id": "API-POST-PUBLIC-LEADS",
@@ -31289,12 +31719,14 @@
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NATIVE-CAPTURE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
     {
@@ -31341,12 +31773,14 @@
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NATIVE-CAPTURE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
     {
@@ -32766,6 +33200,255 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ZATCA-CHAIN-VERIFY",
+      "method": "GET",
+      "path": "/api/v1/zatca/chain/verify",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "audit",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "audit",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ZATCA-DOCUMENTS-TYPE-ID",
+      "method": "GET",
+      "path": "/api/v1/zatca/documents/:type/:id",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-ZATCA-INVOICES-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/zatca/invoices/:id/cancel",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CHECKS",
+      "method": "POST",
+      "path": "/api/v1/zatca/onboarding/compliance-checks",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CSID",
+      "method": "POST",
+      "path": "/api/v1/zatca/onboarding/compliance-csid",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ZATCA-ONBOARDING-CSR",
+      "method": "POST",
+      "path": "/api/v1/zatca/onboarding/csr",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ZATCA-ONBOARDING-PRODUCTION-CSID",
+      "method": "POST",
+      "path": "/api/v1/zatca/onboarding/production-csid",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ZATCA-ONBOARDING-REVOKE",
+      "method": "POST",
+      "path": "/api/v1/zatca/onboarding/revoke",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ZATCA-STATUS",
+      "method": "GET",
+      "path": "/api/v1/zatca/status",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ZATCA-SUBMISSIONS",
+      "method": "GET",
+      "path": "/api/v1/zatca/submissions",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ZATCA-SUBMISSIONS-DRAIN",
+      "method": "POST",
+      "path": "/api/v1/zatca/submissions/drain",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
     {

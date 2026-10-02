@@ -3,34 +3,34 @@
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 432,
-    "product": 373,
+    "capabilities": 435,
+    "product": 376,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 432,
+    "rendered": 435,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
-    "mockOnly": 1,
+    "mockOnly": 0,
     "noBackend": 4,
-    "dataBacked": 298,
-    "e2eCovered": 432,
-    "contentAsserted": 432,
+    "dataBacked": 302,
+    "e2eCovered": 435,
+    "contentAsserted": 435,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 325,
-    "hasErrorState": 287,
-    "hasEmptyState": 309,
-    "tabletVerified": 432,
-    "arabicVerified": 404,
+    "hasLoadingState": 326,
+    "hasErrorState": 289,
+    "hasEmptyState": 311,
+    "tabletVerified": 435,
+    "arabicVerified": 407,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 62,
-    "crudRead": 219,
-    "crudUpdate": 62,
+    "crudCreate": 63,
+    "crudRead": 221,
+    "crudUpdate": 63,
     "crudDelete": 40,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
@@ -287,7 +287,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "aiAgents"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": false,
@@ -1301,6 +1308,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/trial-balance",
+        "chartOfAccounts",
+        "expenses",
+        "invoices",
+        "invoices/summary",
         "jobs"
       ],
       "crud": {
@@ -1439,7 +1451,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -1654,7 +1666,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "campaigns"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -1724,7 +1743,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts"
+        "chartOfAccounts",
+        "departments",
+        "expenses",
+        "journalEntries",
+        "receipts"
       ],
       "crud": {
         "create": true,
@@ -2062,7 +2085,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "crmTasks"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -2126,7 +2156,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "appointments"
+        "appointments",
+        "insurancePolicies",
+        "jobs",
+        "loanContracts"
       ],
       "crud": {
         "create": false,
@@ -2192,6 +2225,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "appointments",
         "vehicles"
       ],
       "crud": {
@@ -2324,7 +2358,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "insurancePolicies"
+        "appointments",
+        "insurancePolicies",
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -2390,7 +2426,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "loanContracts"
+        "appointments",
+        "loanContracts",
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -2744,7 +2782,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "jobs"
+        "insurancePolicies",
+        "jobs",
+        "loanContracts"
       ],
       "crud": {
         "create": false,
@@ -3235,6 +3275,145 @@
       "flags": []
     },
     {
+      "screenId": "D-CustomerPortal.Vehicles",
+      "name": "CustomerPortal.Vehicles",
+      "title": "CustomerPortal · Vehicles",
+      "route": "/customer-portal/vehicles",
+      "surface": "portal",
+      "shell": "PortalShell",
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "advisor:v",
+        "frontdesk:v",
+        "callcenter:v",
+        "customer:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "portals",
+      "owner": "16",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "The customer's own vehicles, and adding one",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "MISSING",
+      "accessibility": "MISSING",
+      "dataBacked": true,
+      "dataSource": [
+        "vehicles"
+      ],
+      "crud": {
+        "create": true,
+        "read": true,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": false,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-CustomerRegister",
+      "name": "CustomerRegister",
+      "title": "CustomerRegister",
+      "route": "/customer-register",
+      "surface": "auth",
+      "shell": "none",
+      "module": null,
+      "permissions": [],
+      "category": "PRODUCT",
+      "domain": "auth",
+      "owner": "06",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Car-owner sign-up with the garage picked on the map",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "MISSING",
+      "emptyState": "MISSING",
+      "errorState": "MISSING",
+      "successState": "MISSING",
+      "accessibility": "MISSING",
+      "dataBacked": true,
+      "dataSource": [
+        "public/customers/register",
+        "public/customers/resend-otp",
+        "public/customers/verify-otp"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": false,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
       "screenId": "D-Customers",
       "name": "Customers",
       "title": "Customers",
@@ -3277,7 +3456,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "customers"
+        "customers",
+        "estimates",
+        "fleets",
+        "technicians",
+        "vehicles"
       ],
       "crud": {
         "create": true,
@@ -3508,6 +3691,7 @@
         "employees",
         "estimates",
         "invoices",
+        "invoices/summary",
         "jobs",
         "leads",
         "leaveRequests",
@@ -3587,7 +3771,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "departments"
+        "chartOfAccounts",
+        "departments",
+        "expenses",
+        "journalEntries",
+        "receipts"
       ],
       "crud": {
         "create": true,
@@ -3738,7 +3926,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "campaigns"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -3954,7 +4149,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "estimates"
+        "customers",
+        "estimates",
+        "fleets",
+        "technicians",
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -4024,7 +4223,12 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/trial-balance",
+        "chartOfAccounts",
         "customers",
+        "expenses",
+        "invoices",
+        "invoices/summary",
         "jobs"
       ],
       "crud": {
@@ -4095,7 +4299,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "expenses"
+        "chartOfAccounts",
+        "departments",
+        "expenses",
+        "journalEntries",
+        "receipts"
       ],
       "crud": {
         "create": true,
@@ -4166,9 +4374,14 @@
       "dataBacked": true,
       "dataSource": [
         "accounting/reports/trial-balance",
+        "appointments",
         "chartOfAccounts",
+        "customers",
         "expenses",
-        "invoices"
+        "invoices",
+        "invoices/summary",
+        "jobs",
+        "technicians"
       ],
       "crud": {
         "create": false,
@@ -4238,9 +4451,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/trial-balance",
         "chartOfAccounts",
         "expenses",
-        "invoices"
+        "invoices",
+        "invoices/summary"
       ],
       "crud": {
         "create": false,
@@ -4392,7 +4607,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "fleets"
+        "customers",
+        "estimates",
+        "fleets",
+        "technicians",
+        "vehicles"
       ],
       "crud": {
         "create": true,
@@ -5157,7 +5376,7 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "DONE",
+      "loadingState": "MISSING",
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
@@ -5692,7 +5911,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "journalEntries"
+        "chartOfAccounts",
+        "departments",
+        "expenses",
+        "journalEntries",
+        "receipts"
       ],
       "crud": {
         "create": true,
@@ -5975,7 +6198,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": true,
         "delete": false
       },
@@ -6042,7 +6265,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "leads"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -7083,7 +7313,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "opportunities"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -7354,6 +7591,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "parts-network/quotations/:id/accept",
         "partsNetworkMembers",
         "partsNetworkOrders",
         "partsNetworkQuotations",
@@ -7621,6 +7859,8 @@
       "dataBacked": true,
       "dataSource": [
         "parts-network/quotations/:id/accept",
+        "partsNetworkMembers",
+        "partsNetworkOrders",
         "partsNetworkQuotations",
         "partsNetworkRequests"
       ],
@@ -7829,8 +8069,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "parts-network/quotations/:id/accept",
         "partsNetworkMembers",
-        "partsNetworkOrders"
+        "partsNetworkOrders",
+        "partsNetworkQuotations",
+        "partsNetworkRequests"
       ],
       "crud": {
         "create": false,
@@ -8113,7 +8356,8 @@
       "dataBacked": true,
       "dataSource": [
         "purchaseOrders",
-        "requisitions"
+        "requisitions",
+        "suppliers"
       ],
       "crud": {
         "create": false,
@@ -8996,6 +9240,70 @@
       "flags": [
         "CONTENT_ONLY"
       ]
+    },
+    {
+      "screenId": "D-PublicPortal.FindGarage",
+      "name": "PublicPortal.FindGarage",
+      "title": "PublicPortal · FindGarage",
+      "route": "/find-a-garage",
+      "surface": "public",
+      "shell": "PublicShell",
+      "module": null,
+      "permissions": [],
+      "category": "PRODUCT",
+      "domain": "website",
+      "owner": "17",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Public garage directory on a map, for car owners",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "MISSING",
+      "accessibility": "MISSING",
+      "dataBacked": true,
+      "dataSource": [
+        "public/garages"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": false,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
     },
     {
       "screenId": "D-PublicPortal.CRM",
@@ -11033,6 +11341,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "chartOfAccounts",
+        "departments",
+        "expenses",
+        "journalEntries",
         "receipts"
       ],
       "crud": {
@@ -11236,6 +11548,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "invoices",
         "savedReports"
       ],
       "crud": {
@@ -11580,6 +11893,8 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "chartOfAccounts",
+        "expenses",
         "invoices",
         "invoices/summary"
       ],
@@ -11869,7 +12184,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "campaigns"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -12780,7 +13102,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "technicians"
+        "customers",
+        "estimates",
+        "fleets",
+        "technicians",
+        "vehicles"
       ],
       "crud": {
         "create": true,
@@ -14937,6 +15263,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "customers",
+        "estimates",
+        "fleets",
+        "technicians",
         "vehicles"
       ],
       "crud": {
@@ -15214,7 +15544,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "campaigns"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -16888,6 +17225,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "jobs",
         "recommend/assignment"
       ],
       "crud": {
@@ -17535,7 +17873,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "vehicles",
         "vin/decode",
+        "vin/decodes/:id/save-to-vehicle",
         "vin/decodes/summary",
         "vinDecodes"
       ],
@@ -17676,7 +18016,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "tyreMeasurements",
         "tyreSets",
+        "tyres",
         "vehicles/tyres/summary"
       ],
       "crud": {
@@ -18052,7 +18394,8 @@
       "dataBacked": true,
       "dataSource": [
         "vehicleWalkarounds",
-        "workshop/walkarounds/summary"
+        "workshop/walkarounds/summary",
+        "workshopPhotos"
       ],
       "crud": {
         "create": false,
@@ -18270,7 +18613,13 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "predict/diagnostics"
+        "predict/diagnostics",
+        "predict/inventory",
+        "predict/maintenance",
+        "recommend/assignment",
+        "recommend/parts",
+        "recommend/schedule",
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -18345,7 +18694,13 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "predict/maintenance"
+        "predict/diagnostics",
+        "predict/inventory",
+        "predict/maintenance",
+        "recommend/assignment",
+        "recommend/parts",
+        "recommend/schedule",
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -18415,6 +18770,7 @@
       "dataBacked": true,
       "dataSource": [
         "integrations/oem-subscriptions",
+        "integrations/oem-subscriptions/:id",
         "integrations/oem-subscriptions/summary",
         "oemTools"
       ],
@@ -18865,6 +19221,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "estimateVideos",
         "estimates",
         "estimates/:id/videos",
         "video-estimates"
@@ -19282,9 +19639,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "parts",
         "procurement/reorder/evaluate",
         "procurement/reorder/status",
-        "reorderRules"
+        "reorderRules",
+        "suppliers"
       ],
       "crud": {
         "create": true,
@@ -19359,6 +19718,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "jobs",
         "recommend/parts"
       ],
       "crud": {
@@ -19434,6 +19794,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "jobs",
         "recommend/parts"
       ],
       "crud": {
@@ -19581,9 +19942,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "parts",
         "procurement/reorder/evaluate",
         "procurement/reorder/status",
-        "reorderRules"
+        "reorderRules",
+        "suppliers"
       ],
       "crud": {
         "create": true,
@@ -20354,6 +20717,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "parts-network/quotations/:id/accept",
         "partsNetworkMembers",
         "partsNetworkOrders",
         "partsNetworkQuotations",
@@ -27924,8 +28288,10 @@
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "org-settings/effective"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -27949,13 +28315,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-192",
@@ -29827,6 +30191,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "workshop-tools/:id/checkout",
+        "workshop-tools/:id/return",
+        "workshop-tools/summary",
+        "workshopToolCheckouts",
         "workshopTools"
       ],
       "crud": {

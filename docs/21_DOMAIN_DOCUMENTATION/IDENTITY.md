@@ -12,11 +12,11 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 19 screens, 28 API endpoints and 0 entities, gated by the `auth` permission module.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 20 screens, 29 API endpoints and 0 entities, gated by the `auth` permission module.
 
 
 ## Actors
@@ -63,6 +63,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/public/customers/register` | — | explicit | — | 6 |
 | POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 1 |
 | POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 1 |
+| GET | `/api/v1/public/garages` | — | explicit | — | **0** |
 
 ## Business rules
 
@@ -79,6 +80,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-BiometricSetup | `/biometric-setup` | auth | **mock** | — | — | — | verified | yes |
 | D-CookiePolicy | `/cookie-policy` | auth | **mock** | — | — | — | verified | yes |
 | D-CreatePIN | `/create-pin` | auth | **mock** | — | — | — | verified | yes |
+| D-CustomerRegister | `/customer-register` | auth | yes | — | — | — | verified | yes |
 | D-ForgotPassword | `/forgot-password` | auth | **mock** | — | — | — | verified | yes |
 | D-InviteAcceptance | `/invite-acceptance` | auth | **mock** | — | — | — | verified | yes |
 | D-LanguageSelection | `/language-selection` | auth | **mock** | — | — | — | verified | yes |
@@ -98,10 +100,10 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **18 of 19 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **4 of 28 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **18 of 20 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **5 of 29 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **18 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **19 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 93 collections once. `server/src/routes/collections.ts` generates 539 endpoints from those descriptions — list, export, detail, and for the 52 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 93 collections once. `server/src/routes/collections.ts` generates 542 endpoints from those descriptions — list, export, detail, and for the 53 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,13 +49,13 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 148 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 151 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
 | Collection | Path | Module | Writable | Search | Sortable | Filterable |
 | --- | --- | --- | --- | --- | --- | --- |
-| branches | `/branches` | dashboard | read-only | 2 | 3 | 1 |
+| branches | `/branches` | dashboard | yes | 2 | 3 | 2 |
 | customers | `/customers` | customers | yes | 3 | 5 | 2 |
 | vehicles | `/vehicles` | vehicles | yes | 4 | 5 | 2 |
 | fleets | `/fleets` | customers | yes | 2 | 5 | 2 |

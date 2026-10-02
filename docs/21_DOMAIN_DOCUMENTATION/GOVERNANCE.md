@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 7 screens, 64 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 7 screens, 65 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
 
 
 ## Actors
@@ -110,6 +110,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/safety/incidents/bulk-update` | safety:e | generated | — | **0** |
 | GET | `/api/v1/safety/incidents/export` | safety:x | generated | — | **0** |
 | GET | `/api/v1/safety/summary` | safety:v | explicit | — | 1 |
+| GET | `/api/v1/zatca/chain/verify` | audit:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -213,7 +214,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **46 of 64 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **46 of 65 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 
 ## Evidence
 
