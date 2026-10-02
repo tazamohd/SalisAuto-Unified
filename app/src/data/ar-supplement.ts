@@ -38,6 +38,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── Garage directory, car-owner registration, My Vehicles ────────────────
   "Map of garages": "خريطة الورش",
   "Your location": "موقعك",
+  // The OpenStreetMap credit: "© OpenStreetMap <contributors>".
+  "contributors": "المساهمون",
   "Branch updated": "تم تحديث الفرع",
   "Listed on the public Find a Garage map.": "مدرج على خريطة «ابحث عن ورشة» العامة.",
   "Not on the map yet — add the pin so customers can find this branch.": "غير موجود على الخريطة بعد — أضف الدبوس ليجد العملاء هذا الفرع.",

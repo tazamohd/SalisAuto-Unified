@@ -37,7 +37,14 @@ export interface GarageMapProps {
 }
 
 const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+
+/** OpenStreetMap's licence asks for this credit on every map. The project
+ *  name is a name (`translate="no"`, which the Arabic audit honours too); the
+ *  word beside it is translated, so an Arabic page credits the contributors
+ *  in Arabic. Leaflet's own "Leaflet" prefix link is dropped: it is a credit
+ *  Leaflet's licence does not require, in English, with an English title. */
+const tileAttribution = (contributors: string) =>
+  `&copy; <a href="https://www.openstreetmap.org/copyright" translate="no">OpenStreetMap</a> ${contributors}`
 
 function pinIcon(selected: boolean): L.DivIcon {
   return L.divIcon({
@@ -71,19 +78,24 @@ export function GarageMap({
   const map = useRef<L.Map | null>(null)
   const markers = useRef<L.LayerGroup | null>(null)
   const hereMarker = useRef<L.Marker | null>(null)
+  const zoomControl = useRef<L.Control.Zoom | null>(null)
+  const attribution = useRef<{ control: L.Control.Attribution; text: string } | null>(null)
   const select = useRef(onSelect)
   select.current = onSelect
 
   // The map is created once; everything after is an update to it.
   useEffect(() => {
     if (!host.current || map.current) return
+    /* Leaflet's stock zoom and attribution controls carry English titles,
+     * labels and a credit link; both are added by hand below so their copy
+     * goes through `t()` like the rest of the page. */
     const instance = L.map(host.current, {
       center: [center.lat, center.lng],
       zoom,
-      zoomControl: true,
-      attributionControl: true,
+      zoomControl: false,
+      attributionControl: false,
     })
-    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(instance)
+    L.tileLayer(TILE_URL, { maxZoom: 19 }).addTo(instance)
     markers.current = L.layerGroup().addTo(instance)
     map.current = instance
     return () => {
@@ -91,10 +103,33 @@ export function GarageMap({
       map.current = null
       markers.current = null
       hereMarker.current = null
+      zoomControl.current = null
+      attribution.current = null
     }
     // Initial view only — later centre changes are handled below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // The controls' copy follows the language: rebuilt when `t` changes.
+  useEffect(() => {
+    const instance = map.current
+    if (!instance) return
+    zoomControl.current?.remove()
+    zoomControl.current = L.control
+      .zoom({ zoomInTitle: t('Zoom in'), zoomOutTitle: t('Zoom out') })
+      .addTo(instance)
+
+    const text = tileAttribution(t('contributors'))
+    if (attribution.current) {
+      attribution.current.control.removeAttribution(attribution.current.text)
+      attribution.current.control.addAttribution(text)
+      attribution.current.text = text
+    } else {
+      const control = L.control.attribution({ prefix: false }).addTo(instance)
+      control.addAttribution(text)
+      attribution.current = { control, text }
+    }
+  }, [t])
 
   useEffect(() => {
     map.current?.setView([center.lat, center.lng], map.current.getZoom() < zoom ? zoom : undefined)
