@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02T17:04:53.616Z",
+  "generatedAt": "2026-10-02T21:23:26.625Z",
   "generator": "project-control/release-gates.mjs",
   "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
   "statusVocabulary": {
@@ -18,14 +18,14 @@
       "id": "RB-01",
       "title": "No P0 defect open",
       "status": "PASS",
-      "evidence": "No open item is graded P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across project-control/BLOCKERS.json (1 open: 1 HIGH) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 0 open defect(s) graded on its own P0–P3 scale.",
+      "evidence": "No open item is graded P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across project-control/BLOCKERS.json (0 open: none) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 0 open defect(s) graded on its own P0–P3 scale.",
       "checkedBy": "ratified severity mapping + defect ledger"
     },
     {
       "id": "RB-02",
       "title": "No P1 defect open",
       "status": "PASS",
-      "evidence": "No open item is graded P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across project-control/BLOCKERS.json (1 open: 1 HIGH) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 0 open defect(s) graded on its own P0–P3 scale.",
+      "evidence": "No open item is graded P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across project-control/BLOCKERS.json (0 open: none) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 0 open defect(s) graded on its own P0–P3 scale.",
       "checkedBy": "ratified severity mapping + defect ledger"
     },
     {
@@ -81,14 +81,14 @@
       "id": "RB-10",
       "title": "No exposed secret (three chat-exposed PATs rotated)",
       "status": "PASS",
-      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5594 files, 78.6 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
+      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5601 files, 78.7 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
       "checkedBy": "secret-scan + tracker"
     },
     {
       "id": "RB-11",
       "title": "No major data loss path",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of server/drizzle (56 migrations): 188 foreign keys, 0 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 244 deleted_at references.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of server/drizzle (57 migrations): 188 foreign keys, 0 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 244 deleted_at references.",
       "checkedBy": "server-suite (not run)"
     },
     {
@@ -157,7 +157,7 @@
       "tool": "built-in prefix rules (gitleaks is not installed here)",
       "command": "node project-control/release-gates.mjs — internal scanner",
       "scope": "working tree only, not git history",
-      "filesScanned": 5594,
+      "filesScanned": 5601,
       "findings": [],
       "note": "Findings carry file, line and rule only. Matched text is never captured or written.",
       "ciScanning": {
@@ -167,7 +167,7 @@
     },
     "schemaScan": {
       "ran": true,
-      "migrations": 56,
+      "migrations": 57,
       "foreignKeys": 188,
       "cascades": [],
       "destructive": [],
@@ -207,16 +207,10 @@
       },
       "ledgerRatified": true,
       "ledgerRatifiedAt": "2026-09-25",
-      "openBlockers": [
-        {
-          "id": "BLK-013",
-          "severity": "HIGH",
-          "title": "1 rendered capabilities have no backend collection yet"
-        }
-      ],
+      "openBlockers": [],
       "openFindings": [],
       "openLedger": [],
-      "blockerSeverities": "1 HIGH",
+      "blockerSeverities": "none",
       "findingSeverities": "none"
     },
     "goldenPaths": {

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 56 API endpoints and 2 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 29 API endpoints and 2 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -67,33 +67,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customer/ltv/bulk-delete` | customers:d | generated | — | **0** |
 | POST | `/api/v1/customer/ltv/bulk-update` | customers:e | generated | — | **0** |
 | GET | `/api/v1/customer/ltv/export` | customers:x | generated | — | **0** |
-| GET | `/api/v1/customer/profiles` | customers:v | generated | — | 1 |
-| POST | `/api/v1/customer/profiles` | customers:c | generated | — | 1 |
-| DELETE | `/api/v1/customer/profiles/:id` | customers:d | generated | — | **0** |
-| GET | `/api/v1/customer/profiles/:id` | customers:v | generated | — | **0** |
-| PATCH | `/api/v1/customer/profiles/:id` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customer/profiles/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/customer/profiles/bulk-delete` | customers:d | generated | — | **0** |
-| POST | `/api/v1/customer/profiles/bulk-update` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customer/profiles/export` | customers:x | generated | — | **0** |
-| GET | `/api/v1/customer/reminders` | customers:v | generated | — | 1 |
-| POST | `/api/v1/customer/reminders` | customers:c | generated | — | 1 |
-| DELETE | `/api/v1/customer/reminders/:id` | customers:d | generated | — | **0** |
-| GET | `/api/v1/customer/reminders/:id` | customers:v | generated | — | **0** |
-| PATCH | `/api/v1/customer/reminders/:id` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customer/reminders/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/customer/reminders/bulk-delete` | customers:d | generated | — | **0** |
-| POST | `/api/v1/customer/reminders/bulk-update` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customer/reminders/export` | customers:x | generated | — | **0** |
-| GET | `/api/v1/customer/reviews` | customers:v | generated | — | 1 |
-| POST | `/api/v1/customer/reviews` | customers:c | generated | — | 1 |
-| DELETE | `/api/v1/customer/reviews/:id` | customers:d | generated | — | **0** |
-| GET | `/api/v1/customer/reviews/:id` | customers:v | generated | — | **0** |
-| PATCH | `/api/v1/customer/reviews/:id` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customer/reviews/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/customer/reviews/bulk-delete` | customers:d | generated | — | **0** |
-| POST | `/api/v1/customer/reviews/bulk-update` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customer/reviews/export` | customers:x | generated | — | **0** |
 | GET | `/api/v1/customers` | customers:v | generated | — | 18 |
 | POST | `/api/v1/customers` | customers:c | generated | — | 18 |
 | DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 1 |
@@ -150,7 +123,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **41 of 56 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **20 of 29 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

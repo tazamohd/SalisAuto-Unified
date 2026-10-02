@@ -222,6 +222,62 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   performanceCriteria: [],
   performanceReviews: [],
   /* ── end pack U ── */
+  /* ── NS3 pack V: automated reorder rules (F-056, F-060) ──
+   * No design fixture — the prototype had no reorder-rule table. The
+   * collection serves the seeded coherence rows (SEED_COHERENCE_EXTRAS). */
+  automatedReordering: [],
+  /* ── end pack V ── */
+  /* ── NS3 pack V continued: shipments, quotes, tasks, supplier portal ──
+   * No design fixture for any of the four — the procurement server did not
+   * exist in the prototype. Each collection serves the seeded coherence rows
+   * (SEED_COHERENCE_EXTRAS) or an empty set until a write path fills it. */
+  shipments: [],
+  partsNetworkQuotes: [],
+  purchaseTasks: [],
+  vendorSupplierPortal: [],
+  /* ── NS4: finance, reporting, BI ──
+   * No design fixture for any of the eleven — these tables are new (NS4).
+   * Each serves seeded coherence rows or an empty set. */
+  budgetManagement: [],
+  capitalManagement: [],
+  cashFlowStatement: [],
+  lossAccount: [],
+  profitAnalysis: [],
+  businessHeatmaps: [],
+  businessIntelligence: [],
+  businessIntelligenceDashboard: [],
+  kPIDashboard: [],
+  portalActivity: [],
+  procurementReports: [],
+  /* ── NS5: customer, portal, CRM, quality, compliance ──
+   * No design fixture for any of the twelve — these tables are new (NS5). */
+  clientProfiles: [],
+  clientReminders: [],
+  clientReviewChat: [],
+  customerLtv: [],
+  isoQuality: [],
+  qualityControl: [],
+  technicianPerformance: [],
+  technicianDocs: [],
+  technicianParts: [],
+  technicianSoftware: [],
+  complianceManagement: [],
+  environmentalCompliance: [],
+  /* ── NS6: contracts, dynamic pricing, emerging tech, compliance ──
+   * No design fixture for any of the twelve — these tables are new (NS6). */
+  contractManagement: [],
+  dynamicPricing: [],
+  emergingTechnologies: [],
+  equipmentCalibration: [],
+  intelligentPriceOptimizer: [],
+  nextGenTechnologies: [],
+  partnersCurrentAccount: [],
+  partsMarketplace: [],
+  portalCommunications: [],
+  safetyIncidents: [],
+  workflowBuilder: [],
+  partsAvailability: [],
+  /* ── end NS6 ── */
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -353,6 +409,52 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * is born from a clock-in punch. Exercised in tests/time-clock.test.ts. */
       if (def.key === 'timeClockEntries') continue
       /* ── end pack T ── */
+      /* ── NS3–NS6: collections that start empty and are filled only by their
+       * own write paths (or not at all yet). `_id`/`_version` are exercised
+       * against real rows in the dedicated suite for each. */
+      if (
+        [
+          'shipments',
+          'partsNetworkQuotes',
+          'purchaseTasks',
+          'vendorSupplierPortal',
+          'budgetManagement',
+          'capitalManagement',
+          'cashFlowStatement',
+          'lossAccount',
+          'profitAnalysis',
+          'businessHeatmaps',
+          'businessIntelligence',
+          'businessIntelligenceDashboard',
+          'kPIDashboard',
+          'portalActivity',
+          'procurementReports',
+          'clientProfiles',
+          'clientReminders',
+          'clientReviewChat',
+          'customerLtv',
+          'isoQuality',
+          'qualityControl',
+          'technicianPerformance',
+          'technicianDocs',
+          'technicianParts',
+          'technicianSoftware',
+          'complianceManagement',
+          'environmentalCompliance',
+          'contractManagement',
+          'dynamicPricing',
+          'emergingTechnologies',
+          'equipmentCalibration',
+          'intelligentPriceOptimizer',
+          'nextGenTechnologies',
+          'partnersCurrentAccount',
+          'partsMarketplace',
+          'portalCommunications',
+          'safetyIncidents',
+          'workflowBuilder',
+          'partsAvailability',
+        ].includes(def.key)
+      ) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

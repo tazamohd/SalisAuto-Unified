@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-02
 
 ## Position
 
@@ -463,6 +463,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_tenant` | `parts_availability` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_branch` | `parts_availability` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `parts_availability` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_self` | `client_profiles` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR (customer_id = app_customer())` |
+| `r_self` | `client_reminders` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR (customer_id = app_customer())` |
+| `r_self` | `client_review_chat` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR (customer_id = app_customer())` |
 
 ## Triggers
 
