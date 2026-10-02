@@ -177,7 +177,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
         /* Deliver via the auth module's transport — unconfigured by default, and
          * it throws rather than returning quietly. The code is never in the
          * response or the audit row. */
-        await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code })
+        await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
 
         await writeAudit(tx, {
           actor: principal,

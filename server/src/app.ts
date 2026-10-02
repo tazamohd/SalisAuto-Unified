@@ -84,7 +84,7 @@ import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
 /* ── a6-defects/DEF-010 ── */
 import { registerPlatformReadAudit } from './audit/platform-reads'
 /* ── end ── */
-import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
+import { buildAuth, isPublicAuthPath, loadAuthConfig, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
 import { loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
 import type { FatooraClient } from './zatca/fatoora'
@@ -92,8 +92,19 @@ import { ZatcaService } from './zatca/service'
 import { registerZatcaRoutes } from './routes/zatca'
 import { debitReversalHandlers, registerDebitNoteRoutes, registerDebitReversalRoutes } from './routes/debit-notes'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
-import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
-import { createLocalMediaStore } from './storage/media'
+import {
+  createMessageLedger,
+  createSmsSender,
+  messagingTransportFor,
+  unifonicClient,
+  type MessagingTransport,
+} from './integrations/messaging'
+import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
+import { liveOtpTransport } from './integrations/otp-delivery'
+import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
+import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
+import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+import { mediaStoreFor, storageStatus } from './storage/media'
 // ── BLK-013 wave 2 · pack AC ──
 import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
 import { visionScorerFor, type VisionScorer } from './integrations/vision'
@@ -133,7 +144,17 @@ import { registerCallCenterRoutes } from './routes/call-center'
  *  its existence is not disclosed. Without the entry the JWT hook would answer
  *  401 first, which both confirms the endpoint and rejects the scraper's
  *  non-JWT bearer. */
-const PUBLIC_PATHS = new Set(['/health', '/ready', '/metrics', '/api/v1/public/leads'])
+const PUBLIC_PATHS = new Set([
+  '/health',
+  '/ready',
+  '/metrics',
+  '/api/v1/public/leads',
+  /* Provider webhooks. The provider has no access token; each handler
+   * authenticates the delivery by its signature over the raw body instead,
+   * and refuses before parsing when it does not verify. */
+  '/api/v1/webhooks/payments/moyasar',
+  '/api/v1/webhooks/messaging/unifonic',
+])
 
 const API_PREFIX = '/api/v1'
 
@@ -241,6 +262,12 @@ export interface AppDeps {
   integrationConfig?: IntegrationConfig
   /** Overrides the Fatoora client. Only the test suite passes one. */
   fatooraClient?: FatooraClient
+  /** Overrides the payment gateway. Only the test suite passes one; otherwise
+   *  it comes from `PAYMENT_GATEWAY`, whose default refuses with 503. */
+  paymentGateway?: PaymentGateway
+  /** Overrides the transactional email sender. Only the test suite passes
+   *  one; otherwise it comes from `EMAIL_TRANSPORT`, default refusing. */
+  emailSender?: EmailSender
   // ── BLK-013 wave 2 · pack AH1 ──
   /** Overrides the payment tokeniser. Only the test suite passes one;
    *  otherwise it comes from `PAYMENT_TOKENISER_TRANSPORT`, whose default
@@ -368,18 +395,33 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     audience: deps.env.JWT_AUDIENCE,
   })
 
-  const auth = buildAuth({ db: deps.db, env: deps.env, transport: deps.otpTransport })
-  app.decorate('auth', auth)
-
   /* The external-integration adapters. All default to refusing (§40): the OBD
-   * bridge, the OTP/estimate-signature SMS transport (`auth.transport`, above)
-   * and the campaign-dispatch messaging transport are EXTERNAL_DEPENDENCY, and
-   * a test overrides them with a mock rather than the app pretending they are
-   * live. */
+   * bridge, the OTP/estimate-signature transport (`auth.transport`, below),
+   * campaign messaging, email and the payment gateway are
+   * EXTERNAL_DEPENDENCY, live only with every credential present, and a test
+   * overrides them with a mock rather than the app pretending they are live. */
   const integrationConfig = deps.integrationConfig ?? loadIntegrationConfig()
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
-  const messagingTransport = deps.messagingTransport ?? messagingTransportFor(integrationConfig)
-  const mediaStore = createLocalMediaStore(deps.env.MEDIA_STORAGE_DIR)
+  const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
+  const unifonic = integrationConfig.messagingConfigured ? unifonicClient(integrationConfig) : null
+  const messagingTransport =
+    deps.messagingTransport ??
+    messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
+  const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
+  const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
+
+  /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
+   * Unifonic, email codes and recovery links by SMTP — each only when its own
+   * provider is configured. */
+  const liveTransport = liveOtpTransport({
+    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger) : null,
+    email: emailSender,
+    integration: integrationConfig,
+    auth: loadAuthConfig(),
+  })
+  const auth = buildAuth({ db: deps.db, env: deps.env, transport: deps.otpTransport, liveTransport })
+  app.decorate('auth', auth)
+  const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
   /* ZATCA Phase 2. Constructed in every deployment; with ZATCA_MODE=off (the
    * default) it signs nothing and every onboarding route answers 503. */
   const zatca = new ZatcaService(integrationConfig, deps.db, app.log, deps.fatooraClient)
@@ -388,7 +430,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
     if (PUBLIC_PATHS.has(path)) return
-    if (isPublicAuthPath(path, API_PREFIX)) return
+    if (isPublicAuthPath(path, API_PREFIX)) {
+      /* Public, but a signed-in caller is still recognised: enrolling a second
+       * factor is public-listed so an unconfigured deployment can answer 503
+       * first, and then needs to know who is enrolling. A bad token here is
+       * simply no principal — never a failure of a public route. */
+      if (request.headers.authorization) {
+        request.principal = await verifier.verify(bearerToken(request.headers.authorization)).catch(() => undefined)
+      }
+      return
+    }
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
   })
 
@@ -634,7 +685,28 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
-      registerObdRoutes(api, { db: deps.db, bridge: obdBridge, messaging: messagingTransport, config: integrationConfig })
+      registerObdRoutes(api, {
+        db: deps.db,
+        bridge: obdBridge,
+        messaging: messagingTransport,
+        config: integrationConfig,
+        extraStatuses: () => [
+          paymentsStatus(integrationConfig, paymentGateway),
+          emailStatus(integrationConfig, emailSender),
+          storageStatus(integrationConfig, mediaStore),
+        ],
+      })
+      registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+      const messagingDeps = { db: deps.db, config: integrationConfig, ledger: messageLedger, email: emailSender }
+      registerMessagingRoutes(api, messagingDeps)
+      /* Webhooks in their own encapsulated scope: the raw-body parser they
+       * need for signature checks must not replace the JSON parser anywhere
+       * else. */
+      await api.register(async (hooks) => {
+        captureRawBody(hooks)
+        registerPaymentWebhooks(hooks, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+        registerMessagingWebhooks(hooks, messagingDeps)
+      })
       registerEstimateOtpRoutes(api, { db: deps.db })
       registerInventoryRoutes(api, { db: deps.db })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })

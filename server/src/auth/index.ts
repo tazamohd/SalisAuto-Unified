@@ -11,6 +11,10 @@ import { loadAuthConfig, type AuthConfig } from './config'
 import { memoryTransport, transportFor, type MemoryTransport, type OtpTransport } from './otp'
 import { buildProviders, type Providers } from './providers'
 import { registerAuthRoutes } from './routes'
+import { registerFactorRoutes } from './factor-routes'
+import { createMfaService, type MfaService } from './mfa'
+import { createSsoService, type SsoService } from './sso'
+import { createWebAuthnService, type WebAuthnService } from './webauthn'
 import { createAuthService, LoginThrottle, type AuthService } from './service'
 import { createTokenSigner, type TokenSigner } from './tokens'
 
@@ -31,6 +35,9 @@ export interface AuthModule {
   signer: TokenSigner
   transport: OtpTransport
   providers: Providers
+  mfa: MfaService
+  webauthn: WebAuthnService
+  sso: SsoService
   /** Carried so `registerAuth` can mark the refresh cookie `Secure` even on a
    *  loopback host in production. */
   production: boolean
@@ -42,6 +49,9 @@ export interface BuildAuthOptions {
   /** Overrides the environment's transport. The test suite passes a memory
    *  transport so a suite can complete a code flow; nothing else should. */
   transport?: OtpTransport
+  /** The provider-backed transport `OTP_TRANSPORT=live` selects, assembled by
+   *  `app.ts` from the messaging and email integrations. */
+  liveTransport?: OtpTransport
   log?: (line: string) => void
 }
 
@@ -55,19 +65,34 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
     refreshTokenTtlSeconds: config.refreshTokenTtlSeconds,
   })
   const transport =
-    options.transport ?? transportFor(config, options.log ?? ((line) => process.stderr.write(`${line}\n`)))
+    options.transport ??
+    transportFor(config, options.log ?? ((line) => process.stderr.write(`${line}\n`)), options.liveTransport)
   const providers = buildProviders()
+  const throttle = new LoginThrottle(options.db, config)
   const service = createAuthService({
     db: options.db,
     config,
     signer,
     transport,
-    throttle: new LoginThrottle(options.db, config),
+    throttle,
     /* The test account's role switch is a development and QA instrument; a
      * production process refuses it outright (S0-T4). */
     allowRoleSwitch: options.env.NODE_ENV !== 'production',
   })
-  return { service, config, signer, transport, providers, production: options.env.NODE_ENV === 'production' }
+  const mfa = createMfaService({ db: options.db, config, signer, service, throttle })
+  const webauthn = createWebAuthnService({ db: options.db, config, service })
+  const sso = createSsoService({ db: options.db, config, service })
+  return {
+    service,
+    config,
+    signer,
+    transport,
+    providers,
+    mfa,
+    webauthn,
+    sso,
+    production: options.env.NODE_ENV === 'production',
+  }
 }
 
 export function registerAuth(app: FastifyInstance, module: AuthModule): void {
@@ -76,6 +101,13 @@ export function registerAuth(app: FastifyInstance, module: AuthModule): void {
     config: module.config,
     providers: module.providers,
     production: module.production,
+  })
+  registerFactorRoutes(app, {
+    config: module.config,
+    service: module.service,
+    mfa: module.mfa,
+    webauthn: module.webauthn,
+    sso: module.sso,
   })
 }
 

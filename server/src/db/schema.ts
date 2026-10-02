@@ -2414,6 +2414,235 @@ export const otpChallenges = pgTable(
   (t) => ({ byDestination: index('otp_destination_idx').on(t.destination, t.createdAt) }),
 )
 
+/* ------------------------------------------- external integrations (H.5) */
+
+/** A card payment taken through a gateway (`integrations/payments.ts`), from
+ *  the moment a checkout is opened until it is captured, failed or refunded.
+ *
+ *  The row exists *before* any money moves so that a webhook or a browser
+ *  callback always has something to reconcile against, and so a capture is an
+ *  idempotent state transition on a locked row rather than an insert that a
+ *  retried webhook could repeat. `payment_id` is the `payments` row the capture
+ *  produced — the same row a counter payment produces, posted to the ledger by
+ *  the same function. */
+export const gatewayPayments = pgTable(
+  'gateway_payments',
+  {
+    ...tenant,
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    /** `moyasar` · `mock`. */
+    provider: varchar('provider', { length: 24 }).notNull(),
+    /** `hosted` (the gateway's own payment page) · `token` (a card tokenised in
+     *  the browser by the gateway's JS; the number never reaches this API). */
+    mode: varchar('mode', { length: 16 }).notNull(),
+    /** The gateway's id for the checkout it opened — a Moyasar invoice id for
+     *  `hosted`, a Moyasar payment id for `token`. */
+    providerRef: varchar('provider_ref', { length: 80 }),
+    /** The gateway's id for the settled payment. Refunds target this. */
+    providerPaymentId: varchar('provider_payment_id', { length: 80 }),
+    amountHalalas: money('amount_halalas').notNull(),
+    currency: varchar('currency', { length: 3 }).notNull(),
+    /** `initiated` · `paid` · `failed` · `partially_refunded` · `refunded`. */
+    status: varchar('status', { length: 20 }).notNull().default('initiated'),
+    refundedHalalas: money('refunded_halalas').notNull().default(0),
+    redirectUrl: text('redirect_url'),
+    paymentId: varchar('payment_id', { length: ULID_LENGTH }),
+    capturedAt: timestamp('captured_at', { withTimezone: true }),
+    failureReason: text('failure_reason'),
+    mock: boolean('mock').notNull().default(false),
+  },
+  (t) => ({
+    byInvoice: index('gateway_payments_invoice_idx').on(t.orgId, t.invoiceId),
+    byRef: uniqueIndex('gateway_payments_provider_ref_idx').on(t.provider, t.providerRef),
+  }),
+)
+
+/** A refund of a gateway card payment against an issued credit note
+ *  (`POST /credit-notes/:id/card-refund`). The row is written `processing`
+ *  *before* the gateway is called, so a crash between the two leaves a row
+ *  that says a refund may be in flight — never one that says it did or did not
+ *  happen. `refunded` once the gateway confirms; `credit_note_refund_id` once
+ *  the credit-note refund is recorded and posted. `failed` means the gateway
+ *  refused, nothing left the account, and the same key may retry. */
+export const gatewayRefunds = pgTable(
+  'gateway_refunds',
+  {
+    ...tenant,
+    gatewayPaymentId: varchar('gateway_payment_id', { length: ULID_LENGTH }).notNull(),
+    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH }).notNull(),
+    /** The request's `Idempotency-Key`: one gateway refund per key. */
+    idempotencyKey: varchar('idempotency_key', { length: 128 }).notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    /** `processing` · `refunded` · `failed`. */
+    status: varchar('status', { length: 16 }).notNull().default('processing'),
+    providerRefundRef: varchar('provider_refund_ref', { length: 80 }),
+    creditNoteRefundId: varchar('credit_note_refund_id', { length: ULID_LENGTH }),
+    failureReason: text('failure_reason'),
+    mock: boolean('mock').notNull().default(false),
+  },
+  (t) => ({
+    perKey: uniqueIndex('gateway_refunds_org_key_idx').on(t.orgId, t.idempotencyKey),
+    byPayment: index('gateway_refunds_payment_idx').on(t.orgId, t.gatewayPaymentId),
+    byNote: index('gateway_refunds_note_idx').on(t.orgId, t.creditNoteId),
+  }),
+)
+
+/** Every provider webhook delivery this API accepted, keyed by the provider's
+ *  own event id. The unique index is the idempotency: a redelivered event
+ *  collides and is acknowledged without being processed twice.
+ *
+ *  Not tenant-owned. A webhook arrives before anything knows which tenant it
+ *  belongs to; the handler resolves that from the verified payload and does
+ *  the tenant work under `withTenant`. Nothing here is business data. */
+export const webhookEvents = pgTable(
+  'webhook_events',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    provider: varchar('provider', { length: 24 }).notNull(),
+    eventId: varchar('event_id', { length: 160 }).notNull(),
+    eventType: varchar('event_type', { length: 60 }).notNull(),
+    /** `processed` · `ignored` · `failed`. */
+    outcome: varchar('outcome', { length: 16 }).notNull(),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({ unique: uniqueIndex('webhook_events_provider_event_idx').on(t.provider, t.eventId) }),
+)
+
+/** One outbound SMS / WhatsApp / email, from reservation to delivery report.
+ *
+ *  Doubles as the per-number rate limiter: the count of rows for a recipient
+ *  in the last hour is the budget check. The number itself is not stored —
+ *  `recipient_hash` is a SHA-256 of the normalised address, enough to count
+ *  and to match a delivery report, and `recipient_masked` is what a human
+ *  reading the table sees.
+ *
+ *  Not tenant-owned, like `otp_challenges`: a sign-in code goes out before
+ *  there is a tenant, so the table carries no tenant column at all. A
+ *  campaign's messages are attributed through `campaign_id`, which is only
+ *  ever read after the campaign itself was resolved under RLS. */
+export const messageDeliveries = pgTable(
+  'message_deliveries',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    /** `sms` · `whatsapp` · `email`. */
+    channel: varchar('channel', { length: 12 }).notNull(),
+    /** `otp` · `approval` · `campaign` · `invite` · `reset` · `receipt`. */
+    purpose: varchar('purpose', { length: 24 }).notNull(),
+    recipientHash: varchar('recipient_hash', { length: 64 }).notNull(),
+    recipientMasked: varchar('recipient_masked', { length: 64 }).notNull(),
+    provider: varchar('provider', { length: 24 }).notNull(),
+    providerMessageId: varchar('provider_message_id', { length: 120 }),
+    /** `queued` · `sent` · `delivered` · `failed`. */
+    status: varchar('status', { length: 16 }).notNull().default('queued'),
+    campaignId: varchar('campaign_id', { length: ULID_LENGTH }),
+    error: text('error'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byRecipient: index('message_deliveries_recipient_idx').on(t.recipientHash, t.createdAt),
+    byProviderId: uniqueIndex('message_deliveries_provider_msg_idx').on(t.provider, t.providerMessageId),
+  }),
+)
+
+/** A user's TOTP enrolment and recovery codes. The shared secret is sealed
+ *  (`security/secretbox.ts`) because the server must read it back to compute
+ *  a code; the recovery codes are only ever compared, so they are hashed. */
+export const userMfa = pgTable(
+  'user_mfa',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    totpSecretSealed: text('totp_secret_sealed'),
+    /** Null while an enrolment is pending its first code. 2FA is enforced at
+     *  sign-in only once this is set. */
+    totpConfirmedAt: timestamp('totp_confirmed_at', { withTimezone: true }),
+    /** The last 30-second step a code was accepted for; a code for this step
+     *  or an earlier one is refused, so an observed code cannot be replayed. */
+    lastUsedStep: bigint('last_used_step', { mode: 'number' }),
+    recoveryCodeHashes: jsonb('recovery_code_hashes').$type<string[]>().notNull().default([]),
+  },
+  (t) => ({ perUser: uniqueIndex('user_mfa_org_user_idx').on(t.orgId, t.userId) }),
+)
+
+/** Registered passkeys / security keys (WebAuthn). */
+export const webauthnCredentials = pgTable(
+  'webauthn_credentials',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** base64url, as the authenticator reports it. Globally unique: one
+     *  authenticator credential belongs to one account. */
+    credentialId: text('credential_id').notNull(),
+    /** base64url COSE public key. */
+    publicKey: text('public_key').notNull(),
+    counter: bigint('counter', { mode: 'number' }).notNull().default(0),
+    transports: jsonb('transports').$type<string[]>().notNull().default([]),
+    deviceType: varchar('device_type', { length: 16 }),
+    backedUp: boolean('backed_up').notNull().default(false),
+    name: varchar('name', { length: 80 }),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byCredential: uniqueIndex('webauthn_credentials_credential_idx').on(t.credentialId),
+    byUser: index('webauthn_credentials_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
+/** Short-lived, single-use challenges for flows that start before a session
+ *  exists — a WebAuthn ceremony, an OIDC authorization request. Auth plane
+ *  only (`auth/context.ts`), like `otp_challenges`; not tenant-owned. */
+export const authChallenges = pgTable(
+  'auth_challenges',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    /** `webauthn_register` · `webauthn_login` · `sso`. */
+    purpose: varchar('purpose', { length: 24 }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }),
+    /** The WebAuthn challenge, or a SHA-256 of the OIDC `state`. */
+    challenge: text('challenge').notNull(),
+    /** Flow data: for SSO the organization the state was issued for (fixed
+     *  server-side at start), the nonce and the PKCE verifier; for a WebAuthn
+     *  registration the organization of the registering user. */
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({ byChallenge: index('auth_challenges_challenge_idx').on(t.purpose, t.challenge) }),
+)
+
+/** An organization's own OIDC identity provider — one per organization. The
+ *  client secret is sealed. `allowed_domains`, when non-empty, is an extra
+ *  gate on the verified email's domain. */
+export const orgIdentityProviders = pgTable(
+  'org_identity_providers',
+  {
+    ...tenant,
+    issuer: varchar('issuer', { length: 300 }).notNull(),
+    clientId: varchar('client_id', { length: 200 }).notNull(),
+    clientSecretSealed: text('client_secret_sealed'),
+    allowedDomains: jsonb('allowed_domains').$type<string[]>().notNull().default([]),
+    scopes: varchar('scopes', { length: 200 }).notNull().default('openid email profile'),
+    enabled: boolean('enabled').notNull().default(true),
+  },
+  (t) => ({ perOrg: uniqueIndex('org_identity_providers_org_idx').on(t.orgId) }),
+)
+
+/** A user's link to an external identity (`issuer` + `sub`). After the first
+ *  SSO sign-in matches a user by verified email, later ones match by this. */
+export const userIdentities = pgTable(
+  'user_identities',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    issuer: varchar('issuer', { length: 300 }).notNull(),
+    subject: varchar('subject', { length: 255 }).notNull(),
+  },
+  (t) => ({ bySubject: uniqueIndex('user_identities_org_subject_idx').on(t.orgId, t.issuer, t.subject) }),
+)
+
 /** Failed sign-in counters shared by every API instance (migration 0033).
  *
  *  Pre-tenant by nature, so no `org_id`; FORCE RLS with a platform-scope-only

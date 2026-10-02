@@ -49,6 +49,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/technicians.md`](endpoints/technicians.md) | API — technicians | generated |
 | [`endpoints/timeclock.md`](endpoints/timeclock.md) | API — timeclock | generated |
 | [`endpoints/vehicles.md`](endpoints/vehicles.md) | API — vehicles | generated |
+| [`PROVIDERS.md`](PROVIDERS.md) | External providers | authored |
 
 ## Canonical registers
 

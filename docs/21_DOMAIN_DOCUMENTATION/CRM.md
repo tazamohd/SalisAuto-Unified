@@ -12,11 +12,11 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 21 screens, 98 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 21 screens, 99 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -76,11 +76,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/crm/automation/rules/:id` | crm:e | explicit | — | **0** |
 | POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | explicit | — | **0** |
 | GET | `/api/v1/crm/automation/runs` | crm:v | explicit | — | **0** |
-| GET | `/api/v1/crm/campaigns` | crm:v | generated | — | 3 |
-| POST | `/api/v1/crm/campaigns` | crm:c | generated | — | 3 |
+| GET | `/api/v1/crm/campaigns` | crm:v | generated | — | 4 |
+| POST | `/api/v1/crm/campaigns` | crm:c | generated | — | 4 |
 | DELETE | `/api/v1/crm/campaigns/:id` | crm:d | generated | — | **0** |
 | GET | `/api/v1/crm/campaigns/:id` | crm:v | generated | — | **0** |
 | PATCH | `/api/v1/crm/campaigns/:id` | crm:e | generated | — | **0** |
+| GET | `/api/v1/crm/campaigns/:id/deliveries` | crm:v | explicit | — | **0** |
 | GET | `/api/v1/crm/campaigns/:id/history` | crm:v | explicit | — | **0** |
 | POST | `/api/v1/crm/campaigns/:id/send` | crm:e | explicit | — | **0** |
 | POST | `/api/v1/crm/campaigns/bulk-delete` | crm:d | generated | — | **0** |
@@ -209,7 +210,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **67 of 98 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **68 of 99 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

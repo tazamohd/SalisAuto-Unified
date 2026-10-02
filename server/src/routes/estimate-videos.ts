@@ -133,7 +133,7 @@ export function registerEstimateVideoRoutes(app: FastifyInstance, deps: Estimate
     requirePermission(principal, 'estimates', 'v')
     const { id } = request.params as { id: string }
     const row = await withTenant(deps.db, principal, (tx) => findOne(tx, videosDef(), id))
-    const stream = await deps.mediaStore.read(String(row.storageKey))
+    const stream = await deps.mediaStore.read(String(row.storageKey), principal.orgId)
     reply.header('content-type', String(row.mimeType))
     reply.header('content-disposition', 'inline')
     reply.header('cache-control', 'private, max-age=3600')
