@@ -133,8 +133,8 @@ const questions = `
   ${head2('faq-h', 'Questions', 'أسئلة', 'Asked before every demo.', 'تُسأل قبل كل عرض.', '', '')}
   ${faq([
     ['How long does it take to get started?', 'كم يستغرق البدء؟',
-     'Most workshops run their first job card within a day. Onboarding imports your customers, vehicles and parts, and sets up your roles before you start.',
-     'تُصدر معظم الورش أول بطاقة عمل خلال يوم. يستورد الإعداد عملاءك ومركباتك وقطعك، ويهيّئ أدوارك قبل أن تبدأ.'],
+     'The plan is a first job card on the first day. Onboarding imports your customers, vehicles and parts, and sets up your roles before you start.',
+     'الخطة أن تصدر الورشة أول بطاقة عمل في اليوم الأول. يستورد الإعداد عملاءك ومركباتك وقطعك، ويهيّئ أدوارك قبل أن تبدأ.'],
     ['Do I need to install anything?', 'هل أحتاج إلى تثبيت أي شيء؟',
      'No. SALIS AUTO runs in the browser on desktop and on a phone. There is nothing to install and nothing to update.',
      'لا. يعمل SALIS AUTO في المتصفح على الحاسوب وعلى الهاتف. لا شيء يُثبَّت ولا شيء يُحدَّث.'],

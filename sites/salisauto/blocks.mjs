@@ -162,7 +162,7 @@ export const DOMAINS = [
   ['Finance', 'المالية', ['ZATCA Phase 2 e-invoicing', 'الفوترة الإلكترونية للمرحلة الثانية'], ['VAT 15%', 'ضريبة القيمة المضافة ١٥٪'], ['Payments', 'المدفوعات'], ['Receivables', 'الذمم المدينة']],
   ['Accounting', 'المحاسبة', ['Chart of accounts', 'دليل الحسابات'], ['Journals from invoices', 'قيود من الفواتير'], ['Statements', 'القوائم المالية'], ['Bank reconciliation', 'التسوية البنكية']],
   ['CRM and marketing', 'إدارة العملاء والتسويق', ['Service reminders', 'تذكيرات الخدمة'], ['Campaigns: SMS, email, WhatsApp', 'حملات: رسائل، بريد، واتساب'], ['Loyalty', 'الولاء'], ['Leads', 'العملاء المحتملون']],
-  ['Administration', 'الإدارة', ['Organisation, branch, user', 'المنشأة، الفرع، المستخدم'], ['14 roles, 28 modules', '١٤ دوراً، ٢٨ وحدة'], ['Branch settings', 'إعدادات الفرع'], ['Audit log', 'سجل التدقيق']],
+  ['Administration', 'الإدارة', ['Organisation, branch, user', 'المنشأة، الفرع، المستخدم'], ['14 roles, 34 modules', '١٤ دوراً، ٣٤ وحدة'], ['Branch settings', 'إعدادات الفرع'], ['Audit log', 'سجل التدقيق']],
   ['Authentication', 'المصادقة', ['Password policy', 'سياسة كلمات المرور'], ['SMS OTP', 'رمز التحقق برسالة'], ['Session control', 'التحكم في الجلسات']],
   ['AI platform', 'منصة الذكاء الاصطناعي', ['Assistant', 'المساعد'], ['Knowledge base', 'قاعدة المعرفة'], ['Agents', 'الوكلاء'], ['Smart scheduling', 'الجدولة الذكية']],
   ['Parts and inventory', 'القطع والمخزون', ['Stock, minimums', 'المخزون، الحدود الدنيا'], ['Purchase orders', 'أوامر الشراء'], ['Supplier catalogues', 'كتالوجات الموردين'], ['Reservation, valuation', 'الحجز، التقييم']],
