@@ -380,6 +380,66 @@ reports — full write-up and raw logs in
   artifacts were produced that way and are void. `RELEASE_GATES.json` restored
   to the correctly-produced 13-PASS evaluation.
 
+## Sprint 3 (commit `4134f4c53`)
+
+### S3-2 — canScreen fails closed
+
+`app/src/data/rbac.ts`: an unmapped screen is now refused for every role; the
+only exceptions are the 28 enumerated `SIGNED_IN_ONLY` design-reference pages
+(25 `UI.*` + Index, FlowSpec, RBACSpec), and those are **staff scopes only**
+— `self` and `external` are refused because RBACSpec renders the whole
+permission matrix (conservative default taken in-session; loosening is a
+one-line scope-check change). `audit-unmapped-screens.mjs --check` is armed
+with the same list and now exits 0. Four tests that pinned the old fail-open
+default were re-pinned to the new deliberate behaviour (rbac-matrix ×2,
+unit/rbac ×2) — inverted, not weakened; plus the new
+`canscreen-fail-closed.test.ts`.
+
+### S3-1 — 142 screens mapped, 2 remaps
+
+`project/gms-data.js` + hand-synced `app/src/data/generated/rbac.ts`
+(S3-1 block added to the exception header): SCREEN_MODULE 195 → 337 keys.
+Audit before/after: unmapped 170 → **28, all REFERENCE_ONLY; notAllowlisted
+0**. Distribution: portalcustomer 22, accounting 19, procurement 11,
+dashboard 10 (incl. Portal-Dashboard/-Communications pinned to staff per the
+staff-only portal_* decision), admin 9, network 9, ai 9, crm 8, inventory 8,
+jobcards 7, technicians 6, settings 6, vehicles 6, execreports 5, portaltech
+2, and 1 each departments/invoices/customers/appointments/portalsupplier.
+Remaps: Client-Portal-Appointments and Client-Portal-Vehicles →
+portalcustomer (self-scope confinement had locked customers out).
+
+### S3-3 — 11 mutation screens gated
+
+Action-level `can()` checks (hide, never disable-for-role) on AccountsPayable,
+RefundManagement, AutomationRules, Backup, DataBackup, DataImportExport,
+ModelSettings, BankReconciliation, DeclinedJobs, WorkshopDelivery,
+WorkshopInspection — each verified against the server route's actual guard
+(notably: AutomationRules is `aiadmin` not crm, per `routes/ai.ts:383/422/447`;
+Backup drills are `superadmin:c` + owner; DeclinedJobs is `estimates:e` via
+the generic collection; export buttons gate on each entity module's `x`, not
+`admin:x`, matching `collections.ts:239`). New
+`action-gating-rbac.test.tsx` (9 tests); server `authority`/`standing`
+row-logic kept intact alongside the role gate.
+
+### Sprint 3 verification (raw outputs)
+
+- canScreen suites (rbac-matrix, unit/rbac, canscreen-fail-closed,
+  route-shells-parser): **2732/2732**.
+- Touched-screen regression (new file + route-smoke + 9 existing suites):
+  **301/301**; `npm run gates` exit 0 (i18n 5154/5154, a11y 0, tokens 0
+  forbidden, ratchet untouched); logical-css and a11y-copy clean.
+- Server after mapping changes (`TEST_DATABASE=salis_s3_validate`):
+  rbac-parity + authz-matrix **24/24**.
+- Full app suite: 9 failed / 4913 passed — **zero Sprint-3 regressions**:
+  4 Arabic-coverage + 2 CashFlow + route-shells/mobile-version are the
+  Sprint-0 baseline set; the rest are other sessions' in-flight features
+  (Inventory auto-reorder, SMS connectors) outgrowing stale expectations plus
+  unresolved `leaflet`/`simple-icons` imports — the origin/main merge added
+  dependencies and `npm install` has not been run since.
+- App typecheck: 5 pre-existing errors, all in other sessions' uncommitted
+  files (GarageMap/leaflet, vehicle-catalog/simple-icons, insurance contract
+  entities) — none in Sprint 3 files.
+
 ## S0-3 — Parser-flagged endpoint disposition
 
 **Result: 41/41 dispositioned, 0 DEFECTS.** Every flagged endpoint has a
