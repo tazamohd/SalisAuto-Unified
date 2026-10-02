@@ -148,3 +148,15 @@ CREATE POLICY r_self ON "notification_preferences" AS RESTRICTIVE FOR ALL
 --> statement-breakpoint
 CREATE TRIGGER notification_preferences_bump_version BEFORE UPDATE ON "notification_preferences"
   FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+
+-- `r_external` (0059_portal_scopes): every RLS table carries one, so a supplier
+-- (`external`) is narrowed explicitly rather than by omission. A supplier login
+-- has the same own-row view of its push registrations as any other user.
+CREATE POLICY r_external ON "device_tokens" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'external' OR user_id = app_user() OR token = app_device_token())
+  WITH CHECK (app_scope() <> 'external' OR user_id = app_user());
+--> statement-breakpoint
+CREATE POLICY r_external ON "notification_preferences" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'external' OR user_id = app_user())
+  WITH CHECK (app_scope() <> 'external' OR user_id = app_user());

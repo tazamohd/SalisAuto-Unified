@@ -87,6 +87,14 @@ const LogoutConfirmation = lazyNamed(
   'LogoutConfirmation'
 )
 
+/** The customer-approval page. Reached from the one-time link in an SMS, so it
+ *  renders with no shell and no role check: the token in the query string is
+ *  the only credential, and the server decides whether it is good. */
+const EstimateApproval = lazyNamed(
+  () => import('@/screens/public/EstimateApproval'),
+  'EstimateApproval'
+)
+
 /** Screens that render without the app shell and without a role check —
  *  the auth chain and the terminal-state pages. */
 const PUBLIC_SCREENS: Record<string, ComponentType> = {
@@ -662,6 +670,12 @@ export function AppRoutes() {
             </RequireAccess>
           }
         />
+
+        {/* The customer-approval link target. Ungated by design — a customer
+            opening it from an SMS has no session, and `RequireAccess` would
+            bounce them to /login. The token is the credential; an absent,
+            unknown, expired or spent one renders its own honest state. */}
+        <Route path="/estimate-approval" element={<EstimateApproval />} />
 
         {/* Routes the design references but SCREEN_MAP doesn't list. */}
         <Route path="/customer-app" element={<Navigate to="/customer-app/home" replace />} />

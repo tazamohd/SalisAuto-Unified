@@ -27,7 +27,8 @@
  */
 import { createReadStream } from 'node:fs'
 import { mkdir, stat, unlink, writeFile } from 'node:fs/promises'
-import { isAbsolute, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Readable } from 'node:stream'
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
@@ -106,7 +107,12 @@ export interface MediaStore {
 /** Resolves a configured `MEDIA_STORAGE_DIR` (relative or absolute) against
  *  the server package root, the same way `env.ts` resolves `.env`. */
 function resolveDir(configuredDir: string): string {
-  const here = new URL('.', import.meta.url).pathname
+  /* `fileURLToPath`, not `URL.pathname`. On Windows the latter yields
+   * `/C:/Users/…`, which `resolve` then reads as a relative segment and turns
+   * into `C:\C:\Users\…` — every upload failed with ENOENT and every
+   * inspection-media test 500'd, on Windows only. `env.ts` and
+   * `scripts/migrate.ts` already spell it this way. */
+  const here = dirname(fileURLToPath(import.meta.url))
   const packageRoot = resolve(here, '..', '..')
   return isAbsolute(configuredDir) ? configuredDir : resolve(packageRoot, configuredDir)
 }
@@ -157,7 +163,14 @@ export function createLocalMediaStore(configuredDir: string): MediaStore {
  *  server-generated and never taken from a request. */
 function safePath(root: string, storageKey: string): string {
   const resolved = resolve(root, storageKey)
-  if (resolved !== root && !resolved.startsWith(`${root}/`)) {
+  /* Containment is asked of `path`, not of string concatenation. A
+   * `${root}/` prefix test assumes the separator is a forward slash, so on
+   * Windows — where `resolve` returns `C:\…\media\org\file.jpg` against a
+   * root of `C:\…\media` — every legitimate key looked like an escape
+   * attempt and every read 400'd. `relative` answers the actual question:
+   * does getting from root to resolved require climbing out of it? */
+  const offset = relative(root, resolved)
+  if (offset !== '' && (offset.startsWith('..') || isAbsolute(offset))) {
     throw badRequest('Invalid storage key.', 'storageKey')
   }
   return resolved
