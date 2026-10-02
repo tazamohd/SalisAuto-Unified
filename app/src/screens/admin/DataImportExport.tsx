@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -98,6 +99,7 @@ export function DataImportExport() {
    *  same entity, with no problems. Anything else and Import stays disabled. */
   const [checked, setChecked] = useState<{ entity: ImportEntityKey; csv: string; result: ImportResultView } | null>(null)
   const [committed, setCommitted] = useState<ImportResultView | null>(null)
+  const [lastExport, setLastExport] = useState<ImportEntityKey>('customers')
 
   const dryRun = useMutation({
     mutationFn: (input: { entity: ImportEntityKey; csv: string }) => dataTransferApi!.importCsv(input.entity, input.csv, true),
@@ -212,11 +214,26 @@ export function DataImportExport() {
       <p className="m-0 text-[12px] text-muted">
         {t('Import is enabled only after a dry run of the same file finds no problems. It is all-or-nothing: if any row fails, nothing is imported.')}
       </p>
-      {dryRun.error ? (
-        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">{dryRun.error.message}</p>
-      ) : null}
-      {commit.error ? (
-        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">{commit.error.message}</p>
+      {dryRun.isPending || commit.isPending ? (
+        <Loading label={t('Checking file…')} />
+      ) : dryRun.error ? (
+        <ErrorState
+          title={t('Import failed')}
+          description={dryRun.error.message}
+          onRetry={() => csv !== null && dryRun.mutate({ entity, csv })}
+        />
+      ) : commit.error ? (
+        <ErrorState
+          title={t('Import failed')}
+          description={commit.error.message}
+          onRetry={() => csv !== null && commit.mutate({ entity, csv })}
+        />
+      ) : !csv && !checked && !committed ? (
+        <EmptyState
+          icon="FileUp"
+          title={t('Select a CSV file to check')}
+          description={t('Choose a file, run a dry run, then import if the check is clean.')}
+        />
       ) : null}
       {committed ? <ResultPanel result={committed} /> : checked && checked.entity === entity ? <ResultPanel result={checked.result} /> : null}
     </Card>
@@ -234,15 +251,24 @@ export function DataImportExport() {
             key={key}
             variant="outline"
             disabled={!live || exporter.isPending}
-            onClick={() => exporter.mutate(key)}
+            onClick={() => {
+              setLastExport(key)
+              exporter.mutate(key)
+            }}
           >
             <Icon name="Download" size={15} />
             {t(ENTITY_LABEL[key])}
           </Button>
         ))}
       </div>
-      {exporter.error ? (
-        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">{exporter.error.message}</p>
+      {exporter.isPending ? (
+        <Loading inline label={t('Exporting')} />
+      ) : exporter.error ? (
+        <ErrorState
+          title={t('Export failed')}
+          description={exporter.error.message}
+          onRetry={() => exporter.mutate(lastExport)}
+        />
       ) : null}
     </Card>
   )

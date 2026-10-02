@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-10-03",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only lifecycles marked DECLARED_TRANSITION_TABLE have machine-readable legal transitions. STATE_SET_ONLY entries have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 60,
+    "machines": 77,
     "withDeclaredTransitions": 39,
-    "stateSetOnly": 21
+    "stateSetOnly": 38
   },
   "machines": [
     {
@@ -1980,6 +1980,304 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/franchise.ts"
+    },
+    {
+      "id": "SM-NS3-PROCUREMENT-reorderRuleStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns3-procurement",
+      "name": "reorderRuleStatus",
+      "statement": null,
+      "states": [
+        "active",
+        "paused",
+        "triggered"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns3-procurement.ts"
+    },
+    {
+      "id": "SM-NS3-PROCUREMENT-shipmentStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns3-procurement",
+      "name": "shipmentStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "in_transit",
+        "delivered",
+        "cancelled"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns3-procurement.ts"
+    },
+    {
+      "id": "SM-NS3-PROCUREMENT-partsNetworkQuoteStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns3-procurement",
+      "name": "partsNetworkQuoteStatus",
+      "statement": null,
+      "states": [
+        "requested",
+        "quoted",
+        "accepted",
+        "declined",
+        "expired"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns3-procurement.ts"
+    },
+    {
+      "id": "SM-NS3-PROCUREMENT-purchaseTaskStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns3-procurement",
+      "name": "purchaseTaskStatus",
+      "statement": null,
+      "states": [
+        "open",
+        "in_progress",
+        "done",
+        "cancelled"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns3-procurement.ts"
+    },
+    {
+      "id": "SM-NS4-FINANCE-BI-budgetStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns4-finance-bi",
+      "name": "budgetStatus",
+      "statement": null,
+      "states": [
+        "draft",
+        "approved",
+        "closed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns4-finance-bi.ts"
+    },
+    {
+      "id": "SM-NS4-FINANCE-BI-capitalAssetStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns4-finance-bi",
+      "name": "capitalAssetStatus",
+      "statement": null,
+      "states": [
+        "active",
+        "disposed",
+        "under_review"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns4-finance-bi.ts"
+    },
+    {
+      "id": "SM-NS4-FINANCE-BI-lossEntryStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns4-finance-bi",
+      "name": "lossEntryStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "confirmed",
+        "reversed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns4-finance-bi.ts"
+    },
+    {
+      "id": "SM-NS4-FINANCE-BI-kpiStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns4-finance-bi",
+      "name": "kpiStatus",
+      "statement": null,
+      "states": [
+        "on_track",
+        "at_risk",
+        "behind",
+        "exceeded"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns4-finance-bi.ts"
+    },
+    {
+      "id": "SM-NS5-CUSTOMER-COMPLIANCE-clientReminderStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns5-customer-compliance",
+      "name": "clientReminderStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "sent",
+        "cancelled"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns5-customer-compliance.ts"
+    },
+    {
+      "id": "SM-NS5-CUSTOMER-COMPLIANCE-clientReviewStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns5-customer-compliance",
+      "name": "clientReviewStatus",
+      "statement": null,
+      "states": [
+        "open",
+        "resolved",
+        "flagged"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns5-customer-compliance.ts"
+    },
+    {
+      "id": "SM-NS5-CUSTOMER-COMPLIANCE-isoQualityStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns5-customer-compliance",
+      "name": "isoQualityStatus",
+      "statement": null,
+      "states": [
+        "compliant",
+        "non_compliant",
+        "in_progress",
+        "pending_audit"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns5-customer-compliance.ts"
+    },
+    {
+      "id": "SM-NS5-CUSTOMER-COMPLIANCE-qualityControlStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns5-customer-compliance",
+      "name": "qualityControlStatus",
+      "statement": null,
+      "states": [
+        "passed",
+        "failed",
+        "pending",
+        "rework"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns5-customer-compliance.ts"
+    },
+    {
+      "id": "SM-NS5-CUSTOMER-COMPLIANCE-technicianDocStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns5-customer-compliance",
+      "name": "technicianDocStatus",
+      "statement": null,
+      "states": [
+        "current",
+        "archived",
+        "draft"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns5-customer-compliance.ts"
+    },
+    {
+      "id": "SM-NS5-CUSTOMER-COMPLIANCE-technicianPartStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns5-customer-compliance",
+      "name": "technicianPartStatus",
+      "statement": null,
+      "states": [
+        "requested",
+        "issued",
+        "returned",
+        "consumed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns5-customer-compliance.ts"
+    },
+    {
+      "id": "SM-NS5-CUSTOMER-COMPLIANCE-technicianSoftwareLicenseStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns5-customer-compliance",
+      "name": "technicianSoftwareLicenseStatus",
+      "statement": null,
+      "states": [
+        "active",
+        "expired",
+        "trial"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns5-customer-compliance.ts"
+    },
+    {
+      "id": "SM-NS5-CUSTOMER-COMPLIANCE-complianceStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns5-customer-compliance",
+      "name": "complianceStatus",
+      "statement": null,
+      "states": [
+        "compliant",
+        "non_compliant",
+        "in_progress",
+        "not_applicable"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns5-customer-compliance.ts"
+    },
+    {
+      "id": "SM-NS5-CUSTOMER-COMPLIANCE-environmentalStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ns5-customer-compliance",
+      "name": "environmentalStatus",
+      "statement": null,
+      "states": [
+        "compliant",
+        "non_compliant",
+        "monitoring"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ns5-customer-compliance.ts"
     },
     {
       "id": "SM-OEM-SUBSCRIPTION-oemSubscriptionStatus",
