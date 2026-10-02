@@ -386,6 +386,13 @@
       "when": 1792763800000,
       "tag": "0054_organization_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1792850200000,
+      "tag": "0055_integrations_h5",
+      "breakpoints": true
     }
   ]
 }

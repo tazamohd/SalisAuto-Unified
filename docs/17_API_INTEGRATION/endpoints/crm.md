@@ -10,7 +10,7 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 78 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 79 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,11 +19,12 @@
 | PATCH | `/api/v1/crm/automation/rules/:id` | crm:e | token | — | — | — | `server/src/routes/marketing-automation.ts` |
 | POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | token | — | — | — | `server/src/routes/marketing-automation.ts` |
 | GET | `/api/v1/crm/automation/runs` | crm:v | token | — | — | — | `server/src/routes/marketing-automation.ts` |
-| GET | `/api/v1/crm/campaigns` | crm:v | token | `campaigns` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/crm/campaigns` | crm:c | token | `campaigns` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/crm/campaigns` | crm:v | token | `campaigns` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/crm/campaigns` | crm:c | token | `campaigns` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/crm/campaigns/:id` | crm:d | token | `campaigns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/campaigns/:id` | crm:v | token | `campaigns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/crm/campaigns/:id` | crm:e | token | `campaigns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/crm/campaigns/:id/deliveries` | crm:v | token | — | — | — | `server/src/routes/messaging.ts` |
 | GET | `/api/v1/crm/campaigns/:id/history` | crm:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/crm/campaigns/:id/send` | crm:e | token | — | — | — | `server/src/routes/crm.ts` |
 | POST | `/api/v1/crm/campaigns/bulk-delete` | crm:d | token | `campaigns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
