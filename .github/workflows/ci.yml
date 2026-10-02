@@ -107,6 +107,12 @@ jobs:
       - name: Native app pages tell the truth
         run: npm run check-native
 
+      # The App Store / Google Play listing (app/fastlane/): field limits,
+      # both languages, and a privacy label derived from the code that
+      # collects each item rather than asserted beside it.
+      - name: Store listing and privacy label match the app
+        run: npm run check-store
+
       - name: Upload the gap report
         if: always()
         uses: actions/upload-artifact@v4
@@ -537,6 +543,15 @@ jobs:
         working-directory: server
 
       - run: npm run typecheck
+        working-directory: server
+
+      # Journal, files and snapshots in step, and `drizzle-kit generate` with
+      # nothing left to write. Needs no database. Its twin, schema.ts against
+      # the database the migrations build, is tests/schema-parity.test.ts in
+      # the job below. This gate existed once, was dropped as "unwired", and
+      # the snapshots froze at 0021 for the next eight migrations.
+      - name: Migrations and snapshots are in step
+        run: npm run check-migrations
         working-directory: server
 
   server-test:

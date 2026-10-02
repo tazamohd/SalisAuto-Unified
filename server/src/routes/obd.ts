@@ -27,11 +27,13 @@ import {
 } from '../integrations/obd'
 import type { IntegrationConfig } from '../integrations/config'
 import { messagingStatus, type MessagingTransport } from '../integrations/messaging'
+import { pushStatus, type PushTransport } from '../notify/push'
 import { presentRow, type RouteDeps } from './collections'
 
 export interface ObdRouteDeps extends RouteDeps {
   bridge: ObdBridge
   messaging: MessagingTransport
+  push: PushTransport
   config: IntegrationConfig
   /** The other integrations' status rows (payments, messaging channels,
    *  email, storage), so one endpoint answers "what is live here". */
@@ -195,6 +197,7 @@ export function registerObdRoutes(app: FastifyInstance, deps: ObdRouteDeps): voi
         obdStatus(deps.config, deps.bridge),
         otp,
         messagingStatus(deps.config, deps.messaging),
+        pushStatus(deps.config, deps.push),
         ...(deps.extraStatuses?.() ?? []),
       ],
     }

@@ -115,6 +115,8 @@ import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/mes
 import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
 import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
 import { mediaStoreFor, storageStatus } from './storage/media'
+import { pushTransportFor, type PushTransport } from './notify/push'
+import { registerPushRoutes } from './routes/push'
 // ── BLK-013 wave 2 · pack AC ──
 import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
 import { visionScorerFor, type VisionScorer } from './integrations/vision'
@@ -266,6 +268,10 @@ export interface AppDeps {
    *  otherwise it comes from `MESSAGING_TRANSPORT`, whose default refuses
    *  rather than pretending a campaign was dispatched. */
   messagingTransport?: MessagingTransport
+  /** Overrides the push transport. Only the test suite passes one; otherwise
+   *  it comes from `PUSH_TRANSPORT`, whose default writes the inbox row and
+   *  reports every push as skipped. */
+  pushTransport?: PushTransport
   /** Overrides the integration environment (`integrations/config.ts`). Only
    *  the test suite passes one, to switch ZATCA to the local Fatoora mock
    *  without mutating `process.env` under other suites. */
@@ -419,6 +425,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
   const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
   const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
+  const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
 
   /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
    * Unifonic, email codes and recovery links by SMTP — each only when its own
@@ -707,6 +714,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db: deps.db,
         bridge: obdBridge,
         messaging: messagingTransport,
+        push: pushTransport,
         config: integrationConfig,
         extraStatuses: () => [
           paymentsStatus(integrationConfig, paymentGateway),
@@ -740,6 +748,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerProcurementReportRoutes(api, { db: deps.db })
       registerPredictiveRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
+      registerPushRoutes(api, { db: deps.db, push: pushTransport })
       registerAiRoutes(api, { db: deps.db, config: aiConfig, model: modelClient, automation, root: app })
       registerProductReportRoutes(api, { db: deps.db })
       /* ── BLK-013 pack S: accounts payable & refunds ── */

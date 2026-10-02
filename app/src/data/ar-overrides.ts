@@ -14,11 +14,37 @@
 // estimate = عرض سعر. Brand names, env vars and units (SALIS AUTO, SAR,
 // VITE_API_URL, YYYY-MM, ZATCA, OBD, IFRS, API) are left verbatim.
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── Account deletion (App Store 5.1.1(v), 2026-09) ─────────────────────────
+  "Delete account": "حذف الحساب",
+  "Delete my account": "حذف حسابي",
+  "Permanently delete my account": "حذف حسابي نهائياً",
+  "Enter your password to confirm": "أدخل كلمة المرور للتأكيد",
+  "Deleting your account signs you out on every device, stops notifications, and erases your name, email and password from it. It cannot be undone.":
+    "حذف حسابك يسجّل خروجك من جميع الأجهزة، ويوقف الإشعارات، ويمحو اسمك وبريدك الإلكتروني وكلمة المرور منه. لا يمكن التراجع عن ذلك.",
+  "Your workshop keeps the records it must keep, such as invoices and your service history. To have those removed, ask your workshop.":
+    "تحتفظ ورشتك بالسجلات التي يلزمها الاحتفاظ بها، مثل الفواتير وسجل الصيانة. لإزالتها، تواصل مع ورشتك.",
+  "This demo has no account to delete.": "لا يوجد حساب لحذفه في هذا العرض التجريبي.",
+  "Your account was not deleted": "لم يُحذف حسابك",
+  "You have been signed out on every device.": "تم تسجيل خروجك من جميع الأجهزة.",
+  "That password is incorrect.": "كلمة المرور غير صحيحة.",
+  "You are the only owner of this workshop. Make another user an owner before deleting your account.":
+    "أنت المالك الوحيد لهذه الورشة. اجعل مستخدماً آخر مالكاً قبل حذف حسابك.",
+  "Your account could not be deleted.": "تعذّر حذف حسابك.",
+
+  // ── Push notifications opt-in (MB2, 2026-09) ───────────────────────────────
+  "Get workshop alerts on this phone": "استلم تنبيهات الورشة على هذا الجوال",
+  "We will tell you when a job, appointment, invoice or stock item needs you. The alert only says what kind of update it is — the details stay inside the app.":
+    "سننبهك عندما يحتاجك أمر عمل أو موعد أو فاتورة أو صنف في المخزون. يذكر التنبيه نوع التحديث فقط، وتبقى التفاصيل داخل التطبيق.",
+  "You can change this any time in Settings.": "يمكنك تغيير ذلك في أي وقت من الإعدادات.",
+  "Allow notifications": "السماح بالإشعارات",
+  "Not now": "ليس الآن",
+  "Alerts about jobs, appointments, invoices and stock, once you allow them. The alert names the kind of update, never its details — those open inside the app after you sign in.":
+    "تنبيهات عن أوامر العمل والمواعيد والفواتير والمخزون بعد أن تسمح بها. يذكر التنبيه نوع التحديث فقط دون تفاصيله، وتُفتح التفاصيل داخل التطبيق بعد تسجيل الدخول.",
+
   // ── MB3: camera capture, barcode and VIN scanning (2026-09) ─────────────────
   "Camera access is off": "الوصول إلى الكاميرا متوقف",
   "Turn on camera access for SALIS AUTO in your device settings, then try again.": "فعّل الوصول إلى الكاميرا لتطبيق SALIS AUTO من إعدادات جهازك، ثم حاول مرة أخرى.",
   "Allow camera access": "السماح بالوصول إلى الكاميرا",
-  "Not now": "ليس الآن",
   "SALIS AUTO uses the camera to photograph the vehicle, so its condition is on record with the job. Photos go only to this job card.": "يستخدم SALIS AUTO الكاميرا لتصوير المركبة، ليُوثَّق وضعها مع أمر العمل. تُحفظ الصور في بطاقة العمل هذه فقط.",
   "SALIS AUTO uses the camera to read a barcode or VIN label, so you do not have to type it. Nothing is recorded or saved from the camera while scanning.": "يستخدم SALIS AUTO الكاميرا لقراءة الباركود أو ملصق رقم الهيكل (VIN) حتى لا تضطر إلى كتابته. لا يُسجَّل ولا يُحفظ أي شيء من الكاميرا أثناء المسح.",
   "Could not take the photo": "تعذّر التقاط الصورة",
@@ -4474,7 +4500,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Zoom out": "تصغير",
   "a biometric plugin and a decision about what it may unlock": "إضافة للقياسات الحيوية وقرار بما يُسمح لها بفتحه",
   "a local store for records and a sync layer to reconcile them": "مخزن محلي للسجلات وطبقة مزامنة توفّق بينها",
-  "a push plugin plus Firebase and Apple push credentials": "إضافة للإشعارات مع بيانات اعتماد Firebase وApple",
   "accounting, CRM, HR, procurement, and the customer, technician, supplier": "والمحاسبة، وإدارة العملاء، والموارد البشرية، والمشتريات، وبوابات العميل والفني والمورّد",
   "across branches": "عبر الفروع",
   "active": "نشط",
