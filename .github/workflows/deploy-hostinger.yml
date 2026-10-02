@@ -1,56 +1,63 @@
 name: Deploy company site to Hostinger
 
+# Gated on CI: this runs only after the `CI` workflow has finished green on a
+# push to main, and it deploys exactly the commit CI tested (`head_sha`), never
+# whatever main has moved on to since. A red main ships nothing.
+#
+# `workflow_run` cannot filter on paths, so the job checks for itself whether
+# the tested commit touched site/ (or this file) against its first parent —
+# the whole of a merged pull request — and skips the upload otherwise. A manual
+# dispatch always deploys the dispatched ref.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths:
-      - "site/**"
-      - ".github/workflows/deploy-hostinger.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: hostinger-deploy
   cancel-in-progress: true
 
 jobs:
-  # Salisco company site (site/) is a separate static page — no build step,
-  # and deployed to its own subpath so it never touches the SalisAuto
-  # app's files at the domain root. Override HOSTINGER_SITE_SERVER_DIR
-  # (repo/org variable) if it should live somewhere else, e.g. a
-  # different subdomain's document root.
+  # The Saleisco company site (site/) is a static page — no build step — and
+  # is deployed to its own subpath so it never touches anything else on the
+  # Hostinger account. Override HOSTINGER_SITE_SERVER_DIR (repo/org variable)
+  # if it should live somewhere else, e.g. a different subdomain's document
+  # root.
   #
-  # The SalisAuto app itself (app/) is deployed via Vercel (project
-  # sl-cl-ne, auto-deploying on push to main) — not through this
-  # workflow. It used to have its own job here, but that duplicated
-  # Vercel's existing, working deployment.
+  # The SALIS AUTO app itself (app/) is deployed by Vercel, which builds it on
+  # push to main (projects `salisauto-unified`, serving salisauto.app, and
+  # `salisauto-app`) — not through this workflow.
   deploy-site:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
 
-      # TEMPORARY — the FTP upload below keeps failing with
-      # "getaddrinfo EAI_AGAIN" (DNS resolution failure for the FTP
-      # hostname) even after the HOSTINGER_FTP_SERVER secret was
-      # reportedly updated twice. GitHub masks the secret's literal
-      # value in logs, so this reports only length/shape signals plus
-      # whether the runner's own resolver can actually resolve it —
-      # the same DNS step Node.js performs — without ever printing the
-      # value itself. Remove once the upload succeeds.
-      - name: Debug — inspect FTP server hostname shape and resolvability
+      - name: Did this commit change the site?
+        id: changed
         run: |
-          v="${{ secrets.HOSTINGER_FTP_SERVER }}"
-          echo "length: ${#v} chars"
-          echo "dot count: $(echo -n "$v" | tr -cd '.' | wc -c)"
-          echo "starts with http:// or https://: $(echo "$v" | grep -qi '^https\?://' && echo yes || echo no)"
-          echo "contains whitespace: $(echo "$v" | grep -q '[[:space:]]' && echo yes || echo no)"
-          echo "contains a slash: $(echo "$v" | grep -q '/' && echo yes || echo no)"
-          if getent hosts "$v" > /dev/null 2>&1; then
-            echo "getent hosts resolution: SUCCESS"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet HEAD^1 HEAD -- site/ .github/workflows/deploy-hostinger.yml; then
+            echo "No change under site/ in this commit; nothing to deploy."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
           else
-            echo "getent hosts resolution: FAILED (exit $?)"
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Upload site/ to Hostinger
+        if: steps.changed.outputs.deploy == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.HOSTINGER_FTP_SERVER }}

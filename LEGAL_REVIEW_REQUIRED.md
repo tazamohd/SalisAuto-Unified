@@ -143,10 +143,11 @@ structured `Offer` with all of those fields, not just a headline and a badge.
 
 ## Related: origin domain
 
-`app/public/sitemap.xml` and `robots.txt` reference `https://salisauto.sa` as the
-canonical origin. That domain's ownership/DNS is not confirmed anywhere in this
-repository. Confirm the production domain before launch — canonical URLs, Open Graph
-URLs, and the sitemap all assume it.
+`app/public/sitemap.xml`, `robots.txt`, `usePageMeta.ts` (canonical and Open Graph
+URLs) and the structured data in `Services.tsx` / `Contact.tsx` use `https://salisauto.app`
+as the canonical origin. That is the production domain attached to the Vercel project that
+builds `app/` (`salisauto-unified`: `salisauto.app`, `www.salisauto.app`), verified
+2026-09-26. The contact e-mail in item 4 still uses `salisauto.sa`, which remains unconfirmed.
 
 ## Privacy Policy v1.2 (2026-09-26) — new clauses awaiting review
 

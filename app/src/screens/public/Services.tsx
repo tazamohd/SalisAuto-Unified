@@ -69,7 +69,7 @@ export function PublicServices() {
       '@context': 'https://schema.org',
       '@type': 'AutoRepair',
       name: 'SALIS AUTO',
-      url: 'https://salisauto.sa/public-portal/services',
+      url: 'https://salisauto.app/public-portal/services',
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'Workshop Services',
