@@ -1,51 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { LIVE_API, apiGet, apiToken, signInLive } from './helpers'
 
-/** Pack AJ (BLK-013 wave 2), end to end against the real API. The two writes
- *  these screens lead to — accepting a technician recommendation, and applying
- *  a price suggestion — are a person's ordinary updates, and each is read back
- *  from the API so the assertion is about the database, not the toast. The
- *  read-only screens are checked to mount on their feature-map routes with the
- *  method stated and unset parameters named by decision. */
-
-type Ranking = {
-  job: { _id: string; code: string; assignedTechId: string | null }
-  candidates: { id: string; name: string; rank: number; current?: boolean }[]
-}
-
-test('accepting a recommendation assigns the job through the job-card update', async ({ page }) => {
-  const manager = 'manager@salisauto.sa'
-  const token = await apiToken(page, manager)
-  await signInLive(page, manager)
-  await page.goto('/smart-assignment')
-  await expect(page.getByRole('heading', { name: 'Smart Assignment' }).first()).toBeVisible()
-  await expect(page.getByText(/ranked by a stated sort, not a score/)).toBeVisible()
-
-  /* Unassigned jobs list first; take the first one offered. */
-  const recommend = page.getByRole('button', { name: /^Recommend a technician for / }).first()
-  await expect(recommend).toBeVisible()
-  const code = ((await recommend.getAttribute('aria-label')) ?? '').replace('Recommend a technician for ', '')
-  expect(code).not.toBe('')
-  await recommend.click()
-
-  const ranked = page.getByRole('table', { name: 'Ranked technicians' })
-  await expect(ranked).toBeVisible()
-  /* Specialties are not configured on a fresh database: the screen says so. */
-  await expect(page.getByText('D-208')).toBeVisible()
-
-  const before = await apiGet<Ranking>(page, token, `/predictive/assignment/${code}`)
-  expect(before.job.assignedTechId).toBeNull()
-  /* The top-ranked technician other than the demo technician, whose own job
-   * list another live spec reads. */
-  const chosen = before.candidates.find((c) => c.name !== 'Saeed Al-Zahrani')!
-  await ranked.getByRole('button', { name: `Assign ${chosen.name}` }).click()
-  await expect(page.getByText('Technician assigned')).toBeVisible()
-
-  const job = await apiGet<{ assignedTechId: string | null }>(page, token, `/jobs/${code}`)
-  expect(job.assignedTechId).toBe(chosen.id)
-  const after = await apiGet<Ranking>(page, token, `/predictive/assignment/${code}`)
-  expect(after.candidates.find((c) => c.current)?.id).toBe(chosen.id)
-})
+/** Pack AJ pricing (BLK-013 wave 2), end to end against the real API. The
+ *  write the Price Optimizer leads to — applying a price suggestion — is a
+ *  person's ordinary part update, read back from the API so the assertion is
+ *  about the database, not the toast. Dynamic Pricing is checked to mount on
+ *  its feature-map route with the method stated. (Forecasting,
+ *  recommendation, assignment, scheduling and routing are main's batch-8 and
+ *  workshop screens, covered by main's own live lane.) */
 
 test('a price suggestion changes nothing until a person saves it', async ({ page }) => {
   /* The owner: the band is a `settings` decision (owner, manager), and the
@@ -102,21 +64,9 @@ test('a price suggestion changes nothing until a person saves it', async ({ page
   expect(restore.status()).toBe(200)
 })
 
-test('the read-only screens mount on their feature-map routes and state their method', async ({ page }) => {
+test('Dynamic Pricing mounts on its feature-map route and states its method', async ({ page }) => {
   await signInLive(page, 'owner@salisauto.sa')
-  const screens: [string, string, RegExp][] = [
-    ['/smart-inventory-forecasting', 'Smart Inventory Forecasting', /D-200/],
-    ['/smart-parts-recommendations', 'Smart Parts Recommendations', /D-204/],
-    ['/smart-parts-recommender', 'Smart Parts Recommender', /Choose a job card to see suggested parts/],
-    ['/predictive-maintenance', 'Predictive Maintenance', /no odometer reading is recorded/],
-    ['/predictive-diagnostics', 'Predictive Diagnostics', /no likelihood or failure window is predicted/],
-    ['/ai-scheduling', 'AI Scheduling', /D-209/],
-    ['/dynamic-pricing', 'Dynamic Pricing', /Gross margin on the sell price/],
-    ['/routing-optimizer', 'Routing Optimizer', /no geocoding or maps service is connected/],
-  ]
-  for (const [route, heading, text] of screens) {
-    await page.goto(route)
-    await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible()
-    await expect(page.getByText(text).first()).toBeVisible()
-  }
+  await page.goto('/dynamic-pricing')
+  await expect(page.getByRole('heading', { name: 'Dynamic Pricing' }).first()).toBeVisible()
+  await expect(page.getByText(/Gross margin on the sell price/).first()).toBeVisible()
 })

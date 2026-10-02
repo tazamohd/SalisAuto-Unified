@@ -54,19 +54,25 @@ test('Client Portal Profile saves the customer’s own phone and preferences', a
 })
 
 test('Reviews & Chat rates a finished job and writes on the review’s thread', async ({ page }) => {
-  /* A finished job for this customer, opened by the workshop, so there is
-   * something to review. */
+  /* A finished job for this customer, so there is something to review. It is
+   * finished the only way a job card can be: opened at check-in, then moved
+   * through the state machine (`POST /jobs/:id/transition`). The manager does
+   * the work and the owner passes QC — the person who repaired a car may not
+   * be the one who passes it (the repair/QC segregation of duties). */
   const customerToken = await apiToken(page, CUSTOMER)
   const me = await apiGet<{ customer: { id: string } }>(page, customerToken, '/portal/customer/profile')
   const owner = await apiToken(page, 'owner@salisauto.sa')
+  const manager = await apiToken(page, 'manager@salisauto.sa')
   const job = (await send(page, 'POST', owner, '/jobs', {
     customerId: me.customer.id,
     customerName: 'Ahmed Al-Rashid',
     vehicleLabel: 'Toyota Camry 2022',
     service: 'oil_change',
-    status: 'completed',
-    stage: 'delivery',
   })) as { _id: string; id: string }
+  for (const to of ['inspection', 'estimate', 'repair', 'qc'] as const) {
+    await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to })
+  }
+  await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to: 'delivery' })
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')
