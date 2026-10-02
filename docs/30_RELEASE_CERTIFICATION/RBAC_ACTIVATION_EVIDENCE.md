@@ -167,6 +167,104 @@ typecheck red for a named, mapped reason, and 68 non-RBAC failures named and
 bucketed. "Full RBAC" certification remains blocked on Definition of Done
 items 1–8; Sprint 1 may begin.
 
+## Sprint 1
+
+### S1-1 — Module drift resolved (commit `22941de3e`)
+
+The "36 modules" in `PERMISSION_REGISTRY.json` were never real matrix drift:
+`tools/docs/lib/extract-rbac.mjs` `enumOf()` scanned the contract's
+`moduleId` enum for quoted strings **without stripping comments**, so
+apostrophes inside block comments ("vertical A's four collections…",
+"another reviewer's behalf") were read as string delimiters. Three comment
+fragments entered the module catalogue and `insurance`, `ai`, `aiadmin` and
+`admin` fell out — which also blanked those four modules' rows in every
+generated RBAC document (18 granted cells reported as denied).
+
+Fix: strip `/* … */` and `// …` comments before reading enum literals
+(extract-rbac.mjs). Regenerated via `node tools/docs/generate.mjs`
+(47 files; registry settled after 3 passes).
+
+Acceptance evidence (raw outputs, 2026-10-02):
+- `extractRbac()` now reports: modules 34, roles 15, cells 510,
+  granted 244, denied 266; all four lost modules carry their real grants.
+- `PERMISSION_REGISTRY.json` now: 34 modules.
+- `server tests/rbac-parity.test.ts`: 1 file passed, 4 tests passed.
+- `app tests/rbac-matrix.test.ts`: 1 file passed, **2637 tests passed** —
+  the "exactly 34 modules" assertion and the registry now agree.
+- Side effect: pipeline "untested endpoints" fell 888 → 855 (registry is
+  less wrong; the matcher fix itself remains S5-2).
+
+The contract was NOT changed; 34 was always the enforced truth. One number
+everywhere now holds across contract, generated frontend copy, and
+PERMISSION_REGISTRY.
+
+### S1-3 — Staff-creation hierarchy: FALSE POSITIVE, already enforced
+
+The Sprint-0 inventory inferred "a manager holding `admin:c` could create
+another manager". Re-reading the matrix: the `admin` module grants are
+`owner: vcedax`, `superadmin: vcedax`, `manager: v`, `test: vcedax` — a
+manager does **not** hold `admin:c` and cannot create staff at all. Structure
+plus existing tests already pin the hierarchy:
+
+- `server/tests/auth.test.ts:709` — manager POST `/admin/staff` → **403**
+  ("is refused for a role without admin:c — the matrix gives manager
+  view-only").
+- `server/tests/auth.test.ts:686` — owner targeting `owner`, `superadmin`,
+  `customer`, `supplier` or `test` → **400** per role (the `STAFF_ROLES`
+  allowlist; field error on `role`).
+- `server/tests/platform-audit.test.ts:179` — superadmin staff creation is
+  exercised under platform-audit coverage.
+
+Creators are therefore exactly owner/superadmin/test; creatable targets are
+the allowlisted staff roles (manager and below). No code change; no new
+policy needed. Disposition: **confirmed false positive with evidence.**
+
+### S1-2 — Canonical unmapped-screen list (fail-open routes)
+
+Audit tool: `app/scripts/audit-unmapped-screens.mjs` (new; run
+`cd app && node scripts/audit-unmapped-screens.mjs [--summary|--json|--check]`;
+`--check` exits 1 while an unmapped screen is missing from the
+`SIGNED_IN_ONLY` allowlist, which is empty until the Sprint 3 decision).
+
+Verified counts (script output, 2026-10-02): 368 gated routes
+(163 SCREENS + 202 SPEC + 3 print), 68 ungated-by-design, 194 `SCREEN_MODULE`
+keys (none dead), **170 unmapped** (127 SPEC + 43 SCREENS) — every one passes
+`canScreen` for any signed-in role today.
+
+116-vs-170 reconciled: `build-registry.mjs:1725` flags `NO_RBAC_MODULE` only
+for category PRODUCT with a non-auth/public surface and a falsy module.
+170 = 116 PRODUCT + 26 EXTERNAL_DEPENDENCY + 28 REFERENCE_ONLY. Also:
+`RBAC_UNGATED` (16 names) has **no runtime effect** — it feeds tests and the
+registry only; its 6 reference screens still pass only because canScreen
+fails open.
+
+Proposed module per screen (full table in the S1-2 agent report; counts):
+SIGNED_IN_ONLY 28, portalcustomer 24, accounting 19, procurement 11, admin 9,
+network 9, ai 9, dashboard 8, crm 8, inventory 8, jobcards 7, settings 6,
+technicians 6, vehicles 6, execreports 5, portaltech 2, departments 1,
+invoices 1, customers 1, appointments 1, portalsupplier 1. Proposals follow
+the `b5129f393` server remaps and each screen's actual data source.
+
+Four defects/decisions surfaced for Sprints 2–3:
+1. **Server-side customer lockout (real regression from `b5129f393`):** the
+   remaps put `clientProfiles`/`clientReminders`/`clientReviewChat` on
+   `customers` and `portalActivity`/`portalCommunications` on `dashboard` —
+   modules the `customer` role holds nothing on. Client-Portal-Profile,
+   -Reminders, -Review-Chat, Portal-Dashboard and Portal-Communications 403
+   for real customers regardless of frontend mapping. Needs a server
+   decision (likely remap those five collections to `portalcustomer`, with
+   grant letters reviewed). → Sprint 2 task.
+2. **Two existing mappings block customers already:** Client-Portal-
+   Appointments→`appointments` and Client-Portal-Vehicles→`vehicles` fail the
+   self-scope portal confinement; both should move to `portalcustomer` in the
+   Sprint 3 batch.
+3. **SIGNED_IN_ONLY policy:** when canScreen flips to fail-closed, decide
+   whether the reference-page allowlist also applies self/external
+   confinement — otherwise customers/suppliers can open `RBACSpec`, which
+   renders the whole permission matrix. → Sprint 3 decision.
+4. **Duplicate `DeclinedJobs` entry** in `screens.ts` renders two routes with
+   the same key. → Sprint 3 cleanup (regeneration-level fix).
+
 ## S0-3 — Parser-flagged endpoint disposition
 
 **Result: 41/41 dispositioned, 0 DEFECTS.** Every flagged endpoint has a
