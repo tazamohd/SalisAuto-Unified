@@ -10,7 +10,7 @@
 
 # API — auth
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 29 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 30 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,6 +43,7 @@
 | POST | `/api/v1/public/customers/register` | — | public | — | — | 6 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/verify-otp` | — | public | — | — | 1 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/public/garages` | — | public | — | — | — | `server/src/auth/routes.ts` |
 
 ## Query contract for generated collection routes
 

@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-09-27
 
-808 endpoints under `/api/v1`, plus the two unauthenticated probes.
+831 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
-**475 of them are generated.** `server/src/registry.ts` describes each of the 85 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 85 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**478 of them are generated.** `server/src/registry.ts` describes each of the 85 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 85 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**333 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**353 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -41,6 +41,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | POST | `/api/v1/public/customers/register` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/resend-otp` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/verify-otp` | `server/src/auth/routes.ts` |
+| GET | `/api/v1/public/garages` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/leads` | `server/src/routes/public.ts` |
 | GET | `/health` | `server/src/routes/health.ts` |
 | GET | `/ready` | `server/src/routes/health.ts` |
@@ -50,26 +51,26 @@ Everything reachable without a token, in full. This list is short on purpose and
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
 | accounting | 50 | 31 | 19 | 50 |
-| admin | 34 | 24 | 10 | 34 |
+| admin | 40 | 24 | 16 | 40 |
 | ai | 18 | 6 | 12 | 18 |
 | aiadmin | 9 | 0 | 9 | 9 |
 | appointments | 13 | 8 | 5 | 13 |
 | approvals | 5 | 3 | 2 | 5 |
-| audit | 1 | 0 | 1 | 1 |
-| auth | 29 | 0 | 29 | 0 |
+| audit | 2 | 0 | 2 | 2 |
+| auth | 30 | 0 | 30 | 0 |
 | callcenter | 20 | 11 | 9 | 20 |
 | crm | 78 | 51 | 27 | 78 |
 | customers | 20 | 16 | 4 | 20 |
-| dashboard | 19 | 14 | 5 | 19 |
+| dashboard | 22 | 17 | 5 | 22 |
 | departments | 9 | 8 | 1 | 9 |
 | estimates | 37 | 17 | 20 | 37 |
 | hr | 77 | 64 | 13 | 77 |
 | insurance | 22 | 12 | 10 | 22 |
 | inventory | 39 | 27 | 12 | 39 |
-| invoices | 20 | 6 | 14 | 20 |
+| invoices | 31 | 6 | 25 | 31 |
 | jobcards | 125 | 86 | 39 | 125 |
 | network | 37 | 32 | 5 | 37 |
-| payments | 13 | 6 | 7 | 13 |
+| payments | 14 | 6 | 8 | 14 |
 | performance | 12 | 8 | 4 | 10 |
 | platform | 22 | 0 | 22 | 0 |
 | portalcustomer | 4 | 0 | 4 | 4 |

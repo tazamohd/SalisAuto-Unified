@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
@@ -76,7 +76,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | **0** |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | **0** |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:x | generated | — | **0** |
-| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 2 |
+| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/bank-statements` | accounting:v | generated | — | 1 |
 | GET | `/api/v1/bank-statements/:id` | accounting:v | generated | — | **0** |
 | GET | `/api/v1/bank-statements/:id/history` | accounting:v | explicit | — | **0** |
@@ -91,8 +91,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/equipment-warranties/bulk-delete` | accounting:d | generated | — | **0** |
 | POST | `/api/v1/equipment-warranties/bulk-update` | accounting:e | generated | — | **0** |
 | GET | `/api/v1/equipment-warranties/export` | accounting:x | generated | — | **0** |
-| GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 5 |
-| POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 5 |
+| GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 6 |
+| POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 6 |
 | GET | `/api/v1/insurance-claims/:id` | insurance:v | generated | — | **0** |
 | POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | explicit | — | 2 |
 | GET | `/api/v1/insurance-claims/:id/history` | insurance:v | explicit | — | **0** |

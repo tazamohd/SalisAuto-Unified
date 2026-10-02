@@ -100,7 +100,15 @@ export async function resetDatabase(): Promise<Env> {
      * there is no gap to lose. PostgreSQL 13+; the terminate is kept because
      * it reports a permissions problem more clearly than force does. */
     await maintenance.unsafe(`drop database if exists ${TEST_DATABASE} with (force)`)
-    await maintenance.unsafe(`create database ${TEST_DATABASE}`)
+    /* UTF8 always, never the cluster's default. A cluster initialised under
+     * the C/POSIX locale defaults to SQL_ASCII, where `varchar(n)` counts
+     * bytes rather than characters — so a 130-letter Arabic seller name (260
+     * bytes) overflowed `organizations.name varchar(200)` and zatca-qr.test.ts
+     * failed on a correct test, on one machine and not another. Production
+     * and CI (the postgres image) are UTF8; the suite now is too, whatever the
+     * local initdb said. template0, because template1 may carry the
+     * cluster's encoding and CREATE DATABASE refuses to change it. */
+    await maintenance.unsafe(`create database ${TEST_DATABASE} with template template0 encoding 'UTF8'`)
   } finally {
     await maintenance.end({ timeout: 5 })
   }
@@ -123,9 +131,9 @@ export async function resetDatabase(): Promise<Env> {
   return env
 }
 
-export async function startHarness(
-  overrides: Pick<AppDeps, 'modelClient' | 'aiConfig'> = {},
-): Promise<Harness> {
+/** `overrides` lets a suite swap an integration for its mock (the ZATCA
+ *  suites pass the Fatoora mock's config); every other suite passes nothing. */
+export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'>> = {}): Promise<Harness> {
   const env = await resetDatabase()
   const handle = createDb(env.DATABASE_URL, 5)
   const app = await buildApp({ db: handle.db, env, ...overrides })

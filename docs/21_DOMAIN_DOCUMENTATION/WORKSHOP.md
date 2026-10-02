@@ -43,7 +43,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `services` | 11 | yes | yes | yes | yes | — |
-| `appointments` | 23 | yes | yes | yes | yes | — |
+| `appointments` | 28 | yes | yes | yes | yes | — |
 | `estimates` | 28 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas` |
 
 ### Relationships
@@ -78,13 +78,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/recommend/schedule` | appointments:v | explicit | — | **0** |
 | GET | `/api/v1/appointment-reminders` | appointments:v | explicit | — | 1 |
 | POST | `/api/v1/appointment-reminders/:id/send` | appointments:e | explicit | — | **0** |
-| GET | `/api/v1/appointments` | appointments:v | generated | — | 8 |
-| POST | `/api/v1/appointments` | appointments:c | generated | — | 8 |
+| GET | `/api/v1/appointments` | appointments:v | generated | — | 9 |
+| POST | `/api/v1/appointments` | appointments:c | generated | — | 9 |
 | DELETE | `/api/v1/appointments/:id` | appointments:d | generated | — | **0** |
 | GET | `/api/v1/appointments/:id` | appointments:v | generated | — | **0** |
 | PATCH | `/api/v1/appointments/:id` | appointments:e | generated | — | **0** |
 | GET | `/api/v1/appointments/:id/history` | appointments:v | explicit | — | **0** |
-| POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | **0** |
+| POST | `/api/v1/appointments/:id/job-card` | jobcards:c | explicit | — | 1 |
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | explicit | — | **0** |
 | POST | `/api/v1/appointments/bulk-delete` | appointments:d | generated | — | **0** |
 | POST | `/api/v1/appointments/bulk-update` | appointments:e | generated | — | **0** |
@@ -188,8 +188,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/inspection-media/export` | jobcards:x | generated | — | **0** |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | **0** |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 1 |
-| GET | `/api/v1/jobs` | jobcards:v | generated | — | 9 |
-| POST | `/api/v1/jobs` | jobcards:c | generated | — | 9 |
+| GET | `/api/v1/jobs` | jobcards:v | generated | — | 10 |
+| POST | `/api/v1/jobs` | jobcards:c | generated | — | 10 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:d | generated | — | **0** |
 | GET | `/api/v1/jobs/:id` | jobcards:v | generated | — | **0** |
 | PATCH | `/api/v1/jobs/:id` | jobcards:e | generated | — | **0** |
@@ -374,7 +374,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **135 of 175 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **134 of 175 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

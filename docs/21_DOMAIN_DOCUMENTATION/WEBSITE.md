@@ -12,11 +12,11 @@
 
 # Domain — Public website and acquisition
 
-**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 39 screens, 0 API endpoints and 0 entities, gated by the `website` screen domain.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 40 screens, 0 API endpoints and 0 entities, gated by the `website` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -58,6 +58,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-PublicPortal.CompanyStory | `/public-portal/story` | public | **mock** | — | — | — | verified | yes |
 | D-PublicPortal.ComparePlans | `/public-portal/compare-plans` | public | **mock** | — | — | — | verified | yes |
 | D-PublicPortal.Contact | `/public-portal/contact` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.FindGarage | `/find-a-garage` | public | yes | yes | yes | yes | verified | yes |
 | D-PublicPortal.CRM | `/public-portal/crm` | public | **mock** | — | — | — | verified | yes |
 | D-PublicPortal.CustomerPortal | `/public-portal/customer-portal` | public | **mock** | — | — | — | verified | yes |
 | D-PublicPortal.DealsOffers | `/public-portal/deals-offers` | public | **mock** | — | — | — | verified | yes |
@@ -90,7 +91,7 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **39 of 39 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **39 of 40 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **39 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence

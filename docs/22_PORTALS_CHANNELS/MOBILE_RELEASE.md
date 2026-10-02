@@ -13,7 +13,7 @@ nothing in this repository submits a build for review.
 | Item | State |
 | --- | --- |
 | `@capacitor/push-notifications` in the app, both native projects wired | Done |
-| `device_tokens` + `notification_preferences`, own-scope RLS | Done — `server/drizzle/0047_device_tokens_push.sql` |
+| `device_tokens` + `notification_preferences`, own-scope RLS | Done — `server/drizzle/0055_device_tokens_push.sql` |
 | Register / unregister / list devices, per-category push preference | Done — `server/src/routes/push.ts` |
 | FCM HTTP v1 and APNs providers, unconfigured / mock / live | Done — `server/src/notify/push.ts` |
 | One event → inbox row + push per user preference | Done — `server/src/notify/notify.ts`, `POST /notifications/events` |
@@ -209,13 +209,15 @@ tenant.
 ## 4. Privacy — derived from what the app collects
 
 Source of truth: `app/fastlane/privacy/data-inventory.json`. The app has no
-analytics, advertising or crash-reporting SDK, makes no request to any host but
-its own API, and does not read location. Nothing is used for tracking.
+analytics, advertising or crash-reporting SDK, and nothing is used for tracking.
+It talks to its own API, and to one other host: the OpenStreetMap tile servers,
+which draw the Find a Garage map (§4.3). It reads the device's location in one
+place, on request: "Garages near me" on Find a Garage.
 
 ### 4.1 App Store privacy label
 
-All items: **linked to the user**, **not used for tracking**, purpose **App
-Functionality**.
+All items: **not used for tracking**, purpose **App Functionality**. Every
+item is **linked to the user** except Precise Location.
 
 | Apple data type | What, and where |
 | --- | --- |
@@ -231,6 +233,7 @@ Functionality**.
 | Other User Content | Vehicle plate and VIN, notes |
 | Product Interaction | The audit trail of who changed what |
 | Other Data Types | IP address and browser/device string of sessions, for security |
+| Precise Location | **Not linked.** Only when a visitor taps "Garages near me". It is sent once, as the `lat`/`lng` of `GET /public/garages`, to sort garages by distance. It is never stored, and request logs drop the query string. Apple does not count data used only to serve the request in real time, so this is a conservative declaration. |
 
 ### 4.2 Google Play data safety
 
@@ -240,9 +243,9 @@ Functionality**.
 | Is any data shared with third parties? | No | Hosting, FCM and APNs are service providers acting for us; Google's definition excludes them from "sharing". |
 | Is data encrypted in transit? | Yes | HTTPS only; Android `allowMixedContent: false`. **[H]** confirm the production API is https-only. |
 | Can users request deletion? | Yes | In the app (Profile → Delete account), and on the web at `https://app.salisauto.app/privacy-policy#delete-account` — §6.1. |
-| Data types | Personal info: Name, Email address, Phone number, User IDs · Financial info: Purchase history, Other financial info · Photos and videos: Photos, Videos · Messages: Other in-app messages · App activity: App interactions, Other user-generated content · Device or other IDs | Each from the inventory's `play` field |
+| Data types | Personal info: Name, Email address, Phone number, User IDs · Financial info: Purchase history, Other financial info · Photos and videos: Photos, Videos · Messages: Other in-app messages · App activity: App interactions, Other user-generated content · Device or other IDs · Location: Precise location, marked as processed ephemerally | Each from the inventory's `play` field |
 | Purpose (all) | App functionality; Account management where marked; Security for session data | |
-| Optional? | Push token, photos/videos and support messages are optional; the rest is required to use a workshop account | |
+| Optional? | Push token, photos/videos, support messages and location are optional; the rest is required to use a workshop account | |
 
 ### 4.3 Sub-processors
 
@@ -254,7 +257,8 @@ and the listing follows the code:
 | Hosting provider | Yes | Yes | Declared |
 | Google FCM (Android push) | **No** | Yes — this batch | Declared |
 | Apple APNs (iOS push) | **No** | Yes — this batch | Declared |
-| ZATCA Fatoora | Yes | Phase-2 fields, QR and hash chain are computed locally (`routes/invoices.ts`); nothing is sent to Fatoora | Not declared as a transfer |
+| ZATCA Fatoora | Yes | With `ZATCA_MODE` set to `sandbox`, `simulation` or `production`, signed e-invoices are sent to Fatoora (`server/src/zatca/fatoora.ts`). The default is `off`, which sends nothing. | A disclosure to the tax authority under a legal obligation, not a sub-processor. The privacy policy should say so (**[H]** legal). |
+| OpenStreetMap tile servers | **No** | Yes: Find a Garage's map loads tiles from `tile.openstreetmap.org` (`GarageMap.tsx`), which sees the visitor's IP address and the area viewed | Declared in the inventory's recipients. **[H]** The OSM tile usage policy does not allow heavy commercial use. Pick a tile provider, or self-host, before launch. |
 | Stripe | Yes | No integration | Not declared |
 | SMS provider | Yes | Unconfigured (`OTP_TRANSPORT`, `MESSAGING_TRANSPORT`) | Not declared |
 | Email provider | Yes | None | Not declared |
@@ -348,4 +352,15 @@ now in place.
 - [ ] Content rating questionnaire (Play) and age rating (App Store).
 - [ ] Export compliance: the app uses only standard HTTPS.
 - [ ] Legal sign-off on §4.3 and on Privacy Policy v1.2 (push notifications and account deletion clauses) — `LEGAL_REVIEW_REQUIRED.md`.
+- [ ] Privacy Policy: it says nothing yet about Find a Garage's on-request
+      location, the OpenStreetMap map tiles, or e-invoices sent to ZATCA
+      Fatoora. All three arrived with `main` after v1.2 was drafted, and the
+      store label now declares location. Counsel to add the clauses.
+- [ ] Location in the native apps: "Garages near me" uses the browser
+      geolocation API. Neither native project declares location yet: there is
+      no `NSLocationWhenInUseUsageDescription` in `Info.plist` and no
+      `ACCESS_COARSE_LOCATION` in the Android manifest. In the apps, the
+      request is refused and the page falls back to choosing a city. Adding
+      both (with an Arabic and English purpose string) turns it on. The
+      privacy label above already declares location either way.
 - [ ] Submit. **[H]**

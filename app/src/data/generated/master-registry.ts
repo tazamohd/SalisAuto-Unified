@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-09-27'
+export const REGISTRY_GENERATED_AT = '2026-10-02'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -881,6 +881,44 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [],
     "inNav": false,
     "designSource": "project/CustomerPortal.Booking.dc.html",
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-CustomerPortal.Vehicles",
+    "name": "CustomerPortal.Vehicles",
+    "title": "CustomerPortal · Vehicles",
+    "route": "/customer-portal/vehicles",
+    "surface": "portal",
+    "shell": "PortalShell",
+    "module": "portalcustomer",
+    "category": "PRODUCT",
+    "domain": "portals",
+    "owner": "16",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-CustomerRegister",
+    "name": "CustomerRegister",
+    "title": "CustomerRegister",
+    "route": "/customer-register",
+    "surface": "auth",
+    "shell": "none",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "auth",
+    "owner": "06",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
     "designMobileSource": null,
     "featureMapSource": null
   },
@@ -2505,6 +2543,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     ],
     "inNav": false,
     "designSource": "project/PublicPortal.Contact.dc.html",
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.FindGarage",
+    "name": "PublicPortal.FindGarage",
+    "title": "PublicPortal · FindGarage",
+    "route": "/find-a-garage",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
     "designMobileSource": null,
     "featureMapSource": null
   },
@@ -8047,10 +8104,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

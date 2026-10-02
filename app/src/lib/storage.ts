@@ -26,12 +26,45 @@ export function clearStored(key: string): void {
   }
 }
 
+/** The tab-scoped twin: for state that should survive a reload but not the
+ *  tab — a registration half-way through its code step. */
+export function readSession(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+export function writeSession(key: string, value: string): void {
+  try {
+    window.sessionStorage.setItem(key, value)
+  } catch {
+    /* storage unavailable — the step still works, it just won't survive a reload */
+  }
+}
+
+export function clearSession(key: string): void {
+  try {
+    window.sessionStorage.removeItem(key)
+  } catch {
+    /* ignore */
+  }
+}
+
 export const STORAGE_KEYS = {
   theme: 'salis-theme',
   lang: 'salis-lang',
   role: 'salis-role',
   notifications: 'salis-notif',
   region: 'salis-region',
+  /** The garage a visitor picked on the public directory (JSON: id, name),
+   *  so registration knows who it is for after a reload. */
+  garage: 'salis-garage',
+  /** A car owner's registration that is waiting on its code (JSON: garageId,
+   *  phone), in session storage, so a reload returns to the code step rather
+   *  than to a details form the server would answer "already registered". */
+  pendingRegistration: 'salis-pending-registration',
   /** JWT access token — read by the API client as `Authorization: Bearer`. */
   token: 'salis-token',
   /** Refresh token, exchanged for a new access token on 401. */

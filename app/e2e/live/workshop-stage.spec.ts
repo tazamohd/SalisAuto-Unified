@@ -44,8 +44,16 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     await page.getByRole('button', { name: 'New Job Card', exact: true }).click()
     const jobDialog = page.getByRole('dialog')
     await jobDialog.locator('[name=customerName]').fill(customerName)
-    await jobDialog.locator('[name=vehicleLabel]').fill(`Toyota Camry 2024 · ${plate}`)
-    await jobDialog.locator('[name=vehicleLabel]').press('Enter')
+    /* The vehicle is brand / series / model / year (0052). The brand picker
+     * keeps a native select behind its visual control — the no-JS and
+     * screen-reader path — and that is the one a test drives; the series is
+     * a combobox that takes typing; the odometer at check-in is required. */
+    await jobDialog.locator('select[name=vehicleBrand]').selectOption('toyota')
+    await jobDialog.locator('[name=vehicleSeries]').fill('Camry')
+    await jobDialog.locator('[name=vehicleModel]').fill(plate)
+    await jobDialog.locator('select[name=vehicleYear]').selectOption('2024')
+    await jobDialog.locator('[name=odometerKm]').fill('48100')
+    await jobDialog.locator('[name=odometerKm]').press('Enter')
 
     await expect(page).toHaveURL(/\/job-card-detail\?id=/)
     const code = new URL(page.url()).searchParams.get('id')
