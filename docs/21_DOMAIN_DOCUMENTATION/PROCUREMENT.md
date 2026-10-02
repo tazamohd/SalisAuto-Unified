@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 

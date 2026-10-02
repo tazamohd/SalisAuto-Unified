@@ -10,7 +10,7 @@
 
 # API — procurement
 
-**Status:** GENERATED · **Sources as of:** 2026-10-02 · 64 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-03 · 64 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

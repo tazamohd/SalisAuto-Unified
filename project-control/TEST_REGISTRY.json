@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 413,
-    "cases": 4246,
+    "suites": 418,
+    "cases": 4269,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
-      "SECURITY": 262,
-      "UNIT_OR_API": 2948,
+      "SECURITY": 263,
+      "UNIT_OR_API": 2970,
       "CONTRACT": 253,
       "DATA_FIDELITY": 15
     }
@@ -4604,6 +4604,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CALENDAR-HONESTY-TEST-TSX",
+      "file": "app/tests/component/workshop-calendar-honesty.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "WorkshopCalendar — live schedule honesty (DEF-090)"
+      ],
+      "cases": [
+        "renders a real appointment on the bay grid without the invented job codes",
+        "shows an honest gap when no bays and no appointments exist",
+        "shows an honest gap when bays exist but nothing is booked",
+        "does not place cancelled bookings on the grid",
+        "derives Occupied Slots from the appointment data, not a literal"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CANNED-JOBS-TEST-TSX",
       "file": "app/tests/component/workshop-canned-jobs.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8857,6 +8878,7 @@
         "collection list endpoints — shape parity with the frontend fixtures",
         "detail endpoints",
         "list query params",
+        "NS3–NS6 collection endpoints respond 200 with rows array",
         "server-side RBAC re-check (mirrors app/src/data/rbac.ts)"
       ],
       "cases": [
@@ -8872,12 +8894,14 @@
         "free-text q searches configured columns",
         "sorts by field:dir",
         "rejects an unknown filter field (400)",
+        "every NS3–NS6 endpoint returns 200 with a rows array for the owner",
+        "every NS3–NS6 endpoint requires auth (401 without token)",
         "a technician cannot view invoices (403)",
         "a technician cannot view accounting (403)",
         "a technician CAN view jobs (they have jobcards view)",
         "an accountant can view invoices but not appointments"
       ],
-      "caseCount": 16,
+      "caseCount": 18,
       "touchesPaths": [
         "/api/v1/jobs",
         "/api/v1/invoices",
@@ -8899,7 +8923,26 @@
         "/api/v1/accounting/expenses",
         "/api/v1/ai/agents",
         "/api/v1/ai/conversations",
-        "/api/v1/kb/procedures"
+        "/api/v1/kb/procedures",
+        "/api/v1/inventory/reorder-rules",
+        "/api/v1/procurement/shipments",
+        "/api/v1/procurement/network-quotes",
+        "/api/v1/procurement/tasks",
+        "/api/v1/portal/suppliers",
+        "/api/v1/finance/budgets",
+        "/api/v1/finance/capital-assets",
+        "/api/v1/finance/cash-flow",
+        "/api/v1/finance/loss-entries",
+        "/api/v1/bi/profit-analysis",
+        "/api/v1/bi/heatmaps",
+        "/api/v1/bi/insights",
+        "/api/v1/bi/dashboard-widgets",
+        "/api/v1/bi/kpi-snapshots",
+        "/api/v1/portal/activity",
+        "/api/v1/procurement/reports",
+        "/api/v1/customer/profiles",
+        "/api/v1/customer/reminders",
+        "/api/v1/customer/reviews"
       ],
       "touchesRoles": []
     },
@@ -9245,6 +9288,34 @@
         "superadmin",
         "technician",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CUSTOMER-PORTAL-FEEDS-TEST-TS",
+      "file": "server/tests/customer-portal-feeds.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "portalcustomer collections — S2-5 module grant"
+      ],
+      "cases": [
+        "${c.key}: staff roles get 200, not 403",
+        "${c.key}: customer role gets 200 (vx on portalcustomer)",
+        "${c.key}: unauthenticated gets 401"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [
+        "/customer/profiles",
+        "/customer/reminders",
+        "/customer/reviews"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "callcenter",
+        "customer"
       ]
     },
     {
@@ -10992,6 +11063,40 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-PARTS-AUTO-REORDER-TEST-TS",
+      "file": "server/tests/parts-auto-reorder.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /inventory/reorder-rules — F-056 Parts Auto Reorder"
+      ],
+      "cases": [
+        "serves the seeded rules with threshold fields for the owner",
+        "is readable by every role the RBAC matrix grants on inventory",
+        "rejects unauthenticated requests",
+        "rejects roles the RBAC matrix does not grant on inventory",
+        "filters by status=triggered",
+        "returns an empty set for a neighbouring org"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [
+        "/parts-auto-reorder",
+        "/inventory/reorder-rules"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "parts",
+        "technician",
+        "accountant",
+        "procurement",
+        "hr",
+        "frontdesk",
+        "supplier",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
       "file": "server/tests/parts-network.test.ts",
       "kind": "UNIT_OR_API",
@@ -11302,6 +11407,27 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PUBLIC-LEADS-SCOPE-TEST-TS",
+      "file": "server/tests/public-leads-scope.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "S2-4: public lead intake under the external scope"
+      ],
+      "cases": [
+        "still accepts a submission and lands it in the configured org",
+        "cannot see branch-scoped tenant rows an org member sees"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [
+        "/api/v1/public/leads"
+      ],
+      "touchesRoles": [
+        "callcenter",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-RBAC-LAB-TEST-TS",
       "file": "server/tests/rbac-lab.test.ts",
       "kind": "SECURITY",
@@ -11312,9 +11438,10 @@
       "cases": [
         "probed a real, non-trivial matrix of surfaces",
         "finds no cell where the server disagrees with the matrix",
+        "kept the deliberately-ungated surfaces open (and their scope guards closed)",
         "ran every tenant-isolation / IDOR check and none leaked"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touchesPaths": [],
       "touchesRoles": []
     },
@@ -12654,6 +12781,24 @@
         "owner",
         "supplier"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WRITERS-COVERAGE-TEST-TS",
+      "file": "server/tests/writers-coverage.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "WRITERS covers exactly the writable collections"
+      ],
+      "cases": [
+        "every writable collection has a writer",
+        "every writer has usable create and update schemas and a toColumns",
+        "no writer is orphaned from the registry",
+        "a writer on a read-only collection is one of the known bespoke consumers"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-WRITES-TEST-TS",

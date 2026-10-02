@@ -9,7 +9,7 @@
 
 # PRINCE2 governance
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-03
 
 Project governance in PRINCE2 form, as views over the canonical registers.
 
