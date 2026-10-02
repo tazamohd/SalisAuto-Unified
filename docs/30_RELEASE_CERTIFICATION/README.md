@@ -9,7 +9,7 @@
 
 # Release and certification
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-02
 
 Release plan, readiness, known limitations, certification against evidence.
 
@@ -19,8 +19,12 @@ Release plan, readiness, known limitations, certification against evidence.
 | --- | --- | --- |
 | [`CERTIFICATION_REPORT_2026-10-01.md`](CERTIFICATION_REPORT_2026-10-01.md) | Certification report — 2026-10-01 | authored |
 | [`DOCUMENTATION_CERTIFICATION.md`](DOCUMENTATION_CERTIFICATION.md) | Documentation certification | generated |
+| [`evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json`](evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json) | RELEASE_GATES.pre-sprint0.json | authored |
+| [`evidence/2026-10-02/SPRINT0_BASELINE.md`](evidence/2026-10-02/SPRINT0_BASELINE.md) | Sprint 0 — RBAC Activation Baseline (2026-10-02) | authored |
 | [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) | Known limitations | generated |
+| [`NS8_ENDPOINT_TRACEABILITY_AUDIT.md`](NS8_ENDPOINT_TRACEABILITY_AUDIT.md) | NS8 Endpoint Traceability And Lifecycle Controls — Audit | authored |
 | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) | Production readiness | generated |
+| [`RBAC_ACTIVATION_EVIDENCE.md`](RBAC_ACTIVATION_EVIDENCE.md) | RBAC Activation — Evidence Ledger | authored |
 | [`RELEASE_GATES.md`](RELEASE_GATES.md) | Release gates | generated |
 
 ## Canonical registers

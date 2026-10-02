@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 411,
-    "cases": 4206,
+    "cases": 4208,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 262,
-      "UNIT_OR_API": 2914,
+      "UNIT_OR_API": 2916,
       "CONTRACT": 247,
       "DATA_FIDELITY": 15
     }
@@ -8802,6 +8802,7 @@
         "collection list endpoints — shape parity with the frontend fixtures",
         "detail endpoints",
         "list query params",
+        "NS3–NS6 collection endpoints respond 200 with rows array",
         "server-side RBAC re-check (mirrors app/src/data/rbac.ts)"
       ],
       "cases": [
@@ -8817,12 +8818,14 @@
         "free-text q searches configured columns",
         "sorts by field:dir",
         "rejects an unknown filter field (400)",
+        "every NS3–NS6 endpoint returns 200 with a rows array for the owner",
+        "every NS3–NS6 endpoint requires auth (401 without token)",
         "a technician cannot view invoices (403)",
         "a technician cannot view accounting (403)",
         "a technician CAN view jobs (they have jobcards view)",
         "an accountant can view invoices but not appointments"
       ],
-      "caseCount": 16,
+      "caseCount": 18,
       "touchesPaths": [
         "/api/v1/jobs",
         "/api/v1/invoices",
@@ -8844,7 +8847,26 @@
         "/api/v1/accounting/expenses",
         "/api/v1/ai/agents",
         "/api/v1/ai/conversations",
-        "/api/v1/kb/procedures"
+        "/api/v1/kb/procedures",
+        "/api/v1/inventory/reorder-rules",
+        "/api/v1/procurement/shipments",
+        "/api/v1/procurement/network-quotes",
+        "/api/v1/procurement/tasks",
+        "/api/v1/portal/suppliers",
+        "/api/v1/finance/budgets",
+        "/api/v1/finance/capital-assets",
+        "/api/v1/finance/cash-flow",
+        "/api/v1/finance/loss-entries",
+        "/api/v1/bi/profit-analysis",
+        "/api/v1/bi/heatmaps",
+        "/api/v1/bi/insights",
+        "/api/v1/bi/dashboard-widgets",
+        "/api/v1/bi/kpi-snapshots",
+        "/api/v1/portal/activity",
+        "/api/v1/procurement/reports",
+        "/api/v1/customer/profiles",
+        "/api/v1/customer/reminders",
+        "/api/v1/customer/reviews"
       ],
       "touchesRoles": []
     },

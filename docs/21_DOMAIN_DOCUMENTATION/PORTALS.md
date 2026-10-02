@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 17 screens, 28 API endpoints and 1 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 17 screens, 10 API endpoints and 1 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -60,31 +60,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/portal/activity` | portals:v | generated | — | **0** |
-| POST | `/api/v1/portal/activity` | portals:c | generated | — | **0** |
-| DELETE | `/api/v1/portal/activity/:id` | portals:d | generated | — | **0** |
-| GET | `/api/v1/portal/activity/:id` | portals:v | generated | — | **0** |
-| PATCH | `/api/v1/portal/activity/:id` | portals:e | generated | — | **0** |
-| GET | `/api/v1/portal/activity/:id/history` | portals:v | explicit | — | **0** |
-| POST | `/api/v1/portal/activity/bulk-delete` | portals:d | generated | — | **0** |
-| POST | `/api/v1/portal/activity/bulk-update` | portals:e | generated | — | **0** |
-| GET | `/api/v1/portal/activity/export` | portals:x | generated | — | **0** |
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | **0** |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/portal/suppliers` | portalsupplier:v | generated | — | **0** |
+| GET | `/api/v1/portal/suppliers` | portalsupplier:v | generated | — | 1 |
 | GET | `/api/v1/portal/suppliers/:id` | portalsupplier:v | generated | — | **0** |
 | GET | `/api/v1/portal/suppliers/:id/history` | portalsupplier:v | explicit | — | **0** |
 | GET | `/api/v1/portal/suppliers/export` | portalsupplier:x | generated | — | **0** |
-| GET | `/api/v1/portals/communications` | portals:v | generated | — | **0** |
-| POST | `/api/v1/portals/communications` | portals:c | generated | — | **0** |
-| DELETE | `/api/v1/portals/communications/:id` | portals:d | generated | — | **0** |
-| GET | `/api/v1/portals/communications/:id` | portals:v | generated | — | **0** |
-| PATCH | `/api/v1/portals/communications/:id` | portals:e | generated | — | **0** |
-| GET | `/api/v1/portals/communications/:id/history` | portals:v | explicit | — | **0** |
-| POST | `/api/v1/portals/communications/bulk-delete` | portals:d | generated | — | **0** |
-| POST | `/api/v1/portals/communications/bulk-update` | portals:e | generated | — | **0** |
-| GET | `/api/v1/portals/communications/export` | portals:x | generated | — | **0** |
 | GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 1 |
 | PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 1 |
 
@@ -134,7 +116,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **2 of 17 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **23 of 28 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 of 10 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
@@ -144,7 +126,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/chat.ts` |
+| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/chat.ts`, `server/src/routes/loyalty.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -120,42 +120,35 @@ sequenceDiagram
 | Domain | Endpoints | Capability |
 | --- | --- | --- |
 | accounting | 104 | CAP-ACCOUNTING |
-| admin | 49 | CAP-PLATFORM |
-| ai | 27 | CAP-AI |
+| admin | 85 | CAP-PLATFORM |
+| ai | 45 | CAP-AI |
 | aiadmin | 9 | CAP-AI |
 | appointments | 13 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 2 | CAP-GOVERNANCE |
 | auth | 28 | CAP-IDENTITY |
-| bi | 45 | — |
 | callcenter | 20 | CAP-CRM |
-| compliance | 36 | — |
 | crm | 78 | CAP-CRM |
-| customer | 36 | — |
-| customers | 20 | CAP-CUSTOMERS |
-| dashboard | 18 | CAP-PLATFORM |
+| customers | 56 | CAP-CUSTOMERS |
+| dashboard | 36 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
-| emerging | 18 | — |
 | estimates | 37 | CAP-WORKSHOP |
+| execreports | 45 | CAP-REPORTING |
 | hr | 77 | CAP-HR |
 | insurance | 22 | CAP-ACCOUNTING |
-| inventory | 48 | CAP-INVENTORY |
+| inventory | 75 | CAP-INVENTORY |
 | invoices | 31 | CAP-BILLING |
-| jobcards | 125 | CAP-WORKSHOP |
+| jobcards | 143 | CAP-WORKSHOP |
 | network | 37 | CAP-PLATFORM |
-| parts | 27 | CAP-INVENTORY |
 | payments | 14 | CAP-BILLING |
 | performance | 12 | CAP-HR |
 | platform | 17 | CAP-PLATFORM |
 | portalcustomer | 4 | CAP-PORTALS |
-| portals | 18 | CAP-PORTALS |
 | portalsupplier | 4 | CAP-PORTALS |
 | portaltech | 2 | CAP-PORTALS |
 | procurement | 64 | CAP-PROCUREMENT |
-| quality | 18 | — |
 | settings | 19 | CAP-PLATFORM |
 | superadmin | 2 | CAP-PLATFORM |
-| technicians | 13 | CAP-HR |
+| technicians | 49 | CAP-HR |
 | timeclock | 13 | CAP-HR |
 | vehicles | 18 | CAP-VEHICLES |
-| workshop | 36 | CAP-WORKSHOP |

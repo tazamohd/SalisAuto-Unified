@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-09-27 · 549 documents, 187 in the numbered architecture
+**Sources as of:** 2026-10-02 · 554 documents, 192 in the numbered architecture
 
 ## Start here
 
@@ -47,7 +47,7 @@ An executive or an agent should be able to understand the state of this project 
 | `14_SOLUTION_ARCHITECTURE/` | Master architecture, principles, constraints, risks — current versus target. | 2 |
 | `15_C4_ARCHITECTURE_DIAGRAMS/` | Context, container and component views, and dynamic views. | 2 |
 | `16_SYSTEM_DESIGN/` | High- and low-level design of each cross-cutting mechanism. | 5 |
-| `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 42 |
+| `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 43 |
 | `18_DATABASE/` | Physical model, migrations, RLS, backup, retention. | 2 |
 | `19_SECURITY/` | Authentication, authorization, isolation, audit, threat model. | 5 |
 | `20_UI_UX_EXPERIENCE/` | Information architecture, screen registry, states, accessibility, Arabic and RTL. | 2 |
@@ -60,7 +60,7 @@ An executive or an agent should be able to understand the state of this project 
 | `27_TESTING_VALIDATION/` | Strategy, catalogue, coverage and the requirement-to-test trace. | 2 |
 | `28_ITIL_SERVICE_MANAGEMENT/` | Service catalogue, SLAs, incident, problem, change, release. | 3 |
 | `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 7 |
-| `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 6 |
+| `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 10 |
 | `31_ARCHITECTURE_DECISIONS/` | ADRs for the decisions the code actually reflects. | 5 |
 | `32_METRICS_KPI_REPORTING/` | What is measured, where the number comes from, and what it is for. | 1 |
 | `33_MASTER_DIAGRAM_LIBRARY/` | Every diagram, in version-controlled source form. | 16 |
@@ -101,10 +101,10 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 | `project-control/ENTITY_REGISTRY.json` | 189 tables with every column | `server/src/db/schema.ts` |
 | `project-control/RELATIONSHIP_REGISTRY.json` | 499 relationships, declared versus inferred | `server/src/db/schema.ts` |
 | `project-control/API_REGISTRY.json` | 1175 endpoints with guards and scopes | the route files |
-| `project-control/PERMISSION_REGISTRY.json` | 540 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
+| `project-control/PERMISSION_REGISTRY.json` | 510 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
 | `project-control/BUSINESS_RULES.json` | 53 rules, each naming its function | `packages/contract/src/rules/*.ts` |
 | `project-control/STATE_MACHINE_REGISTRY.json` | 77 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 411 suites, 4206 cases | the spec files |
+| `project-control/TEST_REGISTRY.json` | 411 suites, 4208 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
 | `project-control/MASTER_REGISTRY.json` | 432 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

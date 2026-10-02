@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-09-27
+**Sources as of:** 2026-10-02
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -17,20 +17,20 @@ This report exists to be read before anything else in the set is relied on. It i
 | Measure | Value |
 | --- | --- |
 | Required documents | 37 present of 37 |
-| Documents generated from source | 141 |
-| Documents authored by hand | 395 |
+| Documents generated from source | 142 |
+| Documents authored by hand | 399 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 189 of 189 |
 | Relationships documented | 499 (193 FK-backed, 306 convention only) |
 | Endpoints documented | 1175 of 1175 |
-| Endpoints with a linked test | 287 of 1175 |
+| Endpoints with a linked test | 320 of 1175 |
 | Business rules documented | 53, each naming its enforcing function |
 | Lifecycles with a declared transition table | 39 of 77 |
 | Screens registered and mapped to a capability | 432 of 432 |
 | Screens wired to the live API | 302 of 432 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 1 of 432 |
-| Test suites catalogued | 411 containing 4206 cases |
-| Capabilities with no linked test suite | 4 |
+| Test suites catalogued | 411 containing 4208 cases |
+| Capabilities with no linked test suite | 3 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |
 
@@ -99,7 +99,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
 
-### 4. 888 endpoints have no test matched to them by path
+### 4. 855 endpoints have no test matched to them by path
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
@@ -144,9 +144,9 @@ The registries under `project-control/` are each generated at their own time by 
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/BASELINE.json` | 2026-09-03 | 29 |
-| `project-control/FINDINGS.json` | 2026-09-22 | 10 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 7 |
+| `project-control/BASELINE.json` | 2026-09-03 | 30 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 11 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 8 |
 | `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 6 |
 
 _No cross-register contradictions detected._
@@ -189,7 +189,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 38 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 41 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 888 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 855 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 1 product screens to the API** (1 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

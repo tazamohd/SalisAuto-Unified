@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 49 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -25,6 +25,42 @@
 | POST | `/api/v1/admin/workflow-builder/bulk-delete` | admin:d | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/admin/workflow-builder/bulk-update` | admin:e | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/admin/workflow-builder/export` | admin:x | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/environmental` | admin:v | token | `environmentalCompliance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/compliance/environmental` | admin:c | token | `environmentalCompliance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/compliance/environmental/:id` | admin:d | token | `environmentalCompliance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/environmental/:id` | admin:v | token | `environmentalCompliance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/compliance/environmental/:id` | admin:e | token | `environmentalCompliance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/environmental/:id/history` | admin:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/compliance/environmental/bulk-delete` | admin:d | token | `environmentalCompliance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/compliance/environmental/bulk-update` | admin:e | token | `environmentalCompliance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/environmental/export` | admin:x | token | `environmentalCompliance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/equipment-calibration` | admin:v | token | `equipmentCalibration` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/compliance/equipment-calibration` | admin:c | token | `equipmentCalibration` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/compliance/equipment-calibration/:id` | admin:d | token | `equipmentCalibration` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/equipment-calibration/:id` | admin:v | token | `equipmentCalibration` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/compliance/equipment-calibration/:id` | admin:e | token | `equipmentCalibration` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/equipment-calibration/:id/history` | admin:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/compliance/equipment-calibration/bulk-delete` | admin:d | token | `equipmentCalibration` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/compliance/equipment-calibration/bulk-update` | admin:e | token | `equipmentCalibration` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/equipment-calibration/export` | admin:x | token | `equipmentCalibration` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/management` | admin:v | token | `complianceManagement` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/compliance/management` | admin:c | token | `complianceManagement` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/compliance/management/:id` | admin:d | token | `complianceManagement` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/management/:id` | admin:v | token | `complianceManagement` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/compliance/management/:id` | admin:e | token | `complianceManagement` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/management/:id/history` | admin:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/compliance/management/bulk-delete` | admin:d | token | `complianceManagement` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/compliance/management/bulk-update` | admin:e | token | `complianceManagement` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/management/export` | admin:x | token | `complianceManagement` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/safety-incidents` | admin:v | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/compliance/safety-incidents` | admin:c | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/compliance/safety-incidents/:id` | admin:d | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/safety-incidents/:id` | admin:v | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/compliance/safety-incidents/:id` | admin:e | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/safety-incidents/:id/history` | admin:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/compliance/safety-incidents/bulk-delete` | admin:d | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/compliance/safety-incidents/bulk-update` | admin:e | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/compliance/safety-incidents/export` | admin:x | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/data-import/:entity` | admin:c | token | — | — | — | `server/src/routes/data-import.ts` |
 | GET | `/api/v1/document-templates` | admin:v | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/document-templates` | admin:c | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -71,6 +107,10 @@
 | documentTemplates | `/document-templates` | `name`, `body` | `name`, `kind`, `locale`, `status`, `createdAt`, `updatedAt` | `kind`, `locale`, `status` | name asc | yes |
 | documents | `/documents` | `title`, `fileName` | `title`, `category`, `sizeBytes`, `createdAt` | `category`, `entityType`, `entityId`, `mimeType` | createdAt desc | yes |
 | franchiseUnits | `/franchise/units` | `code`, `franchiseeName` | `code`, `franchiseeName`, `agreementStart`, `agreementEnd`, `status`, `createdAt` | `status` | code asc | yes |
+| complianceManagement | `/compliance/management` | `regulation`, `requirement`, `owner` | `regulation`, `category`, `status`, `dueDate`, `createdAt` | `status`, `category` | createdAt desc | yes |
+| environmentalCompliance | `/compliance/environmental` | `regulation`, `metric`, `category` | `regulation`, `category`, `status`, `lastInspection`, `createdAt` | `status`, `category` | createdAt desc | yes |
+| equipmentCalibration | `/compliance/equipment-calibration` | `equipmentName`, `equipmentCode`, `calibratedBy` | `equipmentName`, `equipmentCode`, `status`, `nextCalibration`, `createdAt` | `status` | createdAt desc | yes |
+| safetyIncidents | `/compliance/safety-incidents` | `location`, `reportedBy`, `description` | `incidentDate`, `location`, `incidentType`, `severity`, `status`, `createdAt` | `incidentType`, `severity`, `status` | incidentDate desc | yes |
 | workflowBuilder | `/admin/workflow-builder` | `name`, `entityType` | `name`, `trigger`, `status`, `lastRun`, `createdAt` | `trigger`, `status` | createdAt desc | yes |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

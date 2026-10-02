@@ -12,11 +12,11 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 43 screens, 211 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 43 screens, 193 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -208,48 +208,30 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/kb/procedures/:id` | jobcards:v | generated | — | **0** |
 | GET | `/api/v1/kb/procedures/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/kb/procedures/export` | jobcards:x | generated | — | **0** |
+| GET | `/api/v1/quality/control` | jobcards:v | generated | — | **0** |
+| POST | `/api/v1/quality/control` | jobcards:c | generated | — | **0** |
+| DELETE | `/api/v1/quality/control/:id` | jobcards:d | generated | — | **0** |
+| GET | `/api/v1/quality/control/:id` | jobcards:v | generated | — | **0** |
+| PATCH | `/api/v1/quality/control/:id` | jobcards:e | generated | — | **0** |
+| GET | `/api/v1/quality/control/:id/history` | jobcards:v | explicit | — | **0** |
+| POST | `/api/v1/quality/control/bulk-delete` | jobcards:d | generated | — | **0** |
+| POST | `/api/v1/quality/control/bulk-update` | jobcards:e | generated | — | **0** |
+| GET | `/api/v1/quality/control/export` | jobcards:x | generated | — | **0** |
+| GET | `/api/v1/quality/iso` | jobcards:v | generated | — | **0** |
+| POST | `/api/v1/quality/iso` | jobcards:c | generated | — | **0** |
+| DELETE | `/api/v1/quality/iso/:id` | jobcards:d | generated | — | **0** |
+| GET | `/api/v1/quality/iso/:id` | jobcards:v | generated | — | **0** |
+| PATCH | `/api/v1/quality/iso/:id` | jobcards:e | generated | — | **0** |
+| GET | `/api/v1/quality/iso/:id/history` | jobcards:v | explicit | — | **0** |
+| POST | `/api/v1/quality/iso/bulk-delete` | jobcards:d | generated | — | **0** |
+| POST | `/api/v1/quality/iso/bulk-update` | jobcards:e | generated | — | **0** |
+| GET | `/api/v1/quality/iso/export` | jobcards:x | generated | — | **0** |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | explicit | — | 2 |
 | GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/services` | jobcards:v | generated | — | 1 |
 | GET | `/api/v1/services/:id` | jobcards:v | generated | — | **0** |
 | GET | `/api/v1/services/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/services/export` | jobcards:x | generated | — | **0** |
-| GET | `/api/v1/technician/docs` | workshop:v | generated | — | **0** |
-| POST | `/api/v1/technician/docs` | workshop:c | generated | — | **0** |
-| DELETE | `/api/v1/technician/docs/:id` | workshop:d | generated | — | **0** |
-| GET | `/api/v1/technician/docs/:id` | workshop:v | generated | — | **0** |
-| PATCH | `/api/v1/technician/docs/:id` | workshop:e | generated | — | **0** |
-| GET | `/api/v1/technician/docs/:id/history` | workshop:v | explicit | — | **0** |
-| POST | `/api/v1/technician/docs/bulk-delete` | workshop:d | generated | — | **0** |
-| POST | `/api/v1/technician/docs/bulk-update` | workshop:e | generated | — | **0** |
-| GET | `/api/v1/technician/docs/export` | workshop:x | generated | — | **0** |
-| GET | `/api/v1/technician/parts` | workshop:v | generated | — | **0** |
-| POST | `/api/v1/technician/parts` | workshop:c | generated | — | **0** |
-| DELETE | `/api/v1/technician/parts/:id` | workshop:d | generated | — | **0** |
-| GET | `/api/v1/technician/parts/:id` | workshop:v | generated | — | **0** |
-| PATCH | `/api/v1/technician/parts/:id` | workshop:e | generated | — | **0** |
-| GET | `/api/v1/technician/parts/:id/history` | workshop:v | explicit | — | **0** |
-| POST | `/api/v1/technician/parts/bulk-delete` | workshop:d | generated | — | **0** |
-| POST | `/api/v1/technician/parts/bulk-update` | workshop:e | generated | — | **0** |
-| GET | `/api/v1/technician/parts/export` | workshop:x | generated | — | **0** |
-| GET | `/api/v1/technician/performance` | workshop:v | generated | — | **0** |
-| POST | `/api/v1/technician/performance` | workshop:c | generated | — | **0** |
-| DELETE | `/api/v1/technician/performance/:id` | workshop:d | generated | — | **0** |
-| GET | `/api/v1/technician/performance/:id` | workshop:v | generated | — | **0** |
-| PATCH | `/api/v1/technician/performance/:id` | workshop:e | generated | — | **0** |
-| GET | `/api/v1/technician/performance/:id/history` | workshop:v | explicit | — | **0** |
-| POST | `/api/v1/technician/performance/bulk-delete` | workshop:d | generated | — | **0** |
-| POST | `/api/v1/technician/performance/bulk-update` | workshop:e | generated | — | **0** |
-| GET | `/api/v1/technician/performance/export` | workshop:x | generated | — | **0** |
-| GET | `/api/v1/technician/software` | workshop:v | generated | — | **0** |
-| POST | `/api/v1/technician/software` | workshop:c | generated | — | **0** |
-| DELETE | `/api/v1/technician/software/:id` | workshop:d | generated | — | **0** |
-| GET | `/api/v1/technician/software/:id` | workshop:v | generated | — | **0** |
-| PATCH | `/api/v1/technician/software/:id` | workshop:e | generated | — | **0** |
-| GET | `/api/v1/technician/software/:id/history` | workshop:v | explicit | — | **0** |
-| POST | `/api/v1/technician/software/bulk-delete` | workshop:d | generated | — | **0** |
-| POST | `/api/v1/technician/software/bulk-update` | workshop:e | generated | — | **0** |
-| GET | `/api/v1/technician/software/export` | workshop:x | generated | — | **0** |
 | GET | `/api/v1/towing/providers` | jobcards:v | generated | — | 1 |
 | POST | `/api/v1/towing/providers` | jobcards:c | generated | — | 1 |
 | DELETE | `/api/v1/towing/providers/:id` | jobcards:d | generated | — | **0** |
@@ -410,7 +392,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **171 of 211 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **153 of 193 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
