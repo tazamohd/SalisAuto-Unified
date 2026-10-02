@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
@@ -210,7 +210,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/kb/procedures/export` | jobcards:x | generated | — | **0** |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | explicit | — | 2 |
 | GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/services` | jobcards:v | generated | — | 1 |
+| GET | `/api/v1/services` | jobcards:v | generated | — | 2 |
 | GET | `/api/v1/services/:id` | jobcards:v | generated | — | **0** |
 | GET | `/api/v1/services/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/services/export` | jobcards:x | generated | — | **0** |
