@@ -360,6 +360,26 @@ own-rows RLS; staff writes restored by explicit grant; public intake narrowed
 to `external`; writers↔writable parity pinned. Remaining Sprint 2 debt:
 scope-aware oracle (optional), port-design exception reconciliation.
 
+### Independent validation verdict (isolated worktree @ `9e4945898`)
+
+A parallel validation session (detached worktree, `salis_validation` DB)
+reports — full write-up and raw logs in
+`docs/30_RELEASE_CERTIFICATION/evidence/2026-10-03/FINAL_VALIDATION_VERDICT.md`:
+
+- **Release gates: 13 PASS / 0 FAIL / 1 UNCHECKABLE** (RB-12 backup drill —
+  needs `pg_dump` on PATH and a real drill). RB-04/05/06/07/08/11/14 PASS.
+- The writers.ts fix (`8b02e52f9`) confirmed independently: typecheck clean,
+  rbac-lab PASS, 8,385 cells, 0 UNEXPECTED, zero skipped suites.
+- Churn-vs-regression split of the 16 suspect files: 9 were contamination
+  artifacts (green in isolation); the genuine pre-existing failures are the
+  known 68 (seed-fidelity 42 + backup-drill 7 + storage/env rest) — **none
+  authorization-related, none gate-mapped**.
+- **Ops caveat now on record:** `release-gates.mjs` invoked without the
+  server env (`DATABASE_URL`/`DATABASE_ADMIN_URL`/`JWT_SECRET`) silently
+  reports suite-backed gates as UNCHECKABLE — the earlier 6-PASS/8-UNCHECKABLE
+  artifacts were produced that way and are void. `RELEASE_GATES.json` restored
+  to the correctly-produced 13-PASS evaluation.
+
 ## S0-3 — Parser-flagged endpoint disposition
 
 **Result: 41/41 dispositioned, 0 DEFECTS.** Every flagged endpoint has a
