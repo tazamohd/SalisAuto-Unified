@@ -80,20 +80,92 @@ Failing app tests (all named; triage bucket in brackets):
 **None of the app failures are RBAC suites.** `rbac-matrix`, `route-smoke`,
 `settings-role-management`, `dashboard-role-adaptive` all passed.
 
-### server/ (PENDING — suite running against real PostgreSQL)
+### server/ — run 1 (2026-10-02 19:49, INVALID as a baseline — see triage)
 
 | Stage | Command | Exit |
 |---|---|---|
-| typecheck | `npm run typecheck` | _pending_ |
-| tests | `npx vitest run` (default + JSON reporter) | _pending_ |
+| typecheck | `npm run typecheck` | **2 (FAIL)** |
+| tests | `npx vitest run` (default + JSON reporter) | **1** |
 
-Raw logs and the vitest JSON report will be summarised here when the run
-completes; failure triage (S0-2) follows from the JSON output.
+Run-1 summary: 24 test files failed of 128; 123 tests failed, 1804 passed,
+445 skipped; 20 uncaught errors; duration 1005s.
+
+**This run is not accepted as the baseline.** The dominant failure signature
+is environmental: repeated 500 `internal` responses alongside
+`database "salis_auto_test" does not exist` and
+`terminating connection due to administrator command`. The harness drops and
+recreates `salis_auto_test` in global setup, so a second concurrent process
+recreating the database mid-run poisons everything after it. A solo re-run
+(run 2) supersedes these numbers.
 
 ## S0-2 — Failing-test triage
 
-App bucket counts: (b) NS3–NS6 regressions = 7, (c) unrelated = 1 file-level.
-Server triage: _pending the JSON report._
+App buckets: (b) NS3–NS6 regressions = 7, (c) unrelated = 1 file-level
+(`mobile-version.test.ts`).
+
+Server run-1 buckets:
+
+- **(a) Real code defect, RBAC-adjacent:** `server/src/writers.ts:183-204` —
+  16 typecheck errors: NS6 writer registrations import contract exports under
+  stale names (`contractMgmtCreate` vs `contractManagementCreate`,
+  `emergingTechCreate` absent, `partnersAccountCreate` vs
+  `partnersCurrentAccountCreate`, `safetyIncident*` vs `safetyIncidents*`,
+  `workflowRule*` vs `workflowBuilder*`, `intelligentPrice*`/`nextGenTech*`/
+  `portalComm*` absent). At runtime those imports are `undefined`, so
+  create/update writers for ~8 NS6 collections are broken — the exact failure
+  mode S2-3 exists to catch. **Queued as the first Sprint 2 fix.** Verified
+  rename map (actual exports grepped from `packages/contract/src`):
+  `contractMgmt*` → `contractManagement*`, `emergingTech*` →
+  `emergingTechnologies*`, `intelligentPrice*` → `intelligentPriceOptimizer*`,
+  `nextGenTech*` → `nextGenTechnologies*`, `partnersAccount*` →
+  `partnersCurrentAccount*`, `portalComm*` → `portalCommunications*`,
+  `safetyIncident*` → `safetyIncidents*`, `workflowRule*` →
+  `workflowBuilder*` (Create and Update each).
+- **(b) Environment:** test-database drop/connection-termination mid-run
+  (mass 500s across credit-notes, supplier-bills, zatca-e2e, money-transitions,
+  parts-network, auth, security-hardening, etc.); `pg_dump` not on PATH
+  (backup-restore-drill). Superseded by run 2.
+- Files that failed only via uncaught connection errors (0 assertion
+  failures), including `rbac-lab.test.ts` and `platform-admin.test.ts`, are
+  presumed environmental pending run 2.
+
+### server/ — run 2 (2026-10-02 20:10, solo, ACCEPTED as baseline)
+
+| Stage | Exit | Summary |
+|---|---|---|
+| tests (`npx vitest run`, default + JSON reporter) | **1** | **9 files failed of 128; 68 tests failed, 2304 passed (2372); duration 639s** |
+
+Typecheck remains **exit 2** (the `writers.ts` import defect above; unchanged
+by re-running).
+
+Run-2 triage — **no RBAC suite failed.** `authz-matrix`, `authz-sod`,
+`rbac-parity`, `rbac-lab`, `isolation`, `customer-self-scope`,
+`platform-admin`, `security-hardening`, `auth`, `auth-test-account`,
+`login-lockout`, `writes`, `collections`, `departments-write` all **passed**
+in the solo run; their run-1 failures were the environmental contamination.
+
+| File (failed) | Count | Bucket |
+|---|---|---|
+| `seed-fidelity.test.ts` | 42 | (b) NS3–NS6 drift: seeded API now serves 135 collections, fixtures serve 95 — seed/fixtures not updated with the sprint |
+| `backup-restore-drill.test.ts` | 7 | (c) environment: `pg_dump` not on PATH |
+| `delivery-signoff.test.ts` | 5 | (c) storage backend: signature upload returns 500/`Invalid storage key` |
+| `admin-remainder.test.ts` | 4 | (c) storage backend: document store rejects storage keys |
+| `inspection-findings.test.ts` | 3 | (c) storage backend: photo evidence upload 500 |
+| `workshop-ops.test.ts` | 3 | (c) storage backend: QC photo 500; vision-scoring 404-vs-503 |
+| `video-estimates.test.ts` | 2 | (c) storage backend: clip upload 500 |
+| `deploy-migrate.test.ts` | 1 | (c) environment: `pg_dump` ENOENT |
+| `repository-swap.test.ts` | 1 | (b) fixture parity: vendorSupplierPortal expected 0 rows, got 2 |
+
+Bucket totals: (a) RBAC-adjacent code defect = the `writers.ts` imports
+(typecheck, not a test); (b) NS3–NS6 fixture/seed drift = 43; (c) environment
+(pg_dump, storage backend config) = 25. **(a) and the storage-backend 500s
+should be re-verified after the writers.ts fix** — broken NS6 writers and the
+seed drift may share a root cause with the storage failures' request paths.
+
+Sprint 0 exit note: the baseline is captured and honest — RBAC suites green,
+typecheck red for a named, mapped reason, and 68 non-RBAC failures named and
+bucketed. "Full RBAC" certification remains blocked on Definition of Done
+items 1–8; Sprint 1 may begin.
 
 ## S0-3 — Parser-flagged endpoint disposition
 
