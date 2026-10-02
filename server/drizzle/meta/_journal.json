@@ -414,6 +414,13 @@
       "when": 1793109400000,
       "tag": "0058_ns6_pricing_partners",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1792936600000,
+      "tag": "0056_client_portal_self_scope",
+      "breakpoints": true
     }
   ]
 }

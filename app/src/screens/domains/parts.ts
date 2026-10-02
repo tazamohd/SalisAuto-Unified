@@ -37,6 +37,11 @@ export const SCREENS: DomainScreens = {
   'Dynamic-Pricing': DynamicPricing,
   Suppliers: SuppliersList,
   'Automated-Reordering': AutomatedReordering,
+  /* F-056. The feature-map route `/parts-auto-reorder` is the spec-only name
+   * for the same reorder-rules collection F-060 already reads. Registering it
+   * here lets the route graduate from the kit to the real screen — the same
+   * pattern the three PartsNetwork aliases below use. */
+  'Parts-Auto-Reorder': AutomatedReordering,
   'Barcode-Scanner': BarcodeScanner,
   'Interactive-3D-Parts': Interactive3DParts,
   'Purchase-Orders': PurchaseOrdersList,

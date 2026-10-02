@@ -68,8 +68,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | **0** |
 | POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | **0** |
 | GET | `/api/v1/inventory/export` | inventory:x | generated | — | **0** |
-| GET | `/api/v1/inventory/reorder-rules` | inventory:v | generated | — | 1 |
-| POST | `/api/v1/inventory/reorder-rules` | inventory:c | generated | — | 1 |
+| GET | `/api/v1/inventory/reorder-rules` | inventory:v | generated | — | 2 |
+| POST | `/api/v1/inventory/reorder-rules` | inventory:c | generated | — | 2 |
 | DELETE | `/api/v1/inventory/reorder-rules/:id` | inventory:d | generated | — | **0** |
 | GET | `/api/v1/inventory/reorder-rules/:id` | inventory:v | generated | — | **0** |
 | PATCH | `/api/v1/inventory/reorder-rules/:id` | inventory:e | generated | — | **0** |

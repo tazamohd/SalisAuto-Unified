@@ -482,7 +482,13 @@ export const PERMS={
  kiosk:          {owner:"v",manager:"v",advisor:"v",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"vcex",callcenter:"v",procurement:"",supplier:"",customer:"",superadmin:"v",test:"vcedax"},
  execreports:    {owner:"vx",manager:"vx",advisor:"",technician:"",qc:"",parts:"",accountant:"vx",hr:"",frontdesk:"",callcenter:"",procurement:"",superadmin:"vx",test:"vcedax"},
  portaltech:     {owner:"v",manager:"v",advisor:"v",technician:"vx",qc:"vx",parts:"",accountant:"",hr:"",frontdesk:"",callcenter:"",procurement:"",superadmin:"v",test:"vcedax"},
- portalcustomer: {owner:"v",manager:"v",advisor:"v",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"v",callcenter:"v",procurement:"",customer:"vx",superadmin:"v",test:"vcedax"},
+ /* S2-5: staff who manage the client portal feeds (clientProfiles,
+  * clientReminders, clientReviewChat — remapped to this module with
+  * drizzle/0059) need create/edit; `v` alone closed every production write
+  * path when the collections left `customers`. Customer stays read+export;
+  * superadmin stays view-only (platform operators don't author tenant
+  * reminders). */
+ portalcustomer: {owner:"vce",manager:"vce",advisor:"vce",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"vce",callcenter:"vce",procurement:"",customer:"vx",superadmin:"v",test:"vcedax"},
  portalsupplier: {owner:"v",manager:"v",advisor:"",technician:"",qc:"",parts:"v",accountant:"",hr:"",frontdesk:"",callcenter:"",procurement:"v",supplier:"vx",superadmin:"v",test:"vcedax"},
  portalprocure:  {owner:"v",manager:"v",advisor:"",technician:"",qc:"",parts:"v",accountant:"v",hr:"",frontdesk:"",callcenter:"",procurement:"vx",superadmin:"v",test:"vcedax"},
  // Insurance policies/claims and loan contracts/repayments (F-034): these were

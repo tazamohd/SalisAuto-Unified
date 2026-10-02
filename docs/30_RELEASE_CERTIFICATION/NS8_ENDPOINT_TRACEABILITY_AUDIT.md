@@ -297,7 +297,7 @@ reviewed, and non-release-blocking."*
 | Gate | Status | Evidence |
 |---|---|---|
 | PR-12 (endpoint test traceability) | Exceptions reviewed | 40 NS3-NS6 endpoint tests added to `server/tests/collections.test.ts` (26/26 pass after the RBAC module fix below). The 41 parser-flagged endpoints and their actual controls (rev 3, section 1) belong to this gate. "888 unmatched by path" is over-reported by the `endsWith` matcher in `tools/docs/lib/model.mjs:171` — many are collection endpoints now covered by the smoke test; the matcher fix is a Sprint 5 item, and PR-12 is not claimed as passing until it is measured with real path matching. |
-| PR-14 (lifecycle controls) | Exceptions reviewed | PR-14 means "lifecycles declare transitions" (`tools/docs/generators/release.mjs:55`) — endpoint-guard findings do **not** belong here (rev 3 correction; rev 1 filed the 41 endpoints under this gate). What does: all 38 STATE_SET_ONLY machines classified — none need transition tables. 306 convention-only FKs are an accepted architectural position. |
+| PR-14 (lifecycle controls) | Exceptions reviewed | PR-14 means "lifecycles declare transitions" (`tools/docs/generators/release.mjs:55`) — endpoint-guard findings do **not** belong here (rev 3 correction; rev 1 mistakenly filed the parser-flagged endpoint-guard findings under this gate — see section 1). What does: all 38 STATE_SET_ONLY machines classified — none need transition tables. 306 convention-only FKs are an accepted architectural position. |
 | Release blocking? | **No** | All exceptions are explicit, reviewed, and documented in this audit. |
 
 ### Finding: registry collections gated on modules absent from the RBAC matrix

@@ -7339,7 +7339,10 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Failed to load reorder rules": "فشل تحميل قواعد إعادة الطلب",
   "No reorder rules": "لا توجد قواعد إعادة طلب",
   "No reorder rules to show": "لا توجد قواعد إعادة طلب للعرض",
+  "Manage reorder rules on Parts Auto-Reorder": "إدارة قواعد إعادة الطلب في إعادة طلب قطع الغيار",
+  "Reorder rules are read from the inventory reorder-rules collection. Open Parts Auto-Reorder to list, filter and manage them.": "تُقرأ قواعد إعادة الطلب من مجموعة قواعد إعادة الطلب في المخزون. افتح «إعادة طلب قطع الغيار» لعرضها وتصفيةها وإدارتها.",
   "Reorder rules are read from the automatedReordering collection, which needs the API.": "تُقرأ قواعد إعادة الطلب من مجموعة الطلب الآلي التي تحتاج الـ API.",
+  "parts sit at or below their reorder points right now.": "القطع الموجودة الآن عند حدود إعادة الطلب أو دونها.",
   "Search parts…": "بحث في القطع…",
   // ── NS5 · client portal screens ──
   "Client Profiles": "ملفات العملاء",
