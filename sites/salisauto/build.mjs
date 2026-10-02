@@ -78,6 +78,7 @@ function footer(page) {
     <div>
       <a class="logo" href="${B}index.html">${logo()}</a>
       <p class="tag">${t('Workshop management, Saudi standard. SALIS Garage, one of four SALISCO product lines. Riyadh.', 'إدارة ورش السيارات بمعيار سعودي. SALIS Garage، واحد من أربعة خطوط منتجات ساليسكو. الرياض.')}</p>
+      <p class="fine">${t('Pre-launch. The product is built and tested, and not yet in production with customers.', 'قبل الإطلاق. المنتج مبني ومُختبَر، ولم يُشغَّل بعد لدى العملاء.')} <a href="${B}roadmap.html">${t('Where it stands', 'أين يقف')}</a></p>
       <p class="fine"><a href="${APP}/privacy-policy">${t('Privacy', 'الخصوصية')}</a> · <a href="${APP}/terms-conditions">${t('Terms', 'الشروط')}</a> · <a href="${APP}/cookie-policy">${t('Cookies', 'ملفات الارتباط')}</a></p>
     </div>
     <div>
@@ -129,7 +130,7 @@ function head(page) {
   "address":{"@type":"PostalAddress","addressLocality":"Riyadh","addressCountry":"SA"},"parentOrganization":{"@type":"Organization","name":"SALISCO","url":"${FAMILY}"},
   "sameAs":["https://www.linkedin.com/company/salisauto","https://x.com/SalisAuto","https://www.instagram.com/salisauto","https://www.youtube.com/@salisauto"]},
  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SALIS AUTO","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"${APP}",
-  "inLanguage":["ar","en"],"description":"Workshop management platform for Saudi automotive workshops: ZATCA Phase 2 e-invoicing, Arabic and English, one audit trail.",
+  "inLanguage":["ar","en"],"description":"Workshop management platform for Saudi automotive workshops: ZATCA e-invoicing, Arabic and English, one audit trail. Pre-launch.",
   "offers":[{"@type":"Offer","name":"Starter","price":"999","priceCurrency":"SAR","billingIncrement":"P1M"},{"@type":"Offer","name":"Professional","price":"2499","priceCurrency":"SAR","billingIncrement":"P1M"}]}]
 </script>` : '';
   return `<!doctype html>

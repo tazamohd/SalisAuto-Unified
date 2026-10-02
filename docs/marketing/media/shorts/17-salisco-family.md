@@ -19,7 +19,7 @@ AR: الورشة. قطع الغيار. الأساطيل. التأمين.
 
 | | EN | AR |
 |---|---|---|
-| Beat 1 | Garage is what a workshop signs in to today. | الورشة هي ما تسجّل الورش الدخول إليه اليوم. |
+| Beat 1 | Garage is the product that is built and tested today, pre-launch. | الورشة هي المنتج المبني والمُختبَر اليوم، قبل الإطلاق. |
 | Beat 2 | Spare Parts and Fleet run inside it. | قطع الغيار والأساطيل تعملان داخلها. |
 | Beat 3 | Insurance is planned. One backbone: Arabic, ZATCA, SAR, audit trail. | التأمين مخطط. عمود فقري واحد: العربية، الهيئة، الريال، سجل التدقيق. |
 
