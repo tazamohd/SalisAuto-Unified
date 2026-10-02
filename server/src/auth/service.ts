@@ -16,9 +16,9 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { ROLE_IDS, roleId, scopeOf, type RoleId } from '@salis/contract'
+import { ROLE_IDS, roleId, scopeOf, type PublicGarage, type PublicGarageQuery, type RoleId } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { branches, customers, organizations, technicians, users } from '../db/schema'
 import type { Database } from '../db/client'
@@ -1925,7 +1925,95 @@ export function createAuthService(deps: AuthDeps) {
       })
       return { ok: true }
     },
+
+    /** `GET /public/garages` — the directory a visitor registers from.
+     *
+     *  Spans tenants on purpose, which is why it lives here: a visitor with no
+     *  account has no tenant, exactly like a login. What crosses the line is
+     *  the shop front — the garage's name and each pinned branch's name,
+     *  address, phone and pin — and nothing else; only active, undeleted
+     *  organizations and only branches that chose to be found (a pin is the
+     *  opt-in). Nearest first when the caller gave a point, else by name.
+     *  The whole listed set is read and ranked here rather than paged in SQL:
+     *  it is a few hundred rows at most for years, and a bounding box would be
+     *  an optimisation nobody has needed yet. */
+    async listGarages(query: PublicGarageQuery): Promise<PublicGarage[]> {
+      const rows = await withAuthPlane(db, async (tx) =>
+        tx
+          .select({
+            garageId: organizations.id,
+            name: organizations.name,
+            nameAr: organizations.nameAr,
+            branchId: branches.id,
+            branchName: branches.name,
+            branchNameAr: branches.nameAr,
+            city: branches.city,
+            address: branches.address,
+            phone: branches.phone,
+            latMicro: branches.latMicro,
+            lngMicro: branches.lngMicro,
+          })
+          .from(branches)
+          .innerJoin(organizations, eq(organizations.id, branches.orgId))
+          .where(
+            and(
+              isNull(branches.deletedAt),
+              isNotNull(branches.latMicro),
+              isNotNull(branches.lngMicro),
+              eq(organizations.status, 'active'),
+              isNull(organizations.deletedAt),
+            ),
+          )
+          .limit(1000),
+      )
+      const needle = query.q?.trim().toLowerCase() ?? ''
+      const origin =
+        query.lat !== undefined && query.lng !== undefined ? { lat: query.lat, lng: query.lng } : null
+      const listed: PublicGarage[] = []
+      for (const row of rows) {
+        if (row.latMicro === null || row.lngMicro === null) continue
+        const haystack = [row.name, row.nameAr, row.branchName, row.branchNameAr, row.city]
+          .filter((part): part is string => Boolean(part))
+          .join(' ')
+          .toLowerCase()
+        if (needle && !haystack.includes(needle)) continue
+        const lat = row.latMicro / 1_000_000
+        const lng = row.lngMicro / 1_000_000
+        listed.push({
+          garageId: row.garageId,
+          branchId: row.branchId,
+          name: row.name,
+          nameAr: row.nameAr ?? null,
+          branchName: row.branchName,
+          branchNameAr: row.branchNameAr ?? null,
+          city: row.city ?? null,
+          address: row.address ?? null,
+          phone: row.phone ?? null,
+          lat,
+          lng,
+          distanceKm: origin ? Math.round(haversineKm(origin, { lat, lng }) * 10) / 10 : null,
+        })
+      }
+      listed.sort((a, b) =>
+        origin
+          ? (a.distanceKm ?? 0) - (b.distanceKm ?? 0) || a.name.localeCompare(b.name)
+          : a.name.localeCompare(b.name) || a.branchName.localeCompare(b.branchName),
+      )
+      return listed.slice(0, query.limit)
+    },
   }
+}
+
+/** Great-circle distance between two points, in kilometres. Good to a few
+ *  metres over a city, which is all "nearest garage" needs. */
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const toRad = (degrees: number) => (degrees * Math.PI) / 180
+  const earthKm = 6371
+  const dLat = toRad(b.lat - a.lat)
+  const dLng = toRad(b.lng - a.lng)
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2
+  return 2 * earthKm * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
 export type AuthService = ReturnType<typeof createAuthService>

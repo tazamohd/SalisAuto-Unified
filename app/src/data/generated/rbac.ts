@@ -537,7 +537,7 @@ export const PERMS: PermissionMatrix = {
     "accountant": "v",
     "frontdesk": "vce",
     "callcenter": "v",
-    "customer": "v",
+    "customer": "vc",
     "superadmin": "v",
     "test": "vcedax"
   },
@@ -886,6 +886,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianKB": "technicians",
   "CustomerPortal": "portalcustomer",
   "CustomerPortal.Booking": "portalcustomer",
+  "CustomerPortal.Vehicles": "portalcustomer",
   "KioskCheckIn": "kiosk",
   "SupplierPortal": "portalsupplier",
   "SupplierPortal.Orders": "portalsupplier",

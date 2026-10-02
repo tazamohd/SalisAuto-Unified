@@ -76,3 +76,43 @@ export type PublicCustomerVerify = z.infer<typeof publicCustomerVerify>
 /** Another code to the same number. Throttled server-side. */
 export const publicCustomerResend = z.object({ phone }).strict()
 export type PublicCustomerResend = z.infer<typeof publicCustomerResend>
+
+/** The public garage directory — `GET /public/garages`.
+ *
+ *  A visitor with no account finds a workshop to register with. The query
+ *  is a point (the visitor's position, or the city they chose) and an
+ *  optional search term; the answer is every listed branch — one with a pin —
+ *  of every active organization, nearest first. It exposes what a shop
+ *  front exposes: the garage's name, the branch's name, address, phone and
+ *  pin, and the `garageId` that `publicCustomerRegister` takes. Nothing about
+ *  the tenant's records, plan or people. */
+export const publicGarageQuery = z
+  .object({
+    /** Decimal degrees, as the browser's geolocation gives them. */
+    lat: z.coerce.number().min(-90).max(90).optional(),
+    lng: z.coerce.number().min(-180).max(180).optional(),
+    /** Matches the garage's or the branch's name, or the city. */
+    q: z.string().trim().max(120).optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+  })
+  .strict()
+
+export type PublicGarageQuery = z.infer<typeof publicGarageQuery>
+
+export interface PublicGarage {
+  /** The organization — what `publicCustomerRegister.garageId` takes. */
+  garageId: string
+  branchId: string
+  name: string
+  nameAr: string | null
+  branchName: string
+  branchNameAr: string | null
+  city: string | null
+  address: string | null
+  phone: string | null
+  /** Decimal degrees. */
+  lat: number
+  lng: number
+  /** Great-circle distance from the query point, null when none was given. */
+  distanceKm: number | null
+}

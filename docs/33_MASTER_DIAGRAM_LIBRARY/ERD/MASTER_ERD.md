@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -37,6 +37,10 @@ erDiagram
     varchar name_ar
     varchar city
     boolean is_main
+    varchar address
+    varchar phone
+    integer lat_micro
+    integer lng_micro
   }
   users {
     varchar id PK
@@ -67,6 +71,10 @@ erDiagram
     varchar id PK
     varchar plate
     varchar make_model
+    varchar vehicle_brand
+    varchar vehicle_series
+    varchar vehicle_model
+    integer vehicle_year
     varchar customer_id FK
     varchar owner_name
     varchar vin
@@ -82,14 +90,14 @@ erDiagram
     varchar customer_name
     varchar vehicle_id FK
     varchar vehicle_label
+    varchar vehicle_brand
+    varchar vehicle_series
+    varchar vehicle_model
+    integer vehicle_year
+    integer odometer_km
     varchar service
     varchar status
     varchar stage
-    varchar priority
-    varchar assigned_tech_id FK
-    text complaint
-    varchar qc_passed_by
-    varchar appointment_id FK
   }
   estimates {
     varchar id PK
