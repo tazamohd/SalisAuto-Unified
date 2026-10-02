@@ -739,8 +739,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 225633,
-      "lines": 4204,
+      "bytes": 225688,
+      "lines": 4205,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1245,8 +1245,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 21417,
-      "lines": 307,
+      "bytes": 21469,
+      "lines": 308,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1652,7 +1652,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 36146,
+      "bytes": 36156,
       "lines": 458,
       "type": "GENERATED",
       "archived": false,
@@ -1960,8 +1960,8 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/ENTERPRISE_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 3065,
-      "lines": 132,
+      "bytes": 3082,
+      "lines": 133,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2026,8 +2026,8 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/MASTER_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 5501,
-      "lines": 220,
+      "bytes": 5518,
+      "lines": 221,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

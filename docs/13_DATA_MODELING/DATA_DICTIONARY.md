@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-02
 
-Every column of every table, 2682 in total.
+Every column of every table, 2683 in total.
 
 ## `organizations`
 
@@ -24,6 +24,7 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `slug` | varchar(80) | NOT NULL | — | — | — |
 | `cr_number` | varchar(20) | nullable | — | — | — |
 | `vat_number` | varchar(20) | nullable | — | — | — |
+| `kind` | varchar(16) | NOT NULL | — | 'garage' | — |
 | `plan` | varchar(40) | NOT NULL | — | 'starter' | — |
 | `status` | varchar(20) | NOT NULL | — | 'active' | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |

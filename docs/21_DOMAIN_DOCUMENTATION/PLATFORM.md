@@ -162,7 +162,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | **0** |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
 | PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 2 |
-| GET | `/api/v1/organization` | — | explicit | — | 3 |
+| GET | `/api/v1/organization` | — | explicit | — | 4 |
 | GET | `/api/v1/parts-network/members` | network:v | generated | — | 2 |
 | POST | `/api/v1/parts-network/members` | network:c | generated | — | 2 |
 | DELETE | `/api/v1/parts-network/members/:id` | network:d | generated | — | **0** |

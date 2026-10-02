@@ -18,6 +18,7 @@
  *    workshop it just created, exactly as the server's `/auth/register` decides
  *    it. Choosing a role at sign-up would be self-service privilege.
  */
+import type { OrganizationKind } from '@contract'
 import { ROLES } from './rbac'
 import type { Role, RoleId } from './types'
 import { readStored, writeStored, clearStored } from '../lib/storage'
@@ -36,8 +37,11 @@ export const REGISTERED_ROLE: RoleId = 'owner'
 export interface DemoAccount {
   name: string
   email: string
-  /** Optional workshop name, shown nowhere yet but recorded as given. */
+  /** Optional business name, shown nowhere yet but recorded as given. */
   organizationName?: string
+  /** What the account registered as (`ORGANIZATION_KINDS`); absent on an
+   *  account registered before the form asked, which was always a garage. */
+  organizationKind?: OrganizationKind
   role: RoleId
 }
 
@@ -81,6 +85,7 @@ export function registerDemoAccount(input: {
   name: string
   email: string
   organizationName?: string
+  organizationKind?: OrganizationKind
 }): RegisterOutcome {
   const email = input.email.trim().toLowerCase()
   if (demoEmailTaken(email)) {
@@ -94,6 +99,7 @@ export function registerDemoAccount(input: {
     name: input.name.trim(),
     email,
     organizationName: input.organizationName?.trim() || undefined,
+    organizationKind: input.organizationKind ?? 'garage',
     role: REGISTERED_ROLE,
   }
   writeStored(ACCOUNTS_KEY, JSON.stringify([...listDemoAccounts(), account]))

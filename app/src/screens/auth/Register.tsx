@@ -10,8 +10,59 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
+import { ORGANIZATION_KINDS, type OrganizationKind } from '@contract'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** What the form says for each kind of business it can register. The kind
+ *  itself (`ORGANIZATION_KINDS`) is the contract's; this is the copy — the
+ *  chooser's label and glyph, how the business-name field is labelled, and
+ *  the sentence the success toast reads. English source strings, translated
+ *  at render; `label` repeats the contract's so the string the screen asks
+ *  for is in this source tree (tests pin the two equal). */
+export const REGISTRATION_KIND_COPY: Readonly<
+  Record<
+    OrganizationKind,
+    { label: string; icon: string; nameLabel: string; namePlaceholder: string; signedIn: string }
+  >
+> = {
+  garage: {
+    label: 'Garage',
+    icon: 'Wrench',
+    nameLabel: 'Garage name',
+    namePlaceholder: 'Al-Harbi Motors',
+    signedIn: 'You are signed in as the owner of your new workshop.',
+  },
+  fleet: {
+    label: 'Fleet operator',
+    icon: 'Truck',
+    nameLabel: 'Fleet company name',
+    namePlaceholder: 'Riyadh Logistics Fleet',
+    signedIn: 'You are signed in as the owner of your new fleet account.',
+  },
+  insurer: {
+    label: 'Insurance company',
+    icon: 'ShieldCheck',
+    nameLabel: 'Insurance company name',
+    namePlaceholder: 'Gulf Motor Insurance',
+    signedIn: 'You are signed in as the owner of your new insurance account.',
+  },
+  parts_store: {
+    label: 'Spare parts store',
+    icon: 'Store',
+    nameLabel: 'Store name',
+    namePlaceholder: 'Al-Harbi Spare Parts',
+    signedIn: 'You are signed in as the owner of your new parts store.',
+  },
+  supplier: {
+    label: 'Supplier',
+    icon: 'Factory',
+    nameLabel: 'Supplier company name',
+    namePlaceholder: 'Gulf Auto Supply',
+    signedIn: 'You are signed in as the owner of your new supplier account.',
+  },
+}
+const KIND_COPY = REGISTRATION_KIND_COPY
 
 /** The server's `MIN_PASSWORD_LENGTH`. Checked here so the form refuses what
  *  the API would refuse, rather than sending it and translating a 400 back into
@@ -50,16 +101,25 @@ export function validateRegister(values: {
   return errors
 }
 
-/** Registration form — name, email, phone, password.
+/** Registration form — what is being registered, its name, then the
+ *  registrant's name, email, phone and password.
  *
- *  It creates an account for real, in both modes. Live, it posts
- *  `/auth/register`, which creates an organization, its main branch and one
- *  `owner` — the registrant owns the workshop they just created and nothing
- *  else. In mock mode there is no server to own any of that, so the identity is
- *  kept in `localStorage` (see `data/demo-accounts.ts`) and signs in with the
- *  shared demo password, which the screen says rather than implies.
+ *  The first question is the kind of business: a garage, a fleet operator, an
+ *  insurance company, a spare parts store or a supplier (`ORGANIZATION_KINDS`).
+ *  Every answer creates the same thing — an organization, its main branch and
+ *  one `owner` who owns that organization and nothing else — and the kind is
+ *  stored on the organization, not granted as a role. What it changes is what
+ *  the form asks for and where the new owner lands: a fleet operator's first
+ *  screen is the fleet, not a workshop's bays. A car owner is not a kind: they
+ *  register *at* a garage, from the directory, and the form says so.
  *
- *  Either way the form signs the new account in and lands it on the role's own
+ *  It creates the account for real, in both modes. Live, it posts
+ *  `/auth/register`. In mock mode there is no server to own any of that, so
+ *  the identity is kept in `localStorage` (see `data/demo-accounts.ts`) and
+ *  signs in with the shared demo password, which the screen says rather than
+ *  implies.
+ *
+ *  Either way the form signs the new account in and lands it on its own
  *  destination, because a sign-up that ends by asking you to sign in is two
  *  flows wearing one coat. */
 export function Register() {
@@ -70,6 +130,8 @@ export function Register() {
   const { register, live } = useSession()
   const [busy, setBusy] = useState(false)
 
+  const [kind, setKind] = useState<OrganizationKind>('garage')
+  const [organizationName, setOrganizationName] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -87,7 +149,14 @@ export function Register() {
     if (Object.keys(found).length > 0) return
 
     setBusy(true)
-    const result = await register({ name, email, password, phone })
+    const result = await register({
+      name,
+      email,
+      password,
+      phone,
+      organizationName: organizationName.trim() || undefined,
+      organizationKind: kind,
+    })
     setBusy(false)
 
     if (!result.ok) {
@@ -104,11 +173,13 @@ export function Register() {
     toast.show({
       title: t('Account created'),
       description: live
-        ? t('You are signed in as the owner of your new workshop.')
+        ? t(KIND_COPY[result.organizationKind].signedIn)
         : t('Signed in. Your demo account uses the shared demo password.'),
     })
-    navigate(destinationFor(result.role), { replace: true })
+    navigate(destinationFor(result.role, result.organizationKind), { replace: true })
   }
+
+  const copy = KIND_COPY[kind]
 
   return (
     <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[460px]'}>
@@ -119,6 +190,57 @@ export function Register() {
         </div>
 
         <form onSubmit={(event) => void submit(event)} className={`flex flex-col gap-3.5 ${isMobile ? 'p-4' : 'p-6'}`}>
+          <fieldset className="m-0 flex flex-col gap-1.5 border-none p-0">
+            <legend className="mb-1.5 font-action text-xs font-medium tracking-[.025em] text-heading">
+              {t('What are you registering?')}
+            </legend>
+            <div
+              role="radiogroup"
+              aria-label={t('What are you registering?')}
+              className={cn('grid gap-2', isMobile ? 'grid-cols-2' : 'grid-cols-3')}
+            >
+              {ORGANIZATION_KINDS.map((id) => {
+                const selected = kind === id
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setKind(id)}
+                    className={cn(
+                      'flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-start font-action text-[13px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2',
+                      selected
+                        ? 'border-salis-blue bg-tint-blue font-semibold text-salis-blue'
+                        : 'border-border bg-inset text-body hover:border-border-strong'
+                    )}
+                  >
+                    <Icon name={KIND_COPY[id].icon} size={16} className="flex-shrink-0" />
+                    <span>{t(KIND_COPY[id].label)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="reg-org"
+              className="font-action text-xs font-medium tracking-[.025em] text-heading"
+            >
+              {t(copy.nameLabel)}
+            </label>
+            <Input
+              id="reg-org"
+              autoComplete="organization"
+              placeholder={t(copy.namePlaceholder)}
+              value={organizationName}
+              onChange={(e) => setOrganizationName(e.target.value)}
+              icon={<Icon name="Building2" size={20} />}
+            />
+            <p className="text-xs text-muted">{t('Optional. Left blank, the business is named after you.')}</p>
+          </div>
+
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="reg-name"
@@ -277,6 +399,14 @@ export function Register() {
             {t('Already have an account?')}{' '}
             <Link to="/login" className="font-semibold">
               {t('Sign In')}
+            </Link>
+          </p>
+          {/* A car owner is not a business: they register at the garage that
+              will look after the car, picked from the public directory. */}
+          <p className="text-center font-action text-sm text-muted">
+            {t('Car owner?')}{' '}
+            <Link to="/find-a-garage" className="font-semibold">
+              {t('Find a garage and register with it')}
             </Link>
           </p>
         </form>

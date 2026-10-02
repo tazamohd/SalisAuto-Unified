@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-02
 
 150 tables. 144 are tenant-scoped (carry `org_id`) and 146 have row-level security enabled and forced.
 
@@ -24,7 +24,7 @@
 
 | Entity | Table | Cols | Tenant | Branch | Soft delete | Versioned | Audited | RLS | Money columns | Endpoints |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ENT-ORGANIZATIONS | `organizations` | 15 | no | no | yes | yes | no | yes | — | 0 |
+| ENT-ORGANIZATIONS | `organizations` | 16 | no | no | yes | yes | no | yes | — | 0 |
 | ENT-BRANCHES | `branches` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-USERS | `users` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |

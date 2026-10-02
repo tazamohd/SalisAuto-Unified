@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15324,6 +15324,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-APP-E2E-INSURANCE-CLAIM-SPEC-TS",
+        "TS-APP-TESTS-TEST-ACCOUNT-TEST-TSX",
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
@@ -15351,6 +15352,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-APP-E2E-INSURANCE-CLAIM-SPEC-TS",
+        "TS-APP-TESTS-TEST-ACCOUNT-TEST-TSX",
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
@@ -18957,6 +18959,7 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"

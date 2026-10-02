@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 412,
-    "cases": 4225,
+    "cases": 4234,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 262,
-      "UNIT_OR_API": 2927,
+      "UNIT_OR_API": 2936,
       "CONTRACT": 253,
       "DATA_FIDELITY": 15
     }
@@ -6781,7 +6781,8 @@
       "describes": [
         "the test role in the matrix",
         "TestRoleBar",
-        "registration, from scratch"
+        "registration, from scratch",
+        "registration, by kind of business"
       ],
       "cases": [
         "is one of the demo identities, with its own credentials and persona",
@@ -6800,13 +6801,25 @@
         "refuses an address that already has an account, on the field that owns it",
         "will not shadow a seeded demo identity",
         "holds the password to the length the server would demand",
-        "lets the registered account sign in again afterwards"
+        "lets the registered account sign in again afterwards",
+        "names the five kinds the contract does, and nothing else",
+        "offers the five kinds, with garage chosen until the registrant says otherwise",
+        "registers a fleet operator as the owner of its own fleet account and lands on the fleet",
+        "records a garage, the default, when the chooser is left alone",
+        "sends an owner to the screen its kind of business exists for"
       ],
-      "caseCount": 17,
+      "caseCount": 22,
       "touchesPaths": [
         "/dashboard",
         "/register",
-        "/login"
+        "/login",
+        "/find-a-garage",
+        "/fleet-management",
+        "/insurance-claims",
+        "/spare-parts",
+        "/supplier-portal",
+        "/customer-portal",
+        "/technician-portal"
       ],
       "touchesRoles": [
         "test",
@@ -8346,7 +8359,8 @@
       "describes": [
         "the seeded test account",
         "POST /auth/switch-role",
-        "POST /auth/register"
+        "POST /auth/register",
+        "POST /auth/register — what kind of business"
       ],
       "cases": [
         "is one of the demo identities, in the same tenant as the rest",
@@ -8367,15 +8381,20 @@
         "never returns or logs the password",
         "audits the organization and the user it created",
         "lets the new account sign in with the password it chose",
-        "gives two workshops of the same name distinct slugs"
+        "gives two workshops of the same name distinct slugs",
+        "records the kind on the organization, names it after the kind, and echoes it back",
+        "is a garage when the form does not say, as every tenant before the column was",
+        "takes every kind the contract names, with the given business name",
+        "refuses a kind the contract does not name"
       ],
-      "caseCount": 19,
+      "caseCount": 23,
       "touchesPaths": [
         "/auth/login",
         "/auth/me",
         "/auth/switch-role",
         "/customers",
-        "/auth/register"
+        "/auth/register",
+        "/organization"
       ],
       "touchesRoles": [
         "test",
@@ -8384,7 +8403,8 @@
         "customer",
         "accountant",
         "manager",
-        "owner"
+        "owner",
+        "supplier"
       ]
     },
     {

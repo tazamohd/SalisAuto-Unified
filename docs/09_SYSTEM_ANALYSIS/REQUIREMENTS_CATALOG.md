@@ -102,7 +102,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 
 | ID | Statement |
 | --- | --- |
-| DR-ORGANIZATIONS | `organizations` holds 15 columns, is not tenant-scoped and is protected by row-level security. |
+| DR-ORGANIZATIONS | `organizations` holds 16 columns, is not tenant-scoped and is protected by row-level security. |
 | DR-BRANCHES | `branches` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-USERS | `users` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-USER-SESSIONS | `user_sessions` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

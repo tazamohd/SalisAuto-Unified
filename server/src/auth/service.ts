@@ -18,7 +18,16 @@
  */
 import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { ROLE_IDS, roleId, scopeOf, type PublicGarage, type PublicGarageQuery, type RoleId } from '@salis/contract'
+import {
+  ORGANIZATION_KIND_META,
+  ROLE_IDS,
+  roleId,
+  scopeOf,
+  type OrganizationKind,
+  type PublicGarage,
+  type PublicGarageQuery,
+  type RoleId,
+} from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { branches, customers, organizations, technicians, users } from '../db/schema'
 import type { Database } from '../db/client'
@@ -656,9 +665,16 @@ export function createAuthService(deps: AuthDeps) {
      *  answer identically for known and unknown addresses.
      */
     async register(
-      input: { name: string; email: string; password: string; phone?: string; organizationName?: string },
+      input: {
+        name: string
+        email: string
+        password: string
+        phone?: string
+        organizationName?: string
+        organizationKind?: OrganizationKind
+      },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser; organizationKind: OrganizationKind }> {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
       const policy = checkPasswordPolicy(input.password)
@@ -679,7 +695,11 @@ export function createAuthService(deps: AuthDeps) {
         )
       }
 
-      const orgName = input.organizationName?.trim() || `${name}’s Workshop`
+      /* The kind is presentation, not authority (see `ORGANIZATION_KINDS`):
+       * it names the business in the default name and is stored on the row,
+       * and the registrant is the `owner` of that row whatever it is. */
+      const kind: OrganizationKind = input.organizationKind ?? 'garage'
+      const orgName = input.organizationName?.trim() || `${name}’s ${ORGANIZATION_KIND_META[kind].noun}`
       const passwordHash = await hashPassword(input.password, config)
       const orgId = ulid()
       const branchId = ulid()
@@ -690,6 +710,7 @@ export function createAuthService(deps: AuthDeps) {
           id: orgId,
           name: orgName,
           slug: await uniqueSlug(tx, orgName, email),
+          kind,
           plan: 'starter',
           status: 'active',
         })
@@ -728,7 +749,7 @@ export function createAuthService(deps: AuthDeps) {
           action: 'create',
           entity: 'organization',
           entityId: orgId,
-          after: { event: 'registered', name: orgName, branchId },
+          after: { event: 'registered', name: orgName, kind, branchId },
           ...facts,
         })
         await writeAudit(tx, {
@@ -743,7 +764,7 @@ export function createAuthService(deps: AuthDeps) {
           ...facts,
         })
       })
-      return { tokens, user: created }
+      return { tokens, user: created, organizationKind: kind }
     },
 
     /** A customer signing themselves up at a named garage.

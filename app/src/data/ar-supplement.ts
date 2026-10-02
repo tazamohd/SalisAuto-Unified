@@ -2542,4 +2542,30 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Calibration due soon": "معايرة قريبة",
   "Asset accounts": "حسابات الأصول",
   "Liability accounts": "حسابات الالتزامات",
+
+  // ── Registration: what kind of business is registering ──
+  // The chooser's kind labels (`ORGANIZATION_KIND_META`, passed to t() as
+  // data), the business-name field per kind, its placeholders, and the
+  // success toast per kind.
+  "What are you registering?": "ما الذي تسجّله؟",
+  "Garage": "ورشة",
+  "Insurance company": "شركة تأمين",
+  "Spare parts store": "متجر قطع غيار",
+  "Supplier": "مورّد",
+  "Garage name": "اسم الورشة",
+  "Fleet company name": "اسم شركة الأسطول",
+  "Insurance company name": "اسم شركة التأمين",
+  "Store name": "اسم المتجر",
+  "Supplier company name": "اسم شركة التوريد",
+  "Optional. Left blank, the business is named after you.": "اختياري. إن تُرك فارغًا يُسمّى النشاط باسمك.",
+  "Find a garage and register with it": "ابحث عن ورشة وسجّل لديها",
+  "Al-Harbi Motors": "الحربي للسيارات",
+  "Riyadh Logistics Fleet": "أسطول الرياض اللوجستي",
+  "Gulf Motor Insurance": "الخليج لتأمين المركبات",
+  "Al-Harbi Spare Parts": "الحربي لقطع الغيار",
+  "Gulf Auto Supply": "الخليج لتوريد السيارات",
+  "You are signed in as the owner of your new fleet account.": "تم تسجيل دخولك بصفتك مالك حساب الأسطول الجديد.",
+  "You are signed in as the owner of your new insurance account.": "تم تسجيل دخولك بصفتك مالك حساب التأمين الجديد.",
+  "You are signed in as the owner of your new parts store.": "تم تسجيل دخولك بصفتك مالك متجر قطع الغيار الجديد.",
+  "You are signed in as the owner of your new supplier account.": "تم تسجيل دخولك بصفتك مالك حساب المورّد الجديد.",
 }
