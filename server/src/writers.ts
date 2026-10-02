@@ -180,28 +180,28 @@ import {
 } from '@salis/contract'
 /* ── NS6: advanced pricing, partners, workflow, integrations ── */
 import {
-  contractMgmtCreate,
-  contractMgmtUpdate,
+  contractManagementCreate,
+  contractManagementUpdate,
   dynamicPricingCreate,
   dynamicPricingUpdate,
-  emergingTechCreate,
-  emergingTechUpdate,
+  emergingTechnologiesCreate,
+  emergingTechnologiesUpdate,
   equipmentCalibrationCreate,
   equipmentCalibrationUpdate,
-  intelligentPriceCreate,
-  intelligentPriceUpdate,
-  nextGenTechCreate,
-  nextGenTechUpdate,
-  partnersAccountCreate,
-  partnersAccountUpdate,
+  intelligentPriceOptimizerCreate,
+  intelligentPriceOptimizerUpdate,
+  nextGenTechnologiesCreate,
+  nextGenTechnologiesUpdate,
+  partnersCurrentAccountCreate,
+  partnersCurrentAccountUpdate,
   partsMarketplaceCreate,
   partsMarketplaceUpdate,
-  portalCommCreate,
-  portalCommUpdate,
-  safetyIncidentCreate,
-  safetyIncidentUpdate,
-  workflowRuleCreate,
-  workflowRuleUpdate,
+  portalCommunicationsCreate,
+  portalCommunicationsUpdate,
+  safetyIncidentsCreate,
+  safetyIncidentsUpdate,
+  workflowBuilderCreate,
+  workflowBuilderUpdate,
   partsAvailabilityCreate,
   partsAvailabilityUpdate,
 } from '@salis/contract'
@@ -1458,8 +1458,8 @@ const RAW_WRITERS: Record<string, Writer> = {
 
   /* ── NS6: advanced pricing, partners, workflow, integrations ── */
   contractManagement: {
-    create: contractMgmtCreate,
-    update: contractMgmtUpdate,
+    create: contractManagementCreate,
+    update: contractManagementUpdate,
     toColumns: passthrough,
   },
   dynamicPricing: {
@@ -1468,8 +1468,8 @@ const RAW_WRITERS: Record<string, Writer> = {
     toColumns: passthrough,
   },
   emergingTechnologies: {
-    create: emergingTechCreate,
-    update: emergingTechUpdate,
+    create: emergingTechnologiesCreate,
+    update: emergingTechnologiesUpdate,
     toColumns: passthrough,
   },
   equipmentCalibration: {
@@ -1478,18 +1478,18 @@ const RAW_WRITERS: Record<string, Writer> = {
     toColumns: passthrough,
   },
   intelligentPriceOptimizer: {
-    create: intelligentPriceCreate,
-    update: intelligentPriceUpdate,
+    create: intelligentPriceOptimizerCreate,
+    update: intelligentPriceOptimizerUpdate,
     toColumns: passthrough,
   },
   nextGenTechnologies: {
-    create: nextGenTechCreate,
-    update: nextGenTechUpdate,
+    create: nextGenTechnologiesCreate,
+    update: nextGenTechnologiesUpdate,
     toColumns: passthrough,
   },
   partnersCurrentAccount: {
-    create: partnersAccountCreate,
-    update: partnersAccountUpdate,
+    create: partnersCurrentAccountCreate,
+    update: partnersCurrentAccountUpdate,
     toColumns: passthrough,
   },
   partsMarketplace: {
@@ -1498,18 +1498,18 @@ const RAW_WRITERS: Record<string, Writer> = {
     toColumns: passthrough,
   },
   portalCommunications: {
-    create: portalCommCreate,
-    update: portalCommUpdate,
+    create: portalCommunicationsCreate,
+    update: portalCommunicationsUpdate,
     toColumns: passthrough,
   },
   safetyIncidents: {
-    create: safetyIncidentCreate,
-    update: safetyIncidentUpdate,
+    create: safetyIncidentsCreate,
+    update: safetyIncidentsUpdate,
     toColumns: passthrough,
   },
   workflowBuilder: {
-    create: workflowRuleCreate,
-    update: workflowRuleUpdate,
+    create: workflowBuilderCreate,
+    update: workflowBuilderUpdate,
     toColumns: passthrough,
   },
   partsAvailability: {
