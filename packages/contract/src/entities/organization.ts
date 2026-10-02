@@ -14,6 +14,38 @@ import { ulid } from '../primitives'
 export const organizationStatus = z.enum(['active', 'suspended'])
 export type OrganizationStatus = z.infer<typeof organizationStatus>
 
+/** What kind of business a tenant is. Chosen once, on the registration form,
+ *  and stored on the organization row (`organizations.kind`, drizzle/0054).
+ *
+ *  The platform was built around the garage, and every tenant still runs the
+ *  same application with the same role matrix: a fleet operator's owner holds
+ *  what a garage's owner holds. What the kind changes is how the account
+ *  presents itself — what the registration form asks for, where a new owner
+ *  lands, and what the organization is listed as — not what it may do. A
+ *  tenant-kind-specific permission matrix is a later decision, which is why
+ *  this is a column and not five role ids.
+ *
+ *  `garage` is the default for every row that predates the column. A car
+ *  owner is not an organization kind: a customer registers *at* a garage
+ *  (`publicCustomerRegister`), never as a tenant. */
+export const ORGANIZATION_KINDS = ['garage', 'fleet', 'insurer', 'parts_store', 'supplier'] as const
+export const organizationKind = z.enum(ORGANIZATION_KINDS)
+export type OrganizationKind = z.infer<typeof organizationKind>
+
+/** English source strings; the app translates them at render. `home` is
+ *  where that kind's owner lands after registering — the screen the kind
+ *  exists for, which the garage dashboard is not. `noun` names the business in
+ *  the default organization name (`${name}’s Workshop`). */
+export const ORGANIZATION_KIND_META: Readonly<
+  Record<OrganizationKind, { label: string; noun: string; home: string }>
+> = {
+  garage: { label: 'Garage', noun: 'Workshop', home: '/dashboard' },
+  fleet: { label: 'Fleet operator', noun: 'Fleet', home: '/fleet-management' },
+  insurer: { label: 'Insurance company', noun: 'Insurance', home: '/insurance-claims' },
+  parts_store: { label: 'Spare parts store', noun: 'Parts Store', home: '/spare-parts' },
+  supplier: { label: 'Supplier', noun: 'Supply', home: '/supplier-portal' },
+}
+
 /** The organization lifecycle (enforced by
  *  `checkTransition('organization', …)` in `rules/transitions.ts`, and by the
  *  CHECK constraint in `drizzle/0036_platform_admin.sql`).

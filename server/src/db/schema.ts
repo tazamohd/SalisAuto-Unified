@@ -53,6 +53,10 @@ export const organizations = pgTable('organizations', {
   slug: varchar('slug', { length: 80 }).notNull(),
   crNumber: varchar('cr_number', { length: 20 }),
   vatNumber: varchar('vat_number', { length: 20 }),
+  /** `garage` · `fleet` · `insurer` · `parts_store` · `supplier` — chosen on
+   *  the registration form (`ORGANIZATION_KINDS` in the contract; 0054's
+   *  CHECK). Presentation, not authority: every kind runs the same matrix. */
+  kind: varchar('kind', { length: 16 }).notNull().default('garage'),
   plan: varchar('plan', { length: 40 }).notNull().default('starter'),
   status: varchar('status', { length: 20 }).notNull().default('active'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

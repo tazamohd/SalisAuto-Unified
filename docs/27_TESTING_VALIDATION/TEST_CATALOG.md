@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-02
 
-412 spec files containing 4225 test cases.
+412 spec files containing 4234 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 317 | 2927 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 317 | 2936 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 16 | 241 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 14 | 201 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 129 | 1788 |
-| app | 233 | 2040 |
+| server | 129 | 1792 |
+| app | 233 | 2045 |
 | browser | 50 | 397 |
 
 ## Suites
@@ -297,7 +297,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/settings-security-settings.test.tsx` | SECURITY | 6 | owner |
 | `app/tests/settings-system-settings.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/settings-user-settings.test.tsx` | UNIT_OR_API | 2 | manager |
-| `app/tests/test-account.test.tsx` | UNIT_OR_API | 17 | test, superadmin, owner, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer |
+| `app/tests/test-account.test.tsx` | UNIT_OR_API | 22 | test, superadmin, owner, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, customer |
 | `app/tests/unit/call-log-transitions.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/contract-primitives.test.ts` | CONTRACT | 50 | — |
 | `app/tests/unit/contract-rules.test.ts` | CONTRACT | 113 | qc |
@@ -338,7 +338,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/appointment-reminders.test.ts` | UNIT_OR_API | 11 | frontdesk, customer, accountant, technician, owner |
 | `server/tests/approvals-queue.test.ts` | UNIT_OR_API | 13 | manager, advisor, technician, owner, accountant, procurement, hr |
 | `server/tests/audit-log-read.test.ts` | UNIT_OR_API | 7 | technician, owner, customer |
-| `server/tests/auth-test-account.test.ts` | UNIT_OR_API | 19 | test, superadmin, technician, customer, accountant, manager, owner |
+| `server/tests/auth-test-account.test.ts` | UNIT_OR_API | 23 | test, superadmin, technician, customer, accountant, manager, owner, supplier |
 | `server/tests/auth.test.ts` | UNIT_OR_API | 47 | owner, manager, technician, frontdesk, parts, superadmin, customer, supplier, test |
 | `server/tests/authz-matrix.test.ts` | SECURITY | 20 | owner, accountant, manager, superadmin, qc, technician |
 | `server/tests/authz-sod.test.ts` | SECURITY | 7 | manager, qc, parts |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 139,
     "withMoneyColumns": 50,
     "rlsEnabled": 146,
-    "columns": 2682
+    "columns": 2683
   },
   "entities": [
     {
@@ -110,6 +110,21 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "kind",
+          "column": "kind",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'garage'",
           "references": null,
           "money": false,
           "presentational": false

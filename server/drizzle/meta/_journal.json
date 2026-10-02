@@ -379,6 +379,13 @@
       "when": 1792677400000,
       "tag": "0053_branch_location",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1792763800000,
+      "tag": "0054_organization_kind",
+      "breakpoints": true
     }
   ]
 }

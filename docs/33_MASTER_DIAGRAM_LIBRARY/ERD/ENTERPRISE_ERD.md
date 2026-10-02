@@ -8,7 +8,7 @@
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · 8 tables
 
 ### ENTERPRISE
 
@@ -21,6 +21,7 @@ erDiagram
     varchar slug
     varchar cr_number
     varchar vat_number
+    varchar kind
     varchar plan
     varchar status
     text status_reason
