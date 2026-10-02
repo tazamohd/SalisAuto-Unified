@@ -3,6 +3,20 @@
 **Date:** 2026-10-02
 **Sprint:** NS8
 **Auditor:** Claude Code (automated + manual code inspection)
+**Rev 2 (2026-10-02, Sprint 0):** two rows in section 1 were corrected after
+re-verification against the tree — `POST /auth/switch-role` and
+`POST /auth/invite/:token/accept` had guard claims that actually cited the
+`/admin/staff` handlers at `auth/routes.ts:711/:723`. See those rows.
+**Rev 3 (2026-10-02, Sprint 0 S0-3):** full per-endpoint re-verification
+(every handler read, every guard line confirmed). Corrections: the 2FA and
+biometric endpoints are **public 503 stubs**, not authenticated self-service;
+the customer-app, org-settings and performance-reviews guard citations were
+wrong; the gap report's table omits its own 41st row
+(`GET /security/summary`) because `tools/docs/generators/control.mjs:493`
+truncates with `slice(0, 40)`; the summary table now sums to 41; and the
+endpoint-guard findings are filed under PR-12, not PR-14 (a lifecycle gate).
+Verdict unchanged: **0 missing guards.** Raw disposition in
+`RBAC_ACTIVATION_EVIDENCE.md`.
 
 ## 1. 41 Authenticated Endpoints With No Parser-Visible Guard
 
@@ -25,7 +39,7 @@ or intentional design decisions.
 | POST `/auth/sso/start` | SSO flow, unauthenticated entry | **BY DESIGN** |
 | POST `/auth/sso/callback` | SSO callback, validated by provider | **BY DESIGN** |
 | GET `/auth/invite/:token` | Token-validated (invite token) | **BY DESIGN** |
-| POST `/auth/invite/:token/accept` | Token-validated (invite token), `requirePermission(principal, 'admin', 'c')` at line 723 | **GUARDED** |
+| POST `/auth/invite/:token/accept` | Token-validated (invite token) only — the route (`auth/routes.ts:419-429`) is unauthenticated by design; it sets the invited account's password. The `admin:c` guard previously cited at line 723 belongs to POST `/admin/staff`. Invite *creation* is where `admin` authority is enforced. | **BY DESIGN** |
 | GET `/auth/providers` | Public config endpoint, no sensitive data | **BY DESIGN** |
 | POST `/auth/refresh` | JWT-validated (refresh token) | **BY DESIGN** |
 | POST `/auth/change-password` | Authenticated self-service | **SELF-SERVICE** |
@@ -35,15 +49,28 @@ or intentional design decisions.
 | GET `/auth/sessions` | Authenticated self-service | **SELF-SERVICE** |
 | DELETE `/auth/sessions/:id` | Authenticated self-service | **SELF-SERVICE** |
 | POST `/auth/sessions/revoke-all` | Authenticated self-service | **SELF-SERVICE** |
-| POST `/auth/2fa/enrol` | Authenticated self-service | **SELF-SERVICE** |
-| POST `/auth/2fa/verify` | Authenticated self-service | **SELF-SERVICE** |
-| POST `/auth/biometric/challenge` | Authenticated self-service | **SELF-SERVICE** |
-| POST `/auth/biometric/enrol` | Authenticated self-service | **SELF-SERVICE** |
-| POST `/auth/switch-role` | Authenticated, `requirePermission(principal, 'admin', 'v')` at line 711 | **GUARDED** |
+| POST `/auth/2fa/enrol` | **Public 503 stub** — in `PUBLIC_AUTH_PATHS` (`auth/routes.ts:78`); handler (`:601`) always returns `unavailable(...)`, "No secret was generated" (`:606`) | **BY DESIGN (stub)** |
+| POST `/auth/2fa/verify` | **Public 503 stub** — `PUBLIC_AUTH_PATHS` (`:79`); handler (`:609-614`) always 503 | **BY DESIGN (stub)** |
+| POST `/auth/biometric/challenge` | **Public 503 stub** — `PUBLIC_AUTH_PATHS` (`:81`); `refuse(...)` → 503 on `ProviderNotConfigured` (`:574`) | **BY DESIGN (stub)** |
+| POST `/auth/biometric/enrol` | **Public 503 stub** — `PUBLIC_AUTH_PATHS` (`:80`); `refuse(...)` → 503 | **BY DESIGN (stub)** |
+| POST `/auth/switch-role` | Authenticated; **no** `requirePermission` in the handler (`auth/routes.ts:663-677`). Gated inside `service.switchRole`, which throws `RoleSwitchRefused` unless the base role is `test`, and is disabled in production — pinned by `security-hardening.test.ts`. The `admin:v` guard previously cited at line 711 belongs to GET `/admin/staff`. | **GUARDED (service layer)** |
 
-**Conclusion:** Auth endpoints are either unauthenticated by design (login,
-register, password reset), self-service (the user acts on their own session/profile),
-or explicitly permission-guarded. No missing guards.
+**Conclusion (rev 2):** Auth endpoints are either unauthenticated by design
+(login, register, password reset, invite acceptance — each validated by its own
+token), self-service (the user acts on their own session/profile), guarded by
+`requirePermission` (the two `/admin/staff` routes, `/customers/:id/portal-access`),
+or guarded at the service layer (`switch-role` via `RoleSwitchRefused`). No
+missing guards found, but two rows in rev 1 cited the wrong handlers' guard
+lines; a regex parser cannot distinguish these cases, which is why Sprint 5
+replaces this manual ledger with a route-table completeness test.
+
+**Rev 3 risk note:** the 2FA/biometric/SSO/social stubs are safe only while
+they return 503. If a real provider adapter is ever wired, `/auth/2fa/enrol`,
+`/auth/2fa/verify` and `/auth/biometric/enrol` must first move out of
+`PUBLIC_AUTH_PATHS` into the authenticated set — enrolment with no session
+would otherwise be reachable. Also: `allowRoleSwitch` is
+`NODE_ENV !== 'production'` (`auth/index.ts:68`), so switch-role is live on
+any box without that env var (still limited to the `test` base role).
 
 ### Platform routes (`server/src/routes/platform.ts`) — 5 endpoints
 
@@ -61,17 +88,28 @@ All guarded by `requirePlatformOperator(principal, permission)`:
 
 ### Customer-app routes (`server/src/routes/customer-app.ts`) — 6 endpoints
 
-Guarded by `requirePermission(principal, 'portalcustomer', 'v')` at line 71
-(route-level) and additional per-action checks at lines 386, 431, 516.
+Guarded by the `requireCustomer` helper (defined `:70-75`), which calls
+`requirePermission(principal, 'portalcustomer', 'v')` **and** refuses any
+principal whose scope is not `self`. The parser misses it because the
+`requirePermission` call sits inside the helper, outside the handler text.
+Per-handler call sites: wallet `:137`, wallet tokens `:157` (plus
+`requireLinkedCustomer`, `:80`), token delete `:252` (RLS hides other
+customers' tokens → 404), notifications `:301`, mark-read `:328`,
+read-all `:361` (RLS limits the UPDATE to own rows).
 
-**Conclusion:** All guarded.
+**Conclusion:** All guarded (rev 3: corrected mechanism and line citations;
+lines 386/431/516 cited in rev 1 belong to other customer-app routes that the
+parser already sees).
 
 ### Org-settings routes (`server/src/routes/org-settings.ts`) — 1 endpoint
 
-`GET /org-settings/effective` guarded by `requirePermission(principal, MODULE, 'v')`
-at line 299.
+`GET /org-settings/effective` (handler `:259`) is a **scope guard**, not a
+module guard: `OUTSIDE_SCOPES.includes(principal.scope)` → 403 (`:261`, with
+`['self','external']` at `:99`), then `assertOwnBranch` (`:267`, defined
+`:187-191`) and `assertBranch` (`:270`). The `requirePermission(..., MODULE, 'v')`
+at line 299 cited in rev 1 belongs to a different org-settings route.
 
-**Conclusion:** Guarded.
+**Conclusion:** Guarded (rev 3: corrected citation).
 
 ### Organization route (`server/src/routes/organization.ts`) — 1 endpoint
 
@@ -83,23 +121,51 @@ decision: org info is non-sensitive context data.
 
 ### Performance-reviews routes (`server/src/routes/performance-reviews.ts`) — 2 endpoints
 
-- GET `/performance-reviews/mine` — self-service, `hasPermission` check
-- POST `/performance-reviews/:id/acknowledge` — `requirePermission(principal, MODULE, 'e')` at line 115
+- GET `/performance-reviews/mine` (`:76`) — `refuseNonStaff(principal)` (`:78`,
+  defined `:55-59`, refuses `self`/`external` scopes) plus identity filter
+  `eq(performanceReviews.employeeUserId, principal.userId)` (`:86`).
+- POST `/performance-reviews/:id/acknowledge` (`:177`) — `refuseNonStaff`
+  (`:179`), then an identity check: acknowledging someone else's review is 403
+  (`:191`), then `assertTransition` (`:195`). The `requirePermission(MODULE,'e')`
+  at line 115 cited in rev 1 belongs to the **submit** route, which the parser
+  already sees.
 
-**Conclusion:** All guarded.
+**Conclusion:** All guarded by identity, by design — the employee under review
+reads and acknowledges their own reviews regardless of module grants
+(documented in `packages/contract/src/rbac.ts` pack U comments).
 
-### Summary
+### Security route (`server/src/routes/security.ts`) — 1 endpoint (the omitted 41st)
+
+`GET /security/summary` (handler `:66`) never appeared in the gap report: the
+report truncates its table with `noPermission.slice(0, 40)`
+(`tools/docs/generators/control.mjs:493`) while the heading uses the full
+`.length` (41), and this endpoint sorts last. It is deliberately ungated
+(S0-T13 reasoning at `:40-48`): `hasPermission(principal,'settings','v')`
+(`:70`) only widens the result from own-sessions
+(`eq(userSessions.userId, principal.userId)`, `:80`) to org-wide; `withTenant`
+RLS bounds everything. Pinned by `security-hardening.test.ts`.
+
+**Conclusion:** Intentionally ungated, documented; the generator truncation is
+queued as a Sprint 5 fix.
+
+### Summary (rev 3 — sums to 41)
 
 | Category | Count | Verdict |
 |---|---|---|
-| Unauthenticated by design | 10 | Non-issue |
-| Self-service (own session/profile) | 9 | Non-issue |
-| In-handler `requirePermission` | 8 | Guarded |
-| In-handler `requirePlatformOperator` | 5 | Guarded |
-| Intentional design decision | 1 | Documented |
+| Public by design (8 of these are 503 stubs: 2FA ×2, biometric ×2, SSO ×2, social, — see risk note) | 13 | Non-issue while stubs stay stubs |
+| Token-authorized (refresh, logout, reset-password, invite ×2) | 5 | Non-issue |
+| Identity self-service (me ×2, sessions ×3, change-password, performance-reviews ×2) | 8 | Non-issue |
+| Service-layer guard (switch-role via `RoleSwitchRefused`) | 1 | Guarded |
+| In-handler guard the parser misses (customer-app `requireCustomer` ×6) | 6 | Guarded |
+| Scope-guarded / intentionally ungated (`/org-settings/effective`, `/organization`, `/security/summary`) | 3 | Documented |
+| Platform operator (`/platform/*`) | 5 | Guarded |
 | Missing guard | **0** | None |
 
-**All 41 endpoints are accounted for. No missing permission guards.**
+**All 41 endpoints are accounted for (13+5+8+1+6+3+5 = 41). No missing
+permission guards.** Registry accuracy caveat: `extract-api.mjs:218` ignores
+`isPublicAuthPath`, so 18 of the public auth routes above are mislabelled
+"Bearer access token (required)" in `API_REGISTRY.json` — the real
+unauthenticated surface is 24 endpoints, not 6 (Sprint 5 generator fix).
 
 ---
 
@@ -230,8 +296,8 @@ reviewed, and non-release-blocking."*
 
 | Gate | Status | Evidence |
 |---|---|---|
-| PR-12 (endpoint test traceability) | Exceptions reviewed | 40 NS3-NS6 endpoint tests added to `server/tests/collections.test.ts` (26/26 pass after the RBAC module fix below). 888 unmatched endpoints were over-reported by the stale parser — many are collection endpoints now covered by the smoke test. Remaining unmatched are auth/platform/write endpoints covered by existing auth and RBAC tests. |
-| PR-14 (lifecycle controls) | Exceptions reviewed | All 41 auth endpoints confirmed guarded. All 38 STATE_SET_ONLY machines classified — none need transition tables. 306 convention-only FKs are an accepted architectural position. |
+| PR-12 (endpoint test traceability) | Exceptions reviewed | 40 NS3-NS6 endpoint tests added to `server/tests/collections.test.ts` (26/26 pass after the RBAC module fix below). The 41 parser-flagged endpoints and their actual controls (rev 3, section 1) belong to this gate. "888 unmatched by path" is over-reported by the `endsWith` matcher in `tools/docs/lib/model.mjs:171` — many are collection endpoints now covered by the smoke test; the matcher fix is a Sprint 5 item, and PR-12 is not claimed as passing until it is measured with real path matching. |
+| PR-14 (lifecycle controls) | Exceptions reviewed | PR-14 means "lifecycles declare transitions" (`tools/docs/generators/release.mjs:55`) — endpoint-guard findings do **not** belong here (rev 3 correction; rev 1 filed the 41 endpoints under this gate). What does: all 38 STATE_SET_ONLY machines classified — none need transition tables. 306 convention-only FKs are an accepted architectural position. |
 | Release blocking? | **No** | All exceptions are explicit, reviewed, and documented in this audit. |
 
 ### Finding: registry collections gated on modules absent from the RBAC matrix
