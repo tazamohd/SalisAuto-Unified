@@ -15,6 +15,7 @@ import { INSPECTION_MEDIA_MAX_BYTES } from '@salis/contract'
 import { ApiError } from './http/errors'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
+import { registerApprovalLinkRoutes } from './routes/approval-links'
 import { registerAuditLogRoutes } from './routes/audit-log'
 import { registerBankRoutes } from './routes/bank'
 import { registerCollectionRoutes } from './routes/collections'
@@ -53,6 +54,7 @@ import { registerProcurementReportRoutes } from './routes/procurement-reports'
 import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
+import { registerPublicApprovalRoutes } from './routes/public-approval'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
@@ -120,6 +122,10 @@ import { registerPushRoutes } from './routes/push'
 // ── BLK-013 wave 2 · pack AC ──
 import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
 import { visionScorerFor, type VisionScorer } from './integrations/vision'
+import {
+  startApprovalReminderScheduler,
+  type ApprovalReminderScheduler,
+} from './jobs/approval-link-reminders'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -167,6 +173,16 @@ const PUBLIC_PATHS = new Set([
   '/api/v1/webhooks/payments/moyasar',
   '/api/v1/webhooks/messaging/unifonic',
 ])
+
+/** Prefixes that are public whatever path follows.
+ *
+ *  Customer-approval links live under `/public/estimates/:token/*` —
+ *  `request-otp`, `verify-otp` and `sign` all share the prefix. The token is
+ *  itself the authentication surface: 256 bits of bearer entropy, and the RLS
+ *  policy on `approval_links` narrows the table to a lookup by hash. Skipping
+ *  the prefix here only avoids a 401 before the route runs; the route still
+ *  validates the token and answers 404 for one it cannot find. */
+const PUBLIC_PREFIXES = ['/api/v1/public/estimates/']
 
 const API_PREFIX = '/api/v1'
 
@@ -447,6 +463,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
     if (PUBLIC_PATHS.has(path)) return
+    if (PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix))) return
     if (isPublicAuthPath(path, API_PREFIX)) {
       /* Public, but a signed-in caller is still recognised: enrolling a second
        * factor is public-listed so an unconfigured deployment can answer 503
@@ -700,6 +717,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerOrgAdminRoutes(api, { db: deps.db, env: deps.env })
       registerPortalRoutes(api, { db: deps.db })
       registerEstimateRoutes(api, { db: deps.db })
+      registerApprovalLinkRoutes(api, {
+        db: deps.db,
+        publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
+      })
       registerWorkshopRoutes(api, { db: deps.db })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
@@ -807,9 +828,27 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })
       /* ── end pack U ── */
+      registerPublicApprovalRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
+
+  /* Customer-approval link reminders. Started only when the transport can
+   *  actually deliver an informational message: the unconfigured default has
+   *  no `notify`, and skipping the schedule is the honest response to that —
+   *  a worker that logged "reminder sent" for a message no provider carried
+   *  would be worse than no worker. The handle is closed on shutdown so a
+   *  graceful exit does not leave an interval running. */
+  if (typeof auth.transport.notify === 'function') {
+    const reminders: ApprovalReminderScheduler = startApprovalReminderScheduler({
+      db: deps.db,
+      transport: auth.transport,
+      log: app.log,
+    })
+    app.addHook('onClose', async () => {
+      reminders.stop()
+    })
+  }
 
   return app
 }
