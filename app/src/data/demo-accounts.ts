@@ -18,7 +18,7 @@
  *    workshop it just created, exactly as the server's `/auth/register` decides
  *    it. Choosing a role at sign-up would be self-service privilege.
  */
-import type { OrganizationKind } from '@contract'
+import type { OrganizationKind } from './organization-kinds'
 import { ROLES } from './rbac'
 import type { Role, RoleId } from './types'
 import { readStored, writeStored, clearStored } from '../lib/storage'

@@ -10,7 +10,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
-import { ORGANIZATION_KINDS, type OrganizationKind } from '@contract'
+import { ORGANIZATION_KINDS, type OrganizationKind } from '@/data/organization-kinds'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

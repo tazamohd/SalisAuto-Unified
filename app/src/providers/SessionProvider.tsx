@@ -19,7 +19,7 @@ import {
   roleMeta,
 } from '@/data/rbac'
 import type { Action, NavGroup, Role, RoleId } from '@/data/types'
-import { organizationKind, type OrganizationKind } from '@contract'
+import { isOrganizationKind, type OrganizationKind } from '@/data/organization-kinds'
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { withRefreshLock } from './refresh-lock'
@@ -631,11 +631,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       /* The server echoes the kind it stored (`POST /auth/register`), which is
        * the one the form sent or `garage`; it is read back rather than assumed
        * so the landing screen follows what was actually recorded. */
-      const parsedKind = organizationKind.safeParse(tokens.organizationKind)
+      const echoed = tokens.organizationKind
       return {
         ok: true,
         role: isRoleId(tokens.user?.role) ? tokens.user.role : REGISTERED_ROLE,
-        organizationKind: parsedKind.success ? parsedKind.data : (input.organizationKind ?? 'garage'),
+        organizationKind: isOrganizationKind(echoed) ? echoed : (input.organizationKind ?? 'garage'),
       }
     },
     [adopt],

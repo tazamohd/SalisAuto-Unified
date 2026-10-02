@@ -4,6 +4,11 @@ import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router-dom'
 import { ORGANIZATION_KINDS, ORGANIZATION_KIND_META, organizationKind } from '@contract'
 import {
+  ORGANIZATION_KINDS as APP_ORGANIZATION_KINDS,
+  ORGANIZATION_KIND_HOME,
+  isOrganizationKind,
+} from '@/data/organization-kinds'
+import {
   PERMS,
   ROLES,
   SCREEN_MODULE,
@@ -308,8 +313,14 @@ describe('registration, by kind of business', () => {
   it('names the five kinds the contract does, and nothing else', () => {
     expect([...ORGANIZATION_KINDS]).toEqual(['garage', 'fleet', 'insurer', 'parts_store', 'supplier'])
     expect(organizationKind.safeParse('bank').success).toBe(false)
+    // The entry-chunk copy (`data/organization-kinds.ts`) is the contract's,
+    // id for id and home for home — the bundle budget is why it exists.
+    expect([...APP_ORGANIZATION_KINDS]).toEqual([...ORGANIZATION_KINDS])
+    expect(isOrganizationKind('fleet')).toBe(true)
+    expect(isOrganizationKind('bank')).toBe(false)
     for (const kind of ORGANIZATION_KINDS) {
       expect(ORGANIZATION_KIND_META[kind].home.startsWith('/')).toBe(true)
+      expect(ORGANIZATION_KIND_HOME[kind]).toBe(ORGANIZATION_KIND_META[kind].home)
       // The screen's copy names each kind exactly as the contract does.
       expect(REGISTRATION_KIND_COPY[kind].label).toBe(ORGANIZATION_KIND_META[kind].label)
     }
