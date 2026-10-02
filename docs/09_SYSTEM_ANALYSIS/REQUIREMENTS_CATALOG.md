@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 246 requirements
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · 246 requirements
 
 ## What these requirements are, and what they are not
 
@@ -49,8 +49,8 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-GOVERNANCE-001 | The system provides approvals and governance through 2 screens and 7 API endpoints, gated by the `approvals`, `audit` permission modules. | CAP-GOVERNANCE | 7 | 2 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PORTALS-001 | The system provides portals and channels through 18 screens and 6 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules. | CAP-PORTALS | 6 | 18 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-AI-001 | The system provides ai and automation through 15 screens and 27 API endpoints, gated by the `ai`, `aiadmin` permission modules. | CAP-AI | 27 | 15 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-PLATFORM-001 | The system provides administration and platform through 43 screens and 147 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 147 | 43 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-IDENTITY-001 | The system provides identity and access through 19 screens and 29 API endpoints, gated by the `auth` permission module. | CAP-IDENTITY | 29 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-PLATFORM-001 | The system provides administration and platform through 42 screens and 147 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 147 | 42 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-IDENTITY-001 | The system provides identity and access through 20 screens and 29 API endpoints, gated by the `auth` permission module. | CAP-IDENTITY | 29 | 20 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-WEBSITE-001 | The system provides public website and acquisition through 40 screens and 0 API endpoints, gated by the domain permission modules. | CAP-WEBSITE | — | 40 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERAPP-001 | The system provides customer mobile application through 7 screens and 0 API endpoints, gated by the domain permission modules. | CAP-CUSTOMERAPP | — | 7 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-DESIGNSYSTEM-001 | The system provides design system and reference surfaces through 149 screens and 0 API endpoints, gated by the domain permission modules. | CAP-DESIGNSYSTEM | — | 149 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -94,7 +94,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | NFR-REL-002 | Concurrent updates are resolved optimistically on a database-maintained version column; a stale write is refused, not silently applied. | bump_version trigger on every tenant table | DATABASE_CONSTRAINT |
 | NFR-A11Y-001 | Colour-contrast violations do not increase. The axe sweep is ratcheted per route and per viewport. | project-control/BASELINE.json axeColourContrastNodes + app/e2e/a11y.spec.ts | RATCHETED_BASELINE |
 | NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 407 of 435, rtlHazards 0 | MEASURED_REGISTRY |
-| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 432 of 435 | MEASURED_REGISTRY |
+| NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 435 of 435 | MEASURED_REGISTRY |
 | NFR-PERF-001 | Bundle size and golden-path timings stay within the recorded ratchet. | app/scripts/check-bundle.mjs, app/scripts/golden-paths.mjs | RATCHETED_BASELINE |
 | NFR-OPS-001 | The service exposes liveness and readiness probes that are reachable without a token. | GET /health, GET /ready (server/src/routes/health.ts) | CODE |
 

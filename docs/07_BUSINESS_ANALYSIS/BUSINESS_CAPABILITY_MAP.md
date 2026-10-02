@@ -9,7 +9,7 @@
 
 # Business capability map
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 18 capabilities
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · 18 capabilities
 
 ## How capabilities are defined here
 
@@ -54,9 +54,9 @@ flowchart LR
   OBJ_RETENTION --> CAP_PORTALS
   CAP_AI["AI and automation<br/>15 screens · 27 endpoints"]
   OBJ_THROUGHPUT --> CAP_AI
-  CAP_PLATFORM["Administration and platform<br/>43 screens · 147 endpoints"]
+  CAP_PLATFORM["Administration and platform<br/>42 screens · 147 endpoints"]
   OBJ_CONTROL --> CAP_PLATFORM
-  CAP_IDENTITY["Identity and access<br/>19 screens · 29 endpoints"]
+  CAP_IDENTITY["Identity and access<br/>20 screens · 29 endpoints"]
   OBJ_CONTROL --> CAP_IDENTITY
   CAP_WEBSITE["Public website and acquisition<br/>40 screens · 0 endpoints"]
   OBJ_RETENTION --> CAP_WEBSITE
@@ -83,8 +83,8 @@ flowchart LR
 | CAP-GOVERNANCE | Approvals and governance | OBJ-CONTROL | `approvals`, `audit` | 2 | 2 | 7 | 1 | 9 |
 | CAP-PORTALS | Portals and channels | OBJ-RETENTION | `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` | 18 | 16 | 6 | 0 | 14 |
 | CAP-AI | AI and automation | OBJ-THROUGHPUT | `ai`, `aiadmin` | 15 | 10 | 27 | 2 | 0 |
-| CAP-PLATFORM | Administration and platform | OBJ-CONTROL | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` | 43 | 26 | 147 | 13 | 14 |
-| CAP-IDENTITY | Identity and access | OBJ-CONTROL | `auth` | 19 | 1 | 29 | 0 | 0 |
+| CAP-PLATFORM | Administration and platform | OBJ-CONTROL | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` | 42 | 25 | 147 | 13 | 14 |
+| CAP-IDENTITY | Identity and access | OBJ-CONTROL | `auth` | 20 | 2 | 29 | 0 | 0 |
 | CAP-WEBSITE | Public website and acquisition | OBJ-RETENTION | _(screen domain: website)_ | 40 | 1 | 0 | 0 | 0 |
 | CAP-CUSTOMERAPP | Customer mobile application | OBJ-RETENTION | _(screen domain: customerapp)_ | 7 | 6 | 0 | 0 | 0 |
 | CAP-DESIGNSYSTEM | Design system and reference surfaces | OBJ-VISIBILITY | _(screen domain: ui, featuremap)_ | 149 | 60 | 0 | 0 | 0 |
@@ -297,7 +297,7 @@ flowchart LR
 | --- | --- |
 | Permission modules | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` |
 | Screen domains | `admin` |
-| Screens | 43 (26 data-backed) |
+| Screens | 42 (25 data-backed) |
 | Endpoints | 147 |
 | Entities | `departments`, `branches`, `dashboardWidgetPrefs`, `documentTemplates`, `documents`, `franchiseUnits`, `integrations`, `oemTools`, `notifications`, `partsNetworkMembers`, `partsNetworkOrders`, `partsNetworkQuotations`, `partsNetworkRequests` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, test |
@@ -311,7 +311,7 @@ flowchart LR
 | --- | --- |
 | Permission modules | `auth` |
 | Screen domains | `auth` |
-| Screens | 19 (1 data-backed) |
+| Screens | 20 (2 data-backed) |
 | Endpoints | 29 |
 | Entities | — |
 | Roles with any grant | — |

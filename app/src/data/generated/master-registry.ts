@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-09-28'
+export const REGISTRY_GENERATED_AT = '2026-10-02'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -895,16 +895,12 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "category": "PRODUCT",
     "domain": "portals",
     "owner": "16",
-    "mobileType": "A-designed",
+    "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY",
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
-    "designMobileSource": "project/CustomerPortal.Vehicles.Mobile.dc.html",
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {
@@ -912,21 +908,18 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "name": "CustomerRegister",
     "title": "CustomerRegister",
     "route": "/customer-register",
-    "surface": "app",
+    "surface": "auth",
     "shell": "none",
     "module": null,
     "category": "PRODUCT",
-    "domain": "admin",
-    "owner": "—",
-    "mobileType": "A-designed",
+    "domain": "auth",
+    "owner": "06",
+    "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION",
-      "NO_RBAC_MODULE"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
-    "designMobileSource": "project/CustomerRegister.Mobile.dc.html",
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {
@@ -2564,16 +2557,12 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "category": "PRODUCT",
     "domain": "website",
     "owner": "17",
-    "mobileType": "A-designed",
+    "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY",
-      "NO_CONTENT_ASSERTION"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
-    "designMobileSource": "project/PublicPortal.FindGarage.Mobile.dc.html",
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {

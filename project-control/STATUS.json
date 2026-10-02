@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-28",
+  "generatedAt": "2026-10-02",
   "totals": {
     "capabilities": 435,
     "product": 376,
@@ -7,14 +7,14 @@
     "externalDependency": 31,
     "rendered": 435,
     "placeholder": 0,
-    "designedMobileOwed": 2,
+    "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 42,
     "dataBacked": 264,
     "e2eCovered": 435,
-    "contentAsserted": 432,
-    "renderedWithoutAssertion": 3,
+    "contentAsserted": 435,
+    "renderedWithoutAssertion": 0,
     "hasLoadingState": 288,
     "hasErrorState": 263,
     "hasEmptyState": 316,
@@ -59,20 +59,20 @@
   },
   "bySurface": {
     "auth": {
-      "total": 29,
-      "rendered": 29,
+      "total": 30,
+      "rendered": 30,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 29,
-      "dataBacked": 1
+      "e2e": 30,
+      "dataBacked": 2
     },
     "app": {
-      "total": 313,
-      "rendered": 313,
+      "total": 312,
+      "rendered": 312,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 313,
-      "dataBacked": 240
+      "e2e": 312,
+      "dataBacked": 239
     },
     "call-center": {
       "total": 2,
@@ -94,7 +94,7 @@
       "total": 9,
       "rendered": 9,
       "placeholder": 0,
-      "mobileOwed": 1,
+      "mobileOwed": 0,
       "e2e": 9,
       "dataBacked": 9
     },
@@ -126,27 +126,27 @@
       "total": 40,
       "rendered": 40,
       "placeholder": 0,
-      "mobileOwed": 1,
+      "mobileOwed": 0,
       "e2e": 40,
       "dataBacked": 1
     }
   },
   "byDomain": {
     "auth": {
-      "total": 29,
-      "rendered": 29,
+      "total": 30,
+      "rendered": 30,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 29,
-      "dataBacked": 1
+      "e2e": 30,
+      "dataBacked": 2
     },
     "admin": {
-      "total": 26,
-      "rendered": 26,
+      "total": 25,
+      "rendered": 25,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 26,
-      "dataBacked": 21
+      "e2e": 25,
+      "dataBacked": 20
     },
     "ai": {
       "total": 11,
@@ -176,7 +176,7 @@
       "total": 14,
       "rendered": 14,
       "placeholder": 0,
-      "mobileOwed": 1,
+      "mobileOwed": 0,
       "e2e": 14,
       "dataBacked": 12
     },
@@ -224,7 +224,7 @@
       "total": 40,
       "rendered": 40,
       "placeholder": 0,
-      "mobileOwed": 1,
+      "mobileOwed": 0,
       "e2e": 40,
       "dataBacked": 1
     },
@@ -370,7 +370,7 @@
       "total": 7,
       "rendered": 7,
       "placeholder": 0,
-      "mobileOwed": 1,
+      "mobileOwed": 0,
       "e2e": 7,
       "dataBacked": 7
     },

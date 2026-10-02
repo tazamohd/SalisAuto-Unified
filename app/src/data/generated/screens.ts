@@ -297,13 +297,13 @@ export const SCREENS: readonly ScreenMeta[] = [
   {
     "name": "CustomerPortal.Vehicles",
     "route": "/customer-portal/vehicles",
-    "hasMobile": true,
+    "hasMobile": false,
     "purpose": "The customer's own vehicles, and adding one"
   },
   {
     "name": "CustomerRegister",
     "route": "/customer-register",
-    "hasMobile": true,
+    "hasMobile": false,
     "purpose": "Car-owner sign-up with the garage picked on the map"
   },
   {
@@ -807,7 +807,7 @@ export const SCREENS: readonly ScreenMeta[] = [
   {
     "name": "PublicPortal.FindGarage",
     "route": "/find-a-garage",
-    "hasMobile": true,
+    "hasMobile": false,
     "purpose": "Public garage directory on a map, for car owners"
   },
   {

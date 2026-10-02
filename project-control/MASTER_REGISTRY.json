@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-28",
+  "generatedAt": "2026-10-02",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -9,14 +9,14 @@
     "externalDependency": 31,
     "rendered": 435,
     "placeholder": 0,
-    "designedMobileOwed": 2,
+    "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 42,
     "dataBacked": 264,
     "e2eCovered": 435,
-    "contentAsserted": 432,
-    "renderedWithoutAssertion": 3,
+    "contentAsserted": 435,
+    "renderedWithoutAssertion": 0,
     "hasLoadingState": 288,
     "hasErrorState": 263,
     "hasEmptyState": 316,
@@ -3299,14 +3299,14 @@
         "design"
       ],
       "designSource": null,
-      "designMobileSource": "project/CustomerPortal.Vehicles.Mobile.dc.html",
+      "designMobileSource": null,
       "featureMapSource": null,
-      "mobileType": "A-designed",
+      "mobileType": "B-responsive",
       "purpose": "The customer's own vehicles, and adding one",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "MISSING",
-      "responsive": "MISSING",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -3335,7 +3335,7 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": false,
       "securityTests": false,
@@ -3345,31 +3345,27 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOBILE_MISSING",
-        "DESKTOP_ONLY",
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerRegister",
       "name": "CustomerRegister",
       "title": "CustomerRegister",
       "route": "/customer-register",
-      "surface": "app",
+      "surface": "auth",
       "shell": "none",
       "module": null,
       "permissions": [],
       "category": "PRODUCT",
-      "domain": "admin",
-      "owner": "—",
+      "domain": "auth",
+      "owner": "06",
       "source": [
         "design"
       ],
       "designSource": null,
-      "designMobileSource": "project/CustomerRegister.Mobile.dc.html",
+      "designMobileSource": null,
       "featureMapSource": null,
-      "mobileType": "A-designed",
+      "mobileType": "B-responsive",
       "purpose": "Car-owner sign-up with the garage picked on the map",
       "desktop": "DONE",
       "tablet": "DONE",
@@ -3405,7 +3401,7 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": false,
       "securityTests": false,
@@ -3415,10 +3411,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_CONTENT_ASSERTION",
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Customers",
@@ -9264,14 +9257,14 @@
         "design"
       ],
       "designSource": null,
-      "designMobileSource": "project/PublicPortal.FindGarage.Mobile.dc.html",
+      "designMobileSource": null,
       "featureMapSource": null,
-      "mobileType": "A-designed",
+      "mobileType": "B-responsive",
       "purpose": "Public garage directory on a map, for car owners",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "MISSING",
-      "responsive": "MISSING",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -9300,7 +9293,7 @@
         "integration": false,
         "e2e": true
       },
-      "e2eContent": false,
+      "e2eContent": true,
       "visualTests": false,
       "accessibilityTests": false,
       "securityTests": false,
@@ -9310,11 +9303,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOBILE_MISSING",
-        "DESKTOP_ONLY",
-        "NO_CONTENT_ASSERTION"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PublicPortal.CRM",

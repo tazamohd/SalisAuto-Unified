@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-09-27
+**Sources as of:** 2026-10-02
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -31,8 +31,8 @@ This report exists to be read before anything else in the set is relied on. It i
 | Product screens still to connect (no backend collection, or reading fixtures) | 42 of 435 |
 | Test suites catalogued | 412 containing 4225 cases |
 | Capabilities with no linked test suite | 4 |
-| Canonical registers at least 3 days behind the newest | 4 of 9 |
-| Direct contradictions between registers | 2 |
+| Canonical registers at least 3 days behind the newest | 6 of 9 |
+| Direct contradictions between registers | 0 |
 
 ## What is not verified
 
@@ -105,7 +105,7 @@ Matching is by path string, so a test that reaches an endpoint through a helper 
 
 ### 5. 171 of 435 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 42 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 432 of 435 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 42 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 435 of 435 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -140,23 +140,18 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-09-28; 4 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-10-02; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/BASELINE.json` | 2026-09-03 | 25 |
-| `project-control/FINDINGS.json` | 2026-09-22 | 6 |
-| `project-control/RISK_REGISTER.json` | 2026-09-25 | 3 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 3 |
+| `project-control/BASELINE.json` | 2026-09-03 | 29 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 10 |
+| `project-control/RISK_REGISTER.json` | 2026-09-25 | 7 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 7 |
+| `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 6 |
+| `project-control/RELEASE_GATES.json` | 2026-09-27 | 5 |
 
-Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
-
-| Claim | Current reality |
-| --- | --- |
-| RELEASE_GATES.json gate RB-01 quotes 1 open blockers | BLOCKERS.json currently holds 3 |
-| RELEASE_GATES.json gate RB-02 quotes 1 open blockers | BLOCKERS.json currently holds 3 |
-
-A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
+_No cross-register contradictions detected._
 
 ## Gaps in the documentation itself
 

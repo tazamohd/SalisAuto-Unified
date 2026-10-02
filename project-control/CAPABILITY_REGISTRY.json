@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -1575,13 +1575,12 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 43,
+      "screenCount": 42,
       "screens": [
         "D-AccountLocked",
         "D-AdvancedSettings",
         "D-Backup",
         "D-Branches",
-        "D-CustomerRegister",
         "D-Dashboard",
         "D-Error404",
         "D-FlowSpec",
@@ -1621,7 +1620,7 @@
         "F-221",
         "F-222"
       ],
-      "dataBackedScreens": 26,
+      "dataBackedScreens": 25,
       "entities": [
         "departments",
         "branches",
@@ -1699,11 +1698,12 @@
         "API-POST-PUBLIC-CUSTOMERS-VERIFY-OTP",
         "API-GET-PUBLIC-GARAGES"
       ],
-      "screenCount": 19,
+      "screenCount": 20,
       "screens": [
         "D-BiometricSetup",
         "D-CookiePolicy",
         "D-CreatePIN",
+        "D-CustomerRegister",
         "D-ForgotPassword",
         "D-InviteAcceptance",
         "D-LanguageSelection",
@@ -1721,7 +1721,7 @@
         "D-TwoFactorVerification",
         "D-WorkspaceSelection"
       ],
-      "dataBackedScreens": 1,
+      "dataBackedScreens": 2,
       "entities": [],
       "rules": [],
       "roles": [],
