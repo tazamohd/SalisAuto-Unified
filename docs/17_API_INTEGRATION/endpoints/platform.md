@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-02 · 17 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-03 · 17 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@
 | GET | `/api/v1/platform/organizations/:id` | — | token | — | — | — | `server/src/routes/platform.ts` |
 | POST | `/api/v1/platform/organizations/:id/activate` | — | token | — | — | — | `server/src/routes/platform.ts` |
 | POST | `/api/v1/platform/organizations/:id/suspend` | — | token | — | — | — | `server/src/routes/platform.ts` |
-| POST | `/api/v1/public/leads` | — | public | — | — | 2 | `server/src/routes/public.ts` |
+| POST | `/api/v1/public/leads` | — | public | — | — | 3 | `server/src/routes/public.ts` |
 | GET | `/api/v1/security/summary` | — | token | — | — | 2 | `server/src/routes/security.ts` |
 | GET | `/health` | — | public | — | — | 3 | `server/src/routes/health.ts` |
 | GET | `/ready` | — | public | — | — | 1 | `server/src/routes/health.ts` |

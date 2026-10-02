@@ -10,7 +10,7 @@
 
 # API — jobcards
 
-**Status:** GENERATED · **Sources as of:** 2026-10-02 · 125 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-03 · 143 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -105,8 +105,26 @@
 | GET | `/api/v1/kb/procedures/:id` | jobcards:v | token | `kbProcedures` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/kb/procedures/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/kb/procedures/export` | jobcards:x | token | `kbProcedures` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/control` | jobcards:v | token | `qualityControl` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/control` | jobcards:c | token | `qualityControl` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/quality/control/:id` | jobcards:d | token | `qualityControl` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/control/:id` | jobcards:v | token | `qualityControl` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/quality/control/:id` | jobcards:e | token | `qualityControl` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/control/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/quality/control/bulk-delete` | jobcards:d | token | `qualityControl` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/control/bulk-update` | jobcards:e | token | `qualityControl` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/control/export` | jobcards:x | token | `qualityControl` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/iso` | jobcards:v | token | `isoQuality` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/iso` | jobcards:c | token | `isoQuality` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/quality/iso/:id` | jobcards:d | token | `isoQuality` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/iso/:id` | jobcards:v | token | `isoQuality` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/quality/iso/:id` | jobcards:e | token | `isoQuality` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/iso/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/quality/iso/bulk-delete` | jobcards:d | token | `isoQuality` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/quality/iso/bulk-update` | jobcards:e | token | `isoQuality` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/quality/iso/export` | jobcards:x | token | `isoQuality` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reports/workshop` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop-reports.ts` |
-| GET | `/api/v1/services` | jobcards:v | token | `services` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/services` | jobcards:v | token | `services` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/services/:id` | jobcards:v | token | `services` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/services/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/services/export` | jobcards:x | token | `services` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -161,5 +179,7 @@
 | towProviders | `/towing/providers` | `name`, `phone` | `name`, `status`, `createdAt` | `status` | name asc | yes |
 | towTrucks | `/towing/trucks` | `plate`, `driverName` | `plate`, `status`, `createdAt` | `providerId`, `status`, `kind` | plate asc | yes |
 | towRequests | `/towing/requests` | `code`, `vehicleLabel`, `pickupLocation`, `dropLocation`, `contactName` | `code`, `status`, `requestedAt`, `createdAt` | `status`, `providerId`, `truckId`, `vehicleId`, `customerId` | requestedAt desc | yes |
+| isoQuality | `/quality/iso` | `standardCode`, `title`, `owner` | `standardCode`, `title`, `status`, `category`, `createdAt` | `status`, `category` | createdAt desc | yes |
+| qualityControl | `/quality/control` | `inspectionType`, `inspector`, `jobCardId` | `inspectionType`, `inspector`, `status`, `checkedAt`, `createdAt` | `status` | checkedAt desc | yes |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

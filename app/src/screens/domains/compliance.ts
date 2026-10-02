@@ -7,6 +7,8 @@ import { SafetyIncidents } from '../compliance/SafetyIncidents'
 import { EnvironmentalCompliance } from '../compliance/EnvironmentalCompliance'
 import { ISOQualityManagement } from '../compliance/ISOQualityManagement'
 import { EquipmentCalibration } from '../compliance/EquipmentCalibration'
+// ── NS5 ──
+import { QualityControl } from '../compliance/QualityControl'
 
 export const SCREENS: DomainScreens = {
   'Compliance-Management': ComplianceManagement,
@@ -17,4 +19,6 @@ export const SCREENS: DomainScreens = {
   'Environmental-Compliance': EnvironmentalCompliance,
   'ISO-Quality-Management': ISOQualityManagement,
   'Equipment-Calibration': EquipmentCalibration,
+  // ── NS5 ──
+  'Quality-Control': QualityControl,
 }
