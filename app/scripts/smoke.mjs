@@ -1717,24 +1717,46 @@ const failures = []
 
 // ── Generated route coverage ────────────────────────────────────────────────
 {
-  const context = await newContext(browser)
-  // Every guarded route needs a signed-in role; seed it before the app boots.
-  // The owner holds `view` on all 28 modules, so a redirect here means the
-  // route is broken rather than forbidden.
-  await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
-  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
-  const page = await context.newPage()
+  /* The walk used to drive all 435 routes through one page. On the CI runner
+   * that wore the renderer out before the walk was over: on 2026-10-02 four
+   * runs in a row (`main` included) ended with `net::ERR_INSUFFICIENT_RESOURCES`
+   * on whichever route the walk had reached — around the 400th — or with the
+   * renderer crashing outright, and `launchBrowser` turning Chromium's crash
+   * dumps and disk cache off (lib/browser.mjs) only moved the error later.
+   * A fresh context every RECYCLE_EVERY routes gives the walk a fresh
+   * renderer, storage partition and socket pool at a bounded cost; what is
+   * checked on each route is unchanged. */
+  const RECYCLE_EVERY = 50
 
   let problems = []
-  page.on('console', (msg) => {
+  const onConsole = (msg) => {
     if (msg.type() === 'error' && !isExternal(msg.text())) problems.push(`console: ${msg.text()}`)
-  })
-  page.on('pageerror', (err) => problems.push(`pageerror: ${err.message}`))
+  }
+  const onPageError = (err) => problems.push(`pageerror: ${err.message}`)
+
+  const openPage = async () => {
+    const context = await newContext(browser)
+    // Every guarded route needs a signed-in role; seed it before the app boots.
+    // The owner holds `view` on all 28 modules, so a redirect here means the
+    // route is broken rather than forbidden.
+    await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+    await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
+    const page = await context.newPage()
+    page.on('console', onConsole)
+    page.on('pageerror', onPageError)
+    return { context, page }
+  }
+
+  let { context, page } = await openPage()
 
   let placeholders = 0
   let checked = 0
 
-  for (const entry of REGISTRY) {
+  for (const [index, entry] of REGISTRY.entries()) {
+    if (index > 0 && index % RECYCLE_EVERY === 0) {
+      await context.close()
+      ;({ context, page } = await openPage())
+    }
     problems = []
     await page.goto(BASE + entry.route, { waitUntil: 'domcontentloaded' })
     const isRendered = () =>
