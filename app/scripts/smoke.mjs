@@ -1510,6 +1510,7 @@ const EXPECTED_TEXT = {
   '/canned-jobs': "CannedJobs",
   '/customer-portal/vehicles': "CustomerPortal · Vehicles",
   '/find-a-garage': "PublicPortal · FindGarage",
+  '/customer-register': "CustomerRegister",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1532,6 +1533,9 @@ Object.assign(EXPECTED_TEXT, {
   '/customer-app/insurance': 'Insurance',
   '/customer-app/loans': 'Loans',
   '/customer-portal/booking': 'Booking',
+  '/customer-portal/vehicles': 'My Vehicles',
+  '/customer-register': 'Register as a car owner',
+  '/find-a-garage': 'Find a Garage',
   '/fleet-contract': 'Fleet Contract',
   '/invite-acceptance': 'Invitation',
   '/invoice-preview': 'Invoice',

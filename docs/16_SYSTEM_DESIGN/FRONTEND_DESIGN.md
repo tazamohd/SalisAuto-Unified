@@ -8,7 +8,7 @@
 
 # Frontend design
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-02
 
 Covers: the repository seam, screen states, navigation, Arabic and RTL, the mobile shell.
 
@@ -25,7 +25,7 @@ Screens never call HTTP. They call `app/src/data/repository.ts`, which is backed
 | Screens reading the live API | 264 | 435 |
 | Screens reading design fixtures | 0 | 435 |
 | Rendering | 435 | 435 |
-| Content-asserted end to end | 432 | 435 |
+| Content-asserted end to end | 435 | 435 |
 
 ## Screen states
 
