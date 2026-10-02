@@ -147,3 +147,19 @@ structured `Offer` with all of those fields, not just a headline and a badge.
 canonical origin. That domain's ownership/DNS is not confirmed anywhere in this
 repository. Confirm the production domain before launch — canonical URLs, Open Graph
 URLs, and the sitemap all assume it.
+
+## Privacy Policy v1.2 (2026-09-26) — new clauses awaiting review
+
+Two clauses were added to `app/src/screens/public/PrivacyPolicy.tsx` so the mobile
+store listings can be submitted. They describe what the code does and have **not**
+been reviewed by counsel:
+
+- **Push notifications** — names Google Firebase Cloud Messaging and the Apple Push
+  Notification service as the delivery channels, and states that an alert carries no
+  personal detail. FCM and APNs are also new sub-processors that DPA §4.1 does not list
+  yet, and §4.2.2 requires 30 days' notice to controllers
+  (`docs/22_PORTALS_CHANNELS/MOBILE_RELEASE.md` §4.3).
+- **Deleting your account** — the self-service deletion flow, what is erased, and that
+  the workshop keeps the records it is required to keep. Counsel should confirm that
+  the retention statement matches PDPL and ZATCA obligations. The anchor
+  `#delete-account` is the web link given to Google Play.
