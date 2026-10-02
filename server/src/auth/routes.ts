@@ -487,7 +487,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
    * in this file, not `routes/public.ts`, because they need the auth service,
    * the OTP transport and the rate limiters that are already here — and
    * because everything that opens a session or issues a credential belongs in
-   * `src/auth/**`, which is the boundary `tests/isolation-plane.test.ts`
+   * `src/auth/**`, which is the boundary `tests/isolation.test.ts ('the authentication plane does not widen anything')`
    * enforces.
    *
    * The security posture is `routes/public.ts`'s, with one deliberate
