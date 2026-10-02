@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
-import { EmptyState } from '@/components/ui/States'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { aiApi, type DamageAssessment, type DamageObservation, type DamageZone } from '@/data/repository'
@@ -245,7 +245,9 @@ export function SmartDamageAssessment() {
         </div>
       </Card>
       {list.isError ? <Alert variant="warning">{aiErrorMessage(list.error, t)}</Alert> : null}
-      {(list.data?.data ?? []).length === 0 ? (
+      {list.isLoading ? (
+        <Loading label={t('Loading damage drafts…')} />
+      ) : (list.data?.data ?? []).length === 0 ? (
         <Card className="p-4">
           <EmptyState icon="ScanEye" title={t('No damage drafts yet')} description={t('Drafts you create are listed here.')} />
         </Card>

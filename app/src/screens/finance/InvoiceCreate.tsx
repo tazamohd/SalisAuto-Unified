@@ -16,7 +16,7 @@ import {
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
-import { EmptyState, ErrorState, PermissionDenied } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -390,7 +390,9 @@ export function InvoiceCreate() {
               {/* The picker's honest states (BLK-013 pack U): a failed customer
                 * search must not look like a registry with nobody in it. The
                 * field above still takes a typed name either way. */}
-              {customersFailed && !saved ? (
+              {customersSearching && !saved ? (
+                <Loading inline label={t('Searching customers…')} />
+              ) : customersFailed && !saved ? (
                 <ErrorState
                   title={t('Customers could not be loaded')}
                   description={customersError?.message}

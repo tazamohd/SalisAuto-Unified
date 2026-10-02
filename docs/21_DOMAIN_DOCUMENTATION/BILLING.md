@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -163,7 +163,7 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-InvoiceCreate | `/invoice-create` | app | yes | — | yes | yes | verified | yes |
+| D-InvoiceCreate | `/invoice-create` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoiceDetail | `/invoice-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoicePreview | `/invoice-preview` | app | yes | yes | yes | yes | verified | yes |
 | D-Invoices | `/invoices` | app | yes | yes | yes | yes | verified | yes |

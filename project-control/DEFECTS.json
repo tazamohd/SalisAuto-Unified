@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-26",
+  "updatedAt": "2026-10-01",
   "policy": {
     "ratifiedAt": "2026-09-25",
     "ratifiedBy": "repository owner (instruction of 2026-09-25 to adopt standard practice for the release-gate severity mapping)",
@@ -20,11 +20,14 @@
     {
       "id": "DEF-001",
       "severity": "P0",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-25",
       "title": "Production-shaped database dump (370 user rows with password hashes, phones, addresses, vehicles) published in the public repository",
       "evidence": "docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md",
-      "closeWhen": "The repository is private or the file is purged from every ref, GitHub Support has confirmed cached views and PR refs are cleared, the source database's affected credentials are reset, and the PDPL notification decision is recorded."
+      "closeWhen": "The repository is private or the file is purged from every ref, GitHub Support has confirmed cached views and PR refs are cleared, the source database's affected credentials are reset, and the PDPL notification decision is recorded.",
+      "closedAt": "2026-10-01",
+      "closedBy": "tazamohd (repository owner), recorded by release-gate work in session 2026-10-01",
+      "resolution": "Closed on the owner's explicit decisions, not on an agent's assumption. (1) Repository privacy: `tazamohd/SalisAuto-Unified` is private — verified against the GitHub API on 2026-10-01 (`private: true`, `visibility: private`); the dump is absent from the `main` tip (contents API 404; not in the working tree). (2) History purge / GitHub Support: the blob remains in git history and Support has NOT confirmed cached views or PR refs purged. The repository owner accepted this residual risk on 2026-10-01 because the repository is private and the tip is clean; a full `git filter-repo` purge and a GitHub Support 'Remove sensitive data' ticket remain recommended follow-ups, not gate conditions under this acceptance. (3) Affected credentials: ROT-001 resolved as GMS decommissioned; ROT-002, ROT-003 and ROT-004 confirmed rotated/reset by the owner on 2026-10-01 (`project-control/SECRET_ROTATION_LOG.json`). (4) PDPL notification decision: the data controller decided on 2026-10-01 to notify SDAIA of INC-2026-09-25-01; the decision is recorded in `docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md` (§ Notification decision). Filing reference to be added when the authority acknowledgement exists."
     },
     {
       "id": "DEF-002",
@@ -137,11 +140,14 @@
     {
       "id": "DEF-090",
       "severity": "P2",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-26",
       "title": "Workshop-Calendar renders a hardcoded bay schedule: useSlots() returns eight invented slots (JC-2026-0481..0484, named vehicles) in every build, live included, and the Occupied/Available Slots KPIs are computed from them",
       "evidence": "app/src/screens/workshop/WorkshopCalendar.tsx useSlots(); found by BLK-013 pack U while adding the screen's empty state. check-no-fake does not flag it because the rows are a useMemo literal, not a marker.",
-      "closeWhen": "The bay grid and its KPIs are derived from a real source (appointments or job cards carrying a bay and a time) or the screen shows an honest gap state; a component test pins that no literal slot renders on a live build."
+      "closeWhen": "The bay grid and its KPIs are derived from a real source (appointments or job cards carrying a bay and a time) or the screen shows an honest gap state; a component test pins that no literal slot renders on a live build.",
+      "closedAt": "2026-10-01",
+      "closedBy": "NS2 workshop calendar honesty",
+      "resolution": "Replaced the hardcoded useSlots() fixture with live collections. WorkshopCalendar now reads serviceBays (bay columns), appointments (open bookings with bay + time placed on the hour grid), and jobs (Active Jobs KPI only — job cards carry no scheduled minute). Occupied/Available Slots KPIs are computed from those appointment cells; when there are no bays and no bookings the screen shows an honest gap state instead of a floor plan, and cancelled/no-show appointments are never placed. Roles that can open the jobcards-mapped screen but cannot view appointments get an explicit note rather than an invented grid. Proof: app/tests/component/workshop-calendar-honesty.test.tsx (5 tests) — live data renders real appointment vehicle/customer/time and never the JC-2026-0481..0484 literals; empty and cancelled paths show gap states; Occupied Slots tracks the appointment rows."
     }
   ]
 }

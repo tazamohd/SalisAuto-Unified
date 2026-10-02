@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-09-27'
+export const REGISTRY_GENERATED_AT = '2026-10-01'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -1203,9 +1203,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "02",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/FlowSpec.dc.html",
     "designMobileSource": null,
@@ -1283,9 +1281,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "02",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/Index.dc.html",
     "designMobileSource": null,
@@ -3149,9 +3145,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "02",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/RBACSpec.dc.html",
     "designMobileSource": null,
@@ -3762,9 +3756,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ActivityFeed.dc.html",
     "designMobileSource": null,
@@ -3783,9 +3775,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.AdvancedFilters.dc.html",
     "designMobileSource": null,
@@ -3804,9 +3794,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Attachments.dc.html",
     "designMobileSource": null,
@@ -3825,9 +3813,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.CalendarView.dc.html",
     "designMobileSource": null,
@@ -3846,9 +3832,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.CardView.dc.html",
     "designMobileSource": null,
@@ -3867,9 +3851,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Charts.dc.html",
     "designMobileSource": null,
@@ -3888,9 +3870,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Comments.dc.html",
     "designMobileSource": null,
@@ -3909,9 +3889,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.EmptyStates.dc.html",
     "designMobileSource": null,
@@ -3930,9 +3908,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ExportCenter.dc.html",
     "designMobileSource": null,
@@ -3951,9 +3927,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.FormValidation.dc.html",
     "designMobileSource": null,
@@ -3972,9 +3946,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ImportCenter.dc.html",
     "designMobileSource": null,
@@ -3993,9 +3965,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.KanbanView.dc.html",
     "designMobileSource": null,
@@ -4014,9 +3984,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ListView.dc.html",
     "designMobileSource": null,
@@ -4035,9 +4003,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.LoadingStates.dc.html",
     "designMobileSource": null,
@@ -4056,9 +4022,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.MapView.dc.html",
     "designMobileSource": null,
@@ -4077,9 +4041,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.MediaGallery.dc.html",
     "designMobileSource": null,
@@ -4098,9 +4060,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Messages.dc.html",
     "designMobileSource": null,
@@ -4119,9 +4079,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Actions.dc.html",
     "designMobileSource": null,
@@ -4140,9 +4098,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Capture.dc.html",
     "designMobileSource": null,
@@ -4161,9 +4117,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.CRUD.dc.html",
     "designMobileSource": null,
@@ -4182,9 +4136,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Data.dc.html",
     "designMobileSource": null,
@@ -4203,9 +4155,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Lifecycle.dc.html",
     "designMobileSource": null,
@@ -4224,9 +4174,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Status.dc.html",
     "designMobileSource": null,
@@ -4245,9 +4193,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.TableView.dc.html",
     "designMobileSource": null,
@@ -4266,9 +4212,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.TimelineView.dc.html",
     "designMobileSource": null,
@@ -4442,10 +4386,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "ai",
     "owner": "15",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/WorkflowBuilder.dc.html",
     "designMobileSource": "project/WorkflowBuilder.Mobile.dc.html",
@@ -4775,9 +4717,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5356,9 +5297,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5494,9 +5434,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5595,9 +5534,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5697,9 +5635,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5719,9 +5656,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5741,9 +5677,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5805,9 +5740,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5911,9 +5845,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5973,9 +5906,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6056,9 +5988,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6078,9 +6009,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6100,9 +6030,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6179,9 +6108,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6201,9 +6129,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6282,9 +6209,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6344,9 +6270,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6564,9 +6489,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6628,9 +6552,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6650,9 +6573,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6735,9 +6657,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6820,9 +6741,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6842,9 +6762,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6864,9 +6783,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6886,9 +6804,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6908,9 +6825,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6930,9 +6846,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7245,9 +7160,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7328,9 +7242,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7350,9 +7263,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7477,9 +7389,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7499,9 +7410,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7645,9 +7555,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7861,9 +7770,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7940,9 +7848,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7962,9 +7869,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7984,9 +7890,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8006,9 +7911,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8087,9 +7991,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8109,9 +8012,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,

@@ -19,6 +19,7 @@ import { DynamicPricing } from '../parts/DynamicPricing'
 import { SuppliersList } from '../parts/SuppliersList'
 import { AutomatedReordering } from '../parts/AutomatedReordering'
 import { BarcodeScanner } from '../parts/BarcodeScanner'
+import { PartsAvailability } from '../parts/PartsAvailability'
 import { Interactive3DParts } from '../parts/Interactive3DParts'
 import { PurchaseOrdersList } from '../parts/PurchaseOrdersList'
 import {
@@ -48,4 +49,5 @@ export const SCREENS: DomainScreens = {
   'Parts-Network-Dashboard': PartsNetworkDashboard,
   'Parts-Network-My-Requests': PartsNetworkRequests,
   'Parts-Network-Incoming-Requests': PartsNetworkIncoming,
+  'Parts-Availability': PartsAvailability,
 }

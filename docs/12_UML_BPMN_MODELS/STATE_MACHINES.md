@@ -8,11 +8,11 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 ## What is and is not declared
 
-60 lifecycles exist in the contract. **39 declares a machine-readable transition table**; the other 21 declare a set of states with no table of legal moves.
+77 lifecycles exist in the contract. **39 declares a machine-readable transition table**; the other 38 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -1183,6 +1183,142 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/franchise.ts`
 
 States: `prospect` · `active` · `suspended` · `terminated`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns3-procurement — `reorderRuleStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns3-procurement.ts`
+
+States: `active` · `paused` · `triggered`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns3-procurement — `shipmentStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns3-procurement.ts`
+
+States: `pending` · `in_transit` · `delivered` · `cancelled`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns3-procurement — `partsNetworkQuoteStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns3-procurement.ts`
+
+States: `requested` · `quoted` · `accepted` · `declined` · `expired`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns3-procurement — `purchaseTaskStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns3-procurement.ts`
+
+States: `open` · `in_progress` · `done` · `cancelled`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns4-finance-bi — `budgetStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns4-finance-bi.ts`
+
+States: `draft` · `approved` · `closed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns4-finance-bi — `capitalAssetStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns4-finance-bi.ts`
+
+States: `active` · `disposed` · `under_review`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns4-finance-bi — `lossEntryStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns4-finance-bi.ts`
+
+States: `pending` · `confirmed` · `reversed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns4-finance-bi — `kpiStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns4-finance-bi.ts`
+
+States: `on_track` · `at_risk` · `behind` · `exceeded`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns5-customer-compliance — `clientReminderStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
+
+States: `pending` · `sent` · `cancelled`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns5-customer-compliance — `clientReviewStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
+
+States: `open` · `resolved` · `flagged`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns5-customer-compliance — `isoQualityStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
+
+States: `compliant` · `non_compliant` · `in_progress` · `pending_audit`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns5-customer-compliance — `qualityControlStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
+
+States: `passed` · `failed` · `pending` · `rework`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns5-customer-compliance — `technicianDocStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
+
+States: `current` · `archived` · `draft`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns5-customer-compliance — `technicianPartStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
+
+States: `requested` · `issued` · `returned` · `consumed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns5-customer-compliance — `technicianSoftwareLicenseStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
+
+States: `active` · `expired` · `trial`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns5-customer-compliance — `complianceStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
+
+States: `compliant` · `non_compliant` · `in_progress` · `not_applicable`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### ns5-customer-compliance — `environmentalStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
+
+States: `compliant` · `non_compliant` · `monitoring`
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
