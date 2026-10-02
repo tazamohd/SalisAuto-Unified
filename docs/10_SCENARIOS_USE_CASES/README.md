@@ -9,7 +9,7 @@
 
 # Scenarios and use cases
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-03
 
 Business, user and system scenarios; use cases; golden paths.
 

@@ -27,7 +27,7 @@ These are the authoritative files used for this replan:
 | `project-control/BLOCKERS.json` | 1 open blocker: `BLK-013`, HIGH, **1 rendered capability has no backend collection yet**: `F-056` Parts Auto Reorder (`/parts-auto-reorder`). |
 | `project-control/DEFECTS.json` | **0 open defects.** DEF-001 (P0) closed 2026-10-01 on recorded owner decisions; DEF-090 (P2, Workshop Calendar hardcoded bay schedule) closed 2026-10-01 on live-data implementation + component test evidence. |
 | `project-control/RELEASE_GATES.json` | **2026-10-02 re-run: 13 PASS, 0 FAIL, 1 UNCHECKABLE (RB-12 drill).** RB-01 and RB-10 PASS. Suite-backed gate mappings PASS under `salis_app` with RLS, but the full server run still reports 96 non-gate failures. |
-| `docs/00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md` | 37/37 required docs present; 1175 endpoints documented; only 287/1175 path-matched tests; 39/77 lifecycles declare transition tables; 41 authenticated endpoints need guard confirmation; 888 endpoint paths unmatched by tests. |
+| `docs/00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md` | 37/37 required docs present; the endpoint catalogue documents the full API surface (count lives in the registry, not this snapshot); path-matched tests cover a subset; 39/77 lifecycles declare transition tables; 41 authenticated endpoints need guard confirmation; endpoint paths unmatched by tests tracked in the gap report. |
 | `docs/30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md` | Generated readiness is current at 10/15; PR-10 Arabic is met at 432/432. Remaining unmet: PR-04, PR-12, PR-13, PR-14, PR-15. |
 | `docs/04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md` | Generated dashboard says "No wave plan recorded"; this document fills that planning gap. |
 

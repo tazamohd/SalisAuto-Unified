@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-03
 
 ## Position
 
@@ -601,45 +601,45 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `credit_notes_reference_immutable` | `credit_notes` | `credit_note_reference_immutable` | `server/drizzle/0051_debit_note_reversal.sql` |
 | `credit_note_lines_source_consistent` | `credit_note_lines` | `credit_note_source_consistent` | `server/drizzle/0051_debit_note_reversal.sql` |
 | `credit_note_refunds_source_consistent` | `credit_note_refunds` | `credit_note_source_consistent` | `server/drizzle/0051_debit_note_reversal.sql` |
-| `reorder_rules_bump_version` | `reorder_rules` | `bump_version` | `server/drizzle/0052_ns3_collections.sql` |
-| `shipments_bump_version` | `shipments` | `bump_version` | `server/drizzle/0052_ns3_collections.sql` |
-| `parts_network_quotes_bump_version` | `parts_network_quotes` | `bump_version` | `server/drizzle/0052_ns3_collections.sql` |
-| `purchase_tasks_bump_version` | `purchase_tasks` | `bump_version` | `server/drizzle/0052_ns3_collections.sql` |
-| `budgets_bump_version` | `budgets` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `capital_assets_bump_version` | `capital_assets` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `cash_flow_entries_bump_version` | `cash_flow_entries` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `loss_entries_bump_version` | `loss_entries` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `profit_reports_bump_version` | `profit_reports` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `business_heatmap_cells_bump_version` | `business_heatmap_cells` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `bi_insights_bump_version` | `bi_insights` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `bi_dashboard_widgets_bump_version` | `bi_dashboard_widgets` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `kpi_snapshots_bump_version` | `kpi_snapshots` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `portal_activities_bump_version` | `portal_activities` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `procurement_reports_bump_version` | `procurement_reports` | `bump_version` | `server/drizzle/0053_ns4_finance_bi.sql` |
-| `client_profiles_bump_version` | `client_profiles` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `client_reminders_bump_version` | `client_reminders` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `client_review_chat_bump_version` | `client_review_chat` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `customer_ltv_bump_version` | `customer_ltv` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `iso_quality_bump_version` | `iso_quality` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `quality_control_bump_version` | `quality_control` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `technician_performance_bump_version` | `technician_performance` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `technician_docs_bump_version` | `technician_docs` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `technician_parts_bump_version` | `technician_parts` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `technician_software_bump_version` | `technician_software` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `compliance_management_bump_version` | `compliance_management` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `environmental_compliance_bump_version` | `environmental_compliance` | `bump_version` | `server/drizzle/0054_ns5_portals_crm.sql` |
-| `contract_management_bump_version` | `contract_management` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `dynamic_pricing_bump_version` | `dynamic_pricing` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `emerging_technologies_bump_version` | `emerging_technologies` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `equipment_calibration_bump_version` | `equipment_calibration` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `intelligent_price_optimizer_bump_version` | `intelligent_price_optimizer` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `next_gen_technologies_bump_version` | `next_gen_technologies` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `partners_current_account_bump_version` | `partners_current_account` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `parts_marketplace_bump_version` | `parts_marketplace` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `portal_communications_bump_version` | `portal_communications` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `safety_incidents_bump_version` | `safety_incidents` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `workflow_builder_bump_version` | `workflow_builder` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
-| `parts_availability_bump_version` | `parts_availability` | `bump_version` | `server/drizzle/0055_ns6_pricing_partners.sql` |
+| `reorder_rules_bump_version` | `reorder_rules` | `bump_version` | `server/drizzle/0055_ns3_collections.sql` |
+| `shipments_bump_version` | `shipments` | `bump_version` | `server/drizzle/0055_ns3_collections.sql` |
+| `parts_network_quotes_bump_version` | `parts_network_quotes` | `bump_version` | `server/drizzle/0055_ns3_collections.sql` |
+| `purchase_tasks_bump_version` | `purchase_tasks` | `bump_version` | `server/drizzle/0055_ns3_collections.sql` |
+| `budgets_bump_version` | `budgets` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `capital_assets_bump_version` | `capital_assets` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `cash_flow_entries_bump_version` | `cash_flow_entries` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `loss_entries_bump_version` | `loss_entries` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `profit_reports_bump_version` | `profit_reports` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `business_heatmap_cells_bump_version` | `business_heatmap_cells` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `bi_insights_bump_version` | `bi_insights` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `bi_dashboard_widgets_bump_version` | `bi_dashboard_widgets` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `kpi_snapshots_bump_version` | `kpi_snapshots` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `portal_activities_bump_version` | `portal_activities` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `procurement_reports_bump_version` | `procurement_reports` | `bump_version` | `server/drizzle/0056_ns4_finance_bi.sql` |
+| `client_profiles_bump_version` | `client_profiles` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `client_reminders_bump_version` | `client_reminders` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `client_review_chat_bump_version` | `client_review_chat` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `customer_ltv_bump_version` | `customer_ltv` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `iso_quality_bump_version` | `iso_quality` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `quality_control_bump_version` | `quality_control` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `technician_performance_bump_version` | `technician_performance` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `technician_docs_bump_version` | `technician_docs` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `technician_parts_bump_version` | `technician_parts` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `technician_software_bump_version` | `technician_software` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `compliance_management_bump_version` | `compliance_management` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `environmental_compliance_bump_version` | `environmental_compliance` | `bump_version` | `server/drizzle/0057_ns5_portals_crm.sql` |
+| `contract_management_bump_version` | `contract_management` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `dynamic_pricing_bump_version` | `dynamic_pricing` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `emerging_technologies_bump_version` | `emerging_technologies` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `equipment_calibration_bump_version` | `equipment_calibration` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `intelligent_price_optimizer_bump_version` | `intelligent_price_optimizer` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `next_gen_technologies_bump_version` | `next_gen_technologies` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `partners_current_account_bump_version` | `partners_current_account` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `parts_marketplace_bump_version` | `parts_marketplace` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `portal_communications_bump_version` | `portal_communications` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `safety_incidents_bump_version` | `safety_incidents` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `workflow_builder_bump_version` | `workflow_builder` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
+| `parts_availability_bump_version` | `parts_availability` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
 
 ## Sequence: a request that reads tenant data
 

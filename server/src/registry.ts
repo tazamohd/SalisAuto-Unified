@@ -3124,7 +3124,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     table: s.clientProfiles,
     /* S2-5 option 2: `portalcustomer`, not `customers` — the customer role
      * holds `portalcustomer: 'vx'` and nothing on `customers`, and
-     * drizzle/0056 narrows a self-scoped read to `customer_id =
+     * drizzle/0059 narrows a self-scoped read to `customer_id =
      * app_customer()`. Staff read through the `v` every operating role holds
      * on `portalcustomer`. */
     module: 'portalcustomer',
@@ -3151,7 +3151,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     key: 'clientReminders',
     path: 'customer/reminders',
     table: s.clientReminders,
-    /* S2-5 option 2: see clientProfiles — customer reads own rows via 0056. */
+    /* S2-5 option 2: see clientProfiles — customer reads own rows via 0059. */
     module: 'portalcustomer',
     entity: 'client_reminder',
     search: ['title', 'message', 'customerId'],
@@ -3175,7 +3175,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     key: 'clientReviewChat',
     path: 'customer/reviews',
     table: s.clientReviewChat,
-    /* S2-5 option 2: see clientProfiles — customer reads own rows via 0056. */
+    /* S2-5 option 2: see clientProfiles — customer reads own rows via 0059. */
     module: 'portalcustomer',
     entity: 'client_review',
     search: ['comment', 'customerId', 'repliedBy'],
