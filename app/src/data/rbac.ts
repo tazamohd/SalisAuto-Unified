@@ -12,7 +12,7 @@ import {
   SOD,
 } from './generated/rbac'
 import { NAV } from './generated/nav'
-import { ORGANIZATION_KIND_META, type OrganizationKind } from '@contract'
+import { ORGANIZATION_KIND_HOME, type OrganizationKind } from './organization-kinds'
 import type { Action, NavGroup, Role, RoleId, SodRule } from './types'
 
 export { ROLES, PERMS, SCREEN_MODULE, RBAC_UNGATED, FIELD_RULES, SOD }
@@ -208,12 +208,12 @@ const LOGIN_DESTINATION: Partial<Record<RoleId, string>> = {
 /** Where a signed-in account lands. The role decides for the portal roles;
  *  an `owner` lands on the dashboard unless their organization registered as
  *  something other than a garage, in which case the screen that kind of
- *  business exists for (`ORGANIZATION_KIND_META[kind].home`) — a fleet
- *  operator's first screen is the fleet, not a workshop's bays. */
+ *  business exists for (`ORGANIZATION_KIND_HOME`) — a fleet operator's first
+ *  screen is the fleet, not a workshop's bays. */
 export function destinationFor(role: string, organizationKind?: OrganizationKind | null): string {
   const byRole = LOGIN_DESTINATION[role as RoleId]
   if (byRole) return byRole
-  if (organizationKind && organizationKind !== 'garage') return ORGANIZATION_KIND_META[organizationKind].home
+  if (organizationKind && organizationKind !== 'garage') return ORGANIZATION_KIND_HOME[organizationKind]
   return '/dashboard'
 }
 
