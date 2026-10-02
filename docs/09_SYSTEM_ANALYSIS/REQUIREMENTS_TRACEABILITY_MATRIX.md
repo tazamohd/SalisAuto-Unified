@@ -39,7 +39,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 1 | 7 | 9 | 2 | 4 | 3 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 6 | 14 | 18 | 0 | 4 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 2 | 27 | 0 | 15 | 0 | 8 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 147 | 14 | 42 | 0 | 36 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 145 | 14 | 42 | 0 | 36 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 29 | 0 | 20 | 0 | 27 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 40 | 0 | **0** |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 0 | 0 | 7 | 0 | **0** |
@@ -73,7 +73,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (541 of 826)
+### Endpoints with no linked test (539 of 824)
 
 Linkage here is by path match between a spec file and a route. A test that exercises an endpoint indirectly — through a helper, or through a golden path — will not match, so this over-reports. It is still the right number to drive down.
 
@@ -140,7 +140,7 @@ Linkage here is by path match between a spec file and a route. A test that exerc
 | POST | `/api/v1/bank-statements/:id/match` | accounting:e |
 | GET | `/api/v1/bank-statements/export` | accounting:x |
 
-_…and 481 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 479 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (3 of 23)
 

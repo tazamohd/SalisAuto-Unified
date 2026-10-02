@@ -25,7 +25,7 @@
 | Entity | Table | Cols | Tenant | Branch | Soft delete | Versioned | Audited | RLS | Money columns | Endpoints |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ENT-ORGANIZATIONS | `organizations` | 16 | no | no | yes | yes | no | yes | — | 0 |
-| ENT-BRANCHES | `branches` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-BRANCHES | `branches` | 17 | yes | yes | yes | yes | yes | yes | — | 6 |
 | ENT-USERS | `users` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FLEETS | `fleets` | 21 | yes | yes | yes | yes | yes | yes | 1 | 8 |

@@ -64,6 +64,12 @@ export interface CollectionDef {
    *  invoices and payments are not here: they carry line items, derived money
    *  and idempotency, and have their own routers. */
   writable?: boolean
+  /** `false` keeps `DELETE /:id` and `bulk-delete` off a writable collection
+   *  whose rows are edited but never removed this way. The generated delete
+   *  checks `d` on the module, and for `dashboard` nearly every operating role
+   *  holds `d` (notifications need it), so a collection gated there that is
+   *  merely editable would otherwise be deletable by an advisor. */
+  deletable?: boolean
 }
 
 const define = <T extends PgTable>(
@@ -95,8 +101,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
      * superadmin). No operating role holds `dashboard:c`, so creating a branch
      * is still an administration flow that does not exist yet — only the
      * `test` account can POST here. `WRITERS.branches` keeps `isMain` and the
-     * tenant out of the body either way. */
+     * tenant out of the body either way. Not deletable: `dashboard:d` is held
+     * by advisor, technician, frontdesk and the rest for the sake of
+     * notifications, and none of them removes a branch. */
     writable: true,
+    deletable: false,
     search: ['name', 'city'],
     sortable: ['name', 'city', 'createdAt'],
     /* ── a6-defects/minors ── */

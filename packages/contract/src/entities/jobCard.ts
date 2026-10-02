@@ -111,8 +111,11 @@ export const jobCardCreate = z.object({
   vehicleId: ulid.optional(),
   vehicleLabel: nonEmpty.max(120),
   vehicleBrand: nonEmpty.max(60).optional(),
-  vehicleSeries: z.string().trim().max(80).optional(),
-  vehicleModel: z.string().trim().max(60).optional(),
+  /* `nullable`: the update is `partial()` of this shape and a PATCH is JSON,
+   * which drops `undefined` — so clearing a series on an edit (or switching
+   * brands, which clears it) has to be sent as `null` to reach the row. */
+  vehicleSeries: z.string().trim().max(80).nullable().optional(),
+  vehicleModel: z.string().trim().max(60).nullable().optional(),
   vehicleYear: vehicleYear.optional(),
   odometerKm: odometerKm.optional(),
   service: jobService,

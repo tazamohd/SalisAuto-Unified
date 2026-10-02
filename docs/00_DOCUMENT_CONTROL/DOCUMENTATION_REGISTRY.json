@@ -1025,8 +1025,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/dashboard.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 4765,
-      "lines": 50,
+      "bytes": 4447,
+      "lines": 48,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1487,8 +1487,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 20613,
-      "lines": 302,
+      "bytes": 20459,
+      "lines": 300,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1652,8 +1652,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 36156,
-      "lines": 458,
+      "bytes": 36229,
+      "lines": 459,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

@@ -186,6 +186,14 @@ const RAW_WRITERS: Record<string, Writer> = {
     async toColumns(input, _ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing) value.isMain = false
+      /* The contract refuses half a pin within one body; a PATCH that sends
+       * only `latMicro` onto a branch with no longitude stored is half a pin
+       * too, and only the merged row can say so. Checked here, so the caller
+       * gets a 400 naming the field rather than the CHECK's 500. */
+      const merged = { ...(existing ?? {}), ...value }
+      if ((merged.latMicro == null) !== (merged.lngMicro == null)) {
+        throw badRequest('A pin needs both a latitude and a longitude.', 'lngMicro')
+      }
       return value
     },
   },
@@ -206,11 +214,11 @@ const RAW_WRITERS: Record<string, Writer> = {
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       /* A customer adding their own car is its owner; the name comes from the
-       * principal, never the body, which `selfColumns` already decided for the
-       * `customerId` link. */
-      if (!value.ownerName && !existing) {
-        value.ownerName = ctx.principal.scope === 'self' ? ctx.principal.name : ''
-      }
+       * principal, never the body — overwritten, not defaulted, so a body
+       * that names somebody else is ignored the way `selfColumns` ignores a
+       * `customerId` it did not decide. Staff name the owner themselves. */
+      if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
+      else if (!value.ownerName && !existing) value.ownerName = ''
       fillVehicleLabel(value, 'makeModel')
       return value
     },

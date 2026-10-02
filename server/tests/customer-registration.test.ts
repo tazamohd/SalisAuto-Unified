@@ -32,6 +32,9 @@ let env: Env
 let codes: MemoryTransport
 
 const PHONE = '+966 55 111 2233'
+/** The number a restarted registration moves to — a different one, since the
+ *  per-destination cooldown would refuse a second code to the first. */
+const PHONE_AGAIN = '+966 55 111 2244'
 const EMAIL = 'newcustomer@example.sa'
 
 function post(url: string, payload: unknown) {
@@ -76,6 +79,7 @@ beforeEach(async () => {
   await withAuthPlane(handle.db, async (tx) => {
     await tx.delete(users).where(eq(users.email, EMAIL))
     await tx.delete(customers).where(eq(customers.phone, PHONE))
+    await tx.delete(customers).where(eq(customers.phone, PHONE_AGAIN))
   })
   /* And the outstanding challenges. The resend cooldown is per destination
    * and does not care that the account behind it was deleted — which is
@@ -84,6 +88,7 @@ beforeEach(async () => {
    * no DELETE on `otp_challenges` (see `scripts/migrate.ts` and
    * `otp-privileges.test.ts`), so this cleanup runs as the admin role. */
   await admin.db.delete(otpChallenges).where(eq(otpChallenges.destination, PHONE))
+  await admin.db.delete(otpChallenges).where(eq(otpChallenges.destination, PHONE_AGAIN))
 })
 
 async function accountFor(email: string) {
@@ -190,8 +195,48 @@ describe('registering', () => {
 
   it('refuses an address that already has an account', async () => {
     await post('/api/v1/public/customers/register', registration())
-    const again = await post('/api/v1/public/customers/register', registration())
+    const code = codes.codeFor(PHONE) as string
+    expect((await post('/api/v1/public/customers/verify-otp', { phone: PHONE, code })).statusCode).toBe(200)
+    const again = await post('/api/v1/public/customers/register', registration({ phone: PHONE_AGAIN }))
     expect(again.statusCode).toBe(409)
+  })
+
+  it('restarts a registration whose code never came back, rather than refusing the address', async () => {
+    /* The number was mistyped: the code went nowhere, and the account that
+     * exists for the address is pending — unusable and unrecoverable. The
+     * second submission replaces it, with the details sent now and a code to
+     * the number sent now. */
+    await post('/api/v1/public/customers/register', registration())
+    const first = await accountFor(EMAIL)
+    expect(first?.status).toBe('pending')
+
+    const again = await post(
+      '/api/v1/public/customers/register',
+      registration({ phone: PHONE_AGAIN, name: 'Nadia A. Al-Harbi', password: 'An0ther-Passw0rd!' }),
+    )
+    expect(again.statusCode, again.payload).toBe(202)
+
+    const account = await accountFor(EMAIL)
+    expect(account?.id).toBe(first?.id)
+    expect(account?.status).toBe('pending')
+    const [customer] = await withAuthPlane(handle.db, (tx) =>
+      tx
+        .select({ name: customers.name, phone: customers.phone })
+        .from(customers)
+        .where(eq(customers.id, account?.customerId as string))
+        .limit(1),
+    )
+    expect(customer).toEqual({ name: 'Nadia A. Al-Harbi', phone: PHONE_AGAIN })
+
+    /* The first number's code is no longer anybody's. */
+    const stale = await post('/api/v1/public/customers/verify-otp', { phone: PHONE, code: codes.codeFor(PHONE) })
+    expect(stale.statusCode).toBeGreaterThanOrEqual(400)
+
+    const code = codes.codeFor(PHONE_AGAIN)
+    expect(code).toBeTruthy()
+    expect((await post('/api/v1/public/customers/verify-otp', { phone: PHONE_AGAIN, code })).statusCode).toBe(200)
+    const signIn = await post('/api/v1/auth/login', { email: EMAIL, password: 'An0ther-Passw0rd!' })
+    expect(signIn.statusCode).toBe(200)
   })
 })
 

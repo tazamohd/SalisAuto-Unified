@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { z } from 'zod'
 import { VEHICLE_YEAR_MIN, vehicleYearMax } from '@contract'
 import { BrandMark } from '@/components/ui/BrandMark'
-import { Field, useFormContext, type FieldOption } from '@/components/ui/Form'
+import { Field, ServerValidationError, useFormContext, type FieldOption } from '@/components/ui/Form'
 import {
   VEHICLE_BRANDS,
   composeVehicleLabel,
@@ -20,28 +20,44 @@ import {
  *  beside each name), the series follows the brand, the model is the trim or
  *  engine code the advisor reads off the boot lid, and the year is a list.
  *  `vehicleFormFields` is the zod fragment a form spreads into its schema;
- *  `vehiclePayload` turns the parsed values into what the API takes, with the
+ *  `vehicleSave` turns the parsed values into what the API takes, with the
  *  one-line label composed from the parts so the board and the search keep
  *  working unchanged.
  *
  *  Form values are strings throughout (that is what the controls hold); the
  *  schema turns the year into a number. */
+
+const modelYear = z
+  .number()
+  .int()
+  .min(VEHICLE_YEAR_MIN)
+  .refine((year) => year <= vehicleYearMax(), 'The model year cannot be further ahead than next year.')
+
 export const vehicleFormFields = {
   vehicleBrand: z.string().min(1, 'Select the brand.'),
   vehicleSeries: z.string().trim().max(80).optional(),
   vehicleModel: z.string().trim().max(60).optional(),
+  vehicleYear: z.string().min(1, 'Select the model year.').transform(Number).pipe(modelYear),
+}
+
+/** The same four fields with the brand and the year not required — for a
+ *  record saved before the parts existed (`vehicleIsLegacy`). Such a record
+ *  carries only its one-line label, and a best-effort reading of it may find
+ *  no catalogue brand ("Something Old") or no year; insisting on both would
+ *  mean the time, the bay or the complaint could not be changed without first
+ *  re-identifying the car. Untouched, the vehicle fields send nothing and the
+ *  label stays as typed; touched, `vehicleSave` requires both again. */
+export const vehicleFormFieldsLenient = {
+  vehicleBrand: z.string(),
+  vehicleSeries: z.string().trim().max(80).optional(),
+  vehicleModel: z.string().trim().max(60).optional(),
   vehicleYear: z
     .string()
-    .min(1, 'Select the model year.')
-    .transform(Number)
-    .pipe(
-      z
-        .number()
-        .int()
-        .min(VEHICLE_YEAR_MIN)
-        .refine((year) => year <= vehicleYearMax(), 'The model year cannot be further ahead than next year.')
-    ),
+    .transform((value) => (value === '' ? undefined : Number(value)))
+    .pipe(modelYear.optional()),
 }
+
+export const VEHICLE_FIELD_NAMES = ['vehicleBrand', 'vehicleSeries', 'vehicleModel', 'vehicleYear'] as const
 
 export interface VehicleFormValues {
   vehicleBrand: string
@@ -50,10 +66,14 @@ export interface VehicleFormValues {
   vehicleYear: string
 }
 
+/** What the API takes. The series and the model are `null` rather than
+ *  absent when empty: a PATCH is JSON, which drops `undefined`, so an edit
+ *  that clears the series — or switches brand, which clears it — has to say
+ *  so with `null` or the row keeps the old one under a recomposed label. */
 export interface VehiclePayload {
   vehicleBrand: string
-  vehicleSeries?: string
-  vehicleModel?: string
+  vehicleSeries: string | null
+  vehicleModel: string | null
   vehicleYear: number
   vehicleLabel: string
 }
@@ -68,20 +88,45 @@ export function vehiclePayload(values: {
 }): VehiclePayload {
   const brand = vehicleBrandById(values.vehicleBrand)
   const brandName = brand?.name ?? values.vehicleBrand
+  const series = values.vehicleSeries?.trim() ?? ''
+  const model = values.vehicleModel?.trim() ?? ''
   const parts: VehicleParts = {
     // "Other brand" is the catalogue's catch-all, not a name to print on the board.
     brand: brand?.id === 'other' ? '' : brandName,
-    series: values.vehicleSeries ?? '',
-    model: values.vehicleModel ?? '',
+    series,
+    model,
     year: values.vehicleYear,
   }
   return {
     vehicleBrand: brandName,
-    vehicleSeries: values.vehicleSeries?.trim() || undefined,
-    vehicleModel: values.vehicleModel?.trim() || undefined,
+    vehicleSeries: series || null,
+    vehicleModel: model || null,
     vehicleYear: values.vehicleYear,
     vehicleLabel: composeVehicleLabel(parts) || brandName,
   }
+}
+
+/** A record saved before the parts existed: it has a label and no brand. Its
+ *  edit form takes `vehicleFormFieldsLenient`. */
+export function vehicleIsLegacy(record?: { vehicleBrand?: string | null } | null): boolean {
+  return Boolean(record) && !record?.vehicleBrand
+}
+
+/** What a save sends about the vehicle.
+ *
+ *  Under the strict fields this is `vehiclePayload`. Under the lenient ones
+ *  (a legacy record), the vehicle keys are left out entirely while none of
+ *  the four fields has been changed — the record keeps the label it had —
+ *  and once any of them has, the brand and the year are required again, the
+ *  message landing on the field exactly as the strict schema's would. */
+export function vehicleSave(
+  values: { vehicleBrand: string; vehicleSeries?: string; vehicleModel?: string; vehicleYear?: number },
+  options: { legacy: boolean; dirtyFields: Record<string, boolean> },
+): VehiclePayload | Record<string, never> {
+  if (options.legacy && !VEHICLE_FIELD_NAMES.some((name) => options.dirtyFields[name])) return {}
+  if (!values.vehicleBrand) throw new ServerValidationError({ vehicleBrand: 'Select the brand.' })
+  if (values.vehicleYear === undefined) throw new ServerValidationError({ vehicleYear: 'Select the model year.' })
+  return vehiclePayload({ ...values, vehicleYear: values.vehicleYear })
 }
 
 /** Initial form values for a record: its recorded parts when it has them, or

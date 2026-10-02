@@ -22,7 +22,14 @@ import { appointmentsApi, isLive, RepositoryError, type AppointmentRow, type Ser
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { rowId } from '../registry/writes'
 import { isValidTimeLabel, labelOfMinute, parseTimeLabel } from './schedule'
-import { VehicleFields, vehicleFormFields, vehicleInitialValues, vehiclePayload } from './VehicleFields'
+import {
+  VehicleFields,
+  vehicleFormFields,
+  vehicleFormFieldsLenient,
+  vehicleInitialValues,
+  vehicleIsLegacy,
+  vehicleSave,
+} from './VehicleFields'
 import { VinAutofill } from './VinAutofill'
 
 type Appointment = AppointmentRow
@@ -48,33 +55,44 @@ type Appointment = AppointmentRow
  *  which copies the customer, the vehicle and the technician across and marks
  *  the booking completed — the one route that opens a job card from a booking,
  *  so a car never has to be typed twice. */
-const appointmentForm = z.object({
-  customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
-  plate: z.string().trim().min(3, 'Enter the plate.').max(16),
-  vin: z
-    .string()
-    .optional()
-    .refine((value) => !value || normalizeVin(value).length === 0 || normalizeVin(value).length === 17, {
-      message: 'A VIN is 17 characters.',
-    })
-    .refine((value) => !value || vinAcceptable(value), {
-      message: "The VIN's check digit does not match. One character is misread or mistyped.",
-    }),
-  ...vehicleFormFields,
-  serviceLabel: z.string().trim().min(1, 'Select the service.').max(80),
-  scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a date.'),
-  timeLabel: z.string().trim().refine(isValidTimeLabel, 'Pick a time.'),
-  durationMins: z
-    .string()
-    .trim()
-    .regex(/^\d{1,4}$/, 'Enter a duration of at least 5 minutes.')
-    .transform(Number)
-    .pipe(z.number().int().min(5, 'Enter a duration of at least 5 minutes.').max(24 * 60)),
-  bay: z.string().trim().min(1, 'Pick a bay.').max(32),
-  technicianId: z.string().optional(),
-})
+/** The schema, built once over each of the two vehicle fragments: the strict
+ *  one for a new booking or one saved with its parts, the lenient one for a
+ *  booking saved before the parts existed (see `vehicleFormFieldsLenient`). */
+const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
+  z.object({
+    customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
+    plate: z.string().trim().min(3, 'Enter the plate.').max(16),
+    vin: z
+      .string()
+      .optional()
+      .refine((value) => !value || normalizeVin(value).length === 0 || normalizeVin(value).length === 17, {
+        message: 'A VIN is 17 characters.',
+      })
+      .refine((value) => !value || vinAcceptable(value), {
+        message: "The VIN's check digit does not match. One character is misread or mistyped.",
+      }),
+    ...vehicle,
+    serviceLabel: z.string().trim().min(1, 'Select the service.').max(80),
+    scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a date.'),
+    timeLabel: z.string().trim().refine(isValidTimeLabel, 'Pick a time.'),
+    durationMins: z
+      .string()
+      .trim()
+      .regex(/^\d{1,4}$/, 'Enter a duration of at least 5 minutes.')
+      .transform(Number)
+      .pipe(z.number().int().min(5, 'Enter a duration of at least 5 minutes.').max(24 * 60)),
+    bay: z.string().trim().min(1, 'Pick a bay.').max(32),
+    technicianId: z.string().optional(),
+  })
 
-type AppointmentFormValues = z.input<typeof appointmentForm>
+const appointmentForm = appointmentSchema(vehicleFormFields)
+const appointmentFormLenient = appointmentSchema(vehicleFormFieldsLenient)
+
+/* Typed against the lenient shape, which the strict one narrows: the year is
+ * a number there and a number-or-undefined here, and `vehicleSave` is what
+ * tells the two apart at submit. */
+type AppointmentFormValues = z.input<typeof appointmentFormLenient>
+type AppointmentFormOutput = z.output<typeof appointmentFormLenient>
 
 /** Half-hour slots across the working day. A select, not a free-text time:
  *  the grid is drawn in these steps and the server's overlap check is exact
@@ -87,6 +105,19 @@ const SLOT_OPTIONS: readonly FieldOption[] = (() => {
   }
   return out
 })()
+
+/** The slots, plus the time a booking already has when it is not one of them
+ *  — "11:45 AM" from before the grid, or outside 07:00–21:00. A select with no
+ *  option for the stored value would show it empty and refuse every other
+ *  edit until the booking was rescheduled. */
+function timeOptionsFor(current: string | undefined): readonly FieldOption[] {
+  if (!current || SLOT_OPTIONS.some((option) => option.value === current)) return SLOT_OPTIONS
+  const minute = parseTimeLabel(current)
+  const out = [...SLOT_OPTIONS]
+  const after = minute === null ? -1 : out.findIndex((option) => (parseTimeLabel(option.value) ?? 0) > minute)
+  out.splice(after === -1 ? out.length : after, 0, { value: current, label: current })
+  return out
+}
 
 /** The job-card service enum, for the hand-off. Mirrors `jobService` in the
  *  contract (the same list `JobCardForm` offers). */
@@ -179,8 +210,11 @@ export function AppointmentForm({
       : null
   )
 
-  const form = useZodForm({
-    schema: appointmentForm,
+  const legacyVehicle = vehicleIsLegacy(existingRecord)
+  const timeOptions = useMemo(() => timeOptionsFor(existingRecord?.time), [existingRecord?.time])
+
+  const form = useZodForm<AppointmentFormValues, AppointmentFormOutput>({
+    schema: legacyVehicle ? appointmentFormLenient : appointmentForm,
     initial: {
       customerName: existingRecord?.cust ?? '',
       plate: existingRecord?.plate ?? '',
@@ -198,18 +232,30 @@ export function AppointmentForm({
       if (startMinute === null) throw new ServerValidationError({ timeLabel: 'Pick a time.' })
       const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vin, technicianId, ...rest } = values
       const technician = technicianOptions.find((option) => option.value === technicianId)
-      const customerId = pickedCustomer && pickedCustomer.name === values.customerName ? pickedCustomer.id : undefined
+      const customerId = pickedCustomer && pickedCustomer.name === values.customerName ? pickedCustomer.id : null
       const normalisedVin = vin ? normalizeVin(vin) : ''
+      /* Cleared is sent as `null`, never left out: an edit is a PATCH, and a
+       * key that is not there keeps what the row has — so "Unassigned" would
+       * not unassign, and a VIN erased would stay. */
       const input = {
         ...rest,
         plate: values.plate.toUpperCase(),
         startMinute,
-        ...vehiclePayload({ vehicleBrand, vehicleSeries, vehicleModel, vehicleYear }),
-        ...(normalisedVin ? { vin: normalisedVin } : {}),
-        ...(customerId ? { customerId } : {}),
+        ...vehicleSave(
+          { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear },
+          { legacy: legacyVehicle, dirtyFields: form.dirtyFields }
+        ),
+        vin: normalisedVin || null,
+        customerId,
         /* Both or neither: an id with no name would show "—" on the board, a
-         * name with no id would not survive a rename. */
-        ...(technician ? { technicianId: technician.value, technicianName: technician.label } : {}),
+         * name with no id would not survive a rename. "Unassigned" chosen on
+         * purpose clears both; left alone, a booking that carries only a
+         * technician's name from before the roster was linked keeps it. */
+        ...(technician
+          ? { technicianId: technician.value, technicianName: technician.label }
+          : form.dirtyFields.technicianId
+            ? { technicianId: null, technicianName: null }
+            : {}),
       } as unknown as Partial<RowOf<'appointments'>>
 
       try {
@@ -378,19 +424,28 @@ export function AppointmentForm({
         </div>
         <VehicleFields />
 
+        {/* The garage's own list when it has one. A garage that has not set
+            one up yet — every newly registered one, since registration
+            creates no services and the collection is read-only — would face
+            a required select with nothing in it, so there the field takes
+            typing, the way the bay does. */}
         <Field
           name="serviceLabel"
           label="Service"
-          kind="select"
+          kind={serviceOptions.length > 0 || services.isLoading ? 'select' : 'combobox'}
           required
           options={serviceOptions}
           placeholder="Select service"
-          hint={serviceOptions.length === 0 && !services.isLoading ? 'This garage has no services listed yet.' : undefined}
+          hint={
+            serviceOptions.length === 0 && !services.isLoading
+              ? 'This garage has no services listed yet — type the service.'
+              : undefined
+          }
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field name="scheduledDate" label="Date" kind="date" required />
-          <Field name="timeLabel" label="Time" kind="select" required options={SLOT_OPTIONS} placeholder="Select time" />
+          <Field name="timeLabel" label="Time" kind="select" required options={timeOptions} placeholder="Select time" />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
@@ -432,6 +487,14 @@ export function AppointmentForm({
           <p className="text-xs text-muted">
             {t('The car is here. Opens the job card at Check-In with this booking’s customer, vehicle and technician, and marks the booking kept.')}
           </p>
+          {/* The hand-off copies the booking as saved, not as shown: with
+              edits pending it would open the card on the old customer or car
+              and then close over the edits. So it waits for the save. */}
+          {form.dirty ? (
+            <p role="status" className="text-xs font-semibold text-salis-orange">
+              {t('Save your changes first. The job card is opened from the booking as it was saved.')}
+            </p>
+          ) : null}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1">
               <span className="font-action text-xs font-medium text-heading">{t('Service')}</span>
@@ -465,7 +528,7 @@ export function AppointmentForm({
             </label>
           </div>
           <div className="flex justify-end">
-            <Button size="md" onClick={() => void openJobCard()} disabled={busy}>
+            <Button size="md" onClick={() => void openJobCard()} disabled={busy || form.dirty}>
               <Icon name="ClipboardPlus" size={16} />
               {opening ? t('Opening...') : t('Open Job Card')}
             </Button>

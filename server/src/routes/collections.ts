@@ -422,33 +422,6 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     })
   })
 
-  app.delete(`${base}/:id`, async (request, reply) => {
-    const principal = principalOf(request)
-    /* `d`, not `x`. The matrix uses six grant letters and `x` is **export**;
-     * `handoff/RBAC.md` documents five and mislabels it (F-001). Checking `x`
-     * here granted delete to every role holding view-and-export — accountant on
-     * job cards, estimates, inventory and the audit log, technician on the
-     * technician portal, customer on the customer portal. */
-    requirePermission(principal, def.module, 'd')
-    const { id } = request.params as { id: string }
-
-    await withTenant(deps.db, principal, async (tx) => {
-      const before = await findOne(tx, def, id)
-      await softDelete(tx, def, String(before.id), principal)
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'delete',
-        entity: def.entity,
-        entityId: String(before.id),
-        before,
-        ...metaOf(request),
-      })
-    })
-
-    reply.code(204)
-    return null
-  })
-
   app.post(`${base}/bulk-update`, async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'e')
@@ -481,6 +454,39 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
       }
       return { rows }
     })
+  })
+
+  /* A collection that is edited but never removed through the generic router
+   * (`deletable: false` in the registry) gets no delete routes at all — not
+   * a refusal, no route — so there is nothing for a role holding `d` on the
+   * module for another collection's sake to hit. */
+  if (def.deletable === false) return
+
+  app.delete(`${base}/:id`, async (request, reply) => {
+    const principal = principalOf(request)
+    /* `d`, not `x`. The matrix uses six grant letters and `x` is **export**;
+     * `handoff/RBAC.md` documents five and mislabels it (F-001). Checking `x`
+     * here granted delete to every role holding view-and-export — accountant on
+     * job cards, estimates, inventory and the audit log, technician on the
+     * technician portal, customer on the customer portal. */
+    requirePermission(principal, def.module, 'd')
+    const { id } = request.params as { id: string }
+
+    await withTenant(deps.db, principal, async (tx) => {
+      const before = await findOne(tx, def, id)
+      await softDelete(tx, def, String(before.id), principal)
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'delete',
+        entity: def.entity,
+        entityId: String(before.id),
+        before,
+        ...metaOf(request),
+      })
+    })
+
+    reply.code(204)
+    return null
   })
 
   app.post(`${base}/bulk-delete`, async (request) => {

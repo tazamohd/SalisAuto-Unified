@@ -22,14 +22,14 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 150 of 150 |
 | Relationships documented | 405 (154 FK-backed, 251 convention only) |
-| Endpoints documented | 826 of 826 |
-| Endpoints with a linked test | 285 of 826 |
+| Endpoints documented | 824 of 824 |
+| Endpoints with a linked test | 285 of 824 |
 | Business rules documented | 53, each naming its enforcing function |
 | Lifecycles with a declared transition table | 39 of 60 |
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 264 of 435 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 42 of 435 |
-| Test suites catalogued | 412 containing 4234 cases |
+| Test suites catalogued | 413 containing 4246 cases |
 | Capabilities with no linked test suite | 4 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 0 |
@@ -99,7 +99,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
 
-### 4. 541 endpoints have no test matched to them by path
+### 4. 539 endpoints have no test matched to them by path
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
@@ -191,7 +191,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 21 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 41 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 541 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 539 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 42 product screens to the API** (42 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

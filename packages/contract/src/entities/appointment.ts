@@ -43,24 +43,29 @@ export const appointmentCreate = z.object({
   /** Minutes from `timeLabel`, used for the overlap check. */
   startMinute: z.number().int().min(0).max(24 * 60 - 1),
   durationMins: z.number().int().min(5).max(24 * 60),
-  customerId: ulid.optional(),
+  /** The optional links and parts below are `nullable` as well as optional
+   *  because the update is `partial()` of this shape and a PATCH is JSON:
+   *  `undefined` is dropped on the wire, so the only way an edit can say
+   *  "no technician any more" or "no series any more" is `null`. Absent
+   *  keeps what is stored; `null` clears it. */
+  customerId: ulid.nullable().optional(),
   customerName: nonEmpty.max(160),
   vehicleId: ulid.optional(),
   vehicleLabel: nonEmpty.max(120),
   /** The label's parts (see `jobCard.ts`), carried onto the job card the
    *  appointment opens. Optional: the customer portal books with a label. */
   vehicleBrand: nonEmpty.max(60).optional(),
-  vehicleSeries: z.string().trim().max(80).optional(),
-  vehicleModel: z.string().trim().max(60).optional(),
+  vehicleSeries: z.string().trim().max(80).nullable().optional(),
+  vehicleModel: z.string().trim().max(60).nullable().optional(),
   vehicleYear: vehicleYear.optional(),
   /** Taken at booking when the customer has it to hand, so check-in can open
    *  the vehicle record without asking again. */
-  vin: vin.optional(),
+  vin: vin.nullable().optional(),
   plate,
   serviceLabel: nonEmpty.max(80),
   bay: nonEmpty.max(32),
-  technicianId: ulid.optional(),
-  technicianName: z.string().max(160).optional(),
+  technicianId: ulid.nullable().optional(),
+  technicianName: z.string().max(160).nullable().optional(),
   status: appointmentStatus.default('awaiting'),
 })
 

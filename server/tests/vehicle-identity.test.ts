@@ -47,7 +47,7 @@ afterAll(async () => {
   await harness?.close()
 })
 
-function call(method: 'GET' | 'POST' | 'PATCH', url: string, bearer?: string, payload?: unknown) {
+function call(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, bearer?: string, payload?: unknown) {
   return app.inject({
     method,
     url: `/api/v1${url}`,
@@ -206,6 +206,22 @@ describe('a customer adds their own car', () => {
     expect(plates).toContain('RUH 2468')
   })
 
+  it('names the owner after the principal even when the body names somebody else', async () => {
+    const bearer = await harness.token('customer', { customerId: ahmed.customerId, sub: ahmed.userId, name: 'Ahmed Al-Rashid' })
+    const created = await call('POST', '/vehicles', bearer, {
+      plate: 'RUH 2469',
+      makeModel: 'Kia Seltos 2023',
+      vehicleBrand: 'Kia',
+      vehicleYear: 2023,
+      /* `ownerName` is a legitimate field for staff; from a customer it is
+       * overwritten, not merely defaulted, so a car cannot be filed under
+       * the customer and shown as somebody else's. */
+      ownerName: 'Somebody Else',
+    })
+    expect(created.statusCode, created.payload).toBe(201)
+    expect(body(created.payload).owner).toBe('Ahmed Al-Rashid')
+  })
+
   it('still cannot edit or delete a vehicle', async () => {
     const bearer = await harness.token('customer', { customerId: ahmed.customerId, sub: ahmed.userId })
     const listed = await call('GET', '/vehicles', bearer)
@@ -259,6 +275,40 @@ describe('the public garage directory', () => {
     const manager = await harness.token('manager')
     const half = await call('PATCH', `/branches/${SEED.mainBranchId}`, manager, { latMicro: 1, lngMicro: null })
     expect(half.statusCode).toBe(400)
+  })
+
+  it('refuses half a pin that only the stored row reveals, with a field rather than a 500', async () => {
+    const manager = await harness.token('manager')
+    const unpinned = await call('PATCH', `/branches/${SEED.mainBranchId}`, manager, { latMicro: null, lngMicro: null })
+    expect(unpinned.statusCode, unpinned.payload).toBe(200)
+    /* Alone, `latMicro` passes the contract's within-body check; merged onto
+     * a branch with no longitude it is half a pin, which the CHECK would
+     * refuse as an unhandled 23514. */
+    const half = await call('PATCH', `/branches/${SEED.mainBranchId}`, manager, { latMicro: 24_713_600 })
+    expect(half.statusCode, half.payload).toBe(400)
+    expect(body<{ error: { field?: string } }>(half.payload).error.field).toBe('lngMicro')
+
+    const still = await call('GET', `/branches/${SEED.mainBranchId}`, manager)
+    expect(body(still.payload).latMicro).toBeNull()
+  })
+
+  it('offers no delete on branches, whatever the role holds on dashboard', async () => {
+    /* `dashboard:d` is held by advisor, technician, frontdesk and the rest so
+     * they can clear notifications; making branches writable for the pin
+     * must not have made them deletable by the same letter. The generic
+     * delete routes are not registered for this collection at all. */
+    const advisor = await harness.token('advisor')
+    const one = await call('DELETE', `/branches/${SEED.mainBranchId}`, advisor)
+    expect(one.statusCode).toBe(404)
+    const many = await call('POST', '/branches/bulk-delete', advisor, { ids: [SEED.mainBranchId] })
+    expect(many.statusCode).toBe(404)
+
+    const owner = await harness.token('owner')
+    expect((await call('DELETE', `/branches/${SEED.mainBranchId}`, owner)).statusCode).toBe(404)
+
+    const still = await call('GET', `/branches/${SEED.mainBranchId}`, advisor)
+    expect(still.statusCode).toBe(200)
+    expect(body(still.payload).isMain).toBe(true)
   })
 
   it('keeps isMain out of reach of a PATCH', async () => {
