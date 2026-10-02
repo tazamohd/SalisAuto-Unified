@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-10-03
+**Sources as of:** 2026-10-02
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 430 of 430 |
 | Screens wired to the live API | 301 of 430 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 430 |
-| Test suites catalogued | 418 containing 4269 cases |
+| Test suites catalogued | 419 containing 4274 cases |
 | Capabilities with no linked test suite | 3 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 2 |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-03",
+  "generatedAt": "2026-10-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 418,
-    "cases": 4269,
+    "suites": 419,
+    "cases": 4274,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 263,
-      "UNIT_OR_API": 2970,
+      "UNIT_OR_API": 2975,
       "CONTRACT": 253,
       "DATA_FIDELITY": 15
     }
@@ -7197,6 +7197,23 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-DEFAULT-SERVICES-TEST-TS",
+      "file": "app/tests/unit/default-services.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a new garage’s default services"
+      ],
+      "cases": [
+        "are the design’s service picker, icon for icon",
+        "cover every job-card service once",
+        "go to a garage and to no other kind of business"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-DERIVATIONS-TEST-TS",
       "file": "app/tests/unit/derivations.test.ts",
       "kind": "UNIT_OR_API",
@@ -8429,16 +8446,19 @@
         "records the kind on the organization, names it after the kind, and echoes it back",
         "is a garage when the form does not say, as every tenant before the column was",
         "takes every kind the contract names, with the given business name",
-        "refuses a kind the contract does not name"
+        "refuses a kind the contract does not name",
+        "opens a garage with the default services, so its first booking has a list to pick from",
+        "opens every other kind with no services — a parts store is not a workshop"
       ],
-      "caseCount": 23,
+      "caseCount": 25,
       "touchesPaths": [
         "/auth/login",
         "/auth/me",
         "/auth/switch-role",
         "/customers",
         "/auth/register",
-        "/organization"
+        "/organization",
+        "/services"
       ],
       "touchesRoles": [
         "test",
