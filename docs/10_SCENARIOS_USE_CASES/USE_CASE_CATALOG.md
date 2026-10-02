@@ -11,7 +11,7 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
@@ -162,7 +162,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-TIME-CLOCK-CLOCK-OUT | POST /time-clock/clock-out | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/time-clock.ts` |
 | UC-POST-TIME-CLOCK-ENTRIES-ID-CORRECT | POST /time-clock/entries/:id/correct | owner, manager, hr, test | timeclock:e | — | — | — | — | `server/src/routes/time-clock.ts` |
 | UC-POST-TIME-CLOCK-ENTRIES-ID-VOID | POST /time-clock/entries/:id/void | owner, manager, hr, test | timeclock:e | — | — | — | — | `server/src/routes/time-clock.ts` |
-| UC-POST-VIN-DECODE | POST /vin/decode | owner, manager, advisor, frontdesk, test | vehicles:c | — | — | — | yes | `server/src/routes/vin.ts` |
+| UC-POST-VIN-DECODE | POST /vin/decode | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/vin.ts` |
 | UC-POST-VIN-DECODES-ID-SAVE-TO-VEHICLE | POST /vin/decodes/:id/save-to-vehicle | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | yes | `server/src/routes/vin.ts` |
 | UC-POST-WORKSHOP-TOOLS-ID-CHECKOUT | POST /workshop-tools/:id/checkout | owner, manager, parts, procurement, test | inventory:e | — | — | — | — | `server/src/routes/workshop-tools.ts` |
 | UC-POST-WORKSHOP-TOOLS-ID-RETURN | POST /workshop-tools/:id/return | owner, manager, parts, procurement, test | inventory:e | — | — | — | — | `server/src/routes/workshop-tools.ts` |

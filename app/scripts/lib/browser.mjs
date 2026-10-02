@@ -31,9 +31,24 @@ export const chromiumPath = () => {
  *  down with SIGILL part-way through the Arabic audit on the CI runner, and
  *  every route after that fails against a dead browser. `npx playwright install
  *  chromium` installs both builds, so the `chromium` channel is always there. */
+/** The audits walk several hundred routes through one browser on a CI runner
+ *  with little free disk. On 2026-10-02 the smoke step died on four runs in a
+ *  row (`main` included) with `net::ERR_INSUFFICIENT_RESOURCES`, a crashed
+ *  renderer, or the runner's own "Free space left: 0 MB" warning — the disk
+ *  filled during the walk, Chromium could no longer write, and whichever route
+ *  the walk was on got the error. The scripts write nothing themselves, so
+ *  what fills the disk is Chromium's: crash dumps once a renderer dies, and the
+ *  HTTP disk cache that every lazy chunk and font lands in. Neither serves an
+ *  audit — a crash dump is never read, and every asset comes from a local
+ *  preview — so both are off: no crash reporter, no minidumps, and a cache
+ *  sized to one byte (zero means "default", not "none"). */
+export const LAUNCH_ARGS = ['--disable-crash-reporter', '--disable-breakpad', '--disk-cache-size=1']
+
 export const launchBrowser = () => {
   const executablePath = chromiumPath()
-  return chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' })
+  return chromium.launch(
+    executablePath ? { executablePath, args: LAUNCH_ARGS } : { channel: 'chromium', args: LAUNCH_ARGS },
+  )
 }
 
 /** A browser context for the route audits, with the service worker blocked.

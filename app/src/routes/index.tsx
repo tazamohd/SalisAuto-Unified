@@ -222,7 +222,7 @@ export const SCREEN_ENTRIES = composeScreens({
   'legacy:procurement-portal': asDomain(PROCUREMENT_PORTAL_SCREENS, PortalShell),
   'auth-extra': lazyBarrel(
     () => import('@/screens/domains/auth-extra'),
-    ['Register', 'SSOLogin', 'SocialLogin', 'RoleSelection', 'WorkspaceSelection', 'OrganizationSelection', 'ProfileCompletion', 'InviteAcceptance', 'Onboarding'],
+    ['Register', 'CustomerRegister', 'SSOLogin', 'SocialLogin', 'RoleSelection', 'WorkspaceSelection', 'OrganizationSelection', 'ProfileCompletion', 'InviteAcceptance', 'Onboarding'],
     { ungated: true }
   ),
   dashboard: lazyBarrel(() => import('@/screens/domains/dashboard'), [
@@ -402,6 +402,7 @@ export const SCREEN_ENTRIES = composeScreens({
     () => import('@/screens/domains/portals'),
     [
       'TechnicianPortal', 'TechnicianPortal.JobDetail', 'CustomerPortal', 'CustomerPortal.Booking',
+      'CustomerPortal.Vehicles',
       'HealthCheckReport',
       'SupplierPortal', 'SupplierPortal.Orders',
       'Client-Portal-Dashboard', 'Client-Portal-Vehicles', 'Client-Portal-Appointments',
@@ -451,6 +452,7 @@ export const SCREEN_ENTRIES = composeScreens({
       'PublicPortal.CompanyStory',
       'PublicPortal.ComparePlans',
       'PublicPortal.Contact',
+      'PublicPortal.FindGarage',
       'PublicPortal.CRM',
       'PublicPortal.CustomerPortal',
       'PublicPortal.FAQ',

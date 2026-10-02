@@ -78,6 +78,7 @@ export function registerOrganizationRoutes(app: FastifyInstance, deps: Organizat
         .select({
           name: organizations.name,
           nameAr: organizations.nameAr,
+          kind: organizations.kind,
           vatNumber: organizations.vatNumber,
           crNumber: organizations.crNumber,
         })
@@ -89,6 +90,9 @@ export function registerOrganizationRoutes(app: FastifyInstance, deps: Organizat
       return {
         name: row.name,
         nameAr: row.nameAr,
+        /* What the tenant registered as (`ORGANIZATION_KINDS`): garage unless
+         * it said otherwise on the registration form. */
+        kind: row.kind,
         /* Null when the organization has recorded none. The screen says
          * "not recorded" and names the consequence; it does not substitute a
          * number, and neither does this. */

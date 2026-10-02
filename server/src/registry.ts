@@ -64,6 +64,12 @@ export interface CollectionDef {
    *  invoices and payments are not here: they carry line items, derived money
    *  and idempotency, and have their own routers. */
   writable?: boolean
+  /** `false` keeps `DELETE /:id` and `bulk-delete` off a writable collection
+   *  whose rows are edited but never removed this way. The generated delete
+   *  checks `d` on the module, and for `dashboard` nearly every operating role
+   *  holds `d` (notifications need it), so a collection gated there that is
+   *  merely editable would otherwise be deletable by an advisor. */
+  deletable?: boolean
 }
 
 const define = <T extends PgTable>(
@@ -88,6 +94,18 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     table: s.branches,
     module: 'dashboard',
     entity: 'branch',
+    /* Writable since 0053: a branch's own address, phone and pin are edited
+     * from Branches (admin) so the public directory can list it. The module
+     * stays `dashboard` because every role's branch picker reads this list on
+     * `dashboard:v`; an edit needs `dashboard:e` (owner, manager, accountant,
+     * superadmin). No operating role holds `dashboard:c`, so creating a branch
+     * is still an administration flow that does not exist yet — only the
+     * `test` account can POST here. `WRITERS.branches` keeps `isMain` and the
+     * tenant out of the body either way. Not deletable: `dashboard:d` is held
+     * by advisor, technician, frontdesk and the rest for the sake of
+     * notifications, and none of them removes a branch. */
+    writable: true,
+    deletable: false,
     search: ['name', 'city'],
     sortable: ['name', 'city', 'createdAt'],
     /* ── a6-defects/minors ── */
@@ -103,6 +121,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       nameAr: row.nameAr ?? '',
       city: row.city ?? '',
       isMain: row.isMain,
+      address: row.address ?? '',
+      phone: row.phone ?? '',
+      latMicro: row.latMicro ?? null,
+      lngMicro: row.lngMicro ?? null,
     }),
   }),
 
@@ -156,6 +178,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       mileageKm: count(row.mileageKm),
       vin: row.vin,
       customerId: row.customerId,
+      vehicleBrand: row.vehicleBrand ?? null,
+      vehicleSeries: row.vehicleSeries ?? null,
+      vehicleModel: row.vehicleModel ?? null,
+      vehicleYear: row.vehicleYear ?? null,
     }),
   }),
 
@@ -223,6 +249,13 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       id: row.code,
       cust: row.customerName,
       veh: row.vehicleLabel,
+      /* The label's parts and the check-in odometer (0052). Null on a card
+       * that was opened with a label only. */
+      vehicleBrand: row.vehicleBrand ?? null,
+      vehicleSeries: row.vehicleSeries ?? null,
+      vehicleModel: row.vehicleModel ?? null,
+      vehicleYear: row.vehicleYear ?? null,
+      odometerKm: row.odometerKm ?? null,
       svc: row.service,
       st: row.status,
       pr: row.priority,
@@ -250,11 +283,18 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       time: row.timeLabel,
       cust: row.customerName,
       veh: row.vehicleLabel,
+      vehicleBrand: row.vehicleBrand ?? null,
+      vehicleSeries: row.vehicleSeries ?? null,
+      vehicleModel: row.vehicleModel ?? null,
+      vehicleYear: row.vehicleYear ?? null,
+      vin: row.vin ?? null,
       plate: row.plate,
       svc: row.serviceLabel,
       status: row.status,
       bay: row.bay,
       tech: row.technicianName ?? '',
+      technicianId: row.technicianId ?? null,
+      customerId: row.customerId ?? null,
       mins: count(row.durationMins),
       scheduledDate: row.scheduledDate,
       startMinute: count(row.startMinute),

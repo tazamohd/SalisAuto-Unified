@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-10-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -3953,7 +3953,10 @@
       "server/drizzle/0048_journal_source_unique.sql",
       "server/drizzle/0049_debit_notes.sql",
       "server/drizzle/0050_credit_note_clearance.sql",
-      "server/drizzle/0051_debit_note_reversal.sql"
+      "server/drizzle/0051_debit_note_reversal.sql",
+      "server/drizzle/0052_job_card_vehicle_details.sql",
+      "server/drizzle/0053_branch_location.sql",
+      "server/drizzle/0054_organization_kind.sql"
     ]
   },
   "authenticationSurface": [
@@ -3970,6 +3973,11 @@
     {
       "method": "POST",
       "path": "/api/v1/public/customers/verify-otp",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/garages",
       "source": "server/src/auth/routes.ts"
     },
     {

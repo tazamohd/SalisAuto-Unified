@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-10-02",
   "domains": [
     {
       "id": "workshop",
@@ -1098,6 +1098,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "CustomerRegister",
+          "route": "/customer-register",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "Error404",
           "route": "/error404",
           "status": "built",
@@ -1360,6 +1369,15 @@
         {
           "name": "CustomerPortal · Booking",
           "route": "/customer-portal/booking",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "CustomerPortal · Vehicles",
+          "route": "/customer-portal/vehicles",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -1646,6 +1664,15 @@
         {
           "name": "PublicPortal · Contact",
           "route": "/public-portal/contact",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "PublicPortal · FindGarage",
+          "route": "/find-a-garage",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -4003,8 +4030,8 @@
     }
   ],
   "totals": {
-    "total": 432,
-    "built": 432,
+    "total": 435,
+    "built": 435,
     "designedMobile": 114
   }
 }

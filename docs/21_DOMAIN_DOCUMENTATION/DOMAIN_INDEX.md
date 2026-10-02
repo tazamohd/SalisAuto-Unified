@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -29,10 +29,10 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | CRM and sales | [CAP-CRM](CRM.md) | 21 | 98 | 9 | 21 of 21 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 11 | 0 | 0 | 11 of 11 |
 | Approvals and governance | [CAP-GOVERNANCE](GOVERNANCE.md) | 2 | 7 | 1 | 2 of 2 |
-| Portals and channels | [CAP-PORTALS](PORTALS.md) | 17 | 6 | 0 | 15 of 17 |
+| Portals and channels | [CAP-PORTALS](PORTALS.md) | 18 | 6 | 0 | 16 of 18 |
 | AI and automation | [CAP-AI](AI.md) | 15 | 27 | 2 | 10 of 15 |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 42 | 142 | 13 | 25 of 42 |
-| Identity and access | [CAP-IDENTITY](IDENTITY.md) | 19 | 28 | 0 | 1 of 19 |
-| Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 39 | 0 | 0 | 0 of 39 |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 42 | 145 | 13 | 25 of 42 |
+| Identity and access | [CAP-IDENTITY](IDENTITY.md) | 20 | 29 | 0 | 2 of 20 |
+| Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 40 | 0 | 0 | 1 of 40 |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 7 | 0 | 0 | 6 of 7 |
 | Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 149 | 0 | 0 | 60 of 149 |

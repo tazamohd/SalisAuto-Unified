@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-10-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 410,
-    "cases": 4201,
+    "suites": 413,
+    "cases": 4246,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 262,
-      "UNIT_OR_API": 2909,
-      "CONTRACT": 247,
+      "UNIT_OR_API": 2948,
+      "CONTRACT": 253,
       "DATA_FIDELITY": 15
     }
   },
@@ -4884,12 +4884,16 @@
         "places real appointments on the grid",
         "gates New Appointment on the create grant",
         "opens a booking form and creates an appointment",
-        "validates a malformed time before sending",
+        "refuses to book without a time, a service or a vehicle",
+        "opens a booking from the grid for editing, with Open Job Card held back off-line",
+        "keeps a booking’s own time when it is not on the half-hour grid",
         "lists technicians with a utilization bar",
         "groups a technician's appointments under them"
       ],
-      "caseCount": 7,
-      "touchesPaths": [],
+      "caseCount": 9,
+      "touchesPaths": [
+        "/appointments/:id/job-card"
+      ],
       "touchesRoles": [
         "owner",
         "technician"
@@ -6018,7 +6022,7 @@
         "renders the screen inside portal chrome with the audience named",
         "resolves the surface from the route",
         "carries the session affordances: identity and a confirmed sign-out",
-        "gives the customer portal its two real destinations and no more",
+        "gives the customer portal its three real destinations and no more",
         "filters nav items by the RBAC screen gate",
         "toggles the interface language from the header",
         "binds an unregistered surface through portalShellFor without editing the table",
@@ -6029,6 +6033,7 @@
         "/customer-portal",
         "/technician-portal",
         "/logout-confirmation",
+        "/customer-portal/vehicles",
         "/customer-portal/booking",
         "/vendor-portal",
         "/unmapped-portal"
@@ -6777,7 +6782,8 @@
       "describes": [
         "the test role in the matrix",
         "TestRoleBar",
-        "registration, from scratch"
+        "registration, from scratch",
+        "registration, by kind of business"
       ],
       "cases": [
         "is one of the demo identities, with its own credentials and persona",
@@ -6796,13 +6802,25 @@
         "refuses an address that already has an account, on the field that owns it",
         "will not shadow a seeded demo identity",
         "holds the password to the length the server would demand",
-        "lets the registered account sign in again afterwards"
+        "lets the registered account sign in again afterwards",
+        "names the five kinds the contract does, and nothing else",
+        "offers the five kinds, with garage chosen until the registrant says otherwise",
+        "registers a fleet operator as the owner of its own fleet account and lands on the fleet",
+        "records a garage, the default, when the chooser is left alone",
+        "sends an owner to the screen its kind of business exists for"
       ],
-      "caseCount": 17,
+      "caseCount": 22,
       "touchesPaths": [
         "/dashboard",
         "/register",
-        "/login"
+        "/login",
+        "/find-a-garage",
+        "/fleet-management",
+        "/insurance-claims",
+        "/spare-parts",
+        "/supplier-portal",
+        "/customer-portal",
+        "/technician-portal"
       ],
       "touchesRoles": [
         "test",
@@ -6956,6 +6974,7 @@
         "checkSelfApproval",
         "checkQcIndependence",
         "jobCardCreate schema",
+        "jobCardCreate vehicle parts and odometer",
         "vehicleCreate schema",
         "customerCreate schema",
         "movementCreate schema",
@@ -7052,6 +7071,12 @@
         "rejects an invalid service type",
         "accepts all 8 service types",
         "accepts all 4 priority levels",
+        "accepts the parts and the odometer beside the label",
+        "leaves the parts optional, so a caller with only a label still opens a card",
+        "refuses a model year before 1950 or past next year",
+        "refuses a negative or fractional odometer",
+        "refuses an empty brand when one is sent",
+        "composes the one-line label from the parts, skipping empty ones",
         "accepts a minimal valid vehicle",
         "defaults status to active and mileage to 0",
         "rejects negative mileage",
@@ -7070,7 +7095,7 @@
         "rejects a negative price",
         "rejects a non-integer price"
       ],
-      "caseCount": 107,
+      "caseCount": 113,
       "touchesPaths": [],
       "touchesRoles": [
         "qc"
@@ -7703,6 +7728,50 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-VEHICLE-CATALOG-TEST-TS",
+      "file": "app/tests/unit/vehicle-catalog.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the vehicle catalogue",
+        "the one-line label and its parts"
+      ],
+      "cases": [
+        "has unique ids and names, and every real brand lists at least one series",
+        "carries the brands a Saudi workshop meets most, with a mark or a lettermark each",
+        "finds a brand by id or by name, case-insensitively",
+        "has an Arabic spelling for every brand name, so the picker reads in Arabic",
+        "composes the label the board shows",
+        "reads an old label back into parts when the brand is in the catalogue",
+        "keeps everything it does not recognise, so nothing the advisor wrote is lost"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-VEHICLE-FIELDS-TEST-TS",
+      "file": "app/tests/unit/vehicle-fields.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "vehiclePayload",
+        "a record from before the parts existed"
+      ],
+      "cases": [
+        "sends a cleared series and model as null, never leaves them out",
+        "composes the label from the parts it has",
+        "is the one with a label and no brand",
+        "opens with its label read as far as it goes, and the lenient fields accept the gaps",
+        "sends nothing about the vehicle while its fields are untouched",
+        "requires the brand and the year again once a vehicle field is touched",
+        "under the strict fields always sends the vehicle"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-VIN-TEST-TS",
       "file": "app/tests/unit/vin.test.ts",
       "kind": "UNIT_OR_API",
@@ -8313,7 +8382,8 @@
       "describes": [
         "the seeded test account",
         "POST /auth/switch-role",
-        "POST /auth/register"
+        "POST /auth/register",
+        "POST /auth/register — what kind of business"
       ],
       "cases": [
         "is one of the demo identities, in the same tenant as the rest",
@@ -8334,15 +8404,20 @@
         "never returns or logs the password",
         "audits the organization and the user it created",
         "lets the new account sign in with the password it chose",
-        "gives two workshops of the same name distinct slugs"
+        "gives two workshops of the same name distinct slugs",
+        "records the kind on the organization, names it after the kind, and echoes it back",
+        "is a garage when the form does not say, as every tenant before the column was",
+        "takes every kind the contract names, with the given business name",
+        "refuses a kind the contract does not name"
       ],
-      "caseCount": 19,
+      "caseCount": 23,
       "touchesPaths": [
         "/auth/login",
         "/auth/me",
         "/auth/switch-role",
         "/customers",
-        "/auth/register"
+        "/auth/register",
+        "/organization"
       ],
       "touchesRoles": [
         "test",
@@ -8351,7 +8426,8 @@
         "customer",
         "accountant",
         "manager",
-        "owner"
+        "owner",
+        "supplier"
       ]
     },
     {
@@ -9190,6 +9266,7 @@
         "refuses an unknown key rather than ignoring it",
         "refuses a weak password before writing anything",
         "refuses an address that already has an account",
+        "restarts a registration whose code never came back, rather than refusing the address",
         "activates the account with the code that was sent",
         "refuses a wrong code and leaves the account pending",
         "will not accept the same code twice",
@@ -9198,7 +9275,7 @@
         "is throttled",
         "reads its own empty portal, and nobody else’s rows"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touchesPaths": [
         "/api/v1/public/customers/register",
         "/api/v1/auth/login",
@@ -10129,7 +10206,7 @@
         "SOD: adjust_down is the same duty as adjust — refused to whoever issued stock",
         "SOD: a receipt is not an adjustment — issuing stock does not lock out receiving",
         "lists the organization’s branches read-only, even to a branch-scoped role",
-        "is read-only: there is no write surface to it",
+        "cannot be grown from here: creating a branch is refused even to the owner",
         "is hidden from external roles"
       ],
       "caseCount": 21,
@@ -12232,6 +12309,46 @@
         "parts",
         "hr",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
+      "file": "server/tests/vehicle-identity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a job card carries the vehicle in parts and the check-in odometer",
+        "a job card opened from a booking carries the booking’s vehicle parts",
+        "a customer adds their own car",
+        "the public garage directory"
+      ],
+      "cases": [
+        "stores and presents the parts, the label and the odometer",
+        "composes the label from the parts when a caller sends only the parts",
+        "refuses a model year past next year and a negative odometer, naming the field",
+        "leaves the parts null on a card opened with a label only",
+        "copies brand, series, model and year across",
+        "creates a vehicle linked to the principal, named after them, with the parts",
+        "names the owner after the principal even when the body names somebody else",
+        "still cannot edit or delete a vehicle",
+        "lists a pinned branch to a caller with no credentials, nearest first, and nothing unpinned",
+        "refuses half a pin",
+        "refuses half a pin that only the stored row reveals, with a field rather than a 500",
+        "offers no delete on branches, whatever the role holds on dashboard",
+        "keeps isMain out of reach of a PATCH"
+      ],
+      "caseCount": 13,
+      "touchesPaths": [
+        "/jobs",
+        "/appointments",
+        "/vehicles",
+        "/branches/bulk-delete"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "customer",
+        "manager",
+        "owner"
       ]
     },
     {

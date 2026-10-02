@@ -106,7 +106,7 @@ export function CustomerPortal() {
       {/* Quick actions — every tile leads somewhere real. */}
       <nav aria-label={t('Quick Actions')} className="grid grid-cols-3 gap-2">
         <QuickAction to="/customer-portal/booking" icon="Calendar" label="Book" />
-        <QuickAction to="#vehicles" icon="Car" label="Vehicles" />
+        <QuickAction to="/customer-portal/vehicles" icon="Car" label="Vehicles" />
         <QuickAction to="#invoices" icon="Receipt" label="Invoices" />
       </nav>
 

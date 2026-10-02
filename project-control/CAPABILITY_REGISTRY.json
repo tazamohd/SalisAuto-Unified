@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-10-02",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 432,
-    "screensTotal": 432,
-    "endpointsMapped": 820,
-    "endpointsTotal": 820
+    "screensMapped": 435,
+    "screensTotal": 435,
+    "endpointsMapped": 824,
+    "endpointsTotal": 824
   },
   "capabilities": [
     {
@@ -1294,7 +1294,7 @@
         "API-GET-TECHNICIAN-PROFILE-ME",
         "API-PATCH-TECHNICIAN-PROFILE-ME"
       ],
-      "screenCount": 17,
+      "screenCount": 18,
       "screens": [
         "D-CustomerApp.Marketplace",
         "D-CustomerApp.Notifications",
@@ -1302,6 +1302,7 @@
         "D-CustomerApp.Wallet",
         "D-CustomerPortal",
         "D-CustomerPortal.Booking",
+        "D-CustomerPortal.Vehicles",
         "D-KioskCheckIn",
         "D-Native.Android",
         "D-Native.iOS",
@@ -1314,7 +1315,7 @@
         "F-095",
         "F-107"
       ],
-      "dataBackedScreens": 15,
+      "dataBackedScreens": 16,
       "entities": [],
       "rules": [],
       "roles": [
@@ -1424,7 +1425,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 142,
+      "endpointCount": 145,
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
         "API-DEPARTMENTS-POST-LIST",
@@ -1440,8 +1441,11 @@
         "API-GET-BACKUP-DRILLS",
         "API-POST-BACKUP-DRILLS",
         "API-BRANCHES-GET-LIST",
+        "API-BRANCHES-POST-LIST",
         "API-BRANCHES-GETID",
+        "API-BRANCHES-PATCHID",
         "API-GET-BRANCHES-ID-HISTORY",
+        "API-BRANCHES-POSTBULK-UPDATE",
         "API-BRANCHES-GETEXPORT",
         "API-PUT-CRM-LOYALTY-SETTINGS",
         "API-GET-CUSTOMER-APP-NOTIFICATIONS",
@@ -1660,7 +1664,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 28,
+      "endpointCount": 29,
       "endpoints": [
         "API-POST-AUTH-2FA-ENROL",
         "API-POST-AUTH-2FA-VERIFY",
@@ -1689,13 +1693,15 @@
         "API-POST-AUTH-VERIFY-OTP",
         "API-POST-PUBLIC-CUSTOMERS-REGISTER",
         "API-POST-PUBLIC-CUSTOMERS-RESEND-OTP",
-        "API-POST-PUBLIC-CUSTOMERS-VERIFY-OTP"
+        "API-POST-PUBLIC-CUSTOMERS-VERIFY-OTP",
+        "API-GET-PUBLIC-GARAGES"
       ],
-      "screenCount": 19,
+      "screenCount": 20,
       "screens": [
         "D-BiometricSetup",
         "D-CookiePolicy",
         "D-CreatePIN",
+        "D-CustomerRegister",
         "D-ForgotPassword",
         "D-InviteAcceptance",
         "D-LanguageSelection",
@@ -1713,7 +1719,7 @@
         "D-TwoFactorVerification",
         "D-WorkspaceSelection"
       ],
-      "dataBackedScreens": 1,
+      "dataBackedScreens": 2,
       "entities": [],
       "rules": [],
       "roles": [],
@@ -1730,7 +1736,7 @@
       "objectiveName": "Retain customers",
       "endpointCount": 0,
       "endpoints": [],
-      "screenCount": 39,
+      "screenCount": 40,
       "screens": [
         "D-PublicPortal.About",
         "D-PublicPortal.Accounting",
@@ -1742,6 +1748,7 @@
         "D-PublicPortal.CompanyStory",
         "D-PublicPortal.ComparePlans",
         "D-PublicPortal.Contact",
+        "D-PublicPortal.FindGarage",
         "D-PublicPortal.CRM",
         "D-PublicPortal.CustomerPortal",
         "D-PublicPortal.DealsOffers",
@@ -1772,7 +1779,7 @@
         "D-PublicPortal.TechnicianPortal",
         "D-PublicPortal.Workshop"
       ],
-      "dataBackedScreens": 0,
+      "dataBackedScreens": 1,
       "entities": [],
       "rules": [],
       "roles": [],

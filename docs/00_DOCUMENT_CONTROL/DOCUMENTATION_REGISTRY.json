@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-10-02",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -310,8 +310,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 19594,
-      "lines": 194,
+      "bytes": 19820,
+      "lines": 198,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -607,7 +607,7 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 9394,
+      "bytes": 9392,
       "lines": 152,
       "type": "GENERATED",
       "archived": false,
@@ -651,7 +651,7 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 26297,
+      "bytes": 26304,
       "lines": 190,
       "type": "GENERATED",
       "archived": false,
@@ -739,8 +739,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 224664,
-      "lines": 4186,
+      "bytes": 225688,
+      "lines": 4205,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -827,7 +827,7 @@
     {
       "path": "16_SYSTEM_DESIGN/DATA_ACCESS_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 8758,
+      "bytes": 8752,
       "lines": 143,
       "type": "GENERATED",
       "archived": false,
@@ -882,8 +882,8 @@
     {
       "path": "17_API_INTEGRATION/API_OVERVIEW.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 4222,
-      "lines": 83,
+      "bytes": 4287,
+      "lines": 84,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -981,8 +981,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/auth.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 3313,
-      "lines": 51,
+      "bytes": 3403,
+      "lines": 52,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1025,8 +1025,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/dashboard.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 3986,
-      "lines": 45,
+      "bytes": 4447,
+      "lines": 48,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1102,7 +1102,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/jobcards.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 21695,
+      "bytes": 21697,
       "lines": 166,
       "type": "GENERATED",
       "archived": false,
@@ -1245,8 +1245,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 21308,
-      "lines": 305,
+      "bytes": 21469,
+      "lines": 308,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1278,7 +1278,7 @@
     {
       "path": "19_SECURITY/RBAC_MATRIX.md",
       "section": "19_SECURITY",
-      "bytes": 7605,
+      "bytes": 7606,
       "lines": 115,
       "type": "GENERATED",
       "archived": false,
@@ -1465,8 +1465,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/IDENTITY.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 5992,
-      "lines": 115,
+      "bytes": 6142,
+      "lines": 117,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1487,8 +1487,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 20242,
-      "lines": 297,
+      "bytes": 20459,
+      "lines": 300,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1498,8 +1498,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PORTALS.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 5979,
-      "lines": 106,
+      "bytes": 6089,
+      "lines": 107,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1542,7 +1542,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6378,
+      "bytes": 6379,
       "lines": 136,
       "type": "GENERATED",
       "archived": false,
@@ -1553,8 +1553,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WEBSITE.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6537,
-      "lines": 105,
+      "bytes": 6636,
+      "lines": 106,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1564,7 +1564,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 24156,
+      "bytes": 24154,
       "lines": 390,
       "type": "GENERATED",
       "archived": false,
@@ -1652,8 +1652,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 35987,
-      "lines": 456,
+      "bytes": 36229,
+      "lines": 459,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1949,8 +1949,8 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/CUSTOMER_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 2083,
-      "lines": 88,
+      "bytes": 2187,
+      "lines": 92,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1960,8 +1960,8 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/ENTERPRISE_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 2983,
-      "lines": 128,
+      "bytes": 3082,
+      "lines": 133,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2026,8 +2026,8 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/MASTER_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 5314,
-      "lines": 212,
+      "bytes": 5518,
+      "lines": 221,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2048,7 +2048,7 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/WORKSHOP_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 3555,
+      "bytes": 3559,
       "lines": 175,
       "type": "GENERATED",
       "archived": false,
@@ -2400,7 +2400,7 @@
     {
       "path": "MASTER_RBAC_MATRIX.md",
       "section": "(root)",
-      "bytes": 4298,
+      "bytes": 4299,
       "lines": 63,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2510,8 +2510,8 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 61935,
-      "lines": 441,
+      "bytes": 62378,
+      "lines": 444,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

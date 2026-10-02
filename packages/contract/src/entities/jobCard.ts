@@ -70,11 +70,54 @@ export const jobService = z.enum([
   'oil_change',
 ])
 
+/** The structured vehicle identity a job card carries beside its label.
+ *
+ *  `vehicleLabel` stays the one line the board, the search and every print
+ *  shows ("Toyota Camry 2.5 2022"); these are its parts, so a report can group
+ *  by brand or year without parsing a string. The form composes the label from
+ *  them; a caller that only has a label (the appointment hand-off, the AI
+ *  tool) may leave them out. The odometer is the reading *at check-in*, in
+ *  whole kilometres — the vehicle record's `mileageKm` is the car's latest
+ *  known reading, which this one may later become. */
+export const VEHICLE_YEAR_MIN = 1950
+/** One model year ahead is sold before the calendar catches up. */
+export const vehicleYearMax = () => new Date().getFullYear() + 1
+export const vehicleYear = z
+  .number()
+  .int()
+  .min(VEHICLE_YEAR_MIN)
+  .refine((year) => year <= vehicleYearMax(), 'The model year cannot be further ahead than next year.')
+export const odometerKm = z.number().int().min(0).max(9_999_999)
+
+/** The one line a vehicle is shown as, from its parts: `"Toyota Camry 2.5 GLE
+ *  2022"`. Empty parts are left out. Used by the app to compose the label it
+ *  sends and by the server to fill a label a caller left out, so the two never
+ *  disagree about the spacing. */
+export function composeVehicleLabel(parts: {
+  brand?: string | null
+  series?: string | null
+  model?: string | null
+  year?: number | string | null
+}): string {
+  return [parts.brand, parts.series, parts.model, parts.year]
+    .map((part) => (part === undefined || part === null ? '' : String(part).trim()))
+    .filter(Boolean)
+    .join(' ')
+}
+
 export const jobCardCreate = z.object({
   customerId: ulid.optional(),
   customerName: nonEmpty.max(160),
   vehicleId: ulid.optional(),
   vehicleLabel: nonEmpty.max(120),
+  vehicleBrand: nonEmpty.max(60).optional(),
+  /* `nullable`: the update is `partial()` of this shape and a PATCH is JSON,
+   * which drops `undefined` — so clearing a series on an edit (or switching
+   * brands, which clears it) has to be sent as `null` to reach the row. */
+  vehicleSeries: z.string().trim().max(80).nullable().optional(),
+  vehicleModel: z.string().trim().max(60).nullable().optional(),
+  vehicleYear: vehicleYear.optional(),
+  odometerKm: odometerKm.optional(),
   service: jobService,
   status: jobStatus.default('pending'),
   stage: jobStage.default('checkin'),
@@ -109,6 +152,13 @@ export const jobCardRow = appRow({
   id: z.string(),
   cust: z.string(),
   veh: z.string(),
+  /** The label's parts, null on a card opened before they were recorded. */
+  vehicleBrand: z.string().nullable(),
+  vehicleSeries: z.string().nullable(),
+  vehicleModel: z.string().nullable(),
+  vehicleYear: z.number().int().nullable(),
+  /** The check-in odometer reading in km, null when it was not recorded. */
+  odometerKm: z.number().int().nullable(),
   svc: jobService,
   st: jobStatus,
   pr: jobPriority,

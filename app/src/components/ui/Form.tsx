@@ -315,7 +315,10 @@ export function useUnsavedChangesGuard(dirty: boolean): {
 
 const FormContext = createContext<ZodForm<Record<string, unknown>> | null>(null)
 
-function useFormContext(): ZodForm<Record<string, unknown>> {
+/** The enclosing `<Form>`'s state — for a group of fields that depend on each
+ *  other (a series list that follows the chosen brand) and so cannot be a
+ *  single stateless `<Field>`. */
+export function useFormContext(): ZodForm<Record<string, unknown>> {
   const value = useContext(FormContext)
   if (!value) throw new Error('Field must be used within a Form')
   return value
@@ -419,6 +422,7 @@ export type FieldKind =
   | 'file'
   | 'vin'
   | 'vat'
+  | 'number'
   | 'signature'
 
 export interface FieldOption {
@@ -429,6 +433,10 @@ export interface FieldOption {
   /** A second line that tells two same-named records apart — a phone number.
    *  Shown by `searchselect` and `combobox`, left to right. */
   hint?: string
+  /** A glyph shown before the label — a vehicle brand's mark. Decorative: it
+   *  must carry `aria-hidden`, since the label is the accessible text. Shown
+   *  by `searchselect` (in the list and on the closed control) and `combobox`. */
+  icon?: ReactNode
 }
 
 export interface FieldProps {
@@ -461,6 +469,11 @@ export interface FieldProps {
   accept?: string
   /** `file` only — allow more than one. */
   multiple?: boolean
+  /** `number` only — the unit shown inside the field's trailing edge, e.g.
+   *  `km`. A Latin unit symbol, kept as the SI/trade spelling in Arabic too. */
+  unit?: string
+  /** `number` only — the smallest value the control accepts. Default 0. */
+  min?: number
   className?: string
 }
 
@@ -477,6 +490,8 @@ export function Field({
   rows = 3,
   accept,
   multiple,
+  unit,
+  min = 0,
   className,
   onSearch,
   searching,
@@ -621,6 +636,34 @@ export function Field({
           // The prefix sits inside the field, and `Input` positions it with a
           // logical inset so Arabic puts it on the correct edge.
           icon={<span className="font-mono text-[11px] font-semibold">SAR</span>}
+        />
+      )
+      break
+
+    case 'number':
+      // A whole-number reading — an odometer, a quantity. Digits are pinned
+      // LTR and monospaced like the other Latin runs, and the value stays a
+      // string here: the schema turns it into a number, so an empty field is
+      // "nothing entered" rather than zero.
+      control = (
+        <Input
+          {...textish}
+          type="number"
+          min={min}
+          step={1}
+          inputMode="numeric"
+          dir="ltr"
+          value={typeof raw === 'string' ? raw : ''}
+          onChange={(event) => form.setValue(name, event.target.value)}
+          invalid={showError}
+          className="font-mono"
+          trailing={
+            unit ? (
+              <span dir="ltr" className="font-mono text-[11px] font-semibold text-muted">
+                {unit}
+              </span>
+            ) : undefined
+          }
         />
       )
       break
@@ -1055,7 +1098,12 @@ function SearchSelectField({
     if (serverSide) return options
     const needle = search.trim().toLowerCase()
     if (!needle) return options
-    return options.filter((option) => t(option.label).toLowerCase().includes(needle))
+    // Both spellings match, so "toyota" still finds تويوتا on an Arabic page.
+    return options.filter(
+      (option) =>
+        t(option.label).toLowerCase().includes(needle) ||
+        option.label.toLowerCase().includes(needle)
+    )
   }, [options, search, t, serverSide])
 
   const updateSearch = (term: string) => {
@@ -1076,7 +1124,8 @@ function SearchSelectField({
     return () => document.removeEventListener('mousedown', handler)
   }, [open, onBlur])
 
-  const selectedLabel = options.find((option) => option.value === value)?.label
+  const selected = options.find((option) => option.value === value)
+  const selectedLabel = selected?.label
 
   return (
     <div ref={containerRef} className="relative">
@@ -1114,8 +1163,11 @@ function SearchSelectField({
           invalid ? 'border-salis-orange' : 'border-border'
         )}
       >
-        <span className={value ? 'text-heading' : 'text-muted'}>
-          {selectedLabel ? t(selectedLabel) : (placeholder ?? t('Select'))}
+        <span className={cn('flex min-w-0 items-center gap-2', value ? 'text-heading' : 'text-muted')}>
+          {selected?.icon}
+          <span className="truncate">
+            {selectedLabel ? t(selectedLabel) : (placeholder ?? t('Select'))}
+          </span>
         </span>
         <Icon name="ChevronDown" size={14} className="flex-shrink-0 text-muted" />
       </button>
@@ -1153,18 +1205,21 @@ function SearchSelectField({
                       onBlur()
                     }}
                     className={cn(
-                      'flex w-full cursor-pointer flex-col items-start border-none px-3 py-2 text-start text-sm transition-colors',
+                      'flex w-full cursor-pointer items-center gap-2.5 border-none px-3 py-2 text-start text-sm transition-colors',
                       option.value === value
                         ? 'bg-salis-blue/[.08] font-semibold text-salis-blue'
                         : 'bg-transparent text-body hover:bg-inset'
                     )}
                   >
-                    <span>{t(option.label)}</span>
-                    {option.hint ? (
-                      <span dir="ltr" className="font-mono text-[11px] font-normal text-muted">
-                        {option.hint}
-                      </span>
-                    ) : null}
+                    {option.icon}
+                    <span className="flex min-w-0 flex-col items-start">
+                      <span>{t(option.label)}</span>
+                      {option.hint ? (
+                        <span dir="ltr" className="font-mono text-[11px] font-normal text-muted">
+                          {option.hint}
+                        </span>
+                      ) : null}
+                    </span>
                   </button>
                 </li>
               ))
@@ -1307,16 +1362,19 @@ function ComboboxField({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(option)}
                 className={cn(
-                  'flex cursor-pointer flex-col px-3 py-2 text-sm',
+                  'flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm',
                   index === active ? 'bg-salis-blue/[.08] text-salis-blue' : 'text-body hover:bg-inset'
                 )}
               >
-                <span>{t(option.label)}</span>
-                {option.hint ? (
-                  <span dir="ltr" className="font-mono text-[11px] text-muted">
-                    {option.hint}
-                  </span>
-                ) : null}
+                {option.icon}
+                <span className="flex min-w-0 flex-col">
+                  <span>{t(option.label)}</span>
+                  {option.hint ? (
+                    <span dir="ltr" className="font-mono text-[11px] text-muted">
+                      {option.hint}
+                    </span>
+                  ) : null}
+                </span>
               </li>
             ))
           )}
