@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 826,
-    "endpointsTotal": 826
+    "endpointsMapped": 824,
+    "endpointsTotal": 824
   },
   "capabilities": [
     {
@@ -1425,7 +1425,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 147,
+      "endpointCount": 145,
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
         "API-DEPARTMENTS-POST-LIST",
@@ -1442,11 +1442,9 @@
         "API-POST-BACKUP-DRILLS",
         "API-BRANCHES-GET-LIST",
         "API-BRANCHES-POST-LIST",
-        "API-BRANCHES-DELETEID",
         "API-BRANCHES-GETID",
         "API-BRANCHES-PATCHID",
         "API-GET-BRANCHES-ID-HISTORY",
-        "API-BRANCHES-POSTBULK-DELETE",
         "API-BRANCHES-POSTBULK-UPDATE",
         "API-BRANCHES-GETEXPORT",
         "API-PUT-CRM-LOYALTY-SETTINGS",

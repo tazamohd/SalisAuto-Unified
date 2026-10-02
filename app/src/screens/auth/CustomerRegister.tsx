@@ -9,7 +9,7 @@ import { useToast } from '@/components/ui/Toast'
 import { publicApi, RepositoryError } from '@/data/repository'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { readStored, STORAGE_KEYS } from '@/lib/storage'
+import { clearSession, readSession, readStored, STORAGE_KEYS, writeSession } from '@/lib/storage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { validateRegister, type FieldErrors } from './Register'
 
@@ -35,6 +35,28 @@ interface ChosenGarage {
 }
 
 const RESEND_SECONDS = 30
+
+/** The registration waiting on its code, kept for the tab so a reload lands
+ *  back on the code step. The server restarts a pending registration when the
+ *  details are sent again, so "Change details" needs nothing kept — this is
+ *  only for the person who closed nothing and simply refreshed. */
+interface PendingRegistration {
+  garageId: string
+  phone: string
+}
+
+function pendingRegistration(): PendingRegistration | null {
+  const raw = readSession(STORAGE_KEYS.pendingRegistration)
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw) as Partial<PendingRegistration>
+    return typeof parsed.garageId === 'string' && typeof parsed.phone === 'string'
+      ? { garageId: parsed.garageId, phone: parsed.phone }
+      : null
+  } catch {
+    return null
+  }
+}
 
 function storedGarage(): ChosenGarage | null {
   const raw = readStored(STORAGE_KEYS.garage)
@@ -64,11 +86,17 @@ export function CustomerRegister() {
       : { id: garageId, name: '' }
     : null
 
-  const [step, setStep] = useState<'details' | 'code'>('details')
+  /* A code step interrupted by a reload resumes, for the same garage; the
+   * code already sent is still good for the number it went to. */
+  const [resumed] = useState(() => {
+    const pending = pendingRegistration()
+    return pending && garageId && pending.garageId === garageId ? pending : null
+  })
+  const [step, setStep] = useState<'details' | 'code'>(resumed ? 'code' : 'details')
   const [busy, setBusy] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState(resumed?.phone ?? '')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -91,6 +119,7 @@ export function CustomerRegister() {
     setBusy(true)
     try {
       await publicApi.registerCustomer({ garageId: garage.id, name, phone: phone.trim(), email: email.trim(), password })
+      writeSession(STORAGE_KEYS.pendingRegistration, JSON.stringify({ garageId: garage.id, phone: phone.trim() }))
       setStep('code')
       setCooldown(RESEND_SECONDS)
       toast.show({ title: t('Code sent'), description: t('Enter the code we sent to your phone.') })
@@ -120,6 +149,7 @@ export function CustomerRegister() {
         toast.show({ title: t('Error'), description: t('That code is not correct.'), error: true })
         return
       }
+      clearSession(STORAGE_KEYS.pendingRegistration)
       toast.show({ title: t('Account created'), description: t('Your account is ready. Sign in to add your vehicle and book.') })
       navigate('/login', { replace: true })
     } catch (cause) {
@@ -347,6 +377,10 @@ export function CustomerRegister() {
               >
                 {cooldown > 0 ? `${t('Resend Code')} (${cooldown})` : t('Resend Code')}
               </button>
+              {/* Back to the form with the fields as typed. Sending them again
+                  restarts the pending registration on the server — new name,
+                  number or password, a fresh code — rather than being told
+                  the address is taken by the attempt that never finished. */}
               <button
                 type="button"
                 onClick={() => setStep('details')}

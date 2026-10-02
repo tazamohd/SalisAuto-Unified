@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 412,
-    "cases": 4234,
+    "suites": 413,
+    "cases": 4246,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 262,
-      "UNIT_OR_API": 2936,
+      "UNIT_OR_API": 2948,
       "CONTRACT": 253,
       "DATA_FIDELITY": 15
     }
@@ -4886,10 +4886,11 @@
         "opens a booking form and creates an appointment",
         "refuses to book without a time, a service or a vehicle",
         "opens a booking from the grid for editing, with Open Job Card held back off-line",
+        "keeps a booking’s own time when it is not on the half-hour grid",
         "lists technicians with a utilization bar",
         "groups a technician's appointments under them"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touchesPaths": [
         "/appointments/:id/job-card"
       ],
@@ -7749,6 +7750,28 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-VEHICLE-FIELDS-TEST-TS",
+      "file": "app/tests/unit/vehicle-fields.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "vehiclePayload",
+        "a record from before the parts existed"
+      ],
+      "cases": [
+        "sends a cleared series and model as null, never leaves them out",
+        "composes the label from the parts it has",
+        "is the one with a label and no brand",
+        "opens with its label read as far as it goes, and the lenient fields accept the gaps",
+        "sends nothing about the vehicle while its fields are untouched",
+        "requires the brand and the year again once a vehicle field is touched",
+        "under the strict fields always sends the vehicle"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-VIN-TEST-TS",
       "file": "app/tests/unit/vin.test.ts",
       "kind": "UNIT_OR_API",
@@ -9243,6 +9266,7 @@
         "refuses an unknown key rather than ignoring it",
         "refuses a weak password before writing anything",
         "refuses an address that already has an account",
+        "restarts a registration whose code never came back, rather than refusing the address",
         "activates the account with the code that was sent",
         "refuses a wrong code and leaves the account pending",
         "will not accept the same code twice",
@@ -9251,7 +9275,7 @@
         "is throttled",
         "reads its own empty portal, and nobody else’s rows"
       ],
-      "caseCount": 14,
+      "caseCount": 15,
       "touchesPaths": [
         "/api/v1/public/customers/register",
         "/api/v1/auth/login",
@@ -12305,21 +12329,26 @@
         "leaves the parts null on a card opened with a label only",
         "copies brand, series, model and year across",
         "creates a vehicle linked to the principal, named after them, with the parts",
+        "names the owner after the principal even when the body names somebody else",
         "still cannot edit or delete a vehicle",
         "lists a pinned branch to a caller with no credentials, nearest first, and nothing unpinned",
         "refuses half a pin",
+        "refuses half a pin that only the stored row reveals, with a field rather than a 500",
+        "offers no delete on branches, whatever the role holds on dashboard",
         "keeps isMain out of reach of a PATCH"
       ],
-      "caseCount": 10,
+      "caseCount": 13,
       "touchesPaths": [
         "/jobs",
         "/appointments",
-        "/vehicles"
+        "/vehicles",
+        "/branches/bulk-delete"
       ],
       "touchesRoles": [
         "advisor",
         "customer",
-        "manager"
+        "manager",
+        "owner"
       ]
     },
     {

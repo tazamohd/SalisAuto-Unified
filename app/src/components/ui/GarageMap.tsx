@@ -146,7 +146,11 @@ export function GarageMap({
         keyboard: true,
         title: pin.label,
       })
-      marker.bindTooltip(pin.label, { direction: 'top', offset: [0, -8] })
+      /* A string handed to Leaflet is HTML; the label is a tenant's own
+       * organization and branch names, so it goes in as text. */
+      const label = document.createElement('span')
+      label.textContent = pin.label
+      marker.bindTooltip(label, { direction: 'top', offset: [0, -8] })
       marker.on('click', () => select.current?.(pin.id))
       marker.addTo(layer)
     }

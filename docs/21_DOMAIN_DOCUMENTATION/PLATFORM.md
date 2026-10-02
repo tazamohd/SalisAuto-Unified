@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 42 screens, 147 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 42 screens, 145 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -86,11 +86,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
 | GET | `/api/v1/branches` | dashboard:v | generated | — | 2 |
 | POST | `/api/v1/branches` | dashboard:c | generated | — | 2 |
-| DELETE | `/api/v1/branches/:id` | dashboard:d | generated | — | **0** |
 | GET | `/api/v1/branches/:id` | dashboard:v | generated | — | **0** |
 | PATCH | `/api/v1/branches/:id` | dashboard:e | generated | — | **0** |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | **0** |
-| POST | `/api/v1/branches/bulk-delete` | dashboard:d | generated | — | **0** |
 | POST | `/api/v1/branches/bulk-update` | dashboard:e | generated | — | **0** |
 | GET | `/api/v1/branches/export` | dashboard:x | generated | — | **0** |
 | PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 3 |
@@ -284,7 +282,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **17 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **91 of 147 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **89 of 145 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`templateStatus`, `franchiseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

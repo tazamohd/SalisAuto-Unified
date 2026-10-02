@@ -26,8 +26,10 @@ export const vehicleCreate = z.object({
    *  brand, series, model and year properly live; the job card and the
    *  appointment carry copies of them. */
   vehicleBrand: nonEmpty.max(60).optional(),
-  vehicleSeries: z.string().trim().max(80).optional(),
-  vehicleModel: z.string().trim().max(60).optional(),
+  /* `nullable` so an edit can clear a part: a PATCH is JSON and drops
+   *  `undefined`, so `null` is the only "no series any more" on the wire. */
+  vehicleSeries: z.string().trim().max(80).nullable().optional(),
+  vehicleModel: z.string().trim().max(60).nullable().optional(),
   vehicleYear: vehicleYear.optional(),
   customerId: ulid.optional(),
   /** Denormalised owner name, kept when no customer record exists yet. */

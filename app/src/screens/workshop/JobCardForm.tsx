@@ -17,7 +17,14 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { RepositoryError, isLive } from '@/data/repository'
 import type { JobRow } from './stages'
-import { VehicleFields, vehicleFormFields, vehicleInitialValues, vehiclePayload } from './VehicleFields'
+import {
+  VehicleFields,
+  vehicleFormFields,
+  vehicleFormFieldsLenient,
+  vehicleInitialValues,
+  vehicleIsLegacy,
+  vehicleSave,
+} from './VehicleFields'
 
 /** Opening a job card, for real.
  *
@@ -36,31 +43,40 @@ import { VehicleFields, vehicleFormFields, vehicleInitialValues, vehiclePayload 
  *  without it cannot say what the car had done when it arrived, which every
  *  warranty and service-interval question later turns on.
  */
-const jobCardForm = z.object({
-  customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
-  ...vehicleFormFields,
-  odometerKm: z
-    .string()
-    .trim()
-    .min(1, 'Enter the odometer reading.')
-    .regex(/^\d{1,7}$/, 'Enter the odometer reading in whole kilometres.')
-    .transform(Number),
-  service: z.enum([
-    'maintenance',
-    'repair',
-    'diagnostic',
-    'inspection',
-    'tire_service',
-    'body_paint',
-    'ac_service',
-    'oil_change',
-  ]),
-  priority: z.enum(['low', 'medium', 'high', 'urgent']),
-  complaint: z.string().trim().max(4000).optional(),
-  authorization: z.string().optional(),
-})
+/** Built once over each vehicle fragment: strict for a new card or one that
+ *  has its parts, lenient for a card opened before the parts existed, whose
+ *  label-only vehicle may not read back to a catalogue brand and a year (see
+ *  `vehicleFormFieldsLenient`). */
+const jobCardSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
+  z.object({
+    customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
+    ...vehicle,
+    odometerKm: z
+      .string()
+      .trim()
+      .min(1, 'Enter the odometer reading.')
+      .regex(/^\d{1,7}$/, 'Enter the odometer reading in whole kilometres.')
+      .transform(Number),
+    service: z.enum([
+      'maintenance',
+      'repair',
+      'diagnostic',
+      'inspection',
+      'tire_service',
+      'body_paint',
+      'ac_service',
+      'oil_change',
+    ]),
+    priority: z.enum(['low', 'medium', 'high', 'urgent']),
+    complaint: z.string().trim().max(4000).optional(),
+    authorization: z.string().optional(),
+  })
 
-type JobCardFormValues = z.input<typeof jobCardForm>
+const jobCardForm = jobCardSchema(vehicleFormFields)
+const jobCardFormLenient = jobCardSchema(vehicleFormFieldsLenient)
+
+type JobCardFormValues = z.input<typeof jobCardFormLenient>
+type JobCardFormOutput = z.output<typeof jobCardFormLenient>
 
 const SERVICE_OPTIONS = [
   { value: 'maintenance', label: 'Maintenance' },
@@ -99,8 +115,10 @@ export function JobCardForm({
   const remove = useDelete('jobs')
   const editing = Boolean(job)
 
-  const form = useZodForm({
-    schema: jobCardForm,
+  const legacyVehicle = vehicleIsLegacy(job)
+
+  const form = useZodForm<JobCardFormValues, JobCardFormOutput>({
+    schema: legacyVehicle ? jobCardFormLenient : jobCardForm,
     initial: {
       customerName: job?.cust ?? '',
       ...vehicleInitialValues(job),
@@ -114,7 +132,10 @@ export function JobCardForm({
       const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, ...rest } = values
       const input = {
         ...rest,
-        ...vehiclePayload({ vehicleBrand, vehicleSeries, vehicleModel, vehicleYear }),
+        ...vehicleSave(
+          { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear },
+          { legacy: legacyVehicle, dirtyFields: form.dirtyFields }
+        ),
       } as unknown as Partial<RowOf<'jobs'>>
       let saved: RowOf<'jobs'>
       try {

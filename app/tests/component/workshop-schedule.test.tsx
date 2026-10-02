@@ -88,6 +88,26 @@ describe('AppointmentCalendar', () => {
      * broken. */
     expect(within(dialog).queryByRole('button', { name: /Open Job Card/ })).toBeNull()
   })
+
+  it('keeps a booking’s own time when it is not on the half-hour grid', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<AppointmentCalendar />, { role: 'owner' })
+    await screen.findByRole('heading', { name: 'Calendar' })
+    /* The 11:45 AM booking predates the slot list; its edit form must still
+     * show 11:45 rather than an empty select that refuses every other edit
+     * until the booking is rescheduled. (Saving a fixture row is not tested:
+     * the design bundle's rows carry no id, so the mock cannot address one.) */
+    const [block] = await screen.findAllByText(/Fatima Al-Zahrani/)
+    await user.click(block)
+    const dialog = await screen.findByRole('dialog')
+    const time = within(dialog).getByLabelText(/^Time/) as HTMLSelectElement
+    expect(time.value).toBe('11:45 AM')
+    const values = Array.from(time.options).map((option) => option.value)
+    expect(values).toContain('11:45 AM')
+    /* In its place among the slots, not bolted on at the end. */
+    expect(values.indexOf('11:45 AM')).toBe(values.indexOf('11:30 AM') + 1)
+    expect(values.indexOf('12:00 PM')).toBe(values.indexOf('11:45 AM') + 1)
+  })
 })
 
 describe('TechnicianSchedule', () => {

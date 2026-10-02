@@ -26,7 +26,7 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 | PR-09 | RTL hazards are at zero | yes | rtlHazards: 0 |
 | PR-10 | Arabic is verified on every screen | **no** | arabicVerified: 407 of 435 |
 | PR-11 | Tablet layouts are verified | yes | tabletVerified: 435 of 435 |
-| PR-12 | Every endpoint has a test matched to it | **no** | 541 of 826 unmatched by path |
+| PR-12 | Every endpoint has a test matched to it | **no** | 539 of 824 unmatched by path |
 | PR-13 | No open release blocker | **no** | project-control/BLOCKERS.json |
 | PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 39 of 60 declared |
 | PR-15 | A requirements baseline exists that traces to stated business need | **no** | Requirements in this set are IMPLEMENTATION_DERIVED. No elicited baseline exists in the workspace. |
