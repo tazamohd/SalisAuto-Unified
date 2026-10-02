@@ -10,12 +10,12 @@
 
 # API — insurance
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 22 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · 22 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/insurance-claims` | insurance:v | token | `insuranceClaims` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/insurance-claims` | insurance:c | token | — | — | 5 | `server/src/routes/insurance-claims.ts` |
+| GET | `/api/v1/insurance-claims` | insurance:v | token | `insuranceClaims` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/insurance-claims` | insurance:c | token | — | — | 6 | `server/src/routes/insurance-claims.ts` |
 | GET | `/api/v1/insurance-claims/:id` | insurance:v | token | `insuranceClaims` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | token | — | — | 2 | `server/src/routes/insurance-claims.ts` |
 | GET | `/api/v1/insurance-claims/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |

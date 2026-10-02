@@ -674,13 +674,17 @@ describe('critical permission boundaries', () => {
         expect(expected.has(mod), `customer has unexpected access to "${mod}"`).toBe(true)
       }
     }
-    /* Read-only but for booking, which is the one thing the portal creates. */
+    /* Read-only but for the two things the portal creates: a booking, and
+     * the customer's own car (`vehicles: c` — the row is theirs by
+     * construction, see the grant's note in the contract). Never an edit or a
+     * delete: the garage corrects a plate or a VIN, since its records hang off
+     * them. */
     for (const mod of expected) {
       const grant = PERMS[mod]?.['customer'] ?? ''
       expect(grant, `customer grant on "${mod}"`).not.toBe('')
       const writes = [...grant].filter((letter) => 'ceda'.includes(letter))
       expect(writes, `customer write actions on "${mod}"`).toEqual(
-        mod === 'appointments' ? ['c'] : [],
+        mod === 'appointments' || mod === 'vehicles' ? ['c'] : [],
       )
     }
   })

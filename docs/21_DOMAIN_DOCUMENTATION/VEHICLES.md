@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -32,7 +32,7 @@ This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughpu
 | accountant | all | SAR 25,000 | `vehicles:v` |
 | frontdesk | branch | may not approve | `vehicles:vce` |
 | callcenter | all | may not approve | `vehicles:v` |
-| customer | self | may not approve | `vehicles:v` |
+| customer | self | may not approve | `vehicles:vc` |
 | test | all | unlimited | `vehicles:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
@@ -41,7 +41,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `vehicles` | 18 | yes | yes | yes | yes | — |
+| `vehicles` | 22 | yes | yes | yes | yes | — |
 
 ### Relationships
 
@@ -59,8 +59,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/maintenance` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-health` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 11 |
-| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 11 |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 12 |
+| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 12 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | **0** |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | **0** |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | **0** |

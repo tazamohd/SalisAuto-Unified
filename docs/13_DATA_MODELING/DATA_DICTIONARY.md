@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-02
 
-Every column of every table, 2664 in total.
+Every column of every table, 2683 in total.
 
 ## `organizations`
 
@@ -24,6 +24,7 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `slug` | varchar(80) | NOT NULL | — | — | — |
 | `cr_number` | varchar(20) | nullable | — | — | — |
 | `vat_number` | varchar(20) | nullable | — | — | — |
+| `kind` | varchar(16) | NOT NULL | — | 'garage' | — |
 | `plan` | varchar(40) | NOT NULL | — | 'starter' | — |
 | `status` | varchar(20) | NOT NULL | — | 'active' | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
@@ -51,6 +52,10 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `name_ar` | varchar(200) | nullable | — | — | — |
 | `city` | varchar(120) | nullable | — | — | — |
 | `is_main` | boolean | NOT NULL | — | false | — |
+| `address` | varchar(300) | nullable | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `lat_micro` | integer | nullable | — | — | — |
+| `lng_micro` | integer | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -185,6 +190,10 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `version` | integer | NOT NULL | — | 1 | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
 | `make_model` | varchar(160) | NOT NULL | — | — | — |
+| `vehicle_brand` | varchar(60) | nullable | — | — | — |
+| `vehicle_series` | varchar(80) | nullable | — | — | — |
+| `vehicle_model` | varchar(60) | nullable | — | — | — |
+| `vehicle_year` | integer | nullable | — | — | — |
 | `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `owner_name` | varchar(200) | nullable | — | — | — |
 | `vin` | varchar(17) | nullable | — | — | — |
@@ -233,6 +242,11 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `customer_name` | varchar(200) | NOT NULL | — | — | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `vehicle_label` | varchar(160) | NOT NULL | — | — | presentation string from the design bundle |
+| `vehicle_brand` | varchar(60) | nullable | — | — | — |
+| `vehicle_series` | varchar(80) | nullable | — | — | — |
+| `vehicle_model` | varchar(60) | nullable | — | — | — |
+| `vehicle_year` | integer | nullable | — | — | — |
+| `odometer_km` | integer | nullable | — | — | — |
 | `service` | varchar(32) | NOT NULL | — | — | — |
 | `status` | varchar(24) | NOT NULL | — | 'pending' | — |
 | `stage` | varchar(24) | NOT NULL | — | 'checkin' | — |
@@ -271,6 +285,11 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `customer_name` | varchar(200) | NOT NULL | — | — | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `vehicle_label` | varchar(160) | NOT NULL | — | — | presentation string from the design bundle |
+| `vehicle_brand` | varchar(60) | nullable | — | — | — |
+| `vehicle_series` | varchar(80) | nullable | — | — | — |
+| `vehicle_model` | varchar(60) | nullable | — | — | — |
+| `vehicle_year` | integer | nullable | — | — | — |
+| `vin` | varchar(17) | nullable | — | — | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
 | `service_label` | varchar(80) | NOT NULL | — | — | presentation string from the design bundle |
 | `bay` | varchar(32) | NOT NULL | — | — | — |

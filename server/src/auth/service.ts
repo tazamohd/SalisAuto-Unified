@@ -16,9 +16,18 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { ROLE_IDS, roleId, scopeOf, type RoleId } from '@salis/contract'
+import {
+  ORGANIZATION_KIND_META,
+  ROLE_IDS,
+  roleId,
+  scopeOf,
+  type OrganizationKind,
+  type PublicGarage,
+  type PublicGarageQuery,
+  type RoleId,
+} from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { branches, customers, organizations, technicians, users } from '../db/schema'
 import type { Database } from '../db/client'
@@ -656,9 +665,16 @@ export function createAuthService(deps: AuthDeps) {
      *  answer identically for known and unknown addresses.
      */
     async register(
-      input: { name: string; email: string; password: string; phone?: string; organizationName?: string },
+      input: {
+        name: string
+        email: string
+        password: string
+        phone?: string
+        organizationName?: string
+        organizationKind?: OrganizationKind
+      },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser; organizationKind: OrganizationKind }> {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
       const policy = checkPasswordPolicy(input.password)
@@ -679,7 +695,11 @@ export function createAuthService(deps: AuthDeps) {
         )
       }
 
-      const orgName = input.organizationName?.trim() || `${name}’s Workshop`
+      /* The kind is presentation, not authority (see `ORGANIZATION_KINDS`):
+       * it names the business in the default name and is stored on the row,
+       * and the registrant is the `owner` of that row whatever it is. */
+      const kind: OrganizationKind = input.organizationKind ?? 'garage'
+      const orgName = input.organizationName?.trim() || `${name}’s ${ORGANIZATION_KIND_META[kind].noun}`
       const passwordHash = await hashPassword(input.password, config)
       const orgId = ulid()
       const branchId = ulid()
@@ -690,6 +710,7 @@ export function createAuthService(deps: AuthDeps) {
           id: orgId,
           name: orgName,
           slug: await uniqueSlug(tx, orgName, email),
+          kind,
           plan: 'starter',
           status: 'active',
         })
@@ -728,7 +749,7 @@ export function createAuthService(deps: AuthDeps) {
           action: 'create',
           entity: 'organization',
           entityId: orgId,
-          after: { event: 'registered', name: orgName, branchId },
+          after: { event: 'registered', name: orgName, kind, branchId },
           ...facts,
         })
         await writeAudit(tx, {
@@ -743,7 +764,7 @@ export function createAuthService(deps: AuthDeps) {
           ...facts,
         })
       })
-      return { tokens, user: created }
+      return { tokens, user: created, organizationKind: kind }
     },
 
     /** A customer signing themselves up at a named garage.
@@ -805,14 +826,32 @@ export function createAuthService(deps: AuthDeps) {
       )
       if (!garage) throw refuseGarage()
 
-      const taken = await withAuthPlane(db, async (tx) =>
+      const [taken] = await withAuthPlane(db, async (tx) =>
         tx
-          .select({ id: users.id })
+          .select({
+            id: users.id,
+            role: users.role,
+            status: users.status,
+            orgId: users.orgId,
+            customerId: users.customerId,
+          })
           .from(users)
           .where(and(eq(users.email, email), isNull(users.deletedAt)))
           .limit(1),
       )
-      if (taken.length > 0) {
+      /* A registration that never finished is restarted, not refused. The
+       * person mistyped their number, closed the tab before the code came, or
+       * went back to pick another garage; "that address already has an
+       * account" would strand them, since the pending account can neither
+       * sign in nor be recovered. Nothing about a pending account is proven —
+       * the code never came back — so nothing of the old attempt is kept:
+       * the name, phone, password and garage are the ones sent now, and a
+       * fresh code goes to the number sent now. The address stays the same
+       * person's by the same measure it ever was (nobody has proven it), the
+       * per-destination cooldown still bounds how often a code goes out, and
+       * an `active` account is refused exactly as before. */
+      const pendingAgain = taken && taken.role === 'customer' && taken.status === 'pending' ? taken : null
+      if (taken && !pendingAgain) {
         throw new RegistrationRefused(
           'email_taken',
           'That email address already has an account. Sign in instead, or use password recovery.',
@@ -821,38 +860,72 @@ export function createAuthService(deps: AuthDeps) {
       }
 
       const passwordHash = await hashPassword(input.password, config)
-      const userId = ulid()
-      const customerId = ulid()
+      const userId = pendingAgain?.id ?? ulid()
+      /* The customer row stays when the garage does; a different garage gets
+       * its own row, since a customer belongs to one organization. */
+      const keepCustomer = Boolean(pendingAgain && pendingAgain.orgId === garage.id && pendingAgain.customerId)
+      const customerId = keepCustomer ? (pendingAgain?.customerId as string) : ulid()
+      const now = new Date()
 
       const issued = await withAuthPlane(db, async (tx) => {
-        await tx.insert(customers).values({
-          id: customerId,
-          orgId: garage.id,
-          branchId: garage.branchId,
-          name,
-          phone,
-          type: 'individual',
-          createdBy: userId,
-          updatedBy: userId,
-        })
-        await tx.insert(users).values({
-          id: userId,
-          orgId: garage.id,
-          branchId: garage.branchId,
-          email,
-          name,
-          role: 'customer',
-          customerId,
-          passwordHash,
-          /* Not `active`. `login` refuses anything else, so the account cannot
-           * be used before the code below is verified. */
-          status: 'pending',
-          createdBy: userId,
-          updatedBy: userId,
-        })
+        if (pendingAgain?.customerId && !keepCustomer) {
+          await tx
+            .update(customers)
+            .set({ deletedAt: now, updatedAt: now, updatedBy: userId })
+            .where(eq(customers.id, pendingAgain.customerId))
+        }
+        if (keepCustomer) {
+          await tx
+            .update(customers)
+            .set({ name, phone, branchId: garage.branchId, updatedAt: now, updatedBy: userId })
+            .where(eq(customers.id, customerId))
+        } else {
+          await tx.insert(customers).values({
+            id: customerId,
+            orgId: garage.id,
+            branchId: garage.branchId,
+            name,
+            phone,
+            type: 'individual',
+            createdBy: userId,
+            updatedBy: userId,
+          })
+        }
+        if (pendingAgain) {
+          await tx
+            .update(users)
+            .set({
+              orgId: garage.id,
+              branchId: garage.branchId,
+              name,
+              customerId,
+              passwordHash,
+              status: 'pending',
+              updatedAt: now,
+              updatedBy: userId,
+            })
+            .where(eq(users.id, userId))
+        } else {
+          await tx.insert(users).values({
+            id: userId,
+            orgId: garage.id,
+            branchId: garage.branchId,
+            email,
+            name,
+            role: 'customer',
+            customerId,
+            passwordHash,
+            /* Not `active`. `login` refuses anything else, so the account cannot
+             * be used before the code below is verified. */
+            status: 'pending',
+            createdBy: userId,
+            updatedBy: userId,
+          })
+        }
         /* Inside the same transaction: a challenge issued against a
          * registration that then failed to write would leave a code in the
-         * table for an account that does not exist. */
+         * table for an account that does not exist — and a restart refused
+         * by the cooldown changes nothing. */
         return issueChallenge(tx, { channel: 'sms', destination: phone }, config)
       })
 
@@ -870,12 +943,12 @@ export function createAuthService(deps: AuthDeps) {
       await withTenant(db, principal, async (tx) => {
         await writeAudit(tx, {
           actor: principal,
-          action: 'create',
+          action: pendingAgain ? 'update' : 'create',
           entity: 'customer',
           entityId: customerId,
           /* The phone number is the OTP destination and is on the row already;
            * it is not repeated into the log. */
-          after: { event: 'self_registered', name, email, userId },
+          after: { event: pendingAgain ? 'self_registration_restarted' : 'self_registered', name, email, userId },
           ...facts,
         })
       })
@@ -1925,7 +1998,95 @@ export function createAuthService(deps: AuthDeps) {
       })
       return { ok: true }
     },
+
+    /** `GET /public/garages` — the directory a visitor registers from.
+     *
+     *  Spans tenants on purpose, which is why it lives here: a visitor with no
+     *  account has no tenant, exactly like a login. What crosses the line is
+     *  the shop front — the garage's name and each pinned branch's name,
+     *  address, phone and pin — and nothing else; only active, undeleted
+     *  organizations and only branches that chose to be found (a pin is the
+     *  opt-in). Nearest first when the caller gave a point, else by name.
+     *  The whole listed set is read and ranked here rather than paged in SQL:
+     *  it is a few hundred rows at most for years, and a bounding box would be
+     *  an optimisation nobody has needed yet. */
+    async listGarages(query: PublicGarageQuery): Promise<PublicGarage[]> {
+      const rows = await withAuthPlane(db, async (tx) =>
+        tx
+          .select({
+            garageId: organizations.id,
+            name: organizations.name,
+            nameAr: organizations.nameAr,
+            branchId: branches.id,
+            branchName: branches.name,
+            branchNameAr: branches.nameAr,
+            city: branches.city,
+            address: branches.address,
+            phone: branches.phone,
+            latMicro: branches.latMicro,
+            lngMicro: branches.lngMicro,
+          })
+          .from(branches)
+          .innerJoin(organizations, eq(organizations.id, branches.orgId))
+          .where(
+            and(
+              isNull(branches.deletedAt),
+              isNotNull(branches.latMicro),
+              isNotNull(branches.lngMicro),
+              eq(organizations.status, 'active'),
+              isNull(organizations.deletedAt),
+            ),
+          )
+          .limit(1000),
+      )
+      const needle = query.q?.trim().toLowerCase() ?? ''
+      const origin =
+        query.lat !== undefined && query.lng !== undefined ? { lat: query.lat, lng: query.lng } : null
+      const listed: PublicGarage[] = []
+      for (const row of rows) {
+        if (row.latMicro === null || row.lngMicro === null) continue
+        const haystack = [row.name, row.nameAr, row.branchName, row.branchNameAr, row.city]
+          .filter((part): part is string => Boolean(part))
+          .join(' ')
+          .toLowerCase()
+        if (needle && !haystack.includes(needle)) continue
+        const lat = row.latMicro / 1_000_000
+        const lng = row.lngMicro / 1_000_000
+        listed.push({
+          garageId: row.garageId,
+          branchId: row.branchId,
+          name: row.name,
+          nameAr: row.nameAr ?? null,
+          branchName: row.branchName,
+          branchNameAr: row.branchNameAr ?? null,
+          city: row.city ?? null,
+          address: row.address ?? null,
+          phone: row.phone ?? null,
+          lat,
+          lng,
+          distanceKm: origin ? Math.round(haversineKm(origin, { lat, lng }) * 10) / 10 : null,
+        })
+      }
+      listed.sort((a, b) =>
+        origin
+          ? (a.distanceKm ?? 0) - (b.distanceKm ?? 0) || a.name.localeCompare(b.name)
+          : a.name.localeCompare(b.name) || a.branchName.localeCompare(b.branchName),
+      )
+      return listed.slice(0, query.limit)
+    },
   }
+}
+
+/** Great-circle distance between two points, in kilometres. Good to a few
+ *  metres over a city, which is all "nearest garage" needs. */
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const toRad = (degrees: number) => (degrees * Math.PI) / 180
+  const earthKm = 6371
+  const dLat = toRad(b.lat - a.lat)
+  const dLng = toRad(b.lng - a.lng)
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2
+  return 2 * earthKm * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
 export type AuthService = ReturnType<typeof createAuthService>

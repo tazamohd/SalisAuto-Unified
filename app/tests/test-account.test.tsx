@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useLocation } from 'react-router-dom'
+import { ORGANIZATION_KINDS, ORGANIZATION_KIND_META, organizationKind } from '@contract'
+import {
+  ORGANIZATION_KINDS as APP_ORGANIZATION_KINDS,
+  ORGANIZATION_KIND_HOME,
+  isOrganizationKind,
+} from '@/data/organization-kinds'
 import {
   PERMS,
   ROLES,
@@ -19,7 +26,7 @@ import { NAV } from '@/data/generated/nav'
 import { clearDemoAccounts, listDemoAccounts } from '@/data/demo-accounts'
 import { useSession } from '@/providers/SessionProvider'
 import { TestRoleBar } from '@/components/shell/TestRoleBar'
-import { Register } from '@/screens/auth/Register'
+import { REGISTRATION_KIND_COPY, Register } from '@/screens/auth/Register'
 import { Login } from '@/screens/auth/Login'
 import { STORAGE_KEYS } from '@/lib/storage'
 import type { Action } from '@/data/types'
@@ -284,5 +291,108 @@ describe('registration, from scratch', () => {
     await waitFor(() =>
       expect(screen.getByText(/acting:owner base:owner switchable:false/)).toBeInTheDocument()
     )
+  })
+})
+
+/** Where the router is, so a landing can be asserted rather than inferred. */
+function LocationProbe() {
+  const location = useLocation()
+  return <p data-testid="location">{location.pathname}</p>
+}
+
+describe('registration, by kind of business', () => {
+  async function fillIdentity(user: ReturnType<typeof userEvent.setup>, email: string) {
+    await user.type(screen.getByLabelText('Full Name'), 'Noura Al-Qahtani')
+    await user.type(screen.getByLabelText('Email'), email)
+    await user.type(screen.getByLabelText('Phone'), '+966 55 000 2222')
+    await user.type(screen.getByLabelText('Password'), 'a-perfectly-fine-password')
+    await user.type(screen.getByLabelText('Confirm Password'), 'a-perfectly-fine-password')
+    await user.click(screen.getByRole('checkbox'))
+  }
+
+  it('names the five kinds the contract does, and nothing else', () => {
+    expect([...ORGANIZATION_KINDS]).toEqual(['garage', 'fleet', 'insurer', 'parts_store', 'supplier'])
+    expect(organizationKind.safeParse('bank').success).toBe(false)
+    // The entry-chunk copy (`data/organization-kinds.ts`) is the contract's,
+    // id for id and home for home — the bundle budget is why it exists.
+    expect([...APP_ORGANIZATION_KINDS]).toEqual([...ORGANIZATION_KINDS])
+    expect(isOrganizationKind('fleet')).toBe(true)
+    expect(isOrganizationKind('bank')).toBe(false)
+    for (const kind of ORGANIZATION_KINDS) {
+      expect(ORGANIZATION_KIND_META[kind].home.startsWith('/')).toBe(true)
+      expect(ORGANIZATION_KIND_HOME[kind]).toBe(ORGANIZATION_KIND_META[kind].home)
+      // The screen's copy names each kind exactly as the contract does.
+      expect(REGISTRATION_KIND_COPY[kind].label).toBe(ORGANIZATION_KIND_META[kind].label)
+    }
+  })
+
+  it('offers the five kinds, with garage chosen until the registrant says otherwise', () => {
+    renderWithProviders(<Register />, { route: '/register' })
+    const group = screen.getByRole('radiogroup', { name: 'What are you registering?' })
+    expect(within(group).getAllByRole('radio').map((radio) => radio.textContent)).toEqual([
+      'Garage',
+      'Fleet operator',
+      'Insurance company',
+      'Spare parts store',
+      'Supplier',
+    ])
+    expect(screen.getByRole('radio', { name: 'Garage' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByLabelText('Garage name')).toBeInTheDocument()
+    // A car owner is pointed at the directory rather than offered a tenant.
+    expect(screen.getByRole('link', { name: 'Find a garage and register with it' })).toHaveAttribute(
+      'href',
+      '/find-a-garage'
+    )
+  })
+
+  it('registers a fleet operator as the owner of its own fleet account and lands on the fleet', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <>
+        <Register />
+        <RoleProbe />
+        <LocationProbe />
+      </>,
+      { route: '/register' }
+    )
+    await user.click(screen.getByRole('radio', { name: 'Fleet operator' }))
+    expect(screen.getByRole('radio', { name: 'Fleet operator' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.queryByLabelText('Garage name')).toBeNull()
+    await user.type(screen.getByLabelText('Fleet company name'), 'Riyadh Logistics')
+    await fillIdentity(user, 'noura@example.sa')
+    await user.click(screen.getByRole('button', { name: 'Register' }))
+
+    await waitFor(() => expect(listDemoAccounts()).toHaveLength(1))
+    expect(listDemoAccounts()[0]).toMatchObject({
+      email: 'noura@example.sa',
+      role: 'owner',
+      organizationKind: 'fleet',
+      organizationName: 'Riyadh Logistics',
+    })
+    await waitFor(() =>
+      expect(screen.getByText(/acting:owner base:owner switchable:false/)).toBeInTheDocument()
+    )
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/fleet-management'))
+  })
+
+  it('records a garage, the default, when the chooser is left alone', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<Register />, { route: '/register' })
+    await fillIdentity(user, 'garage@example.sa')
+    await user.click(screen.getByRole('button', { name: 'Register' }))
+    await waitFor(() => expect(listDemoAccounts()).toHaveLength(1))
+    expect(listDemoAccounts()[0]).toMatchObject({ role: 'owner', organizationKind: 'garage' })
+  })
+
+  it('sends an owner to the screen its kind of business exists for', () => {
+    expect(destinationFor('owner')).toBe('/dashboard')
+    expect(destinationFor('owner', 'garage')).toBe('/dashboard')
+    expect(destinationFor('owner', 'fleet')).toBe('/fleet-management')
+    expect(destinationFor('owner', 'insurer')).toBe('/insurance-claims')
+    expect(destinationFor('owner', 'parts_store')).toBe('/spare-parts')
+    expect(destinationFor('owner', 'supplier')).toBe('/supplier-portal')
+    // The portal roles keep their own doors whatever the organization is.
+    expect(destinationFor('customer', 'fleet')).toBe('/customer-portal')
+    expect(destinationFor('technician', 'insurer')).toBe('/technician-portal')
   })
 })

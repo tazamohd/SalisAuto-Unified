@@ -24,6 +24,7 @@ import { PublicCareers } from '../public/Careers'
 import { PublicCompanyStory } from '../public/CompanyStory'
 import { PublicComparePlans } from '../public/ComparePlans'
 import { PublicContact } from '../public/Contact'
+import { FindGarage } from '../public/FindGarage'
 import { PublicCookiePolicy } from '../public/CookiePolicy'
 import { PublicCRM } from '../public/CRM'
 import { PublicCustomerPortal } from '../public/CustomerPortalPage'
@@ -74,6 +75,7 @@ export const SCREENS: DomainScreens = {
   'PublicPortal.CompanyStory': pub(PublicCompanyStory),
   'PublicPortal.ComparePlans': pub(PublicComparePlans),
   'PublicPortal.Contact': pub(PublicContact),
+  'PublicPortal.FindGarage': pub(FindGarage),
   'PublicPortal.CRM': pub(PublicCRM),
   'PublicPortal.CustomerPortal': pub(PublicCustomerPortal),
   'PublicPortal.FAQ': pub(PublicFaq),
