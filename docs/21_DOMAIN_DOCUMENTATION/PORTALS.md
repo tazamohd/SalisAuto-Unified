@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 17 screens, 37 API endpoints and 1 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 33 screens, 37 API endpoints and 1 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -122,31 +122,46 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D-CustomerApp.Appointments | `/customer-app/appointments` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Garage | `/customer-app/garage` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Home | `/customer-app/home` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Insurance | `/customer-app/insurance` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Loans | `/customer-app/loans` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApp.Marketplace | `/customer-app/marketplace` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApp.Notifications | `/customer-app/notifications` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApp.Orders | `/customer-app/orders` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Profile | `/customer-app/profile` | customer-app | **mock** | yes | yes | yes | verified | yes |
+| D-CustomerApp.ServiceTracking | `/customer-app/service-tracking` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | yes | verified | yes |
 | D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | verified | yes |
-| D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
-| D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
 | D-ProcurementPortal | `/procurement-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-ProcurementPortal.Requisitions | `/procurement-portal/requisitions` | portal | yes | yes | yes | yes | verified | yes |
 | D-SupplierPortal | `/supplier-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-SupplierPortal.Orders | `/supplier-portal/orders` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal | `/technician-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | verified | yes |
+| F-070 | `/vendor-supplier-portal` | app | yes | yes | yes | yes | verified | yes |
 | F-095 | `/technician-portal-profile` | app | yes | yes | yes | — | verified | yes |
 | F-107 | `/technician-app-profile` | app | yes | yes | yes | — | verified | yes |
+| F-108 | `/client-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-111 | `/client-portal-invoices` | app | yes | yes | yes | yes | verified | yes |
+| F-112 | `/client-portal-profile` | app | yes | yes | yes | yes | verified | yes |
+| F-113 | `/client-portal-service-history` | app | yes | yes | yes | yes | verified | yes |
+| F-114 | `/client-portal-live-tracking` | app | yes | yes | yes | yes | verified | yes |
+| F-115 | `/client-portal-reminders` | app | yes | yes | yes | yes | verified | yes |
+| F-116 | `/client-portal-review-chat` | app | yes | yes | yes | yes | verified | yes |
+| F-118 | `/customer-app-booking` | app | yes | yes | yes | yes | verified | yes |
+| F-119 | `/customer-app-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-120 | `/customer-app-payments` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **2 of 17 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 33 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **25 of 37 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

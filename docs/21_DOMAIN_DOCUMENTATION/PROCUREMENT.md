@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 3 screens, 64 API endpoints and 3 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 12 screens, 64 API endpoints and 3 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -196,8 +196,17 @@ stateDiagram-v2
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-PurchaseOrder | `/purchase-order` | app | yes | yes | yes | yes | verified | yes |
+| F-068 | `/suppliers` | app | yes | yes | yes | yes | verified | yes |
+| F-069 | `/purchase-orders` | app | yes | yes | yes | yes | verified | yes |
+| F-079 | `/purchase-agent-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-080 | `/purchase-agent-tasks` | app | yes | yes | yes | yes | verified | yes |
 | F-082 | `/purchase-agent-payments` | app | yes | yes | yes | yes | verified | yes |
+| F-083 | `/purchase-agent-delivery` | app | yes | yes | yes | yes | verified | yes |
+| F-084 | `/purchase-agent-orders` | app | yes | yes | yes | yes | verified | yes |
 | F-085 | `/purchase-agent-suppliers` | app | yes | yes | yes | yes | verified | yes |
+| F-087 | `/purchase-agent-price-compare` | app | yes | yes | yes | yes | verified | yes |
+| F-088 | `/purchase-agent-tracking` | app | yes | yes | yes | yes | verified | yes |
+| F-089 | `/purchase-agent-reports` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

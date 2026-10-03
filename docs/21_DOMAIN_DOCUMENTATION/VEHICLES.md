@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 11 screens, 18 API endpoints and 1 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 13 screens, 18 API endpoints and 1 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -109,6 +109,7 @@ stateDiagram-v2
 | D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
 | D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
 | F-024 | `/vehicle-health-monitoring` | app | yes | yes | yes | yes | verified | yes |
 | F-026 | `/vehicle-storage` | app | yes | yes | yes | yes | verified | yes |
 | F-027 | `/vin-decoder` | app | yes | yes | yes | yes | verified | yes |
@@ -116,6 +117,7 @@ stateDiagram-v2
 | F-031 | `/loaner-vehicles` | app | yes | yes | yes | yes | verified | yes |
 | F-039 | `/predictive-maintenance` | app | yes | yes | yes | yes | verified | yes |
 | F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-125 | `/portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

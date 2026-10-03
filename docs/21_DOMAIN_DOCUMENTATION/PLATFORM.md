@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 42 screens, 214 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 73 screens, 214 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -317,10 +317,18 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-Integrations | `/integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Login | `/login` | auth | **mock** | — | — | — | verified | yes |
 | D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
+| D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
+| D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
 | D-NotificationCenter | `/notification-center` | app | yes | yes | yes | yes | verified | yes |
 | D-OEMIntegrations | `/oemintegrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Organizations | `/organizations` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsNetwork | `/parts-network` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Incoming | `/parts-network/incoming` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Members | `/parts-network/members` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Orders | `/parts-network/orders` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Quotations | `/parts-network/quotations` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Requests | `/parts-network/requests` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
 | D-Profile | `/profile` | app | yes | yes | yes | yes | verified | yes |
@@ -340,22 +348,45 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
 | D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
+| F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
+| F-002 | `/welcome-page` | app | yes | yes | yes | yes | verified | yes |
+| F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
 | F-040 | `/oem-software-subscriptions` | app | yes | yes | yes | yes | verified | yes |
+| F-071 | `/parts-network-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-073 | `/parts-network-my-requests` | app | yes | yes | yes | yes | verified | yes |
+| F-074 | `/parts-network-incoming-requests` | app | yes | yes | yes | yes | verified | yes |
+| F-081 | `/purchase-agent-quotations` | app | yes | yes | yes | yes | verified | yes |
+| F-122 | `/portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-126 | `/portal-communications` | app | yes | yes | yes | yes | verified | yes |
 | F-138 | `/staff-performance-review` | app | yes | yes | yes | yes | verified | yes |
+| F-161 | `/cost-centers` | app | yes | yes | yes | yes | verified | yes |
+| F-167 | `/accounting-integration` | app | yes | yes | yes | yes | verified | yes |
+| F-181 | `/notifications` | app | yes | yes | yes | yes | verified | yes |
+| F-182 | `/compliance-management` | app | yes | yes | yes | yes | verified | yes |
+| F-186 | `/safety-incidents` | app | yes | yes | yes | yes | verified | yes |
+| F-187 | `/environmental-compliance` | app | yes | yes | yes | yes | verified | yes |
+| F-189 | `/equipment-calibration` | app | yes | yes | yes | yes | verified | yes |
 | F-190 | `/franchise-management` | app | yes | yes | yes | yes | verified | yes |
 | F-191 | `/globalization-layer` | app | yes | yes | yes | — | verified | yes |
+| F-192 | `/multi-location-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-219 | `/document-management` | app | yes | yes | yes | yes | verified | yes |
 | F-221 | `/data-import-export` | app | yes | yes | yes | yes | verified | yes |
 | F-222 | `/data-backup` | app | yes | yes | yes | — | verified | yes |
+| F-224 | `/user-profile` | app | yes | yes | yes | yes | verified | yes |
+| F-225 | `/system-settings` | app | yes | yes | yes | — | verified | yes |
+| F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
+| F-228 | `/security-settings` | app | yes | yes | yes | — | verified | yes |
+| F-229 | `/role-management` | app | yes | yes | yes | yes | verified | yes |
+| F-233 | `/dashboard-widgets` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **17 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **20 of 73 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **151 of 214 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`templateStatus`, `franchiseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **11 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **14 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

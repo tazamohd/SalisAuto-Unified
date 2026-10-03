@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 41 screens, 193 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 49 screens, 193 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -365,11 +365,14 @@ stateDiagram-v2
 | D-WorkshopQC | `/workshop-qc` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopSignature | `/workshop-signature` | app | yes | yes | yes | yes | verified | yes |
 | F-013 | `/appointment-reminders` | app | yes | yes | yes | yes | verified | yes |
+| F-014 | `/calendar` | app | yes | yes | yes | yes | verified | yes |
 | F-015 | `/workshop-calendar` | app | yes | yes | yes | yes | verified | yes |
 | F-016 | `/ai-scheduling` | app | yes | yes | yes | yes | verified | yes |
 | F-017 | `/smart-assignment` | app | yes | yes | yes | yes | verified | yes |
 | F-018 | `/routing-optimizer` | app | yes | yes | yes | yes | verified | yes |
+| F-021 | `/vehicle-inspections` | app | yes | yes | yes | yes | verified | yes |
 | F-022 | `/vehicle-checklist` | app | yes | yes | yes | yes | verified | yes |
+| F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
 | F-032 | `/towing-assistance` | app | yes | yes | yes | yes | verified | yes |
 | F-033 | `/towing-services` | app | yes | yes | yes | yes | verified | yes |
 | F-035 | `/digital-vehicle-walkaround` | app | yes | yes | yes | yes | verified | yes |
@@ -378,15 +381,20 @@ stateDiagram-v2
 | F-042 | `/service-templates` | app | yes | yes | yes | yes | verified | yes |
 | F-043 | `/service-bay-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-044 | `/live-service-tracking` | app | yes | yes | yes | yes | verified | yes |
+| F-045 | `/quality-control` | app | yes | yes | yes | yes | verified | yes |
 | F-046 | `/computer-vision-qc` | app | yes | yes | yes | yes | verified | yes |
 | F-049 | `/video-estimates` | app | yes | yes | yes | yes | verified | yes |
 | F-057 | `/smart-parts-recommender` | app | yes | yes | yes | yes | verified | yes |
 | F-058 | `/smart-parts-recommendations` | app | yes | yes | yes | yes | verified | yes |
 | F-090 | `/technician-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-091 | `/technician-portal-my-jobs` | app | yes | yes | yes | yes | verified | yes |
+| F-097 | `/technician-portal-guides` | app | yes | yes | yes | yes | verified | yes |
 | F-102 | `/technician-mobile` | app | yes | yes | yes | yes | verified | yes |
+| F-103 | `/technician-app-home` | app | yes | yes | yes | yes | verified | yes |
 | F-104 | `/technician-app-jobs` | app | yes | yes | yes | yes | verified | yes |
 | F-110 | `/client-portal-appointments` | app | yes | yes | yes | yes | verified | yes |
+| F-123 | `/portal-appointments` | app | yes | yes | yes | yes | verified | yes |
+| F-188 | `/iso-quality-management` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

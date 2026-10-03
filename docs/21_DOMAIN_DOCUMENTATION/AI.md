@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 15 screens, 54 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 18 screens, 54 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
 
 
 ## Actors
@@ -136,10 +136,13 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | yes | verified | yes |
 | D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | yes | verified | yes |
 | D-WorkflowBuilder | `/workflow-builder` | app | yes | yes | yes | yes | verified | yes |
+| F-067 | `/intelligent-price-optimizer` | app | yes | yes | yes | yes | verified | yes |
+| F-202 | `/emerging-technologies` | app | yes | yes | yes | yes | verified | yes |
+| F-203 | `/next-gen-technologies` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **4 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **4 of 18 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **39 of 54 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`pendingActionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 18 screens, 151 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 23 screens, 151 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -275,8 +275,13 @@ stateDiagram-v2
 | D-Technicians | `/technicians` | app | yes | yes | yes | yes | verified | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | yes | yes | yes | yes | verified | yes |
 | F-092 | `/technician-portal-time-clock` | app | yes | yes | yes | — | verified | yes |
+| F-093 | `/technician-portal-parts` | app | yes | yes | yes | yes | verified | yes |
+| F-094 | `/technician-portal-documentation` | app | yes | yes | yes | yes | verified | yes |
 | F-096 | `/technician-portal-attendance` | app | yes | yes | yes | yes | verified | yes |
+| F-098 | `/technician-portal-software` | app | yes | yes | yes | yes | verified | yes |
+| F-099 | `/technician-management` | app | yes | yes | yes | yes | verified | yes |
 | F-100 | `/technician-leaderboards` | app | yes | yes | yes | yes | verified | yes |
+| F-101 | `/technician-performance` | app | yes | yes | yes | yes | verified | yes |
 | F-105 | `/technician-app-clock` | app | yes | yes | yes | — | verified | yes |
 | F-134 | `/productivity-tracker` | app | yes | yes | yes | yes | verified | yes |
 | F-135 | `/hr-management` | app | yes | yes | yes | yes | verified | yes |
