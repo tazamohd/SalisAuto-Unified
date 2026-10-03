@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-162 behavioural use cases.
+154 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -109,16 +109,8 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-INSPECTION-FINDINGS-ID-MEDIA | POST /inspection-findings/:id/media | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/inspection.ts` |
 | UC-POST-INSURANCE-CLAIMS | POST /insurance-claims | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-claims.ts` |
 | UC-POST-INSURANCE-CLAIMS-ID-APPROVE | POST /insurance-claims/:id/approve | owner, accountant, test | insurance:a | yes | — | — | yes | `server/src/routes/insurance-claims.ts` |
-| UC-POST-INSURANCE-CLAIMS-ID-AUTHORIZE | POST /insurance-claims/:id/authorize | owner, accountant, test | insurance:a | yes | — | — | yes | `server/src/routes/insurance-incidents.ts` |
-| UC-POST-INSURANCE-CLAIMS-ID-EVENTS | POST /insurance-claims/:id/events | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-incidents.ts` |
 | UC-POST-INSURANCE-CLAIMS-ID-PAY | POST /insurance-claims/:id/pay | accountant, test | insurance:e | — | — | — | — | `server/src/routes/insurance-claims.ts` |
 | UC-POST-INSURANCE-CLAIMS-ID-REJECT | POST /insurance-claims/:id/reject | owner, accountant, test | insurance:a | — | — | — | — | `server/src/routes/insurance-claims.ts` |
-| UC-POST-INSURANCE-CLAIMS-ID-SUPPLEMENTS | POST /insurance-claims/:id/supplements | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-incidents.ts` |
-| UC-POST-INSURANCE-INCIDENTS | POST /insurance-incidents | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-incidents.ts` |
-| UC-POST-INSURANCE-INCIDENTS-ID-CLAIMS | POST /insurance-incidents/:id/claims | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-incidents.ts` |
-| UC-POST-INSURANCE-INCIDENTS-ID-EVENTS | POST /insurance-incidents/:id/events | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-incidents.ts` |
-| UC-POST-INSURANCE-INCIDENTS-ID-PARTIES | POST /insurance-incidents/:id/parties | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/insurance-incidents.ts` |
-| UC-POST-INSURANCE-SUPPLEMENTS-ID-RESPOND | POST /insurance-supplements/:id/respond | owner, accountant, test | insurance:a | — | — | — | yes | `server/src/routes/insurance-incidents.ts` |
 | UC-POST-INTEGRATIONS-OEM-SUBSCRIPTIONS | POST /integrations/oem-subscriptions | owner, superadmin, test | settings:c | — | — | — | — | `server/src/routes/oem-subscriptions.ts` |
 | UC-PATCH-INTEGRATIONS-OEM-SUBSCRIPTIONS-ID | PATCH /integrations/oem-subscriptions/:id | owner, superadmin, manager, test | settings:e | — | — | — | — | `server/src/routes/oem-subscriptions.ts` |
 | UC-POST-INVENTORY-ID-MOVEMENT | POST /inventory/:id/movement | owner, manager, parts, procurement, test | inventory:e | — | yes | — | yes | `server/src/routes/inventory.ts` |
