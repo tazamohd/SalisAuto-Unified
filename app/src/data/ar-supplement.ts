@@ -2446,6 +2446,12 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Filing against": "تقديم ضد",
   "No incidents are recorded. File without a link, or record one on the Incidents tab.":
     "لا توجد حوادث مسجّلة. قدّم بدون ربط، أو سجّل حادثًا من تبويب الحوادث.",
+  "No claims yet": "لا توجد مطالبات بعد",
+  "Claims filed on your cover appear here with their current status.":
+    "تظهر هنا المطالبات المقدَّمة على تأمينك مع حالتها الحالية.",
+  "Incidents recorded against your vehicles appear here.":
+    "تظهر هنا الحوادث المسجّلة على مركباتك.",
+  "Next update due": "موعد التحديث القادم",
 
   // ── screens/insurance/ProductBrowsing.tsx ─────────────────────────────────────
   "No policies to show": "لا توجد وثائق لعرضها",

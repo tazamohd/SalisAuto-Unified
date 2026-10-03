@@ -29,7 +29,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 55,
-    "crudRead": 252,
+    "crudRead": 251,
     "crudUpdate": 53,
     "crudDelete": 38,
     "unregisteredDesigns": 0,
@@ -1940,7 +1940,6 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
-        "insurancePolicies",
         "jobs",
         "loanContracts"
       ],
@@ -2162,13 +2161,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "appointments",
-        "insurancePolicies",
-        "vehicles"
+        "video-estimates"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -2608,7 +2605,6 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "insurancePolicies",
         "jobs",
         "loanContracts"
       ],
