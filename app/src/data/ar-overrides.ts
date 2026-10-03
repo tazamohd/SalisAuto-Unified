@@ -1,50 +1,9 @@
-// Hand-maintained Arabic supplement, merged OVER the generated `AR` dictionary.
-//
-// `AR` (src/data/generated/ar.ts) is regenerated from the design bundle and must
-// not be hand-edited. This file is where translations the generator never
-// produced — or produced badly — live. PreferencesProvider builds its lookup as
-// `{ ...AR, ...AR_OVERRIDES }`, so an entry here WINS over the generated one,
-// letting us both fill gaps and correct a bad generated string.
-//
-// Keep it aligned with `scripts/check-i18n.mjs`: that gate reports every literal
-// translation key with no Arabic, and each one belongs here until it exits clean.
-//
-// House terms, kept consistent with ar.ts: bay = خليج, receipt = سند قبض,
-// post/posting (ledger) = ترحيل, lead = عميل محتمل, requisition = طلب شراء,
-// estimate = عرض سعر. Brand names, env vars and units (SALIS AUTO, SAR,
-// VITE_API_URL, YYYY-MM, ZATCA, OBD, IFRS, API) are left verbatim.
 export const AR_OVERRIDES: Record<string, string> = {
-  // ── Account deletion (App Store 5.1.1(v), 2026-09) ─────────────────────────
-  "Delete account": "حذف الحساب",
-  "Delete my account": "حذف حسابي",
-  "Permanently delete my account": "حذف حسابي نهائياً",
-  "Enter your password to confirm": "أدخل كلمة المرور للتأكيد",
-  "Deleting your account signs you out on every device, stops notifications, and erases your name, email and password from it. It cannot be undone.":
-    "حذف حسابك يسجّل خروجك من جميع الأجهزة، ويوقف الإشعارات، ويمحو اسمك وبريدك الإلكتروني وكلمة المرور منه. لا يمكن التراجع عن ذلك.",
-  "Your workshop keeps the records it must keep, such as invoices and your service history. To have those removed, ask your workshop.":
-    "تحتفظ ورشتك بالسجلات التي يلزمها الاحتفاظ بها، مثل الفواتير وسجل الصيانة. لإزالتها، تواصل مع ورشتك.",
-  "This demo has no account to delete.": "لا يوجد حساب لحذفه في هذا العرض التجريبي.",
-  "Your account was not deleted": "لم يُحذف حسابك",
-  "You have been signed out on every device.": "تم تسجيل خروجك من جميع الأجهزة.",
-  "That password is incorrect.": "كلمة المرور غير صحيحة.",
-  "You are the only owner of this workshop. Make another user an owner before deleting your account.":
-    "أنت المالك الوحيد لهذه الورشة. اجعل مستخدماً آخر مالكاً قبل حذف حسابك.",
-  "Your account could not be deleted.": "تعذّر حذف حسابك.",
-
-  // ── Push notifications opt-in (MB2, 2026-09) ───────────────────────────────
-  "Get workshop alerts on this phone": "استلم تنبيهات الورشة على هذا الجوال",
-  "We will tell you when a job, appointment, invoice or stock item needs you. The alert only says what kind of update it is — the details stay inside the app.":
-    "سننبهك عندما يحتاجك أمر عمل أو موعد أو فاتورة أو صنف في المخزون. يذكر التنبيه نوع التحديث فقط، وتبقى التفاصيل داخل التطبيق.",
-  "You can change this any time in Settings.": "يمكنك تغيير ذلك في أي وقت من الإعدادات.",
-  "Allow notifications": "السماح بالإشعارات",
-  "Not now": "ليس الآن",
-  "Alerts about jobs, appointments, invoices and stock, once you allow them. The alert names the kind of update, never its details — those open inside the app after you sign in.":
-    "تنبيهات عن أوامر العمل والمواعيد والفواتير والمخزون بعد أن تسمح بها. يذكر التنبيه نوع التحديث فقط دون تفاصيله، وتُفتح التفاصيل داخل التطبيق بعد تسجيل الدخول.",
-
   // ── MB3: camera capture, barcode and VIN scanning (2026-09) ─────────────────
   "Camera access is off": "الوصول إلى الكاميرا متوقف",
   "Turn on camera access for SALIS AUTO in your device settings, then try again.": "فعّل الوصول إلى الكاميرا لتطبيق SALIS AUTO من إعدادات جهازك، ثم حاول مرة أخرى.",
   "Allow camera access": "السماح بالوصول إلى الكاميرا",
+  "Not now": "ليس الآن",
   "SALIS AUTO uses the camera to photograph the vehicle, so its condition is on record with the job. Photos go only to this job card.": "يستخدم SALIS AUTO الكاميرا لتصوير المركبة، ليُوثَّق وضعها مع أمر العمل. تُحفظ الصور في بطاقة العمل هذه فقط.",
   "SALIS AUTO uses the camera to read a barcode or VIN label, so you do not have to type it. Nothing is recorded or saved from the camera while scanning.": "يستخدم SALIS AUTO الكاميرا لقراءة الباركود أو ملصق رقم الهيكل (VIN) حتى لا تضطر إلى كتابته. لا يُسجَّل ولا يُحفظ أي شيء من الكاميرا أثناء المسح.",
   "Could not take the photo": "تعذّر التقاط الصورة",
@@ -475,6 +434,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "AI-Powered": "مدعوم بالذكاء الاصطناعي",
   "AI-Powered Pricing": "تسعير بالذكاء الاصطناعي",
   "AI-optimized pricing based on market data": "تسعير مُحسَّن بالذكاء الاصطناعي بناءً على بيانات السوق",
+  "AI-powered pricing optimization for services": "تحسين الأسعار بالذكاء الاصطناعي للخدمات",
   "ALL": "الكل",
   "ANY": "أي",
   "API access": "الوصول إلى واجهة برمجة التطبيقات",
@@ -500,6 +460,8 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Account added": "تمت إضافة الحساب",
   "Account created": "تم إنشاء الحساب",
   "Account deleted": "تم حذف الحساب",
+  "Account details": "تفاصيل الحساب",
+  "Account details and preferences": "تفاصيل الحساب والتفضيلات",
   "Account listing with balances and date filters": "قائمة الحسابات بالأرصدة وتصفية التواريخ",
   "Accountant — محاسب": "محاسب",
   "Accounting Integration": "تكامل المحاسبة",
@@ -653,6 +615,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Analytics & insights": "التحليلات والرؤى",
   "Analytics Overview": "نظرة عامة على التحليلات",
   "Analytics and insight across the business": "التحليلات والرؤى عبر الأعمال",
+  "Analytics overview and module status": "نظرة عامة على التحليلات وحالة الوحدات",
   "Android 8.0 (API 26)": "أندرويد 8.0 (API 26)",
   "Android App": "تطبيق أندرويد",
   "Android Native Shell": "واجهة Android الأصلية",
@@ -959,6 +922,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Calibration": "المعايرة",
   "Calibration Records": "سجلات المعايرة",
   "Calibration schedules and equipment compliance": "جداول المعايرة وامتثال المعدات",
+  "Calibration tracking and scheduling": "تتبّع المعايرة وجدولتها",
   "Call Center Agent — موظف مركز الاتصال": "موظف مركز الاتصال",
   "Call Us": "اتصل بنا",
   "Call logging": "تسجيل المكالمات",
@@ -1226,7 +1190,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Credit": "ائتمان",
   "Creditor": "الدائن",
   "Critical/High": "حرج/عالي",
-  "Cross-entity search queries the server. Connect a live API to search customers, vehicles, job cards, invoices and parts.": "البحث الشامل يستعلم من الخادم. اتصل بواجهة API فعلية للبحث في العملاء والمركبات وبطاقات العمل والفواتير والقطع.",
   "Cross-location performance overview": "نظرة عامة على الأداء عبر المواقع",
   "Cross-module analytics": "تحليلات متعددة الوحدات",
   "Cross-module distributions over live data": "توزيعات متعددة الوحدات على بيانات فعلية",
@@ -1488,6 +1451,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Environmental Compliance": "الامتثال البيئي",
   "Environmental Metrics": "المقاييس البيئية",
   "Environmental standards and sustainability tracking": "المعايير البيئية وتتبّع الاستدامة",
+  "Environmental tracking": "التتبّع البيئي",
   "Equipment Calibration": "معايرة المعدات",
   "Equipment Purchases": "شراء المعدات",
   "Equipment Register": "سجل المعدات",
@@ -1611,8 +1575,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Field": "الحقل",
   "Fields": "الحقول",
   "Figures derive from the chart of accounts": "تُشتق الأرقام من دليل الحسابات",
-  "Figures on the live panels are sample data.": "الأرقام على اللوحات الحية بيانات نموذجية.",
-  "Figures on this page are sample data.": "الأرقام في هذه الصفحة بيانات نموذجية.",
   "File": "ملف",
   "File a Claim": "تقديم مطالبة",
   "File exceeds maximum size of": "الملف يتجاوز الحد الأقصى للحجم",
@@ -1872,6 +1834,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Interaction history & debug view": "سجل التفاعلات وعرض التصحيح",
   "Interactive 3D Parts": "قطع ثلاثية الأبعاد تفاعلية",
   "Interactive Analytics": "تحليلات تفاعلية",
+  "Interactive business intelligence dashboard": "لوحة معلومات ذكاء الأعمال التفاعلية",
   "Interactive map renders with API key": "تعرض الخريطة التفاعلية بمفتاح API",
   "Interactive models": "نماذج تفاعلية",
   "Interior": "الداخلية",
@@ -2136,6 +2099,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "ML Fraud Detection": "كشف الاحتيال بالتعلم الآلي",
   "ML Models": "نماذج التعلم الآلي",
   "ML-Based Monitoring": "مراقبة بالتعلم الآلي",
+  "MOQ": "الحد الأدنى للطلب",
   "Madinah · Branch 03": "المدينة المنورة · الفرع ٠٣",
   "Main": "رئيسي",
   "Main navigation": "التنقل الرئيسي",
@@ -2187,6 +2151,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Median turnaround": "وسيط زمن الإنجاز",
   "Medium severity": "شدة متوسطة",
   "Member": "العضو",
+  "Membership": "العضوية",
   "Memory": "الذاكرة",
   "Mention": "إشارة",
   "Mentions": "الإشارات",
@@ -2351,6 +2316,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "No audit entries": "لا بنود تدقيق",
   "No authenticator is enrolled in this build. Code issued locally": "لا مطبّق مصادقة مسجّل في هذه النسخة. أُصدر الرمز محليًا",
   "No auto-reorder rules configured": "لا قواعد إعادة طلب تلقائية مُهيّأة",
+  "No auto-reorder rules exist yet": "لا توجد قواعد إعادة طلب تلقائية بعد",
   "No backups found": "لم يُعثر على نُسخ احتياطية",
   "No backups taken yet": "لم تُؤخذ نُسخ احتياطية بعد",
   "No bank accounts found": "لم يتم العثور على حسابات بنكية",
@@ -2826,6 +2792,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Overview of B2B parts network activity": "نظرة عامة على نشاط شبكة قطع الغيار B2B",
   "Overview of chat support performance": "نظرة عامة على أداء دعم المحادثة",
   "Overview of emerging technology features": "نظرة عامة على ميزات التقنيات الناشئة",
+  "Overview of portal activity and quick actions": "نظرة عامة على نشاط البوابة والإجراءات السريعة",
   "Owner / CEO — المالك": "المالك",
   "Owner equity accounts and reserves": "حسابات حقوق ملكية المالك والاحتياطيات",
   "Owns one floor and everything on it. Approves to SAR 50,000": "يملك أرضية واحدة وكل ما عليها. يعتمد حتى SAR 50,000",
@@ -2860,6 +2827,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Parties": "الأطراف",
   "Partner Accounts": "حسابات الشركاء",
   "Partner capital contributions drawings and balances": "مساهمات رأس مال الشركاء والمسحوبات والأرصدة",
+  "Partner capital contributions, drawings and balances": "مساهمات رأس مال الشركاء والمسحوبات والأرصدة",
   "Partner garages appear here once they join the supply network.": "تظهر ورش الشركاء هنا بمجرد انضمامهم لشبكة التوريد.",
   "Partner warehouse locations and stock levels appear here.": "تظهر مواقع مستودعات الشركاء ومستويات المخزون هنا.",
   "Partner warehouses, fulfilment and shipment tracking": "مستودعات الشركاء وتنفيذ الطلبات وتتبّع الشحنات",
@@ -2884,6 +2852,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Parts catalog": "كتالوج القطع",
   "Parts issued straight onto the job card": "قطع تُصرف مباشرة على بطاقة العمل",
   "Parts issued to job": "صُرفت قطع للمهمة",
+  "Parts marketplace": "سوق قطع الغيار",
   "Parts network requests": "طلبات شبكة القطع",
   "Parts ordered through the network": "القطع المطلوبة عبر الشبكة",
   "Parts procurement": "شراء القطع",
@@ -2947,6 +2916,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Permissions": "الصلاحيات",
   "Persist this definition and reuse it later": "احفظ هذا التعريف لإعادة استخدامه لاحقًا",
   "Personal": "شخصي",
+  "Personal Information": "المعلومات الشخصية",
   "Personal information and account details": "المعلومات الشخصية وتفاصيل الحساب",
   "Personal preferences and account configuration": "التفضيلات الشخصية وإعدادات الحساب",
   "Personal preferences and notifications": "التفضيلات الشخصية والإشعارات",
@@ -3064,6 +3034,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Profit": "الربح",
   "Profit Analysis": "تحليل الأرباح",
   "Profit By Category": "الأرباح حسب الفئة",
+  "Profit breakdown by service and period": "تفصيل الأرباح حسب الخدمة والفترة",
   "Profit by Service": "الربح حسب الخدمة",
   "Profit by Service — This Month": "الربح حسب الخدمة — هذا الشهر",
   "Profit by Service — This Quarter": "الربح حسب الخدمة — هذا الربع",
@@ -3205,6 +3176,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Registration submitted": "تم إرسال التسجيل",
   "Registry": "السجل",
   "Regulatory compliance tracking and audits": "تتبّع الامتثال التنظيمي والتدقيقات",
+  "Regulatory tracking": "التتبّع التنظيمي",
   "Reinventing auto service for the AI era.": "إعادة تعريف خدمة السيارات لعصر الذكاء الاصطناعي.",
   "Rejection failed": "فشل الرفض",
   "Rejection reason": "سبب الرفض",
@@ -3292,6 +3264,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Revenue Heatmap": "خريطة حرارية للإيرادات",
   "Revenue Impact": "الأثر على الإيرادات",
   "Revenue MTD": "الإيرادات منذ بداية الشهر",
+  "Revenue and expense breakdown with net profit": "تفصيل الإيرادات والمصروفات مع صافي الربح",
   "Revenue by Invoice Status": "الإيرادات حسب حالة الفاتورة",
   "Revenue sparkline": "مخطط الإيرادات",
   "Revenue trend chart": "مخطط اتجاه الإيرادات",
@@ -3683,6 +3656,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Standard operational and financial reports": "التقارير التشغيلية والمالية القياسية",
   "Standard rate (ZATCA)": "المعدل الأساسي (هيئة الزكاة)",
   "Standards & Certifications": "المعايير والشهادات",
+  "Standards certification and audit tracking": "تتبّع المعايير والشهادات والتدقيق",
   "Stands where the customer stands. Prices the estimate. To SAR 5,000": "يقف حيث يقف العميل. ويسعّر عرض السعر. حتى SAR 5,000",
   "Start Import": "بدء الاستيراد",
   "Start a new claim": "ابدأ مطالبة جديدة",
@@ -3853,6 +3827,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Technician — فني": "فني",
   "Technologies": "التقنيات",
   "Technology": "التقنية",
+  "Technology Overview": "نظرة عامة على التقنيات",
   "Technology Roadmap": "خارطة طريق التقنية",
   "Technology Systems": "أنظمة التقنية",
   "Technology roadmap and innovation pipeline": "خارطة طريق التقنية ومسار الابتكار",
@@ -4506,6 +4481,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Zoom out": "تصغير",
   "a biometric plugin and a decision about what it may unlock": "إضافة للقياسات الحيوية وقرار بما يُسمح لها بفتحه",
   "a local store for records and a sync layer to reconcile them": "مخزن محلي للسجلات وطبقة مزامنة توفّق بينها",
+  "a push plugin plus Firebase and Apple push credentials": "إضافة للإشعارات مع بيانات اعتماد Firebase وApple",
   "accounting, CRM, HR, procurement, and the customer, technician, supplier": "والمحاسبة، وإدارة العملاء، والموارد البشرية، والمشتريات، وبوابات العميل والفني والمورّد",
   "across branches": "عبر الفروع",
   "active": "نشط",
@@ -4638,6 +4614,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "order": "الطلب",
   "own jobs": "مهامه هو",
   "parts below reorder level": "قطع تحت مستوى إعادة الطلب",
+  "parts would trigger a rule today, judged against their reorder points.": "قطع ستُفعّل قاعدة اليوم، مقيسة مقابل حدود إعادة طلبها.",
   "per month, excluding VAT": "شهريًا، غير شاملة ضريبة القيمة المضافة",
   "per standing": "حسب المكانة",
   "per year · 15% off the monthly": "سنويًا · خصم ١٥٪ عن الشهري",
@@ -4788,6 +4765,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Month to date": "منذ بداية الشهر",
   "Loading the balance sheet…": "جارٍ تحميل الميزانية العمومية…",
   "No accounts of this type": "لا حسابات من هذا النوع",
+  "Operating, investing and financing activity": "أنشطة التشغيل والاستثمار والتمويل",
   "Loading the ledger…": "جارٍ تحميل دفتر الأستاذ…",
   "Loading the income statement…": "جارٍ تحميل قائمة الدخل…",
   "Loading the trial balance…": "جارٍ تحميل ميزان المراجعة…",
@@ -5169,7 +5147,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "No data source for sent requests yet": "لا يوجد مصدر بيانات للطلبات المُرسلة بعد",
   "No data source for the member directory yet": "لا يوجد مصدر بيانات لدليل الأعضاء بعد",
   "Orders placed with other network members would live in a partsNetworkOrders collection the API does not serve yet, so none are shown rather than fabricated ones.": "الطلبات المُقدَّمة إلى أعضاء الشبكة الآخرين كانت ستكون ضمن مجموعة بيانات partsNetworkOrders التي لا تقدمها واجهة البرمجة بعد، لذا لا تُعرض أي طلبات بدلاً من اختلاقها.",
-  "Parts Network has no data source yet": "شبكة قطع الغيار ليس لها مصدر بيانات بعد",
   "Requests from other network members would live in a partsNetworkIncomingRequests collection the API does not serve yet, so none are shown rather than fabricated ones.": "الطلبات الواردة من أعضاء الشبكة الآخرين كانت ستكون ضمن مجموعة بيانات partsNetworkIncomingRequests التي لا تقدمها واجهة البرمجة بعد، لذا لا تُعرض أي طلبات بدلاً من اختلاقها.",
   "Requests sent to other network members would live in a partsNetworkRequests collection the API does not serve yet, so none are shown rather than fabricated ones.": "الطلبات المُرسلة إلى أعضاء الشبكة الآخرين كانت ستكون ضمن مجموعة بيانات partsNetworkRequests التي لا تقدمها واجهة البرمجة بعد، لذا لا تُعرض أي طلبات بدلاً من اختلاقها.",
   "Compare quotes received from the network": "قارن العروض الواردة من الشبكة",
@@ -5221,6 +5198,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   // Technician Portal-App / Client Portal / Portal misc screens.
   "Recent Activity has no data source yet": "لا يوجد مصدر بيانات للنشاط الأخير بعد",
   "Loading your service...": "جارٍ تحميل خدمتك...",
+  "Phone, national ID, loyalty tier, visit count and preferred branch are not recorded by any system this API exposes.": "الهاتف ورقم الهوية الوطنية ومستوى الولاء وعدد الزيارات والفرع المفضل غير مسجلة في أي نظام تعرضه واجهة البرمجة هذه.",
   "Completed service timeline": "الجدول الزمني للخدمات المكتملة",
   "Loading service history...": "جارٍ تحميل سجل الخدمة...",
   "No completed service yet": "لا توجد خدمة مكتملة بعد",
@@ -5228,14 +5206,12 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Current stock levels": "مستويات المخزون الحالية",
   "Loading inventory...": "جارٍ تحميل المخزون...",
   "Receiving": "قيد الاستلام",
-  "Quotations has no data source yet": "لا يوجد مصدر بيانات لعروض الأسعار بعد",
   "Job assignments, parts updates and schedule changes are not recorded by any system this API exposes.": "تكليفات المهام وتحديثات القطع وتغييرات الجدول الزمني غير مسجلة في أي نظام تعرضه واجهة البرمجة هذه.",
   "Notifications has no data source yet": "لا يوجد مصدر بيانات للإشعارات بعد",
   "No parts match this search": "لا توجد قطع مطابقة لهذا البحث",
   "Search by part number or name...": "ابحث برقم القطعة أو الاسم...",
   "Search parts by number or name": "ابحث عن القطع بالرقم أو الاسم",
   "Performance & Skills": "الأداء والمهارات",
-  "Repair Guides has no data source yet": "لا يوجد مصدر بيانات لأدلة الإصلاح بعد",
   "Employee ID, department, branch, hire date and certifications are not recorded by any system this API exposes.": "رقم الموظف والقسم والفرع وتاريخ التعيين والشهادات غير مسجلة في أي نظام تعرضه واجهة البرمجة هذه.",
   "Work Details & Certifications": "تفاصيل العمل والشهادات",
 
@@ -5247,15 +5223,9 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Message Log has no data source yet": "لا يوجد مصدر بيانات لسجل الرسائل بعد",
 
   // Wave 6 — honest-gap and real-search fixes for the admin domain screens.
-  "Advanced Settings has no data source yet": "لا يوجد مصدر بيانات للإعدادات المتقدمة بعد",
-  "Audit Log has no data source yet": "لا يوجد مصدر بيانات لسجل التدقيق بعد",
-  "System actions, login events and data changes have no collection this API serves. Nothing is shown here rather than invented entries.": "إجراءات النظام وأحداث تسجيل الدخول وتغييرات البيانات ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق إدخالات.",
   "Searching...": "جارٍ البحث...",
   "Type at least 2 characters to search": "اكتب حرفين على الأقل للبحث",
-  "Notification Center has no data source yet": "لا يوجد مصدر بيانات لمركز الإشعارات بعد",
-  "Settings has no data source yet": "لا يوجد مصدر بيانات للإعدادات بعد",
   "Subscription has no data source yet": "لا يوجد مصدر بيانات للاشتراك بعد",
-  "Users & Teams has no data source yet": "لا يوجد مصدر بيانات للمستخدمين والفرق بعد",
 
   // Honest-gap fixes for the AI Platform screens (BLK-004): Prompt Library,
   // Model Settings, Workflow Builder and Automation Rules all rendered
@@ -5367,7 +5337,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   // already covered above by PR 152's independently-converted versions
   // of those screens, which merged into main first and superseded this
   // wave's ModelSettings.tsx rewrite — see FEATUREMAP_TRIAGE.md wave 9.)
-  "AI Analytics has no data source yet": "لا يوجد مصدر بيانات لتحليلات الذكاء الاصطناعي بعد",
   // Parts Network (BLK-004) — the eight network screens, now real collections
   // instead of an honest GAP shell.
   "Accept Quotation?": "هل تريد قبول عرض السعر؟",
@@ -6590,8 +6559,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Inherited from organization": "موروث من المنشأة",
   "Recorded preference — delivery is not yet switched by this setting": "تفضيل مسجَّل — لا يتحكم هذا الإعداد بالإرسال بعد",
   "Organization-wide settings are changed by an owner.": "يغيّر المالك إعدادات المنشأة العامة.",
-  // ── end pack P ──────────────────────────────────────────────────────────────
-
   /* ── BLK-013 pack Q: platform administration (SuperAdmin, Organizations) ──
    * "Active"/"Suspended", "Users", "Branches", "Reason", "Plan" and the other
    * shared labels already have Arabic and are reused, not restated. */
@@ -6996,7 +6963,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Try a different name or specialty.": "جرّب اسمًا أو تخصصًا مختلفًا.",
   "Create one with New Task; it lands in To Do.": "أنشئ مهمة عبر «مهمة جديدة»؛ ستظهر في «للتنفيذ».",
   "Tasks appear here once someone creates one.": "تظهر المهام هنا بعد أن ينشئها أحد.",
-  // ── end pack U ──
   /* ── a6-defects/minors ── */
   "Settings needs the API": "تتطلب الإعدادات واجهة API",
   "Advanced Settings needs the API": "تتطلب الإعدادات المتقدمة واجهة API",
@@ -7417,6 +7383,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Suppliers will appear once they are registered.": "سيظهر الموردون بمجرد تسجيلهم.",
   // ── NS6 · advanced pricing, partners, workflow, external integrations ──
   // ContractManagement
+  "Vendor contracts and agreements": "عقود الموردين والاتفاقيات",
   "No contracts": "لا توجد عقود",
   "Contract records are read from the API.": "تُقرأ سجلات العقود من الـ API.",
   "Search contracts…": "بحث في العقود…",
@@ -7428,6 +7395,11 @@ export const AR_OVERRIDES: Record<string, string> = {
   "expired": "منتهي",
   "cancelled": "ملغى",
   // DynamicPricing
+  "Market-based pricing adjustments": "تعديلات الأسعار المبنية على السوق",
+  "No pricing rules": "لا توجد قواعد تسعير",
+  "Pricing records are read from the API.": "تُقرأ سجلات الأسعار من الـ API.",
+  "Search pricing…": "بحث في الأسعار…",
+  "No pricing records found.": "لم يتم العثور على سجلات أسعار.",
   "Failed to load pricing": "فشل تحميل الأسعار",
   "Part Name": "اسم القطعة",
   "Base (SAR)": "الأساس (ر.س)",
@@ -7567,4 +7539,23 @@ export const AR_OVERRIDES: Record<string, string> = {
   "low_stock": "مخزون منخفض",
   "out_of_stock": "غير متوفر",
   "on_order": "قيد الطلب",
+
+  // ── Mobile batch 10: push opt-in, device registration, account deletion ──
+  "Delete account": "حذف الحساب",
+  "Delete my account": "حذف حسابي",
+  "Permanently delete my account": "حذف حسابي نهائياً",
+  "Enter your password to confirm": "أدخل كلمة المرور للتأكيد",
+  "Deleting your account signs you out on every device, stops notifications, and erases your name, email and password from it. It cannot be undone.": "حذف حسابك يسجّل خروجك من جميع الأجهزة، ويوقف الإشعارات، ويمحو اسمك وبريدك الإلكتروني وكلمة المرور منه. لا يمكن التراجع عن ذلك.",
+  "Your workshop keeps the records it must keep, such as invoices and your service history. To have those removed, ask your workshop.": "تحتفظ ورشتك بالسجلات التي يلزمها الاحتفاظ بها، مثل الفواتير وسجل الصيانة. لإزالتها، تواصل مع ورشتك.",
+  "This demo has no account to delete.": "لا يوجد حساب لحذفه في هذا العرض التجريبي.",
+  "Your account was not deleted": "لم يُحذف حسابك",
+  "You have been signed out on every device.": "تم تسجيل خروجك من جميع الأجهزة.",
+  "That password is incorrect.": "كلمة المرور غير صحيحة.",
+  "You are the only owner of this workshop. Make another user an owner before deleting your account.": "أنت المالك الوحيد لهذه الورشة. اجعل مستخدماً آخر مالكاً قبل حذف حسابك.",
+  "Your account could not be deleted.": "تعذّر حذف حسابك.",
+  "Get workshop alerts on this phone": "استلم تنبيهات الورشة على هذا الجوال",
+  "We will tell you when a job, appointment, invoice or stock item needs you. The alert only says what kind of update it is — the details stay inside the app.": "سننبهك عندما يحتاجك أمر عمل أو موعد أو فاتورة أو صنف في المخزون. يذكر التنبيه نوع التحديث فقط، وتبقى التفاصيل داخل التطبيق.",
+  "You can change this any time in Settings.": "يمكنك تغيير ذلك في أي وقت من الإعدادات.",
+  "Allow notifications": "السماح بالإشعارات",
+  "Alerts about jobs, appointments, invoices and stock, once you allow them. The alert names the kind of update, never its details — those open inside the app after you sign in.": "تنبيهات عن أوامر العمل والمواعيد والفواتير والمخزون بعد أن تسمح بها. يذكر التنبيه نوع التحديث فقط دون تفاصيله، وتُفتح التفاصيل داخل التطبيق بعد تسجيل الدخول.",
 }

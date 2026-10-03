@@ -24,8 +24,8 @@ const rows = vi.hoisted(() => ({
   receipts: [] as Record<string, unknown>[],
   journalEntries: [] as Record<string, unknown>[],
   bankStatements: [] as Record<string, unknown>[],
-  cashFlowStatement: [] as Record<string, unknown>[],
   savedReports: [] as Record<string, unknown>[],
+  cashFlowStatement: [] as Record<string, unknown>[],
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -165,7 +165,6 @@ beforeEach(() => {
   rows.receipts = []
   rows.journalEntries = []
   rows.bankStatements = []
-  rows.cashFlowStatement = []
   rows.savedReports = []
 })
 
@@ -395,42 +394,45 @@ describe('IncomeStatement — trialBalance accounts', () => {
 
 // ── CashFlowStatement ────────────────────────────────────────────────────────
 //
-// Cash flow entries are their own collection (`cashFlowStatement`, the
-// `cash_flow_entries` table), each one classified operating, investing or
-// financing when it is recorded. The fixture build has no such rows, so it
-// names the missing source; the live build lists what the server returns and
-// sums nothing itself.
+// This used to be the one report a live API could not fix: no schema field
+// classified a journal entry as operating, investing or financing, so the gap
+// stood regardless of `isLive`. That is no longer true. `cashFlowStatement` is
+// a served collection (`finance/cash-flow`) and its rows carry `activityType`,
+// so the classification the gap note described now exists and is rendered.
+// What stays asserted either way is the rule the original pair protected: with
+// no data the screen names the gap and invents nothing.
 
-describe('CashFlowStatement — reads cashFlowStatement', () => {
-  it('fixture: names the missing data source, invents no line items', async () => {
+describe('CashFlowStatement — activity classification', () => {
+  it('fixture: names the gap, invents no line items', async () => {
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')
     renderScreen(CashFlowStatement, { role: 'accountant' })
-    expect(screen.getByText(/Connect the API/)).toBeInTheDocument()
+    // The gap note names the collection that would fill it, so a reader knows
+    // what to connect rather than only that something is missing.
+    expect(screen.getByText(/no data source yet/i)).toBeInTheDocument()
     expect(screen.getByText('cashFlowStatement')).toBeInTheDocument()
     expect(screen.queryByText('Operating Activities')).not.toBeInTheDocument()
     expect(screen.queryByText(/SAR/)).not.toBeInTheDocument()
   })
 
-  it('live: lists the entries the server classified, with their own amounts', async () => {
+  it('live: renders the served rows under their real activity classification', async () => {
     flags.live = true
     rows.cashFlowStatement = [
-      {
-        _id: '01JXCASH000000000000000001',
-        id: '01JXCASH000000000000000001',
-        activityType: 'investing',
-        category: 'Lift purchase',
-        amountHalalas: -4_500_000,
-        entryDate: '2026-07-14',
-        description: 'Two-post lift, bay 3',
-        reference: 'PO-0311',
-        notes: null,
-      },
+      { _id: '01JX0000000000000000000011', id: 'CF-0001', activityType: 'operating',
+        category: 'Service revenue collected', amountHalalas: 120_000_00,
+        entryDate: '2026-09-01', description: 'September receipts', reference: 'JE-0901', notes: null },
+      { _id: '01JX0000000000000000000012', id: 'CF-0002', activityType: 'investing',
+        category: 'Equipment purchase', amountHalalas: -45_000_00,
+        entryDate: '2026-09-04', description: 'Alignment rig', reference: 'JE-0904', notes: null },
     ]
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')
     renderScreen(CashFlowStatement, { role: 'accountant' })
-    expect(screen.getAllByText('Lift purchase').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('investing').length).toBeGreaterThan(0)
-    expect(screen.queryByText(/Connect the API/)).not.toBeInTheDocument()
+    expect(screen.getByText('Service revenue collected')).toBeInTheDocument()
+    expect(screen.getByText('Equipment purchase')).toBeInTheDocument()
+    // The classification itself — the thing that did not exist when this
+    // describe block was written — reaches the page, one badge per activity.
+    expect(screen.getByText('operating')).toBeInTheDocument()
+    expect(screen.getByText('investing')).toBeInTheDocument()
+    expect(screen.queryByText(/no data source yet/i)).not.toBeInTheDocument()
   })
 })
 

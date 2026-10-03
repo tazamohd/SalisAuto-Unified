@@ -789,7 +789,7 @@ export const SCREENS: readonly ScreenMeta[] = [
     "name": "PublicPortal.FindGarage",
     "route": "/find-a-garage",
     "hasMobile": false,
-    "purpose": "Public website — find a garage near you (directory and map)"
+    "purpose": "Public website — find a workshop on the map and register with it"
   },
   {
     "name": "PublicPortal.Fleet",
