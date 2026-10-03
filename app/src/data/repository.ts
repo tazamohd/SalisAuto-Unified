@@ -4237,8 +4237,22 @@ export interface CustomerInsuranceOverview {
   canFileClaim: false
 }
 
+/** What the customer types when recording an incident. No `customerId`: the
+ *  server stamps the session's linked customer. */
+export interface CustomerIncidentInput {
+  occurredAt: string
+  location?: string
+  city?: string
+  description: string
+  incidentType?: string
+  faultStatus?: string
+  reportSource?: string
+  reportReference?: string
+}
+
 export interface CustomerInsuranceApi {
   overview(): Promise<CustomerInsuranceOverview>
+  recordIncident(input: CustomerIncidentInput): Promise<CustomerIncidentView>
 }
 
 export function createCustomerInsuranceApi(baseUrl: string): CustomerInsuranceApi {
@@ -4246,6 +4260,12 @@ export function createCustomerInsuranceApi(baseUrl: string): CustomerInsuranceAp
   return {
     async overview() {
       return request<CustomerInsuranceOverview>(`${root}/customer-app/insurance`)
+    },
+    async recordIncident(input) {
+      return request<CustomerIncidentView>(`${root}/customer-app/insurance/incidents`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
     },
   }
 }

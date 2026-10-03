@@ -2437,6 +2437,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Loading incidents...": "جارٍ تحميل الحوادث…",
   "Insurance incidents": "حوادث التأمين",
   "No incidents yet": "لا توجد حوادث بعد",
+  "Tell us what happened. The workshop and your insurer review this record; it does not file a claim.":
+    "أخبرنا بما حدث. تراجع الورشة وشركة التأمين هذا السجل؛ لا يُقدَّم بحثًا عن مطالبة.",
+  "Describe what happened": "صف ما حدث",
   "No providers to show": "لا يوجد مزوّدون لعرضهم",
   "Loading providers...": "جارٍ تحميل المزوّدين…",
   "Insurance providers": "مزوّدو التأمين",

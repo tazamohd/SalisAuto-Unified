@@ -652,3 +652,115 @@ describe('insurance: the customer sees only their own cover, claims and incident
     expect((await call(app, 'GET', '/customer-app/insurance', await token('technician'))).statusCode).toBe(403)
   })
 })
+
+/* ══════════════════════════════════════════════ insurance incident filing */
+
+describe('insurance incidents: the customer records what happened on their own account', () => {
+  interface CreatedIncident {
+    id: string
+    incidentNumber: string
+    occurredAt: string
+    location: string | null
+    city: string | null
+    description: string
+    incidentType: string
+    faultStatus: string
+    reportSource: string
+    reportReference: string | null
+  }
+
+  const body = {
+    occurredAt: '2026-09-01T10:15:00.000Z',
+    location: 'Parking garage, King Fahd Road',
+    city: 'Riyadh',
+    description: 'Rear bumper scrape while reversing out of a bay.',
+    incidentType: 'collision' as const,
+  }
+
+  async function storedIncidents(): Promise<Record<string, unknown>[]> {
+    return (await withAuthPlane(admin.db, (tx) =>
+      tx.execute(sql`select * from insurance_incidents order by created_at`),
+    )) as unknown as Record<string, unknown>[]
+  }
+
+  async function storedEvents(): Promise<Record<string, unknown>[]> {
+    return (await withAuthPlane(admin.db, (tx) =>
+      tx.execute(sql`select * from insurance_case_events order by created_at`),
+    )) as unknown as Record<string, unknown>[]
+  }
+
+  it("Ahmed records an incident: 201, an INS-INC number, his customer id stamped, and a customer case event", async () => {
+    const res = await call(app, 'POST', '/customer-app/insurance/incidents', await ahmedToken(), body)
+    expect(res.statusCode, res.body).toBe(201)
+    const created = res.json() as CreatedIncident
+    expect(created.incidentNumber).toMatch(/^INS-INC-\d{4}$/)
+    expect(created.incidentNumber).not.toBe('INS-INC-0001')
+    expect(created.description).toBe(body.description)
+    expect(created.incidentType).toBe('collision')
+    /* Fault defaults to `unknown`: the customer reports the event, not an
+     * adjudication. Report source defaults to `manual`. */
+    expect(created.faultStatus).toBe('unknown')
+    expect(created.reportSource).toBe('manual')
+
+    const rows = await storedIncidents()
+    const stored = rows.find((r) => r.id === created.id)
+    expect(stored?.customer_id).toBe(ahmed.customerId)
+    expect(stored?.incident_number).toBe(created.incidentNumber)
+
+    const events = await storedEvents()
+    const event = events.find((r) => r.incident_id === created.id)
+    expect(event?.event_type).toBe('incident_recorded')
+    expect(event?.source).toBe('customer')
+
+    /* The overview now shows it to Ahmed and to nobody else. */
+    const overview = await call(app, 'GET', '/customer-app/insurance', await ahmedToken())
+    const overviewBody = overview.json() as { incidents: { incidentNumber: string }[] }
+    expect(overviewBody.incidents.map((i) => i.incidentNumber)).toContain(created.incidentNumber)
+
+    const fatima = await call(app, 'GET', '/customer-app/insurance', await fatimaToken())
+    expect(fatima.body).not.toContain(created.incidentNumber)
+  })
+
+  it('ignores a customerId in the body — the schema is strict and the session stamps the owner', async () => {
+    const res = await call(app, 'POST', '/customer-app/insurance/incidents', await ahmedToken(), {
+      ...body,
+      customerId: fatima.customerId,
+    })
+    /* `.strict()`: an unknown key is refused outright rather than silently
+     * trusted. The stricter answer, and the one that cannot be talked into
+     * writing another customer's row. */
+    expect(res.statusCode, res.body).toBe(400)
+  })
+
+  it('refuses staff holding portalcustomer:v without a self scope', async () => {
+    for (const role of ['owner', 'manager', 'test'] as const) {
+      const res = await call(app, 'POST', '/customer-app/insurance/incidents', await token(role), body)
+      expect(res.statusCode, `${role}: ${res.body}`).toBe(403)
+    }
+  })
+
+  it('refuses a customer account with no customer-record link', async () => {
+    const res = await call(app, 'POST', '/customer-app/insurance/incidents', await token('customer'), body)
+    expect(res.statusCode, res.body).toBe(403)
+    const parsed = res.json() as { error: { message: string } }
+    expect(parsed.error.message).toMatch(/not linked to a customer record/i)
+  })
+
+  it('refuses a role without the customer-portal grant', async () => {
+    const res = await call(app, 'POST', '/customer-app/insurance/incidents', await token('technician'), body)
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('refuses an empty description and a missing occurredAt', async () => {
+    const noDescription = await call(app, 'POST', '/customer-app/insurance/incidents', await ahmedToken(), {
+      ...body,
+      description: '   ',
+    })
+    expect(noDescription.statusCode).toBe(400)
+
+    const noWhen = await call(app, 'POST', '/customer-app/insurance/incidents', await ahmedToken(), {
+      description: 'Something happened.',
+    })
+    expect(noWhen.statusCode).toBe(400)
+  })
+})
