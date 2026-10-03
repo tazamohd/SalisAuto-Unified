@@ -55,24 +55,24 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Capability | Screens | Data-backed | Loading | Error | Empty | Arabic verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | 49 | 49 | 49 | 49 | 49 | 49 |
+| CAP-WORKSHOP | 48 | 44 | 44 | 44 | 44 | 48 |
 | CAP-CUSTOMERS | 5 | 5 | 5 | 5 | 5 | 5 |
-| CAP-VEHICLES | 13 | 13 | 13 | 13 | 13 | 13 |
-| CAP-INVENTORY | 15 | 15 | 15 | 15 | 15 | 15 |
-| CAP-PROCUREMENT | 12 | 12 | 12 | 12 | 12 | 12 |
-| CAP-BILLING | 10 | 10 | 10 | 10 | 10 | 10 |
-| CAP-ACCOUNTING | 31 | 31 | 31 | 31 | 28 | 31 |
-| CAP-HR | 23 | 23 | 23 | 23 | 21 | 23 |
-| CAP-CRM | 24 | 24 | 24 | 24 | 24 | 24 |
+| CAP-VEHICLES | 16 | 12 | 12 | 12 | 12 | 16 |
+| CAP-INVENTORY | 13 | 13 | 13 | 13 | 13 | 13 |
+| CAP-PROCUREMENT | 14 | 14 | 14 | 14 | 14 | 14 |
+| CAP-BILLING | 8 | 8 | 8 | 8 | 8 | 8 |
+| CAP-ACCOUNTING | 32 | 32 | 32 | 32 | 29 | 32 |
+| CAP-HR | 24 | 24 | 24 | 24 | 22 | 24 |
+| CAP-CRM | 29 | 24 | 24 | 24 | 24 | 29 |
 | CAP-REPORTING | 16 | 16 | 16 | 16 | 16 | 16 |
 | CAP-GOVERNANCE | 2 | 2 | 2 | 2 | 2 | 2 |
-| CAP-PORTALS | 33 | 32 | 33 | 33 | 31 | 33 |
-| CAP-AI | 18 | 14 | 14 | 14 | 16 | 18 |
-| CAP-PLATFORM | 73 | 53 | 59 | 53 | 55 | 73 |
+| CAP-PORTALS | 42 | 39 | 40 | 40 | 38 | 42 |
+| CAP-AI | 24 | 14 | 14 | 14 | 16 | 24 |
+| CAP-PLATFORM | 77 | 53 | 59 | 53 | 55 | 77 |
 | CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 19 |
 | CAP-WEBSITE | 40 | 1 | 1 | 1 | 1 | 40 |
 | CAP-CUSTOMERAPP | 0 | 0 | 0 | 0 | 0 | 0 |
-| CAP-DESIGNSYSTEM | 48 | 1 | 23 | 1 | 23 | 48 |
+| CAP-DESIGNSYSTEM | 22 | 0 | 22 | 0 | 22 | 22 |
 
 ## Full registry
 

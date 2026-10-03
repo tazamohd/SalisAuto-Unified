@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { useJobStage } from './useJobStage'
@@ -73,6 +74,14 @@ function verdictOf(severity: InspectionSeverity): Verdict {
 
 export function WorkshopInspection() {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3): recording a finding, editing its severity and
+   * notes, and attaching media are all `jobcards:e` on the server
+   * (`routes/inspection.ts` — creation included; there is no `jobcards:c`
+   * route here). Verdict and submit controls are hidden, not disabled, from a
+   * role without the grant; `stage.mayAdvance` still carries the live-API
+   * half of the check for roles that hold it. */
+  const { can } = useSession()
+  const mayInspect = can('jobcards', 'e')
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -270,6 +279,7 @@ export function WorkshopInspection() {
                     <div key={item} className="border-b border-border py-2 last:border-b-0">
                       <div className="flex items-center gap-2.5">
                         <span className="flex-1 text-[13px] text-body">{t(item)}</span>
+                        {mayInspect ? (
                         <div
                           role="radiogroup"
                           aria-label={`${t(item)} — ${t(category.label)}`}
@@ -297,6 +307,7 @@ export function WorkshopInspection() {
                             onSelect={() => void setVerdict(category.label, item, 'na')}
                           />
                         </div>
+                        ) : null}
                         {finding ? (
                           <button
                             type="button"
@@ -310,7 +321,7 @@ export function WorkshopInspection() {
                         ) : null}
                       </div>
 
-                      {isFail ? (
+                      {isFail && mayInspect ? (
                         <div className="flex flex-wrap gap-1 pt-1.5 ps-0">
                           {FAIL_SEVERITIES.map((s) => (
                             <button
@@ -335,7 +346,7 @@ export function WorkshopInspection() {
                         <FindingDetails
                           finding={finding}
                           media={evidenceMedia}
-                          disabled={!stage.mayAdvance}
+                          disabled={!stage.mayAdvance || !mayInspect}
                           onSaveNotes={(patch) => void saveNotes(finding, patch)}
                         />
                       ) : null}
@@ -348,15 +359,17 @@ export function WorkshopInspection() {
         })}
       </div>
 
-      <Button
-        size="lg"
-        className="w-full max-w-[400px] self-end"
-        onClick={() => void submit()}
-        disabled={stageBusy(stage)}
-      >
-        <Icon name="CheckCircle" size={18} />
-        {t(stageLabel(stage, 'Submit Inspection'))}
-      </Button>
+      {mayInspect ? (
+        <Button
+          size="lg"
+          className="w-full max-w-[400px] self-end"
+          onClick={() => void submit()}
+          disabled={stageBusy(stage)}
+        >
+          <Icon name="CheckCircle" size={18} />
+          {t(stageLabel(stage, 'Submit Inspection'))}
+        </Button>
+      ) : null}
     </div>
   )
 }

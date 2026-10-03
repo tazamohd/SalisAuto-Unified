@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 48 screens, 0 API endpoints and 0 entities, gated by the `ui`, `featuremap` screen domain.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 22 screens, 0 API endpoints and 0 entities, gated by the `ui`, `featuremap` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -70,37 +70,10 @@ _No lifecycle in the contract belongs to this domain._
 | D-UI.Modals.Status | `/ui/modals/status` | reference | **mock** | yes | — | yes | verified | yes |
 | D-UI.TableView | `/ui/table-view` | reference | **mock** | yes | — | yes | verified | yes |
 | D-UI.TimelineView | `/ui/timeline-view` | reference | **mock** | yes | — | yes | verified | yes |
-| F-025 | `/vehicle-tracking` | app | **mock** | — | — | — | verified | yes |
-| F-029 | `/fleet-tracking` | app | **mock** | — | — | — | verified | yes |
-| F-034 | `/telematics-integration` | app | **mock** | — | — | — | verified | yes |
-| F-036 | `/license-plate-recognition` | app | **mock** | — | — | — | verified | yes |
-| F-050 | `/video-consultations` | app | **mock** | — | — | — | verified | yes |
-| F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | verified | yes |
-| F-144 | `/wearable-integration` | app | **mock** | — | — | — | verified | yes |
-| F-175 | `/social-media-integration` | app | **mock** | — | — | — | verified | yes |
-| F-176 | `/social-media-monitoring` | app | **mock** | — | — | — | verified | yes |
-| F-177 | `/google-my-business` | app | **mock** | — | — | — | verified | yes |
-| F-204 | `/io-t-dashboard` | app | **mock** | — | — | — | verified | yes |
-| F-205 | `/edge-computing` | app | **mock** | — | — | — | verified | yes |
-| F-206 | `/digital-twin-viewer` | app | **mock** | — | — | — | verified | yes |
-| F-207 | `/drone-inspection` | app | **mock** | — | — | — | verified | yes |
-| F-208 | `/ar-repair-guide` | app | **mock** | — | — | — | verified | yes |
-| F-209 | `/ar-overlay` | app | **mock** | — | — | — | verified | yes |
-| F-210 | `/vr-showroom` | app | **mock** | — | — | — | verified | yes |
-| F-211 | `/blockchain-service-history` | app | **mock** | — | — | — | verified | yes |
-| F-212 | `/smart-contracts` | app | **mock** | — | — | — | verified | yes |
-| F-213 | `/quantum-computing` | app | **mock** | — | — | — | verified | yes |
-| F-214 | `/sustainable-energy-monitoring` | app | **mock** | — | — | — | verified | yes |
-| F-215 | `/digital-signage` | app | **mock** | — | — | — | verified | yes |
-| F-217 | `/security-cameras` | app | **mock** | — | — | — | verified | yes |
-| F-218 | `/mobile-device-management` | app | **mock** | — | — | — | verified | yes |
-| F-220 | `/document-ocr` | app | **mock** | — | — | — | verified | yes |
-| F-234 | `/sms-integration` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **47 of 48 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **25 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **22 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 
 ## Evidence
 

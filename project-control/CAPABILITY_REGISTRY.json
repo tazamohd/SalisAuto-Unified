@@ -263,7 +263,7 @@
         "API-TOWTRUCKS-GETEXPORT",
         "API-GET-VIDEO-ESTIMATES"
       ],
-      "screenCount": 49,
+      "screenCount": 48,
       "screens": [
         "D-AppointmentCalendar",
         "D-Appointments",
@@ -291,10 +291,10 @@
         "F-018",
         "F-021",
         "F-022",
-        "F-023",
         "F-032",
         "F-033",
         "F-035",
+        "F-036",
         "F-037",
         "F-038",
         "F-042",
@@ -307,15 +307,14 @@
         "F-058",
         "F-090",
         "F-091",
-        "F-097",
         "F-102",
-        "F-103",
         "F-104",
-        "F-110",
-        "F-123",
-        "F-188"
+        "F-188",
+        "F-207",
+        "F-208",
+        "F-209"
       ],
-      "dataBackedScreens": 49,
+      "dataBackedScreens": 44,
       "entities": [
         "appointments",
         "cannedJobs",
@@ -456,23 +455,26 @@
         "API-VINDECODES-GETEXPORT",
         "API-GET-VIN-DECODES-SUMMARY"
       ],
-      "screenCount": 13,
+      "screenCount": 16,
       "screens": [
         "D-FleetContract",
         "D-FleetManagement",
         "D-VehicleDetail",
         "D-Vehicles",
         "F-020",
+        "F-023",
         "F-024",
+        "F-025",
         "F-026",
         "F-027",
+        "F-029",
         "F-030",
         "F-031",
+        "F-034",
         "F-039",
-        "F-109",
-        "F-125"
+        "F-211"
       ],
-      "dataBackedScreens": 13,
+      "dataBackedScreens": 12,
       "entities": [
         "vehicles",
         "vinDecodes"
@@ -582,7 +584,7 @@
         "API-WORKSHOPTOOLS-GETEXPORT",
         "API-GET-WORKSHOP-TOOLS-SUMMARY"
       ],
-      "screenCount": 15,
+      "screenCount": 13,
       "screens": [
         "D-Inventory",
         "F-054",
@@ -596,11 +598,9 @@
         "F-064",
         "F-065",
         "F-066",
-        "F-086",
-        "F-106",
         "F-232"
       ],
-      "dataBackedScreens": 15,
+      "dataBackedScreens": 13,
       "entities": [
         "parts",
         "reorderRules",
@@ -709,22 +709,24 @@
         "API-PURCHASETASKS-POSTBULK-UPDATE",
         "API-PURCHASETASKS-GETEXPORT"
       ],
-      "screenCount": 12,
+      "screenCount": 14,
       "screens": [
         "D-PurchaseOrder",
         "F-068",
         "F-069",
         "F-079",
         "F-080",
+        "F-081",
         "F-082",
         "F-083",
         "F-084",
         "F-085",
+        "F-086",
         "F-087",
         "F-088",
         "F-089"
       ],
-      "dataBackedScreens": 12,
+      "dataBackedScreens": 14,
       "entities": [
         "partsNetworkQuotes",
         "purchaseOrders",
@@ -811,7 +813,7 @@
         "API-GET-ZATCA-SUBMISSIONS",
         "API-POST-ZATCA-SUBMISSIONS-DRAIN"
       ],
-      "screenCount": 10,
+      "screenCount": 8,
       "screens": [
         "D-InvoiceCreate",
         "D-InvoiceDetail",
@@ -820,11 +822,9 @@
         "D-Payments",
         "D-Receipts",
         "F-053",
-        "F-124",
-        "F-152",
         "F-166"
       ],
-      "dataBackedScreens": 10,
+      "dataBackedScreens": 8,
       "entities": [
         "invoiceLines",
         "invoices",
@@ -983,7 +983,7 @@
         "API-SAVEDREPORTS-POSTBULK-UPDATE",
         "API-SAVEDREPORTS-GETEXPORT"
       ],
-      "screenCount": 31,
+      "screenCount": 32,
       "screens": [
         "D-BankReconciliation",
         "D-ChartOfAccounts",
@@ -997,6 +997,7 @@
         "F-149",
         "F-150",
         "F-151",
+        "F-152",
         "F-153",
         "F-154",
         "F-155",
@@ -1017,7 +1018,7 @@
         "F-184",
         "F-185"
       ],
-      "dataBackedScreens": 31,
+      "dataBackedScreens": 32,
       "entities": [
         "chartOfAccounts",
         "contractManagementTable",
@@ -1215,7 +1216,7 @@
         "API-TRAININGENROLMENTS-POSTBULK-UPDATE",
         "API-TRAININGENROLMENTS-GETEXPORT"
       ],
-      "screenCount": 23,
+      "screenCount": 24,
       "screens": [
         "D-Departments",
         "D-HRPayroll",
@@ -1226,6 +1227,7 @@
         "F-093",
         "F-094",
         "F-096",
+        "F-097",
         "F-098",
         "F-099",
         "F-100",
@@ -1241,7 +1243,7 @@
         "F-142",
         "F-143"
       ],
-      "dataBackedScreens": 23,
+      "dataBackedScreens": 24,
       "entities": [
         "employees",
         "leaveRequests",
@@ -1389,7 +1391,7 @@
         "API-POST-SUPPORT-CHAT-THREADS-ID-STATUS",
         "API-GET-SUPPORT-REPORTS-QUEUE-SUMMARY"
       ],
-      "screenCount": 24,
+      "screenCount": 29,
       "screens": [
         "D-CallCenter",
         "D-CallCenter.Logs",
@@ -1407,11 +1409,16 @@
         "F-007",
         "F-008",
         "F-010",
+        "F-050",
         "F-172",
         "F-173",
         "F-174",
+        "F-175",
+        "F-176",
+        "F-177",
         "F-179",
         "F-180",
+        "F-210",
         "F-230",
         "F-231",
         "F-235"
@@ -1643,7 +1650,7 @@
         "API-GET-TECHNICIAN-PROFILE-ME",
         "API-PATCH-TECHNICIAN-PROFILE-ME"
       ],
-      "screenCount": 33,
+      "screenCount": 42,
       "screens": [
         "D-CustomerApp.Appointments",
         "D-CustomerApp.Garage",
@@ -1659,6 +1666,8 @@
         "D-CustomerPortal",
         "D-CustomerPortal.Booking",
         "D-KioskCheckIn",
+        "D-Native.Android",
+        "D-Native.iOS",
         "D-ProcurementPortal",
         "D-ProcurementPortal.Requisitions",
         "D-SupplierPortal",
@@ -1667,8 +1676,12 @@
         "D-TechnicianPortal.JobDetail",
         "F-070",
         "F-095",
+        "F-103",
+        "F-106",
         "F-107",
         "F-108",
+        "F-109",
+        "F-110",
         "F-111",
         "F-112",
         "F-113",
@@ -1677,9 +1690,12 @@
         "F-116",
         "F-118",
         "F-119",
-        "F-120"
+        "F-120",
+        "F-123",
+        "F-124",
+        "F-125"
       ],
-      "dataBackedScreens": 32,
+      "dataBackedScreens": 39,
       "entities": [
         "clientProfiles",
         "clientReminders",
@@ -1773,7 +1789,7 @@
         "API-EMERGINGTECHNOLOGIES-POSTBULK-UPDATE",
         "API-EMERGINGTECHNOLOGIES-GETEXPORT"
       ],
-      "screenCount": 18,
+      "screenCount": 24,
       "screens": [
         "D-AgentDashboard",
         "D-AgentRegistry",
@@ -1792,7 +1808,13 @@
         "D-WorkflowBuilder",
         "F-067",
         "F-202",
-        "F-203"
+        "F-203",
+        "F-204",
+        "F-205",
+        "F-206",
+        "F-212",
+        "F-213",
+        "F-214"
       ],
       "dataBackedScreens": 14,
       "entities": [
@@ -2051,7 +2073,7 @@
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
-      "screenCount": 73,
+      "screenCount": 77,
       "screens": [
         "D-AccountLocked",
         "D-AdvancedSettings",
@@ -2065,8 +2087,6 @@
         "D-Integrations",
         "D-Login",
         "D-Maintenance",
-        "D-Native.Android",
-        "D-Native.iOS",
         "D-NotificationCenter",
         "D-OEMIntegrations",
         "D-Organizations",
@@ -2100,13 +2120,14 @@
         "F-002",
         "F-003",
         "F-040",
+        "F-052",
         "F-071",
         "F-073",
         "F-074",
-        "F-081",
         "F-122",
         "F-126",
         "F-138",
+        "F-144",
         "F-161",
         "F-167",
         "F-181",
@@ -2117,7 +2138,11 @@
         "F-190",
         "F-191",
         "F-192",
+        "F-215",
+        "F-217",
+        "F-218",
         "F-219",
+        "F-220",
         "F-221",
         "F-222",
         "F-224",
@@ -2125,7 +2150,8 @@
         "F-226",
         "F-228",
         "F-229",
-        "F-233"
+        "F-233",
+        "F-234"
       ],
       "dataBackedScreens": 53,
       "entities": [
@@ -2332,7 +2358,7 @@
       "objectiveName": "Give owners operational visibility",
       "endpointCount": 0,
       "endpoints": [],
-      "screenCount": 48,
+      "screenCount": 22,
       "screens": [
         "D-UI.ActivityFeed",
         "D-UI.AdvancedFilters",
@@ -2355,35 +2381,9 @@
         "D-UI.Modals.Lifecycle",
         "D-UI.Modals.Status",
         "D-UI.TableView",
-        "D-UI.TimelineView",
-        "F-025",
-        "F-029",
-        "F-034",
-        "F-036",
-        "F-050",
-        "F-052",
-        "F-144",
-        "F-175",
-        "F-176",
-        "F-177",
-        "F-204",
-        "F-205",
-        "F-206",
-        "F-207",
-        "F-208",
-        "F-209",
-        "F-210",
-        "F-211",
-        "F-212",
-        "F-213",
-        "F-214",
-        "F-215",
-        "F-217",
-        "F-218",
-        "F-220",
-        "F-234"
+        "D-UI.TimelineView"
       ],
-      "dataBackedScreens": 1,
+      "dataBackedScreens": 0,
       "entities": [],
       "rules": [],
       "roles": [],

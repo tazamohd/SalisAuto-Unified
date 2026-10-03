@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { isLive, RepositoryError } from '@/data/repository'
 import { fetchDeclinedJobsReport } from './api'
@@ -76,6 +77,12 @@ const REASON_LABEL: Record<string, string> = {
  *  sums `approved_later` — a customer who said no and then said yes. */
 export function DeclinedJobs() {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3): the follow-up PATCH goes through the generic
+   * `declinedJobs` collection route, registered under the `estimates` module
+   * (`server/src/registry.ts`), so updating a follow-up is `estimates:e`.
+   * The controls are hidden, not disabled, from a role without it. */
+  const { can } = useSession()
+  const mayFollowUp = can('estimates', 'e')
   const toast = useToast()
   const [filter, setFilter] = useState<'open' | 'all' | (typeof STATUS_OPTIONS)[number]>('open')
 
@@ -218,6 +225,7 @@ export function DeclinedJobs() {
                     </p>
                   </div>
 
+                  {mayFollowUp ? (
                   <div className="flex flex-shrink-0 flex-col gap-1.5">
                     <Select
                       aria-label={t('Follow-up status')}
@@ -240,6 +248,7 @@ export function DeclinedJobs() {
                       className="h-9 rounded border border-border bg-card px-2.5 text-[12px] text-heading outline-none focus:border-salis-blue focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]"
                     />
                   </div>
+                  ) : null}
                 </li>
               )
             })}
