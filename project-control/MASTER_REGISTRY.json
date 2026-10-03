@@ -28,7 +28,7 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 54,
+    "crudCreate": 55,
     "crudRead": 252,
     "crudUpdate": 53,
     "crudDelete": 38,
@@ -27125,7 +27125,7 @@
         "insurancePolicies"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": false,
         "delete": false

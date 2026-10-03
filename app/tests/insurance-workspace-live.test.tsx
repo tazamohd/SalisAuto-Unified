@@ -22,11 +22,15 @@ const claimsApi = vi.hoisted(() => ({
   respondToSupplement: vi.fn(),
 }))
 
+const createIncident = vi.hoisted(() => vi.fn())
+
 const rows = vi.hoisted(
   () =>
     ({
       insuranceClaims: [] as Record<string, unknown>[],
       insurancePolicies: [] as Record<string, unknown>[],
+      insuranceIncidents: [] as Record<string, unknown>[],
+      insuranceProviders: [] as Record<string, unknown>[],
       loanContracts: [] as Record<string, unknown>[],
       loanRepayments: [] as Record<string, unknown>[],
     }) as Record<string, Record<string, unknown>[]>,
@@ -47,6 +51,10 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
       isError: false,
       error: null,
       refetch: () => undefined,
+    }),
+    useCreate: () => ({
+      mutateAsync: createIncident,
+      isPending: false,
     }),
   }
 })
@@ -97,6 +105,11 @@ beforeEach(() => {
       status: 'active',
     },
   ]
+  createIncident.mockReset()
+  createIncident.mockResolvedValue({
+    _id: '01INC2',
+    incidentNumber: 'INS-INC-0002',
+  })
   claimsApi.submit.mockResolvedValue(submittedClaim())
   claimsApi.approve.mockResolvedValue(submittedClaim({ status: 'approved' }))
   claimsApi.reject.mockResolvedValue(submittedClaim({ status: 'rejected' }))
@@ -419,5 +432,107 @@ describe('the role gate is UX, honestly surfaced', () => {
     const table = screen.getByRole('table')
     expect(within(table).getByText('POL-2026-0003')).toBeInTheDocument()
     expect(within(table).getByText('Comprehensive')).toBeInTheDocument()
+  })
+})
+
+describe('NS7 incident and provider browse tabs', () => {
+  beforeEach(() => {
+    rows.insuranceIncidents = [
+      {
+        _id: '01INC1',
+        incidentNumber: 'INS-INC-0001',
+        occurredAt: '2026-08-01T10:00:00.000Z',
+        location: 'Car park B',
+        city: 'Riyadh',
+        description: 'Rear bumper collision.',
+        incidentType: 'collision',
+        faultStatus: 'shared',
+        reportSource: 'manual',
+        reportReference: null,
+        reportDate: null,
+        customerId: null,
+      },
+    ]
+    rows.insuranceProviders = [
+      {
+        _id: '01PRV1',
+        code: 'TAWUNIYA',
+        name: 'Tawuniya',
+        category: 'insurer',
+        deliveryMode: 'MANUAL',
+        readiness: 'UNVERIFIED',
+        capabilities: [],
+        officialUrl: null,
+        evidenceDate: null,
+        activationBlocker: 'No contract on file.',
+      },
+      {
+        _id: '01PRV2',
+        code: 'NAJM',
+        name: 'Najm',
+        category: 'najm',
+        deliveryMode: 'HANDOFF',
+        readiness: 'SANDBOX',
+        capabilities: [],
+        officialUrl: 'https://example.invalid',
+        evidenceDate: null,
+        activationBlocker: null,
+      },
+    ]
+  })
+
+  it('lists incidents with their number, type and fault on the Incidents tab', () => {
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    fireEvent.click(screen.getByRole('radio', { name: 'Incidents' }))
+    const table = screen.getByRole('table')
+    expect(within(table).getByText('INS-INC-0001')).toBeInTheDocument()
+    expect(within(table).getByText('collision')).toBeInTheDocument()
+    expect(within(table).getByText('shared')).toBeInTheDocument()
+    expect(within(table).getByText('Riyadh · Car park B')).toBeInTheDocument()
+  })
+
+  it('records an incident through the collection seam with the typed fields', async () => {
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    fireEvent.click(screen.getByRole('radio', { name: 'Incidents' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Record incident' }))
+
+    fireEvent.change(screen.getByLabelText('Occurred at'), {
+      target: { value: '2026-09-01T09:30' },
+    })
+    fireEvent.change(screen.getByLabelText('Incident type'), { target: { value: 'theft' } })
+    fireEvent.change(screen.getByLabelText('Fault'), { target: { value: 'own_fault' } })
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Jeddah' } })
+    fireEvent.change(screen.getByLabelText('Description'), {
+      target: { value: 'Mirror stolen overnight.' },
+    })
+
+    // After the form opens the toggle becomes "Close"; the remaining
+    // "Record incident" button is the submit control.
+    fireEvent.click(screen.getByRole('button', { name: 'Record incident' }))
+
+    await waitFor(() =>
+      expect(createIncident).toHaveBeenCalledWith({
+        input: expect.objectContaining({
+          incidentType: 'theft',
+          faultStatus: 'own_fault',
+          city: 'Jeddah',
+          description: 'Mirror stolen overnight.',
+          reportSource: 'manual',
+        }),
+      }),
+    )
+  })
+
+  it('lists providers with delivery mode separate from readiness', () => {
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    fireEvent.click(screen.getByRole('radio', { name: 'Providers' }))
+    const table = screen.getByRole('table')
+    expect(within(table).getByText('TAWUNIYA')).toBeInTheDocument()
+    expect(within(table).getByText('Najm')).toBeInTheDocument()
+    expect(within(table).getAllByText('MANUAL').length).toBeGreaterThan(0)
+    expect(within(table).getAllByText('UNVERIFIED').length).toBeGreaterThan(0)
+    expect(within(table).getAllByText('SANDBOX').length).toBeGreaterThan(0)
+    expect(within(table).getByText('No contract on file.')).toBeInTheDocument()
+    expect(within(table).getAllByText('HANDOFF').length).toBeGreaterThan(0)
   })
 })
