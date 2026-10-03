@@ -385,7 +385,7 @@
 | Financial Settings | `/financial-settings` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | Warranty Management | `/warranty-management` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | TESTED |
 | Contract Management | `/contract-management` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
-| Insurance Claims | `/insurance-claims` | app | insurance | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
+| Insurance Claims | `/insurance-claims` | app | insurance | DONE | DONE | PARTIAL | VERIFIED | MISSING | DONE | 5 roles | route | DATA_BACKED |
 | Marketing Hub | `/marketing-hub` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
 | Marketing Automation | `/marketing-automation` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Email Marketing Campaigns | `/email-marketing-campaigns` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |

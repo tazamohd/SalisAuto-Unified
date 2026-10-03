@@ -7362,7 +7362,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "RTL_BROKEN"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

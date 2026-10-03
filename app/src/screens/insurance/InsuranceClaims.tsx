@@ -23,6 +23,12 @@ import {
   type InsurancePolicyRow,
 } from '@/data/repository'
 import { lifecycle, claimActionFailureMessage, isSodRefusal } from './api'
+import {
+  AuthorizeRepairForm,
+  RepairAuthorizationsList,
+  RequestSupplementForm,
+  SupplementsList,
+} from './CaseActions'
 import { ConnectApi, ProvenanceNote, StatCard, StatusPill } from './bits'
 import { LoansPanel, PoliciesPanel } from './ProductBrowsing'
 
@@ -292,6 +298,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
   function done(row: InsuranceClaimRow, title: string) {
     void client.invalidateQueries({ queryKey: queryKeys.all('insuranceClaims') })
     void client.invalidateQueries({ queryKey: ['insurance', 'claims', 'summary'] })
+    void client.invalidateQueries({ queryKey: ['insurance', 'claims', 'case', claimRef] })
     toast.show({ title: t(title), description: `${row.claimNumber}` })
     onClose()
   }
@@ -302,6 +309,16 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
       description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
       error: true,
     })
+  }
+
+  /** A case-layer action (authorize / supplement / respond) succeeded: refresh
+   *  the case answers and the claims list, keep the detail open so the user
+   *  sees the new permit or supplement, and toast the server's own wording. */
+  function refreshed(title: string, description?: string) {
+    void client.invalidateQueries({ queryKey: queryKeys.all('insuranceClaims') })
+    void client.invalidateQueries({ queryKey: ['insurance', 'claims', 'summary'] })
+    void client.invalidateQueries({ queryKey: ['insurance', 'claims', 'case', claimRef] })
+    toast.show({ title: t(title), ...(description ? { description } : {}) })
   }
 
   async function approve() {
@@ -486,6 +503,35 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
                   ))}
                 </ul>
               </div>
+            ) : null}
+            <RepairAuthorizationsList authorizations={caseSummary.repairAuthorizations} />
+            <SupplementsList
+              supplements={caseSummary.supplements}
+              mayRespond={mayDecide}
+              onRefresh={() => refreshed(t('Supplement responded'))}
+              onError={(cause) => fail(cause, 'Supplement response failed')}
+            />
+          </div>
+        ) : null}
+
+        {/* NS7 case-layer actions. The server owns every gate; these forms are
+         * UX only. Authorize needs an approved claim; supplements take any
+         * open claim; the insurer respond form appears on pending supplements. */}
+        {isLive && caseSummary ? (
+          <div className="flex flex-col gap-3 pt-3">
+            {isApproved && mayApprove ? (
+              <AuthorizeRepairForm
+                claimRef={claimRef}
+                onRefreshed={() => refreshed('Repair authorized')}
+                onError={(cause) => fail(cause, 'Authorization failed')}
+              />
+            ) : null}
+            {claim.status !== 'rejected' && claim.status !== 'paid' ? (
+              <RequestSupplementForm
+                claimRef={claimRef}
+                onRefreshed={() => refreshed('Supplement submitted')}
+                onError={(cause) => fail(cause, 'Supplement failed')}
+              />
             ) : null}
           </div>
         ) : null}
