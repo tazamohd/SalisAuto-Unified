@@ -14,8 +14,8 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/bi/dashboard-widgets` | execreports:v | token | `biDashboardWidgets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/bi/dashboard-widgets` | execreports:c | token | `biDashboardWidgets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/bi/dashboard-widgets` | execreports:v | token | `biDashboardWidgets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/bi/dashboard-widgets` | execreports:c | token | `biDashboardWidgets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/bi/dashboard-widgets/:id` | execreports:d | token | `biDashboardWidgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bi/dashboard-widgets/:id` | execreports:v | token | `biDashboardWidgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/bi/dashboard-widgets/:id` | execreports:e | token | `biDashboardWidgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

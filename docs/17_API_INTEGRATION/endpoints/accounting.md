@@ -14,12 +14,12 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/accounting/coa` | accounting:v | token | `chartOfAccounts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/coa/:id` | accounting:v | token | `chartOfAccounts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/coa` | accounting:v | token | `chartOfAccounts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/coa/:id` | accounting:v | token | `chartOfAccounts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/coa/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/accounting/coa/export` | accounting:x | token | `chartOfAccounts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/contracts` | accounting:v | token | `contractManagementTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/accounting/contracts` | accounting:c | token | `contractManagementTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/coa/export` | accounting:x | token | `chartOfAccounts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/contracts` | accounting:v | token | `contractManagementTable` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/accounting/contracts` | accounting:c | token | `contractManagementTable` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/accounting/contracts/:id` | accounting:d | token | `contractManagementTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/contracts/:id` | accounting:v | token | `contractManagementTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/accounting/contracts/:id` | accounting:e | token | `contractManagementTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -27,18 +27,18 @@
 | POST | `/api/v1/accounting/contracts/bulk-delete` | accounting:d | token | `contractManagementTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/contracts/bulk-update` | accounting:e | token | `contractManagementTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/contracts/export` | accounting:x | token | `contractManagementTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/expenses` | accounting:v | token | `expenses` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/expenses` | accounting:v | token | `expenses` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/expenses/:id` | accounting:v | token | `expenses` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | token | — | — | 2 | `server/src/routes/expenses.ts` |
+| POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | token | — | — | 1 | `server/src/routes/expenses.ts` |
 | GET | `/api/v1/accounting/expenses/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | token | — | — | — | `server/src/routes/expenses.ts` |
+| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | token | — | — | 1 | `server/src/routes/expenses.ts` |
 | GET | `/api/v1/accounting/expenses/export` | accounting:x | token | `expenses` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/journal-entries` | accounting:v | token | `journalEntries` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/journal-entries` | accounting:v | token | `journalEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:v | token | `journalEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:x | token | `journalEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/partners-account` | accounting:v | token | `partnersCurrentAccount` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/accounting/partners-account` | accounting:c | token | `partnersCurrentAccount` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/partners-account` | accounting:v | token | `partnersCurrentAccount` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/accounting/partners-account` | accounting:c | token | `partnersCurrentAccount` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/accounting/partners-account/:id` | accounting:d | token | `partnersCurrentAccount` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/partners-account/:id` | accounting:v | token | `partnersCurrentAccount` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/accounting/partners-account/:id` | accounting:e | token | `partnersCurrentAccount` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -49,30 +49,30 @@
 | GET | `/api/v1/accounting/payables/summary` | accounting:v | token | — | — | 1 | `server/src/routes/payables.ts` |
 | GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | token | — | — | 1 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | token | — | — | 3 | `server/src/routes/finance-reports.ts` |
-| GET | `/api/v1/accounting/supplier-bills` | accounting:v | token | `supplierBills` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/supplier-bills` | accounting:v | token | `supplierBills` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/accounting/supplier-bills` | accounting:c | token | — | yes | 2 | `server/src/routes/payables.ts` |
-| GET | `/api/v1/accounting/supplier-bills/:id` | accounting:v | token | `supplierBills` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | token | — | — | — | `server/src/routes/payables.ts` |
+| GET | `/api/v1/accounting/supplier-bills/:id` | accounting:v | token | `supplierBills` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | token | — | — | 1 | `server/src/routes/payables.ts` |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | token | — | — | 2 | `server/src/routes/payables.ts` |
-| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | token | — | — | — | `server/src/routes/payables.ts` |
-| POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | token | — | — | — | `server/src/routes/payables.ts` |
-| GET | `/api/v1/accounting/supplier-bills/export` | accounting:x | token | `supplierBills` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/tax/return` | accounting:v | token | — | — | 3 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | token | — | — | 1 | `server/src/routes/payables.ts` |
+| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | token | — | — | 2 | `server/src/routes/payables.ts` |
+| POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | token | — | — | 2 | `server/src/routes/payables.ts` |
+| GET | `/api/v1/accounting/supplier-bills/export` | accounting:x | token | `supplierBills` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/tax/return` | accounting:v | token | — | — | 5 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/bank-statements` | accounting:v | token | `bankStatements` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bank-statements/:id` | accounting:v | token | `bankStatements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bank-statements/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/bank-statements/:id/match` | accounting:e | token | — | — | — | `server/src/routes/bank.ts` |
+| POST | `/api/v1/bank-statements/:id/match` | accounting:e | token | — | — | 2 | `server/src/routes/bank.ts` |
 | GET | `/api/v1/bank-statements/export` | accounting:x | token | `bankStatements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/equipment-warranties` | accounting:v | token | `equipmentWarranties` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/equipment-warranties` | accounting:v | token | `equipmentWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/equipment-warranties` | accounting:c | token | `equipmentWarranties` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/equipment-warranties/:id` | accounting:d | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/equipment-warranties/:id` | accounting:v | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/equipment-warranties/:id` | accounting:e | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/equipment-warranties/:id` | accounting:d | token | `equipmentWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/equipment-warranties/:id` | accounting:v | token | `equipmentWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/equipment-warranties/:id` | accounting:e | token | `equipmentWarranties` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/equipment-warranties/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/equipment-warranties/bulk-delete` | accounting:d | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/equipment-warranties/bulk-update` | accounting:e | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/equipment-warranties/export` | accounting:x | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/equipment-warranties/export` | accounting:x | token | `equipmentWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/finance/budgets` | accounting:v | token | `budgets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/finance/budgets` | accounting:c | token | `budgets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/finance/budgets/:id` | accounting:d | token | `budgets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -111,13 +111,13 @@
 | GET | `/api/v1/finance/loss-entries/export` | accounting:x | token | `lossEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/saved-reports` | accounting:v | token | `savedReports` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/saved-reports` | accounting:c | token | `savedReports` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/saved-reports/:id` | accounting:d | token | `savedReports` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/saved-reports/:id` | accounting:v | token | `savedReports` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/saved-reports/:id` | accounting:d | token | `savedReports` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/saved-reports/:id` | accounting:v | token | `savedReports` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/saved-reports/:id` | accounting:e | token | `savedReports` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/saved-reports/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/saved-reports/bulk-delete` | accounting:d | token | `savedReports` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/saved-reports/bulk-update` | accounting:e | token | `savedReports` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/saved-reports/export` | accounting:x | token | `savedReports` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/saved-reports/export` | accounting:x | token | `savedReports` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 

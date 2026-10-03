@@ -9,7 +9,7 @@
 
 # Production readiness
 
-**Sources as of:** 2026-10-02 · **12 of 15 criteria met**
+**Sources as of:** 2026-10-03 · **12 of 15 criteria met**
 
 Each criterion names the evidence that decided it. No criterion is marked met on judgement alone.
 
@@ -26,7 +26,7 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 | PR-09 | RTL hazards are at zero | yes | rtlHazards: 0 |
 | PR-10 | Arabic is verified on every screen | yes | arabicVerified: 430 of 430 |
 | PR-11 | Tablet layouts are verified | yes | tabletVerified: 430 of 430 |
-| PR-12 | Every endpoint has a test matched to it | **no** | 857 of 1180 unmatched by path |
+| PR-12 | Every endpoint has a test matched to it | **no** | 592 of 1180 unmatched by normalised path and method |
 | PR-13 | No open release blocker | yes | project-control/BLOCKERS.json |
 | PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 39 of 77 declared |
 | PR-15 | A requirements baseline exists that traces to stated business need | **no** | Requirements in this set are IMPLEMENTATION_DERIVED. No elicited baseline exists in the workspace. |

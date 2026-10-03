@@ -5359,6 +5359,96 @@
   "authenticationSurface": [
     {
       "method": "POST",
+      "path": "/api/v1/auth/2fa/enrol",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/2fa/verify",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/biometric/challenge",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/biometric/enrol",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/forgot-password",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/invite/:token",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/invite/:token/accept",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/providers",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/request-otp",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/reset-password",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/social/:provider",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/sso/callback",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/sso/start",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/verify-otp",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/public/customers/register",
       "source": "server/src/auth/routes.ts"
     },

@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-10-02
+**Sources as of:** 2026-10-03
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,18 +18,18 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 142 |
-| Documents authored by hand | 399 |
+| Documents authored by hand | 401 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 189 of 189 |
 | Relationships documented | 499 (193 FK-backed, 306 convention only) |
 | Endpoints documented | 1180 of 1180 |
-| Endpoints with a linked test | 323 of 1180 |
+| Endpoints with a linked test | 588 of 1180 |
 | Business rules documented | 53, each naming its enforcing function |
 | Lifecycles with a declared transition table | 39 of 77 |
 | Screens registered and mapped to a capability | 430 of 430 |
 | Screens wired to the live API | 301 of 430 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 430 |
-| Test suites catalogued | 421 containing 4279 cases |
+| Test suites catalogued | 425 containing 4300 cases |
 | Capabilities with no linked test suite | 3 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 2 |
@@ -52,56 +52,26 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 `appointment.APPOINTMENT_STATUS_TRANSITIONS`, `call-log.CALL_LOG_STATUS_TRANSITIONS`, `creditNote.CREDIT_NOTE_STATUS_TRANSITIONS`, `crm.CRM_TASK_STATUS_TRANSITIONS`, `debitNote.DEBIT_NOTE_STATUS_TRANSITIONS`, `declined-job.DECLINED_JOB_STATUS_TRANSITIONS`, `estimate.ESTIMATE_STATUS_TRANSITIONS`, `fleet.FLEET_CONTRACT_STATUS_TRANSITIONS`, `hr.EMPLOYMENT_STATUS_TRANSITIONS`, `hr.PAYROLL_RUN_STATUS_TRANSITIONS`, `hr.TIMESHEET_STATUS_TRANSITIONS`, `hr.LEAVE_STATUS_TRANSITIONS`, `inspection.INSPECTION_MEDIA_STAGE_TRANSITIONS`, `insurance.INSURANCE_POLICY_STATUS_TRANSITIONS`, `insurance.INSURANCE_CLAIM_STATUS_TRANSITIONS`, `invoice.INVOICE_STATUS_TRANSITIONS`, `invoice.INVOICE_ZATCA_TRANSITIONS`, `jobCard.JOB_STATUS_TRANSITIONS`, `jobCard.JOB_STAGE_TRANSITIONS`, `loan.LOAN_CONTRACT_STATUS_TRANSITIONS`, `loan.LOAN_REPAYMENT_STATUS_TRANSITIONS`, `organization.ORGANIZATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`, `procurement.SUPPLIER_STATUS_TRANSITIONS`, `procurement.REQUISITION_STATUS_TRANSITIONS`, `procurement.PURCHASE_ORDER_STATUS_TRANSITIONS`, `staff.PERFORMANCE_REVIEW_STATUS_TRANSITIONS`, `subscription.SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`, `supplierBill.SUPPLIER_BILL_STATUS_TRANSITIONS`, `time-clock.TIME_CLOCK_STATUS_TRANSITIONS`, `towing.TOW_TRANSITIONS`, `training.TRAINING_COURSE_STATUS_TRANSITIONS`, `training.TRAINING_ENROLMENT_STATUS_TRANSITIONS`, `vehicle.VEHICLE_STATUS_TRANSITIONS`, `warehouse.WAREHOUSE_ZONE_STATUS_TRANSITIONS`, `warranty.WARRANTY_STATUS_TRANSITIONS` have transition tables that a guard enforces. The other 38 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
-### 3. 41 authenticated endpoints state no permission guard in the handler
+### 3. 10 authenticated endpoints state no permission guard in the handler
 
 | Method | Path | Declared in |
 | --- | --- | --- |
-| POST | `/api/v1/auth/2fa/enrol` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/2fa/verify` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/biometric/challenge` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/biometric/enrol` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/change-password` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/forgot-password` | `server/src/auth/routes.ts` |
-| GET | `/api/v1/auth/invite/:token` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/invite/:token/accept` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/login` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/logout` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/me` | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/auth/me` | `server/src/auth/routes.ts` |
-| GET | `/api/v1/auth/providers` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/refresh` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/register` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/request-otp` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/reset-password` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/sessions` | `server/src/auth/routes.ts` |
 | DELETE | `/api/v1/auth/sessions/:id` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sessions/revoke-all` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/social/:provider` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/sso/callback` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/sso/start` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/verify-otp` | `server/src/auth/routes.ts` |
-| GET | `/api/v1/customer-app/notifications` | `server/src/routes/customer-app.ts` |
-| POST | `/api/v1/customer-app/notifications/:id/read` | `server/src/routes/customer-app.ts` |
-| POST | `/api/v1/customer-app/notifications/read-all` | `server/src/routes/customer-app.ts` |
-| GET | `/api/v1/customer-app/wallet` | `server/src/routes/customer-app.ts` |
-| POST | `/api/v1/customer-app/wallet/tokens` | `server/src/routes/customer-app.ts` |
-| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/org-settings/effective` | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | `server/src/routes/organization.ts` |
-| POST | `/api/v1/performance-reviews/:id/acknowledge` | `server/src/routes/performance-reviews.ts` |
-| GET | `/api/v1/performance-reviews/mine` | `server/src/routes/performance-reviews.ts` |
-| GET | `/api/v1/platform/audit` | `server/src/routes/platform.ts` |
-| GET | `/api/v1/platform/organizations` | `server/src/routes/platform.ts` |
-| GET | `/api/v1/platform/organizations/:id` | `server/src/routes/platform.ts` |
-| POST | `/api/v1/platform/organizations/:id/activate` | `server/src/routes/platform.ts` |
-| POST | `/api/v1/platform/organizations/:id/suspend` | `server/src/routes/platform.ts` |
+| GET | `/api/v1/security/summary` | `server/src/routes/security.ts` |
 
-Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
+The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, the customer-app helpers, `refuseNonStaff`) are recognised and excluded, so each row above states no gate this parser can find in the handler. An endpoint may still guard through a `preHandler` the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 857 endpoints have no test matched to them by path
+### 4. 592 endpoints have no test matched to them
 
-Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
+Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
 ### 5. 129 of 430 screens are not wired to the live API
 
@@ -194,8 +164,8 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 38 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 41 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 857 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+3. **Confirm the 10 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+4. **Drive the 592 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Every product screen that reads data is wired to the API.** The 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.
