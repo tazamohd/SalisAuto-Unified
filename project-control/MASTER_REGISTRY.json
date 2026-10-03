@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-04",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -142,13 +142,14 @@
       "dataBacked": true,
       "dataSource": [
         "branches",
+        "diagnostics/devices/:id",
         "integrations",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
         "organization",
-        "security/summary"
+        "time-clock/summary"
       ],
       "crud": {
         "create": false,
@@ -365,7 +366,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "settings"
+        "crm/loyalty/settings"
       ],
       "crud": {
         "create": false,
@@ -508,12 +509,13 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "appointment-reminders/:id/send",
         "assistant/actions/:id/confirm",
         "assistant/actions/:id/reject",
         "assistant/threads",
-        "assistant/threads/:id",
-        "assistant/threads/:id/messages",
-        "settings"
+        "crm/loyalty/settings",
+        "support/chat/threads",
+        "support/chat/threads/:id"
       ],
       "crud": {
         "create": false,
@@ -733,7 +735,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "approvals",
+        "credit-notes",
         "estimates"
       ],
       "crud": {
@@ -804,7 +806,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "audit-log"
+        "credit-notes"
       ],
       "crud": {
         "create": false,
@@ -875,7 +877,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "settings"
+        "crm/loyalty/settings"
       ],
       "crud": {
         "create": false,
@@ -941,7 +943,8 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "backup/drills"
+        "credit-notes",
+        "crm/referrals"
       ],
       "crud": {
         "create": false,
@@ -2382,7 +2385,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/notifications",
+        "credit-notes",
         "customer-app/notifications/:id/read",
         "customer-app/notifications/read-all"
       ],
@@ -2679,9 +2682,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/wallet",
         "customer-app/wallet/tokens",
-        "customer-app/wallet/tokens/:id"
+        "customer-app/wallet/tokens/:id",
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -6425,6 +6428,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "crm/loyalty/settings",
         "outputs",
         "settings"
       ],
@@ -6800,6 +6804,7 @@
         "diagnostics/devices/:id/readings",
         "diagnostics/integrations",
         "dtcCodes",
+        "estimates/:id",
         "obdDevices"
       ],
       "crud": {
@@ -11831,12 +11836,13 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
         "organization",
-        "subscription"
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -12254,8 +12260,8 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "subscription",
-        "subscription/requests"
+        "subscription/requests",
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -16505,10 +16511,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "credit-notes/:id/cancel",
         "crm/referrals",
-        "crm/referrals/:id/cancel",
         "crm/referrals/:id/reward",
-        "crm/referrals/codes"
+        "crm/referrals/codes",
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -16580,7 +16587,7 @@
       "dataBacked": true,
       "dataSource": [
         "crm/loyalty/settings",
-        "crm/loyalty/summary"
+        "time-clock/summary"
       ],
       "crud": {
         "create": false,
@@ -16727,10 +16734,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "appointment-reminders",
         "appointment-reminders/:id/send",
         "appointments",
-        "appointments/:id/reminders"
+        "appointments/:id/reminders",
+        "credit-notes"
       ],
       "crud": {
         "create": false,
@@ -17489,7 +17496,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "vehicle-health"
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -17717,10 +17724,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "time-clock/summary",
         "vehicles",
         "vin/decode",
         "vin/decodes/:id/save-to-vehicle",
-        "vin/decodes/summary",
         "vinDecodes"
       ],
       "crud": {
@@ -18027,9 +18034,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "time-clock/summary",
         "towProviders",
-        "towRequests",
-        "towing/summary"
+        "towRequests"
       ],
       "crud": {
         "create": true,
@@ -18105,10 +18112,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "time-clock/summary",
         "towProviders",
         "towRequests",
-        "towTrucks",
-        "towing/summary"
+        "towTrucks"
       ],
       "crud": {
         "create": true,
@@ -18413,9 +18420,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/hub-summary",
         "obdDevices",
-        "obdReadings"
+        "obdReadings",
+        "time-clock/summary"
       ],
       "crud": {
         "create": false,
@@ -18647,10 +18654,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions",
-        "integrations/oem-subscriptions/:id",
-        "integrations/oem-subscriptions/summary",
-        "oemTools"
+        "invoices/:id/credit-notes",
+        "oemTools",
+        "technician-profile/me",
+        "time-clock/summary"
       ],
       "crud": {
         "create": false,
@@ -25847,11 +25854,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "accounting/payables/summary",
         "chartOfAccounts",
         "purchaseOrders",
         "supplierBills",
-        "suppliers"
+        "suppliers",
+        "time-clock/summary"
       ],
       "crud": {
         "create": false,
@@ -26906,6 +26913,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -27264,7 +27272,8 @@
         "crm/automation/rules",
         "crm/automation/rules/:id",
         "crm/automation/rules/:id/run",
-        "crm/automation/runs:id"
+        "crm/automation/runs:id",
+        "invoices/:id/credit-notes"
       ],
       "crud": {
         "create": false,
@@ -27913,6 +27922,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -27984,6 +27994,7 @@
       "dataBacked": true,
       "dataSource": [
         "accounting/tax/return",
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -28054,6 +28065,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -29976,7 +29988,8 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "backup/drills"
+        "credit-notes",
+        "crm/referrals"
       ],
       "crud": {
         "create": false,
@@ -30123,8 +30136,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "organization",
-        "security/summary"
+        "time-clock/summary"
       ],
       "crud": {
         "create": false,
@@ -30271,7 +30285,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "security/summary"
+        "time-clock/summary"
       ],
       "crud": {
         "create": false,
