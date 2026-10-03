@@ -7209,4 +7209,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Liability accounts are summed by the server over your whole organization. Connect the API to see it — no figures are estimated here.": "تُجمَع حسابات الالتزامات على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
   "Loading liability accounts…": "جارٍ تحميل حسابات الالتزامات…",
   "No liability accounts found": "لم يتم العثور على حسابات التزامات",
+  "Issued with SALIS AUTO": "صدر عبر سلس أوتو",
+  "Workshop name not recorded": "اسم الورشة غير مسجّل",
 }
