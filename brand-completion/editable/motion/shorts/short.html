@@ -1,0 +1,171 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- SALIS AUTO short-video compositor (1080×1920). Deterministic: window.seek(t) draws
+     the frame for time t. Driven by scripts/shorts/render_short.mjs with a timeline built
+     by scripts/shorts/build_shorts.py. Brand colours and fonts only; no green or red. -->
+<style>
+@font-face{font-family:Montserrat;font-weight:800;src:url(../../../brand/fonts/Montserrat-ExtraBold.ttf)}
+@font-face{font-family:Montserrat;font-weight:700;src:url(../../../brand/fonts/Montserrat-Bold.ttf)}
+@font-face{font-family:Inter;font-weight:500;src:url(../../../brand/fonts/Inter-Medium.ttf)}
+@font-face{font-family:Inter;font-weight:700;src:url(../../../brand/fonts/Inter-Bold.ttf)}
+@font-face{font-family:"Noto Sans Arabic";font-weight:500;src:url(../../../brand/fonts/NotoSansArabic-Medium.ttf)}
+@font-face{font-family:"Noto Sans Arabic";font-weight:700;src:url(../../../brand/fonts/NotoSansArabic-Bold.ttf)}
+@font-face{font-family:"Noto Sans Arabic";font-weight:800;src:url(../../../brand/fonts/NotoSansArabic-ExtraBold.ttf)}
+:root{--navy:#0B1F3B;--deep:#071528;--blue:#0A5ED7;--bright:#0BB3FF;--orange:#F97316;--white:#fff;--mist:#C9D6E6}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--deep)}
+body{font-family:Inter,"Noto Sans Arabic",sans-serif;color:#fff}
+body.ar{font-family:"Noto Sans Arabic",sans-serif}
+#bg{position:absolute;inset:0}
+.layer{position:absolute;inset:0}
+/* hook */
+#hook{position:absolute;left:90px;right:90px;top:640px;text-align:center}
+#hook .ln{display:block;font:800 104px/1.12 Montserrat,"Noto Sans Arabic",sans-serif;letter-spacing:-.5px}
+body.ar #hook .ln{font:800 112px/1.35 "Noto Sans Arabic",sans-serif;letter-spacing:0}
+#hook .w{display:inline-block;will-change:transform,opacity,filter}
+#hook .ln:last-child{color:var(--bright)}
+#kicker{position:absolute;left:0;right:0;top:520px;text-align:center;font:700 30px Inter,"Noto Sans Arabic";letter-spacing:6px;color:var(--mist);text-transform:uppercase}
+body.ar #kicker{letter-spacing:0;font-size:34px}
+#uline{position:absolute;height:10px;border-radius:5px;background:var(--orange);top:0;left:50%}
+/* phone */
+#stage{position:absolute;inset:0;perspective:2400px}
+#phone{position:absolute;left:50%;top:330px;width:660px;height:1400px;margin-left:-330px;border-radius:92px;background:#05080d;
+  box-shadow:0 60px 140px rgba(0,0,0,.55),0 0 0 3px #1d2a3c inset,0 0 0 2px #2b3a52;transform-style:preserve-3d}
+#screen{position:absolute;left:18px;top:18px;right:18px;bottom:18px;border-radius:74px;overflow:hidden;background:#fff}
+#screen img{position:absolute;left:0;top:58px;width:100%;height:calc(100% - 58px);object-fit:cover;object-position:top}
+#status{position:absolute;left:0;right:0;top:0;height:58px;background:#fff;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:6px 52px 0;box-sizing:border-box;font:700 25px Inter;color:#0B1F3B;direction:ltr}
+#status i{display:inline-block;margin-left:8px;border-radius:3px;background:#0B1F3B}
+#island{position:absolute;left:50%;top:30px;width:150px;height:42px;margin-left:-75px;border-radius:20px;background:#05080d;z-index:3}
+#glare{position:absolute;inset:0;border-radius:74px;background:linear-gradient(115deg,rgba(255,255,255,.10),rgba(255,255,255,0) 38%);pointer-events:none;z-index:2}
+#ring{position:absolute;border:6px solid var(--orange);border-radius:22px;box-shadow:0 0 0 9999px rgba(7,21,40,.0);z-index:4;opacity:0}
+/* captions */
+#cap{position:absolute;left:60px;right:60px;top:1440px;display:flex;justify-content:center}
+#capbox{max-width:900px;padding:22px 34px;border-radius:30px;background:rgba(7,21,40,.78);backdrop-filter:blur(14px);
+  box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center;font:700 50px/1.32 Inter,"Noto Sans Arabic",sans-serif}
+body.ar #capbox{font:700 54px/1.55 "Noto Sans Arabic",sans-serif}
+#capbox .cw{color:rgba(255,255,255,.55);transition:none}
+#capbox .cw.on{color:#fff}
+#capbox .cw.now{color:var(--bright)}
+/* chips at the top of the phone for context */
+#tag{position:absolute;left:50%;top:256px;transform:translateX(-50%);padding:10px 22px;border-radius:999px;background:rgba(11,179,255,.14);
+  border:2px solid rgba(11,179,255,.45);font:700 26px Inter,"Noto Sans Arabic";color:var(--bright);white-space:nowrap}
+/* end card */
+#end{position:absolute;inset:0;opacity:0}
+#logo{position:absolute;left:140px;width:800px;height:560px;top:430px}
+#cta{position:absolute;left:50%;top:1080px;transform:translateX(-50%);padding:30px 64px;border-radius:999px;background:var(--orange);
+  font:800 54px Montserrat,"Noto Sans Arabic";color:#1E0D00;white-space:nowrap}
+body.ar #cta{font:800 56px "Noto Sans Arabic"}
+#url{position:absolute;left:0;right:0;top:1262px;text-align:center;font:700 44px Inter;color:#fff;letter-spacing:1px}
+#note{position:absolute;left:0;right:0;top:1340px;text-align:center;font:500 30px Inter,"Noto Sans Arabic";color:var(--mist)}
+body.ar #note{font:500 34px "Noto Sans Arabic"}
+#fade{position:absolute;inset:0;background:var(--deep);opacity:0;pointer-events:none}
+</style></head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="kicker"></div>
+<div id="hook"></div>
+<div id="stage"><div id="phone"><div id="screen"><div id="status"><span>9:41</span><span><i style="width:30px;height:16px"></i><i style="width:22px;height:16px;border-radius:50%"></i><i style="width:38px;height:18px;border-radius:5px"></i></span></div><img id="imA" alt=""><img id="imB" alt=""><div id="glare"></div></div><div id="island"></div><div id="ring"></div></div></div>
+<div id="tag"></div>
+<div id="cap"><div id="capbox"></div></div>
+<div id="end"><div id="logo"></div><div id="cta"></div><div id="url"></div><div id="note"></div></div>
+<div id="fade"></div>
+<script src="../../../scripts/node_modules/lottie-web/build/player/lottie.min.js"></script>
+<script>
+const S = window.SHORT;           // injected timeline
+const $ = id => document.getElementById(id);
+document.body.className = S.lang;
+document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x));
+const ease = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeIO = t => { t = clamp(t); return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; };
+const spring = t => { t = clamp(t); return 1 - Math.exp(-6*t) * Math.cos(9*t); };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+
+/* background: navy field, slow glow drift and circuit traces drawn on over time */
+const ctx = $('bg').getContext('2d');
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const traces = Array.from({length: 26}, () => { const x = rnd()*1080, y = rnd()*1920, pts=[[x,y]]; let cx=x, cy=y;
+  for (let i=0;i<4;i++){ if (i%2) cx += (rnd()-.5)*420; else cy += (rnd()-.5)*520; pts.push([cx,cy]); } return {pts, d: rnd()*6, w: 1.5+rnd()*2}; });
+function drawBg(t){
+  const g = ctx.createLinearGradient(0,0,0,1920); g.addColorStop(0,'#0B1F3B'); g.addColorStop(1,'#050f1f');
+  ctx.fillStyle = g; ctx.fillRect(0,0,1080,1920);
+  for (const [cx, cy, r, c, a] of [[540+180*Math.sin(t*.35),520+90*Math.cos(t*.3),700,'10,94,215',.45],[300+120*Math.cos(t*.27),1500,620,'11,179,255',.22],[900,1100+140*Math.sin(t*.22),520,'10,94,215',.25]]){
+    const rg = ctx.createRadialGradient(cx,cy,0,cx,cy,r); rg.addColorStop(0,`rgba(${c},${a})`); rg.addColorStop(1,`rgba(${c},0)`); ctx.fillStyle = rg; ctx.fillRect(0,0,1080,1920); }
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  for (const tr of traces){
+    const p = clamp((t*0.18 + tr.d/6) % 1.4); let len = 0; const segs=[];
+    for (let i=1;i<tr.pts.length;i++){ const [a,b]=[tr.pts[i-1],tr.pts[i]]; const l=Math.hypot(b[0]-a[0],b[1]-a[1]); segs.push([a,b,l]); len+=l; }
+    let left = p*len; ctx.strokeStyle='rgba(11,179,255,.13)'; ctx.lineWidth=tr.w; ctx.beginPath(); ctx.moveTo(...tr.pts[0]); let end=tr.pts[0];
+    for (const [a,b,l] of segs){ if (left<=0) break; const k=Math.min(1,left/l); end=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]; ctx.lineTo(...end); left-=l; }
+    ctx.stroke(); ctx.fillStyle='rgba(11,179,255,.35)'; ctx.beginPath(); ctx.arc(end[0],end[1],tr.w*2.2,0,7); ctx.fill();
+  }
+}
+
+/* hook */
+const H = S.hook; $('kicker').textContent = S.kicker || '';
+$('hook').innerHTML = H.lines.map((ln,i)=>`<span class="ln">${ln.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ')}</span>`).join('');
+const hookWords = [...document.querySelectorAll('#hook .w')];
+
+/* end card logo */
+let anim = null;
+if (S.lottie) { anim = lottie.loadAnimation({container:$('logo'), renderer:'svg', loop:false, autoplay:false, animationData:S.lottie}); }
+$('cta').textContent = S.end.cta; $('url').textContent = S.end.url; $('note').textContent = S.end.note;
+
+/* captions */
+let capKey = null;
+function setCaption(line, t){
+  const box = $('capbox');
+  if (!line){ $('cap').style.opacity = 0; capKey = null; return; }
+  if (capKey !== line.key){ box.innerHTML = line.words.map(w=>`<span class="cw">${w.w}</span>`).join(' '); box.dir = S.lang==='ar'?'rtl':'ltr'; capKey = line.key; }
+  const rel = t - line.start; const spans = box.children;
+  line.words.forEach((w,i)=>{ spans[i].className = 'cw' + (rel >= w.t ? ' on' : '') + (rel >= w.t && rel < w.t + Math.max(w.d, .18) ? ' now' : ''); });
+  const a = seg(t, line.start - .15, line.start + .1) * (1 - seg(t, line.end + .25, line.end + .45));
+  $('cap').style.opacity = a; $('cap').style.transform = `translateY(${(1-ease(seg(t,line.start-.15,line.start+.2)))*24}px)`;
+}
+
+/* phone frames */
+async function setFrame(img, src){ if (img.dataset.src === src) return; img.dataset.src = src; img.src = src; try { await img.decode(); } catch(e){} }
+
+window.seek = async (t) => {
+  drawBg(t);
+  /* hook words: rise and sharpen, staggered; then lift away as the phone arrives */
+  const hIn = H.start, hOut = S.phoneIn;
+  hookWords.forEach((w,i)=>{ const k = ease(seg(t, hIn + i*0.11, hIn + i*0.11 + .5)); const out = easeIO(seg(t, hOut - .1, hOut + .45));
+    w.style.opacity = k * (1-out); w.style.transform = `translateY(${(1-k)*60 - out*120}px) scale(${.92+.08*k})`; w.style.filter = `blur(${(1-k)*14}px)`; });
+  $('kicker').style.opacity = ease(seg(t, hIn, hIn+.4)) * (1 - easeIO(seg(t, hOut-.1, hOut+.3)));
+
+  /* phone: enters with a spring and a small 3D settle, breathes slowly, leaves before the end card */
+  const pin = spring(seg(t, S.phoneIn, S.phoneIn + 1.1)); const pout = easeIO(seg(t, S.endAt - .55, S.endAt + .1));
+  const rx = (1-pin)*28 + Math.sin(t*.6)*1.2, ry = Math.sin(t*.45)*3.2*(S.lang==='ar'?-1:1);
+  $('phone').style.transform = `translateY(${(1-pin)*900 + pout*80}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${1 - pout*.12})`;
+  $('phone').style.opacity = (t < S.phoneIn ? 0 : 1) * (1 - pout);
+
+  /* which clip is on screen, cross-dissolve between clips */
+  let cur = S.clips[0], nxt = null, mix = 0;
+  for (let i=0;i<S.clips.length;i++){ const c = S.clips[i]; if (t >= c.start) { cur = c; nxt = S.clips[i+1] || null; } }
+  if (nxt) mix = easeIO(seg(t, nxt.start - .35, nxt.start));
+  const frameOf = c => { const k = clamp((t - c.start) / (c.end - c.start)); return c.frames[Math.min(c.frames.length-1, Math.floor(k * (c.frames.length-1) + .5))]; };
+  await setFrame($('imA'), frameOf(cur));
+  if (nxt && mix > 0) await setFrame($('imB'), nxt.frames[0]);
+  /* slow push-in on every clip for life */
+  const kz = clamp((t - cur.start) / (cur.end - cur.start));
+  $('imA').style.transform = `scale(${1.13 + .05*kz})`; $('imA').style.transformOrigin = '50% 0%';
+  $('imA').style.opacity = 1; $('imB').style.opacity = mix; $('imB').style.transform = `scale(${1.17 - .04*mix})`; $('imB').style.transformOrigin = '50% 0%';
+  $('tag').textContent = (mix > .5 && nxt ? nxt : cur).tag || '';
+  $('tag').style.opacity = clamp(seg(t, S.phoneIn + .5, S.phoneIn + .9)) * (1 - pout);
+
+  /* captions follow the voice */
+  setCaption(S.lines.find(l => t >= l.start - .15 && t <= l.end + .45) || null, t);
+  if (t >= S.endAt - .3) $('cap').style.opacity = 0;
+
+  /* end card */
+  const e = ease(seg(t, S.endAt, S.endAt + .5)); $('end').style.opacity = e;
+  if (anim) anim.goToAndStop(clamp((t - S.endAt) / 2.2) * (anim.totalFrames - 1), true);
+  $('cta').style.transform = `translateX(-50%) scale(${.85 + .15*spring(seg(t, S.endAt + 1.4, S.endAt + 2.1))})`;
+  $('cta').style.opacity = ease(seg(t, S.endAt + 1.3, S.endAt + 1.7));
+  $('url').style.opacity = ease(seg(t, S.endAt + 1.6, S.endAt + 2.0));
+  $('note').style.opacity = ease(seg(t, S.endAt + 1.8, S.endAt + 2.2));
+  $('fade').style.opacity = seg(t, S.total - .35, S.total);
+};
+window.ready = document.fonts.ready.then(() => true);
+</script>
+</body></html>

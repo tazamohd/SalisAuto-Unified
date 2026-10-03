@@ -1,0 +1,40 @@
+{
+ "_about": "Five 9:16 shorts on real product screens (demo data). Edit text here and re-run scripts/shorts/build_shorts.py. Every line is checked against handoff/CLAIMS_EVIDENCE.md: no measured results, no SMS/AI/payments claims, pre-launch wording only.",
+ "voices": {"ar": "ar-SA-HamedNeural", "en": "en-US-AndrewNeural"},
+ "endcard": {
+   "ar": {"cta": "جرّب العرض التجريبي", "url": "app.salisauto.app", "note": "منتج قبل الإطلاق · شاشات حقيقية على بيانات تجريبية"},
+   "en": {"cta": "Try the demo", "url": "app.salisauto.app", "note": "Pre-launch product · real screens on demo data"}
+ },
+ "shorts": [
+  {"id": "01-one-job-card", "evidence": "CE-1 stage flow; QC by a second technician (sites/salisauto lifecycle page, jobCard contract)",
+   "clips": ["jobcards", "jobdetail", "qc"],
+   "ar": {"hook": ["سيارة وحدة.", "بطاقة عمل وحدة."],
+          "lines": ["من استلام السيارة إلى الفاتورة، كل شيء على بطاقة عمل واحدة.", "كل مرحلة ما تبدأ إلا بعد اللي قبلها.", "وفحص الجودة يوقّعه فنّي ثاني."]},
+   "en": {"hook": ["One car.", "One job card."],
+          "lines": ["From check-in to invoice, everything lives on one job card.", "Each stage only opens after the one before it.", "And quality control is signed by a second technician."]}},
+  {"id": "02-approve-from-phone", "evidence": "CE-3 customer approval screen; CE-5 VAT, halalas",
+   "clips": ["approval"],
+   "ar": {"hook": ["عرض السعر", "يوصل لجوال العميل."],
+          "lines": ["بنود القطع والأجرة واضحة، مع الضريبة بالهللة.", "يراجع ويعتمد من جواله، والشغل يبدأ بعد موافقته."]},
+   "en": {"hook": ["The estimate", "goes to their phone."],
+          "lines": ["Every part and labour line, with VAT to the halala.", "They review and approve on their phone. Work starts after a yes."]}},
+  {"id": "03-where-is-my-car", "evidence": "CE-9 customer portal; service tracking screen",
+   "clips": ["apphome", "tracking"],
+   "ar": {"hook": ["وين سيارتي؟"],
+          "lines": ["عميلك يشوف سيارته ومرحلتها من التطبيق.", "من الاستقبال إلى التسليم، خطوة بخطوة."]},
+   "en": {"hook": ["Where's my car?"],
+          "lines": ["Your customer sees their car and its stage in the app.", "From check-in to delivery, step by step."]}},
+  {"id": "04-arabic-first", "evidence": "CE-11 Arabic-first RTL interface",
+   "clips": ["dashboard@ar", "dashboard@en"],
+   "ar": {"hook": ["عربي أولاً.", "مو ترجمة."],
+          "lines": ["الواجهة مكتوبة بالعربي من الأساس، من اليمين لليسار.", "وبضغطة، نفس الشاشة بالإنجليزي."]},
+   "en": {"hook": ["Arabic first.", "Not a translation."],
+          "lines": ["The interface is written in Arabic from the start, right to left.", "One tap, and the same screen is in English."]}},
+  {"id": "05-workshop-day", "evidence": "CE-2 appointments; dashboard",
+   "clips": ["calendar", "dashboard"],
+   "ar": {"hook": ["يومك في الورشة،", "بنظرة وحدة."],
+          "lines": ["المواعيد والمسارات، وكل سيارة في مكانها.", "ولوحة تحكم تجمع الورشة كلها."]},
+   "en": {"hook": ["Your workshop day,", "at a glance."],
+          "lines": ["Appointments, bays, and every car in its slot.", "And one dashboard for the whole workshop."]}}
+ ]
+}
