@@ -18,6 +18,23 @@
 // literal somewhere in src (ar-coverage.test.ts), so the file cannot rot.
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Privacy Policy v1.3: location, map tiles, ZATCA e-invoicing (2026-10) ──
+  // Clause text reaches t() by variable through LegalDocument.
+  "Finding a garage near you":
+    "البحث عن ورشة بالقرب منك",
+  "Find a Garage can list garages by distance from you. Your location is used only when you tap Near me, after your browser or phone asks your permission. If you decline, you can choose a city instead.":
+    "يمكن لصفحة البحث عن ورشة ترتيب الورش حسب بُعدها عنك. لا نستخدم موقعك إلا عندما تضغط «بالقرب مني»، وبعد أن يطلب متصفحك أو هاتفك إذنك. وإن رفضت، يمكنك اختيار مدينة بدلاً من ذلك.",
+  "Your position is sent to SALIS AUTO only to sort the list. It is not stored, it is left out of our request logs, and it is not shared with any garage.":
+    "يُرسل موقعك إلى SALIS AUTO لترتيب القائمة فقط. لا نحفظه، ولا يُسجَّل في سجلات الطلبات لدينا، ولا نشاركه مع أي ورشة.",
+  "The map on that page loads its images from OpenStreetMap’s tile servers. Those servers receive your IP address and the area the map shows, and handle them under the OpenStreetMap Foundation’s own privacy policy.":
+    "تُحمَّل صور الخريطة في تلك الصفحة من خوادم OpenStreetMap. تتلقى هذه الخوادم عنوان IP الخاص بك والمنطقة التي تعرضها الخريطة، وتعالجهما وفق سياسة الخصوصية الخاصة بمؤسسة OpenStreetMap.",
+  "Electronic invoices and ZATCA":
+    "الفواتير الإلكترونية وهيئة الزكاة والضريبة والجمارك",
+  "When a workshop issues a tax invoice through SALIS AUTO, the invoice is reported to, or cleared by, the Zakat, Tax and Customs Authority (ZATCA) through its Fatoora platform, as Saudi e-invoicing regulation requires.":
+    "عندما تُصدر ورشة فاتورة ضريبية عبر SALIS AUTO، تُبلَّغ الفاتورة إلى هيئة الزكاة والضريبة والجمارك أو تُعتمد منها عبر منصة «فاتورة»، وفق ما تتطلبه لائحة الفوترة الإلكترونية في المملكة.",
+  "The invoice carries what the regulation asks for: the workshop’s details, the items and amounts, and for a business buyer their name, VAT number and address. A simplified invoice to an individual may include the buyer’s name. ZATCA processes this data as a government authority under Saudi law.":
+    "تتضمن الفاتورة ما تطلبه اللائحة: بيانات الورشة، والبنود والمبالغ، وللمشتري من المنشآت اسمه ورقمه الضريبي وعنوانه. وقد تتضمن الفاتورة المبسطة للأفراد اسم المشتري. وتعالج الهيئة هذه البيانات بصفتها جهة حكومية وفق الأنظمة السعودية.",
+
   // ── Privacy Policy v1.2: push notifications and account deletion (2026-09) ──
   // Clause text reaches t() by variable through LegalDocument.
   "Deleting your account": "حذف حسابك",
