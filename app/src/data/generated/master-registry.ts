@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-10-03'
+export const REGISTRY_GENERATED_AT = '2026-10-02'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -2566,6 +2566,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "CONTENT_ONLY"
     ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.FindGarage",
+    "name": "PublicPortal.FindGarage",
+    "title": "PublicPortal · FindGarage",
+    "route": "/find-a-garage",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

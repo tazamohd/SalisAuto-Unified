@@ -21,16 +21,16 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 430 | `STATUS.json` |
-| Rendering | 430 of 430 | `STATUS.json` |
-| Wired to the API | 301 of 430 | `STATUS.json` |
-| Reading design fixtures | 0 of 430 | `STATUS.json` |
-| Product screens still to connect | 0 of 430 | `MASTER_REGISTRY.json` |
+| Registered capabilities | 431 | `STATUS.json` |
+| Rendering | 431 of 431 | `STATUS.json` |
+| Wired to the API | 302 of 431 | `STATUS.json` |
+| Reading design fixtures | 0 of 431 | `STATUS.json` |
+| Product screens still to connect | 0 of 431 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
-| End-to-end covered | 430 of 430 | `STATUS.json` |
+| End-to-end covered | 431 of 431 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 430 of 430 | `STATUS.json` |
-| Tablet verified | 430 of 430 | `STATUS.json` |
+| Arabic verified | 431 of 431 | `STATUS.json` |
+| Tablet verified | 431 of 431 | `STATUS.json` |
 | API endpoints | 1186 | the route files |
 | Test cases | 4326 | the spec files |
 | Open risks | 8 of 11 | `RISK_REGISTER.json` |
@@ -40,7 +40,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## The one number that matters most
 
-**0 of 430 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**0 of 431 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 

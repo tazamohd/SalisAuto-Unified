@@ -15,7 +15,7 @@
 
 A capability is a grouping of **permission modules** and **screen domains** — the two taxonomies the implementation already agrees on. Inventing a third taxonomy for the documentation would give a map that looks tidy and drifts from the product within a release.
 
-All 430 registered screens and all 1186 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
+All 431 registered screens and all 1186 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
 
 ## Objectives to capabilities
 
@@ -58,7 +58,7 @@ flowchart LR
   OBJ_CONTROL --> CAP_PLATFORM
   CAP_IDENTITY["Identity and access<br/>19 screens · 30 endpoints"]
   OBJ_CONTROL --> CAP_IDENTITY
-  CAP_WEBSITE["Public website and acquisition<br/>39 screens · 0 endpoints"]
+  CAP_WEBSITE["Public website and acquisition<br/>40 screens · 0 endpoints"]
   OBJ_RETENTION --> CAP_WEBSITE
   CAP_CUSTOMERAPP["Customer mobile application<br/>7 screens · 0 endpoints"]
   OBJ_RETENTION --> CAP_CUSTOMERAPP
@@ -85,7 +85,7 @@ flowchart LR
 | CAP-AI | AI and automation | OBJ-THROUGHPUT | `ai`, `aiadmin` | 15 | 11 | 54 | 5 | 6 |
 | CAP-PLATFORM | Administration and platform | OBJ-CONTROL | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` | 42 | 25 | 214 | 20 | 14 |
 | CAP-IDENTITY | Identity and access | OBJ-CONTROL | `auth` | 19 | 1 | 30 | 0 | 0 |
-| CAP-WEBSITE | Public website and acquisition | OBJ-RETENTION | _(screen domain: website)_ | 39 | 0 | 0 | 0 | 0 |
+| CAP-WEBSITE | Public website and acquisition | OBJ-RETENTION | _(screen domain: website)_ | 40 | 1 | 0 | 0 | 0 |
 | CAP-CUSTOMERAPP | Customer mobile application | OBJ-RETENTION | _(screen domain: customerapp)_ | 7 | 6 | 0 | 0 | 0 |
 | CAP-DESIGNSYSTEM | Design system and reference surfaces | OBJ-VISIBILITY | _(screen domain: ui, featuremap)_ | 149 | 101 | 0 | 0 | 0 |
 
@@ -103,7 +103,7 @@ flowchart LR
 
 ## Reading the "data-backed" column
 
-301 of 430 screens are wired to the live API. Of the rest, 0 have no backend collection yet, 0 read design fixtures, and 129 read no collection by design (content-only, reference-only or waiting on an external service). That is the single largest fact about the product's current state, and it is measured per screen in `project-control/MASTER_REGISTRY.json` rather than asserted here.
+302 of 431 screens are wired to the live API. Of the rest, 0 have no backend collection yet, 0 read design fixtures, and 129 read no collection by design (content-only, reference-only or waiting on an external service). That is the single largest fact about the product's current state, and it is measured per screen in `project-control/MASTER_REGISTRY.json` rather than asserted here.
 
 ## Per-capability detail
 
@@ -325,7 +325,7 @@ flowchart LR
 | --- | --- |
 | Permission modules | — |
 | Screen domains | `website` |
-| Screens | 39 (0 data-backed) |
+| Screens | 40 (1 data-backed) |
 | Endpoints | 0 |
 | Entities | — |
 | Roles with any grant | — |

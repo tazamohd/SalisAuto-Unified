@@ -1680,6 +1680,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "PublicPortal · FindGarage",
+          "route": "/find-a-garage",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "PublicPortal · Fleet",
           "route": "/public-portal/fleet",
           "status": "built",
@@ -3985,8 +3994,8 @@
     }
   ],
   "totals": {
-    "total": 430,
-    "built": 430,
+    "total": 431,
+    "built": 431,
     "designedMobile": 113
   }
 }

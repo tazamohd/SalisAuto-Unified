@@ -24,6 +24,7 @@ const rows = vi.hoisted(() => ({
   receipts: [] as Record<string, unknown>[],
   journalEntries: [] as Record<string, unknown>[],
   bankStatements: [] as Record<string, unknown>[],
+  cashFlowStatement: [] as Record<string, unknown>[],
   savedReports: [] as Record<string, unknown>[],
 }))
 
@@ -164,6 +165,7 @@ beforeEach(() => {
   rows.receipts = []
   rows.journalEntries = []
   rows.bankStatements = []
+  rows.cashFlowStatement = []
   rows.savedReports = []
 })
 
@@ -393,26 +395,42 @@ describe('IncomeStatement — trialBalance accounts', () => {
 
 // ── CashFlowStatement ────────────────────────────────────────────────────────
 //
-// No schema field classifies a journal entry as operating, investing or
-// financing activity, so this is a gap regardless of `isLive` — connecting
-// the API alone cannot fill it in, unlike the other four reports above.
+// Cash flow entries are their own collection (`cashFlowStatement`, the
+// `cash_flow_entries` table), each one classified operating, investing or
+// financing when it is recorded. The fixture build has no such rows, so it
+// names the missing source; the live build lists what the server returns and
+// sums nothing itself.
 
-describe('CashFlowStatement — no activity classification exists', () => {
-  it('fixture: names the gap, invents no line items', async () => {
+describe('CashFlowStatement — reads cashFlowStatement', () => {
+  it('fixture: names the missing data source, invents no line items', async () => {
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')
     renderScreen(CashFlowStatement, { role: 'accountant' })
-    expect(screen.getByText('Connect the API')).toBeInTheDocument()
+    expect(screen.getByText(/Connect the API/)).toBeInTheDocument()
+    expect(screen.getByText('cashFlowStatement')).toBeInTheDocument()
     expect(screen.queryByText('Operating Activities')).not.toBeInTheDocument()
     expect(screen.queryByText(/SAR/)).not.toBeInTheDocument()
   })
 
-  it('live: still names the gap — a live API does not create an activity classification', async () => {
+  it('live: lists the entries the server classified, with their own amounts', async () => {
     flags.live = true
-    finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
+    rows.cashFlowStatement = [
+      {
+        _id: '01JXCASH000000000000000001',
+        id: '01JXCASH000000000000000001',
+        activityType: 'investing',
+        category: 'Lift purchase',
+        amountHalalas: -4_500_000,
+        entryDate: '2026-07-14',
+        description: 'Two-post lift, bay 3',
+        reference: 'PO-0311',
+        notes: null,
+      },
+    ]
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')
     renderScreen(CashFlowStatement, { role: 'accountant' })
-    expect(screen.getByText('Connect the API')).toBeInTheDocument()
-    expect(screen.queryByText('Operating Activities')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Lift purchase').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('investing').length).toBeGreaterThan(0)
+    expect(screen.queryByText(/Connect the API/)).not.toBeInTheDocument()
   })
 })
 

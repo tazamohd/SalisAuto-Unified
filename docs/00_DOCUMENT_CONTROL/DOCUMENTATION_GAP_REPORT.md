@@ -26,9 +26,9 @@ This report exists to be read before anything else in the set is relied on. It i
 | Endpoints with a linked test | 328 of 1186 |
 | Business rules documented | 53, each naming its enforcing function |
 | Lifecycles with a declared transition table | 39 of 77 |
-| Screens registered and mapped to a capability | 430 of 430 |
-| Screens wired to the live API | 301 of 430 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 0 of 430 |
+| Screens registered and mapped to a capability | 431 of 431 |
+| Screens wired to the live API | 302 of 431 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 0 of 431 |
 | Test suites catalogued | 423 containing 4326 cases |
 | Capabilities with no linked test suite | 3 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
@@ -103,9 +103,9 @@ Some of these guard through a shared helper or a `preHandler` this parser does n
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
-### 5. 129 of 430 screens are not wired to the live API
+### 5. 129 of 431 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 430 of 430 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 431 of 431 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 

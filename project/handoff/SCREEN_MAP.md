@@ -183,6 +183,7 @@ Legend: 🖥 desktop only · 📱 mobile only · 🖥📱 both.
 | **PublicPortal.CustomerPortal** | `/public-portal/customer-portal` | 🖥 | Public website — Customer Portal product page |
 | **PublicPortal.FAQ** | `/public-portal/faq` | 🖥 `PublicPortal.FAQ.dc.html` | Public website — FAQ |
 | **PublicPortal.Features** | `/public-portal/features` | 🖥 | Public website — Features overview |
+| **PublicPortal.FindGarage** | `/find-a-garage` | 🖥 | Public website — find a garage near you (directory and map) |
 | **PublicPortal.Fleet** | `/public-portal/fleet` | 🖥 | Public website — Fleet Management product page |
 | **PublicPortal.GettingStarted** | `/public-portal/getting-started` | 🖥 | Public website — Getting started, onboarding walkthrough |
 | **PublicPortal.Industries** | `/public-portal/industries` | 🖥 | Public website — Industries served |
