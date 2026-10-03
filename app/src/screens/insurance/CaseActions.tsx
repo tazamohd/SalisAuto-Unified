@@ -69,7 +69,7 @@ export function SupplementsList({
         {supplements.map((supp, index) => (
           <li
             key={(supp._id as string | undefined) ?? `${index}`}
-            className="flex flex-col gap-1 border-l-2 border-border pl-2.5"
+            className="flex flex-col gap-1 border-s-2 border-border ps-2.5"
           >
             <span className="text-[12px] text-body">
               <span className="font-mono" dir="ltr">

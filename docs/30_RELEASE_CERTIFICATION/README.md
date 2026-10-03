@@ -28,6 +28,7 @@ Release plan, readiness, known limitations, certification against evidence.
 | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) | Production readiness | generated |
 | [`RBAC_ACTIVATION_EVIDENCE.md`](RBAC_ACTIVATION_EVIDENCE.md) | RBAC Activation — Evidence Ledger | authored |
 | [`RELEASE_GATES.md`](RELEASE_GATES.md) | Release gates | generated |
+| [`REQUIREMENTS_BASELINE_SIGNOFF.md`](REQUIREMENTS_BASELINE_SIGNOFF.md) | Requirements Baseline — Trace and Owner Sign-Off | authored |
 
 ## Canonical registers
 

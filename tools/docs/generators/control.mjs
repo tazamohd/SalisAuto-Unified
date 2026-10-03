@@ -577,7 +577,7 @@ export function generateControl(model, requirements, trace) {
       '',
       '### Requirements are as-built, not as-elicited',
       '',
-      'The requirements catalogue is reverse-engineered from the implementation and says so on every row. There is no elicited, stakeholder-signed requirements baseline in this workspace, so the question "did we build what the business asked for" cannot be answered from these documents. Closing that needs a business analyst and a stakeholder, not a generator.',
+      'The generated requirements catalogue is reverse-engineered from the implementation and says so on every row. The elicited baseline is imported separately as `project-control/REQUIREMENTS_BASELINE.json` — Approved PRD `SA-REQ-PRD-001` and SRS `SA-REQ-SRS-001` traced to capabilities, golden paths and tests with disposition marks — and PR-15 in the release generator decides from that artefact. What remains open: the eight functional FR narratives are still Draft, owner countersignature is PENDING, and the catalogue itself is still as-built.',
       '',
       '### Market and financial claims need evidence',
       '',
