@@ -21,10 +21,15 @@ import {
   RepositoryError,
   insuranceClaimsApi,
   isLive,
+  type InsuranceAuthorizationInput,
   type InsuranceCaseSummary,
   type InsuranceClaimRow,
   type InsuranceClaimSubmit,
   type InsuranceClaimsApi,
+  type InsuranceClaimSupplementRow,
+  type InsuranceRepairAuthorizationRow,
+  type InsuranceSupplementInput,
+  type InsuranceSupplementRespondInput,
 } from '@/data/repository'
 
 /** The accessor the module talks to. A test overrides it to observe the calls
@@ -70,6 +75,28 @@ export const lifecycle = {
    *  has nothing honest to show on fixtures. */
   caseSummary(id: string): Promise<InsuranceCaseSummary> {
     return require().caseSummary(id)
+  },
+  /** NS7: commit a repair permit. Live-only; the server re-checks the ceiling
+   *  and that the claim is approved. */
+  authorize(
+    id: string,
+    body: InsuranceAuthorizationInput,
+  ): Promise<InsuranceRepairAuthorizationRow> {
+    return require().authorize(id, body)
+  },
+  /** NS7: request more cover against an open claim. Live-only. */
+  requestSupplement(
+    id: string,
+    body: InsuranceSupplementInput,
+  ): Promise<InsuranceClaimSupplementRow> {
+    return require().requestSupplement(id, body)
+  },
+  /** NS7: the insurer's decision on a pending supplement. Live-only. */
+  respondToSupplement(
+    id: string,
+    body: InsuranceSupplementRespondInput,
+  ): Promise<InsuranceClaimSupplementRow> {
+    return require().respondToSupplement(id, body)
   },
 }
 

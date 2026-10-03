@@ -17,6 +17,9 @@ const claimsApi = vi.hoisted(() => ({
   reject: vi.fn(),
   pay: vi.fn(),
   caseSummary: vi.fn(),
+  authorize: vi.fn(),
+  requestSupplement: vi.fn(),
+  respondToSupplement: vi.fn(),
 }))
 
 const rows = vi.hoisted(
@@ -98,6 +101,21 @@ beforeEach(() => {
   claimsApi.approve.mockResolvedValue(submittedClaim({ status: 'approved' }))
   claimsApi.reject.mockResolvedValue(submittedClaim({ status: 'rejected' }))
   claimsApi.pay.mockResolvedValue(submittedClaim({ status: 'paid' }))
+  claimsApi.authorize.mockResolvedValue({
+    _id: '01AUTH1',
+    authorizationNumber: 'INS-RAA-0001',
+    status: 'authorized',
+  })
+  claimsApi.requestSupplement.mockResolvedValue({
+    _id: '01SUPP1',
+    supplementNumber: 'INS-SUP-0001',
+    status: 'submitted',
+  })
+  claimsApi.respondToSupplement.mockResolvedValue({
+    _id: '01SUPP1',
+    supplementNumber: 'INS-SUP-0001',
+    status: 'approved',
+  })
   claimsApi.caseSummary.mockResolvedValue({
     _id: '01CLAIM0001',
     whatHappened: 'Rear bumper collision in a car park. (collision, shared fault).',
@@ -237,6 +255,125 @@ describe('the claim lifecycle', () => {
       await screen.findByText('A claim you submitted must be approved by a different approver.'),
     ).toBeInTheDocument()
     expect(screen.getByText('Segregation of duties')).toBeInTheDocument()
+  })
+})
+
+describe('NS7 case-layer actions', () => {
+  it('authorizes a repair on an approved claim with the ceiling in halalas', async () => {
+    rows.insuranceClaims = [
+      submittedClaim({ status: 'approved', amountApprovedHalalas: 1_400_000 }),
+    ]
+    claimsApi.caseSummary.mockResolvedValue({
+      _id: '01CLAIM0001',
+      whatHappened: 'Rear bumper collision.',
+      coverageSummary: 'Claim status: approved. Coverage: covered.',
+      whoActsNext: 'Workshop — proceed under the repair authorization.',
+      missingItems: [],
+      nextUpdateDue: null,
+      verifiedContributionHalalas: 0,
+      closureRequirements: ['Repair authorization and workshop completion.'],
+      incidentType: 'collision',
+      liabilityStatus: 'confirmed',
+      coverageStatus: 'covered',
+      incident: null,
+      parties: [],
+      repairAuthorizations: [],
+      supplements: [],
+      timeline: [],
+    })
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+
+    expect(await screen.findByLabelText('Authorized amount (SAR)')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Authorized amount (SAR)'), {
+      target: { value: '9,000.00' },
+    })
+    fireEvent.change(screen.getByLabelText('Scope'), {
+      target: { value: 'Rear bumper replacement' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Authorize repair' }))
+
+    await waitFor(() =>
+      expect(claimsApi.authorize).toHaveBeenCalledWith('01CLAIM0001', {
+        claimId: '01CLAIM0001',
+        authorizedHalalas: 900_000,
+        scopeSummary: 'Rear bumper replacement',
+        authorizedRepairer: undefined,
+        notes: undefined,
+      }),
+    )
+  })
+
+  it('does not show the authorize form on a submitted claim', () => {
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(screen.queryByLabelText('Authorized amount (SAR)')).not.toBeInTheDocument()
+  })
+
+  it('requests a supplement on an open claim with the amount in halalas', async () => {
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+
+    expect(await screen.findByLabelText('Supplement amount (SAR)')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Supplement amount (SAR)'), {
+      target: { value: '1,500.00' },
+    })
+    fireEvent.change(screen.getByLabelText('Description'), {
+      target: { value: 'Additional parts for the bumper' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Request supplement' }))
+
+    await waitFor(() =>
+      expect(claimsApi.requestSupplement).toHaveBeenCalledWith('01CLAIM0001', {
+        claimId: '01CLAIM0001',
+        description: 'Additional parts for the bumper',
+        amountHalalas: 150_000,
+        authorizationId: undefined,
+      }),
+    )
+  })
+
+  it('responds to a pending supplement as the insurer', async () => {
+    claimsApi.caseSummary.mockResolvedValue({
+      _id: '01CLAIM0001',
+      whatHappened: 'Rear bumper collision.',
+      coverageSummary: 'Claim status: approved. Coverage: covered.',
+      whoActsNext: 'Insurer — respond to the pending supplement(s).',
+      missingItems: [],
+      nextUpdateDue: null,
+      verifiedContributionHalalas: 0,
+      closureRequirements: [],
+      incidentType: 'collision',
+      liabilityStatus: 'confirmed',
+      coverageStatus: 'covered',
+      incident: null,
+      parties: [],
+      repairAuthorizations: [],
+      supplements: [
+        {
+          _id: '01SUPP1',
+          supplementNumber: 'INS-SUP-0001',
+          description: 'Additional parts',
+          amountHalalas: 150_000,
+          status: 'submitted',
+          insurerResponse: null,
+        },
+      ],
+      timeline: [],
+    })
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+
+    expect(await screen.findByText('INS-SUP-0001')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Respond' }))
+
+    await waitFor(() =>
+      expect(claimsApi.respondToSupplement).toHaveBeenCalledWith('01SUPP1', {
+        insurerResponse: 'approved',
+        responseNotes: undefined,
+        approvedAmountHalalas: undefined,
+      }),
+    )
   })
 })
 

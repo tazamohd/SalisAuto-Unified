@@ -590,7 +590,7 @@ export interface InsuranceClaimRow extends EntityMeta {
   nextUpdateDue?: string | null
 }
 
-/** The seven case answers `GET /insurance-claims/:id/case` computes — what
+/** NS7: the seven case answers `GET /insurance-claims/:id/case` computes — what
  *  happened, the coverage picture, who acts next, what is missing, when the
  *  next update is due, the verified customer contribution, and what closure
  *  needs. Every string is the server's; the client displays, never rephrases
@@ -613,6 +613,68 @@ export interface InsuranceCaseSummary extends EntityMeta {
   repairAuthorizations: Record<string, unknown>[]
   supplements: Record<string, unknown>[]
   timeline: Record<string, unknown>[]
+}
+
+/** A repair authorization, as the case layer's authorize endpoint presents it.
+ *  Money is integer halalas. Status is the server's (`authorized`,
+ *  `superseded`). */
+export interface InsuranceRepairAuthorizationRow extends EntityMeta {
+  authorizationNumber: string
+  claimId: string
+  jobCardId: string | null
+  authorizedRepairer: string | null
+  scopeSummary: string
+  authorizedHalalas: number
+  customerContributionHalalas: number
+  status: string
+  authorizedAt: string | null
+  expiresAt: string | null
+  source: string
+  externalRef: string | null
+  notes: string | null
+}
+
+/** A claim supplement, as the case layer's supplement endpoints present it. */
+export interface InsuranceClaimSupplementRow extends EntityMeta {
+  supplementNumber: string
+  claimId: string
+  authorizationId: string | null
+  description: string
+  amountHalalas: number
+  status: string
+  insurerResponse: string | null
+  respondedAt: string | null
+  respondedBy: string | null
+  responseNotes: string | null
+  evidenceRefs: string | null
+}
+
+/** The create body `POST /insurance-claims/:id/authorize` accepts. The server
+ *  requires an approved claim, `insurance:a`, and the caller's ceiling. */
+export interface InsuranceAuthorizationInput {
+  claimId: string
+  authorizedHalalas: number
+  scopeSummary: string
+  authorizedRepairer?: string
+  customerContributionHalalas?: number
+  notes?: string
+}
+
+/** The create body `POST /insurance-claims/:id/supplements` accepts. The server
+ *  refuses supplements on rejected/paid claims and requires `insurance:c`. */
+export interface InsuranceSupplementInput {
+  claimId: string
+  description: string
+  amountHalalas: number
+  authorizationId?: string
+}
+
+/** The body `POST /insurance-supplements/:id/respond` accepts. A partial
+ *  response requires an approved amount that does not exceed the supplement. */
+export interface InsuranceSupplementRespondInput {
+  insurerResponse: 'approved' | 'rejected' | 'partial'
+  responseNotes?: string
+  approvedAmountHalalas?: number
 }
 
 /** An auto-loan contract, as `GET /loan-contracts` presents it (vertical A). No
@@ -3047,6 +3109,16 @@ export interface InsuranceClaimsApi {
    *  still live-only, because the case panel has nothing honest to show on
    *  fixtures and inventing case facts would be the fake this seam refuses. */
   caseSummary(id: string): Promise<InsuranceCaseSummary>
+  /** NS7: commit a repair permit against an approved claim. Ceiling-gated
+   *  server-side; a second authorization supersedes the live one. */
+  authorize(id: string, body: InsuranceAuthorizationInput): Promise<InsuranceRepairAuthorizationRow>
+  /** NS7: request more cover against an open claim. */
+  requestSupplement(id: string, body: InsuranceSupplementInput): Promise<InsuranceClaimSupplementRow>
+  /** NS7: the insurer's decision on a pending supplement. */
+  respondToSupplement(
+    id: string,
+    body: InsuranceSupplementRespondInput,
+  ): Promise<InsuranceClaimSupplementRow>
 }
 
 export function createInsuranceClaimsApi(baseUrl: string): InsuranceClaimsApi {
@@ -3077,6 +3149,24 @@ export function createInsuranceClaimsApi(baseUrl: string): InsuranceClaimsApi {
     },
     async caseSummary(id) {
       return request<InsuranceCaseSummary>(`${claim(id)}/case`)
+    },
+    async authorize(id, body) {
+      return request<InsuranceRepairAuthorizationRow>(`${claim(id)}/authorize`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+    },
+    async requestSupplement(id, body) {
+      return request<InsuranceClaimSupplementRow>(`${claim(id)}/supplements`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+    },
+    async respondToSupplement(id, body) {
+      return request<InsuranceClaimSupplementRow>(
+        `${root}/insurance-supplements/${encodeURIComponent(id)}/respond`,
+        { method: 'POST', body: JSON.stringify(body) },
+      )
     },
   }
 }

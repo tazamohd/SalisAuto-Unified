@@ -21,6 +21,7 @@ _None — every product screen has a backend collection._
 | Flag | Count | Meaning |
 |---|---|---|
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
+| RTL_BROKEN | 1 | a hard-coded physical side (ml-/pr-/text-left) the RTL flip will not mirror |
 | ARABIC_MISSING | 0 | Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | DUPLICATE | 0 | two entries claim one route |
@@ -30,7 +31,6 @@ _None — every product screen has a backend collection._
 | NO_CONTENT_ASSERTION | 0 | the route is visited but nothing is asserted about it |
 | NO_RBAC_MODULE | 0 | no RBAC module maps to this screen |
 | PLACEHOLDER | 0 | product route renders PendingScreen |
-| RTL_BROKEN | 0 | a hard-coded physical side (ml-/pr-/text-left) the RTL flip will not mirror |
 | TABLET_MISSING | 0 | no md:/lg: layout in the source — nothing written for 768–1024 |
 | UNTESTED | 0 | no route check in the smoke suite |
 
