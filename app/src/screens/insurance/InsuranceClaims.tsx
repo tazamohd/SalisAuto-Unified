@@ -18,6 +18,7 @@ import { can, canApprove } from '@/data/rbac'
 import {
   isLive,
   productReports,
+  type InsuranceCaseSummary,
   type InsuranceClaimRow,
   type InsurancePolicyRow,
 } from '@/data/repository'
@@ -28,12 +29,14 @@ import { LoansPanel, PoliciesPanel } from './ProductBrowsing'
 /** The insurance workspace (`Insurance-Claims`, `/insurance-claims`).
  *
  *  Three surfaces the back-office finance roles work from: the claims list with
- *  its full lifecycle (submit → approve/reject → pay), and the policies and
- *  loan book as read-only context. The collections are gated on the `accounting`
- *  module server-side — there is no `insurance` module in the matrix yet — so
- *  the audience is whoever holds accounting, and the write gates below read that
- *  module. The server is the boundary and re-checks every action, including the
- *  approval ceiling and the segregation-of-duties rule the client cannot see.
+ *  its full lifecycle (submit → approve/reject → pay) and, on a live build,
+ *  the NS7 case panel (what happened, coverage, who acts next, missing items,
+ *  timeline); plus the policies and loan book as read-only context. The
+ *  collections and the lifecycle are gated on the `insurance` module (F-034) —
+ *  the same module the server enforces on every claim route — so the audience
+ *  is whoever holds insurance, and the write gates below read that module. The
+ *  server is the boundary and re-checks every action, including the approval
+ *  ceiling and the segregation-of-duties rule the client cannot see.
  *
  *  Provenance: this is a feature-map screen with a spec and a screenshot but no
  *  pixel design, so the layout follows the design system rather than a
@@ -104,7 +107,7 @@ function ClaimsPanel() {
     [rows, filter],
   )
 
-  const canCreate = can('accounting', 'c', role)
+  const canCreate = can('insurance', 'c', role)
 
   if (!isLive) {
     return (
@@ -262,14 +265,26 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
   const isOpenForDecision = claim.status === 'submitted' || claim.status === 'under_review'
   const isApproved = claim.status === 'approved'
   const iSubmitted = Boolean(claim.submittedBy) && claim.submittedBy === userName
+  const claimRef = claim._id ?? claim.claimNumber
 
-  // UX gates — the server re-checks all three. `accounting` is the gating module
-  // (there is no `insurance` one yet): create/decide read it, and the approval
-  // ceiling is folded into `canApprove` so an over-ceiling signer sees the
-  // reason rather than a button that 403s.
-  const mayApprove = canApprove(role, claimedSar, 'accounting')
-  const mayDecide = can('accounting', 'a', role)
-  const mayPay = can('accounting', 'e', role)
+  /* NS7 case answers. The server computes them; this panel only displays.
+   * Live-only — the fixture build has no case facts and inventing them would
+   * be the fake-completion this seam refuses. */
+  const caseQuery = useQuery({
+    queryKey: ['insurance', 'claims', 'case', claimRef],
+    queryFn: () => lifecycle.caseSummary(claimRef),
+    enabled: isLive,
+    retry: false,
+  })
+  const caseSummary = caseQuery.data as InsuranceCaseSummary | undefined
+
+  // UX gates — the server re-checks all three. `insurance` is the gating module
+  // (F-034): create/decide read it, and the approval ceiling is folded into
+  // `canApprove` so an over-ceiling signer sees the reason rather than a button
+  // that 403s.
+  const mayApprove = canApprove(role, claimedSar, 'insurance')
+  const mayDecide = can('insurance', 'a', role)
+  const mayPay = can('insurance', 'e', role)
 
   const approvedHalalas = Math.round(parseSar(approvedInput) * 100)
   const approvedValid = approvedHalalas > 0 && approvedHalalas <= claim.amountClaimedHalalas
@@ -350,6 +365,14 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
           <Row label="Incident">
             <span dir="ltr">{claim.incidentDate}</span>
           </Row>
+          {claim.incidentType ? <Row label="Incident type">{t(claim.incidentType.replace(/_/g, ' '))}</Row> : null}
+          {claim.faultStatus ? <Row label="Fault">{t(claim.faultStatus.replace(/_/g, ' '))}</Row> : null}
+          {claim.liabilityStatus ? (
+            <Row label="Liability">{t(claim.liabilityStatus.replace(/_/g, ' '))}</Row>
+          ) : null}
+          {claim.coverageStatus ? (
+            <Row label="Coverage">{t(claim.coverageStatus.replace(/_/g, ' '))}</Row>
+          ) : null}
           <Row label="Claimed">
             <Money sar={claimedSar} className="font-bold" />
           </Row>
@@ -364,6 +387,107 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
 
         {claim.description ? (
           <p className="py-2.5 text-[13px] leading-relaxed text-body">{claim.description}</p>
+        ) : null}
+
+        {/* NS7 case answers — the server's seven questions, displayed not
+         * decided. Shown whenever the live case endpoint answers; a failure
+         * leaves the lifecycle controls untouched rather than blocking them. */}
+        {isLive && caseQuery.isFetched && !caseQuery.isError && caseSummary ? (
+          <div className="flex flex-col gap-2.5 py-2.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+              {t('Case')}
+            </p>
+            {caseSummary.whatHappened ? (
+              <p className="text-[13px] leading-relaxed text-body">{caseSummary.whatHappened}</p>
+            ) : null}
+            {caseSummary.coverageSummary ? (
+              <p className="text-[12px] leading-relaxed text-body">{caseSummary.coverageSummary}</p>
+            ) : null}
+            {caseSummary.whoActsNext ? (
+              <p
+                role="note"
+                className="flex items-start gap-2 rounded-lg border border-salis-blue/[.28] bg-salis-blue/[.06] p-2.5 text-[12px] leading-relaxed text-body"
+              >
+                <Icon name="ArrowRight" size={14} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+                <span>
+                  <span className="font-semibold">{t('Who acts next')}:</span>{' '}
+                  {caseSummary.whoActsNext}
+                </span>
+              </p>
+            ) : null}
+            {caseSummary.missingItems.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+                  {t('Missing')}
+                </span>
+                <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+                  {caseSummary.missingItems.map((item) => (
+                    <li key={item} className="flex items-start gap-1.5 text-[12px] text-body">
+                      <Icon
+                        name="AlertTriangle"
+                        size={12}
+                        className="mt-0.5 flex-shrink-0 text-salis-orange"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {caseSummary.nextUpdateDue ? (
+              <Row label="Next update">
+                <span dir="ltr">{new Date(caseSummary.nextUpdateDue).toLocaleDateString()}</span>
+              </Row>
+            ) : null}
+            {caseSummary.parties.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+                  {t('Parties')}
+                </span>
+                <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+                  {caseSummary.parties.map((party, index) => {
+                    const label =
+                      (party.vehicleLabel as string | undefined) ||
+                      (party.driverName as string | undefined) ||
+                      (party.claimantName as string | undefined) ||
+                      (party.partyRole as string | undefined) ||
+                      String(index + 1)
+                    const role = (party.partyRole as string | undefined) ?? ''
+                    return (
+                      <li key={`${label}-${index}`} className="text-[12px] text-body">
+                        <span dir="auto">{label}</span>
+                        {role ? (
+                          <span className="text-muted"> · {t(role.replace(/_/g, ' '))}</span>
+                        ) : null}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ) : null}
+            {caseSummary.timeline.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+                  {t('Timeline')}
+                </span>
+                <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                  {caseSummary.timeline.map((event, index) => (
+                    <li
+                      key={(event._id as string | undefined) ?? `${index}`}
+                      className="flex flex-col gap-0.5 border-l-2 border-border pl-2.5"
+                    >
+                      <span className="text-[12px] font-semibold text-heading">
+                        {t(String(event.eventType ?? '').replace(/_/g, ' '))}
+                      </span>
+                      {event.summary ? (
+                        <span className="text-[12px] text-body">{String(event.summary)}</span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
         ) : null}
 
         {isOpenForDecision ? (

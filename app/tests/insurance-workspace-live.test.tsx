@@ -16,6 +16,7 @@ const claimsApi = vi.hoisted(() => ({
   approve: vi.fn(),
   reject: vi.fn(),
   pay: vi.fn(),
+  caseSummary: vi.fn(),
 }))
 
 const rows = vi.hoisted(
@@ -97,6 +98,34 @@ beforeEach(() => {
   claimsApi.approve.mockResolvedValue(submittedClaim({ status: 'approved' }))
   claimsApi.reject.mockResolvedValue(submittedClaim({ status: 'rejected' }))
   claimsApi.pay.mockResolvedValue(submittedClaim({ status: 'paid' }))
+  claimsApi.caseSummary.mockResolvedValue({
+    _id: '01CLAIM0001',
+    whatHappened: 'Rear bumper collision in a car park. (collision, shared fault).',
+    coverageSummary: 'Claim status: submitted. Coverage: pending. Liability: confirmed.',
+    whoActsNext: 'Insurer — coverage and liability review.',
+    missingItems: ['Coverage decision on the claim.'],
+    nextUpdateDue: null,
+    verifiedContributionHalalas: 0,
+    closureRequirements: [
+      'Insurer coverage decision.',
+      'Repair authorization and workshop completion.',
+      'Settlement applied to the customer invoice.',
+    ],
+    incidentType: 'collision',
+    liabilityStatus: 'confirmed',
+    coverageStatus: 'pending',
+    incident: null,
+    parties: [],
+    repairAuthorizations: [],
+    supplements: [],
+    timeline: [
+      {
+        _id: '01EVENT1',
+        eventType: 'claim_submitted',
+        summary: 'Claim CLM-2026-0007 submitted.',
+      },
+    ],
+  })
 })
 
 afterEach(() => {
@@ -122,6 +151,23 @@ describe('the claims list', () => {
 })
 
 describe('the claim lifecycle', () => {
+  it('shows the server’s case answers when the detail opens', async () => {
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+
+    expect(await screen.findByText('Case')).toBeInTheDocument()
+    expect(
+      screen.getByText('Rear bumper collision in a car park. (collision, shared fault).'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Who acts next:')).toBeInTheDocument()
+    expect(screen.getByText('Insurer — coverage and liability review.')).toBeInTheDocument()
+    expect(screen.getByText('Coverage decision on the claim.')).toBeInTheDocument()
+    expect(screen.getByText('claim submitted')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(claimsApi.caseSummary).toHaveBeenCalledWith('01CLAIM0001'),
+    )
+  })
+
   it('approves a claim for an amount not exceeding the claimed figure', async () => {
     renderScreen(InsuranceClaims, { role: 'accountant' })
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))

@@ -555,7 +555,9 @@ export interface InsurancePolicyRow extends EntityMeta {
 /** An insurance claim, as `GET /insurance-claims` presents it (vertical A). No
  *  design fixture, so declared here. Read-only through the collection; the
  *  lifecycle (submit/approve/reject/pay) is the bespoke `insuranceClaims` API
- *  below. `amountApproved` is null until the claim is approved. */
+ *  below. `amountApproved` is null until the claim is approved. NS7 case
+ *  fields (incident type, fault, liability, coverage, next action) ride the
+ *  same row — the server presents them, the client never invents them. */
 export interface InsuranceClaimRow extends EntityMeta {
   claimNumber: string
   policyId: string | null
@@ -572,6 +574,45 @@ export interface InsuranceClaimRow extends EntityMeta {
   description: string
   submittedBy: string | null
   approvedBy: string | null
+  /* ── NS7 case fields ── */
+  incidentId?: string | null
+  incidentType?: string
+  faultStatus?: string
+  claimantType?: string
+  reportSource?: string
+  reportReference?: string | null
+  liabilityStatus?: string
+  coverageStatus?: string
+  totalLossFlag?: boolean
+  customerContribution?: string | null
+  customerContributionHalalas?: number
+  nextAction?: string | null
+  nextUpdateDue?: string | null
+}
+
+/** The seven case answers `GET /insurance-claims/:id/case` computes — what
+ *  happened, the coverage picture, who acts next, what is missing, when the
+ *  next update is due, the verified customer contribution, and what closure
+ *  needs. Every string is the server's; the client displays, never rephrases
+ *  into a decision. Nested rows (`incident`, `parties`, `timeline`,
+ *  `repairAuthorizations`, `supplements`) are the same presented shapes the
+ *  collection routers serve. */
+export interface InsuranceCaseSummary extends EntityMeta {
+  whatHappened: string
+  coverageSummary: string
+  whoActsNext: string
+  missingItems: string[]
+  nextUpdateDue: string | null
+  verifiedContributionHalalas: number
+  closureRequirements: string[]
+  incidentType?: string
+  liabilityStatus?: string
+  coverageStatus?: string
+  incident: Record<string, unknown> | null
+  parties: Record<string, unknown>[]
+  repairAuthorizations: Record<string, unknown>[]
+  supplements: Record<string, unknown>[]
+  timeline: Record<string, unknown>[]
 }
 
 /** An auto-loan contract, as `GET /loan-contracts` presents it (vertical A). No
@@ -3002,6 +3043,10 @@ export interface InsuranceClaimsApi {
   ): Promise<InsuranceClaimRow>
   reject(id: string, reason: string): Promise<InsuranceClaimRow>
   pay(id: string): Promise<InsuranceClaimRow>
+  /** NS7: the seven case answers for one claim. A read, not a transition —
+   *  still live-only, because the case panel has nothing honest to show on
+   *  fixtures and inventing case facts would be the fake this seam refuses. */
+  caseSummary(id: string): Promise<InsuranceCaseSummary>
 }
 
 export function createInsuranceClaimsApi(baseUrl: string): InsuranceClaimsApi {
@@ -3029,6 +3074,9 @@ export function createInsuranceClaimsApi(baseUrl: string): InsuranceClaimsApi {
     },
     async pay(id) {
       return request<InsuranceClaimRow>(`${claim(id)}/pay`, { method: 'POST', body: '{}' })
+    },
+    async caseSummary(id) {
+      return request<InsuranceCaseSummary>(`${claim(id)}/case`)
     },
   }
 }
