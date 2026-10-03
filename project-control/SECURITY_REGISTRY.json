@@ -85,8 +85,14 @@
       "idempotency_keys",
       "inspection_findings",
       "inspection_media",
+      "insurance_case_events",
+      "insurance_claim_supplements",
       "insurance_claims",
+      "insurance_incident_parties",
+      "insurance_incidents",
       "insurance_policies",
+      "insurance_providers",
+      "insurance_repair_authorizations",
       "integrations",
       "intelligent_price_optimizer",
       "inventory_movements",
@@ -272,8 +278,14 @@
       "idempotency_keys",
       "inspection_findings",
       "inspection_media",
+      "insurance_case_events",
+      "insurance_claim_supplements",
       "insurance_claims",
+      "insurance_incident_parties",
+      "insurance_incidents",
       "insurance_policies",
+      "insurance_providers",
+      "insurance_repair_authorizations",
       "integrations",
       "intelligent_price_optimizer",
       "inventory_movements",
@@ -4261,6 +4273,168 @@
         "predicate": "app_scope() <> 'self' OR (customer_id = app_customer())",
         "purpose": null,
         "file": "server/drizzle/0059_client_portal_self_scope.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurance_incidents",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurance_incidents",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurance_incidents",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurance_incident_parties",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurance_incident_parties",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurance_incident_parties",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurance_case_events",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurance_case_events",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurance_case_events",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurance_repair_authorizations",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurance_repair_authorizations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurance_repair_authorizations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurance_claim_supplements",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurance_claim_supplements",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurance_claim_supplements",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "insurance_providers",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "insurance_providers",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "insurance_providers",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
       }
     ],
     "triggers": [
@@ -5278,6 +5452,42 @@
         "table": "parts_availability",
         "function": "bump_version",
         "file": "server/drizzle/0058_ns6_pricing_partners.sql"
+      },
+      {
+        "name": "insurance_incidents_bump_version",
+        "table": "insurance_incidents",
+        "function": "bump_version",
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "insurance_incident_parties_bump_version",
+        "table": "insurance_incident_parties",
+        "function": "bump_version",
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "insurance_case_events_bump_version",
+        "table": "insurance_case_events",
+        "function": "bump_version",
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "insurance_repair_auth_bump_version",
+        "table": "insurance_repair_authorizations",
+        "function": "bump_version",
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "insurance_claim_suppl_bump_version",
+        "table": "insurance_claim_supplements",
+        "function": "bump_version",
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
+      },
+      {
+        "name": "insurance_providers_bump_version",
+        "table": "insurance_providers",
+        "function": "bump_version",
+        "file": "server/drizzle/0060_ns7_insurance_cases.sql"
       }
     ],
     "contextFunctions": [
@@ -5287,9 +5497,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 183,
-      "rlsEnabled": 185,
-      "forced": 185,
+      "tenantScopedTables": 189,
+      "rlsEnabled": 191,
+      "forced": 191,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -5353,10 +5563,102 @@
       "server/drizzle/0056_ns4_finance_bi.sql",
       "server/drizzle/0057_ns5_portals_crm.sql",
       "server/drizzle/0058_ns6_pricing_partners.sql",
-      "server/drizzle/0059_client_portal_self_scope.sql"
+      "server/drizzle/0059_client_portal_self_scope.sql",
+      "server/drizzle/0060_ns7_insurance_cases.sql",
+      "server/drizzle/0061_ns7_document_sequences.sql"
     ]
   },
   "authenticationSurface": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/2fa/enrol",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/2fa/verify",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/biometric/challenge",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/biometric/enrol",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/forgot-password",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/invite/:token",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/invite/:token/accept",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/providers",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/request-otp",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/reset-password",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/social/:provider",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/sso/callback",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/sso/start",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/verify-otp",
+      "source": "server/src/auth/routes.ts"
+    },
     {
       "method": "POST",
       "path": "/api/v1/public/customers/register",

@@ -18,7 +18,7 @@ import { extractRelationships } from './extract-relationships.mjs'
 import { extractApi, extractCollections } from './extract-api.mjs'
 import { extractRbac } from './extract-rbac.mjs'
 import { extractRules, extractStateMachines } from './extract-rules.mjs'
-import { extractTests } from './extract-tests.mjs'
+import { apiPathsMatch, extractTests, normalizeApiPath } from './extract-tests.mjs'
 import { extractSecurity } from './extract-security.mjs'
 import { detectStaleness } from './staleness.mjs'
 import { sourceStamp } from './stamp.mjs'
@@ -166,9 +166,29 @@ export function buildModel() {
   }
 
   // endpoint → capability, tests
+  //
+  // Matching is on the normalised path — `/api/v1` stripped, parameters and
+  // literal ids wildcarded on both sides — and on the HTTP method where the
+  // spec's call site states one (lib/extract-tests.mjs). A touch with no
+  // visible method matches on path alone. The previous bare `endsWith`
+  // comparison both over-matched (`/jobs` claimed `/portal/jobs`) and, far
+  // worse, under-matched: any test path built from a template or containing a
+  // ULID never matched anything, which is how 888 of 1175 endpoints read as
+  // untested. The count is derived, not targeted: a test reaching an endpoint
+  // through a golden path or a wrapper that hides the path still does not
+  // match, so whatever remains still over-reports and is still real.
   for (const endpoint of api) {
     endpoint.capability = moduleOf.get(endpoint.domain) ?? null
-    endpoint.tests = tests.filter((t) => t.touchesPaths.some((p) => endpoint.path.endsWith(p) || p === endpoint.path.replace('/api/v1', ''))).map((t) => t.id)
+    const norm = normalizeApiPath(endpoint.path)
+    endpoint.tests = norm
+      ? tests
+          .filter((t) =>
+            (t.touches ?? []).some(
+              (touch) => (!touch.method || touch.method === endpoint.method) && apiPathsMatch(touch.norm, norm),
+            ),
+          )
+          .map((t) => t.id)
+      : []
   }
 
   // capability → everything under it

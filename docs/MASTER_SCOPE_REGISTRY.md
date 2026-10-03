@@ -8,25 +8,25 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 430 |
-| product | 371 |
+| capabilities | 431 |
+| product | 372 |
 | reference only | 28 |
 | external dependency | 31 |
-| rendered | 430 |
+| rendered | 431 |
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
 | no backend | 0 |
-| data backed | 301 |
-| e2e covered | 430 |
-| content asserted | 430 |
+| data backed | 302 |
+| e2e covered | 431 |
+| content asserted | 431 |
 | rendered without assertion | 0 |
-| has loading state | 330 |
-| has error state | 302 |
-| has empty state | 322 |
-| tablet verified | 430 |
-| arabic verified | 430 |
+| has loading state | 331 |
+| has error state | 303 |
+| has empty state | 323 |
+| tablet verified | 431 |
+| arabic verified | 431 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
@@ -53,7 +53,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | reference | 28 | 28 | 0 | 0 | 28 |
 | kiosk | 1 | 1 | 0 | 0 | 1 |
 | native | 2 | 2 | 0 | 0 | 2 |
-| public | 39 | 39 | 0 | 0 | 39 |
+| public | 40 | 40 | 0 | 0 | 40 |
 
 ## By domain
 
@@ -70,7 +70,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Shared UI & reference | 04 | G2 | `████████████████████` 100% | 28 | 28 |
 | HR & payroll | 14 | G8 | `████████████████████` 100% | 1 | 1 |
 | Parts & inventory | 10 | G6 | `████████████████████` 100% | 10 | 10 |
-| Public website | 17 | G11 | `████████████████████` 100% | 39 | 39 |
+| Public website | 17 | G11 | `████████████████████` 100% | 40 | 40 |
 | Procurement | 11 | G6 | `████████████████████` 100% | 1 | 1 |
 | Feature map (no design) | 08–17 | G12 | `████████████████████` 100% | 202 | 202 |
 
@@ -78,36 +78,37 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Module | Capabilities | Rendering |
 |---|---|---|
-| accounting | 12 | 12 |
-| admin | 7 | 7 |
-| ai | 9 | 9 |
+| accounting | 31 | 31 |
+| admin | 16 | 16 |
+| ai | 18 | 18 |
 | aiadmin | 6 | 6 |
 | appointments | 5 | 5 |
 | approvals | 1 | 1 |
 | audit | 1 | 1 |
 | callcenter | 4 | 4 |
-| crm | 17 | 17 |
-| customers | 4 | 4 |
-| dashboard | 5 | 5 |
+| crm | 25 | 25 |
+| customers | 5 | 5 |
+| dashboard | 15 | 15 |
+| departments | 1 | 1 |
 | estimates | 9 | 9 |
-| execreports | 5 | 5 |
+| execreports | 10 | 10 |
 | hr | 11 | 11 |
 | insurance | 1 | 1 |
-| inventory | 5 | 5 |
-| invoices | 5 | 5 |
-| jobcards | 27 | 27 |
+| inventory | 13 | 13 |
+| invoices | 6 | 6 |
+| jobcards | 34 | 34 |
 | kiosk | 1 | 1 |
-| network | 2 | 2 |
+| network | 11 | 11 |
 | payments | 2 | 2 |
-| portalcustomer | 6 | 6 |
+| portalcustomer | 30 | 30 |
 | portalprocure | 2 | 2 |
-| portalsupplier | 2 | 2 |
-| portaltech | 4 | 4 |
-| procurement | 3 | 3 |
+| portalsupplier | 3 | 3 |
+| portaltech | 6 | 6 |
+| procurement | 14 | 14 |
 | reports | 6 | 6 |
-| settings | 7 | 7 |
+| settings | 13 | 13 |
 | superadmin | 5 | 5 |
-| technicians | 4 | 4 |
+| technicians | 10 | 10 |
 | timeclock | 3 | 3 |
 | ungated | 16 | 16 |
-| vehicles | 11 | 11 |
+| vehicles | 16 | 16 |
