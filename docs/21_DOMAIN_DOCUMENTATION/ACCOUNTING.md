@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
@@ -23,11 +23,11 @@ This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It compr
 
 | Role | Data scope | Approval ceiling | Grants in this domain |
 | --- | --- | --- | --- |
-| owner | all | unlimited | `accounting:vax` |
-| superadmin | platform | unlimited | `accounting:v` |
-| manager | branch | SAR 50,000 | `accounting:vx` |
-| accountant | all | SAR 25,000 | `accounting:vcedax` |
-| test | all | unlimited | `accounting:vcedax` |
+| owner | all | unlimited | `accounting:vax` `insurance:vax` |
+| superadmin | platform | unlimited | `accounting:v` `insurance:v` |
+| manager | branch | SAR 50,000 | `accounting:vx` `insurance:vx` |
+| accountant | all | SAR 25,000 | `accounting:vcedax` `insurance:vcedax` |
+| test | all | unlimited | `accounting:vcedax` `insurance:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
 

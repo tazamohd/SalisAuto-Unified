@@ -75,8 +75,8 @@ export function DrillList({ drills }: { drills: readonly BackupDrillView[] }) {
       <Card className="p-4">
         <EmptyState
           icon="Database"
-          title="No restore drill recorded"
-          description="Recorded drills appear here with their date, operator, backup, duration and outcome."
+          title={t('No restore drill recorded')}
+          description={t('Recorded drills appear here with their date, operator, backup, duration and outcome.')}
         />
       </Card>
     )

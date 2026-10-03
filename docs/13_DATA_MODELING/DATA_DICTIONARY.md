@@ -8,7 +8,7 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-03
 
 Every column of every table, 3110 in total.
 
@@ -1112,7 +1112,7 @@ A request to buy, raised into a purchase order once approved (F-022). The estima
 
 ## `reorder_rules`
 
-Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the recorded point at which available stock is low enough to reorder, the quantity to ask for, and an optional preferred supplier. The evaluation turns a due rule into a **draft** row in `requisitions` — never a parallel requisition model, never submitted, approved or ordered. `pausedAt` is derived from the `active` ⇄ `paused` transition; the two `last*` columns are written by the evaluation only. See `drizzle/0058_reorder_rules.sql`.
+Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the recorded point at which available stock is low enough to reorder, the quantity to ask for, and an optional preferred supplier. The evaluation turns a due rule into a **draft** row in `requisitions` — never a parallel requisition model, never submitted, approved or ordered. `pausedAt` is derived from the `active` ⇄ `paused` transition; the two `last*` columns are written by the evaluation only. See `drizzle/0064_reorder_rules.sql`.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -1430,7 +1430,7 @@ The lines that make a journal entry double-entry (DF-001, DF-003). `journal_entr
 
 ## `budgets`
 
-A planned amount for one account over one period (BLK-013 wave 2, pack AA, `drizzle/0057_budgets.sql`). Only the plan is stored: the actual it is compared against is derived from posted `journal_lines` on the same account and period, every time it is read. `status` walks `BUDGET_TRANSITIONS` in `@salis/contract` (draft → submitted → approved → closed, with submitted → draft to return one), enforced by `routes/budgets.ts`. `submittedAt`/`approvedAt`/`closedAt` and the matching `*By` columns are written by the transition, never accepted from a client. Organization-owned, so `branch_id` is null.
+A planned amount for one account over one period (BLK-013 wave 2, pack AA, `drizzle/0063_budgets.sql`). Only the plan is stored: the actual it is compared against is derived from posted `journal_lines` on the same account and period, every time it is read. `status` walks `BUDGET_TRANSITIONS` in `@salis/contract` (draft → submitted → approved → closed, with submitted → draft to return one), enforced by `routes/budgets.ts`. `submittedAt`/`approvedAt`/`closedAt` and the matching `*By` columns are written by the transition, never accepted from a client. Organization-owned, so `branch_id` is null.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -1730,7 +1730,7 @@ Warehouse zones (BLK-004) — the physical bays stock is put away in, and the co
 
 ## `org_decisions`
 
-Organization configuration (BLK-013 wave 2, `drizzle/0056_org_decisions.sql`). One row per configured key; a key with no row is *unconfigured* and the screens that need it say so rather than applying a default. The keys, their types and the open decision each one records are declared once, in `@salis/contract`'s `ORG_DECISIONS`; `value` is validated against that on every write by `routes/org-decisions.ts`.
+Organization configuration (BLK-013 wave 2, `drizzle/0062_org_decisions.sql`). One row per configured key; a key with no row is *unconfigured* and the screens that need it say so rather than applying a default. The keys, their types and the open decision each one records are declared once, in `@salis/contract`'s `ORG_DECISIONS`; `value` is validated against that on every write by `routes/org-decisions.ts`.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -1802,7 +1802,7 @@ Dashboard Widgets (BLK-004). `DashboardWidgets.tsx` showed nine hand-picked widg
 
 ## `device_tokens`
 
-Device tokens (MB2) — the push address of one user's phone. **Own-scope, for every role.** `drizzle/0061` narrows both tables below to `user_id = app_user()` with no platform or owner exception: a push token is a way to put text on one person's lock screen, and nobody else needs to read it. The dispatcher (`src/notify/notify.ts`) reads a recipient's tokens *as that recipient*, never with a wider principal. The token is stored as given because it is what the provider needs to deliver; it is an address, not a credential — sending to it still takes the server's FCM/APNs key. It is never echoed in a response.
+Device tokens (MB2) — the push address of one user's phone. **Own-scope, for every role.** `drizzle/0067` narrows both tables below to `user_id = app_user()` with no platform or owner exception: a push token is a way to put text on one person's lock screen, and nobody else needs to read it. The dispatcher (`src/notify/notify.ts`) reads a recipient's tokens *as that recipient*, never with a wider principal. The token is stored as given because it is what the provider needs to deliver; it is an address, not a credential — sending to it still takes the server's FCM/APNs key. It is never echoed in a response.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

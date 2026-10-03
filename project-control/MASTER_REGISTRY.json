@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -17127,7 +17127,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "jobs"
+        "appointments",
+        "jobs",
+        "serviceBays"
       ],
       "crud": {
         "create": false,

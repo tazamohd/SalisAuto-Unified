@@ -9,7 +9,7 @@
 
 # Database
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-10-03
 
 Physical model, migrations, RLS, backup, retention.
 

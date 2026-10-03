@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -1629,7 +1629,14 @@
         "conversations"
       ],
       "rules": [],
-      "roles": [],
+      "roles": [
+        "owner",
+        "superadmin",
+        "manager",
+        "advisor",
+        "accountant",
+        "test"
+      ],
       "goldenPaths": [
         "e2e/new-customer-to-paid-invoice.spec.ts",
         "e2e/insurance-claim.spec.ts"

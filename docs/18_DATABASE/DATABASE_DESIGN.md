@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Sources as of:** 2026-10-03
 
-PostgreSQL, accessed through Drizzle ORM. 175 tables, 3110 columns, 63 migrations.
+PostgreSQL, accessed through Drizzle ORM. 175 tables, 3110 columns, 70 migrations.
 
 ## Migrations
 
@@ -71,23 +71,30 @@ PostgreSQL, accessed through Drizzle ORM. 175 tables, 3110 columns, 63 migration
 | `server/drizzle/0052_job_card_vehicle_details.sql` | — |
 | `server/drizzle/0053_branch_location.sql` | — |
 | `server/drizzle/0054_organization_kind.sql` | — |
-| `server/drizzle/0055_integrations_h5.sql` | — |
-| `server/drizzle/0056_org_decisions.sql` | — |
-| `server/drizzle/0057_budgets.sql` | — |
-| `server/drizzle/0058_reorder_rules.sql` | — |
-| `server/drizzle/0059_portal_scopes.sql` | — |
-| `server/drizzle/0060_compliance_registers.sql` | — |
-| `server/drizzle/0061_device_tokens_push.sql` | — |
-| `server/drizzle/0062_approval_links.sql` | — |
+| `server/drizzle/0055_ns3_collections.sql` | — |
+| `server/drizzle/0056_ns4_finance_bi.sql` | — |
+| `server/drizzle/0057_ns5_portals_crm.sql` | — |
+| `server/drizzle/0058_ns6_pricing_partners.sql` | — |
+| `server/drizzle/0059_client_portal_self_scope.sql` | — |
+| `server/drizzle/0060_retire_ns_overlap.sql` | — |
+| `server/drizzle/0061_integrations_h5.sql` | — |
+| `server/drizzle/0062_org_decisions.sql` | — |
+| `server/drizzle/0063_budgets.sql` | — |
+| `server/drizzle/0064_reorder_rules.sql` | — |
+| `server/drizzle/0065_portal_scopes.sql` | — |
+| `server/drizzle/0066_compliance_registers.sql` | — |
+| `server/drizzle/0067_device_tokens_push.sql` | — |
+| `server/drizzle/0068_approval_links.sql` | — |
+| `server/drizzle/0069_external_scope_reconcile.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 168 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 168 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 204 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 204 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 23 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 168 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 204 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |

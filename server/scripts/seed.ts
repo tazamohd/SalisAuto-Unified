@@ -590,27 +590,26 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     row({ code: 'A6', name: 'Shipping', nameAr: 'الشحن', kind: 'shipping', capacityUnits: 120 }),
   ])
 
-  await tx.insert(s.parts).values(
-    T.PARTS.map((p) => {
-      const price = parseSarToHalalas(p.price)
-      return row({
-        name: p.name,
-        sku: p.sku,
-        priceHalalas: price,
-        /* A plausible cost so the margin redaction has something to hide; the
-         * design bundle carries sell price only. */
-        costHalalas: Math.round(price * 0.65),
-        onHand: p.stock,
-        reorderLevel: p.reorder,
-        /* Where this part is actually racked (BLK-004). This is what makes
-         * `InternalWarehouse.tsx`'s item counts and utilisation derived rather
-         * than typed in: the zone's count is these rows, counted. Mirrored by
-         * `PART_ZONE_CODES` in `app/src/data/repository.ts`, which
-         * `tests/repository-swap.test.ts` compares against this. */
-        zoneCode: PART_ZONE_CODES[p.sku] ?? null,
-      })
-    }),
-  )
+  const partRows = T.PARTS.map((p) => {
+    const price = parseSarToHalalas(p.price)
+    return row({
+      name: p.name,
+      sku: p.sku,
+      priceHalalas: price,
+      /* A plausible cost so the margin redaction has something to hide; the
+       * design bundle carries sell price only. */
+      costHalalas: Math.round(price * 0.65),
+      onHand: p.stock,
+      reorderLevel: p.reorder,
+      /* Where this part is actually racked (BLK-004). This is what makes
+       * `InternalWarehouse.tsx`'s item counts and utilisation derived rather
+       * than typed in: the zone's count is these rows, counted. Mirrored by
+       * `PART_ZONE_CODES` in `app/src/data/repository.ts`, which
+       * `tests/repository-swap.test.ts` compares against this. */
+      zoneCode: PART_ZONE_CODES[p.sku] ?? null,
+    })
+  })
+  await tx.insert(s.parts).values(partRows)
 
   await tx.insert(s.technicians).values(
     T.TECHS.map((t) =>
@@ -1545,6 +1544,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
   await tx.insert(s.purchaseOrderLines).values(
     poLineDefs.map((line, index) => row({ purchaseOrderId: purchaseOrder.id, sort: index, ...line })),
   )
+
 
   /* ------------------------------------------------------- equipment warranties (BLK-004)
    * Cover on the shop's own tools and fixed assets — a lift, a scanner, a

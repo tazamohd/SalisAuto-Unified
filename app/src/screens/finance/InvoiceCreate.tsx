@@ -390,7 +390,9 @@ export function InvoiceCreate() {
               {/* The picker's honest states (BLK-013 pack U): a failed customer
                 * search must not look like a registry with nobody in it. The
                 * field above still takes a typed name either way. */}
-              {customersFailed && !saved ? (
+              {customersSearching && !saved ? (
+                <Loading inline label={t('Searching customers…')} />
+              ) : customersFailed && !saved ? (
                 <ErrorState
                   title={t("Couldn't load customers")}
                   description={[

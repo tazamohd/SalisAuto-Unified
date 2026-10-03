@@ -191,16 +191,16 @@ CREATE INDEX approval_evidence_live_idx ON "approval_evidence" (org_id, branch_i
 --> statement-breakpoint
 
 -- ── r_external: the public approval page is not a supplier ───────────────────
--- 0059_portal_scopes gave `external` its supplier meaning and put a restrictive
+-- 0065_portal_scopes gave `external` its supplier meaning and put a restrictive
 -- `r_external` on every RLS table, false for anything a supplier must not see.
 -- The public approval flow also runs as `external` (see `publicPrincipal` and
--- `lookupPrincipal`), so under 0059 it could no longer read the estimate its own
+-- `lookupPrincipal`), so under 0065 it could no longer read the estimate its own
 -- link points at. The two server-set principals below are let through, on the
 -- tables that flow touches and nowhere else. They are not forgeable from a
 -- request: `app.user_id` is set from the principal, a signed-in principal's
 -- user id is a ULID, and only `routes/public-approval.ts` and
 -- `services/approval-link-service.ts` construct these two. A supplier session
--- keeps exactly 0059's predicate. `r_branch`, `r_self` and `p_tenant` still
+-- keeps exactly 0065's predicate. `r_branch`, `r_self` and `p_tenant` still
 -- apply, so the approval principal stays on its link's org and branch.
 DROP POLICY IF EXISTS r_external ON "estimates";
 --> statement-breakpoint
