@@ -23,7 +23,10 @@ FPS = 30
 
 TAGS = {"jobcards": ("بطاقات العمل", "Job cards"), "jobdetail": ("بطاقة العمل", "Job card"), "qc": ("فحص الجودة", "Quality control"),
         "approval": ("جوال العميل", "Customer's phone"), "apphome": ("تطبيق العميل", "Customer app"), "tracking": ("تطبيق العميل", "Customer app"),
-        "calendar": ("تقويم الورشة", "Workshop calendar"), "dashboard": ("لوحة التحكم", "Dashboard")}
+        "calendar": ("تقويم الورشة", "Workshop calendar"), "dashboard": ("لوحة التحكم", "Dashboard"),
+        "invoices": ("الفواتير", "Invoices"), "invoicedetail": ("الفاتورة", "Invoice"), "inventory": ("المخزون", "Inventory"),
+        "custportal": ("بوابة العميل", "Customer portal"), "custappts": ("حجوزات العميل", "Customer bookings"),
+        "techportal": ("جوال الفني", "Technician's phone"), "vehicles": ("المركبات", "Vehicles"), "customers": ("العملاء", "Customers")}
 
 def timeline(short, lang, voice, rec):
     items = voice[f"{short['id']}_{lang}"]
