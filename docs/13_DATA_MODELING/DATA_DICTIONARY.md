@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-03
 
-Every column of every table, 3350 in total.
+Every column of every table, 3489 in total.
 
 ## `organizations`
 
@@ -1535,12 +1535,26 @@ Insurance claims — a request against a policy, which may relate to a repair. R
 | `approved_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `approved_at` | timestamptz | nullable | — | — | — |
 | `paid_at` | timestamptz | nullable | — | — | — |
+| `incident_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `incident_type` | varchar(32) | NOT NULL | — | 'collision' | — |
+| `fault_status` | varchar(24) | NOT NULL | — | 'unknown' | — |
+| `claimant_type` | varchar(24) | NOT NULL | — | 'policyholder' | — |
+| `report_source` | varchar(24) | NOT NULL | — | 'manual' | — |
+| `report_reference` | varchar(80) | nullable | — | — | — |
+| `liability_status` | varchar(24) | NOT NULL | — | 'unknown' | — |
+| `coverage_status` | varchar(24) | NOT NULL | — | 'pending' | — |
+| `total_loss_flag` | boolean | NOT NULL | — | false | — |
+| `customer_contribution_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `next_action` | varchar(240) | nullable | — | — | — |
+| `next_update_due` | timestamptz | nullable | — | — | — |
+| `closure_notes` | text | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `insurance_claims_org_number_idx` | yes | orgId, claimNumber |
 | `insurance_claims_policy_idx` | no | orgId, policyId |
 | `insurance_claims_org_idx` | no | orgId, branchId, status |
+| `insurance_claims_incident_idx` | no | orgId, incidentId |
 
 ## `loan_contracts`
 
@@ -5232,3 +5246,187 @@ Purchase tasks (F-080). Task list for order processing and follow-ups.
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `parts_availability_org_idx` | no | orgId, branchId, status |
+
+## `insurance_incidents`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `incident_number` | varchar(40) | NOT NULL | — | — | — |
+| `occurred_at` | timestamptz | NOT NULL | — | — | — |
+| `location` | varchar(300) | nullable | — | — | — |
+| `city` | varchar(120) | nullable | — | — | — |
+| `description` | text | NOT NULL | — | — | — |
+| `incident_type` | varchar(32) | NOT NULL | — | 'collision' | — |
+| `fault_status` | varchar(24) | NOT NULL | — | 'unknown' | — |
+| `report_source` | varchar(24) | NOT NULL | — | 'manual' | — |
+| `report_reference` | varchar(80) | nullable | — | — | — |
+| `report_date` | varchar(40) | nullable | — | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_incidents_org_number_idx` | yes | orgId, incidentNumber |
+| `insurance_incidents_org_idx` | no | orgId, branchId, occurredAt |
+
+## `insurance_incident_parties`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `incident_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insuranceIncidents | — | — |
+| `party_role` | varchar(24) | NOT NULL | — | — | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `vehicle_label` | varchar(160) | nullable | — | — | presentation string from the design bundle |
+| `driver_name` | varchar(200) | nullable | — | — | — |
+| `driver_license` | varchar(40) | nullable | — | — | — |
+| `claimant_name` | varchar(200) | nullable | — | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `insurer_name` | varchar(160) | nullable | — | — | — |
+| `policy_number` | varchar(40) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_incident_parties_incident_idx` | no | orgId, incidentId |
+
+## `insurance_case_events`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `claim_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `incident_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `event_type` | varchar(40) | NOT NULL | — | — | — |
+| `summary` | text | NOT NULL | — | — | — |
+| `actor_role` | varchar(40) | nullable | — | — | — |
+| `actor_label` | varchar(120) | nullable | — | — | presentation string from the design bundle |
+| `source` | varchar(24) | NOT NULL | — | 'system' | — |
+| `external_ref` | varchar(120) | nullable | — | — | — |
+| `data` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_case_events_claim_idx` | no | orgId, claimId, createdAt |
+| `insurance_case_events_incident_idx` | no | orgId, incidentId, createdAt |
+
+## `insurance_repair_authorizations`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `authorization_number` | varchar(40) | NOT NULL | — | — | — |
+| `claim_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insuranceClaims | — | — |
+| `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `authorized_repairer` | varchar(200) | nullable | — | — | — |
+| `scope_summary` | text | NOT NULL | — | — | — |
+| `authorized_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `customer_contribution_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `status` | varchar(24) | NOT NULL | — | 'authorized' | — |
+| `authorized_at` | timestamptz | NOT NULL | — | — | — |
+| `expires_at` | timestamptz | nullable | — | — | — |
+| `source` | varchar(24) | NOT NULL | — | 'insurer' | — |
+| `external_ref` | varchar(120) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_repair_auth_org_number_idx` | yes | orgId, authorizationNumber |
+| `insurance_repair_auth_claim_idx` | no | orgId, claimId |
+
+## `insurance_claim_supplements`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `supplement_number` | varchar(40) | NOT NULL | — | — | — |
+| `claim_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insuranceClaims | — | — |
+| `authorization_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `description` | text | NOT NULL | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `status` | varchar(24) | NOT NULL | — | 'submitted' | — |
+| `insurer_response` | varchar(24) | nullable | — | — | — |
+| `responded_at` | timestamptz | nullable | — | — | — |
+| `responded_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `response_notes` | text | nullable | — | — | — |
+| `evidence_refs` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_claim_suppl_org_number_idx` | yes | orgId, supplementNumber |
+| `insurance_claim_suppl_claim_idx` | no | orgId, claimId |
+
+## `insurance_providers`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(60) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `category` | varchar(40) | NOT NULL | — | — | — |
+| `delivery_mode` | varchar(16) | NOT NULL | — | 'MANUAL' | — |
+| `readiness` | varchar(16) | NOT NULL | — | 'UNVERIFIED' | — |
+| `capabilities` | text | NOT NULL | — | — | — |
+| `official_url` | varchar(400) | nullable | — | — | — |
+| `evidence_date` | varchar(40) | nullable | — | — | — |
+| `eligibility` | text | nullable | — | — | — |
+| `documentation` | text | nullable | — | — | — |
+| `fees` | text | nullable | — | — | — |
+| `data_permissions` | text | nullable | — | — | — |
+| `sandbox` | text | nullable | — | — | — |
+| `owner` | varchar(120) | nullable | — | — | — |
+| `activation_blocker` | text | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_providers_org_code_idx` | yes | orgId, code |

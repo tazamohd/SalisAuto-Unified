@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-03
 
-1179 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1217 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
-**793 of them are generated.** `server/src/registry.ts` describes each of the 125 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 125 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**816 of them are generated.** `server/src/registry.ts` describes each of the 131 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 131 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**386 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**401 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -38,6 +38,24 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Method | Path | Declared in |
 | --- | --- | --- |
+| POST | `/api/v1/auth/2fa/enrol` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/2fa/verify` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/biometric/challenge` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/biometric/enrol` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/forgot-password` | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/invite/:token` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/invite/:token/accept` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/login` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/logout` | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/providers` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/refresh` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/register` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/request-otp` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/reset-password` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/social/:provider` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/sso/callback` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/sso/start` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/verify-otp` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/register` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/resend-otp` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/verify-otp` | `server/src/auth/routes.ts` |
@@ -66,7 +84,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | estimates | 37 | 17 | 20 | 37 |
 | execreports | 45 | 40 | 5 | 45 |
 | hr | 77 | 64 | 13 | 77 |
-| insurance | 22 | 12 | 10 | 22 |
+| insurance | 60 | 35 | 25 | 60 |
 | inventory | 75 | 59 | 16 | 75 |
 | invoices | 31 | 6 | 25 | 31 |
 | jobcards | 143 | 102 | 41 | 143 |
