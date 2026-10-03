@@ -12,6 +12,7 @@ import { Money } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useCollection, queryKeys, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import {
@@ -281,6 +282,12 @@ function StatementSection({
   onRetry: () => void
 }) {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3): `POST /bank-statements/:id/match` requires
+   * `accounting:e` (`server/src/routes/bank.ts`). The reconcile controls are
+   * hidden, not disabled, from a role without the grant; the statement lines
+   * themselves stay readable. */
+  const { can } = useSession()
+  const mayReconcile = can('accounting', 'e')
   const toast = useToast()
   const client = useQueryClient()
   const [picked, setPicked] = useState<Record<string, string>>({})
@@ -338,6 +345,7 @@ function StatementSection({
             </span>
           )
         }
+        if (!mayReconcile) return <span className="text-[11px] text-muted">{t('Unreconciled')}</span>
         const busy = match.isPending && match.variables?.lineId === lineId
         return (
           <div className="flex flex-wrap items-center gap-2">
@@ -407,7 +415,7 @@ function StatementSection({
               <MobileCardRow label={t('Amount')}>
                 <Money sar={fromHalalas(l.amountHalalas)} className="font-semibold text-heading" />
               </MobileCardRow>
-              {l.matched ? null : (
+              {l.matched || !mayReconcile ? null : (
                 <MobileCardRow label={t('Reconcile')}>
                   <Button
                     variant="subtle"

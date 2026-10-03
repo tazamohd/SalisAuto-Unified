@@ -331,12 +331,6 @@ export const SCREENS: readonly ScreenMeta[] = [
     "purpose": "Role-adaptive KPI home"
   },
   {
-    "name": "DeclinedJobs",
-    "route": "/declined-jobs",
-    "hasMobile": false,
-    "purpose": "Track declined estimate lines for advisor follow-up and recovered revenue"
-  },
-  {
     "name": "Departments",
     "route": "/departments",
     "hasMobile": true,

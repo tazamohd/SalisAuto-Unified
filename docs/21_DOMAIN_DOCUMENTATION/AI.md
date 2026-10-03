@@ -55,17 +55,17 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | 1 |
 | GET | `/api/v1/ai/agents/:id/history` | ai:v | explicit | — | **0** |
 | GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 1 |
-| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | **0** |
+| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | 1 |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | explicit | — | 1 |
-| GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 2 |
+| GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 1 |
 | POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 2 |
-| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | **0** |
-| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | — | **0** |
+| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 2 |
+| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | — | 2 |
 | GET | `/api/v1/ai/automation/rules` | aiadmin:v | explicit | — | 1 |
 | POST | `/api/v1/ai/automation/rules` | aiadmin:c | explicit | — | 1 |
-| DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | explicit | — | **0** |
-| PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | explicit | — | **0** |
-| POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | explicit | — | **0** |
+| DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | explicit | — | 1 |
+| PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | explicit | — | 1 |
+| POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | explicit | — | 1 |
 | GET | `/api/v1/ai/automation/runs` | aiadmin:v | explicit | — | 1 |
 | GET | `/api/v1/ai/conversations` | ai:v | generated | — | 2 |
 | GET | `/api/v1/ai/conversations/:id` | ai:v | generated | — | 1 |
@@ -74,9 +74,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/ai/explain` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/outputs` | aiadmin:v | explicit | — | 2 |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | explicit | — | 1 |
-| GET | `/api/v1/ai/settings` | ai:v | explicit | — | 5 |
-| PUT | `/api/v1/ai/settings` | aiadmin:e | explicit | — | 5 |
-| GET | `/api/v1/ai/templates` | ai:v | explicit | — | 2 |
+| GET | `/api/v1/ai/settings` | ai:v | explicit | — | 1 |
+| PUT | `/api/v1/ai/settings` | aiadmin:e | explicit | — | 3 |
+| GET | `/api/v1/ai/templates` | ai:v | explicit | — | 1 |
 | POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 2 |
 
 ## Business rules
@@ -120,7 +120,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **12 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **8 of 27 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 27 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`pendingActionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

@@ -18,6 +18,7 @@ import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection } from '@/data/useCollection'
 import {
   creditNotesApi,
@@ -92,6 +93,15 @@ type Dialog =
 
 export function RefundManagement() {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3), beside the server's per-row `standing`. The
+   * routes require `invoices:e` to draft, issue and cancel a credit note, and
+   * `payments:c` *and* `invoices:e` to pay a refund out
+   * (`server/src/routes/invoices.ts`). A control the role lacks is hidden;
+   * the standing/ceiling logic still disables what the server refuses this
+   * caller on this row. Both must hold. */
+  const { can } = useSession()
+  const mayEdit = can('invoices', 'e')
+  const mayRefund = mayEdit && can('payments', 'c')
   const isMobile = useIsMobile()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
@@ -121,7 +131,7 @@ export function RefundManagement() {
       : `${t('Above your approval ceiling of')} ${sar(note.standing.ceilingHalalas)} — ${t('escalate')}`
 
   function rowActions(note: CreditNoteListRow): ReactNode {
-    if (!isLive) return null
+    if (!isLive || !mayEdit) return null
     const s = note.standing
     const buttons: ReactNode[] = []
     if (note.status === 'draft') {
@@ -150,7 +160,7 @@ export function RefundManagement() {
         </Button>,
       )
     }
-    if (note.status === 'issued' && note.refundBalanceHalalas > 0) {
+    if (note.status === 'issued' && note.refundBalanceHalalas > 0 && mayRefund) {
       buttons.push(
         <Button
           key="refund"
@@ -246,16 +256,18 @@ export function RefundManagement() {
             </option>
           ))}
         </Select>
-        <Button
-          type="button"
-          size="sm"
-          onClick={() => setDialog({ kind: 'create' })}
-          disabled={!isLive}
-          title={isLive ? undefined : liveNote}
-        >
-          <Icon name="Plus" size={14} />
-          {t('New credit note')}
-        </Button>
+        {mayEdit ? (
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setDialog({ kind: 'create' })}
+            disabled={!isLive}
+            title={isLive ? undefined : liveNote}
+          >
+            <Icon name="Plus" size={14} />
+            {t('New credit note')}
+          </Button>
+        ) : null}
       </div>
 
       <DataTable

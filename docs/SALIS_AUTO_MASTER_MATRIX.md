@@ -98,8 +98,8 @@
 | Maintenance | `/maintenance` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | ML-Fraud-Detection | `/ml-fraud-detection` | app | ai | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 6 roles | route | EXTERNAL_DEPENDENCY |
 | ModelSettings | `/model-settings` | app | aiadmin | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 3 roles | route | DATA_BACKED |
-| Native · Android | `/native/android` | native | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Native · iOS | `/native/i-os` | native | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Native · Android | `/native/android` | native | portalcustomer | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 8 roles | route | IMPLEMENTED |
+| Native · iOS | `/native/i-os` | native | portalcustomer | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 8 roles | route | IMPLEMENTED |
 | Neural-Network-Prediction | `/neural-network-prediction` | app | ai | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 6 roles | route | EXTERNAL_DEPENDENCY |
 | NotificationCenter | `/notification-center` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | PRODUCTION_READY |
 | OBDDiagnostics | `/obddiagnostics` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | TESTED |
@@ -333,8 +333,8 @@
 | Technician App Lookup | `/technician-app-lookup` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
 | Technician App Profile | `/technician-app-profile` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
 | Client Portal Dashboard | `/client-portal-dashboard` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
-| Client Portal Vehicles | `/client-portal-vehicles` | app | vehicles | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | TESTED |
-| Client Portal Appointments | `/client-portal-appointments` | app | appointments | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
+| Client Portal Vehicles | `/client-portal-vehicles` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
+| Client Portal Appointments | `/client-portal-appointments` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
 | Client Portal Invoices | `/client-portal-invoices` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
 | Client Portal Profile | `/client-portal-profile` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
 | Client Portal Service History | `/client-portal-service-history` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |

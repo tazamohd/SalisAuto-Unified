@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
@@ -58,26 +58,26 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:v | generated | — | 22 |
-| POST | `/api/v1/customers` | customers:c | generated | — | 22 |
-| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 3 |
-| GET | `/api/v1/customers/:id` | customers:v | generated | — | 3 |
-| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 3 |
+| GET | `/api/v1/customers` | customers:v | generated | — | 21 |
+| POST | `/api/v1/customers` | customers:c | generated | — | 20 |
+| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 6 |
+| GET | `/api/v1/customers/:id` | customers:v | generated | — | 9 |
+| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 5 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 1 |
+| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 2 |
 | POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 2 |
 | POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | 2 |
-| GET | `/api/v1/customers/export` | customers:x | generated | — | 4 |
-| GET | `/api/v1/fleets` | customers:v | generated | — | 5 |
-| POST | `/api/v1/fleets` | customers:c | generated | — | 5 |
-| DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | 1 |
-| GET | `/api/v1/fleets/:id` | customers:v | generated | — | 1 |
+| GET | `/api/v1/customers/export` | customers:x | generated | — | 9 |
+| GET | `/api/v1/fleets` | customers:v | generated | — | 3 |
+| POST | `/api/v1/fleets` | customers:c | generated | — | 4 |
+| DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | **0** |
+| GET | `/api/v1/fleets/:id` | customers:v | generated | — | **0** |
 | PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | 1 |
 | GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 1 |
-| POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | 1 |
-| POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | 1 |
-| GET | `/api/v1/fleets/export` | customers:x | generated | — | 1 |
+| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 3 |
+| POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | **0** |
+| POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | **0** |
+| GET | `/api/v1/fleets/export` | customers:x | generated | — | **0** |
 
 ## Business rules
 
@@ -114,7 +114,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 20 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **7 of 20 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

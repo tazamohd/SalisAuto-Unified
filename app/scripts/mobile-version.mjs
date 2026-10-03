@@ -1,5 +1,8 @@
-#!/usr/bin/env node
 /** The version a CI mobile build is stamped with.
+ *
+ *  No shebang: CI runs this via `node scripts/mobile-version.mjs`
+ *  (.github/workflows/mobile.yml), and `tests/unit/mobile-version.test.ts`
+ *  imports it as a module — a shebang line is a syntax error to that import.
  *
  *  - **Build number** (Android `versionCode`, iOS `CURRENT_PROJECT_VERSION`) is
  *    the workflow's run number. Both stores refuse an upload whose build number

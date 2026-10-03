@@ -1,18 +1,3 @@
-// Hand-maintained Arabic supplement, merged OVER the generated `AR` dictionary.
-//
-// `AR` (src/data/generated/ar.ts) is regenerated from the design bundle and must
-// not be hand-edited. This file is where translations the generator never
-// produced — or produced badly — live. PreferencesProvider builds its lookup as
-// `{ ...AR, ...AR_OVERRIDES }`, so an entry here WINS over the generated one,
-// letting us both fill gaps and correct a bad generated string.
-//
-// Keep it aligned with `scripts/check-i18n.mjs`: that gate reports every literal
-// translation key with no Arabic, and each one belongs here until it exits clean.
-//
-// House terms, kept consistent with ar.ts: bay = خليج, receipt = سند قبض,
-// post/posting (ledger) = ترحيل, lead = عميل محتمل, requisition = طلب شراء,
-// estimate = عرض سعر. Brand names, env vars and units (SALIS AUTO, SAR,
-// VITE_API_URL, YYYY-MM, ZATCA, OBD, IFRS, API) are left verbatim.
 export const AR_OVERRIDES: Record<string, string> = {
   // ── Account deletion (App Store 5.1.1(v), 2026-09) ─────────────────────────
   "Delete account": "حذف الحساب",
@@ -1226,7 +1211,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Credit": "ائتمان",
   "Creditor": "الدائن",
   "Critical/High": "حرج/عالي",
-  "Cross-entity search queries the server. Connect a live API to search customers, vehicles, job cards, invoices and parts.": "البحث الشامل يستعلم من الخادم. اتصل بواجهة API فعلية للبحث في العملاء والمركبات وبطاقات العمل والفواتير والقطع.",
   "Cross-location performance overview": "نظرة عامة على الأداء عبر المواقع",
   "Cross-module analytics": "تحليلات متعددة الوحدات",
   "Cross-module distributions over live data": "توزيعات متعددة الوحدات على بيانات فعلية",
@@ -1610,8 +1594,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Field": "الحقل",
   "Fields": "الحقول",
   "Figures derive from the chart of accounts": "تُشتق الأرقام من دليل الحسابات",
-  "Figures on the live panels are sample data.": "الأرقام على اللوحات الحية بيانات نموذجية.",
-  "Figures on this page are sample data.": "الأرقام في هذه الصفحة بيانات نموذجية.",
   "File": "ملف",
   "File a Claim": "تقديم مطالبة",
   "File exceeds maximum size of": "الملف يتجاوز الحد الأقصى للحجم",
@@ -5161,7 +5143,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "No data source for sent requests yet": "لا يوجد مصدر بيانات للطلبات المُرسلة بعد",
   "No data source for the member directory yet": "لا يوجد مصدر بيانات لدليل الأعضاء بعد",
   "Orders placed with other network members would live in a partsNetworkOrders collection the API does not serve yet, so none are shown rather than fabricated ones.": "الطلبات المُقدَّمة إلى أعضاء الشبكة الآخرين كانت ستكون ضمن مجموعة بيانات partsNetworkOrders التي لا تقدمها واجهة البرمجة بعد، لذا لا تُعرض أي طلبات بدلاً من اختلاقها.",
-  "Parts Network has no data source yet": "شبكة قطع الغيار ليس لها مصدر بيانات بعد",
   "Requests from other network members would live in a partsNetworkIncomingRequests collection the API does not serve yet, so none are shown rather than fabricated ones.": "الطلبات الواردة من أعضاء الشبكة الآخرين كانت ستكون ضمن مجموعة بيانات partsNetworkIncomingRequests التي لا تقدمها واجهة البرمجة بعد، لذا لا تُعرض أي طلبات بدلاً من اختلاقها.",
   "Requests sent to other network members would live in a partsNetworkRequests collection the API does not serve yet, so none are shown rather than fabricated ones.": "الطلبات المُرسلة إلى أعضاء الشبكة الآخرين كانت ستكون ضمن مجموعة بيانات partsNetworkRequests التي لا تقدمها واجهة البرمجة بعد، لذا لا تُعرض أي طلبات بدلاً من اختلاقها.",
   "Compare quotes received from the network": "قارن العروض الواردة من الشبكة",
@@ -5239,21 +5220,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Message Log has no data source yet": "لا يوجد مصدر بيانات لسجل الرسائل بعد",
 
   // Wave 6 — honest-gap and real-search fixes for the admin domain screens.
-  "Advanced Settings has no data source yet": "لا يوجد مصدر بيانات للإعدادات المتقدمة بعد",
-  "Audit Log has no data source yet": "لا يوجد مصدر بيانات لسجل التدقيق بعد",
-  "System actions, login events and data changes have no collection this API serves. Nothing is shown here rather than invented entries.": "إجراءات النظام وأحداث تسجيل الدخول وتغييرات البيانات ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق إدخالات.",
   "Searching...": "جارٍ البحث...",
   "Type at least 2 characters to search": "اكتب حرفين على الأقل للبحث",
-  "Notification Center has no data source yet": "لا يوجد مصدر بيانات لمركز الإشعارات بعد",
-  "Settings has no data source yet": "لا يوجد مصدر بيانات للإعدادات بعد",
   "Subscription has no data source yet": "لا يوجد مصدر بيانات للاشتراك بعد",
-  "Users & Teams has no data source yet": "لا يوجد مصدر بيانات للمستخدمين والفرق بعد",
 
   // Honest-gap fixes for the AI Platform screens (BLK-004): Prompt Library,
   // Model Settings, Workflow Builder and Automation Rules all rendered
   // fabricated fixture data with no backing collection.
-  "Workflow Builder has no data source yet": "لا يوجد مصدر بيانات لمنشئ سير العمل بعد",
-  "Automated workflows, their steps and run history have no collection this API serves. Nothing is shown here rather than invented workflows.": "سير العمل الآلي وخطواته وسجل تشغيله ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق مسارات عمل.",
   // The two voice surfaces (BLK-004): both needed an external
   // speech-recognition provider that is not wired here, so neither the
   // command vocabulary nor any interaction history had a source.
@@ -5357,7 +5330,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   // already covered above by PR 152's independently-converted versions
   // of those screens, which merged into main first and superseded this
   // wave's ModelSettings.tsx rewrite — see FEATUREMAP_TRIAGE.md wave 9.)
-  "AI Analytics has no data source yet": "لا يوجد مصدر بيانات لتحليلات الذكاء الاصطناعي بعد",
   // Parts Network (BLK-004) — the eight network screens, now real collections
   // instead of an honest GAP shell.
   "Accept Quotation?": "هل تريد قبول عرض السعر؟",
@@ -7530,8 +7502,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Inherited from organization": "موروث من المنشأة",
   "Recorded preference — delivery is not yet switched by this setting": "تفضيل مسجَّل — لا يتحكم هذا الإعداد بالإرسال بعد",
   "Organization-wide settings are changed by an owner.": "يغيّر المالك إعدادات المنشأة العامة.",
-  // ── end pack P ──────────────────────────────────────────────────────────────
-
   /* ── BLK-013 pack Q: platform administration (SuperAdmin, Organizations) ──
    * "Active"/"Suspended", "Users", "Branches", "Reason", "Plan" and the other
    * shared labels already have Arabic and are reused, not restated. */
@@ -7923,7 +7893,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Try a different name or specialty.": "جرّب اسمًا أو تخصصًا مختلفًا.",
   "Create one with New Task; it lands in To Do.": "أنشئ مهمة عبر «مهمة جديدة»؛ ستظهر في «للتنفيذ».",
   "Tasks appear here once someone creates one.": "تظهر المهام هنا بعد أن ينشئها أحد.",
-  // ── end pack U ──
   /* ── a6-defects/minors ── */
   "Settings needs the API": "تتطلب الإعدادات واجهة API",
   "Advanced Settings needs the API": "تتطلب الإعدادات المتقدمة واجهة API",
@@ -8264,4 +8233,8 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Reorder Level": "مستوى إعادة الطلب",
   "Lead Time": "وقت التوريد",
   "low_stock": "مخزون منخفض",
+  "Automated workflows, their steps and run history have no collection this API serves. Nothing is shown here rather than invented workflows.": "سير العمل الآلي وخطواته وسجل تشغيله ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق مسارات عمل.",
+  "Workflow Builder has no data source yet": "لا يوجد مصدر بيانات لمنشئ سير العمل بعد",
+  "Amount (SAR)": "المبلغ (SAR)",
+  "Parts Availability": "توفر القطع",
 }

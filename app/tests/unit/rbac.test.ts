@@ -23,6 +23,7 @@ import {
   sodRuleFor,
   sodViolation,
   SCREEN_ROLES,
+  SIGNED_IN_ONLY,
 } from '@/data/rbac'
 import { NAV } from '@/data/generated/nav'
 import { REGISTRY } from '@/data/generated/master-registry'
@@ -366,20 +367,30 @@ describe('canScreen()', () => {
   })
   /* ── end pack U ── */
 
-  it('leaves the ungated screens open to all 14 roles, and none of them is module-mapped', () => {
+  it('keeps the ungated list module-free, and canScreen no longer vouches for it (S3-2)', () => {
     // An ungated screen that also carried a module mapping would be gated after
-    // all, which would make the list a lie about which pages skip RBAC.
+    // all, which would make the list a lie about which pages skip RBAC. Since
+    // the fail-closed flip, canScreen says yes only for the SIGNED_IN_ONLY
+    // reference pages (staff scopes); the truly ungated routes bypass the gate
+    // at the router, so canScreen refusing them changes nothing at runtime.
     for (const screen of RBAC_UNGATED) {
       expect(SCREEN_MODULE[screen]).toBeUndefined()
-      for (const role of ROLE_IDS) expect(canScreen(screen, role)).toBe(true)
+      const allowlisted = SIGNED_IN_ONLY.includes(screen)
+      for (const role of ROLE_IDS) {
+        const staffScope = !['customer', 'supplier'].includes(role)
+        expect(canScreen(screen, role), `${screen}/${role}`).toBe(allowlisted && staffScope)
+      }
     }
   })
 
-  it('opens an unmapped screen rather than closing it', () => {
-    // Fail-open is deliberate here (auth and error pages must stay reachable),
-    // which is exactly why the module map has to stay complete: a new
-    // operational screen that nobody maps is world-readable.
-    expect(canScreen('ScreenNobodyMapped', 'customer')).toBe(true)
+  it('closes an unmapped screen rather than opening it (S3-2)', () => {
+    // The old fail-open default meant a new operational screen nobody mapped
+    // was world-readable — 170 routes rode it, Role-Management included. Auth
+    // and error pages stay reachable because the router never gates them, not
+    // because canScreen says yes.
+    for (const role of ROLE_IDS) {
+      expect(canScreen('ScreenNobodyMapped', role), role).toBe(false)
+    }
   })
 
   it('denies the operational screens to the roles the matrix excludes', () => {

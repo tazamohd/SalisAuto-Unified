@@ -85,7 +85,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | admin | 10 | 10 |
 | ai | 16 | 16 |
 | aiadmin | 6 | 6 |
-| appointments | 6 | 6 |
+| appointments | 5 | 5 |
 | approvals | 1 | 1 |
 | audit | 1 | 1 |
 | callcenter | 4 | 4 |
@@ -103,7 +103,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | kiosk | 1 | 1 |
 | network | 13 | 13 |
 | payments | 3 | 3 |
-| portalcustomer | 29 | 29 |
+| portalcustomer | 33 | 33 |
 | portalprocure | 2 | 2 |
 | portalsupplier | 3 | 3 |
 | portaltech | 10 | 10 |
@@ -115,5 +115,5 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | superadmin | 5 | 5 |
 | technicians | 6 | 6 |
 | timeclock | 3 | 3 |
-| ungated | 100 | 100 |
-| vehicles | 18 | 18 |
+| ungated | 98 | 98 |
+| vehicles | 17 | 17 |

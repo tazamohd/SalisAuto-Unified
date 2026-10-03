@@ -71,6 +71,10 @@ export function generateRegistries(model) {
       explicit: model.api.filter((e) => e.kind === 'EXPLICIT').length,
       unauthenticated: model.api.filter((e) => e.authentication.startsWith('None')).length,
       withPermissionGuard: model.api.filter((e) => e.permissionModule && !String(e.permissionModule).startsWith('(')).length,
+      // Guarded by a named helper rather than requirePermission:
+      // requirePlatformOperator, requireAnyPermission, the customer-app
+      // helpers, refuseNonStaff. Each endpoint's `guards` records the kind.
+      withOtherNamedGuard: model.api.filter((e) => !(e.permissionModule && !String(e.permissionModule).startsWith('(')) && (e.guards ?? []).some((g) => ['platform-operator', 'any-permission', 'customer', 'staff-only'].includes(g.kind))).length,
       idempotent: model.api.filter((e) => e.idempotent).length,
       withTests: model.api.filter((e) => (e.tests ?? []).length).length,
     },

@@ -348,6 +348,36 @@
 // the last in their objects, carrying no inline marker because
 // scripts/build-registry.mjs parses those object bodies as JSON.
 // ── end pack U ──
+//
+// ── S3-1: SCREEN_MODULE backfill for every gated-but-unmapped route ──
+// 142 entries hand-applied here and in project/gms-data.js (wholesale
+// regeneration stays unsafe until the hand exceptions above are reconciled
+// into the source; same precedent as every pack in this header).
+// scripts/audit-unmapped-screens.mjs listed 170 gated routes with no
+// SCREEN_MODULE entry; the 28 REFERENCE_ONLY screens (the 25 UI.* galleries
+// plus Index, FlowSpec, RBACSpec) stay unmapped on purpose — the S3-2
+// SIGNED_IN_ONLY allowlist is their lane — and the other 142 are mapped to
+// the module whose server collections each screen reads (the S1-2 analysis,
+// verified against server/src/registry.ts). Every mapping is a narrowing:
+// canScreen fails open for an unmapped screen, so every signed-in role could
+// reach all 142 until now. None widens a grant — no cell in PERMS moves.
+// Judgment notes, JSON allowing no comment beside the entries themselves:
+//   "Portal-Dashboard" / "Portal-Communications": "dashboard", NOT
+//   "portalcustomer" — their collections (portalActivity,
+//   portalCommunications) are staff-only by in-session decision, so a
+//   customer mapped to a portal module there would open a dead screen whose
+//   every read answers 403; "dashboard" is the every-operating-role gate and
+//   customers hold none of it. The sibling Portal-Appointments /
+//   Portal-Invoices / Portal-Vehicles read self-scoped collections and go to
+//   "portalcustomer" as normal.
+//   Two EXISTING entries also move: "Client-Portal-Appointments" (was
+//   "appointments") and "Client-Portal-Vehicles" (was "vehicles") →
+//   "portalcustomer". The old mappings blocked customers from their own
+//   portal screens — canScreen confines a self-scoped role to portal
+//   modules, so a customer holding appointments:vc / vehicles:v was still
+//   turned away; "portalcustomer" is the module the portal endpoints
+//   enforce, narrowed to the customer's own rows by RLS (app_customer()).
+// ── end S3-1 ──
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -996,8 +1026,6 @@ export const RBAC_UNGATED: readonly string[] = [
   "InviteAcceptance",
   "LanguageSelection",
   "LogoutConfirmation",
-  "Native.Android",
-  "Native.iOS",
   "Onboarding",
   "OrganizationSelection",
   "OTPVerification",
@@ -1240,8 +1268,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Interactive-3D-Parts": "inventory",
   "Purchase-Agent-Payments": "procurement",
   "Purchase-Agent-Suppliers": "procurement",
-  "Client-Portal-Appointments": "appointments",
-  "Client-Portal-Vehicles": "vehicles",
+  "Client-Portal-Appointments": "portalcustomer",
+  "Client-Portal-Vehicles": "portalcustomer",
   "Technician-App-Jobs": "jobcards",
   "Technician-Mobile": "jobcards",
   "Technician-Portal-Dashboard": "jobcards",
@@ -1431,7 +1459,9 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-Profile": "portaltech",
   "Technician-App-Profile": "portaltech",
   "Staff-Scheduling": "technicians",
-  "Staff-Performance-Review": "dashboard"
+  "Staff-Performance-Review": "dashboard",
+  "Native.iOS": "portalcustomer",
+  "Native.Android": "portalcustomer"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */
