@@ -192,6 +192,19 @@ export async function ownCustomer(tx: Tx): Promise<OwnCustomer | null> {
   return found[0] ?? null
 }
 
+/** Is this error — however drizzle wrapped it — the unique violation of the
+ *  one-portal-review-per-job index? The cause-chain walk mirrors `app.ts`'s
+ *  `driverErrorOf`; any other 23505 is left to the global handler. */
+function isPortalReviewDuplicate(error: unknown): boolean {
+  let current: unknown = error
+  for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
+    const candidate = current as { code?: unknown; constraint_name?: unknown }
+    if (candidate.code === '23505') return candidate.constraint_name === 'customer_feedback_portal_job_idx'
+    current = (current as { cause?: unknown }).cause
+  }
+  return false
+}
+
 async function requireOwnCustomer(tx: Tx): Promise<OwnCustomer> {
   const customer = await ownCustomer(tx)
   if (!customer) throw forbidden('This portal account is not linked to a customer record.')
@@ -389,7 +402,10 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
               (select count(*)::int from estimates where deleted_at is null and status = 'sent') as estimates_awaiting,
               (select coalesce(sum(total_halalas), 0)::bigint from estimates where deleted_at is null and status = 'sent') as estimates_awaiting_halalas,
               (select count(*)::int from invoices where deleted_at is null and status in ('unpaid','partial','overdue')) as invoices_outstanding,
-              (select coalesce(sum(total_halalas - paid_halalas), 0)::bigint from invoices where deleted_at is null and status in ('unpaid','partial','overdue')) as outstanding_halalas,
+              -- Outstanding is total − paid − credit_applied (drizzle/0032), the
+              -- balance the invoice, payment and finance-report routes all use;
+              -- applied credit reduced the receivable just as a payment did.
+              (select coalesce(sum(total_halalas - paid_halalas - credit_applied_halalas), 0)::bigint from invoices where deleted_at is null and status in ('unpaid','partial','overdue')) as outstanding_halalas,
               (select count(*)::int from appointments where deleted_at is null and scheduled_date >= current_date and status in ('confirmed','awaiting')) as upcoming_appointments`,
       )
 
@@ -495,6 +511,9 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
     const principal = principalOf(request)
     requirePersona(principal, CUSTOMER, 'c')
     const body = parse(portalReviewCreate, request.body)
+    /* Set once the job is found, so a lost race can name it in the same 409
+     * the sequential repeat gets. */
+    let reviewedCode: string | null = null
     const created = await withTenant(deps.db, principal, async (tx) => {
       /* The job is looked up first, under the customer's RLS: another
        * customer's (or organization's) job is not there to find, which is a
@@ -508,6 +527,12 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
       if (!(REVIEWABLE_JOB_STATUSES as readonly string[]).includes(job.status)) {
         throw ruleViolated(`Job ${job.code} is ${job.status}; it can be reviewed once the work is finished.`, 'jobCardId')
       }
+      reviewedCode = job.code
+      /* This check answers the ordinary repeat, and also refuses a review
+       * where staff already captured feedback on the job. It cannot stop two
+       * simultaneous submissions — both pass it before either commits — so
+       * `customer_feedback_portal_job_idx` (drizzle/0070) is the guarantee,
+       * and its violation is mapped to this same 409 below. */
       const [already] = await tx
         .select({ id: customerFeedback.id })
         .from(customerFeedback)
@@ -527,6 +552,7 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
           jobCardId: job.id,
           customerId: customer.id,
           customerName: customer.name,
+          source: 'portal',
           createdBy: principal.userId,
           updatedBy: principal.userId,
         })
@@ -548,6 +574,9 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
         jobCode: job.code,
         createdAt: iso(row.createdAt),
       }
+    }).catch((error: unknown) => {
+      if (isPortalReviewDuplicate(error)) throw conflict(`Job ${reviewedCode} has already been reviewed.`)
+      throw error
     })
     reply.code(201)
     return created

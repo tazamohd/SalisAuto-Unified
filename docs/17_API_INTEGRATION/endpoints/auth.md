@@ -26,14 +26,14 @@
 | GET | `/api/v1/auth/providers` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/refresh` | — | public | — | — | 10 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/register` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/request-otp` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/request-otp` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/reset-password` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/sessions` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
 | DELETE | `/api/v1/auth/sessions/:id` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sessions/revoke-all` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/social/:provider` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/switch-role` | — | token | — | — | 4 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/verify-otp` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/verify-otp` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/register` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/verify-otp` | — | public | — | — | 1 | `server/src/auth/routes.ts` |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -2394,7 +2394,7 @@
       "onDelete": "application-enforced; no database cascade",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
-      "indexed": false,
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     },
     {

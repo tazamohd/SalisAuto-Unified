@@ -26,12 +26,12 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 22 | 178 | 12 | 46 | 0 | 57 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 22 | 178 | 12 | 46 | 0 | 58 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 20 | 9 | 4 | 0 | 27 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 2 | 18 | 11 | 17 | 0 | 19 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 5 | 53 | 9 | 11 | 5 | 23 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 31 | 8 | 15 | 4 | 11 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 52 | 9 | 10 | 0 | 42 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 52 | 9 | 10 | 0 | 43 |
 | OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 12 | 89 | 5 | 34 | 0 | 26 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 115 | 10 | 22 | 3 | 23 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 102 | 7 | 30 | 0 | 24 |
@@ -39,8 +39,8 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 65 | 10 | 7 | 4 | 7 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 6 | 14 | 49 | 0 | 5 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 2 | 27 | 6 | 22 | 0 | 6 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 171 | 14 | 151 | 0 | 53 |
-| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 24 | 0 | 0 | 0 | 20 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 171 | 14 | 151 | 0 | 54 |
+| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 24 | 0 | 0 | 0 | 21 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 0 | 0 | **0** |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 0 | 0 | 0 | 0 | **0** |
 | OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 0 | 0 | **0** |

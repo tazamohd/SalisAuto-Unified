@@ -12,11 +12,35 @@
  *      customer, vehicle, advisor and the link's expiry, for the page to render.
  *  - `POST /public/estimates/:token/request-otp` — send a one-time code to the
  *      customer's phone on file.
- *  - `POST /public/estimates/:token/verify-otp` — verify the code, returning
- *      the challenge id the `/sign` call must echo.
+ *  - `POST /public/estimates/:token/verify-otp` — verify `{ challengeId, code }`,
+ *      returning the challenge id the `/sign` call must echo.
  *  - `POST /public/estimates/:token/sign`        — consume the link: write the
- *      evidence row, flip the estimate's status, and audit-trail it all in
- *      one transaction.
+ *      evidence row, record the customer's answer on the estimate, and
+ *      audit-trail it all in one transaction.
+ *
+ *  ### What a customer `approve` is — and is not
+ *
+ *  It is the customer's acceptance, recorded in the estimate's signature
+ *  columns (`customer_signed_at`, `customer_signature_channel`,
+ *  `customer_signature_challenge_id`) exactly as the signed-in OTP path in
+ *  `routes/estimate-otp.ts` records it (DF-007). It is **not** the shop's
+ *  approval: `status` stays where it was, so `POST /estimates/:id/approve`
+ *  still runs the permission, the SAR ceiling and segregation of duties, and
+ *  invoicing still waits for that. A token in an SMS is not spend authority.
+ *
+ *  When the customer deselects lines, the accepted scope is what proceeds: the
+ *  declined lines are recorded in `declined_jobs` (the same per-line decline
+ *  record staff use, so the follow-up workflow picks them up), retired from the
+ *  estimate, and the totals recomputed from what is left — so the staff
+ *  approval is judged against, and the invoice bills, only what the customer
+ *  said yes to.
+ *
+ *  ### What a code proves (DEF-004)
+ *
+ *  The OTP is an `approval` row bound to (`estimate_approval`, this estimate),
+ *  verified by challenge id + binding (`verifyBoundChallenge`). A login or
+ *  registration code cannot sign an estimate here, and a code issued here can
+ *  never log anyone in.
  *
  *  Cross-tenant lookups are not a violation here: the lookup is by SHA-256 of
  *  the customer's token, which is 256 bits of entropy. The RLS policy on
@@ -28,7 +52,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { writeAudit } from '../audit/audit'
-import { customers, estimateLines, estimates, users, vehicles } from '../db/schema'
+import { approvalLinks, customers, declinedJobs, estimateLines, estimates, users, vehicles } from '../db/schema'
 import { applyTenantContext, withTenant } from '../db/tenant'
 import type { Principal, Tx } from '../db/tenant'
 import { badRequest, notFound, ruleViolated } from '../http/errors'
@@ -37,7 +61,7 @@ import {
   ResendTooSoon,
   TransportUnavailable,
   issueChallenge,
-  verifyChallenge,
+  verifyBoundChallenge,
 } from '../auth/otp'
 import {
   LinkExpired,
@@ -50,9 +74,10 @@ import {
   loadLinkRow,
   publicPrincipal,
 } from '../services/approval-link-service'
-import { computeInvoiceTotals } from '@salis/contract/rules'
-import { approvalLinkSign } from '@salis/contract'
-import { sql } from 'drizzle-orm'
+import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
+import { approvalLinkSign, ulid as ulidSchema } from '@salis/contract'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { ulid } from 'ulid'
 import type { Database } from '../db/client'
 
 export interface PublicApprovalRouteDeps {
@@ -77,7 +102,10 @@ const lookupPrincipal: Principal = {
 
 const tokenParam = z.object({ token: z.string().min(16).max(256) })
 
-const verifyOtpBody = z.object({ code: z.string().min(4).max(12) })
+/** The challenge id from `/request-otp` is required: it is what binds the code
+ *  to this estimate (DEF-004). A bare `{ code }` is a 400, never a fallback to
+ *  "newest challenge for this phone". */
+const verifyOtpBody = z.object({ challengeId: ulidSchema, code: z.string().min(4).max(12) })
 
 function lastThree(phone: string): string {
   const digits = phone.replace(/\s+/g, '')
@@ -296,8 +324,19 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
             'customerId',
           )
         }
-        const challenge = await issueChallenge(tx, { channel: 'sms', destination: phone }, app.auth.config)
-        await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code })
+        /* Bound to this estimate on the `approval` row channel (DEF-004), so
+         * it can neither be spent at `/auth/verify-otp` nor be satisfied by a
+         * login code. Still delivered as an SMS. */
+        const challenge = await issueChallenge(
+          tx,
+          {
+            channel: 'approval',
+            destination: phone,
+            binding: { purpose: 'estimate_approval', subjectId: found.link.estimateId },
+          },
+          app.auth.config,
+        )
+        await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
         await writeAudit(tx, {
           actor: publicPrincipal(found.orgId, found.link.branchId),
           action: 'command',
@@ -323,7 +362,9 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
     const parsed = tokenParam.safeParse(request.params)
     if (!parsed.success) throw badRequest('Expected a token in the URL.')
     const body = verifyOtpBody.safeParse(request.body ?? {})
-    if (!body.success) throw badRequest('Expected { code }.', 'code')
+    if (!body.success) {
+      throw badRequest('Expected { challengeId, code }.', String(body.error.issues[0]?.path[0] ?? 'code'))
+    }
 
     const found = await loadAndContext(deps.db, parsed.data.token)
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
@@ -332,9 +373,15 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
       const phone = await customerPhone(tx, found.link.estimateId)
       if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
 
-      const verdict = await verifyChallenge(
+      const verdict = await verifyBoundChallenge(
         tx,
-        { destination: phone, code: body.data.code, channel: 'sms' },
+        {
+          challengeId: body.data.challengeId,
+          code: body.data.code,
+          destination: phone,
+          purpose: 'estimate_approval',
+          subjectId: found.link.estimateId,
+        },
         app.auth.config,
       )
       if (verdict.kind !== 'verified') {
@@ -348,9 +395,9 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
       /* Stash the verified challenge on the link so `/sign` can prove it ran
        * the OTP step. The challenge row is already marked `verified_at`. */
       await tx
-        .update((await import('../db/schema')).approvalLinks)
+        .update(approvalLinks)
         .set({ signatureChallengeId: verdict.challengeId, updatedBy: null })
-        .where(sql`${(await import('../db/schema')).approvalLinks.id} = ${found.link.id}`)
+        .where(eq(approvalLinks.id, found.link.id))
       return { verified: true as const, challengeId: verdict.challengeId }
     })
   })
@@ -379,6 +426,53 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
         throw badRequest('The one-time code has not been verified for this link.', 'challengeId')
       }
 
+      /* The estimate, locked, and its live lines — read before `consume` so a
+       * bad line selection refuses without burning the link. (Everything is
+       * one transaction either way; this just keeps the order honest.) */
+      const [est] = await tx
+        .select()
+        .from(estimates)
+        .where(eq(estimates.id, link.estimateId))
+        .limit(1)
+        .for('update')
+      if (!est) throw notFound('Estimate')
+
+      const lines = await tx
+        .select()
+        .from(estimateLines)
+        .where(and(eq(estimateLines.estimateId, est.id), isNull(estimateLines.deletedAt)))
+        .orderBy(estimateLines.sort)
+
+      /* The accepted scope. Omitted = every line (the contract's "approve
+       * all"). Given, it must name at least one line, and only lines of this
+       * estimate: an id from another estimate — or another tenant — is a 400,
+       * never silently ignored, because the evidence row would otherwise record
+       * a selection that does not match what proceeds. */
+      let acceptedLineIds: string[] | null = null
+      let declinedLines: typeof lines = []
+      if (body.data.action === 'approve') {
+        /* Server-side freshness (F-029). An estimate the shop already approved
+         * or that was rejected is past the customer's say. */
+        if (est.status === 'approved') throw ruleViolated('This estimate is already approved.')
+        if (est.status === 'rejected') throw ruleViolated('This estimate was rejected.')
+        if (est.validUntil && est.validUntil.getTime() <= Date.now()) {
+          throw ruleViolated('This estimate has expired and cannot be approved.')
+        }
+        if (body.data.acceptedLineIds !== undefined) {
+          const wanted = [...new Set(body.data.acceptedLineIds)]
+          if (wanted.length === 0) {
+            throw badRequest('Select at least one line to approve, or decline the estimate.', 'acceptedLineIds')
+          }
+          const onEstimate = new Set(lines.map((line) => line.id))
+          if (wanted.some((lineId) => !onEstimate.has(lineId))) {
+            throw badRequest('One or more selected lines are not on this estimate.', 'acceptedLineIds')
+          }
+          acceptedLineIds = wanted
+          const keep = new Set(wanted)
+          declinedLines = lines.filter((line) => !keep.has(line.id))
+        }
+      }
+
       /* `consume` flips `used_at` and writes the evidence row in the same
        * transaction as the estimate mutation below — atomic by construction. */
       const consumed = await consume(tx, link, {
@@ -386,7 +480,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
         signatureShape: body.data.signatureShape,
         signatureSvgPath: body.data.signatureShape === 'drawn' ? body.data.signatureSvgPath ?? null : null,
         fullName: body.data.signatureShape === 'typed' ? body.data.fullName ?? null : null,
-        acceptedLineIds: body.data.acceptedLineIds ?? null,
+        acceptedLineIds,
         reason: body.data.reason ?? null,
         ip: request.ip,
         userAgent: request.headers['user-agent'] ?? null,
@@ -394,53 +488,110 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
         actorUserId: null,
       })
 
-      /* The estimate-side effect: flip status, record approver, and (for
-       * `approve`) recompute totals against the accepted line set so the
-       * invoice inherits the customer's selection. */
-      const [est] = await tx
-        .select()
-        .from(estimates)
-        .where(sql`${estimates.id} = ${link.estimateId}`)
-        .limit(1)
-        .for('update')
-      if (!est) throw notFound('Estimate')
-
       const before = { status: est.status, totalHalalas: est.totalHalalas }
-      let after = { ...before }
+      let after: { status: string; totalHalalas: number; customerSignedAt?: string; declinedLineIds?: string[] } = {
+        ...before,
+      }
 
       if (body.data.action === 'approve') {
-        /* Server-side freshness + ceiling + SoD checks (F-029, F-004). */
-        if (est.status === 'approved') throw ruleViolated('This estimate is already approved.')
-        if (est.status === 'rejected') throw ruleViolated('This estimate was rejected.')
-        if (est.validUntil && est.validUntil.getTime() <= Date.now()) {
-          throw ruleViolated('This estimate has expired and cannot be approved.')
+        /* Customer acceptance, not staff approval. `status`, `approvedBy` and
+         * `approvedAt` are left alone: the internal approval stays the
+         * separate `POST /estimates/:id/approve`, with its permission, SAR
+         * ceiling and segregation-of-duties checks, and invoicing still waits
+         * for it. The acceptance lands in the same signature columns the
+         * signed-in OTP path writes (DF-007). */
+        const signedAt = new Date()
+        const patch: Partial<typeof estimates.$inferInsert> = {
+          customerSignedAt: signedAt,
+          customerSignatureChannel: 'sms',
+          customerSignatureChallengeId: body.data.challengeId,
+          updatedBy: link.createdBy,
         }
-        /* The customer's approval is the customer's sign — the work the
-         * customer reviewed. The internal ceiling/SOD approval by staff
-         * (existing `POST /estimates/:id/approve`) is a separate gate that
-         * runs once the customer has accepted. For a customer-facing sign we
-         * do not run the staff ceiling check, because the customer cannot be
-         * an internal approver. We only enforce the existing rules against
-         * `requirePermission('estimates','a')` which the public principal does
-         * not hold — so the customer sign flips the estimate to `approved`
-         * without re-running the staff gates. That is the design: customer
-         * sign = customer acceptance; staff approval = internal spend
-         * authority. */
-        await tx
+
+        if (declinedLines.length > 0) {
+          /* The deselected lines, recorded the way a staff per-line decline is
+           * (`declined_jobs`), skipping any line already tracked as declined. */
+          const declinedIds = declinedLines.map((line) => line.id)
+          const tracked = await tx
+            .select({ estimateLineId: declinedJobs.estimateLineId })
+            .from(declinedJobs)
+            .where(
+              and(
+                eq(declinedJobs.status, 'declined'),
+                isNull(declinedJobs.deletedAt),
+                inArray(declinedJobs.estimateLineId, declinedIds),
+              ),
+            )
+          const alreadyTracked = new Set(tracked.map((row) => row.estimateLineId))
+          for (const line of declinedLines) {
+            if (alreadyTracked.has(line.id)) continue
+            const declinedId = ulid()
+            const row = {
+              id: declinedId,
+              orgId: est.orgId,
+              branchId: est.branchId,
+              estimateId: est.id,
+              estimateLineId: line.id,
+              jobCardId: est.jobCardId ?? null,
+              customerId: est.customerId ?? null,
+              customerName: est.customerName,
+              vehicleId: est.vehicleId ?? null,
+              vehicleLabel: est.vehicleLabel,
+              advisorId: link.createdBy,
+              description: line.description,
+              reasonCategory: 'other',
+              reasonNotes: 'Deselected by the customer on the approval link.',
+              safetySeverity: 'monitor',
+              valueHalalas: lineAmountHalalas({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }),
+              status: 'declined',
+              createdBy: null,
+              updatedBy: null,
+            }
+            await tx.insert(declinedJobs).values(row)
+            await writeAudit(tx, {
+              actor: principal,
+              action: 'decline',
+              entity: 'declined_job',
+              entityId: declinedId,
+              after: row,
+              reason: 'customer_deselected_line',
+              ...metaOf(request),
+            })
+          }
+
+          /* Retire the declined lines from the estimate (soft delete — the row
+           * stays for the record, and `declined_jobs` carries the follow-up)
+           * and recompute the totals from what is left, by the same function
+           * the estimate editor and the invoice use. The staff approval is
+           * then judged against the accepted total, and the invoice's
+           * lines-vs-total check agrees with it. */
+          await tx
+            .update(estimateLines)
+            .set({ deletedAt: new Date(), updatedBy: link.createdBy })
+            .where(and(eq(estimateLines.estimateId, est.id), inArray(estimateLines.id, declinedIds)))
+          const kept = lines.filter((line) => !declinedIds.includes(line.id))
+          Object.assign(
+            patch,
+            computeInvoiceTotals(
+              kept.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
+              est.discountHalalas,
+            ),
+          )
+          after.declinedLineIds = declinedIds
+        }
+
+        const [updated] = await tx
           .update(estimates)
-          .set({
-            status: 'approved',
-            approvedBy: link.createdBy,
-            approvedAt: sql`now()`,
-            updatedBy: link.createdBy,
-          })
-          .where(sql`${estimates.id} = ${est.id}`)
-        after = { status: 'approved', totalHalalas: est.totalHalalas }
+          .set(patch)
+          .where(eq(estimates.id, est.id))
+          .returning({ status: estimates.status, totalHalalas: estimates.totalHalalas })
+        if (!updated) throw notFound('Estimate')
+        after = { ...after, status: updated.status, totalHalalas: updated.totalHalalas, customerSignedAt: signedAt.toISOString() }
       } else if (body.data.action === 'reject') {
         await tx
           .update(estimates)
           .set({ status: 'rejected', updatedBy: link.createdBy })
-          .where(sql`${estimates.id} = ${est.id}`)
+          .where(eq(estimates.id, est.id))
         after = { status: 'rejected', totalHalalas: est.totalHalalas }
       } else {
         /* `request_changes` keeps the estimate open (`sent`) so the advisor
@@ -455,14 +606,18 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
         entityId: est.id,
         before,
         after,
-        reason: body.data.reason ?? null,
+        reason: body.data.reason ?? (body.data.action === 'approve' ? 'customer_link_signature' : null),
         ...metaOf(request),
       })
 
-      void computeInvoiceTotals // referenced for parity with the staff approve path; the actual invoice creation is sprint 04.
       return {
         action: body.data.action,
+        /* Named so a client cannot mistake the customer's acceptance for the
+         * shop's approval: on `approve` this is still `sent` (or whatever the
+         * estimate was), never `approved`. */
         estimateStatus: after.status,
+        /* The total of what the customer accepted, after any deselection. */
+        totalHalalas: after.totalHalalas,
         evidenceId: consumed.evidenceId,
       }
     })

@@ -156,10 +156,16 @@ export const publicOtpVerified = z.object({
 
 /** The result of a successful sign. `action` is what happened, `estimateStatus`
  *  is the resulting estimate state (the page can swap into a confirmation
- *  view), and `evidenceId` is the immutable row id the audit trail points at. */
+ *  view), and `evidenceId` is the immutable row id the audit trail points at.
+ *
+ *  A customer `approve` is the customer's acceptance, not the shop's approval:
+ *  `estimateStatus` stays what it was (normally `sent`) until staff approve
+ *  through `POST /estimates/:id/approve`. `totalHalalas` is the estimate total
+ *  after the sign — on a partial acceptance, the total of the accepted lines. */
 export const publicSignResult = z.object({
   action: approvalLinkAction,
   estimateStatus: z.enum(['draft', 'sent', 'approved', 'rejected', 'expired']),
+  totalHalalas: halalas,
   evidenceId: z.string(),
 })
 

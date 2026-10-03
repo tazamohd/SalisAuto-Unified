@@ -326,15 +326,19 @@ function SignedView({ estimate, result }: { estimate: PublicEstimate; result: Pu
   const { t } = usePreferences()
   const status = result?.estimateStatus ?? estimate.estimate.status
   const action = result?.action ?? (status === 'approved' ? 'approve' : 'reject')
+  /* A customer `approve` is the customer's acceptance; the workshop still
+   * authorises the work, so the page says "accepted", not "approved", and
+   * shows the total of the lines actually accepted. */
+  const total = result?.totalHalalas ?? estimate.estimate.totalHalalas
   const title =
     action === 'approve'
-      ? t('Work approved')
+      ? t('Estimate accepted')
       : action === 'reject'
         ? t('Estimate declined')
         : t('Change requested')
   const description =
     action === 'approve'
-      ? t('The job is unlocked for repair. A signed PDF will be emailed to you.')
+      ? t('Thank you. Your advisor will confirm the work and schedule the repair. A signed PDF will be emailed to you.')
       : action === 'reject'
         ? t('Your vehicle is scheduled for collection. Nothing has been charged.')
         : t('The advisor will be in touch with a revised estimate.')
@@ -353,8 +357,8 @@ function SignedView({ estimate, result }: { estimate: PublicEstimate; result: Pu
           <div className="mt-2 grid w-full grid-cols-2 gap-3 text-start">
             <Stat label={t('Estimate')} value={estimate.estimate.code} />
             <Stat label={t('Vehicle')} value={estimate.vehicle.label} />
-            <Stat label={t('Total')} value={<Money sar={estimate.estimate.totalHalalas / 100} />} />
-            <Stat label={t('Status')} value={t(status)} />
+            <Stat label={t('Total')} value={<Money sar={total / 100} />} />
+            <Stat label={t('Status')} value={result?.action === 'approve' ? t('Accepted') : t(status)} />
           </div>
         </div>
       </Card>
@@ -647,11 +651,16 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
   const { t } = usePreferences()
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
+  /* The challenge the request opened. Verification names it: a code is bound
+   * to this estimate's challenge, never matched as "newest code for the
+   * phone". */
+  const [pendingChallengeId, setPendingChallengeId] = useState<string | null>(null)
 
   async function request() {
     setOtp({ kind: 'requesting' })
     try {
       const res = await publicEstimateApi!.requestOtp(token)
+      setPendingChallengeId(res.challengeId)
       setOtp({ kind: 'sent', destination: res.destination })
     } catch (cause) {
       if (isExternalDependency(cause)) {
@@ -665,9 +674,10 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
   }
 
   async function verify() {
+    if (!pendingChallengeId) return
     setOtp({ kind: 'verifying' })
     try {
-      const res = await publicEstimateApi!.verifyOtp(token, code)
+      const res = await publicEstimateApi!.verifyOtp(token, pendingChallengeId, code)
       if ('verified' in res && res.verified) {
         setOtp({ kind: 'verified', challengeId: res.challengeId })
         onReady(res.challengeId)

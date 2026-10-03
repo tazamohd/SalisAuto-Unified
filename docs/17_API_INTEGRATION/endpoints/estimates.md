@@ -40,9 +40,9 @@
 | POST | `/api/v1/estimates` | estimates:c | token | — | — | 19 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id` | estimates:v | token | `estimates` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 4 | `server/src/routes/estimates.ts` |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 12 | `server/src/routes/estimates.ts` |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 13 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | token | — | — | 2 | `server/src/routes/history.ts` |
-| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 2 | `server/src/routes/approval-links.ts` |
+| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 3 | `server/src/routes/approval-links.ts` |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 4 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | token | — | — | 3 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | token | — | — | 3 | `server/src/routes/estimates.ts` |

@@ -87,5 +87,21 @@ export function liveOtpTransport(input: {
             : { kind: 'otp' as const, code: message.code, minutes: auth.OTP_TTL_MINUTES }
       await sender.send({ to: message.destination, template, locale }).catch(asTransportFailure)
     },
+    /* Informational messages (the approval-link reminder worker). Phone only,
+     * over the same Unifonic path and ledger as the codes; without a messaging
+     * provider it refuses exactly like `send`, so the worker never counts a
+     * reminder no provider carried. `buildApp` starts that worker only when a
+     * transport has `notify`, which is why the live transport must carry it. */
+    async notify(message) {
+      if (message.channel !== 'sms' && message.channel !== 'approval') {
+        throw new TransportUnavailable(`Informational messages go by SMS only, not '${message.channel}'.`)
+      }
+      if (!sms) {
+        throw new TransportUnavailable(
+          `Reminders need MESSAGING_TRANSPORT=unifonic and ${(integration.missing.messaging.length ? integration.missing.messaging : MESSAGING_KEYS).join(', ')}.`,
+        )
+      }
+      await sms.sendText({ to: message.destination, body: message.body, purpose: 'approval_reminder' }).catch(asTransportFailure)
+    },
   }
 }

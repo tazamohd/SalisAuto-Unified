@@ -124,6 +124,48 @@ describe('recording a draft', () => {
     })
     expect(res.status).toBe(400)
   })
+
+  /* Codex review: BUD-NNNN was `count(*) + 1`, so simultaneous creates read
+   * the same count, proposed the same code, and all but one died on
+   * budgets_org_code_idx. The code now comes from `document_sequences`, whose
+   * upsert row lock serializes allocators until commit. */
+  it('numbers concurrent creates distinctly — every one is recorded', async () => {
+    const token = await h.token('accountant')
+    const years = [2040, 2041, 2042, 2043, 2044, 2045]
+    const results = await Promise.all(
+      years.map((year) =>
+        call('POST', '/budgets', token, {
+          accountCode: ACCOUNT.operatingExpenses,
+          periodStart: `${year}-01-01`,
+          periodEnd: `${year}-12-31`,
+          amountHalalas: 100_00,
+        }),
+      ),
+    )
+    expect(results.map((r) => r.status), JSON.stringify(results.map((r) => r.body))).toEqual(years.map(() => 201))
+    const codes = results.map((r) => r.body.code as string)
+    expect(new Set(codes).size).toBe(years.length)
+    for (const code of codes) expect(code).toMatch(/^BUD-\d{4,}$/)
+  })
+
+  it('continues above a BUD code written outside the generator once the counters are resynced', async () => {
+    await h.handle.db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+      await tx.execute(sql`
+        insert into budgets (id, org_id, code, account_id, account_code, period_start, period_end, amount_halalas)
+        select ${ulid()}, ${SEED.orgId}, 'BUD-0900', id, code, '2050-01-01', '2050-12-31', 100
+          from chart_of_accounts where org_id = ${SEED.orgId} and code = ${ACCOUNT.revenue}`)
+      await tx.execute(sql`select document_sequences_resync()`)
+    })
+    const next = await call('POST', '/budgets', await h.token('accountant'), {
+      accountCode: ACCOUNT.revenue,
+      periodStart: '2051-01-01',
+      periodEnd: '2051-12-31',
+      amountHalalas: 100_00,
+    })
+    expect(next.status, JSON.stringify(next.body)).toBe(201)
+    expect(next.body.code).toBe('BUD-0901')
+  })
 })
 
 describe('the lifecycle', () => {

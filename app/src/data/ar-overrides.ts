@@ -8127,6 +8127,8 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Open the link from your SMS or email. The page needs the token in the URL.": "افتح الرابط من الرسالة النصية أو البريد الإلكتروني. تحتاج الصفحة إلى الرمز في الرابط.",
   "The advisor will be in touch with a revised estimate.": "سيتواصل معك المستشار بعرض سعر مُعدَّل.",
   "The job is unlocked for repair. A signed PDF will be emailed to you.": "فُتحت بطاقة العمل للإصلاح. سيصلك ملف PDF موقَّع عبر البريد الإلكتروني.",
+  "Estimate accepted": "تم قبول عرض السعر",
+  "Thank you. Your advisor will confirm the work and schedule the repair. A signed PDF will be emailed to you.": "شكرًا لك. سيؤكد المستشار العمل ويحدد موعد الإصلاح. سيصلك ملف PDF موقَّع عبر البريد الإلكتروني.",
   "The link may have been used or revoked. Ask the advisor to issue a fresh one.": "ربما استُخدم الرابط أو أُلغي. اطلب من المستشار إصدار رابط جديد.",
   "This approval link has already been used": "سبق استخدام رابط الاعتماد هذا",
   "This approval link has expired": "انتهت صلاحية رابط الاعتماد هذا",

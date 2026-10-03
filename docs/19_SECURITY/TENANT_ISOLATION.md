@@ -565,6 +565,8 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_external` | `approval_links` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() IN ('public-approval', 'public-approval-lookup')` |
 | `r_external` | `approval_evidence` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() = 'public-approval'` |
 | `r_external` | `public_leads` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `approval_links` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() IN ('public-approval', 'public-approval-lookup', 'approval-reminder-job')` |
+| `r_external` | `declined_jobs` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() = 'public-approval'` |
 
 ## Triggers
 

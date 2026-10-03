@@ -346,6 +346,12 @@ export interface SmsSender {
   readonly provider: string
   readonly channel: MessagingChannel
   sendOtp(input: { to: string; code: string; purpose: OtpPurpose; locale: Locale; ttlMinutes: number }): Promise<void>
+  /** An informational SMS — an approval-link reminder — through the same
+   *  ledger (and so the same per-number budget) as the codes. Always plain SMS,
+   *  even when codes go by WhatsApp: a free-text WhatsApp message outside a
+   *  customer-initiated session needs a pre-approved template, and the only
+   *  OTP template takes a code, not a sentence. */
+  sendText(input: { to: string; body: string; purpose: string }): Promise<void>
 }
 
 export function createSmsSender(
@@ -366,6 +372,19 @@ export function createSmsSender(
           channel === 'whatsapp'
             ? await client.sendWhatsAppTemplate(recipient, config.WHATSAPP_OTP_TEMPLATE, locale, [code])
             : await client.sendSms(recipient, renderOtpSms(purpose, locale, code, ttlMinutes))
+        await ledger.markSent(id, sent.messageId)
+      } catch (error) {
+        await ledger.markFailed(id, error instanceof Error ? error.message : String(error))
+        throw error
+      }
+    },
+    async sendText({ to, body, purpose }) {
+      const recipient = normalizeMsisdn(to)
+      if (!recipient) throw new ApiError('bad_request', 'That is not a phone number a message can be sent to.', { field: 'destination' })
+      if (!body.trim()) throw new ApiError('bad_request', 'The message is empty.', { field: 'body' })
+      const id = await ledger.reserve({ channel: 'sms', purpose: purpose.slice(0, 24), recipient, provider: 'unifonic' })
+      try {
+        const sent = await client.sendSms(recipient, body.trim())
         await ledger.markSent(id, sent.messageId)
       } catch (error) {
         await ledger.markFailed(id, error instanceof Error ? error.message : String(error))

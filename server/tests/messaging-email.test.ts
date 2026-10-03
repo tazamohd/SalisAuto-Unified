@@ -204,6 +204,22 @@ describe('Unifonic OTP delivery (OTP_TRANSPORT=live)', () => {
     expect(sms?.body).toMatch(/عرض السعر/)
   })
 
+  it('carries informational messages (approval reminders) as SMS, so the reminder worker can run', async () => {
+    /* `buildApp` starts the approval-link reminder worker only when the
+     * transport has `notify`; the live transport used to define only `send`,
+     * so production never sent a reminder. */
+    expect(typeof live.auth.transport.notify).toBe('function')
+    const number = mobile()
+    await live.auth.transport.notify?.({ channel: 'sms', destination: number, body: 'Your estimate is still waiting' })
+    const sms = unifonic.sms.at(-1)
+    expect(sms?.recipient).toBe(`966${number.slice(1)}`)
+    expect(sms?.body).toBe('Your estimate is still waiting')
+    const [row] = await rows<{ status: string; purpose: string }>(
+      sql`select status, purpose from message_deliveries where recipient_hash = ${recipientHash(normalizeMsisdn(number) as string)}`,
+    )
+    expect(row).toEqual({ status: 'sent', purpose: 'approval_reminder' })
+  })
+
   it('sends a WhatsApp OTP template when OTP_SMS_CHANNEL=whatsapp', async () => {
     const config = loadIntegrationConfig({ ...liveEnv, OTP_SMS_CHANNEL: 'whatsapp' })
     const sender = createSmsSender(config, unifonicClient(config), createMessageLedger(harness.handle.db, 3))

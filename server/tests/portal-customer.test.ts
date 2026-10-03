@@ -230,6 +230,61 @@ describe('reviews', () => {
     expect(again.statusCode).toBe(409)
   })
 
+  /* Codex review: the one-review rule was a check-then-insert with nothing
+   * under it, so simultaneous submissions all passed the check and each
+   * inserted a review. `customer_feedback_portal_job_idx` (drizzle/0070)
+   * makes the database the arbiter: exactly one wins, the rest are the same
+   * 409 the sequential repeat gets — never a 500, never a second review. */
+  it('keeps one review per job when the submissions race', async () => {
+    const jobId = await finishedJob(ahmed.customerId, 'Ahmed Al-Rashid', 'PORTAL-A-RACE')
+    const bearer = await asAhmed()
+    const ratings = [5, 4, 3, 2]
+    /* The window is forced open rather than hoped for: SHARE mode lets the
+     * route's existence check read the table but queues every INSERT behind
+     * this transaction. Once all four are queued — each having already found
+     * no review — the lock is released and they insert together. */
+    let pending: Promise<Array<Awaited<ReturnType<typeof call>>>> | undefined
+    await admin.db.transaction(async (tx) => {
+      await tx.execute(sql`lock table customer_feedback in share mode`)
+      pending = Promise.all(ratings.map((rating) => call('POST', '/portal/customer/reviews', bearer, { jobCardId: jobId, rating })))
+      for (let waited = 0; ; waited += 1) {
+        const [queued] = (await tx.execute(sql`
+          select count(*)::int as n from pg_locks l join pg_class c on c.oid = l.relation
+           where c.relname = 'customer_feedback' and not l.granted`)) as unknown as { n: number }[]
+        if (queued!.n >= ratings.length) break
+        if (waited > 200) throw new Error(`only ${queued!.n} submissions reached the insert`)
+        await new Promise((resolve) => setTimeout(resolve, 25))
+      }
+    })
+    const responses = await pending!
+    const statuses = responses.map((r) => r.statusCode).sort()
+    expect(statuses, responses.map((r) => r.body).join('\n')).toEqual([201, 409, 409, 409])
+    for (const loser of responses.filter((r) => r.statusCode === 409)) {
+      expect((loser.json() as { error: { code: string; message: string } }).error).toMatchObject({
+        code: 'conflict',
+        message: 'Job PORTAL-A-RACE has already been reviewed.',
+      })
+    }
+    const [stored] = (await asPlatform((tx) =>
+      tx.execute(sql`select count(*)::int as n from customer_feedback where job_card_id = ${jobId} and deleted_at is null`),
+    )) as unknown as { n: number }[]
+    expect(stored!.n).toBe(1)
+  })
+
+  /* The constraint is the portal's rule, not a table-wide one: the staff
+   * capture form (`CustomerFeedback.tsx`, through the generic
+   * `POST /customer-feedback` writer) may record several ratings against one
+   * job — a follow-up call, or its fallback to the first finished job — and
+   * that keeps working. */
+  it('leaves staff-captured feedback free to name the same job more than once', async () => {
+    const jobId = await finishedJob(ahmed.customerId, 'Ahmed Al-Rashid', 'PORTAL-A-STAFF')
+    const advisor = await harness.token('advisor')
+    for (const rating of [5, 3]) {
+      const created = await call('POST', '/customer-feedback', advisor, { rating, jobCardId: jobId, customerName: 'Ahmed Al-Rashid' })
+      expect(created.statusCode, created.body).toBe(201)
+    }
+  })
+
   it('refuses a job still in the workshop', async () => {
     const response = await call('POST', '/portal/customer/reviews', await asAhmed(), { jobCardId: ahmed.openJobId, rating: 3 })
     expect(response.statusCode).toBe(422)
@@ -376,7 +431,7 @@ describe('reminders', () => {
 describe('summary (Portal Dashboard)', () => {
   it('sums the caller’s own outstanding invoices on the server, in halalas', async () => {
     const expected = (await asPlatform((tx) =>
-      tx.execute(sql`select coalesce(sum(total_halalas - paid_halalas), 0)::bigint as n from invoices
+      tx.execute(sql`select coalesce(sum(total_halalas - paid_halalas - credit_applied_halalas), 0)::bigint as n from invoices
                       where customer_id = ${ahmed.customerId} and deleted_at is null
                         and status in ('unpaid','partial','overdue')`),
     )) as unknown as { n: string }[]
@@ -389,6 +444,33 @@ describe('summary (Portal Dashboard)', () => {
 
     const hers = (await call('GET', '/portal/customer/summary', await asFatima())).json() as { jobs: Array<{ id: string }> }
     expect(hers.jobs.map((j) => j.id)).not.toContain(ahmed.openJobId)
+  })
+
+  /* Codex review: the dashboard summed `total − paid` while every invoice and
+   * payment surface owes `total − paid − credit_applied` (drizzle/0032). An
+   * invoice partly settled by an issued credit note overstated the balance. */
+  it('nets applied credit out of the outstanding balance, as the invoice routes do', async () => {
+    const outstanding = async () =>
+      ((await call('GET', '/portal/customer/summary', await asAhmed())).json() as { counts: { outstandingHalalas: number } })
+        .counts.outstandingHalalas
+    const before = await outstanding()
+    await asPlatform((tx) =>
+      tx.insert(invoices).values({
+        id: ulid(),
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        code: 'PORTAL-INV-CREDIT',
+        customerId: ahmed.customerId,
+        customerName: 'Ahmed Al-Rashid',
+        dueDate: '2030-01-31',
+        status: 'partial',
+        totalHalalas: 10_000,
+        paidHalalas: 2_000,
+        creditedHalalas: 3_000,
+        creditAppliedHalalas: 3_000,
+      }),
+    )
+    expect((await outstanding()) - before).toBe(10_000 - 2_000 - 3_000)
   })
 
   it('counts nothing for another organization', async () => {

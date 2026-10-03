@@ -47,14 +47,14 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/auth/providers` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/refresh` | — | explicit | — | 10 |
 | POST | `/api/v1/auth/register` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/request-otp` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/request-otp` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/sessions` | — | explicit | — | 2 |
 | DELETE | `/api/v1/auth/sessions/:id` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/sessions/revoke-all` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/social/:provider` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 4 |
-| POST | `/api/v1/auth/verify-otp` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/verify-otp` | — | explicit | — | 4 |
 | POST | `/api/v1/public/customers/register` | — | explicit | — | 2 |
 | POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 1 |
 | POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 1 |

@@ -75,6 +75,7 @@ erDiagram
     varchar job_card_id FK
     varchar customer_id FK
     varchar customer_name
+    varchar source
   }
   fleets |o--o{ customers : "fleet_id"
   customers |o--o{ vehicles : "customer_id"

@@ -223,7 +223,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/portal/technician/parts` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/technician/software` | — | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 1 |
-| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 1 |
+| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 2 |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 1 |
 | POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 1 |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 1 |

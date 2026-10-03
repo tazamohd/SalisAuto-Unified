@@ -2124,6 +2124,14 @@ export function createAuthService(deps: AuthDeps) {
 
       return withTenant(db, principal, async (tx) => {
         if (row.role === 'owner') {
+          /* Serialises owner departures per organization (same pattern as
+           * `integrations/messaging.ts`). Without it two owners deleting at
+           * once each see the other still active under READ COMMITTED, both
+           * pass the check below, and the tenant is left with no owner. With
+           * it the second waits for the first to commit; its count — a fresh
+           * snapshot, taken after the lock — then sees the first one gone and
+           * refuses. Released with the transaction. */
+          await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`owner-departure:${principal.orgId}`}))`)
           /* Read under the caller's own context: an owner's scope is the whole
            * organization, so every other owner is visible here. */
           const others = await tx

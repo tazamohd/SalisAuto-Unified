@@ -43,7 +43,7 @@
 | GET | `/api/v1/portal/technician/documentation` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/technician/parts` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/technician/software` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/public/estimates/:token` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
+| GET | `/api/v1/public/estimates/:token` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |

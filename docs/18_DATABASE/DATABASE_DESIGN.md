@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-03
 
-PostgreSQL, accessed through Drizzle ORM. 175 tables, 3110 columns, 70 migrations.
+PostgreSQL, accessed through Drizzle ORM. 175 tables, 3111 columns, 72 migrations.
 
 ## Migrations
 
@@ -86,6 +86,8 @@ PostgreSQL, accessed through Drizzle ORM. 175 tables, 3110 columns, 70 migration
 | `server/drizzle/0067_device_tokens_push.sql` | — |
 | `server/drizzle/0068_approval_links.sql` | — |
 | `server/drizzle/0069_external_scope_reconcile.sql` | — |
+| `server/drizzle/0070_review_and_budget_races.sql` | — |
+| `server/drizzle/0071_approval_link_review_fixes.sql` | — |
 
 ## Structural guarantees
 
@@ -186,6 +188,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `leads` | `leads_stage_idx` | no | orgId, stage |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
 | `customer_feedback` | `customer_feedback_org_idx` | no | orgId, branchId |
+| `customer_feedback` | `customer_feedback_portal_job_idx` | yes | jobCardId |
 | `chart_of_accounts` | `coa_org_code_idx` | yes | orgId, code |
 | `journal_entries` | `journal_org_code_idx` | yes | orgId, code |
 | `journal_entries` | `journal_entries_source_idx` | no | orgId, source, sourceId |

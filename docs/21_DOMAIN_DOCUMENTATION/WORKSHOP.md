@@ -157,9 +157,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates` | estimates:c | explicit | — | 19 |
 | GET | `/api/v1/estimates/:id` | estimates:v | generated | — | 5 |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 4 |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 12 |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 13 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 2 |
-| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 2 |
+| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 3 |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 4 |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | explicit | — | 3 |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | explicit | — | 3 |
