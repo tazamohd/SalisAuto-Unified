@@ -484,6 +484,18 @@ meaning of `scope: all` (ROLE_META), not a defect; recorded so nobody
 re-discovers it as a finding. Revisit only if a business requirement makes
 branch confinement mandatory for an `all`-scoped role.
 
+### Triage updates relayed by the validation session (2026-10-03)
+
+- The 42 seed-fidelity failures are **already repaired by `525e555d7`** —
+  verified in an isolated worktree (42/139 fail at `9e4945898`, 139/139 pass
+  at `origin/main` 279f6c5ea, same env/DB). No further action.
+- The other failure counts in FINAL_VALIDATION_VERDICT.md (delivery-signoff
+  5, admin-remainder 4, inspection-findings 3, workshop-ops 3,
+  video-estimates 2, deploy-migrate 1, repository-swap 1, backup-drill 7)
+  were measured at `9e4945898` and **may be stale against current main** —
+  Sprint 6 must re-measure in a fresh isolated run before anyone fixes from
+  that list.
+
 ### Extras folded in (session-manager request, both verified one-liners)
 
 - `app/scripts/mobile-version.mjs` shebang removed (CI calls it via `node`;
@@ -494,6 +506,53 @@ branch confinement mandatory for an `all`-scoped role.
   ratchet counts 1603 orphans against a 1576 budget (27 overrides whose
   English sources were removed by screen rewrites) and one supplement entry
   lost its source string. No RBAC involvement.
+
+## Sprint 5 (commits `cc63150dd`, `44830159d`)
+
+### S5-1 — NS3–NS6 negative coverage (`cc63150dd`)
+
+New `server/tests/ns-collections-negative.test.ts`: all 40 smoke paths get a
+path-matched 403 for a matrix-denied role (asserting the `forbidden` error
+code) and a 404-never-403 probe on an absent/foreign id, with the denied and
+granted roles derived live from `COLLECTIONS` + `granted()` so a remap moves
+the expectation instead of stranding it. **80/80 on
+`TEST_DATABASE=salis_s5_validate`** on first run. The user's original
+owner-200/no-token-401 block is untouched.
+
+### S5-2/S5-4 — generator accuracy (`44830159d`)
+
+Four fixes in `tools/docs`, with a new 15-test `node:test` suite
+(`tools/docs/tests/matching.test.mjs`, zero new deps):
+
+1. Gap table no longer truncated at 40 rows (`control.mjs`).
+2. `publicAuthSurface()` reads `PUBLIC_AUTH_PATHS`/`PREFIXES` live out of
+   `auth/routes.ts` — generation **fails** if that parse breaks, so the list
+   cannot drift. Authentication surface: 7 → **25** public endpoints, all
+   named in `SECURITY_REGISTRY.json`.
+3. `guardsIn()` recognizes five named guard classes
+   (`requirePlatformOperator`, `requireAnyPermission`,
+   `requireCustomer`/`requireLinkedCustomer`, `refuseNonStaff`, and the
+   approval class — which deliberately does not exempt an endpoint). Endpoint
+   entries carry structured `guards: [{kind, …}]`.
+4. PR-12 matcher: normalized path + method-where-known, segment-wise, no more
+   `endsWith`. ULIDs/UUIDs/template interpolations/business codes wildcard;
+   information-free paths return null rather than matching everything.
+
+Regenerated headline numbers (sources also include other sessions' in-flight
+insurance work, so totals grew): endpoints 1179 → 1217;
+withPermissionGuard 1169 + 13 withOtherNamedGuard;
+**flagged-unguarded 41 → 10**, every survivor named and deliberate (7
+identity-self-service auth endpoints + the 3 S0-T13 reads); untested
+endpoints 857 → **618 of 1217** (599 endpoints now have a linked test) —
+PR-12 still reads **no**, now for an accurate reason.
+
+### Sprint 5 green-check
+
+Server rbac-parity + authz-matrix + rbac-lab: **28/28** (isolated DB). App
+canscreen-fail-closed + rbac-matrix: **2641/2641**. tools/docs matcher suite:
+**15/15**. Coordination: the Windows media-path fix and the Arabic orphan
+cleanup are other sessions' lanes (fix/media-windows-paths; sharding
+session) and were not touched here.
 
 ## S0-3 — Parser-flagged endpoint disposition
 
