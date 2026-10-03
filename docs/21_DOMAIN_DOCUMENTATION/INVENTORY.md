@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
@@ -54,58 +54,58 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 12 |
-| GET | `/api/v1/inventory` | inventory:v | generated | — | 16 |
-| POST | `/api/v1/inventory` | inventory:c | generated | — | 16 |
-| DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 3 |
-| GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 3 |
-| PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 3 |
+| GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
+| GET | `/api/v1/inventory` | inventory:v | generated | — | 13 |
+| POST | `/api/v1/inventory` | inventory:c | generated | — | 15 |
+| DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 1 |
+| GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 6 |
+| PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 2 |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 1 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 5 |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 2 |
-| DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 1 |
-| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 1 |
+| DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 2 |
+| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 2 |
 | POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | 1 |
 | POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | 1 |
-| GET | `/api/v1/inventory/export` | inventory:x | generated | — | 1 |
+| GET | `/api/v1/inventory/export` | inventory:x | generated | — | 6 |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/predictive/pricing` | inventory:v | explicit | — | 1 |
-| GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | explicit | — | **0** |
+| GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | explicit | — | 1 |
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reorder/status` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/reorder-rules` | inventory:v | generated | — | 1 |
 | POST | `/api/v1/reorder-rules` | inventory:c | generated | — | 1 |
-| DELETE | `/api/v1/reorder-rules/:id` | inventory:d | generated | — | **0** |
-| GET | `/api/v1/reorder-rules/:id` | inventory:v | generated | — | **0** |
-| PATCH | `/api/v1/reorder-rules/:id` | inventory:e | generated | — | **0** |
+| DELETE | `/api/v1/reorder-rules/:id` | inventory:d | generated | — | 1 |
+| GET | `/api/v1/reorder-rules/:id` | inventory:v | generated | — | 1 |
+| PATCH | `/api/v1/reorder-rules/:id` | inventory:e | generated | — | 1 |
 | GET | `/api/v1/reorder-rules/:id/history` | inventory:v | explicit | — | **0** |
 | POST | `/api/v1/reorder-rules/bulk-delete` | inventory:d | generated | — | **0** |
 | POST | `/api/v1/reorder-rules/bulk-update` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/reorder-rules/export` | inventory:x | generated | — | **0** |
+| GET | `/api/v1/reorder-rules/export` | inventory:x | generated | — | 1 |
 | GET | `/api/v1/warehouse-zones` | inventory:v | generated | — | 3 |
 | POST | `/api/v1/warehouse-zones` | inventory:c | generated | — | 3 |
-| DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | generated | — | 1 |
-| GET | `/api/v1/warehouse-zones/:id` | inventory:v | generated | — | 1 |
-| PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | generated | — | 1 |
+| DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | generated | — | **0** |
+| GET | `/api/v1/warehouse-zones/:id` | inventory:v | generated | — | 2 |
+| PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | generated | — | 2 |
 | GET | `/api/v1/warehouse-zones/:id/history` | inventory:v | explicit | — | **0** |
 | POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | generated | — | 1 |
 | POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | generated | — | 1 |
 | GET | `/api/v1/warehouse-zones/export` | inventory:x | generated | — | 1 |
-| GET | `/api/v1/workshop-tool-checkouts` | inventory:v | generated | — | **0** |
+| GET | `/api/v1/workshop-tool-checkouts` | inventory:v | generated | — | 1 |
 | GET | `/api/v1/workshop-tool-checkouts/:id` | inventory:v | generated | — | **0** |
 | GET | `/api/v1/workshop-tool-checkouts/:id/history` | inventory:v | explicit | — | **0** |
 | GET | `/api/v1/workshop-tool-checkouts/export` | inventory:x | generated | — | **0** |
 | GET | `/api/v1/workshop-tools` | inventory:v | generated | — | 1 |
 | POST | `/api/v1/workshop-tools` | inventory:c | generated | — | 1 |
 | DELETE | `/api/v1/workshop-tools/:id` | inventory:d | generated | — | **0** |
-| GET | `/api/v1/workshop-tools/:id` | inventory:v | generated | — | **0** |
-| PATCH | `/api/v1/workshop-tools/:id` | inventory:e | generated | — | **0** |
-| POST | `/api/v1/workshop-tools/:id/checkout` | inventory:e | explicit | — | **0** |
+| GET | `/api/v1/workshop-tools/:id` | inventory:v | generated | — | 1 |
+| PATCH | `/api/v1/workshop-tools/:id` | inventory:e | generated | — | 1 |
+| POST | `/api/v1/workshop-tools/:id/checkout` | inventory:e | explicit | — | 1 |
 | GET | `/api/v1/workshop-tools/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/workshop-tools/:id/return` | inventory:e | explicit | — | **0** |
+| POST | `/api/v1/workshop-tools/:id/return` | inventory:e | explicit | — | 1 |
 | POST | `/api/v1/workshop-tools/bulk-delete` | inventory:d | generated | — | **0** |
 | POST | `/api/v1/workshop-tools/bulk-update` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/workshop-tools/export` | inventory:x | generated | — | **0** |
+| GET | `/api/v1/workshop-tools/export` | inventory:x | generated | — | 1 |
 | GET | `/api/v1/workshop-tools/summary` | inventory:v | explicit | — | 1 |
 
 ## Business rules
@@ -197,7 +197,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **23 of 53 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **13 of 53 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 lifecycles (`serviceBayStatus`, `vehicleChecklistStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`, `toolStatus`, `toolWritableStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 

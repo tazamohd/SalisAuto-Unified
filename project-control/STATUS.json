@@ -252,11 +252,11 @@
   },
   "byModule": {
     "ungated": {
-      "total": 100,
-      "rendered": 100,
+      "total": 98,
+      "rendered": 98,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 100,
+      "e2e": 98,
       "dataBacked": 3
     },
     "settings": {
@@ -284,12 +284,12 @@
       "dataBacked": 5
     },
     "appointments": {
-      "total": 6,
-      "rendered": 6,
+      "total": 5,
+      "rendered": 5,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 6,
-      "dataBacked": 6
+      "e2e": 5,
+      "dataBacked": 5
     },
     "approvals": {
       "total": 1,
@@ -372,12 +372,12 @@
       "dataBacked": 21
     },
     "portalcustomer": {
-      "total": 29,
-      "rendered": 29,
+      "total": 33,
+      "rendered": 33,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 29,
-      "dataBacked": 28
+      "e2e": 33,
+      "dataBacked": 30
     },
     "customers": {
       "total": 4,
@@ -412,12 +412,12 @@
       "dataBacked": 12
     },
     "vehicles": {
-      "total": 18,
-      "rendered": 18,
+      "total": 17,
+      "rendered": 17,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 18,
-      "dataBacked": 13
+      "e2e": 17,
+      "dataBacked": 12
     },
     "inventory": {
       "total": 11,

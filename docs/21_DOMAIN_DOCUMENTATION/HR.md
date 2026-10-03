@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
@@ -65,60 +65,60 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/employees` | hr:v | generated | — | 6 |
-| POST | `/api/v1/employees` | hr:c | generated | — | 6 |
+| GET | `/api/v1/employees` | hr:v | generated | — | 8 |
+| POST | `/api/v1/employees` | hr:c | generated | — | 4 |
 | DELETE | `/api/v1/employees/:id` | hr:d | generated | — | 1 |
 | GET | `/api/v1/employees/:id` | hr:v | generated | — | 1 |
-| PATCH | `/api/v1/employees/:id` | hr:e | generated | — | 1 |
+| PATCH | `/api/v1/employees/:id` | hr:e | generated | — | 3 |
 | GET | `/api/v1/employees/:id/history` | hr:v | explicit | — | **0** |
 | POST | `/api/v1/employees/bulk-delete` | hr:d | generated | — | 1 |
 | POST | `/api/v1/employees/bulk-update` | hr:e | generated | — | 1 |
 | GET | `/api/v1/employees/export` | hr:x | generated | — | 1 |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/leave-requests` | hr:v | generated | — | 6 |
+| GET | `/api/v1/leave-requests` | hr:v | generated | — | 4 |
 | POST | `/api/v1/leave-requests` | hr:c | generated | — | 6 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | 1 |
 | GET | `/api/v1/leave-requests/:id` | hr:v | generated | — | 1 |
-| PATCH | `/api/v1/leave-requests/:id` | hr:e | generated | — | 1 |
-| POST | `/api/v1/leave-requests/:id/approve` | hr:a | explicit | — | 3 |
+| PATCH | `/api/v1/leave-requests/:id` | hr:e | generated | — | 2 |
+| POST | `/api/v1/leave-requests/:id/approve` | hr:a | explicit | — | 2 |
 | GET | `/api/v1/leave-requests/:id/history` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/leave-requests/:id/reject` | hr:a | explicit | — | 1 |
+| POST | `/api/v1/leave-requests/:id/reject` | hr:a | explicit | — | 2 |
 | POST | `/api/v1/leave-requests/bulk-delete` | hr:d | generated | — | 1 |
 | POST | `/api/v1/leave-requests/bulk-update` | hr:e | generated | — | 1 |
 | GET | `/api/v1/leave-requests/export` | hr:x | generated | — | 1 |
-| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 5 |
+| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 2 |
 | POST | `/api/v1/payroll/lines` | hr:c | generated | — | 5 |
 | DELETE | `/api/v1/payroll/lines/:id` | hr:d | generated | — | 2 |
-| GET | `/api/v1/payroll/lines/:id` | hr:v | generated | — | 2 |
-| PATCH | `/api/v1/payroll/lines/:id` | hr:e | generated | — | 2 |
+| GET | `/api/v1/payroll/lines/:id` | hr:v | generated | — | 1 |
+| PATCH | `/api/v1/payroll/lines/:id` | hr:e | generated | — | 1 |
 | GET | `/api/v1/payroll/lines/:id/history` | hr:v | explicit | — | **0** |
 | POST | `/api/v1/payroll/lines/bulk-delete` | hr:d | generated | — | 2 |
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:e | generated | — | 1 |
 | GET | `/api/v1/payroll/lines/export` | hr:x | generated | — | 1 |
-| GET | `/api/v1/payroll/runs` | hr:v | generated | — | 5 |
+| GET | `/api/v1/payroll/runs` | hr:v | generated | — | **0** |
 | POST | `/api/v1/payroll/runs` | hr:c | generated | — | 5 |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:d | generated | — | 2 |
-| GET | `/api/v1/payroll/runs/:id` | hr:v | generated | — | 2 |
-| PATCH | `/api/v1/payroll/runs/:id` | hr:e | generated | — | 2 |
+| GET | `/api/v1/payroll/runs/:id` | hr:v | generated | — | 3 |
+| PATCH | `/api/v1/payroll/runs/:id` | hr:e | generated | — | 3 |
 | GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 2 |
+| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 5 |
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:d | generated | — | 2 |
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:e | generated | — | 1 |
-| GET | `/api/v1/payroll/runs/export` | hr:x | generated | — | 1 |
+| GET | `/api/v1/payroll/runs/export` | hr:x | generated | — | 3 |
 | GET | `/api/v1/performance-reviews` | performance:v | generated | — | 1 |
 | POST | `/api/v1/performance-reviews` | performance:c | generated | — | 1 |
 | DELETE | `/api/v1/performance-reviews/:id` | performance:d | generated | — | **0** |
-| GET | `/api/v1/performance-reviews/:id` | performance:v | generated | — | **0** |
-| PATCH | `/api/v1/performance-reviews/:id` | performance:e | generated | — | **0** |
-| POST | `/api/v1/performance-reviews/:id/acknowledge` | — | explicit | — | **0** |
+| GET | `/api/v1/performance-reviews/:id` | performance:v | generated | — | 1 |
+| PATCH | `/api/v1/performance-reviews/:id` | performance:e | generated | — | 1 |
+| POST | `/api/v1/performance-reviews/:id/acknowledge` | — | explicit | — | 1 |
 | GET | `/api/v1/performance-reviews/:id/history` | performance:v | explicit | — | **0** |
-| POST | `/api/v1/performance-reviews/:id/submit` | performance:e | explicit | — | **0** |
+| POST | `/api/v1/performance-reviews/:id/submit` | performance:e | explicit | — | 1 |
 | POST | `/api/v1/performance-reviews/bulk-delete` | performance:d | generated | — | **0** |
 | POST | `/api/v1/performance-reviews/bulk-update` | performance:e | generated | — | **0** |
-| GET | `/api/v1/performance-reviews/export` | performance:x | generated | — | **0** |
+| GET | `/api/v1/performance-reviews/export` | performance:x | generated | — | 1 |
 | GET | `/api/v1/performance-reviews/mine` | — | explicit | — | 1 |
 | GET | `/api/v1/performance/criteria` | hr:v | generated | — | 1 |
-| POST | `/api/v1/performance/criteria` | hr:c | generated | — | 1 |
+| POST | `/api/v1/performance/criteria` | hr:c | generated | — | **0** |
 | DELETE | `/api/v1/performance/criteria/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/performance/criteria/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/performance/criteria/:id` | hr:e | generated | — | **0** |
@@ -129,14 +129,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/staff-schedules` | technicians:v | generated | — | 1 |
 | POST | `/api/v1/staff-schedules` | technicians:c | generated | — | 1 |
-| DELETE | `/api/v1/staff-schedules/:id` | technicians:d | generated | — | **0** |
-| GET | `/api/v1/staff-schedules/:id` | technicians:v | generated | — | **0** |
-| PATCH | `/api/v1/staff-schedules/:id` | technicians:e | generated | — | **0** |
+| DELETE | `/api/v1/staff-schedules/:id` | technicians:d | generated | — | 1 |
+| GET | `/api/v1/staff-schedules/:id` | technicians:v | generated | — | 1 |
+| PATCH | `/api/v1/staff-schedules/:id` | technicians:e | generated | — | 1 |
 | GET | `/api/v1/staff-schedules/:id/history` | technicians:v | explicit | — | **0** |
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:d | generated | — | **0** |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:e | generated | — | **0** |
-| GET | `/api/v1/staff-schedules/export` | technicians:x | generated | — | **0** |
-| GET | `/api/v1/technicians` | technicians:v | generated | — | 6 |
+| GET | `/api/v1/staff-schedules/export` | technicians:x | generated | — | 1 |
+| GET | `/api/v1/technicians` | technicians:v | generated | — | 7 |
 | GET | `/api/v1/technicians/:id` | technicians:v | generated | — | 1 |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | **0** |
 | GET | `/api/v1/technicians/export` | technicians:x | generated | — | 1 |
@@ -146,18 +146,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/time-clock/clock-out` | timeclock:c | explicit | — | 1 |
 | GET | `/api/v1/time-clock/current` | timeclock:v | explicit | — | 1 |
 | GET | `/api/v1/time-clock/entries` | timeclock:v | generated | — | 1 |
-| GET | `/api/v1/time-clock/entries/:id` | timeclock:v | generated | — | **0** |
-| POST | `/api/v1/time-clock/entries/:id/correct` | timeclock:e | explicit | — | **0** |
+| GET | `/api/v1/time-clock/entries/:id` | timeclock:v | generated | — | 1 |
+| POST | `/api/v1/time-clock/entries/:id/correct` | timeclock:e | explicit | — | 1 |
 | GET | `/api/v1/time-clock/entries/:id/history` | timeclock:v | explicit | — | **0** |
-| POST | `/api/v1/time-clock/entries/:id/void` | timeclock:e | explicit | — | **0** |
+| POST | `/api/v1/time-clock/entries/:id/void` | timeclock:e | explicit | — | 1 |
 | GET | `/api/v1/time-clock/entries/export` | timeclock:x | generated | — | 1 |
 | GET | `/api/v1/time-clock/policy` | timeclock:v | explicit | — | 1 |
 | GET | `/api/v1/time-clock/summary` | timeclock:v | explicit | — | 1 |
-| GET | `/api/v1/timesheets` | hr:v | generated | — | 4 |
+| GET | `/api/v1/timesheets` | hr:v | generated | — | 3 |
 | POST | `/api/v1/timesheets` | hr:c | generated | — | 4 |
 | DELETE | `/api/v1/timesheets/:id` | hr:d | generated | — | 1 |
 | GET | `/api/v1/timesheets/:id` | hr:v | generated | — | 1 |
-| PATCH | `/api/v1/timesheets/:id` | hr:e | generated | — | 1 |
+| PATCH | `/api/v1/timesheets/:id` | hr:e | generated | — | 2 |
 | GET | `/api/v1/timesheets/:id/history` | hr:v | explicit | — | **0** |
 | POST | `/api/v1/timesheets/bulk-delete` | hr:d | generated | — | 1 |
 | POST | `/api/v1/timesheets/bulk-update` | hr:e | generated | — | 1 |
@@ -165,17 +165,17 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/training/courses` | hr:v | generated | — | 3 |
 | POST | `/api/v1/training/courses` | hr:c | generated | — | 3 |
 | DELETE | `/api/v1/training/courses/:id` | hr:d | generated | — | 1 |
-| GET | `/api/v1/training/courses/:id` | hr:v | generated | — | 1 |
-| PATCH | `/api/v1/training/courses/:id` | hr:e | generated | — | 1 |
+| GET | `/api/v1/training/courses/:id` | hr:v | generated | — | 2 |
+| PATCH | `/api/v1/training/courses/:id` | hr:e | generated | — | 3 |
 | GET | `/api/v1/training/courses/:id/history` | hr:v | explicit | — | **0** |
 | POST | `/api/v1/training/courses/bulk-delete` | hr:d | generated | — | 1 |
 | POST | `/api/v1/training/courses/bulk-update` | hr:e | generated | — | 1 |
-| GET | `/api/v1/training/courses/export` | hr:x | generated | — | 1 |
+| GET | `/api/v1/training/courses/export` | hr:x | generated | — | 2 |
 | GET | `/api/v1/training/enrolments` | hr:v | generated | — | 3 |
 | POST | `/api/v1/training/enrolments` | hr:c | generated | — | 3 |
-| DELETE | `/api/v1/training/enrolments/:id` | hr:d | generated | — | 1 |
+| DELETE | `/api/v1/training/enrolments/:id` | hr:d | generated | — | 2 |
 | GET | `/api/v1/training/enrolments/:id` | hr:v | generated | — | 1 |
-| PATCH | `/api/v1/training/enrolments/:id` | hr:e | generated | — | 1 |
+| PATCH | `/api/v1/training/enrolments/:id` | hr:e | generated | — | 3 |
 | GET | `/api/v1/training/enrolments/:id/history` | hr:v | explicit | — | **0** |
 | POST | `/api/v1/training/enrolments/bulk-delete` | hr:d | generated | — | 1 |
 | POST | `/api/v1/training/enrolments/bulk-update` | hr:e | generated | — | 1 |
@@ -259,7 +259,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **2 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **35 of 115 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **25 of 115 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **7 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 

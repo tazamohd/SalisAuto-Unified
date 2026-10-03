@@ -14,12 +14,12 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 566 |
-| In the numbered architecture | 203 |
+| Documents in `docs/` | 568 |
+| In the numbered architecture | 205 |
 | In the pre-existing folders (classified, not yet migrated) | 363 |
 | Machine-generated from source | 143 |
-| Authored | 402 |
-| Substantive (> 1.2 kB) | 557 |
+| Authored | 404 |
+| Substantive (> 1.2 kB) | 559 |
 | Thin — placeholder or stub | 9 |
 | Required documents present | 37 of 37 |
 
@@ -34,7 +34,7 @@
 | Business rules | `packages/contract/src/rules/*.ts` | 56 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 68 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 530 policies |
-| Test catalogue | the spec files | 476 suites |
+| Test catalogue | the spec files | 479 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
 | Capability map, requirements, traceability | all of the above | 272 requirements |
 

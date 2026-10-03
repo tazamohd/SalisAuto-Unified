@@ -19,6 +19,7 @@ import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection, usePagedCollection } from '@/data/useCollection'
 import {
   isLive,
@@ -131,6 +132,15 @@ type Dialog =
 
 export function AccountsPayable() {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3): the matrix's half of the check, beside the
+   * server-reported authority. Recording a bill is `accounting:c`; posting,
+   * paying and voiding are edits of the bill's lifecycle (`accounting:e`) —
+   * the same module the screen is mapped to. A control the role lacks is
+   * hidden, not disabled; the authority/ceiling logic still disables what the
+   * server's standing refuses. Both halves must hold. */
+  const { can } = useSession()
+  const mayCreate = can('accounting', 'c')
+  const mayEdit = can('accounting', 'e')
   const isMobile = useIsMobile()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
@@ -162,7 +172,7 @@ export function AccountsPayable() {
   const ceilingNote = ceiling === null ? '' : `${t('Above your approval ceiling of')} ${sar(ceiling)} — ${t('escalate')}`
 
   function rowActions(bill: SupplierBillRow): ReactNode {
-    if (!isLive || !authority) return null
+    if (!isLive || !authority || !mayEdit) return null
     const buttons: ReactNode[] = []
     if (bill.status === 'draft') {
       const canPost = authority.canPost && withinCeiling(bill)
@@ -285,16 +295,18 @@ export function AccountsPayable() {
             </option>
           ))}
         </Select>
-        <Button
-          type="button"
-          size="sm"
-          onClick={() => setDialog({ kind: 'create' })}
-          disabled={!canCreate}
-          title={canCreate ? undefined : isLive ? t('Your role cannot record bills') : liveNote}
-        >
-          <Icon name="Plus" size={14} />
-          {t('New bill')}
-        </Button>
+        {mayCreate ? (
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setDialog({ kind: 'create' })}
+            disabled={!canCreate}
+            title={canCreate ? undefined : isLive ? t('Your role cannot record bills') : liveNote}
+          >
+            <Icon name="Plus" size={14} />
+            {t('New bill')}
+          </Button>
+        ) : null}
       </div>
 
       <DataTable

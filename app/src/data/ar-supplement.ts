@@ -1,21 +1,3 @@
-// Arabic for strings the literal-`t()` gate cannot see.
-//
-// `check-i18n` covers every call whose argument is a string literal. Two kinds
-// of English reach `t()` without being a literal at the call site, and both
-// used to render English on an Arabic page with every gate green:
-//
-//   - values passed by variable: a feature definition's title, a nav label, a
-//     status read from a row, a column header — `t(item.label)`;
-//   - literal props handed to a component that translates them itself —
-//     `<Field label="Hire date">`, `<DataTable caption="Users list">`.
-//
-// `scripts/audit-arabic.mjs` renders every route in Arabic and reports what
-// still reaches `t()` untranslated; that is where these entries come from.
-// Merged after `ar-overrides.ts` in PreferencesProvider, which still wins on a
-// clash. Kept separate so each lazy dictionary chunk stays under its budget.
-//
-// House terms follow ar-overrides.ts. A key here must still appear as a string
-// literal somewhere in src (ar-coverage.test.ts), so the file cannot rot.
 export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── Privacy Policy v1.2: push notifications and account deletion (2026-09) ──
@@ -268,7 +250,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No-Show Rate": "معدل عدم الحضور",
   "No Show": "لم يحضر",
   "Loading approvals...": "جارٍ تحميل الموافقات…",
-  "sent": "مُرسل",
   "AR headsets": "نظارات الواقع المعزز",
   "Active Overlays": "الطبقات النشطة",
   "Data Feeds": "مصادر البيانات",
@@ -407,7 +388,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "awaiting": "بالانتظار",
   "confirmed": "مؤكد",
   "no-show": "لم يحضر",
-  "overdue": "متأخر",
   "unpaid": "غير مدفوع",
   "Back to Portal": "العودة إلى البوابة",
   "Customer segments": "شرائح العملاء",
@@ -496,8 +476,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Expense Records": "سجلات المصروفات",
   "Expense submissions": "طلبات المصروفات",
   "Office Supplies": "اللوازم المكتبية",
-  "approved": "معتمد",
-  "rejected": "مرفوض",
   "Outstanding invoices": "الفواتير المستحقة",
   "Contract terms — type, value, start and end dates, and the fleet contact — are not on record for this fleet yet.": "شروط العقد — النوع والقيمة وتاريخا البدء والانتهاء وجهة اتصال الأسطول — غير مسجلة لهذا الأسطول بعد.",
   "No service history": "لا يوجد سجل خدمات",
@@ -631,9 +609,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Triggered": "مُفعَّلة",
   "Above reorder point": "فوق حد إعادة الطلب",
   "At or below": "عند الحد أو أقل",
-  "Availability": "التوفر",
   "Distinct SKUs": "أصناف SKU مميزة",
-  "Parts Availability": "توفر القطع",
   "Parts Tracked": "القطع المتتبَّعة",
   "Stock on hand across branches and partner garages": "المخزون المتاح عبر الفروع والورش الشريكة",
   "Active partners": "الشركاء النشطون",
@@ -1193,7 +1169,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Equity accounts": "حسابات حقوق الملكية",
 
   // ── screens/accounting/ExpenseFormModal.tsx ───────────────────────────────────
-  "Amount (SAR)": "المبلغ (SAR)",
 
   // ── screens/accounting/GapReports.tsx ─────────────────────────────────────────
   "Claims by status": "المطالبات حسب الحالة",
@@ -1808,7 +1783,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "At workshop": "في الورشة",
   "Portal Communications": "مراسلات البوابة",
   "Messages and notifications through the portal": "الرسائل والإشعارات عبر البوابة",
-  "No messages": "لا توجد رسائل",
   "Data-driven insights for strategic decision making": "رؤى قائمة على البيانات لاتخاذ القرارات الاستراتيجية",
   "Month-over-month": "مقارنة شهرية",
   "Active Customers": "العملاء النشطون",
@@ -2045,7 +2019,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "In force": "سارية",
   "Monthly recurring": "متكرر شهريًا",
   "Renewal Rate": "معدل التجديد",
-  "No contracts": "لا توجد عقود",
   "Manage insurance claims and repair authorisations": "إدارة مطالبات التأمين وموافقات الإصلاح",
   "Awaiting Auth": "بانتظار الموافقة",
   "Pending insurer": "بانتظار شركة التأمين",
@@ -2648,6 +2621,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── WorkflowBuilder / PartsAvailability / PortalCommunications (check-i18n) ──
   "Stock levels": "مستويات المخزون",
 
+  // ── WorkflowBuilder / PartsAvailability / PortalCommunications (check-i18n) ──
+
   // ── Registration: what kind of business is registering ──
   // The chooser's kind labels (`ORGANIZATION_KIND_META`, passed to t() as
   // data), the business-name field per kind, its placeholders, and the
@@ -2656,7 +2631,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Garage": "ورشة",
   "Insurance company": "شركة تأمين",
   "Spare parts store": "متجر قطع غيار",
-  "Supplier": "مورّد",
   "Garage name": "اسم الورشة",
   "Fleet company name": "اسم شركة الأسطول",
   "Insurance company name": "اسم شركة التأمين",

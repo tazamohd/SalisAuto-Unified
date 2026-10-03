@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 153 screens, 171 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 151 screens, 171 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -71,149 +71,149 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/admin/departments` | departments:v | generated | — | 4 |
-| POST | `/api/v1/admin/departments` | departments:c | generated | — | 4 |
-| DELETE | `/api/v1/admin/departments/:id` | departments:d | generated | — | 1 |
+| GET | `/api/v1/admin/departments` | departments:v | generated | — | 1 |
+| POST | `/api/v1/admin/departments` | departments:c | generated | — | 3 |
+| DELETE | `/api/v1/admin/departments/:id` | departments:d | generated | — | 2 |
 | GET | `/api/v1/admin/departments/:id` | departments:v | generated | — | 1 |
-| PATCH | `/api/v1/admin/departments/:id` | departments:e | generated | — | 1 |
+| PATCH | `/api/v1/admin/departments/:id` | departments:e | generated | — | 3 |
 | GET | `/api/v1/admin/departments/:id/history` | departments:v | explicit | — | **0** |
 | POST | `/api/v1/admin/departments/bulk-delete` | departments:d | generated | — | 1 |
 | POST | `/api/v1/admin/departments/bulk-update` | departments:e | generated | — | 1 |
 | GET | `/api/v1/admin/departments/export` | departments:x | generated | — | 1 |
-| GET | `/api/v1/admin/staff` | admin:v | explicit | — | 4 |
+| GET | `/api/v1/admin/staff` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/admin/staff` | admin:c | explicit | — | 4 |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
-| GET | `/api/v1/branches` | dashboard:v | generated | — | 3 |
+| GET | `/api/v1/branches` | dashboard:v | generated | — | 4 |
 | POST | `/api/v1/branches` | dashboard:c | generated | — | 3 |
-| GET | `/api/v1/branches/:id` | dashboard:v | generated | — | 1 |
-| PATCH | `/api/v1/branches/:id` | dashboard:e | generated | — | 1 |
+| GET | `/api/v1/branches/:id` | dashboard:v | generated | — | 2 |
+| PATCH | `/api/v1/branches/:id` | dashboard:e | generated | — | 2 |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | **0** |
-| POST | `/api/v1/branches/bulk-update` | dashboard:e | generated | — | **0** |
-| GET | `/api/v1/branches/export` | dashboard:x | generated | — | 1 |
-| PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 3 |
-| GET | `/api/v1/customer-app/notifications` | — | explicit | — | 4 |
-| POST | `/api/v1/customer-app/notifications/:id/read` | — | explicit | — | **0** |
+| POST | `/api/v1/branches/bulk-update` | dashboard:e | generated | — | 1 |
+| GET | `/api/v1/branches/export` | dashboard:x | generated | — | 2 |
+| PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 1 |
+| GET | `/api/v1/customer-app/notifications` | — | explicit | — | 2 |
+| POST | `/api/v1/customer-app/notifications/:id/read` | — | explicit | — | 1 |
 | POST | `/api/v1/customer-app/notifications/read-all` | — | explicit | — | 1 |
 | GET | `/api/v1/customer-app/wallet` | — | explicit | — | 2 |
 | POST | `/api/v1/customer-app/wallet/tokens` | — | explicit | — | 1 |
-| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | explicit | — | **0** |
+| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | explicit | — | 1 |
 | GET | `/api/v1/dashboard-widgets` | dashboard:v | generated | — | 1 |
 | GET | `/api/v1/dashboard-widgets/:id` | dashboard:v | generated | — | **0** |
 | GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | explicit | — | **0** |
-| PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | explicit | — | **0** |
+| PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | explicit | — | 1 |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:x | generated | — | **0** |
-| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | **0** |
-| DELETE | `/api/v1/devices/push-token` | — | explicit | — | 2 |
+| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | 1 |
+| DELETE | `/api/v1/devices/push-token` | — | explicit | — | 1 |
 | POST | `/api/v1/devices/push-token` | — | explicit | — | 2 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
 | GET | `/api/v1/document-templates` | admin:v | generated | — | 1 |
 | POST | `/api/v1/document-templates` | admin:c | generated | — | 1 |
 | DELETE | `/api/v1/document-templates/:id` | admin:d | generated | — | **0** |
-| GET | `/api/v1/document-templates/:id` | admin:v | generated | — | **0** |
-| PATCH | `/api/v1/document-templates/:id` | admin:e | generated | — | **0** |
+| GET | `/api/v1/document-templates/:id` | admin:v | generated | — | 1 |
+| PATCH | `/api/v1/document-templates/:id` | admin:e | generated | — | 1 |
 | GET | `/api/v1/document-templates/:id/history` | admin:v | explicit | — | **0** |
 | POST | `/api/v1/document-templates/bulk-delete` | admin:d | generated | — | **0** |
 | POST | `/api/v1/document-templates/bulk-update` | admin:e | generated | — | **0** |
-| GET | `/api/v1/document-templates/export` | admin:x | generated | — | **0** |
+| GET | `/api/v1/document-templates/export` | admin:x | generated | — | 1 |
 | POST | `/api/v1/document-templates/preview` | admin:v | explicit | — | 1 |
 | GET | `/api/v1/documents` | admin:v | generated | — | 1 |
 | POST | `/api/v1/documents` | admin:c | generated | — | 1 |
-| DELETE | `/api/v1/documents/:id` | admin:d | generated | — | **0** |
-| GET | `/api/v1/documents/:id` | admin:v | generated | — | **0** |
-| PATCH | `/api/v1/documents/:id` | admin:e | generated | — | **0** |
-| GET | `/api/v1/documents/:id/file` | admin:v | explicit | — | **0** |
+| DELETE | `/api/v1/documents/:id` | admin:d | generated | — | 1 |
+| GET | `/api/v1/documents/:id` | admin:v | generated | — | 1 |
+| PATCH | `/api/v1/documents/:id` | admin:e | generated | — | 1 |
+| GET | `/api/v1/documents/:id/file` | admin:v | explicit | — | 1 |
 | GET | `/api/v1/documents/:id/history` | admin:v | explicit | — | **0** |
 | POST | `/api/v1/documents/bulk-delete` | admin:d | generated | — | **0** |
 | POST | `/api/v1/documents/bulk-update` | admin:e | generated | — | **0** |
-| GET | `/api/v1/documents/export` | admin:x | generated | — | **0** |
+| GET | `/api/v1/documents/export` | admin:x | generated | — | 1 |
 | POST | `/api/v1/documents/upload` | admin:c | explicit | — | 1 |
 | GET | `/api/v1/franchise/royalty-summary` | admin:v | explicit | — | 1 |
 | GET | `/api/v1/franchise/units` | admin:v | generated | — | 1 |
 | POST | `/api/v1/franchise/units` | admin:c | generated | — | 1 |
 | DELETE | `/api/v1/franchise/units/:id` | admin:d | generated | — | **0** |
-| GET | `/api/v1/franchise/units/:id` | admin:v | generated | — | **0** |
-| PATCH | `/api/v1/franchise/units/:id` | admin:e | generated | — | **0** |
+| GET | `/api/v1/franchise/units/:id` | admin:v | generated | — | 1 |
+| PATCH | `/api/v1/franchise/units/:id` | admin:e | generated | — | 1 |
 | GET | `/api/v1/franchise/units/:id/history` | admin:v | explicit | — | **0** |
 | POST | `/api/v1/franchise/units/bulk-delete` | admin:d | generated | — | **0** |
 | POST | `/api/v1/franchise/units/bulk-update` | admin:e | generated | — | **0** |
-| GET | `/api/v1/franchise/units/export` | admin:x | generated | — | **0** |
+| GET | `/api/v1/franchise/units/export` | admin:x | generated | — | 1 |
 | GET | `/api/v1/integrations` | settings:v | generated | — | 1 |
-| GET | `/api/v1/integrations/:id` | settings:v | generated | — | 1 |
-| GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | **0** |
+| GET | `/api/v1/integrations/:id` | settings:v | generated | — | 2 |
+| GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | 1 |
 | GET | `/api/v1/integrations/export` | settings:x | generated | — | 1 |
-| POST | `/api/v1/integrations/oem-subscriptions` | settings:c | explicit | — | 1 |
-| PATCH | `/api/v1/integrations/oem-subscriptions/:id` | settings:e | explicit | — | **0** |
+| POST | `/api/v1/integrations/oem-subscriptions` | settings:c | explicit | — | 2 |
+| PATCH | `/api/v1/integrations/oem-subscriptions/:id` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/integrations/oem-subscriptions/summary` | settings:v | explicit | — | 1 |
 | GET | `/api/v1/integrations/oem-tools` | settings:v | generated | — | 2 |
 | GET | `/api/v1/integrations/oem-tools/:id` | settings:v | generated | — | 1 |
 | GET | `/api/v1/integrations/oem-tools/:id/history` | settings:v | explicit | — | **0** |
 | GET | `/api/v1/integrations/oem-tools/export` | settings:x | generated | — | 1 |
 | GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
-| PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | **0** |
+| PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | 1 |
 | GET | `/api/v1/notifications` | dashboard:v | generated | — | 3 |
-| POST | `/api/v1/notifications` | dashboard:c | generated | — | 3 |
+| POST | `/api/v1/notifications` | dashboard:c | generated | — | 2 |
 | DELETE | `/api/v1/notifications/:id` | dashboard:d | generated | — | 1 |
-| GET | `/api/v1/notifications/:id` | dashboard:v | generated | — | 1 |
+| GET | `/api/v1/notifications/:id` | dashboard:v | generated | — | 3 |
 | PATCH | `/api/v1/notifications/:id` | dashboard:e | generated | — | 1 |
 | GET | `/api/v1/notifications/:id/history` | dashboard:v | explicit | — | **0** |
-| POST | `/api/v1/notifications/bulk-delete` | dashboard:d | generated | — | 1 |
-| POST | `/api/v1/notifications/bulk-update` | dashboard:e | generated | — | 1 |
+| POST | `/api/v1/notifications/bulk-delete` | dashboard:d | generated | — | **0** |
+| POST | `/api/v1/notifications/bulk-update` | dashboard:e | generated | — | **0** |
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 1 |
-| GET | `/api/v1/notifications/export` | dashboard:x | generated | — | 2 |
+| GET | `/api/v1/notifications/export` | dashboard:x | generated | — | 3 |
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
 | GET | `/api/v1/org-settings` | settings:v | explicit | — | 1 |
-| DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | **0** |
-| PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | **0** |
+| DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 1 |
+| PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
 | PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/organization` | — | explicit | — | 5 |
-| PATCH | `/api/v1/organization` | admin:e | explicit | — | 5 |
-| GET | `/api/v1/parts-network/members` | network:v | generated | — | 3 |
+| PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
+| GET | `/api/v1/parts-network/members` | network:v | generated | — | 2 |
 | POST | `/api/v1/parts-network/members` | network:c | generated | — | 3 |
-| DELETE | `/api/v1/parts-network/members/:id` | network:d | generated | — | 1 |
-| GET | `/api/v1/parts-network/members/:id` | network:v | generated | — | 1 |
-| PATCH | `/api/v1/parts-network/members/:id` | network:e | generated | — | 1 |
+| DELETE | `/api/v1/parts-network/members/:id` | network:d | generated | — | 2 |
+| GET | `/api/v1/parts-network/members/:id` | network:v | generated | — | 2 |
+| PATCH | `/api/v1/parts-network/members/:id` | network:e | generated | — | 3 |
 | GET | `/api/v1/parts-network/members/:id/history` | network:v | explicit | — | **0** |
 | POST | `/api/v1/parts-network/members/bulk-delete` | network:d | generated | — | 1 |
 | POST | `/api/v1/parts-network/members/bulk-update` | network:e | generated | — | 1 |
-| GET | `/api/v1/parts-network/members/export` | network:x | generated | — | 1 |
-| GET | `/api/v1/parts-network/orders` | network:v | generated | — | 6 |
+| GET | `/api/v1/parts-network/members/export` | network:x | generated | — | 2 |
+| GET | `/api/v1/parts-network/orders` | network:v | generated | — | 5 |
 | POST | `/api/v1/parts-network/orders` | network:c | generated | — | 6 |
 | DELETE | `/api/v1/parts-network/orders/:id` | network:d | generated | — | 2 |
 | GET | `/api/v1/parts-network/orders/:id` | network:v | generated | — | 2 |
-| PATCH | `/api/v1/parts-network/orders/:id` | network:e | generated | — | 2 |
+| PATCH | `/api/v1/parts-network/orders/:id` | network:e | generated | — | 3 |
 | GET | `/api/v1/parts-network/orders/:id/history` | network:v | explicit | — | **0** |
 | POST | `/api/v1/parts-network/orders/bulk-delete` | network:d | generated | — | 1 |
 | POST | `/api/v1/parts-network/orders/bulk-update` | network:e | generated | — | 1 |
-| GET | `/api/v1/parts-network/orders/export` | network:x | generated | — | 1 |
-| GET | `/api/v1/parts-network/quotations` | network:v | generated | — | 7 |
+| GET | `/api/v1/parts-network/orders/export` | network:x | generated | — | 2 |
+| GET | `/api/v1/parts-network/quotations` | network:v | generated | — | 5 |
 | POST | `/api/v1/parts-network/quotations` | network:c | generated | — | 7 |
 | DELETE | `/api/v1/parts-network/quotations/:id` | network:d | generated | — | 2 |
-| GET | `/api/v1/parts-network/quotations/:id` | network:v | generated | — | 2 |
-| PATCH | `/api/v1/parts-network/quotations/:id` | network:e | generated | — | 2 |
-| POST | `/api/v1/parts-network/quotations/:id/accept` | network:a | explicit | — | 2 |
+| GET | `/api/v1/parts-network/quotations/:id` | network:v | generated | — | 3 |
+| PATCH | `/api/v1/parts-network/quotations/:id` | network:e | generated | — | 4 |
+| POST | `/api/v1/parts-network/quotations/:id/accept` | network:a | explicit | — | 4 |
 | GET | `/api/v1/parts-network/quotations/:id/history` | network:v | explicit | — | **0** |
 | POST | `/api/v1/parts-network/quotations/bulk-delete` | network:d | generated | — | 1 |
 | POST | `/api/v1/parts-network/quotations/bulk-update` | network:e | generated | — | 2 |
-| GET | `/api/v1/parts-network/quotations/export` | network:x | generated | — | 1 |
-| GET | `/api/v1/parts-network/requests` | network:v | generated | — | 7 |
+| GET | `/api/v1/parts-network/quotations/export` | network:x | generated | — | 3 |
+| GET | `/api/v1/parts-network/requests` | network:v | generated | — | 5 |
 | POST | `/api/v1/parts-network/requests` | network:c | generated | — | 7 |
-| DELETE | `/api/v1/parts-network/requests/:id` | network:d | generated | — | 1 |
-| GET | `/api/v1/parts-network/requests/:id` | network:v | generated | — | 1 |
-| PATCH | `/api/v1/parts-network/requests/:id` | network:e | generated | — | 1 |
+| DELETE | `/api/v1/parts-network/requests/:id` | network:d | generated | — | 2 |
+| GET | `/api/v1/parts-network/requests/:id` | network:v | generated | — | 2 |
+| PATCH | `/api/v1/parts-network/requests/:id` | network:e | generated | — | 3 |
 | GET | `/api/v1/parts-network/requests/:id/history` | network:v | explicit | — | **0** |
 | POST | `/api/v1/parts-network/requests/bulk-delete` | network:d | generated | — | 1 |
 | POST | `/api/v1/parts-network/requests/bulk-update` | network:e | generated | — | 1 |
-| GET | `/api/v1/parts-network/requests/export` | network:x | generated | — | 1 |
+| GET | `/api/v1/parts-network/requests/export` | network:x | generated | — | 2 |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
-| GET | `/api/v1/platform/organizations` | — | explicit | — | 4 |
-| GET | `/api/v1/platform/organizations/:id` | — | explicit | — | **0** |
-| POST | `/api/v1/platform/organizations/:id/activate` | — | explicit | — | **0** |
-| POST | `/api/v1/platform/organizations/:id/suspend` | — | explicit | — | **0** |
+| GET | `/api/v1/platform/organizations` | — | explicit | — | 2 |
+| GET | `/api/v1/platform/organizations/:id` | — | explicit | — | 1 |
+| POST | `/api/v1/platform/organizations/:id/activate` | — | explicit | — | 1 |
+| POST | `/api/v1/platform/organizations/:id/suspend` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/messages` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/customer/profile` | — | explicit | — | 2 |
-| PATCH | `/api/v1/portal/customer/profile` | — | explicit | — | 2 |
+| GET | `/api/v1/portal/customer/profile` | — | explicit | — | 1 |
+| PATCH | `/api/v1/portal/customer/profile` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/reminders` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/reviews` | — | explicit | — | 1 |
 | POST | `/api/v1/portal/customer/reviews` | — | explicit | — | 1 |
@@ -223,10 +223,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/portal/technician/parts` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/technician/software` | — | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 1 |
-| GET | `/api/v1/public/estimates/:token` | — | explicit | — | **0** |
-| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | **0** |
-| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 2 |
-| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | **0** |
+| GET | `/api/v1/public/estimates/:token` | — | explicit | — | 1 |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 1 |
+| POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 1 |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | 1 |
 | POST | `/api/v1/public/leads` | — | explicit | — | 3 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 2 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
@@ -282,8 +282,6 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-Login | `/login` | auth | **mock** | — | — | — | verified | yes |
 | D-LogoutConfirmation | `/logout-confirmation` | auth | **mock** | — | — | — | verified | yes |
 | D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
-| D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
-| D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
 | D-NotificationCenter | `/notification-center` | app | yes | yes | yes | yes | verified | yes |
 | D-OEMIntegrations | `/oemintegrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Onboarding | `/onboarding` | auth | **mock** | — | — | — | verified | yes |
@@ -418,12 +416,12 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Known gaps in this domain
 
-- **104 of 153 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **49 of 171 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **102 of 151 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **24 of 171 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`templateStatus`, `franchiseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **98 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **96 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

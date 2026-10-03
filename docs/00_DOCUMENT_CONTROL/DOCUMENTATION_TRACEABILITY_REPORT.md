@@ -12,7 +12,7 @@
 
 # Documentation traceability report
 
-**Status:** GENERATED · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Sources as of:** 2026-10-03
 
 Whether the traceability chain actually resolves, measured rather than asserted. The chain itself and the full matrix are in [the requirements traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md); this is the summary a reader needs before deciding how much to trust the set.
 
@@ -28,7 +28,7 @@ Whether the traceability chain actually resolves, measured rather than asserted.
 | Endpoint → permission | 889 | 955 | `requirePermission` call in the handler |
 | Entity → relationship | 169 | 175 | Column name resolving to a table name |
 | Rule → enforcing function | 56 | 56 | The exported function itself |
-| Endpoint → test | 652 | 955 | Path string appearing in a spec file |
+| Endpoint → test | 750 | 955 | Normalised path (+ method where visible) appearing in a spec file |
 
 ## Where it is intact
 
@@ -40,7 +40,7 @@ Every business rule names the function that enforces it, every entity is catalog
 
 **The top link is asserted, not derived.** Objectives and their mapping to capabilities are declared by a human; everything below is parsed from code. There is no elicited requirements baseline in this workspace to derive the top link from, so the chain has no business-need anchor. This is the largest structural gap in the documentation.
 
-**Endpoint-to-test matching is by path string.** 303 of 955 endpoints have no spec file naming their path. A test reaching an endpoint through a helper or a golden path does not match, so this over-reports — and it is still the right number to drive down.
+**Endpoint-to-test matching is by normalised path and visible method.** 205 of 955 endpoints have no spec file naming their path (parameters and literal ids are wildcarded on both sides). A test reaching an endpoint through a golden path or a wrapper that hides the path does not match, so this over-reports — and it is still the right number to drive down.
 
 **3 rule guard(s) have no test naming them**, and 3 capabilities have no linked test suite.
 

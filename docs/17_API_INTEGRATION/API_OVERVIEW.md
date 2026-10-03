@@ -10,7 +10,7 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-03
 
 955 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
@@ -38,6 +38,18 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Method | Path | Declared in |
 | --- | --- | --- |
+| POST | `/api/v1/auth/forgot-password` | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/invite/:token` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/invite/:token/accept` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/login` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/logout` | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/providers` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/refresh` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/register` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/request-otp` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/reset-password` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/social/:provider` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/verify-otp` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/register` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/resend-otp` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/verify-otp` | `server/src/auth/routes.ts` |

@@ -120,6 +120,7 @@ describe('Inventory tabs each show their own content', () => {
 
     expect(screen.getByText(/manage reorder rules on parts auto-reorder/i)).toBeInTheDocument()
     expect(screen.getByText(/drafts requisitions for the parts that are due/i)).toBeInTheDocument()
+    expect(screen.getByText(/at or below their reorder points/i)).toBeInTheDocument()
     for (const part of PARTS) expect(screen.queryByText(part.name)).not.toBeInTheDocument()
   })
 

@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 45 screens, 6 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 49 screens, 6 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -52,7 +52,7 @@ _No entity is owned exclusively by this domain._
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | **0** |
+| GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
 | PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
@@ -84,6 +84,8 @@ _No lifecycle in the contract belongs to this domain._
 | D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal.Vehicles | `/customer-portal/vehicles` | portal | yes | yes | yes | yes | verified | yes |
 | D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | verified | yes |
+| D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
+| D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
 | D-ProcurementPortal | `/procurement-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-ProcurementPortal.Requisitions | `/procurement-portal/requisitions` | portal | yes | yes | yes | yes | verified | yes |
 | D-SupplierPortal | `/supplier-portal` | portal | yes | yes | yes | yes | verified | yes |
@@ -100,6 +102,8 @@ _No lifecycle in the contract belongs to this domain._
 | F-106 | `/technician-app-lookup` | app | yes | yes | yes | yes | verified | yes |
 | F-107 | `/technician-app-profile` | app | yes | yes | yes | yes | verified | yes |
 | F-108 | `/client-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-110 | `/client-portal-appointments` | app | yes | yes | yes | yes | verified | yes |
 | F-111 | `/client-portal-invoices` | app | yes | yes | yes | yes | verified | yes |
 | F-112 | `/client-portal-profile` | app | yes | yes | yes | yes | verified | yes |
 | F-113 | `/client-portal-service-history` | app | yes | yes | yes | yes | verified | yes |
@@ -117,9 +121,9 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **1 of 45 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **1 of 6 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **3 of 49 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
+- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

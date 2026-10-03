@@ -10,6 +10,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { P } from '../lib/paths.mjs'
+import { statesGuard } from '../lib/extract-api.mjs'
 import { DOCUMENTATION_FINDINGS } from '../lib/findings.mjs'
 import { REQUIRED, SECTIONS } from '../lib/structure.mjs'
 import { ACTIONS, classify, targetSection } from '../lib/migration.mjs'
@@ -415,7 +416,11 @@ export function generateControl(model, requirements, trace) {
   // ── Gap report ──────────────────────────────────────────────────────────
   const thin = docs.filter((d) => !d.substantive && !d.archived)
   const untestedEndpoints = model.api.filter((e) => !(e.tests ?? []).length)
-  const noPermission = model.api.filter((e) => !e.authentication.startsWith('None') && (!e.permissionModule || String(e.permissionModule).startsWith('(')))
+  // statesGuard recognises the named helper guards (requirePlatformOperator,
+  // requireAnyPermission, requireCustomer, refuseNonStaff) as well as
+  // requirePermission, so this list is endpoints with NO stated gate — not
+  // endpoints guarded by a helper the parser used to be blind to.
+  const noPermission = model.api.filter((e) => !e.authentication.startsWith('None') && !statesGuard(e))
   const stateSetOnly = model.stateMachines.filter((m) => !m.transitionsDeclared)
   const declaredMachines = model.stateMachines.filter((m) => m.transitionsDeclared)
   // Every screen-wiring number in this report reads `w`, one pass over the
@@ -490,13 +495,15 @@ export function generateControl(model, requirements, trace) {
       `### 3. ${noPermission.length} authenticated endpoints state no permission guard in the handler`,
       '',
       noPermission.length
-        ? table(['Method', 'Path', 'Declared in'], noPermission.slice(0, 40).map((e) => [e.method, `\`${e.path}\``, `\`${e.source}\``])) +
-          '\n\nSome of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.'
+        ? // Every row, not a sample: a truncated gap table once hid the 41st
+          // endpoint (`GET /security/summary`) while the heading counted it.
+          table(['Method', 'Path', 'Declared in'], noPermission.map((e) => [e.method, `\`${e.path}\``, `\`${e.source}\``])) +
+          '\n\nThe named helper guards (`requirePlatformOperator`, `requireAnyPermission`, the customer-app helpers, `refuseNonStaff`) are recognised and excluded, so each row above states no gate this parser can find in the handler. An endpoint may still guard through a `preHandler` the parser does not follow; each needs a human to confirm whether it is deliberate.'
         : '_None._',
       '',
-      `### 4. ${untestedEndpoints.length} endpoints have no test matched to them by path`,
+      `### 4. ${untestedEndpoints.length} endpoints have no test matched to them`,
       '',
-      'Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.',
+      'Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.',
       '',
       `### 5. ${w.notWired} of ${w.total} screens are not wired to the live API`,
       '',
@@ -597,7 +604,7 @@ export function generateControl(model, requirements, trace) {
         '1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.',
         `2. **Declare transition tables for the remaining ${stateSetOnly.length} lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.`,
         `3. **Confirm the ${noPermission.length} endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).`,
-        `4. **Drive the ${untestedEndpoints.length} path-unmatched endpoints down**, starting with the write endpoints that move money or stock.`,
+        `4. **Drive the ${untestedEndpoints.length} test-unmatched endpoints down**, starting with the write endpoints that move money or stock.`,
         '5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application\'s job and why.',
         w.toConnect > 0
           ? `6. **Connect the remaining ${w.toConnect} product screens to the API** (${w.noBackend} with no backend collection, ${w.mockOnly} still on design fixtures). This is the bulk of the product work still outstanding. The other ${w.byDesign} unwired screens read no collection by design.`

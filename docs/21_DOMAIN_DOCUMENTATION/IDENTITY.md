@@ -12,7 +12,7 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
@@ -37,28 +37,28 @@ _No entity is owned exclusively by this domain._
 | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/change-password` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/delete-account` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/forgot-password` | — | explicit | — | 3 |
-| GET | `/api/v1/auth/invite/:token` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/login` | — | explicit | — | 24 |
+| POST | `/api/v1/auth/forgot-password` | — | explicit | — | 2 |
+| GET | `/api/v1/auth/invite/:token` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/login` | — | explicit | — | 13 |
 | POST | `/api/v1/auth/logout` | — | explicit | — | 3 |
 | GET | `/api/v1/auth/me` | — | explicit | — | 6 |
-| PATCH | `/api/v1/auth/me` | — | explicit | — | 6 |
+| PATCH | `/api/v1/auth/me` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/providers` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/refresh` | — | explicit | — | 10 |
-| POST | `/api/v1/auth/register` | — | explicit | — | 6 |
+| POST | `/api/v1/auth/register` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/request-otp` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/sessions` | — | explicit | — | 2 |
-| DELETE | `/api/v1/auth/sessions/:id` | — | explicit | — | 1 |
+| DELETE | `/api/v1/auth/sessions/:id` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/sessions/revoke-all` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/social/:provider` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/social/:provider` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/verify-otp` | — | explicit | — | 3 |
-| POST | `/api/v1/public/customers/register` | — | explicit | — | 6 |
+| POST | `/api/v1/public/customers/register` | — | explicit | — | 2 |
 | POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 1 |
 | POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 1 |
-| GET | `/api/v1/public/garages` | — | explicit | — | **0** |
+| GET | `/api/v1/public/garages` | — | explicit | — | 1 |
 
 ## Business rules
 
@@ -74,7 +74,6 @@ _No screens._
 
 ## Known gaps in this domain
 
-- **1 of 24 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence
