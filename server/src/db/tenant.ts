@@ -70,3 +70,22 @@ export async function withTenant<T>(
 export function systemPrincipal(orgId: string, userId: string): Principal {
   return { userId, orgId, branchId: null, role: 'owner', scope: 'all', name: 'system' }
 }
+
+/** The principal any future PUBLIC flow must run under once it touches tenant
+ *  rows (S4-1). "Public" here means token-resolved, not signed in: a customer
+ *  opens an approval link, the token is verified on a non-tenant surface, and
+ *  only then does the handler enter `withTenant` — under this principal,
+ *  never a wider one. Scope `self` plus the token's `customerId` is the
+ *  narrowest context that still reads: `r_self` (0014, 0056/0059) confines
+ *  every table to that customer's own rows, and the tables whose `r_self` is
+ *  a blanket denial stay fully closed. The org and branch come from the
+ *  token's stored binding, never from the caller.
+ *
+ *  No route uses this yet — there is no public approval-token flow. It exists
+ *  so the first one starts from this and `public-principal.test.ts`, instead
+ *  of inventing a principal the way `/public/leads` once ran under scope
+ *  `all` (that intake writes leads for no particular customer, so it uses
+ *  `external`; this one is FOR a particular customer, so it gets `self`). */
+export function publicPrincipal(orgId: string, branchId: string | null, customerId: string): Principal {
+  return { userId: 'public', orgId, branchId, role: 'customer', scope: 'self', customerId, name: 'public token' }
+}

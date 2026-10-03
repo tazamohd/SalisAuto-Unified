@@ -21,6 +21,7 @@ import {
 } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { AiApiGap, aiErrorMessage } from '../ai/AiShared'
 
 /** Automation Rules (batch 8, AI3) — event → condition → action.
@@ -69,6 +70,14 @@ const OUTCOME_LABEL: Record<string, string> = {
 
 export function AutomationRules() {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3): the routes require `aiadmin:c` to create a rule,
+   * `aiadmin:e` to toggle one and `aiadmin:d` to delete one
+   * (`server/src/routes/ai.ts`) — the same module this screen is mapped to.
+   * Controls the role lacks are hidden, not disabled. */
+  const { can } = useSession()
+  const mayCreate = can('aiadmin', 'c')
+  const mayToggle = can('aiadmin', 'e')
+  const mayDelete = can('aiadmin', 'd')
   const isMobile = useIsMobile()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -155,6 +164,7 @@ export function AutomationRules() {
         </Alert>
       ) : null}
 
+      {mayCreate ? (
       <Card className="flex flex-col gap-3 p-5">
         <h2 className="text-base font-semibold text-heading">{t('New rule')}</h2>
         <Input inputSize="md" value={name} maxLength={200} onChange={(e) => setName(e.target.value)} placeholder={t('Rule name')} aria-label={t('Rule name')} />
@@ -207,6 +217,7 @@ export function AutomationRules() {
           </Button>
         </div>
       </Card>
+      ) : null}
 
       <Card className="flex flex-col gap-2 p-5">
         <h2 className="text-base font-semibold text-heading">{t('Rules')}</h2>
@@ -229,10 +240,14 @@ export function AutomationRules() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Toggle on={rule.enabled} label={t('Rule enabled')} onToggle={() => toggle.mutate(rule)} disabled={toggle.isPending} />
-                  <Button variant="ghost" size="sm" onClick={() => remove.mutate(rule)} aria-label={t('Delete rule')}>
-                    <Icon name="Trash2" size={15} />
-                  </Button>
+                  {mayToggle ? (
+                    <Toggle on={rule.enabled} label={t('Rule enabled')} onToggle={() => toggle.mutate(rule)} disabled={toggle.isPending} />
+                  ) : null}
+                  {mayDelete ? (
+                    <Button variant="ghost" size="sm" onClick={() => remove.mutate(rule)} aria-label={t('Delete rule')}>
+                      <Icon name="Trash2" size={15} />
+                    </Button>
+                  ) : null}
                 </div>
               </li>
             ))}

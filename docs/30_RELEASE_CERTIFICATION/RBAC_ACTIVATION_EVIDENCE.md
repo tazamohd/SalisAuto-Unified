@@ -360,6 +360,200 @@ own-rows RLS; staff writes restored by explicit grant; public intake narrowed
 to `external`; writers↔writable parity pinned. Remaining Sprint 2 debt:
 scope-aware oracle (optional), port-design exception reconciliation.
 
+### Independent validation verdict (isolated worktree @ `9e4945898`)
+
+A parallel validation session (detached worktree, `salis_validation` DB)
+reports — full write-up and raw logs in
+`docs/30_RELEASE_CERTIFICATION/evidence/2026-10-03/FINAL_VALIDATION_VERDICT.md`:
+
+- **Release gates: 13 PASS / 0 FAIL / 1 UNCHECKABLE** (RB-12 backup drill —
+  needs `pg_dump` on PATH and a real drill). RB-04/05/06/07/08/11/14 PASS.
+- The writers.ts fix (`8b02e52f9`) confirmed independently: typecheck clean,
+  rbac-lab PASS, 8,385 cells, 0 UNEXPECTED, zero skipped suites.
+- Churn-vs-regression split of the 16 suspect files: 9 were contamination
+  artifacts (green in isolation); the genuine pre-existing failures are the
+  known 68 (seed-fidelity 42 + backup-drill 7 + storage/env rest) — **none
+  authorization-related, none gate-mapped**.
+- **Ops caveat now on record:** `release-gates.mjs` invoked without the
+  server env (`DATABASE_URL`/`DATABASE_ADMIN_URL`/`JWT_SECRET`) silently
+  reports suite-backed gates as UNCHECKABLE — the earlier 6-PASS/8-UNCHECKABLE
+  artifacts were produced that way and are void. `RELEASE_GATES.json` restored
+  to the correctly-produced 13-PASS evaluation.
+
+## Sprint 3 (commit `4134f4c53`)
+
+### S3-2 — canScreen fails closed
+
+`app/src/data/rbac.ts`: an unmapped screen is now refused for every role; the
+only exceptions are the 28 enumerated `SIGNED_IN_ONLY` design-reference pages
+(25 `UI.*` + Index, FlowSpec, RBACSpec), and those are **staff scopes only**
+— `self` and `external` are refused because RBACSpec renders the whole
+permission matrix (conservative default taken in-session; loosening is a
+one-line scope-check change). `audit-unmapped-screens.mjs --check` is armed
+with the same list and now exits 0. Four tests that pinned the old fail-open
+default were re-pinned to the new deliberate behaviour (rbac-matrix ×2,
+unit/rbac ×2) — inverted, not weakened; plus the new
+`canscreen-fail-closed.test.ts`.
+
+### S3-1 — 142 screens mapped, 2 remaps
+
+`project/gms-data.js` + hand-synced `app/src/data/generated/rbac.ts`
+(S3-1 block added to the exception header): SCREEN_MODULE 195 → 337 keys.
+Audit before/after: unmapped 170 → **28, all REFERENCE_ONLY; notAllowlisted
+0**. Distribution: portalcustomer 22, accounting 19, procurement 11,
+dashboard 10 (incl. Portal-Dashboard/-Communications pinned to staff per the
+staff-only portal_* decision), admin 9, network 9, ai 9, crm 8, inventory 8,
+jobcards 7, technicians 6, settings 6, vehicles 6, execreports 5, portaltech
+2, and 1 each departments/invoices/customers/appointments/portalsupplier.
+Remaps: Client-Portal-Appointments and Client-Portal-Vehicles →
+portalcustomer (self-scope confinement had locked customers out).
+
+### S3-3 — 11 mutation screens gated
+
+Action-level `can()` checks (hide, never disable-for-role) on AccountsPayable,
+RefundManagement, AutomationRules, Backup, DataBackup, DataImportExport,
+ModelSettings, BankReconciliation, DeclinedJobs, WorkshopDelivery,
+WorkshopInspection — each verified against the server route's actual guard
+(notably: AutomationRules is `aiadmin` not crm, per `routes/ai.ts:383/422/447`;
+Backup drills are `superadmin:c` + owner; DeclinedJobs is `estimates:e` via
+the generic collection; export buttons gate on each entity module's `x`, not
+`admin:x`, matching `collections.ts:239`). New
+`action-gating-rbac.test.tsx` (9 tests); server `authority`/`standing`
+row-logic kept intact alongside the role gate.
+
+### Sprint 3 verification (raw outputs)
+
+- canScreen suites (rbac-matrix, unit/rbac, canscreen-fail-closed,
+  route-shells-parser): **2732/2732**.
+- Touched-screen regression (new file + route-smoke + 9 existing suites):
+  **301/301**; `npm run gates` exit 0 (i18n 5154/5154, a11y 0, tokens 0
+  forbidden, ratchet untouched); logical-css and a11y-copy clean.
+- Server after mapping changes (`TEST_DATABASE=salis_s3_validate`):
+  rbac-parity + authz-matrix **24/24**.
+- Full app suite: 9 failed / 4913 passed — **zero Sprint-3 regressions**:
+  4 Arabic-coverage + 2 CashFlow + route-shells/mobile-version are the
+  Sprint-0 baseline set; the rest are other sessions' in-flight features
+  (Inventory auto-reorder, SMS connectors) outgrowing stale expectations plus
+  unresolved `leaflet`/`simple-icons` imports — the origin/main merge added
+  dependencies and `npm install` has not been run since.
+- App typecheck: 5 pre-existing errors, all in other sessions' uncommitted
+  files (GarageMap/leaflet, vehicle-catalog/simple-icons, insurance contract
+  entities) — none in Sprint 3 files.
+
+## Sprint 4
+
+### S4-2 — `withAuthPlane` fence VERIFIED (with a documentation fix)
+
+The fence is real and strong, but lives under a different name than the code
+claimed: `tests/isolation.test.ts` ("the authentication plane does not widen
+anything", :348-385) walks every file under `src/`, failing on any non-auth
+use of `withAuthPlane` **and** on any hardcoded
+`set_config('app.scope','platform')` — and it already carries a fix for a
+Windows path bug that had once kept it from running. The phantom filename
+`tests/isolation-plane.test.ts` cited in `auth/context.ts:12` and
+`auth/routes.ts:490` is corrected to the real suite.
+
+### S4-1 — `publicPrincipal` designed, stubbed, deny-by-default-proven
+
+`server/src/db/tenant.ts`: `publicPrincipal(orgId, branchId, customerId)` —
+role `customer`, scope `self`, customerId from the token's stored binding,
+org/branch never from the caller. No route uses it yet (there is still no
+public approval-token flow); it exists so the first one starts from the
+narrowest principal. `tests/public-principal.test.ts` (6/6,
+`TEST_DATABASE=salis_s4_validate`) pins: sees exactly the token's customer;
+reads only that customer's estimates; blanket-denial tables return nothing;
+an update against another customer's estimate matches **zero rows** (invisible,
+not forbidden — the 404-shape); an empty customerId reads as nobody
+(fail-closed `nullif`); the GUC the context sets is `self` and nothing wider.
+
+### S4-2b — OTP table decision (recorded, not changed)
+
+`otp_challenges` stays without RLS/org column for now: challenges are bound
+in code by `(purpose, subjectId, destination, challengeId)` and consumed
+once; the dedicated OTP least-privilege phase of the DB hardening sprint
+(salis-sprint-runner Phase 3) owns any schema change, and duplicating it here
+would fork that work. Risk accepted until that phase runs.
+
+### S4-3 — Branch-scope gap statement (risk acceptance)
+
+`r_branch` is RESTRICTIVE and bites only for scopes
+branch/own/self/assigned/external. Roles with scope `all` or `org`
+(owner, accountant, hr, callcenter, procurement, test) see the whole org at
+the DB; their branch narrowing is app-layer only. This is the designed
+meaning of `scope: all` (ROLE_META), not a defect; recorded so nobody
+re-discovers it as a finding. Revisit only if a business requirement makes
+branch confinement mandatory for an `all`-scoped role.
+
+### Triage updates relayed by the validation session (2026-10-03)
+
+- The 42 seed-fidelity failures are **already repaired by `525e555d7`** —
+  verified in an isolated worktree (42/139 fail at `9e4945898`, 139/139 pass
+  at `origin/main` 279f6c5ea, same env/DB). No further action.
+- The other failure counts in FINAL_VALIDATION_VERDICT.md (delivery-signoff
+  5, admin-remainder 4, inspection-findings 3, workshop-ops 3,
+  video-estimates 2, deploy-migrate 1, repository-swap 1, backup-drill 7)
+  were measured at `9e4945898` and **may be stale against current main** —
+  Sprint 6 must re-measure in a fresh isolated run before anyone fixes from
+  that list.
+
+### Extras folded in (session-manager request, both verified one-liners)
+
+- `app/scripts/mobile-version.mjs` shebang removed (CI calls it via `node`;
+  the test imports it as a module and the shebang was a syntax error):
+  `tests/unit/mobile-version.test.ts` now **6/6**.
+- Arabic failures diagnosed, NOT fixed (owned by the Arabic sharding
+  session): all four are stale-data fallout from source churn — the override
+  ratchet counts 1603 orphans against a 1576 budget (27 overrides whose
+  English sources were removed by screen rewrites) and one supplement entry
+  lost its source string. No RBAC involvement.
+
+## Sprint 5 (commits `cc63150dd`, `44830159d`)
+
+### S5-1 — NS3–NS6 negative coverage (`cc63150dd`)
+
+New `server/tests/ns-collections-negative.test.ts`: all 40 smoke paths get a
+path-matched 403 for a matrix-denied role (asserting the `forbidden` error
+code) and a 404-never-403 probe on an absent/foreign id, with the denied and
+granted roles derived live from `COLLECTIONS` + `granted()` so a remap moves
+the expectation instead of stranding it. **80/80 on
+`TEST_DATABASE=salis_s5_validate`** on first run. The user's original
+owner-200/no-token-401 block is untouched.
+
+### S5-2/S5-4 — generator accuracy (`44830159d`)
+
+Four fixes in `tools/docs`, with a new 15-test `node:test` suite
+(`tools/docs/tests/matching.test.mjs`, zero new deps):
+
+1. Gap table no longer truncated at 40 rows (`control.mjs`).
+2. `publicAuthSurface()` reads `PUBLIC_AUTH_PATHS`/`PREFIXES` live out of
+   `auth/routes.ts` — generation **fails** if that parse breaks, so the list
+   cannot drift. Authentication surface: 7 → **25** public endpoints, all
+   named in `SECURITY_REGISTRY.json`.
+3. `guardsIn()` recognizes five named guard classes
+   (`requirePlatformOperator`, `requireAnyPermission`,
+   `requireCustomer`/`requireLinkedCustomer`, `refuseNonStaff`, and the
+   approval class — which deliberately does not exempt an endpoint). Endpoint
+   entries carry structured `guards: [{kind, …}]`.
+4. PR-12 matcher: normalized path + method-where-known, segment-wise, no more
+   `endsWith`. ULIDs/UUIDs/template interpolations/business codes wildcard;
+   information-free paths return null rather than matching everything.
+
+Regenerated headline numbers (sources also include other sessions' in-flight
+insurance work, so totals grew): endpoints 1179 → 1217;
+withPermissionGuard 1169 + 13 withOtherNamedGuard;
+**flagged-unguarded 41 → 10**, every survivor named and deliberate (7
+identity-self-service auth endpoints + the 3 S0-T13 reads); untested
+endpoints 857 → **618 of 1217** (599 endpoints now have a linked test) —
+PR-12 still reads **no**, now for an accurate reason.
+
+### Sprint 5 green-check
+
+Server rbac-parity + authz-matrix + rbac-lab: **28/28** (isolated DB). App
+canscreen-fail-closed + rbac-matrix: **2641/2641**. tools/docs matcher suite:
+**15/15**. Coordination: the Windows media-path fix and the Arabic orphan
+cleanup are other sessions' lanes (fix/media-windows-paths; sharding
+session) and were not touched here.
+
 ## S0-3 — Parser-flagged endpoint disposition
 
 **Result: 41/41 dispositioned, 0 DEFECTS.** Every flagged endpoint has a
