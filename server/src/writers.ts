@@ -37,6 +37,9 @@ import {
   inspectionMediaUpdate,
   jobCardCreate,
   jobCardUpdate,
+  branchCreate,
+  branchUpdate,
+  composeVehicleLabel,
   leadCreate,
   leadUpdate,
   leaveRequestCreate,
@@ -114,6 +117,97 @@ import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { AH2_WRITERS } from './writers-admin'
+/* ── NS3: reorder rules, shipments, quotes, purchase tasks ── */
+import {
+  reorderRuleCreate,
+  reorderRuleUpdate,
+  shipmentCreate,
+  shipmentUpdate,
+  partsNetworkQuoteCreate,
+  partsNetworkQuoteUpdate,
+  purchaseTaskCreate,
+  purchaseTaskUpdate,
+} from '@salis/contract'
+import { shipments as shipmentsTable } from './db/schema'
+/* ── NS4: finance, reporting, BI ── */
+import {
+  budgetCreate,
+  budgetUpdate,
+  capitalAssetCreate,
+  capitalAssetUpdate,
+  cashFlowEntryCreate,
+  cashFlowEntryUpdate,
+  lossEntryCreate,
+  lossEntryUpdate,
+  profitReportCreate,
+  profitReportUpdate,
+  heatmapCellCreate,
+  heatmapCellUpdate,
+  biInsightCreate,
+  biInsightUpdate,
+  biDashboardWidgetCreate,
+  biDashboardWidgetUpdate,
+  kpiSnapshotCreate,
+  kpiSnapshotUpdate,
+  portalActivityCreate,
+  portalActivityUpdate,
+  procurementReportCreate,
+  procurementReportUpdate,
+} from '@salis/contract'
+/* ── NS5: customer, portal, CRM, quality, compliance ── */
+import {
+  clientProfileCreate,
+  clientProfileUpdate,
+  clientReminderCreate,
+  clientReminderUpdate,
+  clientReviewChatCreate,
+  clientReviewChatUpdate,
+  customerLtvCreate,
+  customerLtvUpdate,
+  isoQualityCreate,
+  isoQualityUpdate,
+  qualityControlCreate,
+  qualityControlUpdate,
+  technicianPerformanceCreate,
+  technicianPerformanceUpdate,
+  technicianDocCreate,
+  technicianDocUpdate,
+  technicianPartCreate,
+  technicianPartUpdate,
+  technicianSoftwareCreate,
+  technicianSoftwareUpdate,
+  complianceManagementCreate,
+  complianceManagementUpdate,
+  environmentalComplianceCreate,
+  environmentalComplianceUpdate,
+} from '@salis/contract'
+/* ── NS6: advanced pricing, partners, workflow, integrations ── */
+import {
+  contractManagementCreate,
+  contractManagementUpdate,
+  dynamicPricingCreate,
+  dynamicPricingUpdate,
+  emergingTechnologiesCreate,
+  emergingTechnologiesUpdate,
+  equipmentCalibrationCreate,
+  equipmentCalibrationUpdate,
+  intelligentPriceOptimizerCreate,
+  intelligentPriceOptimizerUpdate,
+  nextGenTechnologiesCreate,
+  nextGenTechnologiesUpdate,
+  partnersCurrentAccountCreate,
+  partnersCurrentAccountUpdate,
+  partsMarketplaceCreate,
+  partsMarketplaceUpdate,
+  portalCommunicationsCreate,
+  portalCommunicationsUpdate,
+  safetyIncidentsCreate,
+  safetyIncidentsUpdate,
+  workflowBuilderCreate,
+  workflowBuilderUpdate,
+  partsAvailabilityCreate,
+  partsAvailabilityUpdate,
+} from '@salis/contract'
 /* ── BLK-013 pack R: call center ── */
 import { callLogCreate, callLogUpdate } from '@salis/contract'
 import { customers, jobCards, vehicles } from './db/schema'
@@ -159,7 +253,42 @@ export interface Writer {
 
 const passthrough = async (input: Record<string, unknown>) => input
 
+/** The one-line vehicle label and its parts (0052) must agree. The forms send
+ *  both; a caller that sends only the parts gets the label composed here, so
+ *  the board never shows a stale "Toyota Camry" over a Nissan. A caller that
+ *  sends only a label keeps it — the parts stay null rather than guessed. */
+function fillVehicleLabel(value: Record<string, unknown>, labelKey: 'vehicleLabel' | 'makeModel'): void {
+  if (value[labelKey] !== undefined || typeof value.vehicleBrand !== 'string') return
+  const label = composeVehicleLabel({
+    brand: value.vehicleBrand,
+    series: value.vehicleSeries as string | undefined,
+    model: value.vehicleModel as string | undefined,
+    year: value.vehicleYear as number | undefined,
+  })
+  if (label) value[labelKey] = label
+}
+
 const RAW_WRITERS: Record<string, Writer> = {
+  branches: {
+    create: branchCreate,
+    update: branchUpdate,
+    /* The schemas carry no `isMain` and no tenant columns, so a PATCH cannot
+     * promote a branch or move it; a new branch is never the main one. */
+    async toColumns(input, _ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      if (!existing) value.isMain = false
+      /* The contract refuses half a pin within one body; a PATCH that sends
+       * only `latMicro` onto a branch with no longitude stored is half a pin
+       * too, and only the merged row can say so. Checked here, so the caller
+       * gets a 400 naming the field rather than the CHECK's 500. */
+      const merged = { ...(existing ?? {}), ...value }
+      if ((merged.latMicro == null) !== (merged.lngMicro == null)) {
+        throw badRequest('A pin needs both a latitude and a longitude.', 'lngMicro')
+      }
+      return value
+    },
+  },
+
   customers: {
     create: customerCreate,
     update: customerUpdate,
@@ -173,9 +302,15 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: vehicleCreate,
     update: vehicleUpdate,
     lifecycle: 'vehicle',
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!value.ownerName && !existing) value.ownerName = ''
+      /* A customer adding their own car is its owner; the name comes from the
+       * principal, never the body — overwritten, not defaulted, so a body
+       * that names somebody else is ignored the way `selfColumns` ignores a
+       * `customerId` it did not decide. Staff name the owner themselves. */
+      if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
+      else if (!value.ownerName && !existing) value.ownerName = ''
+      fillVehicleLabel(value, 'makeModel')
       return value
     },
   },
@@ -206,6 +341,7 @@ const RAW_WRITERS: Record<string, Writer> = {
         }
         value.code = jobCode()
       }
+      fillVehicleLabel(value, 'vehicleLabel')
       return value
     },
   },
@@ -219,6 +355,7 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
+      fillVehicleLabel(value, 'vehicleLabel')
       const merged = { ...(existing ?? {}), ...value }
       const bay = merged.bay as string | undefined
       const scheduledDate = merged.scheduledDate as string | undefined
@@ -1216,6 +1353,217 @@ const RAW_WRITERS: Record<string, Writer> = {
    * like every other writer. */
   ...STAFF_WRITERS,
   /* ── end pack U ── */
+
+  /* ── NS3: reorder rules, shipments, quotes, purchase tasks ────────────── */
+  automatedReordering: {
+    create: reorderRuleCreate,
+    update: reorderRuleUpdate,
+    toColumns: passthrough,
+  },
+  shipments: {
+    create: shipmentCreate,
+    update: shipmentUpdate,
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      if (!existing && !value.code) {
+        value.code = await nextShipmentCode(ctx.tx)
+      }
+      return value
+    },
+  },
+  partsNetworkQuotes: {
+    create: partsNetworkQuoteCreate,
+    update: partsNetworkQuoteUpdate,
+    toColumns: passthrough,
+  },
+  purchaseTasks: {
+    create: purchaseTaskCreate,
+    update: purchaseTaskUpdate,
+    toColumns: passthrough,
+  },
+  /* ── end NS3 ── */
+  /* ── NS4: finance, reporting, BI ── */
+  budgetManagement: {
+    create: budgetCreate,
+    update: budgetUpdate,
+    toColumns: passthrough,
+  },
+  capitalManagement: {
+    create: capitalAssetCreate,
+    update: capitalAssetUpdate,
+    toColumns: passthrough,
+  },
+  cashFlowStatement: {
+    create: cashFlowEntryCreate,
+    update: cashFlowEntryUpdate,
+    toColumns: passthrough,
+  },
+  lossAccount: {
+    create: lossEntryCreate,
+    update: lossEntryUpdate,
+    toColumns: passthrough,
+  },
+  profitAnalysis: {
+    create: profitReportCreate,
+    update: profitReportUpdate,
+    toColumns: passthrough,
+  },
+  businessHeatmaps: {
+    create: heatmapCellCreate,
+    update: heatmapCellUpdate,
+    toColumns: passthrough,
+  },
+  businessIntelligence: {
+    create: biInsightCreate,
+    update: biInsightUpdate,
+    toColumns: passthrough,
+  },
+  businessIntelligenceDashboard: {
+    create: biDashboardWidgetCreate,
+    update: biDashboardWidgetUpdate,
+    toColumns: passthrough,
+  },
+  kPIDashboard: {
+    create: kpiSnapshotCreate,
+    update: kpiSnapshotUpdate,
+    toColumns: passthrough,
+  },
+  portalActivity: {
+    create: portalActivityCreate,
+    update: portalActivityUpdate,
+    toColumns: passthrough,
+  },
+  procurementReports: {
+    create: procurementReportCreate,
+    update: procurementReportUpdate,
+    toColumns: passthrough,
+  },
+  /* ── end NS4 ── */
+  /* ── NS5: customer, portal, CRM, quality, compliance ── */
+  clientProfiles: {
+    create: clientProfileCreate,
+    update: clientProfileUpdate,
+    toColumns: passthrough,
+  },
+  clientReminders: {
+    create: clientReminderCreate,
+    update: clientReminderUpdate,
+    toColumns: passthrough,
+  },
+  clientReviewChat: {
+    create: clientReviewChatCreate,
+    update: clientReviewChatUpdate,
+    toColumns: passthrough,
+  },
+  customerLtv: {
+    create: customerLtvCreate,
+    update: customerLtvUpdate,
+    toColumns: passthrough,
+  },
+  isoQuality: {
+    create: isoQualityCreate,
+    update: isoQualityUpdate,
+    toColumns: passthrough,
+  },
+  qualityControl: {
+    create: qualityControlCreate,
+    update: qualityControlUpdate,
+    toColumns: passthrough,
+  },
+  technicianPerformance: {
+    create: technicianPerformanceCreate,
+    update: technicianPerformanceUpdate,
+    toColumns: passthrough,
+  },
+  technicianDocs: {
+    create: technicianDocCreate,
+    update: technicianDocUpdate,
+    toColumns: passthrough,
+  },
+  technicianParts: {
+    create: technicianPartCreate,
+    update: technicianPartUpdate,
+    toColumns: passthrough,
+  },
+  technicianSoftware: {
+    create: technicianSoftwareCreate,
+    update: technicianSoftwareUpdate,
+    toColumns: passthrough,
+  },
+  complianceManagement: {
+    create: complianceManagementCreate,
+    update: complianceManagementUpdate,
+    toColumns: passthrough,
+  },
+  environmentalCompliance: {
+    create: environmentalComplianceCreate,
+    update: environmentalComplianceUpdate,
+    toColumns: passthrough,
+  },
+  /* ── end NS5 ── */
+
+  /* ── NS6: advanced pricing, partners, workflow, integrations ── */
+  contractManagement: {
+    create: contractManagementCreate,
+    update: contractManagementUpdate,
+    toColumns: passthrough,
+  },
+  dynamicPricing: {
+    create: dynamicPricingCreate,
+    update: dynamicPricingUpdate,
+    toColumns: passthrough,
+  },
+  emergingTechnologies: {
+    create: emergingTechnologiesCreate,
+    update: emergingTechnologiesUpdate,
+    toColumns: passthrough,
+  },
+  equipmentCalibration: {
+    create: equipmentCalibrationCreate,
+    update: equipmentCalibrationUpdate,
+    toColumns: passthrough,
+  },
+  intelligentPriceOptimizer: {
+    create: intelligentPriceOptimizerCreate,
+    update: intelligentPriceOptimizerUpdate,
+    toColumns: passthrough,
+  },
+  nextGenTechnologies: {
+    create: nextGenTechnologiesCreate,
+    update: nextGenTechnologiesUpdate,
+    toColumns: passthrough,
+  },
+  partnersCurrentAccount: {
+    create: partnersCurrentAccountCreate,
+    update: partnersCurrentAccountUpdate,
+    toColumns: passthrough,
+  },
+  partsMarketplace: {
+    create: partsMarketplaceCreate,
+    update: partsMarketplaceUpdate,
+    toColumns: passthrough,
+  },
+  portalCommunications: {
+    create: portalCommunicationsCreate,
+    update: portalCommunicationsUpdate,
+    toColumns: passthrough,
+  },
+  safetyIncidents: {
+    create: safetyIncidentsCreate,
+    update: safetyIncidentsUpdate,
+    toColumns: passthrough,
+  },
+  workflowBuilder: {
+    create: workflowBuilderCreate,
+    update: workflowBuilderUpdate,
+    toColumns: passthrough,
+  },
+  partsAvailability: {
+    create: partsAvailabilityCreate,
+    update: partsAvailabilityUpdate,
+    toColumns: passthrough,
+  },
+  /* ── end NS6 ── */
 }
 
 async function assertTowProvider(tx: Tx, id: string): Promise<void> {
@@ -1293,6 +1641,11 @@ const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_d
 async function nextSupplierCode(tx: Tx): Promise<string> {
   const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(suppliers)
   return `SUP-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+}
+
+async function nextShipmentCode(tx: Tx): Promise<string> {
+  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(shipmentsTable)
+  return `SHP-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
 }
 
 /** The next parts-network code in the organization (`NWM-0001`, `NRQ-0001`,

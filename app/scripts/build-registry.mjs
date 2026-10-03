@@ -1400,7 +1400,7 @@ const SURFACE_RULES = [
   [/^CallCenter/,               'call-center',  'AppShell',          'portals',     '16'],
   [/^(CustomerPortal|TechnicianPortal|SupplierPortal|ProcurementPortal)/, 'portal', 'PortalShell', 'portals', '16'],
   [/^CustomerApp\./,            'customer-app', 'CustomerAppShell',  'customerapp', '16'],
-  [/^(Splash|Welcome|LanguageSelection|RegionSelection|Login|Register|SSOLogin|SocialLogin|ForgotPassword|ResetPassword|OTPVerification|TwoFactorVerification|CreatePIN|BiometricSetup|RoleSelection|WorkspaceSelection|OrganizationSelection|ProfileCompletion|InviteAcceptance|Onboarding|TermsConditions|PrivacyPolicy|CookiePolicy|Maintenance|Error404|Unauthorized|SessionExpired|AccountLocked|LogoutConfirmation)$/,
+  [/^(Splash|Welcome|LanguageSelection|RegionSelection|Login|Register|SSOLogin|SocialLogin|ForgotPassword|ResetPassword|OTPVerification|TwoFactorVerification|CreatePIN|BiometricSetup|RoleSelection|WorkspaceSelection|OrganizationSelection|ProfileCompletion|InviteAcceptance|Onboarding|TermsConditions|PrivacyPolicy|CookiePolicy|Maintenance|Error404|Unauthorized|SessionExpired|AccountLocked|LogoutConfirmation|CustomerRegister)$/,
                                 'auth',         'AuthLayout',        'auth',        '06'],
   [/^(Dashboard|JobCards|JobDetail|JobCardDetail|Workshop|Appointments|AppointmentCalendar|OBDDiagnostics|DiagnosticReport|TechnicianKB|TechnicianSchedule|Technicians|Estimates|EstimateDetail|ApprovalInbox|CustomerApproval|WorkshopReports)/,
                                 'app',          'AppShell',          'workshop',    '08'],
@@ -2186,6 +2186,25 @@ const rotationLog = fs.existsSync(rotationLogPath)
   : []
 const patsRotationConfirmed = rotationLog.some((r) => r.id === 'BLK-003')
 
+/** BLK-013's per-screen inventory: every registry entry that still carries
+ *  NO_BACKEND. Written into BLOCKERS.json so agents, the dashboard and the
+ *  release-gate evidence can list the 42 (or whatever the count is) rather
+ *  than only cite a total. Cleared per screen as each collection lands. */
+const noBackendScreens = entries
+  .filter((e) => (e.flags ?? []).includes('NO_BACKEND'))
+  .map((e) => ({
+    screenId: e.screenId,
+    name: e.name,
+    title: e.title,
+    route: e.route,
+    surface: e.surface,
+    module: e.module ?? null,
+    domain: e.domain ?? null,
+    purpose: e.purpose ?? null,
+    owner: e.owner ?? null,
+  }))
+  .sort((a, b) => (a.route || '').localeCompare(b.route || '') || a.screenId.localeCompare(b.screenId))
+
 const blockers = [
   totals.placeholder && { id: 'BLK-001', severity: 'BLOCKER', title: `${totals.placeholder} product routes render PendingScreen`,
     detail: 'Violates the no-placeholder rule. Cleared only when every PRODUCT entry renders a real component.', owner: '01', wave: 'W2' },
@@ -2196,7 +2215,11 @@ const blockers = [
   totals.mockOnly && { id: 'BLK-004', severity: 'CRITICAL', title: `${totals.mockOnly} rendered capabilities are mock-only`,
     detail: 'They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands.', owner: '05', wave: 'W2' },
   totals.noBackend && { id: 'BLK-013', severity: 'HIGH', title: `${totals.noBackend} rendered capabilities have no backend collection yet`,
-    detail: 'They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.', owner: '05', wave: 'W3' },
+    detail: 'They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.',
+    owner: '05', wave: 'W3',
+    inventorySource: 'project-control/MASTER_REGISTRY.json flags:NO_BACKEND',
+    inventoryCount: noBackendScreens.length,
+    screens: noBackendScreens },
   totals.untested && { id: 'BLK-005', severity: 'CRITICAL', title: `${totals.untested} product capabilities have no route check`,
     detail: 'Route coverage is generated from this registry once the test harness lands.', owner: '07', wave: 'W1' },
   totals.renderedWithoutAssertion && { id: 'BLK-012', severity: 'HIGH',
@@ -2359,6 +2382,16 @@ outputs.push(write(path.join(DOCS, 'MASTER_GAP_REPORT.md'),
     'Computed from the registry. Every line is a query, not an opinion.') +
   `\n## Open blockers\n\n| ID | Severity | Title | Owner | Wave |\n|---|---|---|---|---|\n` +
   blockers.map((b) => `| ${b.id} | ${b.severity} | ${b.title} | ${b.owner} | ${b.wave} |`).join('\n') +
+  `\n\n## BLK-013 — screens with no backend collection\n\n` +
+  `${noBackendScreens.length} product screens render an honest gap state (` +
+  '`NO_BACKEND`) because no collection exists for them yet. ' +
+  'Full inventory is also on `project-control/BLOCKERS.json` under `BLK-013.screens`.\n\n' +
+  (noBackendScreens.length
+    ? '| Screen ID | Name | Route | Surface | Module | Domain | Purpose |\n|---|---|---|---|---|---|---|\n' +
+      noBackendScreens.map((s) =>
+        `| ${s.screenId} | ${s.name} | \`${s.route ?? '—'}\` | ${s.surface} | ${s.module ?? '—'} | ${s.domain ?? '—'} | ${(s.purpose ?? '—').replace(/\|/g, '\\|')} |`,
+      ).join('\n')
+    : '_None — every product screen has a backend collection._') +
   `\n\n## Flags across the inventory\n\n| Flag | Count | Meaning |\n|---|---|---|\n` +
   Object.entries(flagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([f, n]) => `| ${f} | ${n} | ${FLAG_MEANINGS[f] ?? '—'} |`).join('\n') +

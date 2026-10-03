@@ -55,14 +55,19 @@ export function registerPublicRoutes(app: FastifyInstance, deps: PublicRouteDeps
       const input = parsed.data
 
       /* The synthetic principal carries the *configured* org and nothing the
-       * caller supplied. Its scope lets the insert satisfy the tenant RLS
-       * WITH CHECK for that one org; it grants no cross-tenant reach. */
+       * caller supplied. Scope `external` is the narrowest that still writes:
+       * `p_tenant` WITH CHECK needs only the org match, `r_branch` passes
+       * because the lead is written with `branch_id null` (0004), and the
+       * audit INSERT policy checks org alone (0001). Unlike the previous
+       * `all`, `external` keeps the restrictive branch fence on anything this
+       * principal might ever read — an unauthenticated path holds no org-wide
+       * reach it does not need (S2-4). */
       const actor: Principal = {
         userId: 'public',
         orgId: deps.env.PUBLIC_LEAD_ORG_ID,
         branchId: null,
         role: 'callcenter',
-        scope: 'all',
+        scope: 'external',
         name: 'public intake',
       }
 

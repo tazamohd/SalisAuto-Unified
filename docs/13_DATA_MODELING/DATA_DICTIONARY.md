@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-03
 
-Every column of every table, 2664 in total.
+Every column of every table, 3489 in total.
 
 ## `organizations`
 
@@ -24,6 +24,7 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `slug` | varchar(80) | NOT NULL | — | — | — |
 | `cr_number` | varchar(20) | nullable | — | — | — |
 | `vat_number` | varchar(20) | nullable | — | — | — |
+| `kind` | varchar(16) | NOT NULL | — | 'garage' | — |
 | `plan` | varchar(40) | NOT NULL | — | 'starter' | — |
 | `status` | varchar(20) | NOT NULL | — | 'active' | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
@@ -51,6 +52,10 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `name_ar` | varchar(200) | nullable | — | — | — |
 | `city` | varchar(120) | nullable | — | — | — |
 | `is_main` | boolean | NOT NULL | — | false | — |
+| `address` | varchar(300) | nullable | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `lat_micro` | integer | nullable | — | — | — |
+| `lng_micro` | integer | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -185,6 +190,10 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `version` | integer | NOT NULL | — | 1 | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
 | `make_model` | varchar(160) | NOT NULL | — | — | — |
+| `vehicle_brand` | varchar(60) | nullable | — | — | — |
+| `vehicle_series` | varchar(80) | nullable | — | — | — |
+| `vehicle_model` | varchar(60) | nullable | — | — | — |
+| `vehicle_year` | integer | nullable | — | — | — |
 | `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `owner_name` | varchar(200) | nullable | — | — | — |
 | `vin` | varchar(17) | nullable | — | — | — |
@@ -233,6 +242,11 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `customer_name` | varchar(200) | NOT NULL | — | — | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `vehicle_label` | varchar(160) | NOT NULL | — | — | presentation string from the design bundle |
+| `vehicle_brand` | varchar(60) | nullable | — | — | — |
+| `vehicle_series` | varchar(80) | nullable | — | — | — |
+| `vehicle_model` | varchar(60) | nullable | — | — | — |
+| `vehicle_year` | integer | nullable | — | — | — |
+| `odometer_km` | integer | nullable | — | — | — |
 | `service` | varchar(32) | NOT NULL | — | — | — |
 | `status` | varchar(24) | NOT NULL | — | 'pending' | — |
 | `stage` | varchar(24) | NOT NULL | — | 'checkin' | — |
@@ -271,6 +285,11 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `customer_name` | varchar(200) | NOT NULL | — | — | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `vehicle_label` | varchar(160) | NOT NULL | — | — | presentation string from the design bundle |
+| `vehicle_brand` | varchar(60) | nullable | — | — | — |
+| `vehicle_series` | varchar(80) | nullable | — | — | — |
+| `vehicle_model` | varchar(60) | nullable | — | — | — |
+| `vehicle_year` | integer | nullable | — | — | — |
+| `vin` | varchar(17) | nullable | — | — | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
 | `service_label` | varchar(80) | NOT NULL | — | — | presentation string from the design bundle |
 | `bay` | varchar(32) | NOT NULL | — | — | — |
@@ -1516,12 +1535,26 @@ Insurance claims — a request against a policy, which may relate to a repair. R
 | `approved_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `approved_at` | timestamptz | nullable | — | — | — |
 | `paid_at` | timestamptz | nullable | — | — | — |
+| `incident_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `incident_type` | varchar(32) | NOT NULL | — | 'collision' | — |
+| `fault_status` | varchar(24) | NOT NULL | — | 'unknown' | — |
+| `claimant_type` | varchar(24) | NOT NULL | — | 'policyholder' | — |
+| `report_source` | varchar(24) | NOT NULL | — | 'manual' | — |
+| `report_reference` | varchar(80) | nullable | — | — | — |
+| `liability_status` | varchar(24) | NOT NULL | — | 'unknown' | — |
+| `coverage_status` | varchar(24) | NOT NULL | — | 'pending' | — |
+| `total_loss_flag` | boolean | NOT NULL | — | false | — |
+| `customer_contribution_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `next_action` | varchar(240) | nullable | — | — | — |
+| `next_update_due` | timestamptz | nullable | — | — | — |
+| `closure_notes` | text | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `insurance_claims_org_number_idx` | yes | orgId, claimNumber |
 | `insurance_claims_policy_idx` | no | orgId, policyId |
 | `insurance_claims_org_idx` | no | orgId, branchId, status |
+| `insurance_claims_incident_idx` | no | orgId, incidentId |
 
 ## `loan_contracts`
 
@@ -4183,3 +4216,1217 @@ One review of one employee for one period. `ratings` is `{criterionCode: 1..5}`;
 | `performance_reviews_once_per_period_idx` | yes | orgId, employeeId, periodStart, periodEnd |
 | `performance_reviews_org_idx` | no | orgId, branchId, status |
 | `performance_reviews_subject_idx` | no | orgId, employeeUserId |
+
+## `reorder_rules`
+
+Automated reorder rules (F-060, F-056). When stock drops below `reorder_at`, the system can trigger a purchase order.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `part_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `part_sku` | varchar(64) | NOT NULL | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `reorder_at` | integer | NOT NULL | — | — | — |
+| `order_qty` | integer | NOT NULL | — | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `supplier_name` | varchar(200) | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'active' | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `reorder_rules_org_part_idx` | yes | orgId, partId |
+| `reorder_rules_org_idx` | no | orgId, branchId, status |
+
+## `shipments`
+
+Incoming shipments (F-083, F-088). Tracks deliveries against POs.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `purchase_order_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `supplier_name` | varchar(200) | NOT NULL | — | — | — |
+| `carrier` | varchar(200) | nullable | — | — | — |
+| `tracking_number` | varchar(200) | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'pending' | — |
+| `shipped_at` | timestamptz | nullable | — | — | — |
+| `expected_at` | timestamptz | nullable | — | — | — |
+| `delivered_at` | timestamptz | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `shipments_org_code_idx` | yes | orgId, code |
+| `shipments_org_idx` | no | orgId, branchId, status |
+
+## `parts_network_quotes`
+
+Parts network quotes (F-087). Side-by-side vendor pricing.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `part_sku` | varchar(64) | NOT NULL | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `qty_requested` | integer | NOT NULL | — | — | — |
+| `supplier_name` | varchar(200) | NOT NULL | — | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `unit_price_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `lead_time_days` | integer | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'requested' | — |
+| `expires_at` | timestamptz | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_network_quotes_org_idx` | no | orgId, branchId, status |
+| `parts_network_quotes_part_idx` | no | orgId, partSku |
+
+## `purchase_tasks`
+
+Purchase tasks (F-080). Task list for order processing and follow-ups.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `title` | varchar(300) | NOT NULL | — | — | — |
+| `description` | text | nullable | — | — | — |
+| `purchase_order_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `assigned_to` | varchar(200) | nullable | — | — | — |
+| `priority` | varchar(16) | NOT NULL | — | 'normal' | — |
+| `status` | varchar(16) | NOT NULL | — | 'open' | — |
+| `due_at` | timestamptz | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `purchase_tasks_org_idx` | no | orgId, branchId, status |
+| `purchase_tasks_assignee_idx` | no | orgId, assignedTo, status |
+
+## `budgets`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `department` | varchar(200) | NOT NULL | — | — | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `fiscal_year` | integer | NOT NULL | — | — | — |
+| `period` | varchar(40) | NOT NULL | — | — | — |
+| `planned_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `actual_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `status` | varchar(20) | NOT NULL | — | 'draft' | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `budgets_org_idx` | no | orgId, branchId, fiscalYear |
+
+## `capital_assets`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `acquisition_date` | date | nullable | — | — | — |
+| `acquisition_cost_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `current_value_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `depreciation_method` | varchar(40) | NOT NULL | — | 'straight_line' | — |
+| `useful_life_months` | integer | NOT NULL | — | 60 | — |
+| `status` | varchar(20) | NOT NULL | — | 'active' | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `capital_assets_org_idx` | no | orgId, branchId, status |
+
+## `cash_flow_entries`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `activity_type` | varchar(20) | NOT NULL | — | — | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `entry_date` | date | NOT NULL | — | now() | — |
+| `description` | varchar(500) | nullable | — | — | — |
+| `reference` | varchar(200) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `cash_flow_entries_org_idx` | no | orgId, branchId, entryDate |
+
+## `loss_entries`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `account_name` | varchar(200) | NOT NULL | — | — | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `loss_date` | date | NOT NULL | — | now() | — |
+| `description` | varchar(500) | nullable | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'pending' | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `loss_entries_org_idx` | no | orgId, branchId, status |
+
+## `profit_reports`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `period` | varchar(40) | NOT NULL | — | — | — |
+| `period_type` | varchar(20) | NOT NULL | — | — | — |
+| `revenue_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `cogs_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `gross_profit_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `opex_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `net_profit_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `margin_pct` | numeric | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `profit_reports_org_idx` | no | orgId, branchId, periodType |
+
+## `business_heatmap_cells`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `metric` | varchar(200) | NOT NULL | — | — | — |
+| `dimension_x` | varchar(200) | NOT NULL | — | — | — |
+| `dimension_y` | varchar(200) | NOT NULL | — | — | — |
+| `cell_value` | numeric | NOT NULL | — | 0 | — |
+| `period` | varchar(40) | NOT NULL | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `business_heatmap_cells_org_idx` | no | orgId, branchId, metric |
+
+## `bi_insights`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `title` | varchar(300) | NOT NULL | — | — | — |
+| `metric_value` | numeric | nullable | — | — | — |
+| `metric_unit` | varchar(40) | nullable | — | — | — |
+| `trend` | varchar(20) | NOT NULL | — | 'stable' | — |
+| `period` | varchar(40) | NOT NULL | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `bi_insights_org_idx` | no | orgId, branchId, category |
+
+## `bi_dashboard_widgets`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `widget_type` | varchar(20) | NOT NULL | — | 'metric' | — |
+| `title` | varchar(300) | NOT NULL | — | — | — |
+| `metric_value` | numeric | nullable | — | — | — |
+| `metric_unit` | varchar(40) | nullable | — | — | — |
+| `config` | jsonb | nullable | — | {} | — |
+| `position` | integer | NOT NULL | — | 0 | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `bi_dashboard_widgets_org_idx` | no | orgId, branchId, widgetType |
+
+## `kpi_snapshots`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `kpi_name` | varchar(200) | NOT NULL | — | — | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `target_value` | numeric | NOT NULL | — | 0 | — |
+| `actual_value` | numeric | NOT NULL | — | 0 | — |
+| `unit` | varchar(40) | NOT NULL | — | '%' | — |
+| `period` | varchar(40) | NOT NULL | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'on_track' | — |
+| `trend` | varchar(20) | NOT NULL | — | 'stable' | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `kpi_snapshots_org_idx` | no | orgId, branchId, category |
+
+## `portal_activities`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `portal` | varchar(100) | NOT NULL | — | — | — |
+| `action` | varchar(200) | NOT NULL | — | — | — |
+| `entity_type` | varchar(100) | nullable | — | — | — |
+| `entity_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `entity_label` | varchar(300) | nullable | — | — | presentation string from the design bundle |
+| `actor_name` | varchar(200) | NOT NULL | — | — | — |
+| `description` | varchar(500) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `portal_activities_org_idx` | no | orgId, branchId, portal |
+
+## `procurement_reports`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `report_type` | varchar(20) | NOT NULL | — | — | — |
+| `period` | varchar(40) | NOT NULL | — | — | — |
+| `metric_name` | varchar(200) | NOT NULL | — | — | — |
+| `metric_value` | numeric | NOT NULL | — | 0 | — |
+| `metric_unit` | varchar(40) | nullable | — | — | — |
+| `comparison_value` | numeric | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `procurement_reports_org_idx` | no | orgId, branchId, reportType |
+
+## `client_profiles`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `customer_id` | varchar(100) | NOT NULL | ref (no constraint) | — | — |
+| `full_name` | varchar(200) | NOT NULL | — | — | — |
+| `email` | varchar(200) | nullable | — | — | — |
+| `phone` | varchar(40) | nullable | — | — | — |
+| `vehicle_count` | integer | NOT NULL | — | 0 | — |
+| `member_since` | varchar(40) | nullable | — | — | — |
+| `preferred_language` | varchar(10) | NOT NULL | — | 'ar' | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `client_profiles_org_idx` | no | orgId, branchId, customerId |
+
+## `client_reminders`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `customer_id` | varchar(100) | NOT NULL | ref (no constraint) | — | — |
+| `title` | varchar(200) | NOT NULL | — | — | — |
+| `message` | text | NOT NULL | — | — | — |
+| `reminder_date` | varchar(40) | NOT NULL | — | — | — |
+| `channel` | varchar(20) | NOT NULL | — | 'sms' | — |
+| `status` | varchar(20) | NOT NULL | — | 'pending' | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `client_reminders_org_idx` | no | orgId, branchId, status |
+
+## `client_review_chat`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `customer_id` | varchar(100) | NOT NULL | ref (no constraint) | — | — |
+| `job_card_id` | varchar(100) | nullable | ref (no constraint) | — | — |
+| `rating` | integer | nullable | — | — | — |
+| `comment` | text | NOT NULL | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'open' | — |
+| `replied_by` | varchar(200) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `client_review_chat_org_idx` | no | orgId, branchId, status |
+
+## `customer_ltv`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `customer_id` | varchar(100) | NOT NULL | ref (no constraint) | — | — |
+| `customer_name` | varchar(200) | NOT NULL | — | — | — |
+| `total_revenue_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `visit_count` | integer | NOT NULL | — | 0 | — |
+| `avg_ticket_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `first_visit` | varchar(40) | nullable | — | — | — |
+| `last_visit` | varchar(40) | nullable | — | — | — |
+| `ltv_segment` | varchar(20) | NOT NULL | — | 'low' | — |
+| `churn_risk` | varchar(20) | NOT NULL | — | 'none' | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `customer_ltv_org_idx` | no | orgId, branchId, ltvSegment |
+
+## `iso_quality`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `standard_code` | varchar(40) | NOT NULL | — | — | — |
+| `title` | varchar(200) | NOT NULL | — | — | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'pending_audit' | — |
+| `last_audit_date` | varchar(40) | nullable | — | — | — |
+| `next_audit_date` | varchar(40) | nullable | — | — | — |
+| `owner` | varchar(200) | NOT NULL | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `iso_quality_org_idx` | no | orgId, branchId, status |
+
+## `quality_control`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(100) | nullable | ref (no constraint) | — | — |
+| `inspection_type` | varchar(200) | NOT NULL | — | — | — |
+| `inspector` | varchar(200) | NOT NULL | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'pending' | — |
+| `defects_found` | integer | NOT NULL | — | 0 | — |
+| `checked_at` | varchar(40) | NOT NULL | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `quality_control_org_idx` | no | orgId, branchId, status |
+
+## `technician_performance`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `technician_id` | varchar(100) | NOT NULL | ref (no constraint) | — | — |
+| `technician_name` | varchar(200) | NOT NULL | — | — | — |
+| `period` | varchar(40) | NOT NULL | — | — | — |
+| `jobs_completed` | integer | NOT NULL | — | 0 | — |
+| `avg_completion_minutes` | integer | NOT NULL | — | 0 | — |
+| `rework_rate` | numeric | NOT NULL | — | 0 | — |
+| `customer_rating` | numeric | nullable | — | — | — |
+| `utilization_pct` | numeric | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `technician_performance_org_idx` | no | orgId, branchId, technicianId |
+
+## `technician_docs`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `technician_id` | varchar(100) | nullable | ref (no constraint) | — | — |
+| `title` | varchar(200) | NOT NULL | — | — | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `document_url` | text | nullable | — | — | — |
+| `version_label` | varchar(40) | NOT NULL | — | '1.0' | presentation string from the design bundle |
+| `status` | varchar(20) | NOT NULL | — | 'draft' | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `technician_docs_org_idx` | no | orgId, branchId, status |
+
+## `technician_parts`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `technician_id` | varchar(100) | NOT NULL | ref (no constraint) | — | — |
+| `part_number` | varchar(100) | NOT NULL | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `quantity_requested` | integer | NOT NULL | — | 0 | — |
+| `quantity_issued` | integer | NOT NULL | — | 0 | — |
+| `status` | varchar(20) | NOT NULL | — | 'requested' | — |
+| `job_card_id` | varchar(100) | nullable | ref (no constraint) | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `technician_parts_org_idx` | no | orgId, branchId, technicianId |
+
+## `technician_software`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `tool_name` | varchar(200) | NOT NULL | — | — | — |
+| `tool_version` | varchar(40) | NOT NULL | — | — | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `license_status` | varchar(20) | NOT NULL | — | 'active' | — |
+| `device_count` | integer | NOT NULL | — | 0 | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `technician_software_org_idx` | no | orgId, branchId, licenseStatus |
+
+## `compliance_management`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `regulation` | varchar(200) | NOT NULL | — | — | — |
+| `requirement` | varchar(500) | NOT NULL | — | — | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'in_progress' | — |
+| `owner` | varchar(200) | NOT NULL | — | — | — |
+| `due_date` | varchar(40) | nullable | — | — | — |
+| `evidence_url` | text | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `compliance_management_org_idx` | no | orgId, branchId, status |
+
+## `environmental_compliance`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `regulation` | varchar(200) | NOT NULL | — | — | — |
+| `category` | varchar(200) | NOT NULL | — | — | — |
+| `metric` | varchar(200) | nullable | — | — | — |
+| `metric_value` | numeric | nullable | — | — | — |
+| `metric_unit` | varchar(40) | nullable | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'monitoring' | — |
+| `last_inspection` | varchar(40) | nullable | — | — | — |
+| `next_inspection` | varchar(40) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `environmental_compliance_org_idx` | no | orgId, branchId, status |
+
+## `contract_management`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `party_name` | varchar(200) | NOT NULL | — | — | — |
+| `contract_type` | varchar(40) | NOT NULL | — | 'service' | — |
+| `start_date` | varchar(40) | NOT NULL | — | — | — |
+| `end_date` | varchar(40) | nullable | — | — | — |
+| `value_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `status` | varchar(20) | NOT NULL | — | 'pending' | — |
+| `renewal_date` | varchar(40) | nullable | — | — | — |
+| `auto_renew` | boolean | NOT NULL | — | false | — |
+| `terms` | text | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `contract_management_org_idx` | no | orgId, branchId, status |
+
+## `dynamic_pricing`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `part_number` | varchar(100) | NOT NULL | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `base_price_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `current_price_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `price_source` | varchar(20) | NOT NULL | — | 'manual' | — |
+| `trend` | varchar(20) | NOT NULL | — | 'stable' | — |
+| `margin_percent` | numeric | nullable | — | — | — |
+| `last_updated` | varchar(40) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `dynamic_pricing_org_idx` | no | orgId, branchId, partNumber |
+
+## `emerging_technologies`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `category` | varchar(40) | NOT NULL | — | 'ev' | — |
+| `maturity` | varchar(40) | NOT NULL | — | 'research' | — |
+| `relevance` | varchar(20) | NOT NULL | — | 'medium' | — |
+| `description` | text | nullable | — | — | — |
+| `impact_assessment` | text | nullable | — | — | — |
+| `adoption_target` | varchar(40) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `emerging_technologies_org_idx` | no | orgId, branchId, category |
+
+## `equipment_calibration`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `equipment_name` | varchar(200) | NOT NULL | — | — | — |
+| `equipment_code` | varchar(100) | NOT NULL | — | — | — |
+| `calibration_type` | varchar(200) | nullable | — | — | — |
+| `last_calibration` | varchar(40) | nullable | — | — | — |
+| `next_calibration` | varchar(40) | nullable | — | — | — |
+| `calibrated_by` | varchar(200) | nullable | — | — | — |
+| `certificate_number` | varchar(100) | nullable | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'due' | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `equipment_calibration_org_idx` | no | orgId, branchId, status |
+
+## `intelligent_price_optimizer`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `part_number` | varchar(100) | NOT NULL | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `current_price_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `suggested_price_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `confidence` | numeric | nullable | — | — | — |
+| `reason` | text | nullable | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'pending' | — |
+| `applied_at` | varchar(40) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `intelligent_price_optimizer_org_idx` | no | orgId, branchId, status |
+
+## `next_gen_technologies`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `domain` | varchar(40) | NOT NULL | — | 'diagnostics' | — |
+| `readiness` | varchar(40) | NOT NULL | — | 'concept' | — |
+| `investment_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `expected_roi` | varchar(200) | nullable | — | — | — |
+| `timeline` | varchar(200) | nullable | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'evaluating' | — |
+| `description` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `next_gen_technologies_org_idx` | no | orgId, branchId, status |
+
+## `partners_current_account`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `partner_name` | varchar(200) | NOT NULL | — | — | — |
+| `partner_type` | varchar(40) | NOT NULL | — | 'supplier' | — |
+| `transaction_date` | varchar(40) | NOT NULL | — | — | — |
+| `transaction_type` | varchar(20) | NOT NULL | — | 'debit' | — |
+| `amount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `balance_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `reference` | varchar(200) | nullable | — | — | — |
+| `description` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `partners_current_account_org_idx` | no | orgId, branchId, partnerType |
+
+## `parts_marketplace`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `listing_code` | varchar(100) | NOT NULL | — | — | — |
+| `part_number` | varchar(100) | NOT NULL | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `seller_name` | varchar(200) | nullable | — | — | — |
+| `price_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `condition` | varchar(20) | NOT NULL | — | 'new' | — |
+| `quantity` | integer | NOT NULL | — | 0 | — |
+| `status` | varchar(20) | NOT NULL | — | 'active' | — |
+| `listed_at` | varchar(40) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_marketplace_org_idx` | no | orgId, branchId, status |
+
+## `portal_communications`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `sender` | varchar(200) | NOT NULL | — | — | — |
+| `recipient` | varchar(200) | NOT NULL | — | — | — |
+| `channel` | varchar(20) | NOT NULL | — | 'in_app' | — |
+| `subject` | varchar(400) | nullable | — | — | — |
+| `body` | text | nullable | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'sent' | — |
+| `sent_at` | varchar(40) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `portal_communications_org_idx` | no | orgId, branchId, channel |
+
+## `safety_incidents`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `incident_date` | varchar(40) | NOT NULL | — | — | — |
+| `location` | varchar(200) | NOT NULL | — | — | — |
+| `incident_type` | varchar(40) | NOT NULL | — | 'near_miss' | — |
+| `severity` | varchar(20) | NOT NULL | — | 'low' | — |
+| `reported_by` | varchar(200) | nullable | — | — | — |
+| `description` | text | nullable | — | — | — |
+| `root_cause` | text | nullable | — | — | — |
+| `corrective_action` | text | nullable | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'open' | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `safety_incidents_org_idx` | no | orgId, branchId, status |
+
+## `workflow_builder`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `trigger` | varchar(40) | NOT NULL | — | 'on_create' | — |
+| `entity_type` | varchar(200) | nullable | — | — | — |
+| `conditions` | text | nullable | — | — | — |
+| `actions` | text | nullable | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'draft' | — |
+| `last_run` | varchar(40) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `workflow_builder_org_idx` | no | orgId, branchId, status |
+
+## `parts_availability`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `part_number` | varchar(100) | NOT NULL | — | — | — |
+| `part_name` | varchar(200) | NOT NULL | — | — | — |
+| `current_stock` | integer | NOT NULL | — | 0 | — |
+| `reorder_level` | integer | NOT NULL | — | 0 | — |
+| `lead_time_days` | integer | nullable | — | — | — |
+| `supplier` | varchar(200) | nullable | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'in_stock' | — |
+| `last_checked` | varchar(40) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_availability_org_idx` | no | orgId, branchId, status |
+
+## `insurance_incidents`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `incident_number` | varchar(40) | NOT NULL | — | — | — |
+| `occurred_at` | timestamptz | NOT NULL | — | — | — |
+| `location` | varchar(300) | nullable | — | — | — |
+| `city` | varchar(120) | nullable | — | — | — |
+| `description` | text | NOT NULL | — | — | — |
+| `incident_type` | varchar(32) | NOT NULL | — | 'collision' | — |
+| `fault_status` | varchar(24) | NOT NULL | — | 'unknown' | — |
+| `report_source` | varchar(24) | NOT NULL | — | 'manual' | — |
+| `report_reference` | varchar(80) | nullable | — | — | — |
+| `report_date` | varchar(40) | nullable | — | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_incidents_org_number_idx` | yes | orgId, incidentNumber |
+| `insurance_incidents_org_idx` | no | orgId, branchId, occurredAt |
+
+## `insurance_incident_parties`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `incident_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insuranceIncidents | — | — |
+| `party_role` | varchar(24) | NOT NULL | — | — | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `vehicle_label` | varchar(160) | nullable | — | — | presentation string from the design bundle |
+| `driver_name` | varchar(200) | nullable | — | — | — |
+| `driver_license` | varchar(40) | nullable | — | — | — |
+| `claimant_name` | varchar(200) | nullable | — | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `insurer_name` | varchar(160) | nullable | — | — | — |
+| `policy_number` | varchar(40) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_incident_parties_incident_idx` | no | orgId, incidentId |
+
+## `insurance_case_events`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `claim_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `incident_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `event_type` | varchar(40) | NOT NULL | — | — | — |
+| `summary` | text | NOT NULL | — | — | — |
+| `actor_role` | varchar(40) | nullable | — | — | — |
+| `actor_label` | varchar(120) | nullable | — | — | presentation string from the design bundle |
+| `source` | varchar(24) | NOT NULL | — | 'system' | — |
+| `external_ref` | varchar(120) | nullable | — | — | — |
+| `data` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_case_events_claim_idx` | no | orgId, claimId, createdAt |
+| `insurance_case_events_incident_idx` | no | orgId, incidentId, createdAt |
+
+## `insurance_repair_authorizations`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `authorization_number` | varchar(40) | NOT NULL | — | — | — |
+| `claim_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insuranceClaims | — | — |
+| `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `authorized_repairer` | varchar(200) | nullable | — | — | — |
+| `scope_summary` | text | NOT NULL | — | — | — |
+| `authorized_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `customer_contribution_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `status` | varchar(24) | NOT NULL | — | 'authorized' | — |
+| `authorized_at` | timestamptz | NOT NULL | — | — | — |
+| `expires_at` | timestamptz | nullable | — | — | — |
+| `source` | varchar(24) | NOT NULL | — | 'insurer' | — |
+| `external_ref` | varchar(120) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_repair_auth_org_number_idx` | yes | orgId, authorizationNumber |
+| `insurance_repair_auth_claim_idx` | no | orgId, claimId |
+
+## `insurance_claim_supplements`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `supplement_number` | varchar(40) | NOT NULL | — | — | — |
+| `claim_id` | varchar(ULID_LENGTH) | NOT NULL | FK → insuranceClaims | — | — |
+| `authorization_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `description` | text | NOT NULL | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `status` | varchar(24) | NOT NULL | — | 'submitted' | — |
+| `insurer_response` | varchar(24) | nullable | — | — | — |
+| `responded_at` | timestamptz | nullable | — | — | — |
+| `responded_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `response_notes` | text | nullable | — | — | — |
+| `evidence_refs` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_claim_suppl_org_number_idx` | yes | orgId, supplementNumber |
+| `insurance_claim_suppl_claim_idx` | no | orgId, claimId |
+
+## `insurance_providers`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(60) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `category` | varchar(40) | NOT NULL | — | — | — |
+| `delivery_mode` | varchar(16) | NOT NULL | — | 'MANUAL' | — |
+| `readiness` | varchar(16) | NOT NULL | — | 'UNVERIFIED' | — |
+| `capabilities` | text | NOT NULL | — | — | — |
+| `official_url` | varchar(400) | nullable | — | — | — |
+| `evidence_date` | varchar(40) | nullable | — | — | — |
+| `eligibility` | text | nullable | — | — | — |
+| `documentation` | text | nullable | — | — | — |
+| `fees` | text | nullable | — | — | — |
+| `data_permissions` | text | nullable | — | — | — |
+| `sandbox` | text | nullable | — | — | — |
+| `owner` | varchar(120) | nullable | — | — | — |
+| `activation_blocker` | text | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_providers_org_code_idx` | yes | orgId, code |

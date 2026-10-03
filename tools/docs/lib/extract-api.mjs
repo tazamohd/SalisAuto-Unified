@@ -64,19 +64,64 @@ function moduleConstants(source) {
   return constants
 }
 
-function guardsIn(body, constants = new Map()) {
+/** The guard kinds that gate an endpoint by themselves — a handler carrying
+ *  any of these states who may call it, even where it never calls
+ *  `requirePermission` with a module and an action. `approval`-class guards
+ *  (`requireApproval`, `requireSodClear`, `requireDifferentApprover`)
+ *  deliberately do not qualify: they supplement a module guard with a
+ *  four-eyes or ceiling check and say nothing about who may call at all. */
+export const MODULE_GUARD_KINDS = new Set(['permission', 'platform-operator', 'any-permission', 'customer', 'staff-only'])
+
+/** True when the endpoint's handler states a guard that gates access. Used by
+ *  the gap report so an endpoint guarded by `requirePlatformOperator` or
+ *  `requireAnyPermission` is not flagged as unguarded. */
+export function statesGuard(endpoint) {
+  if (endpoint.permissionModule && !String(endpoint.permissionModule).startsWith('(')) return true
+  return (endpoint.guards ?? []).some((g) => MODULE_GUARD_KINDS.has(g.kind))
+}
+
+export function guardsIn(body, constants = new Map()) {
   const permission = body.match(/requirePermission\(\s*\w+\s*,\s*'([^']+)'\s*,\s*'([^']+)'/)
   const dynamicPermission = body.match(/requirePermission\(\s*\w+\s*,\s*([\w.]+)\s*,\s*'([^']+)'/)
   const resolved = dynamicPermission ? constants.get(dynamicPermission[1]) : null
+  const permissionModule = permission
+    ? permission[1]
+    : resolved
+      ? resolved
+      : dynamicPermission
+        ? `(dynamic: ${dynamicPermission[1]})`
+        : null
+  const permissionAction = permission ? permission[2] : dynamicPermission ? dynamicPermission[2] : null
+
+  /* Every named guard the handler states, each with its kind, so a report can
+   * distinguish "no guard stated" from "guarded, but not by requirePermission".
+   * These are the real helpers the routers use — requirePlatformOperator
+   * (routes/platform.ts), requireAnyPermission (routes/workshop-ops/shared.ts),
+   * requireCustomer/requireLinkedCustomer (routes/customer-app.ts) and
+   * refuseNonStaff (routes/performance-reviews.ts) — not invented classes. */
+  const guards = []
+  if (permissionModule) guards.push({ kind: 'permission', module: permissionModule, action: permissionAction })
+  const platform = body.match(/requirePlatformOperator\(\s*[\w.]+\s*,\s*'([a-z])'/)
+  if (platform) guards.push({ kind: 'platform-operator', action: platform[1] })
+  const anyPermission = body.match(/requireAnyPermission\(\s*[\w.]+\s*,\s*(\[[\s\S]*?\](?:\s|,)*\]|[\w.]+)/)
+  if (anyPermission) {
+    guards.push({
+      kind: 'any-permission',
+      grants: anyPermission[1].startsWith('[')
+        ? [...anyPermission[1].matchAll(/\[\s*'([^']+)'\s*,\s*'([^']+)'\s*\]/g)].map((g) => ({ module: g[1], action: g[2] }))
+        : `(constant: ${anyPermission[1]})`,
+    })
+  }
+  if (/\brequire(?:Linked)?Customer\(/.test(body)) guards.push({ kind: 'customer' })
+  if (/\brefuseNonStaff\(/.test(body)) guards.push({ kind: 'staff-only' })
+  for (const helper of ['requireApproval', 'requireSodClear', 'requireDifferentApprover']) {
+    if (body.includes(`${helper}(`)) guards.push({ kind: 'approval', helper })
+  }
+
   return {
-    permissionModule: permission
-      ? permission[1]
-      : resolved
-        ? resolved
-        : dynamicPermission
-          ? `(dynamic: ${dynamicPermission[1]})`
-          : null,
-    permissionAction: permission ? permission[2] : dynamicPermission ? dynamicPermission[2] : null,
+    permissionModule,
+    permissionAction,
+    guards,
     requiresApproval: /requireApproval\(/.test(body),
     idempotent: /idempotenc/i.test(body),
     audited: /recordAudit|writeAudit|audit\(/.test(body),
@@ -115,6 +160,9 @@ export function extractCollections() {
       codeColumn: str('codeColumn'),
       defaultSort: defaultSort ? { column: defaultSort[1], dir: defaultSort[2] } : null,
       writable: /writable:\s*true/.test(body),
+      /* `deletable: false` keeps the two delete routes off a writable
+       * collection (`registerOne` returns before registering them). */
+      deletable: !/deletable:\s*false/.test(body),
     })
   }
   return collections
@@ -149,8 +197,36 @@ function genericRouteShapes() {
   return shapes
 }
 
+/** The runtime's public-path list, read from `server/src/auth/routes.ts`
+ *  rather than copied here. `isPublicAuthPath` in that file is what the
+ *  authentication hook actually consults — the 15 `/auth` paths in
+ *  `PUBLIC_AUTH_PATHS` plus the `/auth/social/` and `/auth/invite/` prefixes
+ *  skip the access-token check at runtime. A transcribed copy drifted once
+ *  already (this extractor marked only `/public*` and the probes public, under-
+ *  reporting the unauthenticated surface by 18 endpoints), so the list is
+ *  parsed from the source that enforces it, and generation fails loudly when
+ *  that source changes shape rather than silently reverting to the wrong six. */
+export function publicAuthSurface() {
+  const source = blankComments(readFileSync(P.authRoutes, 'utf8'))
+  const arr = (name) => {
+    const m = source.match(new RegExp(`const ${name}\\s*=\\s*\\[([\\s\\S]*?)\\]`))
+    return m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : []
+  }
+  const paths = arr('PUBLIC_AUTH_PATHS')
+  const prefixes = arr('PUBLIC_AUTH_PREFIXES')
+  if (!paths.length || !prefixes.length || !source.includes('isPublicAuthPath') || paths.some((p) => !p.startsWith('/'))) {
+    throw new Error(
+      'extract-api: could not read PUBLIC_AUTH_PATHS / PUBLIC_AUTH_PREFIXES from server/src/auth/routes.ts. ' +
+        'The runtime public-path list moved or changed shape; fix publicAuthSurface() before regenerating, ' +
+        'or the documentation will mislabel unauthenticated endpoints as authenticated.',
+    )
+  }
+  return { paths: new Set(paths), prefixes }
+}
+
 export function extractApi(collections) {
   const endpoints = []
+  const publicSurface = publicAuthSurface()
 
   // 1 — generated collection routes.
   const shapes = genericRouteShapes()
@@ -158,6 +234,8 @@ export function extractApi(collections) {
     for (const shape of shapes) {
       const isWrite = ['POST', 'PATCH', 'DELETE'].includes(shape.method)
       if (isWrite && !collection.writable) continue
+      const isDelete = shape.method === 'DELETE' || shape.suffix.includes('bulk-delete')
+      if (isDelete && !collection.deletable) continue
       endpoints.push({
         id: `API-${collection.key}-${shape.method}${shape.suffix.replace(/[^a-z-]/gi, '') || '-list'}`.toUpperCase(),
         method: shape.method,
@@ -198,24 +276,32 @@ export function extractApi(collections) {
         if (file.endsWith('history.ts')) {
           for (const collection of collections) {
             endpoints.push(
-              explicitEndpoint(h, `/${collection.path}/:id/history`, file, collection.module, collections, constants),
+              explicitEndpoint(h, `/${collection.path}/:id/history`, file, collection.module, collections, constants, publicSurface),
             )
           }
         }
         continue
       }
-      endpoints.push(explicitEndpoint(h, h.rawPath, file, null, collections, constants))
+      endpoints.push(explicitEndpoint(h, h.rawPath, file, null, collections, constants, publicSurface))
     }
   }
 
   return endpoints.sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method))
 }
 
-function explicitEndpoint(h, path, file, domainHint, collections, constants) {
+function explicitEndpoint(h, path, file, domainHint, collections, constants, publicSurface) {
   const guards = guardsIn(h.body, constants)
   const isProbe = path === '/health' || path === '/ready'
   const isAuth = file.includes('auth/routes.ts')
-  const isPublic = path.startsWith('/public') || isProbe
+  // Mirrors isPublicAuthPath (server/src/auth/routes.ts): the named paths plus
+  // the social/invite prefixes, where something follows the prefix. The
+  // prefix-matched routes carry a token in the URL — the person holding an
+  // invite link has not signed in yet; the link is their first credential.
+  const isPublic =
+    path.startsWith('/public') ||
+    isProbe ||
+    publicSurface.paths.has(path) ||
+    publicSurface.prefixes.some((prefix) => path.startsWith(prefix) && path.length > prefix.length)
   const domain =
     domainHint ??
     guards.permissionModule ??
@@ -236,6 +322,9 @@ function explicitEndpoint(h, path, file, domainHint, collections, constants) {
     // which collection this expansion is for; prefer that over `(dynamic: …)`.
     permissionModule: domainHint ?? guards.permissionModule,
     permissionAction: guards.permissionAction,
+    // Every named guard the handler states, with its kind — so a downstream
+    // report can tell `requirePlatformOperator` from "no guard at all".
+    guards: guards.guards,
     requiresApproval: guards.requiresApproval,
     tenantScope: isPublic ? 'none — unauthenticated surface' : 'org_id via Postgres row-level security',
     branchScope: isPublic ? 'n/a' : 'branch_id where the principal is branch-scoped',

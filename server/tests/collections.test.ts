@@ -35,7 +35,10 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
      * stage machine, the technician assignment, and the appointment this card
      * was opened from (DF-007) — and all three are part of the contract shape. */
     expect(domainKeys(res.body.rows[0])).toEqual([
-      'appointmentId', 'assignedTechId', 'cust', 'id', 'pr', 'st', 'stage', 'svc', 'veh',
+      'appointmentId', 'assignedTechId', 'cust', 'id', 'odometerKm', 'pr', 'st', 'stage', 'svc', 'veh',
+      /* The vehicle label's parts and the check-in odometer (0052): null on a
+       * seeded card, which was opened with a label only. */
+      'vehicleBrand', 'vehicleModel', 'vehicleSeries', 'vehicleYear',
     ])
     expect(Object.keys(res.body.rows[0]).filter((k) => k.startsWith('_')).sort()).toEqual(ENVELOPE)
     expect(res.body.rows[0]).toMatchObject({ id: 'A3F8B2C1', cust: 'Ahmed Al-Rashid', svc: 'maintenance', st: 'in_progress', pr: 'medium' })
@@ -133,6 +136,77 @@ describe('list query params', () => {
     expect(res.status).toBe(400)
     expect(res.body.error.code).toBe('bad_request')
     expect(res.body.error.field).toBe('bogus')
+  })
+})
+
+describe('NS3–NS6 collection endpoints respond 200 with rows array', () => {
+  const ns3Paths = [
+    '/api/v1/inventory/reorder-rules',
+    '/api/v1/procurement/shipments',
+    '/api/v1/procurement/network-quotes',
+    '/api/v1/procurement/tasks',
+    '/api/v1/portal/suppliers',
+  ]
+
+  const ns4Paths = [
+    '/api/v1/finance/budgets',
+    '/api/v1/finance/capital-assets',
+    '/api/v1/finance/cash-flow',
+    '/api/v1/finance/loss-entries',
+    '/api/v1/bi/profit-analysis',
+    '/api/v1/bi/heatmaps',
+    '/api/v1/bi/insights',
+    '/api/v1/bi/dashboard-widgets',
+    '/api/v1/bi/kpi-snapshots',
+    '/api/v1/portal/activity',
+    '/api/v1/procurement/reports',
+  ]
+
+  const ns5Paths = [
+    '/api/v1/customer/profiles',
+    '/api/v1/customer/reminders',
+    '/api/v1/customer/reviews',
+    '/api/v1/customer/ltv',
+    '/api/v1/quality/iso',
+    '/api/v1/quality/control',
+    '/api/v1/technician/performance',
+    '/api/v1/technician/docs',
+    '/api/v1/technician/parts',
+    '/api/v1/technician/software',
+    '/api/v1/compliance/management',
+    '/api/v1/compliance/environmental',
+  ]
+
+  const ns6Paths = [
+    '/api/v1/accounting/contracts',
+    '/api/v1/parts/dynamic-pricing',
+    '/api/v1/emerging/technologies',
+    '/api/v1/compliance/equipment-calibration',
+    '/api/v1/ai/price-optimizer',
+    '/api/v1/emerging/next-gen',
+    '/api/v1/accounting/partners-account',
+    '/api/v1/parts/marketplace',
+    '/api/v1/portals/communications',
+    '/api/v1/compliance/safety-incidents',
+    '/api/v1/admin/workflow-builder',
+    '/api/v1/parts/availability',
+  ]
+
+  const allNsPaths = [...ns3Paths, ...ns4Paths, ...ns5Paths, ...ns6Paths]
+
+  it('every NS3–NS6 endpoint returns 200 with a rows array for the owner', async () => {
+    for (const p of allNsPaths) {
+      const res = await api.get(p).set(auth(ownerToken))
+      expect(res.status, `${p} should be 200`).toBe(200)
+      expect(Array.isArray(res.body.rows), `${p} should return rows array`).toBe(true)
+    }
+  })
+
+  it('every NS3–NS6 endpoint requires auth (401 without token)', async () => {
+    for (const p of allNsPaths) {
+      const res = await api.get(p)
+      expect(res.status, `${p} should be 401 without auth`).toBe(401)
+    }
   })
 })
 

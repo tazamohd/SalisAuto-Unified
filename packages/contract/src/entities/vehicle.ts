@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { nonEmpty, plate, ulid, vin } from '../primitives'
 import { appRow } from './common'
+import { vehicleYear } from './jobCard'
 
 export const vehicleStatus = z.enum(['active', 'service', 'inactive'])
 export type VehicleStatus = z.infer<typeof vehicleStatus>
@@ -21,6 +22,15 @@ export const vehicleCreate = z.object({
   plate,
   /** `"Toyota Camry 2022"` as the design carries it. */
   makeModel: nonEmpty.max(120),
+  /** The label's parts (0052; see `jobCard.ts`). A vehicle is where the
+   *  brand, series, model and year properly live; the job card and the
+   *  appointment carry copies of them. */
+  vehicleBrand: nonEmpty.max(60).optional(),
+  /* `nullable` so an edit can clear a part: a PATCH is JSON and drops
+   *  `undefined`, so `null` is the only "no series any more" on the wire. */
+  vehicleSeries: z.string().trim().max(80).nullable().optional(),
+  vehicleModel: z.string().trim().max(60).nullable().optional(),
+  vehicleYear: vehicleYear.optional(),
   customerId: ulid.optional(),
   /** Denormalised owner name, kept when no customer record exists yet. */
   ownerName: nonEmpty.max(160).optional(),
@@ -45,6 +55,10 @@ export const vehicleRow = appRow({
   mileageKm: z.number().int().min(0),
   vin: z.string().nullable(),
   customerId: ulid.nullable(),
+  vehicleBrand: z.string().nullable(),
+  vehicleSeries: z.string().nullable(),
+  vehicleModel: z.string().nullable(),
+  vehicleYear: z.number().int().nullable(),
 })
 
 export type VehicleRow = z.infer<typeof vehicleRow>

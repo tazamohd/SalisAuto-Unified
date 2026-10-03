@@ -10,18 +10,18 @@
 
 # API — aiadmin
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 9 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-03 · 9 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/automation/rules` | aiadmin:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | POST | `/api/v1/ai/automation/rules` | aiadmin:c | token | — | — | 1 | `server/src/routes/ai.ts` |
-| DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | token | — | — | — | `server/src/routes/ai.ts` |
-| PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | token | — | — | — | `server/src/routes/ai.ts` |
-| POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | token | — | — | — | `server/src/routes/ai.ts` |
+| DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | token | — | — | 1 | `server/src/routes/ai.ts` |
+| PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | token | — | — | 1 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/automation/runs` | aiadmin:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/outputs` | aiadmin:v | token | — | — | 2 | `server/src/routes/ai.ts` |
-| PUT | `/api/v1/ai/settings` | aiadmin:e | token | — | — | 5 | `server/src/routes/ai.ts` |
+| PUT | `/api/v1/ai/settings` | aiadmin:e | token | — | — | 3 | `server/src/routes/ai.ts` |
 | POST | `/api/v1/ai/templates` | aiadmin:c | token | — | — | 2 | `server/src/routes/ai.ts` |
 
 ## Query contract for generated collection routes

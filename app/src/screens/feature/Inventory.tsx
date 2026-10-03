@@ -922,9 +922,10 @@ function AlertsTab({
 
 /* ─────────────────────────────────────────────────────────────── auto-reorder */
 
-/** Nothing stores an auto-reorder rule: no table, no collection, no endpoint.
- *  Saying so beats showing the parts table again under a different heading, and
- *  beats an invented list of rules that nothing would ever act on. */
+/** Reorder rules are seeded and served by `inventory/reorder-rules`. This tab
+ *  stays a pointer rather than a second copy of the Parts Auto-Reorder screen —
+ *  the working list lives at `/parts-auto-reorder`, which reads the same
+ *  collection. */
 function AutoReorderTab({ candidates }: { candidates: number }) {
   const { t } = usePreferences()
   return (
@@ -934,14 +935,14 @@ function AutoReorderTab({ candidates }: { candidates: number }) {
     >
       <EmptyState
         icon="Settings"
-        title={t('No auto-reorder rules exist yet')}
-        description={t('Reorder rules have no storage behind them — no table, no endpoint — so none can be listed or created here. Until they do, the Alerts tab is the working reorder signal.')}
+        title={t('Manage reorder rules on Parts Auto-Reorder')}
+        description={t('Reorder rules are read from the inventory reorder-rules collection. Open Parts Auto-Reorder to list, filter and manage them.')}
       />
       <p className="text-center text-[13px] text-muted">
         <span dir="ltr" className="font-mono font-semibold text-salis-orange">
           {candidates}
         </span>{' '}
-        {t('parts would trigger a rule today, judged against their reorder points.')}
+        {t('parts sit at or below their reorder points right now.')}
       </p>
     </Section>
   )

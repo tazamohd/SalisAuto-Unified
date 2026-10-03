@@ -45,6 +45,13 @@ export function isJobStage(value: unknown): value is JobStage {
 export type JobRow = RowOf<'jobs'> & {
   stage?: string
   assignedTechId?: string | null
+  /** The vehicle label's parts and the check-in odometer — null on a card
+   *  opened with a label only, absent on a fixture row. */
+  vehicleBrand?: string | null
+  vehicleSeries?: string | null
+  vehicleModel?: string | null
+  vehicleYear?: number | null
+  odometerKm?: number | null
   _id?: string
   _version?: number
   _createdAt?: string

@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-03
 
-150 tables. 144 are tenant-scoped (carry `org_id`) and 146 have row-level security enabled and forced.
+195 tables. 189 are tenant-scoped (carry `org_id`) and 191 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -24,16 +24,16 @@
 
 | Entity | Table | Cols | Tenant | Branch | Soft delete | Versioned | Audited | RLS | Money columns | Endpoints |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ENT-ORGANIZATIONS | `organizations` | 15 | no | no | yes | yes | no | yes | — | 0 |
-| ENT-BRANCHES | `branches` | 13 | yes | yes | yes | yes | yes | yes | — | 3 |
+| ENT-ORGANIZATIONS | `organizations` | 16 | no | no | yes | yes | no | yes | — | 0 |
+| ENT-BRANCHES | `branches` | 17 | yes | yes | yes | yes | yes | yes | — | 6 |
 | ENT-USERS | `users` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FLEETS | `fleets` | 21 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-CUSTOMERS | `customers` | 19 | yes | yes | yes | yes | yes | yes | 1 | 8 |
-| ENT-VEHICLES | `vehicles` | 18 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-VEHICLES | `vehicles` | 22 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-SERVICES | `services` | 11 | yes | yes | yes | yes | yes | yes | — | 3 |
-| ENT-JOB-CARDS | `job_cards` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-APPOINTMENTS | `appointments` | 23 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-JOB-CARDS | `job_cards` | 28 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-APPOINTMENTS | `appointments` | 28 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-ESTIMATES | `estimates` | 28 | yes | yes | yes | yes | yes | yes | 4 | 3 |
 | ENT-ESTIMATE-LINES | `estimate_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DECLINED-JOBS | `declined_jobs` | 27 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -54,7 +54,7 @@
 | ENT-DEBIT-NOTE-PAYMENTS | `debit_note_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS | `parts` | 19 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-SUPPLIERS | `suppliers` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-SUPPLIERS | `suppliers` | 17 | yes | yes | yes | yes | yes | yes | — | 11 |
 | ENT-REQUISITIONS | `requisitions` | 20 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-REQUISITION-LINES | `requisition_lines` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PURCHASE-ORDERS | `purchase_orders` | 23 | yes | yes | yes | yes | yes | yes | 3 | 0 |
@@ -75,7 +75,7 @@
 | ENT-BANK-STATEMENTS | `bank_statements` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-SAVED-REPORTS | `saved_reports` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-INSURANCE-POLICIES | `insurance_policies` | 21 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-INSURANCE-CLAIMS | `insurance_claims` | 24 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-INSURANCE-CLAIMS | `insurance_claims` | 37 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-LOAN-CONTRACTS | `loan_contracts` | 18 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-LOAN-REPAYMENTS | `loan_repayments` | 17 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-EQUIPMENT-WARRANTIES | `equipment_warranties` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -174,6 +174,51 @@
 | ENT-STAFF-SCHEDULES | `staff_schedules` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PERFORMANCE-CRITERIA | `performance_criteria` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PERFORMANCE-REVIEWS | `performance_reviews` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-REORDER-RULES | `reorder_rules` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-SHIPMENTS | `shipments` | 20 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-PARTS-NETWORK-QUOTES | `parts_network_quotes` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-PURCHASE-TASKS | `purchase_tasks` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-BUDGETS | `budgets` | 17 | yes | yes | yes | yes | yes | yes | 2 | 8 |
+| ENT-CAPITAL-ASSETS | `capital_assets` | 19 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-CASH-FLOW-ENTRIES | `cash_flow_entries` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-LOSS-ENTRIES | `loss_entries` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-PROFIT-REPORTS | `profit_reports` | 18 | yes | yes | yes | yes | yes | yes | 5 | 0 |
+| ENT-BUSINESS-HEATMAP-CELLS | `business_heatmap_cells` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-BI-INSIGHTS | `bi_insights` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-BI-DASHBOARD-WIDGETS | `bi_dashboard_widgets` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-KPI-SNAPSHOTS | `kpi_snapshots` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PORTAL-ACTIVITIES | `portal_activities` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PROCUREMENT-REPORTS | `procurement_reports` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CLIENT-PROFILES | `client_profiles` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CLIENT-REMINDERS | `client_reminders` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CLIENT-REVIEW-CHAT | `client_review_chat` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CUSTOMER-LTV | `customer_ltv` | 19 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-ISO-QUALITY | `iso_quality` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-QUALITY-CONTROL | `quality_control` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TECHNICIAN-PERFORMANCE | `technician_performance` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TECHNICIAN-DOCS | `technician_docs` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TECHNICIAN-PARTS | `technician_parts` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TECHNICIAN-SOFTWARE | `technician_software` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-COMPLIANCE-MANAGEMENT | `compliance_management` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ENVIRONMENTAL-COMPLIANCE | `environmental_compliance` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CONTRACT-MANAGEMENT | `contract_management` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-DYNAMIC-PRICING | `dynamic_pricing` | 18 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-EMERGING-TECHNOLOGIES | `emerging_technologies` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-EQUIPMENT-CALIBRATION | `equipment_calibration` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INTELLIGENT-PRICE-OPTIMIZER | `intelligent_price_optimizer` | 17 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-NEXT-GEN-TECHNOLOGIES | `next_gen_technologies` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-PARTNERS-CURRENT-ACCOUNT | `partners_current_account` | 17 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-PARTS-MARKETPLACE | `parts_marketplace` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-PORTAL-COMMUNICATIONS | `portal_communications` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-SAFETY-INCIDENTS | `safety_incidents` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-WORKFLOW-BUILDER | `workflow_builder` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PARTS-AVAILABILITY | `parts_availability` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURANCE-INCIDENTS | `insurance_incidents` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURANCE-INCIDENT-PARTIES | `insurance_incident_parties` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURANCE-CASE-EVENTS | `insurance_case_events` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURANCE-REPAIR-AUTHORIZATIONS | `insurance_repair_authorizations` | 22 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-INSURANCE-CLAIM-SUPPLEMENTS | `insurance_claim_supplements` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INSURANCE-PROVIDERS | `insurance_providers` | 25 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 

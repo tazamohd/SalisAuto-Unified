@@ -12,11 +12,11 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 7 screens, 45 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 8 screens, 45 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -66,48 +66,48 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 2 |
-| GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 1 |
-| GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | **0** |
-| POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | **0** |
-| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | **0** |
-| POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | **0** |
-| GET | `/api/v1/debit-notes/:id` | invoices:v | explicit | — | **0** |
-| POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | explicit | — | **0** |
+| GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 2 |
+| GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 2 |
+| POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
+| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 5 |
+| POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 4 |
+| GET | `/api/v1/debit-notes/:id` | invoices:v | explicit | — | 1 |
+| POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | explicit | yes | 1 |
-| POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 1 |
-| POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | **0** |
+| POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 3 |
+| POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 3 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 2 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | **0** |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 4 |
 | GET | `/api/v1/invoice-lines` | invoices:v | generated | — | **0** |
 | GET | `/api/v1/invoice-lines/:id` | invoices:v | generated | — | **0** |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | **0** |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | **0** |
-| GET | `/api/v1/invoices` | invoices:v | generated | — | 22 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 22 |
-| GET | `/api/v1/invoices/:id` | invoices:v | generated | — | **0** |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | **0** |
+| GET | `/api/v1/invoices` | invoices:v | generated | — | 10 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 23 |
+| GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 11 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 3 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 1 |
-| GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | **0** |
-| POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | **0** |
+| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 3 |
+| GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | 1 |
+| POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 3 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | **0** |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | **0** |
-| GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | **0** |
-| GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 2 |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 2 |
-| GET | `/api/v1/invoices/export` | invoices:x | generated | — | **0** |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 3 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 14 |
+| GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 3 |
+| GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | **0** |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 9 |
+| GET | `/api/v1/invoices/export` | invoices:x | generated | — | 8 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 10 |
 | GET | `/api/v1/payments` | payments:v | generated | — | 3 |
 | GET | `/api/v1/payments/:id` | payments:v | generated | — | **0** |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | **0** |
 | GET | `/api/v1/payments/export` | payments:x | generated | — | **0** |
-| GET | `/api/v1/receipts` | payments:v | generated | — | 4 |
+| GET | `/api/v1/receipts` | payments:v | generated | — | 3 |
 | POST | `/api/v1/receipts` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/receipts/:id` | payments:v | generated | — | **0** |
 | GET | `/api/v1/receipts/:id/history` | payments:v | explicit | — | **0** |
 | GET | `/api/v1/receipts/export` | payments:x | generated | — | **0** |
-| GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | explicit | — | **0** |
-| POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | **0** |
+| GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | explicit | — | 1 |
+| POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/zatca/submissions` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/zatca/submissions/drain` | invoices:e | explicit | — | 1 |
 
@@ -163,17 +163,18 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-InvoiceCreate | `/invoice-create` | app | yes | — | yes | yes | verified | yes |
+| D-InvoiceCreate | `/invoice-create` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoiceDetail | `/invoice-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoicePreview | `/invoice-preview` | app | yes | yes | yes | yes | verified | yes |
 | D-Invoices | `/invoices` | app | yes | yes | yes | yes | verified | yes |
 | D-Payments | `/payments` | app | yes | yes | yes | yes | verified | yes |
 | D-Receipts | `/receipts` | app | yes | yes | yes | yes | verified | yes |
 | F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
+| F-166 | `/sales-management` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **28 of 45 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **12 of 45 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **8 of 11 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

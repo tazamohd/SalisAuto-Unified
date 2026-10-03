@@ -45,7 +45,14 @@ export function extractRbac() {
 
   const enumOf = (name) => {
     const block = source.match(new RegExp(`export const ${name} = z\\.enum\\(\\[([\\s\\S]*?)\\]\\)`))
-    return block ? [...block[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : []
+    if (!block) return []
+    // Comments inside the enum carry apostrophes ("vertical A's four
+    // collections…"), which a bare quote scan reads as string delimiters.
+    // That is how the module catalogue gained three comment fragments and
+    // lost `insurance`, `ai`, `aiadmin` and `admin` — 36 "modules" where the
+    // contract has 34. Strip comments before reading the literals.
+    const literalsOnly = block[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+    return [...literalsOnly.matchAll(/'([^']+)'/g)].map((m) => m[1])
   }
 
   const modules = enumOf('moduleId')
