@@ -20,6 +20,7 @@ import {
   productReports,
   type InsuranceCaseSummary,
   type InsuranceClaimRow,
+  type InsuranceIncidentRow,
   type InsurancePolicyRow,
 } from '@/data/repository'
 import { lifecycle, claimActionFailureMessage, isSodRefusal } from './api'
@@ -670,18 +671,34 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
   const toast = useToast()
   const client = useQueryClient()
   const policies = useCollection('insurancePolicies')
+  const incidents = useCollection('insuranceIncidents')
 
   const [policyId, setPolicyId] = useState('')
   const [amount, setAmount] = useState('')
+  const [incidentId, setIncidentId] = useState('')
   const [incidentDate, setIncidentDate] = useState('')
   const [description, setDescription] = useState('')
   const [busy, setBusy] = useState(false)
 
   const policyRows = (policies.data ?? []) as readonly InsurancePolicyRow[]
+  const incidentRows = (incidents.data ?? []) as readonly InsuranceIncidentRow[]
   const amountHalalas = Math.round(parseSar(amount) * 100)
   const valid = Boolean(policyId) && amountHalalas > 0 && Boolean(incidentDate) && description.trim().length > 0
 
   const chosen = policyRows.find((p) => (p._id ?? p.policyNumber) === policyId)
+  const chosenIncident = incidentRows.find((i) => (i._id ?? i.incidentNumber) === incidentId)
+
+  /** Choosing a recorded incident fills the claim's own fields from it — the
+   *  date, and the NS7 case fields the server keeps consistent with the
+   *  incident. The operator can still edit the description; the incident id
+   *  itself is the join, not a free-text claim. */
+  function pickIncident(nextId: string) {
+    setIncidentId(nextId)
+    const inc = incidentRows.find((i) => (i._id ?? i.incidentNumber) === nextId)
+    if (!inc) return
+    setIncidentDate(inc.occurredAt.slice(0, 10))
+    setDescription((prev) => (prev.trim() ? prev : inc.description))
+  }
 
   async function submit() {
     if (!valid) return
@@ -694,6 +711,11 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
         amountClaimedHalalas: amountHalalas,
         incidentDate,
         description: description.trim(),
+        incidentId: chosenIncident?._id ?? chosenIncident?.incidentNumber ?? undefined,
+        incidentType: chosenIncident?.incidentType,
+        faultStatus: chosenIncident?.faultStatus,
+        reportSource: chosenIncident?.reportSource,
+        reportReference: chosenIncident?.reportReference ?? undefined,
       })
       void client.invalidateQueries({ queryKey: queryKeys.all('insuranceClaims') })
       void client.invalidateQueries({ queryKey: ['insurance', 'claims', 'summary'] })
@@ -751,6 +773,42 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
         {policyRows.length === 0 ? (
           <span className="text-[11px] text-muted">
             {t('No policies are loaded to file against.')}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="claim-incident-ref" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+          {t('Incident (optional)')}
+        </label>
+        <Select
+          id="claim-incident-ref"
+          value={incidentId}
+          disabled={busy}
+          onChange={(e) => pickIncident(e.target.value)}
+          aria-label={t('Incident (optional)')}
+          className="h-11 w-full bg-inset px-3.5 font-action text-sm transition-all duration-200 focus:bg-card disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <option value="">{t('No linked incident')}</option>
+          {incidentRows.map((i) => (
+            <option key={i._id ?? i.incidentNumber} value={i._id ?? i.incidentNumber}>
+              {i.incidentNumber} — {t(i.incidentType.replace(/_/g, ' '))} ·{' '}
+              <span dir="ltr">{i.occurredAt.slice(0, 10)}</span>
+            </option>
+          ))}
+        </Select>
+        {incidentId && chosenIncident ? (
+          <span className="text-[11px] text-muted">
+            {t('Filing against')}{' '}
+            <span className="font-mono" dir="ltr">
+              {chosenIncident.incidentNumber}
+            </span>{' '}
+            · {t(chosenIncident.faultStatus.replace(/_/g, ' '))}
+          </span>
+        ) : null}
+        {incidentRows.length === 0 ? (
+          <span className="text-[11px] text-muted">
+            {t('No incidents are recorded. File without a link, or record one on the Incidents tab.')}
           </span>
         ) : null}
       </div>

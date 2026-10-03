@@ -415,6 +415,58 @@ describe('filing a claim', () => {
       ),
     )
   })
+
+  it('links a recorded incident and carries its NS7 case fields into the submit', async () => {
+    rows.insuranceIncidents = [
+      {
+        _id: '01INC1',
+        incidentNumber: 'INS-INC-0001',
+        occurredAt: '2026-08-01T10:00:00.000Z',
+        location: 'Car park B',
+        city: 'Riyadh',
+        description: 'Rear bumper collision.',
+        incidentType: 'collision',
+        faultStatus: 'shared',
+        reportSource: 'manual',
+        reportReference: 'NJM-99',
+        reportDate: '2026-08-01',
+        customerId: null,
+      },
+    ]
+    renderScreen(InsuranceClaims, { role: 'accountant' })
+    fireEvent.click(screen.getByRole('button', { name: 'New claim' }))
+
+    fireEvent.change(screen.getByLabelText('Policy'), { target: { value: '01POLICY' } })
+    fireEvent.change(screen.getByLabelText('Incident (optional)'), { target: { value: '01INC1' } })
+
+    // Choosing the incident fills the date and description from the record.
+    expect((screen.getByLabelText('Incident date') as HTMLInputElement).value).toBe('2026-08-01')
+    expect((screen.getByLabelText('Description') as HTMLTextAreaElement).value).toBe(
+      'Rear bumper collision.',
+    )
+    // The select option and the "Filing against" note both name the incident.
+    expect(screen.getAllByText(/INS-INC-0001/).length).toBeGreaterThan(0)
+
+    fireEvent.change(screen.getByLabelText('Amount claimed (SAR)'), { target: { value: '15,000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'File claim' }))
+
+    await waitFor(() =>
+      expect(claimsApi.submit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          policyId: '01POLICY',
+          amountClaimedHalalas: 1_500_000,
+          incidentDate: '2026-08-01',
+          description: 'Rear bumper collision.',
+          incidentId: '01INC1',
+          incidentType: 'collision',
+          faultStatus: 'shared',
+          reportSource: 'manual',
+          reportReference: 'NJM-99',
+        }),
+        undefined,
+      ),
+    )
+  })
 })
 
 describe('the role gate is UX, honestly surfaced', () => {

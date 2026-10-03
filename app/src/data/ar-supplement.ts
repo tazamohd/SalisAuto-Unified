@@ -2441,6 +2441,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Loading providers...": "جارٍ تحميل المزوّدين…",
   "Insurance providers": "مزوّدو التأمين",
   "No providers yet": "لا يوجد مزوّدون بعد",
+  "Incident (optional)": "الحادث (اختياري)",
+  "No linked incident": "بدون حادث مرتبط",
+  "Filing against": "تقديم ضد",
+  "No incidents are recorded. File without a link, or record one on the Incidents tab.":
+    "لا توجد حوادث مسجّلة. قدّم بدون ربط، أو سجّل حادثًا من تبويب الحوادث.",
 
   // ── screens/insurance/ProductBrowsing.tsx ─────────────────────────────────────
   "No policies to show": "لا توجد وثائق لعرضها",
