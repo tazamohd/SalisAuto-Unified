@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-03",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 56,
+    "rules": 53,
     "guards": 21,
     "calculations": 2,
     "constants": 4
@@ -394,39 +394,6 @@
       ],
       "enforcedIn": "packages/contract/src/rules/payables.ts",
       "evidence": "packages/contract/src/rules/payables.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-marginBps",
-      "name": "marginBps",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Gross margin on the sell price, `(price − cost) / price`, in basis points rounded toward zero. `null` when either figure is missing or the price is not positive — a margin on a zero price is not a number.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-marginSuggestion",
-      "name": "marginSuggestion",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Where a part's margin sits against the organization's target band, and the price that would bring it to the nearest edge. A suggestion only — nothing here changes a price. `null` when the margin cannot be computed or the band is inverted.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-priceForMarginBps",
-      "name": "priceForMarginBps",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "The lowest whole-halala sell price that earns at least `targetBps` gross margin on `costHalalas`. `null` for a target of 100 % or more, which no finite price reaches.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
     },
     {
       "id": "BR-PROCUREMENT-checkPurchaseOrderApprovable",

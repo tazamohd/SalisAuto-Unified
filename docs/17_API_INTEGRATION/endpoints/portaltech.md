@@ -10,12 +10,12 @@
 
 # API — portaltech
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 2 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-03 · 2 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/technician-profile/me` | portaltech:v | token | — | — | 2 | `server/src/routes/technician-profile.ts` |
-| PATCH | `/api/v1/technician-profile/me` | portaltech:v | token | — | — | 2 | `server/src/routes/technician-profile.ts` |
+| GET | `/api/v1/technician-profile/me` | portaltech:v | token | — | — | 1 | `server/src/routes/technician-profile.ts` |
+| PATCH | `/api/v1/technician-profile/me` | portaltech:v | token | — | — | 1 | `server/src/routes/technician-profile.ts` |
 
 ## Query contract for generated collection routes
 

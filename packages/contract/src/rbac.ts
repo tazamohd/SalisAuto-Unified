@@ -80,20 +80,6 @@ export const moduleId = z.enum([
   'superadmin',
   'audit',
   'network',
-  /* Compliance registers (BLK-013 wave 2, pack AF). Three modules rather than
-   * one because the three have different audiences, and one module would have
-   * given every one of them all three:
-   *   - `compliance` — the obligations register and waste-disposal records:
-   *     owner and branch manager.
-   *   - `quality` — nonconformities/CAPA and equipment calibration: the same,
-   *     plus `qc`, whose work these are.
-   *   - `safety` — the incident log: the same as `compliance`, plus `hr` to
-   *     *view*, because an injury at work is an HR matter too.
-   * The grants are proposals recorded as D-072 in project-control/DECISIONS.md
-   * for the organization to confirm. No external role holds any of them. */
-  'compliance',
-  'quality',
-  'safety',
   /* ── BLK-013 pack T: time & attendance ── */
   /* Technician time clock and attendance (`time_clock_entries`). A module of
    * its own because none of the existing ones fits without widening
@@ -199,18 +185,14 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
   'approvals': { 'owner': 'vax', 'superadmin': 'vx', 'manager': 'vax', 'advisor': 'va', 'technician': '', 'qc': '', 'parts': 'va', 'accountant': 'vax', 'hr': 'va', 'frontdesk': '', 'callcenter': '', 'procurement': 'vax', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'kiosk': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vcex', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'execreports': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  /* `c`/`e` added for `customer` on `portalcustomer` (BLK-013 wave 2, pack
-   * AE). The customer portal now writes: a customer rates their own finished
-   * job and writes to the service desk (`c`) and edits their own phone and
-   * preferences (`e`). Every such write goes through
-   * `server/src/routes/portal.ts`, which also requires the portal persona's own
-   * scope (`self`), and lands only on the caller's own row because `r_self`
-   * (`drizzle/0058_portal_scopes.sql`) refuses any other. `technician` keeps
-   * `vx` on `portaltech`: the technician's clock is pack T's `timeclock`
-   * module and their profile needs only `portaltech:v`. No other role moves,
-   * and neither role gains a letter on any operational module. */
   'portaltech': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': 'vx', 'qc': 'vx', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'portalcustomer': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'vcex', 'test': 'vcedax' },
+  /* S2-5: `vce` for the staff roles that manage the client portal feeds —
+   * clientProfiles/clientReminders/clientReviewChat moved onto this module
+   * (drizzle/0059 + registry.ts) and `v` alone had closed every production
+   * write path (who creates a client reminder?). Customer stays `vx`: their
+   * rows reach them read-only through the 0059 self predicate. superadmin
+   * stays `v` — a platform operator doesn't author a tenant's reminders. */
+  'portalcustomer': { 'owner': 'vce', 'superadmin': 'v', 'manager': 'vce', 'advisor': 'vce', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'vce', 'procurement': '', 'supplier': '', 'customer': 'vx', 'test': 'vcedax' },
   'portalsupplier': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'v', 'supplier': 'vx', 'customer': '', 'test': 'vcedax' },
   'portalprocure': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'insurance': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
@@ -222,13 +204,6 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
   'superadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'audit': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'network': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vced', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'vce', 'customer': '', 'test': 'vcedax' },
-  /* BLK-013 wave 2, pack AF — see the `moduleId` comment above and D-072.
-   * Manager holds `vce` with no delete and no export, and is narrowed to its
-   * own branch by RLS (`scope: 'branch'`). `superadmin` holds `v`, as it does
-   * on every other tenant module. */
-  'compliance': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'quality': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': 'vce', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  'safety': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'v', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   /* ── BLK-013 pack T: time & attendance ── */
   /* v = read (RLS decides WHICH rows: own for a technician, the branch for a
    * manager, the org for hr/owner); c = punch — clock in/out and break

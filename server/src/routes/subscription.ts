@@ -22,12 +22,12 @@
  *  **Reviewing a request — approving or rejecting it — is deliberately not
  *  here.** `reviewed_by`/`reviewed_at` exist for that, but a plan decision is
  *  not one a tenant makes about itself; it belongs on the platform side this
- *  table's own RLS policy already carves out (`app_scope() = 'platform'`).
- *  That review is `POST /platform/subscription-requests/:id/review` in
- *  `routes/platform.ts` (BLK-013 wave 2, pack AH), behind the Super Admin
- *  screen and the platform scope. This stays scoped to what the tenant-facing
- *  `/subscription` screen needs: read its plan and its request history, file
- *  a new request.
+ *  table's own RLS policy already carves out (`app_scope() = 'platform'`),
+ *  which has no screen yet (`project-control/BLK013_SCOPE.md`'s
+ *  `Organizations`/`SuperAdmin` item is the same gap). Building a review
+ *  endpoint with no screen to call it would be unreachable code, so this
+ *  stays scoped to what the tenant-facing `/subscription` screen needs: read
+ *  its plan and its request history, file a new request.
  *
  *  Gated on `settings`, the module the registry already assigns this screen
  *  (`owner:vcedax`, `manager:ve`, `superadmin:vcedax`) — a manager may view

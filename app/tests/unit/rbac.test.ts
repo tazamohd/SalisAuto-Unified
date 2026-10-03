@@ -29,7 +29,7 @@ import { REGISTRY } from '@/data/generated/master-registry'
 import type { Action, RoleId } from '@/data/types'
 
 /** The permission engine, exercised across the whole matrix rather than at a
- *  handful of hand-picked points: 15 roles × 35 modules × 5 actions, generated
+ *  handful of hand-picked points: 15 roles × 32 modules × 5 actions, generated
  *  from `PERMS` so a module or role added to the design bundle is covered the
  *  day it lands.
  *
@@ -48,12 +48,11 @@ const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
 const UNLIMITED: RoleId[] = ['owner', 'superadmin']
 
 describe('matrix shape', () => {
-  /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
-   * pack AF's `compliance`, `quality` and `safety`. MERGE HOTSPOT: sum with
-   * any other pack's new module. */
-  it('is the documented 15 roles × 37 modules × 5 actions', () => {
+  /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance`. MERGE
+   * HOTSPOT: sum with any other pack's new module. */
+  it('is the documented 15 roles × 34 modules × 5 actions', () => {
     expect(ROLE_IDS).toHaveLength(15)
-    expect(MODULES).toHaveLength(37)
+    expect(MODULES).toHaveLength(34)
     expect(ACTIONS).toHaveLength(5)
     expect(new Set(ROLE_IDS).size).toBe(ROLE_IDS.length)
   })

@@ -1,40 +1,40 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-02",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 435,
-    "product": 376,
+    "capabilities": 430,
+    "product": 371,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 435,
+    "rendered": 430,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 4,
-    "dataBacked": 302,
-    "e2eCovered": 435,
-    "contentAsserted": 435,
+    "noBackend": 0,
+    "dataBacked": 301,
+    "e2eCovered": 430,
+    "contentAsserted": 430,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 326,
-    "hasErrorState": 289,
-    "hasEmptyState": 311,
-    "tabletVerified": 435,
-    "arabicVerified": 407,
+    "hasLoadingState": 330,
+    "hasErrorState": 302,
+    "hasEmptyState": 322,
+    "tabletVerified": 430,
+    "arabicVerified": 430,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 63,
-    "crudRead": 221,
-    "crudUpdate": 63,
-    "crudDelete": 40,
+    "crudCreate": 54,
+    "crudRead": 252,
+    "crudUpdate": 53,
+    "crudDelete": 38,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 24
+    "productionReady": 23
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -501,8 +501,8 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -766,232 +766,6 @@
       "flags": []
     },
     {
-      "screenId": "D-DeclinedJobs",
-      "name": "DeclinedJobs",
-      "title": "DeclinedJobs",
-      "route": "/declined-jobs",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "estimates",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vceax",
-        "advisor:vce",
-        "technician:v",
-        "parts:v",
-        "accountant:vx",
-        "frontdesk:v",
-        "callcenter:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "admin",
-      "owner": "—",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Track declined estimate lines for advisor follow-up and recovered revenue",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "declinedJobs"
-      ],
-      "crud": {
-        "create": false,
-        "read": true,
-        "update": true,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": true,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": true,
-      "status": "TESTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-CannedJobs",
-      "name": "CannedJobs",
-      "title": "CannedJobs",
-      "route": "/canned-jobs",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "estimates",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vceax",
-        "advisor:vce",
-        "technician:v",
-        "parts:v",
-        "accountant:vx",
-        "frontdesk:v",
-        "callcenter:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "admin",
-      "owner": "—",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Maintain predefined, priced service packages and apply one to an estimate",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "cannedJobs"
-      ],
-      "crud": {
-        "create": false,
-        "read": true,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": true,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "TESTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-HealthCheckReport",
-      "name": "HealthCheckReport",
-      "title": "HealthCheckReport",
-      "route": "/customer-portal/health-check-report",
-      "surface": "app",
-      "shell": "PortalShell",
-      "module": "jobcards",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedax",
-        "advisor:vcea",
-        "technician:ve",
-        "qc:va",
-        "parts:v",
-        "accountant:vx",
-        "frontdesk:vc",
-        "callcenter:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "admin",
-      "owner": "—",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": "project/HealthCheckReport.Mobile.dc.html",
-      "featureMapSource": null,
-      "mobileType": "A-designed",
-      "purpose": "Customer-facing digital vehicle health check: findings, severity and photo/video evidence for one visit",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "inspectionFindings"
-      ],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": true,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "PRODUCTION_READY",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
       "screenId": "D-AuditLog",
       "name": "AuditLog",
       "title": "AuditLog",
@@ -1161,7 +935,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -2470,12 +2244,12 @@
       "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -2543,12 +2317,12 @@
       "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -2618,12 +2392,12 @@
       "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -2826,12 +2600,12 @@
       "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -3131,12 +2905,12 @@
       "shell": "PortalShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -3208,12 +2982,12 @@
       "shell": "PortalShell",
       "module": "portalcustomer",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -3269,145 +3043,6 @@
       "performanceTest": false,
       "inNav": false,
       "status": "TESTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-CustomerPortal.Vehicles",
-      "name": "CustomerPortal.Vehicles",
-      "title": "CustomerPortal · Vehicles",
-      "route": "/customer-portal/vehicles",
-      "surface": "portal",
-      "shell": "PortalShell",
-      "module": "portalcustomer",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "portals",
-      "owner": "16",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "The customer's own vehicles, and adding one",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "vehicles"
-      ],
-      "crud": {
-        "create": true,
-        "read": true,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-CustomerRegister",
-      "name": "CustomerRegister",
-      "title": "CustomerRegister",
-      "route": "/customer-register",
-      "surface": "auth",
-      "shell": "none",
-      "module": null,
-      "permissions": [],
-      "category": "PRODUCT",
-      "domain": "auth",
-      "owner": "06",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Car-owner sign-up with the garage picked on the map",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "public/customers/register",
-        "public/customers/resend-otp",
-        "public/customers/verify-otp"
-      ],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -3726,6 +3361,81 @@
       "performanceTest": false,
       "inNav": true,
       "status": "PRODUCTION_READY",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "D-DeclinedJobs",
+      "name": "DeclinedJobs",
+      "title": "DeclinedJobs",
+      "route": "/declined-jobs",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "estimates",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vceax",
+        "advisor:vce",
+        "technician:v",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:v",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "admin",
+      "owner": "—",
+      "source": [
+        "design"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": null,
+      "mobileType": "B-responsive",
+      "purpose": "Track declined estimate lines for advisor follow-up and recovered revenue",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "MISSING",
+      "accessibility": "MISSING",
+      "dataBacked": true,
+      "dataSource": [
+        "declinedJobs"
+      ],
+      "crud": {
+        "create": false,
+        "read": true,
+        "update": true,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": true,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": false,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": true,
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -4666,7 +4376,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -4702,9 +4412,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ForgotPassword",
@@ -4949,7 +4657,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -4985,9 +4693,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-InsuranceReports",
@@ -5376,7 +5082,7 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
@@ -8564,7 +8270,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -9240,70 +8946,6 @@
       "flags": [
         "CONTENT_ONLY"
       ]
-    },
-    {
-      "screenId": "D-PublicPortal.FindGarage",
-      "name": "PublicPortal.FindGarage",
-      "title": "PublicPortal · FindGarage",
-      "route": "/find-a-garage",
-      "surface": "public",
-      "shell": "PublicShell",
-      "module": null,
-      "permissions": [],
-      "category": "PRODUCT",
-      "domain": "website",
-      "owner": "17",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Public garage directory on a map, for car owners",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "public/garages"
-      ],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
     },
     {
       "screenId": "D-PublicPortal.CRM",
@@ -11260,7 +10902,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -11296,9 +10938,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Receipts",
@@ -12103,7 +11743,7 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
@@ -13433,7 +13073,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13469,9 +13109,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.AdvancedFilters",
@@ -13497,7 +13135,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13533,9 +13171,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Attachments",
@@ -13561,7 +13197,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13597,9 +13233,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.CalendarView",
@@ -13625,7 +13259,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13661,9 +13295,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.CardView",
@@ -13689,7 +13321,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13725,9 +13357,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Charts",
@@ -13753,7 +13383,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13789,9 +13419,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Comments",
@@ -13817,7 +13445,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13853,9 +13481,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.EmptyStates",
@@ -13881,7 +13507,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13917,9 +13543,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ExportCenter",
@@ -13945,7 +13569,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13981,9 +13605,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.FormValidation",
@@ -14009,7 +13631,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14045,9 +13667,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ImportCenter",
@@ -14073,7 +13693,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14109,9 +13729,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.KanbanView",
@@ -14137,7 +13755,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14173,9 +13791,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ListView",
@@ -14201,7 +13817,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14237,9 +13853,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.LoadingStates",
@@ -14265,7 +13879,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14301,9 +13915,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.MapView",
@@ -14329,7 +13941,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14365,9 +13977,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.MediaGallery",
@@ -14393,7 +14003,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14429,9 +14039,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Messages",
@@ -14457,7 +14065,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14493,9 +14101,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Actions",
@@ -14521,7 +14127,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14557,9 +14163,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Capture",
@@ -14585,7 +14189,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14621,9 +14225,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.CRUD",
@@ -14649,7 +14251,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14685,9 +14287,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Data",
@@ -14713,7 +14313,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14749,9 +14349,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Lifecycle",
@@ -14777,7 +14375,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14813,9 +14411,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Status",
@@ -14841,7 +14437,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14877,9 +14473,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.TableView",
@@ -14905,7 +14499,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14941,9 +14535,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.TimelineView",
@@ -14969,7 +14561,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -15005,9 +14597,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Unauthorized",
@@ -15612,16 +15202,18 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "workflowBuilder"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -15642,13 +15234,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-WorkshopCheckIn",
@@ -16825,15 +16415,8 @@
       "route": "/customer-ltv-analysis",
       "surface": "app",
       "shell": "AppShell",
-      "module": "crm",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedx",
-        "advisor:vce",
-        "callcenter:vced",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -16853,16 +16436,16 @@
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "crm/reports/customer-value"
+        "customerLtv"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -16887,7 +16470,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-013",
@@ -17076,7 +16661,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "jobs"
+        "appointments",
+        "jobs",
+        "serviceBays"
       ],
       "crud": {
         "create": false,
@@ -19053,22 +18640,24 @@
       "featureMapSource": "project/spec-shots/045-Quality-Control.png",
       "mobileType": "B-responsive",
       "purpose": "Final inspection process before vehicle delivery.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "qualityControl"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -19089,12 +18678,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -19530,18 +19118,8 @@
       "route": "/parts-availability",
       "surface": "app",
       "shell": "AppShell",
-      "module": "inventory",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedax",
-        "advisor:v",
-        "technician:v",
-        "parts:vcedax",
-        "accountant:vx",
-        "procurement:vcex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19566,11 +19144,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "inventory/reports/availability"
+        "partsAvailability"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -19595,7 +19173,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-056",
@@ -19604,17 +19184,8 @@
       "route": "/parts-auto-reorder",
       "surface": "app",
       "shell": "AppShell",
-      "module": "procurement",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcax",
-        "parts:vc",
-        "accountant:vax",
-        "procurement:vcedax",
-        "supplier:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19639,17 +19210,13 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "parts",
-        "procurement/reorder/evaluate",
-        "procurement/reorder/status",
-        "reorderRules",
-        "suppliers"
+        "automatedReordering"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
-        "delete": true
+        "update": false,
+        "delete": false
       },
       "approval": false,
       "export": false,
@@ -19672,7 +19239,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-057",
@@ -19907,17 +19476,8 @@
       "route": "/automated-reordering",
       "surface": "app",
       "shell": "AppShell",
-      "module": "procurement",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcax",
-        "parts:vc",
-        "accountant:vax",
-        "procurement:vcedax",
-        "supplier:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19942,17 +19502,13 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "parts",
-        "procurement/reorder/evaluate",
-        "procurement/reorder/status",
-        "reorderRules",
-        "suppliers"
+        "automatedReordering"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
-        "delete": true
+        "update": false,
+        "delete": false
       },
       "approval": false,
       "export": false,
@@ -19975,7 +19531,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-061",
@@ -20070,7 +19628,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -20265,16 +19823,8 @@
       "route": "/parts-marketplace",
       "surface": "app",
       "shell": "AppShell",
-      "module": "network",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedx",
-        "parts:vced",
-        "procurement:vcedax",
-        "supplier:vce",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20299,9 +19849,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "partsNetworkMembers",
-        "partsNetworkQuotations",
-        "partsNetworkRequests"
+        "partsMarketplace"
       ],
       "crud": {
         "create": false,
@@ -20330,7 +19878,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-066",
@@ -20339,18 +19889,8 @@
       "route": "/dynamic-pricing",
       "surface": "app",
       "shell": "AppShell",
-      "module": "inventory",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedax",
-        "advisor:v",
-        "technician:v",
-        "parts:vcedax",
-        "accountant:vx",
-        "procurement:vcex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20375,12 +19915,12 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "predictive/pricing"
+        "dynamicPricing"
       ],
       "crud": {
         "create": false,
-        "read": false,
-        "update": true,
+        "read": true,
+        "update": false,
         "delete": false
       },
       "approval": false,
@@ -20404,7 +19944,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-067",
@@ -20413,18 +19955,8 @@
       "route": "/intelligent-price-optimizer",
       "surface": "app",
       "shell": "AppShell",
-      "module": "inventory",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedax",
-        "advisor:v",
-        "technician:v",
-        "parts:vcedax",
-        "accountant:vx",
-        "procurement:vcex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20449,12 +19981,12 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "predictive/pricing"
+        "intelligentPriceOptimizer"
       ],
       "crud": {
         "create": false,
-        "read": false,
-        "update": true,
+        "read": true,
+        "update": false,
         "delete": false
       },
       "approval": false,
@@ -20478,7 +20010,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-068",
@@ -20619,16 +20153,8 @@
       "route": "/vendor-supplier-portal",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portalsupplier",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "parts:v",
-        "procurement:v",
-        "supplier:vx",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20653,11 +20179,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "portal/supplier/overview"
+        "vendorSupplierPortal"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -20682,7 +20208,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-071",
@@ -20963,17 +20491,8 @@
       "route": "/purchase-agent-tasks",
       "surface": "app",
       "shell": "AppShell",
-      "module": "procurement",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcax",
-        "parts:vc",
-        "accountant:vax",
-        "procurement:vcedax",
-        "supplier:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20998,11 +20517,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "procurement/tasks"
+        "purchaseTasks"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21027,7 +20546,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-081",
@@ -21176,17 +20697,8 @@
       "route": "/purchase-agent-delivery",
       "surface": "app",
       "shell": "AppShell",
-      "module": "procurement",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcax",
-        "parts:vc",
-        "accountant:vax",
-        "procurement:vcedax",
-        "supplier:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21211,11 +20723,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "procurement/deliveries"
+        "shipments"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21240,7 +20752,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-084",
@@ -21454,16 +20968,8 @@
       "route": "/purchase-agent-price-compare",
       "surface": "app",
       "shell": "AppShell",
-      "module": "network",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcedx",
-        "parts:vced",
-        "procurement:vcedax",
-        "supplier:vce",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21488,11 +20994,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "procurement/reports/price-compare"
+        "partsNetworkQuotes"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21517,7 +21023,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-088",
@@ -21526,17 +21034,8 @@
       "route": "/purchase-agent-tracking",
       "surface": "app",
       "shell": "AppShell",
-      "module": "procurement",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcax",
-        "parts:vc",
-        "accountant:vax",
-        "procurement:vcedax",
-        "supplier:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21561,11 +21060,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "procurement/deliveries"
+        "shipments"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21590,7 +21089,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-089",
@@ -21599,17 +21100,8 @@
       "route": "/purchase-agent-reports",
       "surface": "app",
       "shell": "AppShell",
-      "module": "procurement",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcax",
-        "parts:vc",
-        "accountant:vax",
-        "procurement:vcedax",
-        "supplier:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21634,11 +21126,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "procurement/reports/summary"
+        "procurementReports"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21663,7 +21155,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-090",
@@ -21903,16 +21397,8 @@
       "route": "/technician-portal-parts",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portaltech",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "technician:vx",
-        "qc:vx",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21937,11 +21423,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "portal/technician/parts"
+        "technicianParts"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21966,7 +21452,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-094",
@@ -21975,16 +21463,8 @@
       "route": "/technician-portal-documentation",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portaltech",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "technician:vx",
-        "qc:vx",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22009,11 +21489,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "portal/technician/documentation"
+        "technicianDocs"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -22038,7 +21518,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-095",
@@ -22259,16 +21741,8 @@
       "route": "/technician-portal-software",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portaltech",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "technician:vx",
-        "qc:vx",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22293,11 +21767,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "portal/technician/software"
+        "technicianSoftware"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -22322,7 +21796,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-099",
@@ -22471,15 +21947,8 @@
       "route": "/technician-performance",
       "surface": "app",
       "shell": "AppShell",
-      "module": "hr",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vx",
-        "hr:vcedax",
-        "accountant:vx",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22498,17 +21967,17 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "reports/technician-leaderboard"
+        "technicianPerformance"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -22533,7 +22002,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-102",
@@ -23261,17 +22732,8 @@
       "route": "/client-portal-profile",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portalcustomer",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23296,11 +22758,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "portal/customer/profile"
+        "clientProfiles"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23325,7 +22787,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-113",
@@ -23466,17 +22930,8 @@
       "route": "/client-portal-reminders",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portalcustomer",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23501,11 +22956,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "portal/customer/reminders"
+        "clientReminders"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23530,7 +22985,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-116",
@@ -23539,17 +22996,8 @@
       "route": "/client-portal-review-chat",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portalcustomer",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23574,12 +23022,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "portal/customer/messages",
-        "portal/customer/reviews"
+        "clientReviewChat"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23604,7 +23051,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-118",
@@ -23811,17 +23260,8 @@
       "route": "/portal-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portalcustomer",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23846,11 +23286,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "portal/customer/summary"
+        "portalActivity"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23875,7 +23315,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-123",
@@ -24082,17 +23524,8 @@
       "route": "/portal-communications",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portalcustomer",
-      "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "frontdesk:v",
-        "callcenter:v",
-        "customer:vcex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24117,12 +23550,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "portal/customer/messages",
-        "portal/customer/summary"
+        "portalCommunications"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24147,7 +23579,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-129",
@@ -24156,14 +23590,8 @@
       "route": "/business-intelligence",
       "surface": "app",
       "shell": "AppShell",
-      "module": "execreports",
-      "permissions": [
-        "owner:vx",
-        "manager:vx",
-        "accountant:vx",
-        "superadmin:vx",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24182,17 +23610,17 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview"
+        "businessIntelligence"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24217,7 +23645,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-130",
@@ -24226,14 +23656,8 @@
       "route": "/business-intelligence-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": "execreports",
-      "permissions": [
-        "owner:vx",
-        "manager:vx",
-        "accountant:vx",
-        "superadmin:vx",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24252,17 +23676,17 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview"
+        "businessIntelligenceDashboard"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24287,7 +23711,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-131",
@@ -24296,14 +23722,8 @@
       "route": "/business-heatmaps",
       "surface": "app",
       "shell": "AppShell",
-      "module": "execreports",
-      "permissions": [
-        "owner:vx",
-        "manager:vx",
-        "accountant:vx",
-        "superadmin:vx",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24322,17 +23742,17 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/heatmap"
+        "businessHeatmaps"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24357,7 +23777,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-132",
@@ -24366,14 +23788,8 @@
       "route": "/profit-analysis",
       "surface": "app",
       "shell": "AppShell",
-      "module": "execreports",
-      "permissions": [
-        "owner:vx",
-        "manager:vx",
-        "accountant:vx",
-        "superadmin:vx",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24392,17 +23808,17 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/profit"
+        "profitAnalysis"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24427,7 +23843,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-133",
@@ -24436,14 +23854,8 @@
       "route": "/kpi-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": "execreports",
-      "permissions": [
-        "owner:vx",
-        "manager:vx",
-        "accountant:vx",
-        "superadmin:vx",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24462,17 +23874,17 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/kpis"
+        "kPIDashboard"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -24497,7 +23909,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-134",
@@ -25563,14 +24977,8 @@
       "route": "/cash-flow-statement",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
-      "permissions": [
-        "owner:vax",
-        "manager:vx",
-        "accountant:vcedax",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25589,17 +24997,17 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/cash-flow"
+        "cashFlowStatement"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -25624,7 +25032,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-152",
@@ -25840,14 +25250,8 @@
       "route": "/budget-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
-      "permissions": [
-        "owner:vax",
-        "manager:vx",
-        "accountant:vcedax",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25867,18 +25271,16 @@
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements",
-        "budgets",
-        "budgets/:id/transition"
+        "budgetManagement"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -25903,7 +25305,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-156",
@@ -25912,14 +25316,8 @@
       "route": "/capital-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
-      "permissions": [
-        "owner:vax",
-        "manager:vx",
-        "accountant:vcedax",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25938,17 +25336,17 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements"
+        "capitalManagement"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -25973,7 +25371,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-157",
@@ -25982,14 +25382,8 @@
       "route": "/assets-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
-      "permissions": [
-        "owner:vax",
-        "manager:vx",
-        "accountant:vcedax",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26043,7 +25437,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-158",
@@ -26052,14 +25448,8 @@
       "route": "/liabilities-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
-      "permissions": [
-        "owner:vax",
-        "manager:vx",
-        "accountant:vcedax",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26113,7 +25503,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-159",
@@ -26321,14 +25713,8 @@
       "route": "/loss-account",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
-      "permissions": [
-        "owner:vax",
-        "manager:vx",
-        "accountant:vcedax",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26347,17 +25733,17 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements"
+        "lossAccount"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -26382,7 +25768,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-163",
@@ -26391,14 +25779,8 @@
       "route": "/partners-current-account",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
-      "permissions": [
-        "owner:vax",
-        "manager:vx",
-        "accountant:vcedax",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26418,16 +25800,16 @@
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/account-activity"
+        "partnersCurrentAccount"
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -26452,7 +25834,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-164",
@@ -26862,14 +26246,8 @@
       "route": "/contract-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": "accounting",
-      "permissions": [
-        "owner:vax",
-        "manager:vx",
-        "accountant:vcedax",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26894,13 +26272,12 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "contracts",
-        "contracts/summary"
+        "contractManagement"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
+        "update": false,
         "delete": false
       },
       "approval": false,
@@ -26924,7 +26301,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-171",
@@ -27622,13 +27001,8 @@
       "route": "/compliance-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": "compliance",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vce",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27653,16 +27027,12 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "compliance/summary",
-        "complianceObligations",
-        "contracts/summary",
-        "quality/summary",
-        "safety/summary"
+        "complianceManagement"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
+        "update": false,
         "delete": false
       },
       "approval": false,
@@ -27686,7 +27056,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-183",
@@ -27906,14 +27278,8 @@
       "route": "/safety-incidents",
       "surface": "app",
       "shell": "AppShell",
-      "module": "safety",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vce",
-        "hr:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27938,13 +27304,12 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "safety/summary",
         "safetyIncidents"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
+        "update": false,
         "delete": false
       },
       "approval": false,
@@ -27968,7 +27333,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-187",
@@ -27977,13 +27344,8 @@
       "route": "/environmental-compliance",
       "surface": "app",
       "shell": "AppShell",
-      "module": "compliance",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vce",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28008,13 +27370,12 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "compliance/summary",
-        "wasteDisposals"
+        "environmentalCompliance"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
+        "update": false,
         "delete": false
       },
       "approval": false,
@@ -28038,7 +27399,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-188",
@@ -28047,14 +27410,8 @@
       "route": "/iso-quality-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": "quality",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vce",
-        "qc:vce",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28079,13 +27436,12 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "quality/summary",
-        "qualityNonconformities"
+        "isoQuality"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
+        "update": false,
         "delete": false
       },
       "approval": false,
@@ -28109,7 +27465,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-189",
@@ -28118,14 +27476,8 @@
       "route": "/equipment-calibration",
       "surface": "app",
       "shell": "AppShell",
-      "module": "quality",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vce",
-        "qc:vce",
-        "superadmin:v",
-        "test:vcedax"
-      ],
+      "module": null,
+      "permissions": [],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28150,13 +27502,12 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "calibrationEquipment",
-        "quality/calibration/status"
+        "equipmentCalibration"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
+        "update": false,
         "delete": false
       },
       "approval": false,
@@ -28180,7 +27531,9 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "NO_RBAC_MODULE"
+      ]
     },
     {
       "screenId": "F-190",
@@ -28413,16 +27766,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "emergingTechnologies"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -28443,12 +27798,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -28478,16 +27832,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "nextGenTechnologies"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -28508,12 +27864,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -29577,9 +28932,9 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,

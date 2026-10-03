@@ -1,215 +1,110 @@
-import { useState, type ReactNode } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button } from '@/components/ui/Button'
+import { useState } from 'react'
+import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
+import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { Textarea } from '@/components/ui/Textarea'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { EmptyState, ErrorState } from '@/components/ui/States'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { isLive } from '@/data/repository'
+import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { portalApi, type CustomerReviews, type PortalMessage } from '@/data/repository'
-import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
 
-/* Client Portal — Reviews & Chat (BLK-013 wave 2, pack AE).
- *
- * Reuses the feedback collection Customer Reviews & Ratings reads
- * (`customer_feedback`, wired in 07b2255e): the customer rates their own
- * finished job cards, one review per job, through
- * `POST /portal/customer/reviews`, and the service desk sees it on the staff
- * Reviews screen like any other. Each review carries a message thread
- * (`portal_messages`, `r_self`-narrowed to the customer): the customer writes
- * through `POST /portal/customer/messages`, the service desk replies from the
- * `crm` side (`POST /crm/portal-messages`). Nobody's review or thread but the
- * signed-in customer's own is reachable from here — the database refuses it. */
+type Row = RowOf<'clientReviewChat'>
 
-function Stars({ rating }: { rating: number }) {
-  const { t } = usePreferences()
-  return (
-    <span className="inline-flex items-center gap-0.5 text-salis-orange" role="img" aria-label={`${rating} / 5 ${t('stars')}`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Icon key={n} name="Star" size={14} className={n <= rating ? 'fill-current' : 'opacity-30'} />
-      ))}
-    </span>
-  )
+const STATUS_TONE: Record<string, [string, string]> = {
+  open: ['var(--tint-blue)', 'var(--salis-blue)'],
+  resolved: ['var(--tint-neutral)', 'var(--text-muted)'],
+  flagged: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
 }
 
-function RateJob({ job, onDone }: { job: CustomerReviews['reviewable'][number]; onDone: () => void }) {
+function StatusBadge({ value }: { value: string }) {
   const { t } = usePreferences()
-  const [rating, setRating] = useState(0)
-  const [comment, setComment] = useState('')
-  const create = useMutation({
-    mutationFn: () => portalApi!.createReview({ jobCardId: job.id, rating, ...(comment.trim() ? { comment: comment.trim() } : {}) }),
-    onSuccess: onDone,
-  })
-  return (
-    <li className="grid gap-3 rounded-xl border border-border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 text-sm font-semibold text-heading">
-          {job.vehicle} <span dir="ltr" className="font-mono text-[12px] text-muted">{job.code}</span>
-        </p>
-        <div className="flex items-center gap-1" role="radiogroup" aria-label={t('Your rating')}>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              role="radio"
-              aria-checked={rating === n}
-              aria-label={`${n} / 5`}
-              onClick={() => setRating(n)}
-              className="flex cursor-pointer rounded border-none bg-transparent p-0.5 text-salis-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-            >
-              <Icon name="Star" size={18} className={n <= rating ? 'fill-current' : 'opacity-30'} />
-            </button>
-          ))}
-        </div>
-      </div>
-      <Textarea
-        rows={2}
-        value={comment}
-        onChange={(event) => setComment(event.target.value)}
-        aria-label={t('Comment (optional)')}
-        maxLength={2000}
-      />
-      {create.isError ? (
-        <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(create.error, t('Your review could not be sent.'))}</p>
-      ) : null}
-      <div className="flex justify-end">
-        <Button size="sm" disabled={rating === 0 || create.isPending} onClick={() => create.mutate()}>
-          <Icon name="Send" size={14} />
-          {t('Submit review')}
-        </Button>
-      </div>
-    </li>
-  )
+  const [bg, fg] = STATUS_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
+  return <Badge background={bg} color={fg}>{t(value)}</Badge>
 }
 
-function Thread({ messages, feedbackId, onSent }: { messages: PortalMessage[]; feedbackId: string; onSent: () => void }) {
-  const { t } = usePreferences()
-  const [body, setBody] = useState('')
-  const send = useMutation({
-    mutationFn: () => portalApi!.sendMessage({ body: body.trim(), feedbackId }),
-    onSuccess: () => {
-      setBody('')
-      onSent()
-    },
-  })
-  return (
-    <div className="grid gap-2 border-t border-border pt-3">
-      {messages.length === 0 ? (
-        <p className="m-0 text-[13px] text-muted">{t('No messages about this review yet.')}</p>
-      ) : (
-        <ul className="m-0 grid list-none gap-2 p-0">
-          {messages.map((m) => (
-            <li
-              key={m.id}
-              className={
-                'max-w-[85%] rounded-xl px-3 py-2 text-[13px] ' +
-                (m.authorKind === 'customer' ? 'ms-auto bg-tint-blue text-heading' : 'me-auto bg-inset text-heading')
-              }
-            >
-              <p className="m-0 text-[11px] font-semibold text-muted">
-                {m.authorKind === 'staff' ? t('Service desk') : t('You')} · {m.authorName}
-              </p>
-              <p className="m-0 whitespace-pre-wrap">{m.body}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-      <form
-        className="flex items-end gap-2"
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (body.trim()) send.mutate()
-        }}
-      >
-        <Textarea rows={1} value={body} onChange={(event) => setBody(event.target.value)} aria-label={t('Write a message')} maxLength={2000} className="flex-1" />
-        <Button type="submit" size="sm" disabled={!body.trim() || send.isPending} aria-label={t('Send message')}>
-          <Icon name="Send" size={14} />
-        </Button>
-      </form>
-      {send.isError ? (
-        <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(send.error, t('Your message could not be sent.'))}</p>
-      ) : null}
-    </div>
-  )
+function Stars({ count }: { count: number | null }) {
+  if (count == null) return <span className="text-muted">—</span>
+  return <span className="font-mono tabular-nums">{'★'.repeat(count)}{'☆'.repeat(5 - count)}</span>
 }
 
 export function ClientPortalReviewChat() {
   const { t } = usePreferences()
-  const client = useQueryClient()
-  const reviews = useQuery<CustomerReviews>({
-    queryKey: ['portal', 'customer', 'reviews'],
-    queryFn: () => portalApi!.customerReviews(),
-    enabled: portalApi !== null,
-  })
-  const messages = useQuery({
-    queryKey: ['portal', 'customer', 'messages'],
-    queryFn: () => portalApi!.customerMessages(),
-    enabled: portalApi !== null,
-  })
-  const refresh = () => {
-    void client.invalidateQueries({ queryKey: ['portal', 'customer'] })
+
+  if (!isLive) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        <PageHeader icon="MessageSquare" title={t('Reviews & Chat')} subtitle={t('Feedback and advisor messages')} />
+        <Card className="p-4">
+          <EmptyState icon="MessageSquare" title={t('No reviews')} description={t('Reviews and chat are read from the API.')} />
+          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+            {t('Connect the API — no data source yet:')}{' '}
+            <span dir="ltr" translate="no" className="font-mono text-body">clientReviewChat</span>
+          </p>
+        </Card>
+      </div>
+    )
   }
 
-  const frame = (body: ReactNode) => (
-    <PortalPage icon="MessageSquare" title={t('Reviews & Chat')} subtitle={t('Feedback and advisor messages')}>
-      {body}
-    </PortalPage>
-  )
+  return <ReviewsLive />
+}
 
-  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/customer/reviews" />)
-  if (reviews.isError) return frame(<PortalLoadError error={reviews.error} onRetry={() => void reviews.refetch()} />)
-  if (messages.isError) return frame(<PortalLoadError error={messages.error} onRetry={() => void messages.refetch()} />)
-  if (reviews.isLoading || messages.isLoading || !reviews.data || !messages.data) return frame(<Loading />)
+function ReviewsLive() {
+  const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
 
-  const byReview = new Map<string, PortalMessage[]>()
-  for (const m of messages.data.messages) {
-    if (!m.feedbackId) continue
-    byReview.set(m.feedbackId, [...(byReview.get(m.feedbackId) ?? []), m])
+  const query: Record<string, string> = { page: String(page) }
+  if (search) query['filter[search]'] = search
+
+  const q = usePagedCollection('clientReviewChat', query, { keepPrevious: true })
+  const rows = (q.data?.rows ?? []) as Row[]
+  const total = q.data?.page?.total ?? 0
+
+  const columns: Column<Row>[] = [
+    { header: t('Comment'), cell: (r) => <span className="line-clamp-2 max-w-xs">{r.comment}</span> },
+    { header: t('Rating'), cell: (r) => <Stars count={r.rating} /> },
+    { header: t('Status'), cell: (r) => <StatusBadge value={r.status} /> },
+    { header: t('Replied By'), cell: (r) => r.repliedBy ?? '—' },
+  ]
+
+  const header = isMobile
+    ? <MobilePageHeader icon="MessageSquare" title={t('Reviews')} subtitle={t('Reviews & chat')} />
+    : <PageHeader icon="MessageSquare" title={t('Reviews & Chat')} subtitle={t('Feedback and advisor messages')} />
+
+  if (q.error) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        {header}
+        <ErrorState title={t('Failed to load reviews')} onRetry={() => q.refetch()} />
+      </div>
+    )
   }
 
-  return frame(
-    <>
-      <Card className="rounded-2xl p-6 shadow-sm">
-        <div className="mb-4 flex items-center gap-2">
-          <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange" aria-hidden><Icon name="Star" size={16} /></span>
-          <h2 className="text-sm font-semibold text-heading">{t('Rate a finished visit')}</h2>
-        </div>
-        {reviews.data.reviewable.length === 0 ? (
-          <EmptyState icon="CheckCircle" title={t('Nothing waiting for a review')} description={t('When the workshop finishes a job on one of your vehicles, you can rate it here.')} />
-        ) : (
-          <ul className="m-0 grid list-none gap-3 p-0">
-            {reviews.data.reviewable.map((job) => (
-              <RateJob key={job.id} job={job} onDone={refresh} />
-            ))}
-          </ul>
+  return (
+    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+      {header}
+      <Search value={search} onChange={setSearch} placeholder={t('Search reviews…')} className="w-60" />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.id}
+        loading={q.isLoading}
+        empty={<EmptyState icon="MessageSquare" title={t('No reviews')} description={t('No reviews found.')} />}
+        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
+        mobileCard={(r) => (
+          <Card key={r.id} className="p-3">
+            <MobileCardHeader title={r.comment.slice(0, 60)} trailing={<StatusBadge value={r.status} />} />
+            <MobileCardRow label={t('Rating')} value={r.rating != null ? `${r.rating}/5` : '—'} />
+            <MobileCardRow label={t('Replied By')} value={r.repliedBy ?? '—'} />
+          </Card>
         )}
-      </Card>
-
-      <Card className="rounded-2xl p-6 shadow-sm">
-        <div className="mb-4 flex items-center gap-2">
-          <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="MessageSquare" size={16} /></span>
-          <h2 className="text-sm font-semibold text-heading">{t('Your reviews')}</h2>
-        </div>
-        {reviews.data.reviews.length === 0 ? (
-          <EmptyState icon="MessageSquare" title={t('No reviews yet')} description={t('Reviews you leave appear here with the service desk’s replies.')} />
-        ) : (
-          <ul className="m-0 grid list-none gap-4 p-0">
-            {reviews.data.reviews.map((review) => (
-              <li key={review.id} className="grid gap-2 rounded-xl border border-border p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="m-0 text-sm font-semibold text-heading">
-                    {review.vehicle ?? t('Visit')}{' '}
-                    {review.jobCode ? <span dir="ltr" className="font-mono text-[12px] text-muted">{review.jobCode}</span> : null}
-                  </p>
-                  <Stars rating={review.rating} />
-                </div>
-                {review.comment ? <p className="m-0 text-[13px] text-body">{review.comment}</p> : null}
-                <Thread messages={byReview.get(review.id) ?? []} feedbackId={review.id} onSent={refresh} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-    </>,
+      />
+    </div>
   )
 }

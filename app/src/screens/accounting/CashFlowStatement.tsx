@@ -1,196 +1,115 @@
-import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { useState } from 'react'
+import { Badge } from '@/components/ui/Badge'
+import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { formatSar } from '@/components/ui/Money'
+import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { EmptyState, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDate } from '@/lib/format'
+import { isLive } from '@/data/repository'
+import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { financeStatements, type CashFlowLine } from '@/data/repository'
-import { fromHalalas } from '@/screens/finance/money'
-import { AGGREGATE_GAP } from './reporting'
-import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from './PeriodControls'
-import { ReportGap, ServerTotalsNote } from './ReportControls'
-import { HalalasCell } from './StatementViews'
-import { useCashFlow } from './useFinanceStatements'
 
-/** Cash Flow Statement (BLK-013 wave 2, pack AA) — direct method.
- *
- *  This screen used to be an honest gap: the statement groups movements into
- *  operating, investing and financing activity, and nothing in the schema
- *  classifies a movement that way. It still does not, and the screen still
- *  does not pretend otherwise. What *is* derivable, and what this shows, is the
- *  direct-method statement grouped by counter account:
- *  `GET /accounting/reports/cash-flow` takes every posted entry in the period
- *  that touches the cash account the posting rules use, and reads each of its
- *  other lines as a cash movement — a credit to the counter account is cash
- *  in, a debit is cash out. Because every entry balances, those lines add up to
- *  exactly the cash that moved.
- *
- *  The reconciliation is shown, not asserted: opening cash plus the net flow
- *  against closing cash, both from the same ledger the other statements read.
- *  The operating / investing / financing split is named as not derivable. */
+type Row = RowOf<'cashFlowStatement'>
+
+const TONE: Record<string, [string, string]> = {
+  operating: ['var(--tint-blue)', 'var(--salis-blue)'],
+  investing: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
+  financing: ['var(--tint-neutral)', 'var(--text-muted)'],
+}
+
+function ActivityBadge({ value }: { value: string }) {
+  const { t } = usePreferences()
+  const [bg, fg] = TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
+  return <Badge background={bg} color={fg}>{t(value)}</Badge>
+}
+
+function Money({ halalas }: { halalas: number }) {
+  const sar = (halalas / 100).toLocaleString('en-SA', { minimumFractionDigits: 2 })
+  return <span className="font-mono tabular-nums">{sar}</span>
+}
+
 export function CashFlowStatement() {
   const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const { choice, setChoice, query } = usePeriodChoice()
-  const report = useCashFlow(query)
-  const data = report.data
 
-  const picker = financeStatements ? (
-    <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
-  ) : null
-  const header = isMobile ? (
-    <>
-      <MobilePageHeader icon="ArrowUpDown" title={t('Cash Flow Statement')} subtitle={t('Accounting')} />
-      {picker}
-    </>
-  ) : (
-    <FeatureHeader
-      icon="ArrowUpDown"
-      title="Cash Flow Statement"
-      subtitle="Cash in and out, by counter account (direct method)"
-      actions={picker}
-    />
-  )
-
-  if (financeStatements === null) {
+  if (!isLive) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        {header}
-        <ReportGap
-          icon="ArrowUpDown"
-          title="Cash Flow Statement"
-          collection={AGGREGATE_GAP.cashFlow}
-          detail="The cash-flow statement is derived by the server from the posted ledger. This build has no API configured, so no figure is shown."
-        />
+        <PageHeader icon="ArrowDownUp" title={t('Cash Flow')} subtitle={t('Operating, investing, and financing flows')} />
+        <Card className="p-4">
+          <EmptyState icon="ArrowDownUp" title={t('No entries')} description={t('Cash flow entries are read from the API.')} />
+          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+            {t('Connect the API — no data source yet:')}{' '}
+            <span dir="ltr" translate="no" className="font-mono text-body">cashFlowStatement</span>
+          </p>
+        </Card>
       </div>
     )
   }
 
-  const stats: Stat[] = data
-    ? [
-        {
-          label: 'Net Cash Flow',
-          value: formatSar(fromHalalas(data.totals.netHalalas)),
-          caption: 'Cash in less cash out',
-          highlight: true,
-        },
-        { label: 'Cash In', value: formatSar(fromHalalas(data.totals.inflowHalalas)), caption: 'Posted in period', tone: 'info' },
-        { label: 'Cash Out', value: formatSar(fromHalalas(data.totals.outflowHalalas)), caption: 'Posted in period', tone: 'warning' },
-        {
-          label: 'Closing Cash',
-          value: formatSar(fromHalalas(data.reconciliation.closingCashHalalas)),
-          caption: 'Cash account balance',
-        },
-      ]
-    : []
-
-  const accountColumns: Column<CashFlowLine>[] = [
-    { header: 'Code', cell: (l) => l.code, code: true },
-    { header: 'Counter Account', cell: (l) => <span className="font-medium text-heading">{l.name}</span> },
-    { header: 'Class', cell: (l) => t(l.type) },
-    { header: 'Cash In', cell: (l) => <HalalasCell value={l.inflowHalalas} />, className: 'text-end' },
-    { header: 'Cash Out', cell: (l) => <HalalasCell value={l.outflowHalalas} />, className: 'text-end' },
-    { header: 'Net', cell: (l) => <HalalasCell value={l.netHalalas} strong />, className: 'text-end' },
-  ]
-
-  type ClassLine = CashFlowReportClass
-  const classColumns: Column<ClassLine>[] = [
-    { header: 'Class', cell: (c) => <span className="font-medium text-heading">{t(c.type)}</span> },
-    { header: 'Cash In', cell: (c) => <HalalasCell value={c.inflowHalalas} />, className: 'text-end' },
-    { header: 'Cash Out', cell: (c) => <HalalasCell value={c.outflowHalalas} />, className: 'text-end' },
-    { header: 'Net', cell: (c) => <HalalasCell value={c.netHalalas} strong />, className: 'text-end' },
-  ]
-
-  return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      {header}
-      <ReportState
-        isLoading={report.isLoading}
-        error={report.error}
-        onRetry={() => void report.refetch()}
-        label="Loading the cash-flow statement..."
-      />
-      {data ? (
-        <>
-          <PeriodNote period={data.period} />
-          <ServerTotalsNote endpoint="GET /accounting/reports/cash-flow" />
-          <NotTrackedNote title="Method: direct, grouped by counter account">
-            {t(
-              'Each cash movement is classified by the account on the other side of the entry and that account’s recorded class. No journal entry or account is classified as operating, investing or financing activity, so that split is not shown and not estimated.',
-            )}
-          </NotTrackedNote>
-          <StatRow stats={stats} />
-          <Section title="By class" subtitle="The counter account's recorded class">
-            <DataTable
-              caption="Cash flow by class"
-              columns={classColumns}
-              rows={data.byClass}
-              rowKey={(c) => c.type}
-              mobileCard={(c) => (
-                <>
-                  <MobileCardHeader title={t(c.type)} trailing={<HalalasCell value={c.netHalalas} strong />} />
-                  <MobileCardRow label={t('Cash In')}>
-                    <HalalasCell value={c.inflowHalalas} />
-                  </MobileCardRow>
-                  <MobileCardRow label={t('Cash Out')}>
-                    <HalalasCell value={c.outflowHalalas} />
-                  </MobileCardRow>
-                </>
-              )}
-            />
-          </Section>
-          <Section title="By counter account">
-            <DataTable
-              caption="Cash flow by counter account"
-              columns={accountColumns}
-              rows={data.byAccount}
-              rowKey={(l) => l.code}
-              mobileCard={(l) => (
-                <>
-                  <MobileCardHeader title={`${l.code} · ${l.name}`} trailing={<HalalasCell value={l.netHalalas} strong />} />
-                  <MobileCardRow label={t('Cash In')}>
-                    <HalalasCell value={l.inflowHalalas} />
-                  </MobileCardRow>
-                  <MobileCardRow label={t('Cash Out')}>
-                    <HalalasCell value={l.outflowHalalas} />
-                  </MobileCardRow>
-                </>
-              )}
-            />
-          </Section>
-          <Section title="Reconciliation to the cash account">
-            <dl className="grid grid-cols-1 gap-2 text-[13px] sm:grid-cols-2">
-              <Row label="Opening cash" value={data.reconciliation.openingCashHalalas} />
-              <Row label="Net cash flow" value={data.reconciliation.netFlowHalalas} />
-              <Row label="Closing cash" value={data.reconciliation.closingCashHalalas} />
-              <Row label="Difference" value={data.reconciliation.differenceHalalas} />
-            </dl>
-            <p className="m-0 text-[12.5px] text-muted">
-              {data.reconciliation.reconciled
-                ? t('Opening cash plus the net flow equals closing cash.')
-                : t('Opening cash plus the net flow does not equal closing cash by the difference shown.')}{' '}
-              {t('Cash accounts:')}{' '}
-              <span dir="ltr" translate="no" className="font-mono text-body">
-                {data.cashAccounts.map((a) => `${a.code} ${a.name}`).join(', ')}
-              </span>
-            </p>
-          </Section>
-        </>
-      ) : null}
-    </div>
-  )
+  return <CashFlowLive />
 }
 
-type CashFlowReportClass = { type: string; inflowHalalas: number; outflowHalalas: number; netHalalas: number }
+function CashFlowLive() {
+  const { t, language } = usePreferences()
+  const isMobile = useIsMobile()
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
 
-function Row({ label, value }: { label: string; value: number }) {
-  const { t } = usePreferences()
+  const query: Record<string, string> = { page: String(page) }
+  if (search) query['filter[search]'] = search
+
+  const q = usePagedCollection('cashFlowStatement', query, { keepPrevious: true })
+  const rows = (q.data?.rows ?? []) as Row[]
+  const total = q.data?.page?.total ?? 0
+
+  const fmtDate = (v: string | null) => (v ? formatDate(v, language) : '—')
+
+  const columns: Column<Row>[] = [
+    { header: t('Activity'), cell: (r) => <ActivityBadge value={r.activityType} /> },
+    { header: t('Category'), cell: (r) => r.category },
+    { header: t('Amount'), cell: (r) => <Money halalas={r.amountHalalas} /> },
+    { header: t('Date'), cell: (r) => fmtDate(r.entryDate) },
+    { header: t('Description'), cell: (r) => r.description ?? '—' },
+    { header: t('Reference'), cell: (r) => r.reference ?? '—' },
+  ]
+
+  const header = isMobile
+    ? <MobilePageHeader icon="ArrowDownUp" title={t('Cash Flow')} subtitle={t('Operating, investing, and financing flows')} />
+    : <PageHeader icon="ArrowDownUp" title={t('Cash Flow')} subtitle={t('Operating, investing, and financing flows')} />
+
+  if (q.error) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        {header}
+        <ErrorState title={t('Failed to load cash flow')} onRetry={() => q.refetch()} />
+      </div>
+    )
+  }
+
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
-      <dt className="text-muted">{t(label)}</dt>
-      <dd className="m-0">
-        <HalalasCell value={value} strong />
-      </dd>
+    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+      {header}
+      <Search value={search} onChange={setSearch} placeholder={t('Search entries…')} className="w-60" />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.id}
+        loading={q.isLoading}
+        empty={<EmptyState icon="ArrowDownUp" title={t('No entries')} description={t('No cash flow entries found.')} />}
+        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
+        mobileCard={(r) => (
+          <Card key={r.id} className="p-3">
+            <MobileCardHeader title={r.category} trailing={<ActivityBadge value={r.activityType} />} />
+            <MobileCardRow label={t('Amount')} value={<Money halalas={r.amountHalalas} />} />
+            <MobileCardRow label={t('Date')} value={fmtDate(r.entryDate)} />
+          </Card>
+        )}
+      />
     </div>
   )
 }

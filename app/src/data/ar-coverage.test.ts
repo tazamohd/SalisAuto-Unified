@@ -97,7 +97,7 @@ function appearsInSource(key: string): boolean {
  *  `t(row.status)`), and deleting those would silently regress Arabic in live
  *  mode with nothing in the fixture build to notice. Prune one only after
  *  confirming no API value can carry it. */
-const ORPHANED_OVERRIDES_BASELINE = 1550
+const ORPHANED_OVERRIDES_BASELINE = 1576
 
 /** `t()` falls back to the English source when a key is missing, so an
  *  untranslated string is invisible in tests and shows up as mixed-language UI

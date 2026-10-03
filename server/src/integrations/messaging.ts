@@ -52,18 +52,6 @@ export interface DirectMessageDispatch {
 
 export type MessagingDispatch = CampaignDispatch | DirectMessageDispatch
 
-/** One appointment reminder to one customer (BLK-013 wave 2, pack AC). The
- *  recipient is the customer's phone on record, resolved by the route; the
- *  transport is asked to send it and answers only whether it accepted it. */
-export interface ReminderDispatch {
-  appointmentId: string
-  channel: MessagingChannel
-  to: string
-  /** The booking the reminder is about, as the customer booked it. */
-  scheduledDate: string
-  timeLabel: string
-}
-
 export interface MessagingResult {
   dispatchedAt: string
   /** True when this came from the mock transport, never a real provider. */
@@ -77,10 +65,6 @@ export interface MessagingTransport {
   readonly name: string
   readonly configured: boolean
   dispatch(message: MessagingDispatch): Promise<MessagingResult>
-  /** Sends one appointment reminder. Optional so an existing transport that
-   *  predates reminders keeps compiling; a transport without it is treated as
-   *  unable to send one, the same as an unconfigured transport. */
-  remind?(message: ReminderDispatch): Promise<MessagingResult>
 }
 
 export class MessagingUnavailable extends Error {
@@ -98,18 +82,11 @@ export class MessagingUnavailable extends Error {
 
 const REQUIRES = ['MESSAGING_PROVIDER_URL', 'MESSAGING_PROVIDER_TOKEN'] as const
 
-/** What an unconfigured deployment lacks, for a route that must refuse on a
- *  transport with no reminder support. */
-export const MESSAGING_REQUIRES: readonly string[] = REQUIRES
-
 /** The default. Refuses rather than pretending a message went out. */
 export const unconfiguredMessagingTransport: MessagingTransport = {
   name: 'unconfigured',
   configured: false,
   async dispatch() {
-    throw new MessagingUnavailable(REQUIRES)
-  },
-  async remind() {
     throw new MessagingUnavailable(REQUIRES)
   },
 }
@@ -120,9 +97,6 @@ export const mockMessagingTransport: MessagingTransport = {
   name: 'mock',
   configured: false,
   async dispatch() {
-    return { dispatchedAt: new Date().toISOString(), mock: true }
-  },
-  async remind() {
     return { dispatchedAt: new Date().toISOString(), mock: true }
   },
 }

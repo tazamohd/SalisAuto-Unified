@@ -1,185 +1,127 @@
-import type { ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
-import { KpiCard, TONES } from '@/components/ui/KpiCard'
-import { StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { formatSar } from '@/components/ui/Money'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { Select } from '@/components/ui/Select'
+import { EmptyState, ErrorState } from '@/components/ui/States'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { isLive } from '@/data/repository'
+import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { portalApi, type SupplierOverview } from '@/data/repository'
-import { LiveOnlyNotice, NotTrackedNote, PortalLoadError, PortalPage, sarFrom } from '../portal-live'
 
-/** Vendor Portal (BLK-013 wave 2, pack AE).
- *
- *  Was a gap state because nothing served a supplier *its own* business. It
- *  reads `GET /portal/supplier/overview`, and every row there is narrowed by
- *  `r_external` (`drizzle/0058_portal_scopes.sql`) to the supplier this login
- *  is: its own directory entry, the purchase orders the workshop has *sent* it
- *  (drafts stay the workshop's own paperwork), the network requests addressed
- *  to it or broadcast to the network, and its own quotations — never a
- *  competitor's price. Order totals by status are summed by the server.
- *
- *  Delivery performance (on-time rate, lead time) is not shown: a purchase
- *  order records when it was expected, but not when each delivery arrived. */
-type Order = SupplierOverview['purchaseOrders'][number]
-type Request = SupplierOverview['openRequests'][number]
-type Quote = SupplierOverview['quotations'][number]
+type Supplier = RowOf<'vendorSupplierPortal'>
+type StatusFilter = 'all' | 'active' | 'inactive'
+
+const STATUS_TONE: Record<string, [string, string]> = {
+  active: ['var(--tint-blue)', 'var(--salis-blue)'],
+  inactive: ['var(--tint-neutral)', 'var(--text-muted)'],
+}
+
+function StatusPill({ value }: { value: string }) {
+  const { t } = usePreferences()
+  const [bg, fg] = STATUS_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
+  return <Badge background={bg} color={fg}>{t(value)}</Badge>
+}
 
 export function VendorSupplierPortal() {
   const { t } = usePreferences()
-  const overview = useQuery<SupplierOverview>({
-    queryKey: ['portal', 'supplier', 'overview'],
-    queryFn: () => portalApi!.supplierOverview(),
-    enabled: portalApi !== null,
-  })
+  const isMobile = useIsMobile()
 
-  const frame = (body: ReactNode) => (
-    <PortalPage icon="Store" title={t('Vendor Portal')} subtitle={t('Orders, deliveries, and performance metrics')}>
-      {body}
-    </PortalPage>
-  )
-
-  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/supplier/overview" />)
-  if (overview.isError) return frame(<PortalLoadError error={overview.error} onRetry={() => void overview.refetch()} />)
-  if (overview.isLoading || !overview.data) return frame(<Loading />)
-
-  const data = overview.data
-  if (!data.supplier) {
-    return frame(
-      <Card className="p-6">
-        <EmptyState
-          icon="Store"
-          title={t('This login is not linked to a supplier')}
-          description={t('The workshop links your login to your supplier record. Until then there are no orders of yours to show.')}
-        />
-      </Card>,
+  if (!isLive) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        {isMobile
+          ? <MobilePageHeader icon="Store" title={t('Vendor Portal')} subtitle={t('Orders, deliveries, and performance metrics')} />
+          : <PageHeader icon="Store" title={t('Vendor Portal')} subtitle={t('Orders, deliveries, and performance metrics')} />}
+        <Card className="p-4">
+          <EmptyState
+            icon="Store"
+            title={t('No suppliers to show')}
+            description={t('Suppliers are read from the vendorSupplierPortal collection, which needs the API.')}
+          />
+          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+            {t('Connect the API — no data source yet:')}{' '}
+            <span dir="ltr" translate="no" className="font-mono text-body">vendorSupplierPortal</span>
+          </p>
+        </Card>
+      </div>
     )
   }
 
-  const openOrders = data.ordersByStatus.filter((s) => s.status === 'sent' || s.status === 'receiving')
-  const openValue = openOrders.reduce((sum, s) => sum + s.totalHalalas, 0)
-  const openCount = openOrders.reduce((sum, s) => sum + s.orders, 0)
-  const allValue = data.ordersByStatus.reduce((sum, s) => sum + s.totalHalalas, 0)
+  return <PortalLive />
+}
 
-  const kpis = [
-    { label: t('Open orders'), value: String(openCount), icon: 'ShoppingCart', tone: TONES.blue },
-    { label: t('Open order value'), value: formatSar(sarFrom(openValue)), icon: 'Wallet', tone: TONES.navy, mono: true },
-    { label: t('All orders value'), value: formatSar(sarFrom(allValue)), icon: 'Receipt', tone: TONES.bright, mono: true },
-    { label: t('Requests to quote'), value: String(data.openRequests.length), icon: 'FileQuestion', tone: TONES.orange },
+function PortalLive() {
+  const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState<StatusFilter>('all')
+
+  const query: Record<string, string> = { page: String(page) }
+  if (search) query['filter[search]'] = search
+  if (status !== 'all') query['filter[status]'] = status
+
+  const suppliers = usePagedCollection('vendorSupplierPortal', query, { keepPrevious: true })
+  const rows = (suppliers.data?.rows ?? []) as Supplier[]
+  const total = suppliers.data?.page?.total ?? 0
+
+  const columns: Column<Supplier>[] = [
+    { header: t('Code'), cell: (r) => <span dir="ltr" className="font-mono text-xs">{r.code}</span>, code: true },
+    { header: t('Supplier'), cell: (r) => r.name },
+    { header: t('Contact'), cell: (r) => r.contact ?? '—' },
+    { header: t('Phone'), cell: (r) => r.contactPhone ? <span dir="ltr">{r.contactPhone}</span> : '—' },
+    { header: t('Email'), cell: (r) => r.contactEmail ? <span dir="ltr">{r.contactEmail}</span> : '—' },
+    { header: t('Status'), cell: (r) => <StatusPill value={r.status} /> },
   ]
 
-  const orderColumns: Column<Order>[] = [
-    { header: 'Order #', cell: (o) => <span dir="ltr" className="font-mono">{o.code}</span> },
-    { header: 'Status', cell: (o) => <StatusBadge value={o.status} label={t(o.status)} /> },
-    { header: 'Lines', cell: (o) => o.lines },
-    { header: 'Received', cell: (o) => <span dir="ltr" className="font-mono">{o.receivedQty} / {o.qty}</span> },
-    { header: 'Expected', cell: (o) => (o.expectedAt ? <span dir="ltr" className="font-mono">{o.expectedAt.slice(0, 10)}</span> : '—') },
-    { header: 'Total', cell: (o) => <span dir="ltr" className="font-mono">{formatSar(sarFrom(o.totalHalalas))}</span> },
-  ]
-  const requestColumns: Column<Request>[] = [
-    { header: 'Request', cell: (r) => <span dir="ltr" className="font-mono">{r.code}</span> },
-    { header: 'Part', cell: (r) => r.partName },
-    { header: 'Qty', cell: (r) => r.qty },
-    { header: 'Needed by', cell: (r) => (r.neededBy ? <span dir="ltr" className="font-mono">{r.neededBy}</span> : '—') },
-    { header: 'Sent to', cell: (r) => (r.addressedToYou ? t('You') : t('Whole network')) },
-    { header: 'Status', cell: (r) => <StatusBadge value={r.status} label={t(r.status)} /> },
-  ]
-  const quoteColumns: Column<Quote>[] = [
-    { header: 'Quotation', cell: (q) => <span dir="ltr" className="font-mono">{q.code}</span> },
-    { header: 'Request', cell: (q) => (q.requestCode ? <span dir="ltr" className="font-mono">{q.requestCode}</span> : '—') },
-    { header: 'Part', cell: (q) => q.partName ?? '—' },
-    { header: 'Unit price', cell: (q) => <span dir="ltr" className="font-mono">{formatSar(sarFrom(q.unitPriceHalalas))}</span> },
-    { header: 'Status', cell: (q) => <StatusBadge value={q.status} label={t(q.status)} /> },
-  ]
+  const header = isMobile
+    ? <MobilePageHeader icon="Store" title={t('Vendor Portal')} subtitle={t('Orders, deliveries, and performance metrics')} />
+    : <PageHeader icon="Store" title={t('Vendor Portal')} subtitle={t('Orders, deliveries, and performance metrics')} />
 
-  return frame(
-    <>
-      <Card className="rounded-2xl p-4 shadow-sm">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-tint-blue text-salis-blue" aria-hidden>
-            <Icon name="Store" size={20} />
-          </span>
-          <div className="min-w-0">
-            <p className="m-0 text-[15px] font-bold text-heading">{data.supplier.name}</p>
-            <p className="m-0 font-mono text-[12px] text-muted" dir="ltr">{data.supplier.code}</p>
-          </div>
-        </div>
-      </Card>
+  if (suppliers.error) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        {header}
+        <ErrorState title={t('Failed to load suppliers')} onRetry={() => suppliers.refetch()} />
+      </div>
+    )
+  }
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        {kpis.map((k) => (
-          <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg={k.tone.bg} fg={k.tone.fg} mono={k.mono} />
-        ))}
+  return (
+    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+      {header}
+
+      <div className="flex flex-wrap items-end gap-3">
+        <Search value={search} onChange={setSearch} placeholder={t('Search suppliers…')} className="w-60" />
+        <Select value={status} onChange={(e) => { setStatus(e.target.value as StatusFilter); setPage(1) }}>
+          <option value="all">{t('All statuses')}</option>
+          <option value="active">{t('Active')}</option>
+          <option value="inactive">{t('Inactive')}</option>
+        </Select>
       </div>
 
-      <Card className="rounded-2xl p-4 shadow-sm">
-        <h2 className="mb-3 mt-0 text-sm font-semibold text-heading">{t('Purchase orders sent to you')}</h2>
-        {data.purchaseOrders.length === 0 ? (
-          <EmptyState icon="ShoppingCart" title={t('No purchase orders yet')} description={t('Orders the workshop sends you appear here.')} />
-        ) : (
-          <DataTable
-            caption="Purchase orders sent to you"
-            columns={orderColumns}
-            rows={data.purchaseOrders}
-            rowKey={(o) => o.id}
-            mobileCard={(o) => (
-              <>
-                <MobileCardHeader title={o.code} trailing={<StatusBadge value={o.status} label={t(o.status)} />} />
-                <MobileCardRow label={t('Received')} value={`${o.receivedQty} / ${o.qty}`} />
-                <MobileCardRow label={t('Total')} value={formatSar(sarFrom(o.totalHalalas))} />
-              </>
-            )}
-          />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.id}
+        loading={suppliers.isLoading}
+        empty={<EmptyState icon="Store" title={t('No suppliers')} description={t('Suppliers will appear once they are registered.')} />}
+        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
+        mobileCard={(r) => (
+          <Card key={r.id} className="p-3">
+            <MobileCardHeader title={r.name} leading={<span dir="ltr" className="font-mono text-xs text-muted">{r.code}</span>} trailing={<StatusPill value={r.status} />} />
+            <MobileCardRow label={t('Contact')} value={r.contact ?? '—'} />
+            <MobileCardRow label={t('Phone')} value={r.contactPhone ?? '—'} />
+            <MobileCardRow label={t('Email')} value={r.contactEmail ?? '—'} />
+          </Card>
         )}
-      </Card>
-
-      <Card className="rounded-2xl p-4 shadow-sm">
-        <h2 className="mb-3 mt-0 text-sm font-semibold text-heading">{t('Open parts requests')}</h2>
-        {data.openRequests.length === 0 ? (
-          <EmptyState icon="FileQuestion" title={t('No open requests')} description={t('Parts requests addressed to you or broadcast to the network appear here.')} />
-        ) : (
-          <DataTable
-            caption="Open parts requests"
-            columns={requestColumns}
-            rows={data.openRequests}
-            rowKey={(r) => r.id}
-            mobileCard={(r) => (
-              <>
-                <MobileCardHeader title={r.partName} trailing={<StatusBadge value={r.status} label={t(r.status)} />} />
-                <MobileCardRow label={t('Request')} value={r.code} />
-                <MobileCardRow label={t('Qty')} value={String(r.qty)} />
-              </>
-            )}
-          />
-        )}
-      </Card>
-
-      <Card className="rounded-2xl p-4 shadow-sm">
-        <h2 className="mb-3 mt-0 text-sm font-semibold text-heading">{t('Your quotations')}</h2>
-        {data.quotations.length === 0 ? (
-          <EmptyState icon="Tag" title={t('No quotations yet')} description={t('Quotations you send on network requests appear here.')} />
-        ) : (
-          <DataTable
-            caption="Your quotations"
-            columns={quoteColumns}
-            rows={data.quotations}
-            rowKey={(q) => q.id}
-            mobileCard={(q) => (
-              <>
-                <MobileCardHeader title={q.code} trailing={<StatusBadge value={q.status} label={t(q.status)} />} />
-                <MobileCardRow label={t('Unit price')} value={formatSar(sarFrom(q.unitPriceHalalas))} />
-              </>
-            )}
-          />
-        )}
-      </Card>
-
-      <NotTrackedNote>
-        {t('Delivery performance is not shown: an order records when it was expected, but not when each delivery arrived, so an on-time rate would be invented.')}
-      </NotTrackedNote>
-    </>,
+      />
+    </div>
   )
 }

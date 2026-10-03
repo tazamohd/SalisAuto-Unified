@@ -23,9 +23,10 @@ import { ROLES, PERMS } from '@/data/generated/rbac'
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-/** Page header matching the design system's gradient-icon + heading pattern. */
-function PageHeader({ icon, title, subtitle }: { icon: string; title: string; subtitle: string }) {
-  const { t } = usePreferences()
+/** Page header matching the design system's gradient-icon + heading pattern.
+ *  Title and subtitle arrive already translated so every translation call in
+ *  this file is a string literal the Arabic gate can see. */
+function PageHeader({ icon, title, subtitle }: { icon: string; title: React.ReactNode; subtitle: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3">
       <div className="relative">
@@ -35,19 +36,18 @@ function PageHeader({ icon, title, subtitle }: { icon: string; title: string; su
         </div>
       </div>
       <div>
-        <h1 className="font-display text-[30px] font-black text-heading">{t(title)}</h1>
-        <p className="mt-0.5 text-[13px] text-muted">{t(subtitle)}</p>
+        <h1 className="font-display text-[30px] font-black text-heading">{title}</h1>
+        <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p>
       </div>
     </div>
   )
 }
 
 /** Section wrapper for pattern examples. */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  const { t } = usePreferences()
+function Section({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
     <Card className="p-5">
-      <h2 className="mb-4 text-lg font-bold text-heading">{t(title)}</h2>
+      <h2 className="mb-4 text-lg font-bold text-heading">{title}</h2>
       {children}
     </Card>
   )
@@ -78,18 +78,18 @@ export function UIListView() {
   }
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('ListView Pattern')}>
-      <PageHeader icon="List" title="ListView" subtitle="Vertical item lists with status indicators" />
-      <Section title="Basic List">
+      <PageHeader icon="List" title={t('ListView') } subtitle={t('Vertical item lists with status indicators')} />
+      <Section title={t('Basic List')}>
         <ul className="flex flex-col divide-y divide-border" role="list">
           {items.map(item => (
             <li key={item.id} className={`flex ${isMobile ? 'flex-col gap-2' : 'items-center justify-between'} py-3`}>
               <div className="flex items-center gap-3">
                 <span className="font-mono text-xs text-muted">{item.id}</span>
-                <span className="text-sm font-medium text-heading">{t(item.title)}</span>
+                <span className="text-sm font-medium text-heading">{item.title}</span>
               </div>
               <div className="flex items-center gap-3">
                 <Badge background={statusColors[item.status]?.[0] ?? ''} color={statusColors[item.status]?.[1] ?? ''}>
-                  {t(item.status)}
+                  {item.status}
                 </Badge>
                 <span className="text-xs text-muted">{item.date}</span>
               </div>
@@ -97,12 +97,12 @@ export function UIListView() {
           ))}
         </ul>
       </Section>
-      <Section title="Compact List">
+      <Section title={t('Compact List')}>
         <ul className="flex flex-col gap-2" role="list">
           {items.map(item => (
             <li key={item.id} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
               <Icon name="FileText" size={16} className="text-salis-blue" />
-              <span className="flex-1 text-sm text-body">{t(item.title)}</span>
+              <span className="flex-1 text-sm text-body">{item.title}</span>
               <Icon name="ChevronRight" size={14} className="text-muted" />
             </li>
           ))}
@@ -136,14 +136,14 @@ export function UITableView() {
           Overdue: ['var(--tint-blue)', 'var(--salis-blue)'],
         }
         const [bg, fg] = colors[r.status] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-        return <Badge background={bg} color={fg}>{t(r.status)}</Badge>
+        return <Badge background={bg} color={fg}>{r.status}</Badge>
       },
     },
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('TableView Pattern')}>
-      <PageHeader icon="Table" title="TableView" subtitle="Tabular data with sorting, filtering and pagination" />
-      <Section title="Standard Table">
+      <PageHeader icon="Table" title={t('TableView') } subtitle={t('Tabular data with sorting, filtering and pagination')} />
+      <Section title={t('Standard Table')}>
         <DataTable
           caption="Sample tabular data"
           columns={cols}
@@ -159,7 +159,7 @@ export function UITableView() {
                     Overdue: ['var(--tint-blue)', 'var(--salis-blue)'],
                   }
                   const [bg, fg] = colors[r.status] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-                  return <Badge background={bg} color={fg}>{t(r.status)}</Badge>
+                  return <Badge background={bg} color={fg}>{r.status}</Badge>
                 })()
               } />
               <MobileCardRow label={t('Customer')} value={r.customer} />
@@ -187,15 +187,15 @@ export function UICardView() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('CardView Pattern')}>
-      <PageHeader icon="LayoutGrid" title="CardView" subtitle="Grid layout with cards for visual scanning" />
-      <Section title="Item Cards">
+      <PageHeader icon="LayoutGrid" title={t('CardView') } subtitle={t('Grid layout with cards for visual scanning')} />
+      <Section title={t('Item Cards')}>
         <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-2 lg:grid-cols-4'}`}>
           {cards.map(c => (
             <Card key={c.id} className="flex flex-col items-center gap-3 p-5 text-center">
               <span className="flex rounded-xl bg-salis-gradient p-3 text-white shadow-[0_10px_15px_-3px_rgba(10,94,215,.25)]">
                 <Icon name={c.icon} size={24} />
               </span>
-              <h2 className="text-sm font-bold text-heading">{t(c.title)}</h2>
+              <h2 className="text-sm font-bold text-heading">{c.title}</h2>
               <span className="font-mono text-xs text-muted">{c.sku}</span>
               <span className="text-2xl font-black text-salis-blue">{c.qty}</span>
               <span className="text-xs text-muted">{t('in stock')}</span>
@@ -222,17 +222,17 @@ export function UITimelineView() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('TimelineView Pattern')}>
-      <PageHeader icon="GitBranch" title="TimelineView" subtitle="Sequential progress through workflow stages" />
-      <Section title="Job Card Timeline">
+      <PageHeader icon="GitBranch" title={t('TimelineView') } subtitle={t('Sequential progress through workflow stages')} />
+      <Section title={t('Job Card Timeline')}>
         <Timeline steps={steps} />
       </Section>
-      <Section title="Horizontal Timeline">
+      <Section title={t('Horizontal Timeline')}>
         <div className="flex items-center gap-1 overflow-x-auto py-2">
           {steps.map((s, i) => (
             <div key={s.label} className="flex items-center gap-1">
               <div className={`flex flex-col items-center gap-1 rounded-lg px-3 py-2 ${s.done ? 'bg-salis-blue/[.08]' : 'bg-inset'}`}>
                 <Icon name={s.icon} size={16} className={s.done ? 'text-salis-blue' : 'text-muted'} />
-                <span className={`whitespace-nowrap text-xs font-medium ${s.done ? 'text-salis-blue' : 'text-muted'}`}>{t(s.label)}</span>
+                <span className={`whitespace-nowrap text-xs font-medium ${s.done ? 'text-salis-blue' : 'text-muted'}`}>{s.label}</span>
               </div>
               {i < steps.length - 1 && <Icon name="ChevronRight" size={14} className="flex-shrink-0 text-muted" />}
             </div>
@@ -259,18 +259,18 @@ export function UICalendarView() {
   }
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('CalendarView Pattern')}>
-      <PageHeader icon="Calendar" title="CalendarView" subtitle="Date-based scheduling and event visualization" />
-      <Section title="Month View">
+      <PageHeader icon="Calendar" title={t('CalendarView') } subtitle={t('Date-based scheduling and event visualization')} />
+      <Section title={t('Month View')}>
         <div className={`grid ${isMobile ? 'grid-cols-7 gap-1' : 'grid-cols-7 gap-2'}`}>
           {days.map(d => (
-            <div key={d} className="py-1 text-center text-xs font-semibold text-muted">{t(d)}</div>
+            <div key={d} className="py-1 text-center text-xs font-semibold text-muted">{d}</div>
           ))}
           {Array.from({ length: 31 }, (_, i) => i + 1).map(day => (
             <div key={day} className="flex min-h-[48px] flex-col rounded-lg border border-border p-1">
               <span className="text-xs text-body">{day}</span>
               {events[day]?.map(ev => (
                 <span key={ev.label} className="mt-0.5 truncate rounded px-1 text-[10px] font-medium text-white" style={{ background: ev.color }}>
-                  {isMobile ? '' : t(ev.label)}
+                  {isMobile ? '' : ev.label}
                 </span>
               ))}
             </div>
@@ -296,19 +296,19 @@ export function UIKanbanView() {
   const colColors = ['rgba(10,94,215,.08)', 'rgba(249,115,22,.08)', 'rgba(100,116,139,.08)', 'rgba(10,94,215,.05)']
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('KanbanView Pattern')}>
-      <PageHeader icon="Columns" title="KanbanView" subtitle="Drag-and-drop board for workflow management" />
+      <PageHeader icon="Columns" title={t('KanbanView') } subtitle={t('Drag-and-drop board for workflow management')} />
       <div className={`flex gap-4 ${isMobile ? 'flex-col' : 'overflow-x-auto'}`}>
         {columns.map((col, ci) => (
           <Card key={col.title} className="flex min-w-[220px] flex-1 flex-col p-4" style={{ background: colColors[ci] }}>
             <div className="mb-3 flex items-center gap-2">
               <Icon name={col.icon} size={16} className="text-salis-blue" />
-              <h2 className="text-sm font-bold text-heading">{t(col.title)}</h2>
+              <h2 className="text-sm font-bold text-heading">{col.title}</h2>
               <Badge background="var(--tint-blue)" color="var(--salis-blue)">{col.items.length}</Badge>
             </div>
             <div className="flex flex-col gap-2">
               {col.items.map(item => (
                 <Card key={item} className="cursor-pointer p-3 transition-shadow hover:shadow-md">
-                  <p className="text-sm text-body">{t(item)}</p>
+                  <p className="text-sm text-body">{item}</p>
                 </Card>
               ))}
             </div>
@@ -332,7 +332,7 @@ export function UIMapView() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('MapView Pattern')}>
-      <PageHeader icon="Map" title="MapView" subtitle="Geographic visualization of locations and assets" />
+      <PageHeader icon="Map" title={t('MapView') } subtitle={t('Geographic visualization of locations and assets')} />
       <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-3'}`}>
         <Card className="col-span-1 flex flex-col gap-3 p-4 lg:col-span-2">
           <CardHeader icon="MapPin" title={t('Service Locations')} />
@@ -349,11 +349,11 @@ export function UIMapView() {
           {locations.map(loc => (
             <div key={loc.name} className="flex flex-col gap-1 rounded-lg border border-border p-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-heading">{t(loc.name)}</span>
+                <span className="text-sm font-medium text-heading">{loc.name}</span>
                 <Badge
                   background={loc.status === 'Open' ? 'var(--tint-blue)' : 'var(--tint-neutral)'}
                   color={loc.status === 'Open' ? 'var(--salis-blue)' : 'var(--text-muted)'}
-                >{t(loc.status)}</Badge>
+                >{loc.status}</Badge>
               </div>
               <span className="text-xs text-muted">{loc.address}</span>
               <span className="text-xs text-body">{t('Active Jobs')}: {loc.jobs}</span>
@@ -381,14 +381,14 @@ export function UICharts() {
   const max = Math.max(...barData.map(d => d.value))
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Charts Pattern')}>
-      <PageHeader icon="BarChart3" title="Charts" subtitle="Data visualization components for analytics" />
+      <PageHeader icon="BarChart3" title={t('Charts') } subtitle={t('Data visualization components for analytics')} />
       <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}`}>
-        <Section title="Horizontal Bar Chart">
+        <Section title={t('Horizontal Bar Chart')}>
           <div className="flex flex-col gap-3">
             {barData.map((d, i) => (
               <div key={d.label} className="flex flex-col gap-1.5">
                 <div className="flex items-baseline justify-between text-[13px]">
-                  <span className="text-body">{t(d.label)}</span>
+                  <span className="text-body">{d.label}</span>
                   <span className="font-semibold text-heading">{d.value}</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-inset">
@@ -398,7 +398,7 @@ export function UICharts() {
             ))}
           </div>
         </Section>
-        <Section title="Donut Chart">
+        <Section title={t('Donut Chart')}>
           <div className="flex flex-col items-center gap-4">
             <div className="relative h-[180px] w-[180px]">
               <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
@@ -426,14 +426,14 @@ export function UICharts() {
               {barData.map((d, i) => (
                 <div key={d.label} className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: CHART_COLORS[i] }} />
-                  <span className="text-xs text-body">{t(d.label)}</span>
+                  <span className="text-xs text-body">{d.label}</span>
                 </div>
               ))}
             </div>
           </div>
         </Section>
       </div>
-      <Section title="KPI Tiles">
+      <Section title={t('KPI Tiles')}>
         <div className={`grid gap-4 ${isMobile ? 'grid-cols-2' : 'grid-cols-4'}`}>
           {[
             { label: 'Revenue', value: 'SAR 125K', icon: 'TrendingUp', delta: '+12%' },
@@ -443,7 +443,7 @@ export function UICharts() {
           ].map(k => (
             <Card key={k.label} className="p-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted">{t(k.label)}</span>
+                <span className="text-xs font-medium text-muted">{k.label}</span>
                 <Icon name={k.icon} size={16} className="text-salis-blue" />
               </div>
               <p className="mt-2 font-display text-xl font-black text-heading">{k.value}</p>
@@ -470,8 +470,8 @@ export function UIActivityFeed() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('ActivityFeed Pattern')}>
-      <PageHeader icon="Activity" title="ActivityFeed" subtitle="Real-time event stream for system activity" />
-      <Section title="Recent Activity">
+      <PageHeader icon="Activity" title={t('ActivityFeed') } subtitle={t('Real-time event stream for system activity')} />
+      <Section title={t('Recent Activity')}>
         <div className="flex flex-col divide-y divide-border">
           {activities.map((a, i) => (
             <div key={i} className="flex items-start gap-3 py-3">
@@ -480,10 +480,10 @@ export function UIActivityFeed() {
               </span>
               <div className="flex-1">
                 <p className="text-sm text-body">
-                  <span className="font-semibold text-heading">{a.user}</span>{' '}{t(a.action)}{' '}
+                  <span className="font-semibold text-heading">{a.user}</span>{' '}{a.action}{' '}
                   <span className="font-mono text-xs text-salis-blue">{a.target}</span>
                 </p>
-                <span className="text-xs text-muted">{t(a.time)}</span>
+                <span className="text-xs text-muted">{a.time}</span>
               </div>
             </div>
           ))}
@@ -505,8 +505,8 @@ export function UIComments() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Comments Pattern')}>
-      <PageHeader icon="MessageSquare" title="Comments" subtitle="Threaded discussion and internal notes" />
-      <Section title="Job Card Comments">
+      <PageHeader icon="MessageSquare" title={t('Comments') } subtitle={t('Threaded discussion and internal notes')} />
+      <Section title={t('Job Card Comments')}>
         <div className="flex flex-col gap-4">
           {comments.map((c, i) => (
             <div key={i} className="flex gap-3">
@@ -517,7 +517,7 @@ export function UIComments() {
                   <PatternLabel text={c.role} />
                   <span className="ms-auto text-xs text-muted">{c.time}</span>
                 </div>
-                <p className="mt-1.5 text-sm text-body">{t(c.text)}</p>
+                <p className="mt-1.5 text-sm text-body">{c.text}</p>
               </div>
             </div>
           ))}
@@ -541,8 +541,8 @@ export function UIAttachments() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Attachments Pattern')}>
-      <PageHeader icon="Paperclip" title="Attachments" subtitle="File upload, preview and management" />
-      <Section title="Attached Files">
+      <PageHeader icon="Paperclip" title={t('Attachments') } subtitle={t('File upload, preview and management')} />
+      <Section title={t('Attached Files')}>
         <div className={`grid gap-3 ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}`}>
           {files.map(f => (
             <div key={f.name} className="flex items-center gap-3 rounded-lg border border-border p-3">
@@ -558,7 +558,7 @@ export function UIAttachments() {
           ))}
         </div>
       </Section>
-      <Section title="Upload Zone">
+      <Section title={t('Upload Zone')}>
         <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-border py-10">
           <Icon name="Upload" size={32} className="text-muted" />
           <p className="text-sm font-medium text-heading">{t('Drag files here or click to upload')}</p>
@@ -586,17 +586,17 @@ export function UIMediaGallery() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('MediaGallery Pattern')}>
-      <PageHeader icon="Image" title="MediaGallery" subtitle="Photo and video gallery with lightbox preview" />
-      <Section title="Inspection Photos">
+      <PageHeader icon="Image" title={t('MediaGallery') } subtitle={t('Photo and video gallery with lightbox preview')} />
+      <Section title={t('Inspection Photos')}>
         <div className={`grid gap-3 ${isMobile ? 'grid-cols-2' : 'grid-cols-3'}`}>
           {images.map(img => (
             <div key={img.id} className="group relative aspect-square overflow-hidden rounded-xl bg-inset">
               <div className="flex h-full flex-col items-center justify-center gap-2 text-muted">
                 <Icon name="Camera" size={24} />
-                <span className="text-xs">{t(img.label)}</span>
+                <span className="text-xs">{img.label}</span>
               </div>
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[rgba(0,0,0,.6)] to-transparent p-3 opacity-0 transition-opacity group-hover:opacity-100">
-                <p className="text-xs font-medium text-white">{t(img.label)}</p>
+                <p className="text-xs font-medium text-white">{img.label}</p>
                 <p className="text-[10px] text-white/70">{img.date}</p>
               </div>
             </div>
@@ -619,14 +619,14 @@ export function UIMessages() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Messages Pattern')}>
-      <PageHeader icon="MessageCircle" title="Messages" subtitle="Real-time chat and messaging interface" />
-      <Section title="Conversation">
+      <PageHeader icon="MessageCircle" title={t('Messages') } subtitle={t('Real-time chat and messaging interface')} />
+      <Section title={t('Conversation')}>
         <div className="flex flex-col gap-3">
           {messages.map((m, i) => (
             <div key={i} className={`flex ${m.from === 'staff' ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${m.from === 'staff' ? 'bg-salis-gradient text-white' : 'border border-border bg-card'}`}>
                 <p className="text-xs font-semibold opacity-80">{m.name}</p>
-                <p className="mt-1 text-sm">{t(m.text)}</p>
+                <p className="mt-1 text-sm">{m.text}</p>
                 <p className="mt-1 text-[10px] opacity-60">{m.time}</p>
               </div>
             </div>
@@ -650,18 +650,18 @@ export function UIAdvancedFilters() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('AdvancedFilters Pattern')}>
-      <PageHeader icon="SlidersHorizontal" title="AdvancedFilters" subtitle="Complex multi-criteria filtering interface" />
-      <Section title="Filter Panel">
+      <PageHeader icon="SlidersHorizontal" title={t('AdvancedFilters') } subtitle={t('Complex multi-criteria filtering interface')} />
+      <Section title={t('Filter Panel')}>
         <div className={`flex gap-4 ${isMobile ? 'flex-col' : ''}`}>
           {filters.map(f => (
             <div key={f.label} className="flex-1">
               <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                <Icon name={f.icon} size={12} /> {t(f.label)}
+                <Icon name={f.icon} size={12} /> {f.label}
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {f.options.map((opt, i) => (
                   <span key={opt} className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${i === 0 ? 'border-salis-blue bg-salis-blue/[.08] text-salis-blue' : 'border-border text-body hover:border-salis-blue'}`}>
-                    {t(opt)}
+                    {opt}
                   </span>
                 ))}
               </div>
@@ -669,7 +669,7 @@ export function UIAdvancedFilters() {
           ))}
         </div>
       </Section>
-      <Section title="Active Filters">
+      <Section title={t('Active Filters')}>
         <div className="flex flex-wrap items-center gap-2">
           <Badge background="var(--tint-blue)" color="var(--salis-blue)">
             {t('Status')}: {t('Active')} <span className="ms-1 cursor-pointer opacity-60">&times;</span>
@@ -701,8 +701,8 @@ export function UIImportCenter() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('ImportCenter Pattern')}>
-      <PageHeader icon="Upload" title="ImportCenter" subtitle="Bulk data import with validation and mapping" />
-      <Section title="Import Source">
+      <PageHeader icon="Upload" title={t('ImportCenter') } subtitle={t('Bulk data import with validation and mapping')} />
+      <Section title={t('Import Source')}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {importFormats.map(f => (
             <Card key={f.format} className="cursor-pointer p-4 transition-shadow hover:shadow-md">
@@ -712,14 +712,14 @@ export function UIImportCenter() {
                 </span>
                 <div>
                   <p className="text-sm font-bold text-heading">{f.format}</p>
-                  <p className="text-xs text-muted">{t(f.desc)}</p>
+                  <p className="text-xs text-muted">{f.desc}</p>
                 </div>
               </div>
             </Card>
           ))}
         </div>
       </Section>
-      <Section title="Import History">
+      <Section title={t('Import History')}>
         <div className="flex flex-col divide-y divide-border">
           {history.map(h => (
             <div key={h.file} className="flex items-center justify-between py-3">
@@ -730,7 +730,7 @@ export function UIImportCenter() {
               <Badge
                 background={h.status === 'Completed' ? 'var(--tint-blue)' : 'var(--tint-orange)'}
                 color={h.status === 'Completed' ? 'var(--salis-blue)' : 'var(--salis-orange)'}
-              >{t(h.status)}</Badge>
+              >{h.status}</Badge>
             </div>
           ))}
         </div>
@@ -752,8 +752,8 @@ export function UIExportCenter() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('ExportCenter Pattern')}>
-      <PageHeader icon="Download" title="ExportCenter" subtitle="Data export with format options and scheduling" />
-      <Section title="Export Options">
+      <PageHeader icon="Download" title={t('ExportCenter') } subtitle={t('Data export with format options and scheduling')} />
+      <Section title={t('Export Options')}>
         <div className={`grid gap-3 ${isMobile ? 'grid-cols-1' : 'grid-cols-3'}`}>
           {exportOptions.map(opt => (
             <Card key={opt.label} className="flex items-center gap-3 p-4">
@@ -761,15 +761,15 @@ export function UIExportCenter() {
                 <Icon name={opt.icon} size={20} />
               </span>
               <div className="flex-1">
-                <p className="text-sm font-bold text-heading">{t(opt.label)}</p>
-                <p className="text-xs text-muted">{t(opt.desc)}</p>
+                <p className="text-sm font-bold text-heading">{opt.label}</p>
+                <p className="text-xs text-muted">{opt.desc}</p>
               </div>
               <Button variant="outline" size="sm">{t('Export')}</Button>
             </Card>
           ))}
         </div>
       </Section>
-      <Section title="Scheduled Exports">
+      <Section title={t('Scheduled Exports')}>
         <div className="flex flex-col gap-2">
           {[
             { name: 'Daily Revenue Report', schedule: 'Every day at 8:00 AM', format: 'PDF' },
@@ -779,8 +779,8 @@ export function UIExportCenter() {
               <div className="flex items-center gap-3">
                 <Icon name="Clock" size={16} className="text-salis-blue" />
                 <div>
-                  <p className="text-sm font-medium text-heading">{t(s.name)}</p>
-                  <p className="text-xs text-muted">{t(s.schedule)}</p>
+                  <p className="text-sm font-medium text-heading">{s.name}</p>
+                  <p className="text-xs text-muted">{s.schedule}</p>
                 </div>
               </div>
               <PatternLabel text={s.format} />
@@ -800,8 +800,8 @@ export function UIFormValidation() {
   const isMobile = useIsMobile()
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('FormValidation Pattern')}>
-      <PageHeader icon="FormInput" title="FormValidation" subtitle="Inline validation, error states and field rules" />
-      <Section title="Field States">
+      <PageHeader icon="FormInput" title={t('FormValidation') } subtitle={t('Inline validation, error states and field rules')} />
+      <Section title={t('Field States')}>
         <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}`}>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ref-default-field" className="text-xs font-medium text-muted">{t('Default Field')}</label>
@@ -822,7 +822,7 @@ export function UIFormValidation() {
           </div>
         </div>
       </Section>
-      <Section title="Validation Summary">
+      <Section title={t('Validation Summary')}>
         <div className="rounded-lg border border-salis-orange bg-salis-orange/[.06] p-3">
           <div className="flex items-center gap-2">
             <Icon name="AlertCircle" size={16} className="text-salis-orange" />
@@ -852,15 +852,15 @@ export function UIEmptyStates() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('EmptyStates Pattern')}>
-      <PageHeader icon="Inbox" title="EmptyStates" subtitle="Meaningful placeholders when no data exists" />
+      <PageHeader icon="Inbox" title={t('EmptyStates') } subtitle={t('Meaningful placeholders when no data exists')} />
       <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-3'}`}>
         {examples.map(ex => (
           <Card key={ex.title} className="p-6">
             <EmptyState
               icon={ex.icon}
-              title={t(ex.title)}
-              description={t(ex.desc)}
-              action={<Button variant="outline" size="sm"><Icon name="Plus" size={14} /> {t(ex.action)}</Button>}
+              title={ex.title}
+              description={ex.desc}
+              action={<Button variant="outline" size="sm"><Icon name="Plus" size={14} /> {ex.action}</Button>}
             />
           </Card>
         ))}
@@ -877,19 +877,19 @@ export function UILoadingStates() {
   const isMobile = useIsMobile()
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('LoadingStates Pattern')}>
-      <PageHeader icon="Loader" title="LoadingStates" subtitle="Progress indicators and skeleton placeholders" />
+      <PageHeader icon="Loader" title={t('LoadingStates') } subtitle={t('Progress indicators and skeleton placeholders')} />
       <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}`}>
-        <Section title="Linear Progress">
+        <Section title={t('Linear Progress')}>
           <Loading label="Loading job cards..." />
         </Section>
-        <Section title="Inline Loading">
+        <Section title={t('Inline Loading')}>
           <div className="flex flex-col gap-3">
             <Loading label="Fetching data..." inline />
             <Loading label="Saving changes..." inline />
           </div>
         </Section>
       </div>
-      <Section title="Skeleton Placeholders">
+      <Section title={t('Skeleton Placeholders')}>
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <Skeleton className="h-10 w-10 rounded-full" />
@@ -917,7 +917,7 @@ export function UIModalsCRUD() {
   const { t } = usePreferences()
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('CRUD Modals Pattern')}>
-      <PageHeader icon="PlusCircle" title="Modals: CRUD" subtitle="Create, read, update and delete dialog patterns" />
+      <PageHeader icon="PlusCircle" title={t('Modals: CRUD') } subtitle={t('Create, read, update and delete dialog patterns')} />
       <div className="grid gap-4 sm:grid-cols-2">
         {[
           { title: 'Add Customer', icon: 'UserPlus', fields: ['Full Name', 'Phone Number', 'Email', 'National ID'] },
@@ -927,7 +927,7 @@ export function UIModalsCRUD() {
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <div className="flex items-center gap-2">
                 <Icon name={modal.icon} size={18} className="text-salis-blue" />
-                <h2 className="text-base font-bold text-heading">{t(modal.title)}</h2>
+                <h2 className="text-base font-bold text-heading">{modal.title}</h2>
               </div>
               <Icon name="X" size={16} className="cursor-pointer text-muted" />
             </div>
@@ -936,8 +936,8 @@ export function UIModalsCRUD() {
                 const fieldId = `ref-${modal.title.toLowerCase().replace(/\s+/g, '-')}-${f.toLowerCase().replace(/\s+/g, '-')}`
                 return (
                   <div key={f} className="flex flex-col gap-1">
-                    <label htmlFor={fieldId} className="text-xs font-medium text-muted">{t(f)}</label>
-                    <Input id={fieldId} placeholder={`${t('Enter')} ${t(f).toLowerCase()}...`} inputSize="md" />
+                    <label htmlFor={fieldId} className="text-xs font-medium text-muted">{f}</label>
+                    <Input id={fieldId} placeholder={t('Enter value...')} inputSize="md" />
                   </div>
                 )
               })}
@@ -965,19 +965,19 @@ export function UIModalsLifecycle() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Lifecycle Modals Pattern')}>
-      <PageHeader icon="RotateCcw" title="Modals: Lifecycle" subtitle="Status transitions and workflow stage dialogs" />
-      <Section title="Stage Transition Cards">
+      <PageHeader icon="RotateCcw" title={t('Modals: Lifecycle') } subtitle={t('Status transitions and workflow stage dialogs')} />
+      <Section title={t('Stage Transition Cards')}>
         <div className="grid gap-4 sm:grid-cols-3">
           {stages.map(s => (
             <Card key={s.label} className="p-5 text-center">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-salis-gradient text-white">
                 <Icon name={s.icon} size={24} />
               </span>
-              <h2 className="mt-3 text-sm font-bold text-heading">{t(s.label)}</h2>
+              <h2 className="mt-3 text-sm font-bold text-heading">{s.label}</h2>
               <div className="mt-2 flex items-center justify-center gap-2 text-xs text-muted">
-                <Badge background="var(--tint-neutral)" color="var(--text-muted)">{t(s.from)}</Badge>
+                <Badge background="var(--tint-neutral)" color="var(--text-muted)">{s.from}</Badge>
                 <Icon name="ArrowRight" size={12} />
-                <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t(s.to)}</Badge>
+                <Badge background="var(--tint-blue)" color="var(--salis-blue)">{s.to}</Badge>
               </div>
               <Button variant="outline" size="sm" className="mt-3">{t('Confirm Transition')}</Button>
             </Card>
@@ -1000,15 +1000,15 @@ export function UIModalsStatus() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Status Modals Pattern')}>
-      <PageHeader icon="Info" title="Modals: Status" subtitle="Confirmation, success and warning dialog patterns" />
+      <PageHeader icon="Info" title={t('Modals: Status') } subtitle={t('Confirmation, success and warning dialog patterns')} />
       <div className="grid gap-4 sm:grid-cols-3">
         {statusModals.map(m => (
           <Card key={m.title} className="flex flex-col items-center p-6 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-full" style={{ background: m.bg }}>
               <Icon name={m.icon} size={28} style={{ color: m.color }} />
             </span>
-            <h2 className="mt-3 text-base font-bold text-heading">{t(m.title)}</h2>
-            <p className="mt-1 text-sm text-muted">{t(m.desc)}</p>
+            <h2 className="mt-3 text-base font-bold text-heading">{m.title}</h2>
+            <p className="mt-1 text-sm text-muted">{m.desc}</p>
             <Button variant="primary" size="sm" className="mt-4">{t('OK')}</Button>
           </Card>
         ))}
@@ -1029,8 +1029,8 @@ export function UIModalsActions() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Actions Modals Pattern')}>
-      <PageHeader icon="Zap" title="Modals: Actions" subtitle="Task-specific action dialogs and confirmations" />
-      <Section title="Action Cards">
+      <PageHeader icon="Zap" title={t('Modals: Actions') } subtitle={t('Task-specific action dialogs and confirmations')} />
+      <Section title={t('Action Cards')}>
         <div className="grid gap-3 sm:grid-cols-3">
           {actions.map(a => (
             <Card key={a.title} className="flex flex-col p-5">
@@ -1038,9 +1038,9 @@ export function UIModalsActions() {
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-salis-gradient text-white">
                   <Icon name={a.icon} size={20} />
                 </span>
-                <h2 className="text-sm font-bold text-heading">{t(a.title)}</h2>
+                <h2 className="text-sm font-bold text-heading">{a.title}</h2>
               </div>
-              <p className="mt-2 flex-1 text-xs text-muted">{t(a.desc)}</p>
+              <p className="mt-2 flex-1 text-xs text-muted">{a.desc}</p>
               <div className="mt-4 flex justify-end gap-2">
                 <Button variant="ghost" size="sm">{t('Cancel')}</Button>
                 <Button variant="primary" size="sm">{t('Confirm')}</Button>
@@ -1060,8 +1060,8 @@ export function UIModalsData() {
   const { t } = usePreferences()
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Data Modals Pattern')}>
-      <PageHeader icon="Database" title="Modals: Data" subtitle="Data preview, detail view and selection dialogs" />
-      <Section title="Record Preview">
+      <PageHeader icon="Database" title={t('Modals: Data') } subtitle={t('Data preview, detail view and selection dialogs')} />
+      <Section title={t('Record Preview')}>
         <Card className="max-w-md">
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <h2 className="text-base font-bold text-heading">{t('Vehicle Details')}</h2>
@@ -1073,14 +1073,14 @@ export function UIModalsData() {
               ['License Plate', 'ABC 1234'], ['VIN', '1HGCG5655WA044216'], ['Color', 'Silver'],
             ].map(([label, value]) => (
               <div key={label} className="flex items-center justify-between">
-                <span className="text-xs text-muted">{t(label)}</span>
+                <span className="text-xs text-muted">{label}</span>
                 <span className="text-sm font-medium text-heading">{value}</span>
               </div>
             ))}
           </div>
         </Card>
       </Section>
-      <Section title="Selection List">
+      <Section title={t('Selection List')}>
         <Card className="max-w-md">
           <div className="border-b border-border px-4 py-3">
             <Input placeholder={t('Search...')} icon={<Icon name="Search" size={16} className="text-muted" />} inputSize="sm" />
@@ -1091,7 +1091,7 @@ export function UIModalsData() {
                 <span className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${i === 0 ? 'border-salis-blue bg-salis-blue' : 'border-border'}`}>
                   {i === 0 && <Icon name="Check" size={12} className="text-white" />}
                 </span>
-                <span className="text-sm text-body">{t(item)}</span>
+                <span className="text-sm text-body">{item}</span>
               </div>
             ))}
           </div>
@@ -1108,9 +1108,9 @@ export function UIModalsCapture() {
   const { t } = usePreferences()
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Capture Modals Pattern')}>
-      <PageHeader icon="Camera" title="Modals: Capture" subtitle="Photo capture, signature and barcode scanning dialogs" />
+      <PageHeader icon="Camera" title={t('Modals: Capture') } subtitle={t('Photo capture, signature and barcode scanning dialogs')} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Section title="Photo Capture">
+        <Section title={t('Photo Capture')}>
           <Card className="p-5">
             <div className="flex aspect-video flex-col items-center justify-center rounded-xl bg-inset">
               <Icon name="Camera" size={40} className="text-muted" />
@@ -1122,7 +1122,7 @@ export function UIModalsCapture() {
             </div>
           </Card>
         </Section>
-        <Section title="Signature Pad">
+        <Section title={t('Signature Pad')}>
           <Card className="p-5">
             <div className="flex aspect-video flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-card">
               <Icon name="PenTool" size={32} className="text-muted" />
@@ -1135,7 +1135,7 @@ export function UIModalsCapture() {
           </Card>
         </Section>
       </div>
-      <Section title="Barcode Scanner">
+      <Section title={t('Barcode Scanner')}>
         <Card className="mx-auto max-w-sm p-5 text-center">
           <div className="flex aspect-square flex-col items-center justify-center rounded-xl bg-inset">
             <Icon name="ScanLine" size={48} className="text-salis-blue" />
@@ -1179,10 +1179,10 @@ export function FlowSpec() {
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Flow Specification')}>
-      <PageHeader icon="GitBranch" title="Flow Specification" subtitle="Cross-screen workflow specifications" />
+      <PageHeader icon="GitBranch" title={t('Flow Specification') } subtitle={t('Cross-screen workflow specifications')} />
       {flows.map(flow => (
         <Card key={flow.name} className="p-5">
-          <CardHeader icon={flow.icon} title={t(flow.name)} />
+          <CardHeader icon={flow.icon} title={flow.name} />
           <div className="mt-4 flex flex-col gap-4">
             <div>
               <h2 className="mb-2 text-sm font-semibold text-heading">{t('Workflow Steps')}</h2>
@@ -1190,7 +1190,7 @@ export function FlowSpec() {
                 {flow.steps.map((step, i) => (
                   <div key={step} className="flex items-center gap-1">
                     <span className="whitespace-nowrap rounded-full bg-salis-blue/[.08] px-3 py-1 text-xs font-medium text-salis-blue">
-                      {t(step)}
+                      {step}
                     </span>
                     {i < flow.steps.length - 1 && <Icon name="ChevronRight" size={12} className="flex-shrink-0 text-muted" />}
                   </div>
@@ -1203,7 +1203,7 @@ export function FlowSpec() {
                 <ul className="flex flex-col gap-1">
                   {flow.triggers.map(tr => (
                     <li key={tr} className="flex items-center gap-2 text-sm text-body">
-                      <Icon name="Zap" size={12} className="text-salis-orange" /> {t(tr)}
+                      <Icon name="Zap" size={12} className="text-salis-orange" /> {tr}
                     </li>
                   ))}
                 </ul>
@@ -1213,7 +1213,7 @@ export function FlowSpec() {
                 <ul className="flex flex-col gap-1">
                   {flow.notifications.map(n => (
                     <li key={n} className="flex items-center gap-2 text-sm text-body">
-                      <Icon name="Bell" size={12} className="text-salis-blue" /> {t(n)}
+                      <Icon name="Bell" size={12} className="text-salis-blue" /> {n}
                     </li>
                   ))}
                 </ul>
@@ -1229,6 +1229,17 @@ export function FlowSpec() {
 // ---------------------------------------------------------------------------
 // 27. Index (Documentation)
 // ---------------------------------------------------------------------------
+const groupText = (t: (key: string) => string, group: string) => {
+  switch (group) {
+    case 'UI Patterns': return t('UI Patterns')
+    case 'Customer App': return t('Customer App')
+    case 'Parts Network': return t('Parts Network')
+    case 'Public Portal': return t('Public Portal')
+    case 'Procurement': return t('Procurement')
+    default: return group
+  }
+}
+
 export function ScreenIndex() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
@@ -1264,7 +1275,7 @@ export function ScreenIndex() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Screen Index')}>
-      <PageHeader icon="BookOpen" title="Screen Index" subtitle={`${SCREENS.length} screens across ${Object.keys(groups).length} modules`} />
+      <PageHeader icon="BookOpen" title={t('Screen Index')} subtitle={t('Screen Index Subtitle')} />
       <Card className="p-4">
         <Input
           placeholder={t('Search screens...')}
@@ -1277,7 +1288,7 @@ export function ScreenIndex() {
         {Object.entries(filtered as Record<string, typeof SCREENS[number][]>).sort(([a], [b]) => a.localeCompare(b)).map(([group, screens]) => (
           <Card key={group} className="p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-bold text-heading">{t(group)}</h2>
+              <h2 className="text-base font-bold text-heading">{groupText(t, group)}</h2>
               <Badge background="var(--tint-blue)" color="var(--salis-blue)">{screens.length}</Badge>
             </div>
             <div className={`grid gap-2 ${isMobile ? 'grid-cols-1' : 'grid-cols-2 lg:grid-cols-3'}`}>
@@ -1314,6 +1325,17 @@ export function RBACSpec() {
   const ACTION_LABELS: Record<string, string> = {
     v: 'View', c: 'Create', e: 'Edit', d: 'Delete', a: 'Approve', x: 'Export',
   }
+  const actionLabel = (key: string) => {
+    switch (key) {
+      case 'v': return t('View')
+      case 'c': return t('Create')
+      case 'e': return t('Edit')
+      case 'd': return t('Delete')
+      case 'a': return t('Approve')
+      case 'x': return t('Export')
+      default: return key
+    }
+  }
   const ACTION_COLORS: Record<string, [string, string]> = {
     v: ['var(--tint-blue)', 'var(--salis-blue)'],
     c: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
@@ -1325,10 +1347,10 @@ export function RBACSpec() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('RBAC Specification')}>
-      <PageHeader icon="Shield" title="RBAC Specification" subtitle={`${ROLES.length} roles, ${modules.length} modules, 6 actions`} />
+      <PageHeader icon="Shield" title={t('RBAC Specification')} subtitle={t('RBAC Specification Subtitle')} />
 
       {/* Role overview */}
-      <Section title="Roles">
+      <Section title={t('Roles')}>
         <div className={`grid gap-3 ${isMobile ? 'grid-cols-1' : 'grid-cols-2 lg:grid-cols-3'}`}>
           {ROLES.map(role => (
             <div key={role.id} className="flex items-center gap-3 rounded-lg border border-border p-3">
@@ -1398,16 +1420,16 @@ export function RBACSpec() {
       </Card>
 
       {/* Action legend */}
-      <Section title="Action Legend">
+      <Section title={t('Action Legend')}>
         <div className="flex flex-wrap gap-3">
-          {Object.entries(ACTION_LABELS).map(([key, label]) => {
+          {Object.entries(ACTION_LABELS).map(([key]) => {
             const [bg, fg] = ACTION_COLORS[key] ?? ['var(--tint-neutral)', 'var(--text-muted)']
             return (
               <div key={key} className="flex items-center gap-2">
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded text-xs font-bold" style={{ background: bg, color: fg }}>
                   {key}
                 </span>
-                <span className="text-sm text-body">{t(label)}</span>
+                <span className="text-sm text-body">{actionLabel(key)}</span>
               </div>
             )
           })}

@@ -12,11 +12,11 @@
 
 # Domain — Reporting and analytics
 
-**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 16 screens, 4 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 11 screens, 45 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
 
 
 ## Actors
@@ -46,10 +46,51 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/bi/reports/heatmap` | execreports:v | explicit | — | 1 |
-| GET | `/api/v1/bi/reports/kpis` | execreports:v | explicit | — | 1 |
-| GET | `/api/v1/bi/reports/overview` | execreports:v | explicit | — | 1 |
-| GET | `/api/v1/bi/reports/profit` | execreports:v | explicit | — | 1 |
+| GET | `/api/v1/bi/dashboard-widgets` | execreports:v | generated | — | 2 |
+| POST | `/api/v1/bi/dashboard-widgets` | execreports:c | generated | — | 2 |
+| DELETE | `/api/v1/bi/dashboard-widgets/:id` | execreports:d | generated | — | **0** |
+| GET | `/api/v1/bi/dashboard-widgets/:id` | execreports:v | generated | — | **0** |
+| PATCH | `/api/v1/bi/dashboard-widgets/:id` | execreports:e | generated | — | **0** |
+| GET | `/api/v1/bi/dashboard-widgets/:id/history` | execreports:v | explicit | — | **0** |
+| POST | `/api/v1/bi/dashboard-widgets/bulk-delete` | execreports:d | generated | — | **0** |
+| POST | `/api/v1/bi/dashboard-widgets/bulk-update` | execreports:e | generated | — | **0** |
+| GET | `/api/v1/bi/dashboard-widgets/export` | execreports:x | generated | — | **0** |
+| GET | `/api/v1/bi/heatmaps` | execreports:v | generated | — | 1 |
+| POST | `/api/v1/bi/heatmaps` | execreports:c | generated | — | 1 |
+| DELETE | `/api/v1/bi/heatmaps/:id` | execreports:d | generated | — | **0** |
+| GET | `/api/v1/bi/heatmaps/:id` | execreports:v | generated | — | **0** |
+| PATCH | `/api/v1/bi/heatmaps/:id` | execreports:e | generated | — | **0** |
+| GET | `/api/v1/bi/heatmaps/:id/history` | execreports:v | explicit | — | **0** |
+| POST | `/api/v1/bi/heatmaps/bulk-delete` | execreports:d | generated | — | **0** |
+| POST | `/api/v1/bi/heatmaps/bulk-update` | execreports:e | generated | — | **0** |
+| GET | `/api/v1/bi/heatmaps/export` | execreports:x | generated | — | **0** |
+| GET | `/api/v1/bi/insights` | execreports:v | generated | — | 1 |
+| POST | `/api/v1/bi/insights` | execreports:c | generated | — | 1 |
+| DELETE | `/api/v1/bi/insights/:id` | execreports:d | generated | — | **0** |
+| GET | `/api/v1/bi/insights/:id` | execreports:v | generated | — | **0** |
+| PATCH | `/api/v1/bi/insights/:id` | execreports:e | generated | — | **0** |
+| GET | `/api/v1/bi/insights/:id/history` | execreports:v | explicit | — | **0** |
+| POST | `/api/v1/bi/insights/bulk-delete` | execreports:d | generated | — | **0** |
+| POST | `/api/v1/bi/insights/bulk-update` | execreports:e | generated | — | **0** |
+| GET | `/api/v1/bi/insights/export` | execreports:x | generated | — | **0** |
+| GET | `/api/v1/bi/kpi-snapshots` | execreports:v | generated | — | 1 |
+| POST | `/api/v1/bi/kpi-snapshots` | execreports:c | generated | — | 1 |
+| DELETE | `/api/v1/bi/kpi-snapshots/:id` | execreports:d | generated | — | **0** |
+| GET | `/api/v1/bi/kpi-snapshots/:id` | execreports:v | generated | — | **0** |
+| PATCH | `/api/v1/bi/kpi-snapshots/:id` | execreports:e | generated | — | **0** |
+| GET | `/api/v1/bi/kpi-snapshots/:id/history` | execreports:v | explicit | — | **0** |
+| POST | `/api/v1/bi/kpi-snapshots/bulk-delete` | execreports:d | generated | — | **0** |
+| POST | `/api/v1/bi/kpi-snapshots/bulk-update` | execreports:e | generated | — | **0** |
+| GET | `/api/v1/bi/kpi-snapshots/export` | execreports:x | generated | — | **0** |
+| GET | `/api/v1/bi/profit-analysis` | execreports:v | generated | — | 1 |
+| POST | `/api/v1/bi/profit-analysis` | execreports:c | generated | — | 1 |
+| DELETE | `/api/v1/bi/profit-analysis/:id` | execreports:d | generated | — | **0** |
+| GET | `/api/v1/bi/profit-analysis/:id` | execreports:v | generated | — | **0** |
+| PATCH | `/api/v1/bi/profit-analysis/:id` | execreports:e | generated | — | **0** |
+| GET | `/api/v1/bi/profit-analysis/:id/history` | execreports:v | explicit | — | **0** |
+| POST | `/api/v1/bi/profit-analysis/bulk-delete` | execreports:d | generated | — | **0** |
+| POST | `/api/v1/bi/profit-analysis/bulk-update` | execreports:e | generated | — | **0** |
+| GET | `/api/v1/bi/profit-analysis/export` | execreports:x | generated | — | **0** |
 
 ## Business rules
 
@@ -74,14 +115,10 @@ _No lifecycle in the contract belongs to this domain._
 | D-ReportsAnalytics | `/reports-analytics` | app | yes | yes | yes | yes | verified | yes |
 | D-SalesReports | `/sales-reports` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopReports | `/workshop-reports` | app | yes | yes | yes | yes | verified | yes |
-| F-129 | `/business-intelligence` | app | yes | yes | — | — | verified | yes |
-| F-130 | `/business-intelligence-dashboard` | app | yes | yes | — | — | verified | yes |
-| F-131 | `/business-heatmaps` | app | yes | yes | — | — | verified | yes |
-| F-132 | `/profit-analysis` | app | yes | yes | — | — | verified | yes |
-| F-133 | `/kpi-dashboard` | app | yes | yes | — | — | verified | yes |
 
 ## Known gaps in this domain
 
+- **35 of 45 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence
@@ -89,7 +126,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/bi-reports.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

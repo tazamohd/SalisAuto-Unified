@@ -35,10 +35,6 @@ export type CannedJobCreate = z.infer<typeof cannedJobCreate>
  *  edit, not a creation-time choice. */
 export const cannedJobUpdate = cannedJobCreate.partial().extend({
   active: z.boolean().optional(),
-  /** Offer (or withdraw) the package in the customer app's marketplace
-   *  (BLK-013 wave 2, pack AG). Unpublished is the default: `r_self` on
-   *  `canned_jobs` shows a customer only active, published packages. */
-  customerVisible: z.boolean().optional(),
 })
 export type CannedJobUpdate = z.infer<typeof cannedJobUpdate>
 
@@ -48,7 +44,6 @@ export const cannedJobRow = appRow({
   category: z.string().nullable(),
   description: z.string().nullable(),
   active: z.boolean(),
-  customerVisible: z.boolean(),
   /** Sum of the lines' `qty × unitPriceHalalas` (`computeInvoiceTotals`'s
    *  `subtotalHalalas`) — the pre-tax list price. VAT is not this catalog's
    *  business; it is added once a copy of these lines lands on a real

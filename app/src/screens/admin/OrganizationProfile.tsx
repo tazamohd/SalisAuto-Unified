@@ -9,7 +9,6 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { organizationProfile, type OrgTaxProfile } from '@/data/repository'
-import { errorMessage } from './admin-shared'
 
 /** The organization's legal profile — name, Arabic name, VAT and CR numbers —
  *  recorded through `PATCH /organization` (BLK-013 wave 2, pack AH), mounted
@@ -141,4 +140,8 @@ function ProfileField({ label, value, mono }: { label: string; value: string | n
       </dd>
     </div>
   )
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }

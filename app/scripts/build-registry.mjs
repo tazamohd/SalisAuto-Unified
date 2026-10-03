@@ -28,7 +28,6 @@ import { execFileSync } from 'node:child_process'
 import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
 import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
-import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
@@ -567,8 +566,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
@@ -580,17 +579,6 @@ const REPORT_HOOK_ENDPOINT = {
   TimesheetSummary: 'hr/reports/timesheet-summary',
   AiUsageSummary: 'ai/reports/usage-summary',
   SupportQueueSummary: 'support/reports/queue-summary',
-  /* BLK-013 wave 2 — pack AA (Finance/BI): screens/accounting/useFinanceStatements.ts
-   * and screens/bi/useBiReports.ts. */
-  FinancialStatements: 'accounting/reports/statements',
-  CashFlow: 'accounting/reports/cash-flow',
-  AccountActivity: 'accounting/reports/account-activity',
-  Budgets: 'budgets',
-  BiOverview: 'bi/reports/overview',
-  ProfitReport: 'bi/reports/profit',
-  BusinessHeatmap: 'bi/reports/heatmap',
-  KpiReport: 'bi/reports/kpis',
-  CustomerValue: 'crm/reports/customer-value',
   // ── BLK-013 wave 2 · pack AC ── (hooks in screens/workshop-ops/useWorkshopOps.ts)
   BayBoard: 'workshop/bays/board',
   QcResults: 'workshop/qc/results',
@@ -1728,19 +1716,8 @@ for (const e of entries) {
    * screen is honest because a CI gate would fail if it drifted from the
    * project it describes, not because a server returned it. */
   const verifiedBuildContent = e.name === 'Native.Android' || e.name === 'Native.iOS'
-  /* `Sales-Guide` (BLK-013 wave 2, pack AG) is a training handbook for
-   * service advisors — the stages of a service sale, suggested answers to
-   * objections, links to the real tools. Its reference screen
-   * (project/spec-shots/235-Sales-Guide.png) shows fixed guidance and no
-   * record of anything: nothing is created, no customer or figure appears,
-   * so there is no collection it could read even in principle. It used to
-   * render a GapCard waiting for a `salesGuide` collection that would only
-   * ever have held the same fixed text. Named, like the entries above, rather
-   * than a rule a fabricated screen could fall into by accident; the screen
-   * itself claims no statistic (see its docblock). */
-  const guideContent = e.name === 'Sales-Guide'
   const contentSurface =
-    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent || guideContent
+    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent
   const noBackend = isHonestGap(e.name, e.route)
   if (product && rendered && !e.dataBacked && !contentSurface && !noBackend) f.push('MOCK_ONLY')
   if (product && rendered && !e.dataBacked && contentSurface) f.push('CONTENT_ONLY')
@@ -2209,6 +2186,25 @@ const rotationLog = fs.existsSync(rotationLogPath)
   : []
 const patsRotationConfirmed = rotationLog.some((r) => r.id === 'BLK-003')
 
+/** BLK-013's per-screen inventory: every registry entry that still carries
+ *  NO_BACKEND. Written into BLOCKERS.json so agents, the dashboard and the
+ *  release-gate evidence can list the 42 (or whatever the count is) rather
+ *  than only cite a total. Cleared per screen as each collection lands. */
+const noBackendScreens = entries
+  .filter((e) => (e.flags ?? []).includes('NO_BACKEND'))
+  .map((e) => ({
+    screenId: e.screenId,
+    name: e.name,
+    title: e.title,
+    route: e.route,
+    surface: e.surface,
+    module: e.module ?? null,
+    domain: e.domain ?? null,
+    purpose: e.purpose ?? null,
+    owner: e.owner ?? null,
+  }))
+  .sort((a, b) => (a.route || '').localeCompare(b.route || '') || a.screenId.localeCompare(b.screenId))
+
 const blockers = [
   totals.placeholder && { id: 'BLK-001', severity: 'BLOCKER', title: `${totals.placeholder} product routes render PendingScreen`,
     detail: 'Violates the no-placeholder rule. Cleared only when every PRODUCT entry renders a real component.', owner: '01', wave: 'W2' },
@@ -2219,7 +2215,11 @@ const blockers = [
   totals.mockOnly && { id: 'BLK-004', severity: 'CRITICAL', title: `${totals.mockOnly} rendered capabilities are mock-only`,
     detail: 'They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands.', owner: '05', wave: 'W2' },
   totals.noBackend && { id: 'BLK-013', severity: 'HIGH', title: `${totals.noBackend} rendered capabilities have no backend collection yet`,
-    detail: 'They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.', owner: '05', wave: 'W3' },
+    detail: 'They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.',
+    owner: '05', wave: 'W3',
+    inventorySource: 'project-control/MASTER_REGISTRY.json flags:NO_BACKEND',
+    inventoryCount: noBackendScreens.length,
+    screens: noBackendScreens },
   totals.untested && { id: 'BLK-005', severity: 'CRITICAL', title: `${totals.untested} product capabilities have no route check`,
     detail: 'Route coverage is generated from this registry once the test harness lands.', owner: '07', wave: 'W1' },
   totals.renderedWithoutAssertion && { id: 'BLK-012', severity: 'HIGH',
@@ -2313,10 +2313,6 @@ export const REGISTRY: readonly RegistryEntry[] = ${JSON.stringify(
   })), null, 2)}
 `))
 
-/* BLK-013 wave 2 — pack AH: Globalization Layer's translation coverage, which
- * needs the source and the dictionaries and so can only be measured here. */
-outputs.push(write(path.join(APP, 'src/data/generated/i18n-coverage.ts'), renderI18nCoverage(computeI18nCoverage(APP))))
-
 // ── documents ────────────────────────────────────────────────────────────────
 
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0)
@@ -2386,6 +2382,16 @@ outputs.push(write(path.join(DOCS, 'MASTER_GAP_REPORT.md'),
     'Computed from the registry. Every line is a query, not an opinion.') +
   `\n## Open blockers\n\n| ID | Severity | Title | Owner | Wave |\n|---|---|---|---|---|\n` +
   blockers.map((b) => `| ${b.id} | ${b.severity} | ${b.title} | ${b.owner} | ${b.wave} |`).join('\n') +
+  `\n\n## BLK-013 — screens with no backend collection\n\n` +
+  `${noBackendScreens.length} product screens render an honest gap state (` +
+  '`NO_BACKEND`) because no collection exists for them yet. ' +
+  'Full inventory is also on `project-control/BLOCKERS.json` under `BLK-013.screens`.\n\n' +
+  (noBackendScreens.length
+    ? '| Screen ID | Name | Route | Surface | Module | Domain | Purpose |\n|---|---|---|---|---|---|---|\n' +
+      noBackendScreens.map((s) =>
+        `| ${s.screenId} | ${s.name} | \`${s.route ?? '—'}\` | ${s.surface} | ${s.module ?? '—'} | ${s.domain ?? '—'} | ${(s.purpose ?? '—').replace(/\|/g, '\\|')} |`,
+      ).join('\n')
+    : '_None — every product screen has a backend collection._') +
   `\n\n## Flags across the inventory\n\n| Flag | Count | Meaning |\n|---|---|---|\n` +
   Object.entries(flagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([f, n]) => `| ${f} | ${n} | ${FLAG_MEANINGS[f] ?? '—'} |`).join('\n') +

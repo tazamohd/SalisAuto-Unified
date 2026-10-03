@@ -10,10 +10,19 @@
 
 # API — customers
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 20 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-03 · 29 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer/ltv` | customers:v | token | `customerLtv` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customer/ltv` | customers:c | token | `customerLtv` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/customer/ltv/:id` | customers:d | token | `customerLtv` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customer/ltv/:id` | customers:v | token | `customerLtv` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/customer/ltv/:id` | customers:e | token | `customerLtv` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customer/ltv/:id/history` | customers:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/customer/ltv/bulk-delete` | customers:d | token | `customerLtv` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customer/ltv/bulk-update` | customers:e | token | `customerLtv` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customer/ltv/export` | customers:x | token | `customerLtv` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customers` | customers:v | token | `customers` | — | 18 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/customers` | customers:c | token | `customers` | — | 18 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/customers/:id` | customers:d | token | `customers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -41,5 +50,6 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | customers | `/customers` | `name`, `phone`, `email` | `name`, `phone`, `totalSpentHalalas`, `vehicleCount`, `createdAt` | `type`, `fleetId` | createdAt asc | yes |
 | fleets | `/fleets` | `name`, `contactName` | `name`, `vehicleCount`, `contractValueHalalas`, `renewalDate`, `createdAt` | `contractStatus`, `contractType` | createdAt asc | yes |
+| customerLtv | `/customer/ltv` | `customerName`, `customerId` | `customerName`, `totalRevenueHalalas`, `visitCount`, `ltvSegment`, `churnRisk`, `createdAt` | `ltvSegment`, `churnRisk` | totalRevenueHalalas desc | yes |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

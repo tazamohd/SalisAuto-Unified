@@ -13,20 +13,6 @@
  *  back.
  */
 import * as T from './generated/tables'
-import type {
-  CalibrationEquipmentRow,
-  CalibrationRecordRow,
-  CalibrationStatus,
-  ComplianceObligationRow,
-  ComplianceSummary,
-  ContractRow,
-  ContractsSummary,
-  NonconformityRow,
-  QualitySummary,
-  SafetyIncidentRow,
-  SafetySummary,
-  WasteDisposalRow,
-} from './compliance-types'
 
 /* ------------------------------------------------------------------- types */
 
@@ -801,28 +787,6 @@ export interface PurchaseOrderRow extends EntityMeta {
   expectedAt: string | null
   submittedBy: string | null
   approvedBy: string | null
-  /** When it was approved and when its last line arrived (BLK-013 wave 2) —
-   *  derived from the transitions server-side, never sent. */
-  approvedAt?: string | null
-  receivedAt?: string | null
-}
-
-/** An auto-reorder rule, as `GET /reorder-rules` presents it (BLK-013 wave 2,
- *  pack AB). One live rule per part; writable through the collection under
- *  `inventory`. `pausedAt`, `lastTriggeredAt` and `lastRequisitionId` are the
- *  server's — derived from the lifecycle and the evaluation, never sent. The
- *  part's stock and whether the rule is due are joined by
- *  `procurementInsights.reorderStatus()`, not carried here. */
-export interface ReorderRuleRow extends EntityMeta {
-  partId: string
-  reorderPoint: number
-  reorderQty: number
-  preferredSupplierId: string | null
-  status: 'active' | 'paused'
-  pausedAt: string | null
-  lastTriggeredAt: string | null
-  lastRequisitionId: string | null
-  notes: string | null
 }
 
 /** A purchase-order line, as `GET /procurement/purchase-orders/:id/lines`
@@ -1223,7 +1187,6 @@ export interface Repository {
   suppliers: Collection<SupplierRow>
   requisitions: Collection<RequisitionRow>
   purchaseOrders: Collection<PurchaseOrderRow>
-  reorderRules: Collection<ReorderRuleRow>
   equipmentWarranties: Collection<EquipmentWarrantyRow>
   notifications: Collection<NotificationRow>
   dashboardWidgets: Collection<DashboardWidgetPrefRow>
@@ -1248,14 +1211,6 @@ export interface Repository {
   diagParts: Collection<WithMeta<(typeof T.DIAG_PARTS)[number]>>
   diagLabour: Collection<WithMeta<(typeof T.DIAG_LABOUR)[number]>>
   diagCopies: Collection<WithMeta<(typeof T.DIAG_COPIES)[number]>>
-  /* Compliance registers (BLK-013 wave 2, pack AF) — `./compliance-types`. */
-  complianceObligations: Collection<ComplianceObligationRow>
-  qualityNonconformities: Collection<NonconformityRow>
-  wasteDisposals: Collection<WasteDisposalRow>
-  safetyIncidents: Collection<SafetyIncidentRow>
-  calibrationEquipment: Collection<CalibrationEquipmentRow>
-  calibrationRecords: Collection<CalibrationRecordRow>
-  contracts: Collection<ContractRow>
   // ── BLK-013 wave 2 · pack AD ──
   vinDecodes: Collection<VinDecodeRow>
   towProviders: Collection<TowProviderRow>
@@ -1296,6 +1251,55 @@ export interface Repository {
   performanceCriteria: Collection<PerformanceCriterionRow>
   performanceReviews: Collection<PerformanceReviewRow>
   /* ── end pack U ── */
+  /* ── BLK-013 pack V: NS3 procurement & inventory ── */
+  automatedReordering: Collection<ReorderRuleRow>
+  shipments: Collection<ShipmentRow>
+  partsNetworkQuotes: Collection<PartsNetworkQuoteRow>
+  purchaseTasks: Collection<PurchaseTaskRow>
+  vendorSupplierPortal: Collection<SupplierRow>
+  /* ── end pack V ── */
+  /* ── NS4: finance, reporting, BI ── */
+  budgetManagement: Collection<BudgetRow>
+  capitalManagement: Collection<CapitalAssetRow>
+  cashFlowStatement: Collection<CashFlowEntryRow>
+  lossAccount: Collection<LossEntryRow>
+  profitAnalysis: Collection<ProfitReportRow>
+  businessHeatmaps: Collection<HeatmapCellRow>
+  businessIntelligence: Collection<BiInsightRow>
+  businessIntelligenceDashboard: Collection<BiDashboardWidgetRow>
+  kPIDashboard: Collection<KpiSnapshotRow>
+  portalActivity: Collection<PortalActivityRow>
+  procurementReports: Collection<ProcurementReportRow>
+  /* ── end NS4 ── */
+  /* ── NS5: customer, portal, CRM, quality, compliance ── */
+  clientProfiles: Collection<ClientProfileRow>
+  clientReminders: Collection<ClientReminderRow>
+  clientReviewChat: Collection<ClientReviewChatRow>
+  customerLtv: Collection<CustomerLtvRow>
+  isoQuality: Collection<IsoQualityRow>
+  qualityControl: Collection<QualityControlRow>
+  technicianPerformance: Collection<TechnicianPerformanceRow>
+  technicianDocs: Collection<TechnicianDocRow>
+  technicianParts: Collection<TechnicianPartRow>
+  technicianSoftware: Collection<TechnicianSoftwareRow>
+  complianceManagement: Collection<ComplianceManagementRow>
+  environmentalCompliance: Collection<EnvironmentalComplianceRow>
+  /* ── end NS5 ── */
+
+  /* ── NS6: advanced pricing, partners, workflow, integrations ── */
+  contractManagement: Collection<ContractManagementRow>
+  dynamicPricing: Collection<DynamicPricingRow>
+  emergingTechnologies: Collection<EmergingTechnologiesRow>
+  equipmentCalibration: Collection<EquipmentCalibrationRow>
+  intelligentPriceOptimizer: Collection<IntelligentPriceOptimizerRow>
+  nextGenTechnologies: Collection<NextGenTechnologiesRow>
+  partnersCurrentAccount: Collection<PartnersCurrentAccountRow>
+  partsMarketplace: Collection<PartsMarketplaceRow>
+  portalCommunications: Collection<PortalCommunicationsRow>
+  safetyIncidents: Collection<SafetyIncidentsRow>
+  workflowBuilder: Collection<WorkflowBuilderRow>
+  partsAvailability: Collection<PartsAvailabilityRow>
+  /* ── end NS6 ── */
 }
 
 export type CollectionKey = keyof Repository
@@ -1350,7 +1354,6 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   suppliers: 'procurement/suppliers',
   requisitions: 'procurement/requisitions',
   purchaseOrders: 'procurement/purchase-orders',
-  reorderRules: 'reorder-rules',
   equipmentWarranties: 'equipment-warranties',
   notifications: 'notifications',
   dashboardWidgets: 'dashboard-widgets',
@@ -1373,13 +1376,6 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   diagParts: 'diagnostics/parts',
   diagLabour: 'diagnostics/labour',
   diagCopies: 'diagnostics/copies',
-  complianceObligations: 'compliance/obligations',
-  qualityNonconformities: 'quality/nonconformities',
-  wasteDisposals: 'environment/waste-disposals',
-  safetyIncidents: 'safety/incidents',
-  calibrationEquipment: 'quality/calibration/equipment',
-  calibrationRecords: 'quality/calibration/records',
-  contracts: 'contracts',
   // ── BLK-013 wave 2 · pack AD ──
   vinDecodes: 'vin/decodes',
   towProviders: 'towing/providers',
@@ -1420,6 +1416,55 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   performanceCriteria: 'performance/criteria',
   performanceReviews: 'performance-reviews',
   /* ── end pack U ── */
+  /* ── BLK-013 pack V: NS3 procurement & inventory ── */
+  automatedReordering: 'inventory/reorder-rules',
+  shipments: 'procurement/shipments',
+  partsNetworkQuotes: 'procurement/network-quotes',
+  purchaseTasks: 'procurement/tasks',
+  vendorSupplierPortal: 'portal/suppliers',
+  /* ── end pack V ── */
+  /* ── NS4: finance, reporting, BI ── */
+  budgetManagement: 'finance/budgets',
+  capitalManagement: 'finance/capital-assets',
+  cashFlowStatement: 'finance/cash-flow',
+  lossAccount: 'finance/loss-entries',
+  profitAnalysis: 'bi/profit-analysis',
+  businessHeatmaps: 'bi/heatmaps',
+  businessIntelligence: 'bi/insights',
+  businessIntelligenceDashboard: 'bi/dashboard-widgets',
+  kPIDashboard: 'bi/kpi-snapshots',
+  portalActivity: 'portal/activity',
+  procurementReports: 'procurement/reports',
+  /* ── end NS4 ── */
+  /* ── NS5: customer, portal, CRM, quality, compliance ── */
+  clientProfiles: 'customer/profiles',
+  clientReminders: 'customer/reminders',
+  clientReviewChat: 'customer/reviews',
+  customerLtv: 'customer/ltv',
+  isoQuality: 'quality/iso',
+  qualityControl: 'quality/control',
+  technicianPerformance: 'technician/performance',
+  technicianDocs: 'technician/docs',
+  technicianParts: 'technician/parts',
+  technicianSoftware: 'technician/software',
+  complianceManagement: 'compliance/management',
+  environmentalCompliance: 'compliance/environmental',
+  /* ── end NS5 ── */
+
+  /* ── NS6: advanced pricing, partners, workflow, integrations ── */
+  contractManagement: 'accounting/contracts',
+  dynamicPricing: 'parts/dynamic-pricing',
+  emergingTechnologies: 'emerging/technologies',
+  equipmentCalibration: 'compliance/equipment-calibration',
+  intelligentPriceOptimizer: 'ai/price-optimizer',
+  nextGenTechnologies: 'emerging/next-gen',
+  partnersCurrentAccount: 'accounting/partners-account',
+  partsMarketplace: 'parts/marketplace',
+  portalCommunications: 'portals/communications',
+  safetyIncidents: 'compliance/safety-incidents',
+  workflowBuilder: 'admin/workflow-builder',
+  partsAvailability: 'parts/availability',
+  /* ── end NS6 ── */
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1802,11 +1847,6 @@ export const mockRepository: Repository = {
   suppliers: fixture<SupplierRow>([]),
   requisitions: fixture<RequisitionRow>([]),
   purchaseOrders: fixture<PurchaseOrderRow>([]),
-  /* No design fixture — auto-reorder rules are new (BLK-013 wave 2). Empty:
-   * a reorder point is a figure a person records against a real part, and the
-   * evaluation that acts on it needs a server, so the demo build shows no
-   * rules rather than invented ones. */
-  reorderRules: fixture<ReorderRuleRow>([]),
   /* No design fixture — equipment warranties are new (BLK-004). Unlike
    * `cannedJobs`/`declinedJobs`, a warranty is born from a plain create on
    * this same collection rather than a bespoke route, so `fixture()`'s
@@ -1846,6 +1886,55 @@ export const mockRepository: Repository = {
   partsNetworkRequests: fixture<PartsNetworkRequestRow>([]),
   partsNetworkQuotations: fixture<PartsNetworkQuotationRow>([]),
   partsNetworkOrders: fixture<PartsNetworkOrderRow>([]),
+  /* ── BLK-013 pack V: NS3 procurement & inventory ── */
+  automatedReordering: fixture<ReorderRuleRow>([]),
+  shipments: fixture<ShipmentRow>([]),
+  partsNetworkQuotes: fixture<PartsNetworkQuoteRow>([]),
+  purchaseTasks: fixture<PurchaseTaskRow>([]),
+  vendorSupplierPortal: fixture<SupplierRow>([]),
+  /* ── end pack V ── */
+  /* ── NS4: finance, reporting, BI ── */
+  budgetManagement: fixture<BudgetRow>([]),
+  capitalManagement: fixture<CapitalAssetRow>([]),
+  cashFlowStatement: fixture<CashFlowEntryRow>([]),
+  lossAccount: fixture<LossEntryRow>([]),
+  profitAnalysis: fixture<ProfitReportRow>([]),
+  businessHeatmaps: fixture<HeatmapCellRow>([]),
+  businessIntelligence: fixture<BiInsightRow>([]),
+  businessIntelligenceDashboard: fixture<BiDashboardWidgetRow>([]),
+  kPIDashboard: fixture<KpiSnapshotRow>([]),
+  portalActivity: fixture<PortalActivityRow>([]),
+  procurementReports: fixture<ProcurementReportRow>([]),
+  /* ── end NS4 ── */
+  /* ── NS5: customer, portal, CRM, quality, compliance ── */
+  clientProfiles: fixture<ClientProfileRow>([]),
+  clientReminders: fixture<ClientReminderRow>([]),
+  clientReviewChat: fixture<ClientReviewChatRow>([]),
+  customerLtv: fixture<CustomerLtvRow>([]),
+  isoQuality: fixture<IsoQualityRow>([]),
+  qualityControl: fixture<QualityControlRow>([]),
+  technicianPerformance: fixture<TechnicianPerformanceRow>([]),
+  technicianDocs: fixture<TechnicianDocRow>([]),
+  technicianParts: fixture<TechnicianPartRow>([]),
+  technicianSoftware: fixture<TechnicianSoftwareRow>([]),
+  complianceManagement: fixture<ComplianceManagementRow>([]),
+  environmentalCompliance: fixture<EnvironmentalComplianceRow>([]),
+  /* ── end NS5 ── */
+
+  /* ── NS6: advanced pricing, partners, workflow, integrations ── */
+  contractManagement: fixture<ContractManagementRow>([]),
+  dynamicPricing: fixture<DynamicPricingRow>([]),
+  emergingTechnologies: fixture<EmergingTechnologiesRow>([]),
+  equipmentCalibration: fixture<EquipmentCalibrationRow>([]),
+  intelligentPriceOptimizer: fixture<IntelligentPriceOptimizerRow>([]),
+  nextGenTechnologies: fixture<NextGenTechnologiesRow>([]),
+  partnersCurrentAccount: fixture<PartnersCurrentAccountRow>([]),
+  partsMarketplace: fixture<PartsMarketplaceRow>([]),
+  portalCommunications: fixture<PortalCommunicationsRow>([]),
+  safetyIncidents: fixture<SafetyIncidentsRow>([]),
+  workflowBuilder: fixture<WorkflowBuilderRow>([]),
+  partsAvailability: fixture<PartsAvailabilityRow>([]),
+  /* ── end NS6 ── */
   receipts: fixture(T.RECEIPTS),
   departments: fixture(T.DEPARTMENTS),
   aiAgents: fixture(T.AI_AGENTS),
@@ -1868,21 +1957,6 @@ export const mockRepository: Repository = {
   diagParts: fixture(T.DIAG_PARTS),
   diagLabour: fixture(T.DIAG_LABOUR),
   diagCopies: fixture(T.DIAG_COPIES),
-  /* No design fixture — the compliance registers are new (BLK-013 wave 2,
-   * pack AF) and the server seeds none of them, because every row is a record
-   * a person makes and a seeded one would be an invented compliance history.
-   * Empty, for the reason `notifications` is: `tests/repository-swap.test.ts`
-   * compares these with the live rows. The generic create/update genuinely
-   * works against them in a demo build (session-local), which is what the
-   * component tests exercise; the derived flags and the summaries need the
-   * server, and the screens say so rather than computing them here. */
-  complianceObligations: fixture<ComplianceObligationRow>([]),
-  qualityNonconformities: fixture<NonconformityRow>([]),
-  wasteDisposals: fixture<WasteDisposalRow>([]),
-  safetyIncidents: fixture<SafetyIncidentRow>([]),
-  calibrationEquipment: fixture<CalibrationEquipmentRow>([]),
-  calibrationRecords: fixture<CalibrationRecordRow>([]),
-  contracts: fixture<ContractRow>([]),
   // ── BLK-013 wave 2 · pack AD ──
   /* Empty rather than invented: no design fixture carries a VIN decode, a tow
    * request, a tow operator or an estimate video, and a fabricated one would be
@@ -3663,6 +3737,35 @@ export const organizationApi: OrganizationApi | null = API_URL
   ? createOrganizationApi(API_URL)
   : null
 
+/** The organization's own profile: `GET /organization` to read it, `PATCH
+ *  /organization` (`admin:e`) to record its name and registration numbers. */
+export interface OrganizationProfilePatch {
+  name?: string
+  nameAr?: string | null
+  vatNumber?: string | null
+  crNumber?: string | null
+}
+
+export interface OrganizationProfileApi {
+  profile(): Promise<OrgTaxProfile>
+  saveProfile(patch: OrganizationProfilePatch): Promise<OrgTaxProfile>
+}
+
+export function createOrganizationProfileApi(baseUrl: string): OrganizationProfileApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async profile() {
+      return request<OrgTaxProfile>(`${root}/organization`)
+    },
+    async saveProfile(patch) {
+      return request<OrgTaxProfile>(`${root}/organization`, { method: 'PATCH', body: JSON.stringify(patch) })
+    },
+  }
+}
+
+/** Null on the fixtures: a fixture build has no organization row to edit. */
+export const organizationProfile: OrganizationProfileApi | null = API_URL ? createOrganizationProfileApi(API_URL) : null
+
 /** The security policy this deployment actually enforces (BLK-004), read from
  *  `GET /security/summary` rather than the six hand-picked literals
  *  `SecuritySettings` used to show. `passwordMinLength` / `loginMaxAttempts` /
@@ -3761,297 +3864,6 @@ export function createPartsNetworkApi(baseUrl: string): PartsNetworkApi {
 
 export const partsNetwork: PartsNetworkApi | null = API_URL ? createPartsNetworkApi(API_URL) : null
 
-/* ------------------------------------------ procurement insights (BLK-013 wave 2, pack AB)
- *
- * The server-derived read models behind the Purchase-Agent Tasks / Delivery /
- * Tracking / Price-Compare / Reports screens, Parts Availability, and the
- * auto-reorder status and evaluation (`server/src/routes/procurement-reports.ts`,
- * `server/src/routes/reorder.ts`). Every count and total is aggregated over the
- * caller's whole RLS scope on the server (§A10) — the client never sums a page.
- * Live only, `null` on the fixtures: a task list, a lead time or a drafted
- * requisition invented locally would be the fabrication this seam refuses. */
-
-export type ProcurementTaskKind =
-  | 'submit_requisition'
-  | 'approve_requisition'
-  | 'raise_purchase_order'
-  | 'approve_purchase_order'
-  | 'receive_purchase_order'
-  | 'chase_quotations'
-  | 'compare_quotations'
-
-export interface ProcurementTaskItem {
-  refId: string
-  ref: string
-  title: string
-  qty: number | null
-  amountHalalas: number | null
-  raisedAt: string | null
-  dueAt: string | null
-  overdue: boolean
-  canAct: boolean
-  pendingQuotations: number | null
-}
-
-export interface ProcurementTasks {
-  asOf: string
-  networkIncluded: boolean
-  total: number
-  groups: { kind: ProcurementTaskKind; count: number; truncated: boolean; items: ProcurementTaskItem[] }[]
-}
-
-export interface DeliveryOrder {
-  _id: string
-  code: string
-  supplierName: string
-  status: PurchaseOrderRow['status']
-  orderedAt: string | null
-  approvedAt: string | null
-  expectedAt: string | null
-  receivedAt: string | null
-  createdAt: string | null
-  totalHalalas: number
-  orderedQty: number
-  receivedQty: number
-  lineCount: number
-  overdue: boolean
-}
-
-export interface DeliveryNetworkOrder {
-  _id: string
-  code: string
-  memberName: string
-  partName: string
-  qty: number
-  status: PartsNetworkOrderRow['status']
-  trackingRef: string | null
-  expectedAt: string | null
-  shippedAt: string | null
-  receivedAt: string | null
-  createdAt: string | null
-  overdue: boolean
-}
-
-export interface ProcurementDeliveries {
-  asOf: string
-  view: 'open' | 'all'
-  counts: {
-    awaitingApproval: number
-    awaitingDelivery: number
-    partiallyReceived: number
-    received: number
-    closed: number
-    overdue: number
-    noExpectedDate: number
-  }
-  orders: DeliveryOrder[]
-  truncated: boolean
-  networkIncluded: boolean
-  networkOrders: DeliveryNetworkOrder[]
-}
-
-export interface ProcurementSummary {
-  range: { from: string | null; to: string | null }
-  timeZone: string
-  committed: { orders: number; subtotalHalalas: number; taxHalalas: number; totalHalalas: number }
-  draftsExcluded: { orders: number; totalHalalas: number }
-  bySupplier: { supplierId: string | null; supplierName: string; orders: number; totalHalalas: number }[]
-  byMonth: { month: string; orders: number; totalHalalas: number }[]
-  leadTime: {
-    samples: number
-    avgMinutes: number | null
-    receivedWithoutOrderDate: number
-    bySupplier: {
-      supplierId: string | null
-      supplierName: string
-      samples: number
-      avgMinutes: number
-      minMinutes: number
-      maxMinutes: number
-    }[]
-  }
-  networkIncluded: boolean
-  network: {
-    orders: number
-    totalHalalas: number
-    byMember: { memberId: string | null; memberName: string; orders: number; totalHalalas: number }[]
-  } | null
-  savingsTracked: boolean
-}
-
-export interface PriceCompareQuotation {
-  _id: string
-  code: string
-  memberName: string
-  unitPriceHalalas: number
-  qtyAvailable: number
-  leadTimeDays: number | null
-  condition: PartsNetworkQuotationRow['condition']
-  warrantyMonths: number | null
-  status: PartsNetworkQuotationRow['status']
-  coversQty: boolean
-  lowest: boolean
-}
-
-export interface PriceCompareRequest {
-  _id: string
-  code: string
-  partName: string
-  partSku: string | null
-  partNumber: string | null
-  qty: number
-  status: PartsNetworkRequestRow['status']
-  urgency: PartsNetworkRequestRow['urgency']
-  neededBy: string | null
-  lastPurchasePriceHalalas: number | null
-  lowestPendingHalalas: number | null
-  highestPendingHalalas: number | null
-  spreadHalalas: number | null
-  quotations: PriceCompareQuotation[]
-}
-
-export interface PriceCompare {
-  lastPurchasePriceIncluded: boolean
-  /** Counted over every quoted request, not only the ones listed. */
-  totals: { requests: number; quotations: number; pending: number }
-  truncated: boolean
-  requests: PriceCompareRequest[]
-}
-
-export interface AvailabilityRow {
-  _id: string
-  sku: string
-  name: string
-  branchId: string | null
-  branchName: string | null
-  zoneCode: string | null
-  onHand: number
-  reserved: number
-  available: number
-  reorderLevel: number
-  stockStatus: 'out' | 'low' | 'ok'
-  onOrderQty: number | null
-  networkOfferCount: number | null
-  networkOffers:
-    | {
-        quotationCode: string
-        requestCode: string
-        memberName: string
-        qtyAvailable: number
-        unitPriceHalalas: number
-        leadTimeDays: number | null
-        condition: string
-      }[]
-    | null
-}
-
-export interface PartsAvailability {
-  onOrderTracked: boolean
-  networkIncluded: boolean
-  summary: { tracked: number; outOfStock: number; low: number; inStock: number; onOrder: number | null }
-  page: { page: number; pageSize: number; total: number; totalPages: number }
-  rows: AvailabilityRow[]
-}
-
-export type ReorderStanding = 'paused' | 'not_due' | 'covered' | 'due'
-
-export interface ReorderStatusRow {
-  _id: string
-  _version: number
-  partId: string
-  partSku: string
-  partName: string
-  onHand: number
-  reserved: number
-  available: number
-  partReorderLevel: number
-  reorderPoint: number
-  reorderQty: number
-  preferredSupplierId: string | null
-  preferredSupplierName: string | null
-  preferredSupplierCode: string | null
-  status: 'active' | 'paused'
-  pausedAt: string | null
-  standing: ReorderStanding
-  coveredBy: string | null
-  lastTriggeredAt: string | null
-  lastRequisitionId: string | null
-  lastRequisitionCode: string | null
-  lastRequisitionStatus: string | null
-  notes: string | null
-}
-
-export interface ReorderStatus {
-  leadTime: { key: string; decision: string; configured: boolean; days: number | null }
-  counts: { rules: number; active: number; paused: number; due: number; covered: number; notDue: number }
-  rows: ReorderStatusRow[]
-  truncated: boolean
-}
-
-export interface ReorderEvaluation {
-  evaluatedAt: string
-  rulesEvaluated: number
-  created: {
-    ruleId: string
-    partSku: string
-    requisitionId: string
-    requisitionCode: string
-    qty: number
-    priceSource: 'last_purchase_order' | 'none'
-  }[]
-  covered: { ruleId: string; partSku: string; coveredBy: string }[]
-  notDue: number
-  paused: number
-  leadTimeDays: number | null
-}
-
-export interface ProcurementInsightsApi {
-  tasks(): Promise<ProcurementTasks>
-  deliveries(view?: 'open' | 'all'): Promise<ProcurementDeliveries>
-  summary(range?: { from?: string; to?: string }): Promise<ProcurementSummary>
-  priceCompare(): Promise<PriceCompare>
-  availability(query?: { q?: string; page?: number; pageSize?: number }): Promise<PartsAvailability>
-  reorderStatus(): Promise<ReorderStatus>
-  evaluateReorder(): Promise<ReorderEvaluation>
-}
-
-export function createProcurementInsightsApi(baseUrl: string): ProcurementInsightsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async tasks() {
-      return request<ProcurementTasks>(`${root}/procurement/tasks`)
-    },
-    async deliveries(view = 'open') {
-      return request<ProcurementDeliveries>(reportUrl(baseUrl, 'procurement/deliveries', { view }))
-    },
-    async summary(range = {}) {
-      return request<ProcurementSummary>(
-        reportUrl(baseUrl, 'procurement/reports/summary', { from: range.from, to: range.to }),
-      )
-    },
-    async priceCompare() {
-      return request<PriceCompare>(`${root}/procurement/reports/price-compare`)
-    },
-    async availability(query = {}) {
-      return request<PartsAvailability>(
-        reportUrl(baseUrl, 'inventory/reports/availability', {
-          q: query.q,
-          page: query.page === undefined ? undefined : String(query.page),
-          pageSize: query.pageSize === undefined ? undefined : String(query.pageSize),
-        }),
-      )
-    },
-    async reorderStatus() {
-      return request<ReorderStatus>(`${root}/procurement/reorder/status`)
-    },
-    async evaluateReorder() {
-      return request<ReorderEvaluation>(`${root}/procurement/reorder/evaluate`, { method: 'POST', body: '{}' })
-    },
-  }
-}
-
-export const procurementInsights: ProcurementInsightsApi | null = API_URL ? createProcurementInsightsApi(API_URL) : null
-
 /** Setting a dashboard widget's `enabled`/`position` (BLK-004). Not a plain
  *  field write on an existing row: the first toggle of a widget an org has
  *  never touched has no row yet, so this is a create-or-update
@@ -4144,94 +3956,6 @@ export function createSubscriptionApi(baseUrl: string): SubscriptionApi {
  *  to show. */
 export const subscriptionApi: SubscriptionApi | null = API_URL ? createSubscriptionApi(API_URL) : null
 
-/* ------------------------------------------------------------ org settings */
-
-/** The organization's own configuration (BLK-013 wave 2), live only. Each
- *  key's type, governing module and open decision is declared in
- *  `@salis/contract`'s `ORG_DECISIONS`; an unset key comes back
- *  `configured: false, value: null`, and a screen that depends on one says
- *  "not configured" and names the decision rather than assuming a value. */
-export interface OrgDecisionRow {
-  key: string
-  module: string
-  /** The `[D]` id in project-control/DECISIONS.md. */
-  decision: string
-  description: string
-  configured: boolean
-  value: unknown
-  updatedAt: string | null
-  version: number | null
-}
-
-export interface OrgDecisionsApi {
-  list(): Promise<{ rows: OrgDecisionRow[] }>
-  set(key: string, value: unknown): Promise<OrgDecisionRow>
-}
-
-export function createOrgDecisionsApi(baseUrl: string): OrgDecisionsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async list() {
-      return request<{ rows: OrgDecisionRow[] }>(`${root}/org-decisions`)
-    },
-    async set(key, value) {
-      return request<OrgDecisionRow>(`${root}/org-decisions/${encodeURIComponent(key)}`, {
-        method: 'PUT',
-        body: JSON.stringify({ value }),
-      })
-    },
-  }
-}
-
-/** Null on the fixtures, with no mock: a configured value with no organization
- *  behind it is the invented business value this seam exists to refuse. */
-export const orgDecisionsApi: OrgDecisionsApi | null = API_URL ? createOrgDecisionsApi(API_URL) : null
-
-/* ---------------------------------------------- compliance reports (AF) */
-
-/** The compliance registers' server-side aggregates (BLK-013 wave 2, pack AF),
- *  one per permission module: `compliance`, `quality`, `safety` and
- *  `accounting`. Every figure is a count or a sum over every record in scope,
- *  and "overdue", "next due" and "expiring" are derived from recorded dates on
- *  the server — so a screen shows these, never a tally of the page it holds. */
-export interface ComplianceReportsApi {
-  complianceSummary(): Promise<ComplianceSummary>
-  qualitySummary(): Promise<QualitySummary>
-  calibrationStatus(): Promise<CalibrationStatus>
-  safetySummary(): Promise<SafetySummary>
-  contractsSummary(): Promise<ContractsSummary>
-}
-
-export function createComplianceReportsApi(baseUrl: string): ComplianceReportsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async complianceSummary() {
-      return request<ComplianceSummary>(`${root}/compliance/summary`)
-    },
-    async qualitySummary() {
-      return request<QualitySummary>(`${root}/quality/summary`)
-    },
-    async calibrationStatus() {
-      return request<CalibrationStatus>(`${root}/quality/calibration/status`)
-    },
-    async safetySummary() {
-      return request<SafetySummary>(`${root}/safety/summary`)
-    },
-    async contractsSummary() {
-      return request<ContractsSummary>(`${root}/contracts/summary`)
-    },
-  }
-}
-
-/** Null on the fixtures, with no mock: an overdue count or a next calibration
- *  date computed from a demo build's session rows would be presented as the
- *  organization's compliance position, which is the fabrication this seam
- *  refuses. The screens show the register and say the totals need the server. */
-export const complianceReports: ComplianceReportsApi | null = API_URL
-  ? createComplianceReportsApi(API_URL)
-  : null
-
-
 /** True when writes will actually persist. A screen can use it to explain why
  *  a save button is unavailable rather than letting the click fail. */
 export const isLive: boolean = httpRepository !== null
@@ -4241,757 +3965,6 @@ export async function createRepository(): Promise<Repository> {
 }
 
 export { DEFAULT_PAGE_SIZE }
-
-/* ------------------------------------------ BLK-013 wave 2 — pack AA (Finance/BI)
- *
- * Period financial statements, budgets and BI aggregates. Live only, like
- * `financeReports`: each is a server computation over the posted ledger, and a
- * mock that invented one would be the fabrication these seams refuse. A screen
- * reads them when `isLive` and names the gap otherwise. */
-
-/** How a report's period was resolved. `fiscal` when the organization has set
- *  `finance.fiscalYearStartMonth` (D-001), `calendar` when a year was asked
- *  for without it, `range` for explicit dates, `all` for no bound. */
-export interface StatementPeriod {
-  from: string | null
-  to: string | null
-  basis: 'all' | 'range' | 'fiscal' | 'calendar'
-  year: number | null
-  fiscalYearStartMonth: number | null
-  fiscalYearDecision: string
-  currentYear: number
-}
-
-/** `?year=` or `?from=&to=`; omit all three for all time. */
-export interface PeriodQuery {
-  from?: string
-  to?: string
-  year?: number
-}
-
-export interface LedgerAccount {
-  code: string
-  name: string
-  type: string
-  carriedHalalas: number
-  openingHalalas: number
-  debitHalalas: number
-  creditHalalas: number
-  movementHalalas: number
-  closingHalalas: number
-}
-
-export interface LedgerClassTotals {
-  carriedHalalas: number
-  openingHalalas: number
-  movementHalalas: number
-  closingHalalas: number
-}
-
-export type LedgerClass = 'Assets' | 'Liabilities' | 'Equity' | 'Revenue' | 'Expense'
-
-/** `GET /accounting/reports/statements`. */
-export interface FinancialStatements {
-  period: StatementPeriod
-  carriedBalancesIncluded: boolean
-  carriedHalalas: number
-  accounts: LedgerAccount[]
-  classes: Record<LedgerClass, LedgerClassTotals>
-  unclassified: string[]
-  balanceSheet: {
-    asOf: string | null
-    assetsHalalas: number
-    liabilitiesHalalas: number
-    equityHalalas: number
-    unclosedEarningsHalalas: number
-    liabilitiesEquityAndEarningsHalalas: number
-    differenceHalalas: number
-    balanced: boolean
-  }
-  profitAndLoss: { revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }
-  movementCheck: {
-    assetsHalalas: number
-    liabilitiesHalalas: number
-    equityHalalas: number
-    netIncomeHalalas: number
-    differenceHalalas: number
-    balanced: boolean
-  }
-  periodClosesTracked: boolean
-}
-
-export interface CashFlowLine {
-  code: string
-  name: string
-  type: string
-  inflowHalalas: number
-  outflowHalalas: number
-  netHalalas: number
-  entryCount: number
-}
-
-/** `GET /accounting/reports/cash-flow` — direct method. */
-export interface CashFlowReport {
-  period: StatementPeriod
-  method: 'direct'
-  carriedBalancesIncluded: boolean
-  cashAccounts: { code: string; name: string }[]
-  byClass: { type: string; inflowHalalas: number; outflowHalalas: number; netHalalas: number }[]
-  byAccount: CashFlowLine[]
-  totals: { inflowHalalas: number; outflowHalalas: number; netHalalas: number }
-  reconciliation: {
-    openingCashHalalas: number
-    closingCashHalalas: number
-    changeHalalas: number
-    netFlowHalalas: number
-    differenceHalalas: number
-    reconciled: boolean
-  }
-  activityClassificationTracked: boolean
-}
-
-export interface AccountActivityLine {
-  accountCode: string
-  entryCode: string
-  entryDate: string
-  ref: string | null
-  narration: string | null
-  debitHalalas: number
-  creditHalalas: number
-  balanceHalalas: number
-}
-
-/** `GET /accounting/reports/account-activity?type=`. */
-export interface AccountActivityReport {
-  period: StatementPeriod
-  type: LedgerClass
-  carriedBalancesIncluded: boolean
-  accounts: LedgerAccount[]
-  totals: { openingHalalas: number; debitHalalas: number; creditHalalas: number; closingHalalas: number }
-  lines: AccountActivityLine[]
-  truncated: boolean
-  lineLimit: number
-  partnerAccountsTracked: boolean
-}
-
-export interface FinanceStatementsApi {
-  statements(query?: PeriodQuery): Promise<FinancialStatements>
-  cashFlow(query?: PeriodQuery): Promise<CashFlowReport>
-  accountActivity(type: LedgerClass, query?: PeriodQuery): Promise<AccountActivityReport>
-}
-
-function periodParams(query: PeriodQuery = {}): Record<string, string | undefined> {
-  return {
-    from: query.from,
-    to: query.to,
-    year: query.year === undefined ? undefined : String(query.year),
-  }
-}
-
-export function createFinanceStatementsApi(baseUrl: string): FinanceStatementsApi {
-  return {
-    async statements(query = {}) {
-      return request<FinancialStatements>(reportUrl(baseUrl, 'accounting/reports/statements', periodParams(query)))
-    },
-    async cashFlow(query = {}) {
-      return request<CashFlowReport>(reportUrl(baseUrl, 'accounting/reports/cash-flow', periodParams(query)))
-    },
-    async accountActivity(type, query = {}) {
-      return request<AccountActivityReport>(
-        reportUrl(baseUrl, 'accounting/reports/account-activity', { ...periodParams(query), type }),
-      )
-    },
-  }
-}
-
-export const financeStatements: FinanceStatementsApi | null = API_URL ? createFinanceStatementsApi(API_URL) : null
-
-/* ----------------------------------------------------------------- budgets */
-
-export type BudgetStatus = 'draft' | 'submitted' | 'approved' | 'closed'
-
-export interface BudgetRow {
-  id: string
-  code: string
-  accountCode: string
-  accountName: string | null
-  accountType: string | null
-  periodStart: string
-  periodEnd: string
-  amountHalalas: number
-  status: BudgetStatus
-  notes: string | null
-  submittedBy: string | null
-  submittedAt: string | null
-  approvedBy: string | null
-  approvedAt: string | null
-  closedBy: string | null
-  closedAt: string | null
-  version: number
-  createdAt: string | null
-  /** Posted movement on the account over the budget's own period. */
-  actualHalalas?: number
-  varianceHalalas?: number
-}
-
-/** `GET /budgets`. */
-export interface BudgetList {
-  period: StatementPeriod
-  actualsScope: 'organization' | 'branch'
-  rows: BudgetRow[]
-  totals: {
-    count: number
-    byStatus: { status: string; count: number; amountHalalas: number }[]
-    approvedBudgetHalalas: number
-    approvedActualHalalas: number
-  }
-}
-
-export interface BudgetCreateInput {
-  accountCode: string
-  periodStart: string
-  periodEnd: string
-  amountHalalas: number
-  notes?: string
-}
-
-export interface BudgetsApi {
-  list(query?: PeriodQuery): Promise<BudgetList>
-  create(input: BudgetCreateInput): Promise<BudgetRow>
-  update(id: string, patch: { amountHalalas?: number; notes?: string | null; version: number }): Promise<BudgetRow>
-  transition(id: string, to: BudgetStatus, reason?: string): Promise<BudgetRow>
-}
-
-export function createBudgetsApi(baseUrl: string): BudgetsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async list(query = {}) {
-      return request<BudgetList>(reportUrl(baseUrl, 'budgets', periodParams(query)))
-    },
-    async create(input) {
-      return request<BudgetRow>(`${root}/budgets`, { method: 'POST', body: JSON.stringify(input) })
-    },
-    async update(id, patch) {
-      return request<BudgetRow>(`${root}/budgets/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      })
-    },
-    async transition(id, to, reason) {
-      return request<BudgetRow>(`${root}/budgets/${encodeURIComponent(id)}/transition`, {
-        method: 'POST',
-        body: JSON.stringify(reason ? { to, reason } : { to }),
-      })
-    },
-  }
-}
-
-export const budgetsApi: BudgetsApi | null = API_URL ? createBudgetsApi(API_URL) : null
-
-/* ---------------------------------------------------------- BI aggregates */
-
-export interface BiMonth {
-  month: string
-  revenueHalalas: number
-  expenseHalalas: number
-  netIncomeHalalas: number
-  invoiceCount: number
-  invoicedHalalas: number
-  jobsOpened: number
-}
-
-export interface BiBranch {
-  branchId: string | null
-  branchName: string | null
-  revenueHalalas: number
-  expenseHalalas: number
-  netIncomeHalalas: number
-}
-
-/** `GET /bi/reports/overview`. */
-export interface BiOverview {
-  period: StatementPeriod
-  ledger: { revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }
-  invoices: { count: number; invoicedHalalas: number; paidHalalas: number; outstandingHalalas: number }
-  jobs: { opened: number; byStatus: { status: string; count: number }[] }
-  customers: { total: number; addedInPeriod: number }
-  appointments: { scheduledInPeriod: number }
-  monthly: BiMonth[]
-  byBranch: BiBranch[]
-  completionDatesTracked: boolean
-}
-
-/** `GET /bi/reports/profit`. */
-export interface ProfitReport {
-  period: StatementPeriod
-  revenueHalalas: number
-  expenseHalalas: number
-  netIncomeHalalas: number
-  marginBps: number | null
-  accounts: { code: string; name: string; type: string; amountHalalas: number; shareOfRevenueBps: number | null }[]
-  byMonth: { month: string; revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }[]
-  byBranch: BiBranch[]
-}
-
-export interface HeatCell {
-  weekday: number
-  hour: number
-  count: number
-  invoicedHalalas?: number
-}
-
-export interface BranchMonthCell {
-  branchId: string | null
-  branchName: string | null
-  month: string
-  count: number
-  invoicedHalalas?: number
-}
-
-/** `GET /bi/reports/heatmap`. */
-export interface HeatmapReport {
-  period: StatementPeriod
-  timeZone: string
-  timeZoneConfigured: boolean
-  timeZoneDecision: string
-  weekdayHour: { jobsOpened: HeatCell[]; invoicesRaised: HeatCell[] }
-  branchMonth: { jobsOpened: BranchMonthCell[]; invoicesRaised: BranchMonthCell[] }
-}
-
-export interface KpiFigure {
-  key: string
-  unit: 'halalas' | 'count' | 'bps' | 'tenths'
-  actual: number | null
-  parts: Record<string, number>
-  settingKey: string
-  decision: string
-  target: number | null
-  targetConfigured: boolean
-}
-
-/** `GET /bi/reports/kpis?month=YYYY-MM`. */
-export interface KpiReport {
-  month: string
-  period: { from: string; to: string }
-  kpis: KpiFigure[]
-}
-
-export interface CustomerValueRow {
-  customerId: string | null
-  name: string
-  invoiceCount: number
-  invoicedHalalas: number
-  paidHalalas: number
-  jobCards: number
-  firstInvoiceOn: string
-  lastInvoiceOn: string
-  lastInvoiceEverOn: string
-  lapsing: boolean | null
-}
-
-/** `GET /crm/reports/customer-value`. */
-export interface CustomerValueReport {
-  period: StatementPeriod
-  ltvModelled: boolean
-  lapse: { days: number | null; configured: boolean; decision: string; cutoff: string | null }
-  counted: {
-    customers: number
-    invoicedHalalas: number
-    repeatCustomers: number
-    topDecileCustomers: number
-    topDecileInvoicedHalalas: number
-    lapsing: number | null
-  }
-  rows: CustomerValueRow[]
-  rowLimit: number
-}
-
-export interface BiReportsApi {
-  overview(query?: PeriodQuery): Promise<BiOverview>
-  profit(query?: PeriodQuery): Promise<ProfitReport>
-  heatmap(query?: PeriodQuery): Promise<HeatmapReport>
-  kpis(month?: string): Promise<KpiReport>
-  customerValue(query?: PeriodQuery): Promise<CustomerValueReport>
-}
-
-export function createBiReportsApi(baseUrl: string): BiReportsApi {
-  return {
-    async overview(query = {}) {
-      return request<BiOverview>(reportUrl(baseUrl, 'bi/reports/overview', periodParams(query)))
-    },
-    async profit(query = {}) {
-      return request<ProfitReport>(reportUrl(baseUrl, 'bi/reports/profit', periodParams(query)))
-    },
-    async heatmap(query = {}) {
-      return request<HeatmapReport>(reportUrl(baseUrl, 'bi/reports/heatmap', periodParams(query)))
-    },
-    async kpis(month) {
-      return request<KpiReport>(reportUrl(baseUrl, 'bi/reports/kpis', { month }))
-    },
-    async customerValue(query = {}) {
-      return request<CustomerValueReport>(reportUrl(baseUrl, 'crm/reports/customer-value', periodParams(query)))
-    },
-  }
-}
-
-export const biReports: BiReportsApi | null = API_URL ? createBiReportsApi(API_URL) : null
-
-/* ------------------------------------------------------------------ portals */
-
-/** The self-service portals' own data (BLK-013 wave 2, pack AE), live only.
- *  `server/src/routes/portal.ts` answers every call with the caller's own rows
- *  — the customer, technician or supplier the login *is* — narrowed by the
- *  database's `r_self` / `r_own` / `r_external` policies. Staff who can open a
- *  portal screen to preview it are refused 403 there: they have no rows of
- *  their own in a portal. */
-export interface PortalPrefs {
-  recorded: boolean
-  phone?: string | null
-  preferredLanguage: 'ar' | 'en' | null
-  notifySms: boolean
-  notifyEmail: boolean
-  notifyWhatsapp: boolean
-}
-
-export interface PortalProfilePatch {
-  phone?: string
-  preferredLanguage?: 'ar' | 'en' | null
-  notifySms?: boolean
-  notifyEmail?: boolean
-  notifyWhatsapp?: boolean
-}
-
-export interface CustomerPortalProfile {
-  customer: { id: string; name: string; phone: string; email: string | null } | null
-  prefs: PortalPrefs
-}
-
-export interface CustomerReminders {
-  intervalDays: number | null
-  /** The `[D]` id the interval records (project-control/DECISIONS.md). */
-  decision: string
-  mileageTracked: false
-  appointments: Array<{ id: string; date: string; time: string; service: string | null; vehicle: string | null; plate: string | null; status: string }>
-  vehicles: Array<{
-    id: string
-    plate: string
-    makeModel: string
-    lastServiceOn: string | null
-    dueOn: string | null
-    state: 'not_configured' | 'no_service_recorded' | 'overdue' | 'upcoming'
-  }>
-}
-
-export interface PortalMessage {
-  id: string
-  feedbackId: string | null
-  jobCardId: string | null
-  jobCode: string | null
-  authorKind: 'customer' | 'staff'
-  authorName: string
-  body: string
-  createdAt: string | null
-}
-
-export interface CustomerSummary {
-  counts: {
-    activeJobs: number
-    readyJobs: number
-    estimatesAwaiting: number
-    estimatesAwaitingHalalas: number
-    invoicesOutstanding: number
-    outstandingHalalas: number
-    upcomingAppointments: number
-  }
-  jobs: Array<{ id: string; code: string; vehicle: string; status: string; stage: string; updatedAt: string | null }>
-  nextAppointment: { date: string; time: string; service: string | null } | null
-  latestReplies: PortalMessage[]
-}
-
-export interface CustomerReviews {
-  reviews: Array<{ id: string; rating: number; comment: string | null; jobCardId: string | null; jobCode: string | null; vehicle: string | null; createdAt: string | null }>
-  reviewable: Array<{ id: string; code: string; vehicle: string; status: string }>
-}
-
-export interface TechnicianParts {
-  lines: Array<{
-    source: 'estimate' | 'invoice'
-    documentCode: string
-    documentStatus: string
-    jobId: string
-    jobCode: string
-    vehicle: string
-    jobStatus: string
-    description: string
-    partSku: string | null
-    qty: number
-  }>
-  networkRequests: Array<{ code: string; status: string; partName: string; partSku: string | null; qty: number; jobCode: string; vehicle: string }>
-}
-
-export interface TechnicianDocumentation {
-  jobs: Array<{
-    id: string
-    code: string
-    vehicle: string
-    service: string
-    status: string
-    procedures: Array<{ id: string; code: string; title: string; titleAr: string | null; category: string | null; make: string | null; mins: number | null; steps: number | null; tsb: boolean; media: string | null }>
-  }>
-  procedureCount: number
-}
-
-export interface TechnicianSoftware {
-  tools: Array<{ id: string; brand: string; tool: string; status: string; protocol: string | null; licence: string | null; expiresOn: string | null; expired: boolean | null; forMyJobs: string[] }>
-}
-
-export interface SupplierOverview {
-  supplier: { id: string; code: string; name: string; nameAr: string | null; status: string } | null
-  purchaseOrders: Array<{ id: string; code: string; status: string; totalHalalas: number; orderedAt: string | null; expectedAt: string | null; lines: number; qty: number; receivedQty: number }>
-  ordersByStatus: Array<{ status: string; orders: number; totalHalalas: number }>
-  openRequests: Array<{ id: string; code: string; partName: string; partNumber: string | null; qty: number; urgency: string; status: string; neededBy: string | null; addressedToYou: boolean }>
-  quotations: Array<{ id: string; code: string; requestCode: string | null; partName: string | null; unitPriceHalalas: number; qtyAvailable: number; status: string; createdAt: string | null }>
-}
-
-export interface PortalApi {
-  customerProfile(): Promise<CustomerPortalProfile>
-  updateCustomerProfile(patch: PortalProfilePatch): Promise<CustomerPortalProfile>
-  customerReminders(): Promise<CustomerReminders>
-  customerSummary(): Promise<CustomerSummary>
-  customerReviews(): Promise<CustomerReviews>
-  createReview(body: { jobCardId: string; rating: number; comment?: string }): Promise<{ id: string }>
-  customerMessages(): Promise<{ messages: PortalMessage[]; truncated: boolean }>
-  sendMessage(body: { body: string; feedbackId?: string; jobCardId?: string }): Promise<PortalMessage>
-  technicianParts(): Promise<TechnicianParts>
-  technicianDocumentation(): Promise<TechnicianDocumentation>
-  technicianSoftware(): Promise<TechnicianSoftware>
-  supplierOverview(): Promise<SupplierOverview>
-}
-
-export function createPortalApi(baseUrl: string): PortalApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async customerProfile() {
-      return request<CustomerPortalProfile>(`${root}/portal/customer/profile`)
-    },
-    async updateCustomerProfile(patch) {
-      return request<CustomerPortalProfile>(`${root}/portal/customer/profile`, { method: 'PATCH', body: JSON.stringify(patch) })
-    },
-    async customerReminders() {
-      return request<CustomerReminders>(`${root}/portal/customer/reminders`)
-    },
-    async customerSummary() {
-      return request<CustomerSummary>(`${root}/portal/customer/summary`)
-    },
-    async customerReviews() {
-      return request<CustomerReviews>(`${root}/portal/customer/reviews`)
-    },
-    async createReview(body) {
-      return request<{ id: string }>(`${root}/portal/customer/reviews`, { method: 'POST', body: JSON.stringify(body) })
-    },
-    async customerMessages() {
-      return request<{ messages: PortalMessage[]; truncated: boolean }>(`${root}/portal/customer/messages`)
-    },
-    async sendMessage(body) {
-      return request<PortalMessage>(`${root}/portal/customer/messages`, { method: 'POST', body: JSON.stringify(body) })
-    },
-    async technicianParts() {
-      return request<TechnicianParts>(`${root}/portal/technician/parts`)
-    },
-    async technicianDocumentation() {
-      return request<TechnicianDocumentation>(`${root}/portal/technician/documentation`)
-    },
-    async technicianSoftware() {
-      return request<TechnicianSoftware>(`${root}/portal/technician/software`)
-    },
-    async supplierOverview() {
-      return request<SupplierOverview>(`${root}/portal/supplier/overview`)
-    },
-  }
-}
-
-/** Null on the fixtures, with no mock: a portal shows one real person's own
- *  records, and a fixture person's would be the fabrication the portal's
- *  row-level narrowing exists to rule out. */
-export const portalApi: PortalApi | null = API_URL ? createPortalApi(API_URL) : null
-
-/* ------------------------------------------ BLK-013 wave 2 — pack AH */
-
-/* Administration & platform. Every accessor below is live-only (`null` on the
- * fixtures, with no mock): an organization profile, a platform tenant list, a
- * backup log, a template or a stored document invented for a demo build would
- * be presented as the organization's own, which is the fabrication this seam
- * refuses. */
-
-/** The typed input the settings editor renders for one catalog key, derived
- *  server-side from the key's own schema (`describeOrgDecisionInput`). */
-export type OrgDecisionInputSpec =
-  | {
-      kind: 'integer'
-      min: number | null
-      max: number | null
-      unit: 'halalas' | 'bps' | 'tenths' | 'days' | 'minutes' | 'month' | 'count'
-    }
-  | { kind: 'text'; format: 'timeZone' | 'plain'; maxLength: number | null }
-  | { kind: 'json' }
-
-/** `GET /org-decisions` rows as the settings editor reads them: the catalog
- *  row plus whether this caller may edit it and how. */
-export interface OrgDecisionEditorRow extends OrgDecisionRow {
-  editable: boolean
-  input: OrgDecisionInputSpec
-}
-
-export interface OrgDecisionsEditorApi {
-  list(): Promise<{ rows: OrgDecisionEditorRow[] }>
-  set(key: string, value: unknown): Promise<OrgDecisionEditorRow>
-  /** Back to "not configured" — the only honest undo of a decision. */
-  clear(key: string): Promise<OrgDecisionEditorRow>
-}
-
-export function createOrgDecisionsEditorApi(baseUrl: string): OrgDecisionsEditorApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async list() {
-      return request<{ rows: OrgDecisionEditorRow[] }>(`${root}/org-decisions`)
-    },
-    async set(key, value) {
-      return request<OrgDecisionEditorRow>(`${root}/org-decisions/${encodeURIComponent(key)}`, {
-        method: 'PUT',
-        body: JSON.stringify({ value }),
-      })
-    },
-    async clear(key) {
-      return request<OrgDecisionEditorRow>(`${root}/org-decisions/${encodeURIComponent(key)}`, { method: 'DELETE' })
-    },
-  }
-}
-
-export const orgDecisionsEditor: OrgDecisionsEditorApi | null = API_URL ? createOrgDecisionsEditorApi(API_URL) : null
-
-/** The organization's own profile: `GET /organization` to read it, `PATCH
- *  /organization` (`admin:e`) to record its name and registration numbers. */
-export interface OrganizationProfilePatch {
-  name?: string
-  nameAr?: string | null
-  vatNumber?: string | null
-  crNumber?: string | null
-}
-
-export interface OrganizationProfileApi {
-  profile(): Promise<OrgTaxProfile>
-  saveProfile(patch: OrganizationProfilePatch): Promise<OrgTaxProfile>
-}
-
-export function createOrganizationProfileApi(baseUrl: string): OrganizationProfileApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async profile() {
-      return request<OrgTaxProfile>(`${root}/organization`)
-    },
-    async saveProfile(patch) {
-      return request<OrgTaxProfile>(`${root}/organization`, { method: 'PATCH', body: JSON.stringify(patch) })
-    },
-  }
-}
-
-export const organizationProfile: OrganizationProfileApi | null = API_URL ? createOrganizationProfileApi(API_URL) : null
-
-/* ---------------------------------------------- pricing read models (AJ) */
-
-/** Pricing read models (BLK-013 wave 2, pack AJ;
- *  `server/src/routes/predictive.ts`). There is no trained model: each response
- *  names the deterministic method it ran (`method`) and echoes every
- *  organization setting it ran on with its `[D]` decision, so a screen can
- *  state the method and say "not configured" instead of guessing. Live only —
- *  a suggestion computed from fixtures would be the invention these screens
- *  exist to avoid. (Forecasting and recommendation are batch 8's.) */
-export interface PredictiveSetting<V = unknown> {
-  key: string
-  decision: string
-  configured: boolean
-  value: V | null
-}
-
-export interface PredictivePage<T> {
-  page: { page: number; pageSize: number; total: number; totalPages: number }
-  rows: T[]
-}
-
-export interface PricingRow {
-  _id: string
-  sku: string
-  name: string
-  version: number
-  priceHalalas: number
-  costHalalas: number | null
-  marginBps: number | null
-  invoiced: {
-    lines: number
-    qty: number
-    minUnitPriceHalalas: number | null
-    maxUnitPriceHalalas: number | null
-    lastUnitPriceHalalas: number | null
-    lastInvoicedAt: string | null
-  }
-  position: 'below' | 'within' | 'above' | null
-  suggestedPriceHalalas: number | null
-}
-
-export interface PricingReport extends PredictivePage<PricingRow> {
-  method: string
-  costVisible: boolean
-  bandConfigured: boolean
-  invertedBand: boolean
-  settings: { min: PredictiveSetting<number>; max: PredictiveSetting<number> }
-  summary: {
-    parts: number
-    costRecorded: number | null
-    invoicedParts: number
-    below: number | null
-    within: number | null
-    above: number | null
-  }
-  mayChangePrice: boolean
-}
-
-export interface PriceHistory {
-  part: { _id: string; sku: string; name: string; priceHalalas: number }
-  invoicesVisible: boolean
-  total: number
-  history: { invoiceCode: string | null; status: string; at: string | null; qty: number; unitPriceHalalas: number }[]
-}
-
-export interface PredictiveApi {
-  pricing(query?: { q?: string; page?: number; pageSize?: number; position?: string }): Promise<PricingReport>
-  priceHistory(partId: string): Promise<PriceHistory>
-}
-
-function predictivePageQuery(query: { q?: string; page?: number; pageSize?: number } = {}) {
-  return {
-    q: query.q,
-    page: query.page === undefined ? undefined : String(query.page),
-    pageSize: query.pageSize === undefined ? undefined : String(query.pageSize),
-  }
-}
-
-export function createPredictiveApi(baseUrl: string): PredictiveApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async pricing(query = {}) {
-      return request<PricingReport>(
-        reportUrl(baseUrl, 'predictive/pricing', { ...predictivePageQuery(query), position: query.position }),
-      )
-    },
-    async priceHistory(partId) {
-      return request<PriceHistory>(`${root}/predictive/pricing/${encodeURIComponent(partId)}/history`)
-    },
-  }
-}
-
-/** Null on the fixtures, with no mock: see the interface comment above. */
-export const predictiveApi: PredictiveApi | null = API_URL ? createPredictiveApi(API_URL) : null
-
 
 // ── BLK-013 wave 2 · pack AH1 ──
 /* Customer app (wallet, inbox, marketplace), restore-drill results and bulk
@@ -7308,3 +6281,492 @@ export interface PerformanceReviewRow extends EntityMeta {
 }
 
 /* ── end pack U ── */
+
+/* ── BLK-013 pack V: NS3 procurement & inventory ── */
+
+export interface ReorderRuleRow extends EntityMeta {
+  id: string
+  partId: string
+  partSku: string
+  partName: string
+  reorderAt: number
+  orderQty: number
+  supplierId: string | null
+  supplierName: string | null
+  status: 'active' | 'paused' | 'triggered'
+  notes: string | null
+}
+
+export interface ShipmentRow extends EntityMeta {
+  id: string
+  code: string
+  purchaseOrderId: string | null
+  supplierId: string | null
+  supplierName: string
+  carrier: string | null
+  trackingNumber: string | null
+  status: 'pending' | 'in_transit' | 'delivered' | 'cancelled'
+  shippedAt: string | null
+  expectedAt: string | null
+  deliveredAt: string | null
+  notes: string | null
+}
+
+export interface PartsNetworkQuoteRow extends EntityMeta {
+  id: string
+  partSku: string
+  partName: string
+  qtyRequested: number
+  supplierName: string
+  supplierId: string | null
+  unitPrice: string | null
+  unitPriceHalalas: number | null
+  leadTimeDays: number | null
+  status: 'requested' | 'quoted' | 'accepted' | 'declined' | 'expired'
+  expiresAt: string | null
+  notes: string | null
+}
+
+export interface PurchaseTaskRow extends EntityMeta {
+  id: string
+  title: string
+  description: string | null
+  purchaseOrderId: string | null
+  assignedTo: string | null
+  priority: 'low' | 'normal' | 'high' | 'urgent'
+  status: 'open' | 'in_progress' | 'done' | 'cancelled'
+  dueAt: string | null
+  notes: string | null
+}
+
+/* ── end pack V ── */
+
+/* ── NS4: finance, reporting, BI (pack VI) ── */
+
+export interface BudgetRow extends EntityMeta {
+  id: string
+  department: string
+  category: string
+  fiscalYear: number
+  period: string
+  plannedHalalas: number
+  actualHalalas: number
+  status: 'draft' | 'approved' | 'closed'
+  notes: string | null
+}
+
+export interface CapitalAssetRow extends EntityMeta {
+  id: string
+  code: string
+  name: string
+  category: string
+  acquisitionDate: string | null
+  acquisitionCostHalalas: number
+  currentValueHalalas: number
+  depreciationMethod: 'straight_line' | 'declining_balance' | 'units_of_production'
+  usefulLifeMonths: number
+  status: 'active' | 'disposed' | 'under_review'
+  notes: string | null
+}
+
+export interface CashFlowEntryRow extends EntityMeta {
+  id: string
+  activityType: 'operating' | 'investing' | 'financing'
+  category: string
+  amountHalalas: number
+  entryDate: string | null
+  description: string | null
+  reference: string | null
+  notes: string | null
+}
+
+export interface LossEntryRow extends EntityMeta {
+  id: string
+  accountName: string
+  category: string
+  amountHalalas: number
+  lossDate: string | null
+  description: string | null
+  status: 'pending' | 'confirmed' | 'reversed'
+  notes: string | null
+}
+
+export interface ProfitReportRow extends EntityMeta {
+  id: string
+  period: string
+  periodType: 'monthly' | 'quarterly' | 'yearly'
+  revenueHalalas: number
+  cogsHalalas: number
+  grossProfitHalalas: number
+  opexHalalas: number
+  netProfitHalalas: number
+  marginPct: number | null
+  notes: string | null
+}
+
+export interface HeatmapCellRow extends EntityMeta {
+  id: string
+  metric: string
+  dimensionX: string
+  dimensionY: string
+  cellValue: number
+  period: string
+  notes: string | null
+}
+
+export interface BiInsightRow extends EntityMeta {
+  id: string
+  category: string
+  title: string
+  metricValue: number | null
+  metricUnit: string | null
+  trend: 'up' | 'down' | 'stable' | 'unknown'
+  period: string
+  notes: string | null
+}
+
+export interface BiDashboardWidgetRow extends EntityMeta {
+  id: string
+  widgetType: 'metric' | 'chart' | 'table' | 'gauge'
+  title: string
+  metricValue: number | null
+  metricUnit: string | null
+  config: unknown
+  position: number
+  notes: string | null
+}
+
+export interface KpiSnapshotRow extends EntityMeta {
+  id: string
+  kpiName: string
+  category: string
+  targetValue: number
+  actualValue: number
+  unit: string
+  period: string
+  status: 'on_track' | 'at_risk' | 'behind' | 'exceeded'
+  trend: 'up' | 'down' | 'stable' | 'unknown'
+  notes: string | null
+}
+
+export interface PortalActivityRow extends EntityMeta {
+  id: string
+  portal: string
+  action: string
+  entityType: string | null
+  entityId: string | null
+  entityLabel: string | null
+  actorName: string
+  description: string | null
+  notes: string | null
+}
+
+export interface ProcurementReportRow extends EntityMeta {
+  id: string
+  reportType: 'spend' | 'supplier' | 'compliance' | 'performance'
+  period: string
+  metricName: string
+  metricValue: number
+  metricUnit: string | null
+  comparisonValue: number | null
+  notes: string | null
+}
+
+/* ── end pack VI ── */
+
+/* ── NS5: customer, portal, CRM, quality, compliance ── */
+
+export interface ClientProfileRow extends EntityMeta {
+  id: string
+  customerId: string
+  fullName: string
+  email: string | null
+  phone: string | null
+  vehicleCount: number
+  memberSince: string | null
+  preferredLanguage: string
+  notes: string | null
+}
+
+export interface ClientReminderRow extends EntityMeta {
+  id: string
+  customerId: string
+  title: string
+  message: string
+  reminderDate: string
+  channel: 'sms' | 'email' | 'push' | 'whatsapp'
+  status: 'pending' | 'sent' | 'cancelled'
+  notes: string | null
+}
+
+export interface ClientReviewChatRow extends EntityMeta {
+  id: string
+  customerId: string
+  jobCardId: string | null
+  rating: number | null
+  comment: string
+  status: 'open' | 'resolved' | 'flagged'
+  repliedBy: string | null
+  notes: string | null
+}
+
+export interface CustomerLtvRow extends EntityMeta {
+  id: string
+  customerId: string
+  customerName: string
+  totalRevenueHalalas: number
+  visitCount: number
+  avgTicketHalalas: number
+  firstVisit: string | null
+  lastVisit: string | null
+  ltvSegment: 'high' | 'medium' | 'low'
+  churnRisk: 'high' | 'medium' | 'low' | 'none'
+  notes: string | null
+}
+
+export interface IsoQualityRow extends EntityMeta {
+  id: string
+  standardCode: string
+  title: string
+  category: string
+  status: 'compliant' | 'non_compliant' | 'in_progress' | 'pending_audit'
+  lastAuditDate: string | null
+  nextAuditDate: string | null
+  owner: string
+  notes: string | null
+}
+
+export interface QualityControlRow extends EntityMeta {
+  id: string
+  jobCardId: string | null
+  inspectionType: string
+  inspector: string
+  status: 'passed' | 'failed' | 'pending' | 'rework'
+  defectsFound: number
+  checkedAt: string
+  notes: string | null
+}
+
+export interface TechnicianPerformanceRow extends EntityMeta {
+  id: string
+  technicianId: string
+  technicianName: string
+  period: string
+  jobsCompleted: number
+  avgCompletionMinutes: number
+  reworkRate: number
+  customerRating: number | null
+  utilizationPct: number | null
+  notes: string | null
+}
+
+export interface TechnicianDocRow extends EntityMeta {
+  id: string
+  technicianId: string | null
+  title: string
+  category: string
+  documentUrl: string | null
+  versionLabel: string
+  status: 'current' | 'archived' | 'draft'
+  notes: string | null
+}
+
+export interface TechnicianPartRow extends EntityMeta {
+  id: string
+  technicianId: string
+  partNumber: string
+  partName: string
+  quantityRequested: number
+  quantityIssued: number
+  status: 'requested' | 'issued' | 'returned' | 'consumed'
+  jobCardId: string | null
+  notes: string | null
+}
+
+export interface TechnicianSoftwareRow extends EntityMeta {
+  id: string
+  toolName: string
+  toolVersion: string
+  category: string
+  licenseStatus: 'active' | 'expired' | 'trial'
+  deviceCount: number
+  notes: string | null
+}
+
+export interface ComplianceManagementRow extends EntityMeta {
+  id: string
+  regulation: string
+  requirement: string
+  category: string
+  status: 'compliant' | 'non_compliant' | 'in_progress' | 'not_applicable'
+  owner: string
+  dueDate: string | null
+  evidenceUrl: string | null
+  notes: string | null
+}
+
+export interface EnvironmentalComplianceRow extends EntityMeta {
+  id: string
+  regulation: string
+  category: string
+  metric: string | null
+  metricValue: number | null
+  metricUnit: string | null
+  status: 'compliant' | 'non_compliant' | 'monitoring'
+  lastInspection: string | null
+  nextInspection: string | null
+  notes: string | null
+}
+
+/* ── end NS5 types ── */
+
+/* ── NS6: advanced pricing, partners, workflow, integrations ── */
+
+export interface ContractManagementRow extends EntityMeta {
+  id: string
+  partyName: string
+  contractType: string
+  startDate: string
+  endDate: string | null
+  valueHalalas: number
+  status: string
+  renewalDate: string | null
+  autoRenew: boolean
+  terms: string | null
+  notes: string | null
+}
+
+export interface DynamicPricingRow extends EntityMeta {
+  id: string
+  partNumber: string
+  partName: string
+  basePriceHalalas: number
+  currentPriceHalalas: number
+  priceSource: string
+  trend: string
+  marginPercent: number | null
+  lastUpdated: string | null
+  notes: string | null
+}
+
+export interface EmergingTechnologiesRow extends EntityMeta {
+  id: string
+  name: string
+  category: string
+  maturity: string
+  relevance: string
+  description: string | null
+  impactAssessment: string | null
+  adoptionTarget: string | null
+}
+
+export interface EquipmentCalibrationRow extends EntityMeta {
+  id: string
+  equipmentName: string
+  equipmentCode: string
+  calibrationType: string | null
+  lastCalibration: string | null
+  nextCalibration: string | null
+  calibratedBy: string | null
+  certificateNumber: string | null
+  status: string
+  notes: string | null
+}
+
+export interface IntelligentPriceOptimizerRow extends EntityMeta {
+  id: string
+  partNumber: string
+  partName: string
+  currentPriceHalalas: number
+  suggestedPriceHalalas: number
+  confidence: number | null
+  reason: string | null
+  status: string
+  appliedAt: string | null
+}
+
+export interface NextGenTechnologiesRow extends EntityMeta {
+  id: string
+  name: string
+  domain: string
+  readiness: string
+  investmentHalalas: number | null
+  expectedRoi: string | null
+  timeline: string | null
+  status: string
+  description: string | null
+}
+
+export interface PartnersCurrentAccountRow extends EntityMeta {
+  id: string
+  partnerName: string
+  partnerType: string
+  transactionDate: string
+  transactionType: string
+  amountHalalas: number
+  balanceHalalas: number
+  reference: string | null
+  description: string | null
+}
+
+export interface PartsMarketplaceRow extends EntityMeta {
+  id: string
+  listingCode: string
+  partNumber: string
+  partName: string
+  sellerName: string | null
+  priceHalalas: number
+  condition: string
+  quantity: number
+  status: string
+  listedAt: string | null
+}
+
+export interface PortalCommunicationsRow extends EntityMeta {
+  id: string
+  sender: string
+  recipient: string
+  channel: string
+  subject: string | null
+  body: string | null
+  status: string
+  sentAt: string | null
+}
+
+export interface SafetyIncidentsRow extends EntityMeta {
+  id: string
+  incidentDate: string
+  location: string
+  incidentType: string
+  severity: string
+  reportedBy: string | null
+  description: string | null
+  rootCause: string | null
+  correctiveAction: string | null
+  status: string
+}
+
+export interface WorkflowBuilderRow extends EntityMeta {
+  id: string
+  name: string
+  trigger: string
+  entityType: string | null
+  conditions: string | null
+  actions: string | null
+  status: string
+  lastRun: string | null
+}
+
+export interface PartsAvailabilityRow extends EntityMeta {
+  id: string
+  partNumber: string
+  partName: string
+  currentStock: number
+  reorderLevel: number
+  leadTimeDays: number | null
+  supplier: string | null
+  status: string
+  lastChecked: string | null
+}
+
+/* ── end NS6 types ── */

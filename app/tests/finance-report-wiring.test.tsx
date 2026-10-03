@@ -394,15 +394,10 @@ describe('IncomeStatement — trialBalance accounts', () => {
 // ── CashFlowStatement ────────────────────────────────────────────────────────
 //
 // No schema field classifies a journal entry as operating, investing or
-// financing activity, and that is still true. What changed (BLK-013 wave 2,
-// pack AA) is that a direct-method statement grouped by counter account is now
-// derived by `GET /accounting/reports/cash-flow`, read through
-// `financeStatements` — a different accessor from the `financeReports` this
-// file toggles. So here, with `financeStatements` null, both cases must keep
-// the gap and invent no activity split; the live wiring is proven in
-// tests/component/pack-aa-finance.test.tsx.
+// financing activity, so this is a gap regardless of `isLive` — connecting
+// the API alone cannot fill it in, unlike the other four reports above.
 
-describe('CashFlowStatement — no activity classification is invented', () => {
+describe('CashFlowStatement — no activity classification exists', () => {
   it('fixture: names the gap, invents no line items', async () => {
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')
     renderScreen(CashFlowStatement, { role: 'accountant' })
@@ -411,7 +406,7 @@ describe('CashFlowStatement — no activity classification is invented', () => {
     expect(screen.queryByText(/SAR/)).not.toBeInTheDocument()
   })
 
-  it('live finance reports alone do not fill it: the statement has its own endpoint', async () => {
+  it('live: still names the gap — a live API does not create an activity classification', async () => {
     flags.live = true
     finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')

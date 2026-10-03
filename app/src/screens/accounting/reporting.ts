@@ -27,10 +27,10 @@ export const AGGREGATE_GAP = {
   tax: 'GET /accounting/tax/return (output VAT for a filing period)',
   /** No endpoint returns a trial balance or P&L roll-up. */
   ledger: 'GET /accounting/reports/trial-balance (debit/credit and P&L roll-up)',
-  /** The direct-method cash-flow statement, grouped by counter account (BLK-013
-   *  wave 2). No operating/investing/financing split: nothing in the schema
-   *  classifies a movement that way, and the endpoint says so. */
-  cashFlow: 'GET /accounting/reports/cash-flow (direct method, by counter account)',
+  /** No endpoint exists, and none could compute one: a journal entry carries
+   *  no operating/investing/financing classification anywhere in the schema
+   *  (`server/src/db/schema.ts`), so there is no cash-flow activity to sum. */
+  cashFlow: 'GET /accounting/reports/cash-flow — no such endpoint exists, and no activity classification exists to compute it from',
   /** Net income per fiscal year, from the posted ledger. Retained earnings
    *  itself is deliberately not in this string: no retained-earnings account
    *  exists in the chart of accounts, no dividends table exists, and the ledger

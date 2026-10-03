@@ -12,11 +12,11 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 22 screens, 101 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 21 screens, 98 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -111,13 +111,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:d | generated | — | **0** |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:e | generated | — | **0** |
 | GET | `/api/v1/crm/opportunities/export` | crm:x | generated | — | **0** |
-| POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 1 |
 | GET | `/api/v1/crm/referrals` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals` | crm:c | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals/:id/cancel` | crm:e | explicit | — | **0** |
 | POST | `/api/v1/crm/referrals/:id/reward` | crm:e | explicit | — | **0** |
 | POST | `/api/v1/crm/referrals/codes` | crm:c | explicit | — | 1 |
-| GET | `/api/v1/crm/reports/customer-value` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/reports/feedback-summary` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/segments` | crm:v | generated | — | 1 |
 | GET | `/api/v1/crm/segments/:id` | crm:v | generated | — | **0** |
@@ -142,7 +140,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customer-feedback/bulk-delete` | crm:d | generated | — | **0** |
 | POST | `/api/v1/customer-feedback/bulk-update` | crm:e | generated | — | **0** |
 | GET | `/api/v1/customer-feedback/export` | crm:x | generated | — | **0** |
-| POST | `/api/v1/portal/customer/messages` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/sales-playbook` | crm:v | generated | — | 1 |
 | POST | `/api/v1/sales-playbook` | crm:c | generated | — | 1 |
 | DELETE | `/api/v1/sales-playbook/:id` | crm:d | generated | — | **0** |
@@ -203,7 +200,6 @@ stateDiagram-v2
 | F-006 | `/customer-loyalty` | app | yes | yes | yes | yes | verified | yes |
 | F-008 | `/referral-program` | app | yes | yes | yes | yes | verified | yes |
 | F-010 | `/loyalty-program` | app | yes | yes | yes | yes | verified | yes |
-| F-011 | `/customer-ltv-analysis` | app | yes | yes | — | yes | verified | yes |
 | F-173 | `/marketing-automation` | app | yes | yes | yes | yes | verified | yes |
 | F-174 | `/email-marketing-campaigns` | app | yes | yes | yes | yes | verified | yes |
 | F-179 | `/chat` | app | yes | yes | yes | yes | verified | yes |
@@ -213,7 +209,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **67 of 101 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **67 of 98 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

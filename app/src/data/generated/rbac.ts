@@ -53,27 +53,6 @@
 // `customer`, none of which holds `callcenter`: a customer's own support thread
 // would need a customer-scoped read that `support_tickets` has no column for
 // (it carries no customer reference), so the customer app keeps its honest gap.
-// Pack AB, BLK-013 wave 2 — nine procurement/parts screens gated on the module
-// the server already enforces for their reads, so no role opens a screen whose
-// only read would answer 403: Purchase-Agent Tasks / Delivery / Tracking /
-// Reports and Automated-Reordering / Parts-Auto-Reorder on `procurement`
-// (GET /procurement/tasks, /deliveries, /reports/summary and
-// /procurement/reorder/status all need `procurement:v`), Purchase-Agent
-// Price-Compare and Parts-Marketplace on `network` (quotations are that
-// module's), Parts-Availability on `inventory` (GET
-// /inventory/reports/availability). All nine were ungated, so this narrows and
-// widens nothing: every module and grant already existed.
-// Pack AJ, BLK-013 wave 2 — nine forecasting/recommendation/pricing screens
-// gated on the module the server enforces for their read, so no role opens a
-// screen whose only read would answer 403: Smart-Inventory-Forecasting, Smart
-// Parts Recommender / Recommendations, Dynamic-Pricing and Intelligent Price
-// Optimizer on `inventory` (GET /predictive/inventory-forecast,
-// /parts-associations, /parts-recommendations/:id, /pricing all need
-// `inventory:v`), Predictive-Maintenance on `vehicles`
-// (/predictive/maintenance), Predictive-Diagnostics and Smart-Assignment on
-// `jobcards` (/predictive/diagnostics, /predictive/assignment), AI-Scheduling
-// on `appointments` (/predictive/scheduling). All nine were ungated, so this
-// narrows and widens nothing: every module and grant already existed.
 // ── BLK-013 wave 2 · pack AG ──
 // "Loyalty-Program" / "Customer-Loyalty" / "Referral-Program" /
 // "Marketing-Automation": "crm", "Appointment-Reminders": "appointments",
@@ -114,33 +93,6 @@
 // change did not intend to carry, so only the entries this feature needs
 // were hand-applied here. A future full regeneration will fold them in and
 // this note can go.
-//
-// BLK-013 wave 2, pack AA (Finance/BI) — fifteen feature-map screens that
-// carried no module (every role reached them) are gated on the module of the
-// endpoint each one reads, the Productivity-Tracker precedent: the eight
-// ledger screens (Cash-Flow-Statement, Accounts-Payable, Budget-Management,
-// Capital/Assets/Liabilities-Management, Loss-Account, Partners-Current-
-// Account) read `GET /accounting/reports/*` and `/budgets`, gated on
-// `accounting:v`; the five BI screens read `GET /bi/reports/*`, gated on
-// `execreports:v` (the module BIDashboard/ExecutiveReports already use);
-// Customer-LTV-Analysis reads `GET /crm/reports/customer-value` (`crm:v`);
-// Technician-Performance reads `GET /reports/technician-leaderboard` (`hr:v`,
-// like Technician-Leaderboards). Narrowings only: no cell in PERMS moves, and
-// each module's audience already held `v` on the data behind it
-// (execreports and accounting grant `v` to the same five roles).
-//
-// Portals, BLK-013 wave 2 (pack AE) — the fourteen portal screens below
-// ("Client-Portal-Profile" … "Technician-App-Profile") are gated on the portal
-// module whose persona they serve (`portalcustomer`, `portaltech`,
-// `portalsupplier`). They read `server/src/routes/portal.ts`, which requires
-// that module *and* the persona's own scope, so gating the screens on it means
-// no role opens a screen whose reads would answer 403. A narrowing: they were
-// ungated. One PERMS cell widens, and only on a portal module — `customer` on
-// `portalcustomer` goes from `vx` to `vcex` — because the customer portal now
-// writes the caller's own rows (contact preferences, a review, a message),
-// each narrowed by `r_self` in `drizzle/0058_portal_scopes.sql`. The
-// technician's clock and profile are pack T's (below), so `technician` keeps
-// `vx` on `portaltech`, and still has no `hr`.
 //
 // ── BLK-013 wave 2 · pack AH1 ──
 // "CustomerApp.Wallet" / "CustomerApp.Orders" / "CustomerApp.Marketplace" /
@@ -198,54 +150,6 @@
 // one read or dismissing it is a personal act on a user's own feed, not a
 // business-record edit, so it rides the same broad view grant every
 // operating role already holds here.
-//
-// Also hand-applied (BLK-013 wave 2, pack AF): three new modules in PERMS —
-// "compliance", "quality" and "safety" — and six SCREEN_MODULE entries:
-// "Compliance-Management" / "Environmental-Compliance": "compliance",
-// "ISO-Quality-Management" / "Equipment-Calibration": "quality",
-// "Safety-Incidents": "safety", and "Contract-Management": "accounting".
-// packages/contract's PERMS carries the matching modules and
-// server/tests/rbac-parity.test.ts keeps the two in step. Three modules
-// rather than one because the registers have three different audiences:
-// owner and branch manager for the obligations register and waste records;
-// the same plus `qc` (`vce`) for nonconformities and calibration, which are
-// QC's own work; and the same plus `hr` (`v` only) for the incident log.
-// Owner and the all-access `test` account hold `vcedax`, manager `vce`,
-// superadmin `v` as on every tenant module, and no external role holds any.
-// The grants are proposals recorded as D-072 in
-// project-control/DECISIONS.md for the organization to confirm. Every one of
-// the six screens was ungated before, so each mapping is a narrowing: a role
-// without the module can no longer open a screen whose only reads would
-// answer 403. "Contract-Management" moves no PERMS cell — the `contracts`
-// collection is gated on the existing `accounting` module, the same module
-// "Warranty-Management" and its `equipmentWarranties` use.
-//
-// Also hand-applied (BLK-013 wave 2, pack AH): five SCREEN_MODULE entries for
-// feature-map screens that carried no module, each gated on the module the
-// server enforces for the screen's own reads — "Document-Management": "admin"
-// (GET /documents, the upload and the download all need `admin`),
-// "Data-Import-Export": "customers" (its write is POST /import/customers,
-// `customers:c`; each export button is further shown only where the role holds
-// that collection's `x`), "Data-Backup": "settings" (GET /system/backups needs
-// `settings:v`, as its sibling "Backup" already is), "Franchise-Management":
-// "execreports" (GET /enterprise/branch-rollup needs `execreports:v`, the
-// module BIDashboard and ExecutiveReports use) and "Globalization-Layer":
-// "settings" (its reads are the organization's settings). All five were
-// ungated, so each is a narrowing; no PERMS cell moves.
-//
-// BLK-013 wave 2, pack AG (CRM, loyalty and customer channels) — ten screens
-// that carried no module are gated on the module of the endpoints each one
-// reads, the Productivity-Tracker precedent: Customer-Loyalty, Loyalty-Program,
-// Referral-Program, Marketing-Automation and Chat read `/crm/loyalty/*`,
-// `/crm/referrals`, `/crm/automation/*` and `/crm/portal-messages*`, all
-// gated on `crm:v`; Refund-Management reads `/refunds` (`payments:v`); the
-// four customer-app screens CustomerApp.Wallet/Orders/Marketplace/
-// Notifications read the customer's own records (`/portal/customer/*`, which
-// also requires the `self` scope, and the self-scoped `jobs`/`invoices`) and
-// are gated on `portalcustomer` like the part I portal screens. Narrowings
-// only: no cell in PERMS moves, no module is added, and each module's audience
-// already held `v` on the data behind it. The refund grants in force are
-// recorded as D-145 in project-control/DECISIONS.md.
 // ── BLK-013 wave 2 · pack AD ──
 // "VIN-Decoder" / "Vehicle-Health-Monitoring": "vehicles", "Diagnostics-OBD-Hub"
 // / "Towing-Assistance" / "Towing-Services" / "Routing-Optimizer": "jobcards",
@@ -810,18 +714,18 @@ export const PERMS: PermissionMatrix = {
     "test": "vcedax"
   },
   "portalcustomer": {
-    "owner": "v",
-    "manager": "v",
-    "advisor": "v",
+    "owner": "vce",
+    "manager": "vce",
+    "advisor": "vce",
     "technician": "",
     "qc": "",
     "parts": "",
     "accountant": "",
     "hr": "",
-    "frontdesk": "v",
-    "callcenter": "v",
+    "frontdesk": "vce",
+    "callcenter": "vce",
     "procurement": "",
-    "customer": "vcex",
+    "customer": "vx",
     "superadmin": "v",
     "test": "vcedax"
   },
@@ -914,26 +818,6 @@ export const PERMS: PermissionMatrix = {
     "parts": "vced",
     "procurement": "vcedax",
     "supplier": "vce",
-    "superadmin": "v",
-    "test": "vcedax"
-  },
-  "compliance": {
-    "owner": "vcedax",
-    "manager": "vce",
-    "superadmin": "v",
-    "test": "vcedax"
-  },
-  "quality": {
-    "owner": "vcedax",
-    "manager": "vce",
-    "qc": "vce",
-    "superadmin": "v",
-    "test": "vcedax"
-  },
-  "safety": {
-    "owner": "vcedax",
-    "manager": "vce",
-    "hr": "v",
     "superadmin": "v",
     "test": "vcedax"
   },
@@ -1191,47 +1075,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-Profile": "portaltech",
   "Technician-App-Profile": "portaltech",
   "Staff-Scheduling": "technicians",
-  "Staff-Performance-Review": "dashboard",
-  "Purchase-Agent-Tasks": "procurement",
-  "Purchase-Agent-Delivery": "procurement",
-  "Purchase-Agent-Tracking": "procurement",
-  "Purchase-Agent-Reports": "procurement",
-  "Purchase-Agent-Price-Compare": "network",
-  "Automated-Reordering": "procurement",
-  "Parts-Auto-Reorder": "procurement",
-  "Parts-Availability": "inventory",
-  "Parts-Marketplace": "network",
-  "Dynamic-Pricing": "inventory",
-  "Intelligent-Price-Optimizer": "inventory",
-  "Compliance-Management": "compliance",
-  "Environmental-Compliance": "compliance",
-  "ISO-Quality-Management": "quality",
-  "Equipment-Calibration": "quality",
-  "Safety-Incidents": "safety",
-  "Contract-Management": "accounting",
-  "Business-Intelligence": "execreports",
-  "Business-Intelligence-Dashboard": "execreports",
-  "Business-Heatmaps": "execreports",
-  "Profit-Analysis": "execreports",
-  "KPI-Dashboard": "execreports",
-  "Cash-Flow-Statement": "accounting",
-  "Budget-Management": "accounting",
-  "Capital-Management": "accounting",
-  "Assets-Management": "accounting",
-  "Liabilities-Management": "accounting",
-  "Loss-Account": "accounting",
-  "Partners-Current-Account": "accounting",
-  "Customer-LTV-Analysis": "crm",
-  "Technician-Performance": "hr",
-  "Client-Portal-Profile": "portalcustomer",
-  "Client-Portal-Reminders": "portalcustomer",
-  "Client-Portal-Review-Chat": "portalcustomer",
-  "Portal-Dashboard": "portalcustomer",
-  "Portal-Communications": "portalcustomer",
-  "Vendor-Supplier-Portal": "portalsupplier",
-  "Technician-Portal-Parts": "portaltech",
-  "Technician-Portal-Documentation": "portaltech",
-  "Technician-Portal-Software": "portaltech"
+  "Staff-Performance-Review": "dashboard"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

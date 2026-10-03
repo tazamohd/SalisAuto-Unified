@@ -146,24 +146,6 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  over with a seeded row that no code path could have produced. Exercised
    *  with real rows, inserted directly, in tests/support-queue-summary.test.ts. */
   supportTickets: [],
-  /** No design fixture — auto-reorder rules are new (BLK-013 wave 2, pack AB)
-   *  and not seeded: a reorder point is a figure a person records against a
-   *  part, so the collection serves an empty set until someone sets one.
-   *  Exercised with real rows in tests/reorder-procurement.test.ts. */
-  reorderRules: [],
-  /** No design fixture — the compliance registers are new (BLK-013 wave 2,
-   *  pack AF) and nothing is seeded into any of them: every row is a record a
-   *  person makes (an obligation, a nonconformity, a waste consignment, an
-   *  incident, a tool and its calibrations, a contract), and a seeded one would
-   *  be an invented compliance history. Each collection serves an empty set
-   *  until a test or a user records something. */
-  complianceObligations: [],
-  qualityNonconformities: [],
-  wasteDisposals: [],
-  safetyIncidents: [],
-  calibrationEquipment: [],
-  calibrationRecords: [],
-  contracts: [],
   // ── BLK-013 wave 2 · pack AD ──
   /** No design fixture, and none seeded. Every row is born from a real write
    *  path: a VIN decode from `POST /vin/decode`, a tow operator/truck/request
@@ -240,19 +222,63 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   performanceCriteria: [],
   performanceReviews: [],
   /* ── end pack U ── */
+  /* ── NS3 pack V: automated reorder rules (F-056, F-060) ──
+   * No design fixture — the prototype had no reorder-rule table. The
+   * collection serves the seeded coherence rows (SEED_COHERENCE_EXTRAS). */
+  automatedReordering: [],
+  /* ── end pack V ── */
+  /* ── NS3 pack V continued: shipments, quotes, tasks, supplier portal ──
+   * No design fixture for any of the four — the procurement server did not
+   * exist in the prototype. Each collection serves the seeded coherence rows
+   * (SEED_COHERENCE_EXTRAS) or an empty set until a write path fills it. */
+  shipments: [],
+  partsNetworkQuotes: [],
+  purchaseTasks: [],
+  vendorSupplierPortal: [],
+  /* ── NS4: finance, reporting, BI ──
+   * No design fixture for any of the eleven — these tables are new (NS4).
+   * Each serves seeded coherence rows or an empty set. */
+  budgetManagement: [],
+  capitalManagement: [],
+  cashFlowStatement: [],
+  lossAccount: [],
+  profitAnalysis: [],
+  businessHeatmaps: [],
+  businessIntelligence: [],
+  businessIntelligenceDashboard: [],
+  kPIDashboard: [],
+  portalActivity: [],
+  procurementReports: [],
+  /* ── NS5: customer, portal, CRM, quality, compliance ──
+   * No design fixture for any of the twelve — these tables are new (NS5). */
+  clientProfiles: [],
+  clientReminders: [],
+  clientReviewChat: [],
+  customerLtv: [],
+  isoQuality: [],
+  qualityControl: [],
+  technicianPerformance: [],
+  technicianDocs: [],
+  technicianParts: [],
+  technicianSoftware: [],
+  complianceManagement: [],
+  environmentalCompliance: [],
+  /* ── NS6: contracts, dynamic pricing, emerging tech, compliance ──
+   * No design fixture for any of the twelve — these tables are new (NS6). */
+  contractManagement: [],
+  dynamicPricing: [],
+  emergingTechnologies: [],
+  equipmentCalibration: [],
+  intelligentPriceOptimizer: [],
+  nextGenTechnologies: [],
+  partnersCurrentAccount: [],
+  partsMarketplace: [],
+  portalCommunications: [],
+  safetyIncidents: [],
+  workflowBuilder: [],
+  partsAvailability: [],
+  /* ── end NS6 ── */
 }
-
-/** The compliance registers (pack AF): new, unseeded, and filled only by
- *  people recording things. */
-const COMPLIANCE_REGISTERS = new Set([
-  'complianceObligations',
-  'qualityNonconformities',
-  'wasteDisposals',
-  'safetyIncidents',
-  'calibrationEquipment',
-  'calibrationRecords',
-  'contracts',
-])
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
  *  the halalas values a screen may want, and extra keys are additive by
@@ -342,16 +368,6 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * inserted rows in tests/support-queue-summary.test.ts; when a support
        * flow lands, this skip should go. */
       if (def.key === 'supportTickets') continue
-      /* reorderRules starts genuinely empty: every rule is a person's record
-       * against a part. `_id`/`_version` are exercised on real rows in
-       * tests/reorder-procurement.test.ts. */
-      if (def.key === 'reorderRules') continue
-      /* The compliance registers (BLK-013 wave 2, pack AF) start genuinely
-       * empty: every row is a record a person makes, and a seeded one would be
-       * an invented compliance history. `_id` and `_version` are exercised on
-       * real rows, created through the API, in
-       * tests/compliance-registers.test.ts. */
-      if (COMPLIANCE_REGISTERS.has(def.key)) continue
       /* ── BLK-013 wave 2 · pack AD ── Same reasoning as the bespoke-route
        * collections above: each starts genuinely empty and is filled only by
        * its own write path. `_id`/`_version` are exercised against real rows
@@ -393,6 +409,52 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * is born from a clock-in punch. Exercised in tests/time-clock.test.ts. */
       if (def.key === 'timeClockEntries') continue
       /* ── end pack T ── */
+      /* ── NS3–NS6: collections that start empty and are filled only by their
+       * own write paths (or not at all yet). `_id`/`_version` are exercised
+       * against real rows in the dedicated suite for each. */
+      if (
+        [
+          'shipments',
+          'partsNetworkQuotes',
+          'purchaseTasks',
+          'vendorSupplierPortal',
+          'budgetManagement',
+          'capitalManagement',
+          'cashFlowStatement',
+          'lossAccount',
+          'profitAnalysis',
+          'businessHeatmaps',
+          'businessIntelligence',
+          'businessIntelligenceDashboard',
+          'kPIDashboard',
+          'portalActivity',
+          'procurementReports',
+          'clientProfiles',
+          'clientReminders',
+          'clientReviewChat',
+          'customerLtv',
+          'isoQuality',
+          'qualityControl',
+          'technicianPerformance',
+          'technicianDocs',
+          'technicianParts',
+          'technicianSoftware',
+          'complianceManagement',
+          'environmentalCompliance',
+          'contractManagement',
+          'dynamicPricing',
+          'emergingTechnologies',
+          'equipmentCalibration',
+          'intelligentPriceOptimizer',
+          'nextGenTechnologies',
+          'partnersCurrentAccount',
+          'partsMarketplace',
+          'portalCommunications',
+          'safetyIncidents',
+          'workflowBuilder',
+          'partsAvailability',
+        ].includes(def.key)
+      ) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

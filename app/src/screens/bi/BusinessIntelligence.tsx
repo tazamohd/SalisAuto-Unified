@@ -1,146 +1,108 @@
-import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { useState } from 'react'
+import { Badge } from '@/components/ui/Badge'
+import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { formatSar } from '@/components/ui/Money'
-import { MobileCardHeader } from '@/components/shell/MobileShell'
+import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { EmptyState, ErrorState } from '@/components/ui/States'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { isLive } from '@/data/repository'
+import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { biReports, type BiBranch } from '@/data/repository'
-import { fromHalalas } from '@/screens/finance/money'
-import {
-  NotTrackedNote,
-  PeriodNote,
-  PeriodPicker,
-  ReportState,
-  usePeriodChoice,
-} from '@/screens/accounting/PeriodControls'
-import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
-import { HalalasCell } from '@/screens/accounting/StatementViews'
-import { useBiOverview } from './useBiReports'
 
-/** Business Intelligence (BLK-013 wave 2, pack AA) — the whole business for a
- *  period in one read, from `GET /bi/reports/overview`.
- *
- *  Revenue and expense are the posted ledger's (the same figures the Profit and
- *  Loss Account shows for the same dates); invoiced value is the invoices
- *  raised, less drafts and cancellations; workshop intake is job cards opened;
- *  customers and appointments are counted from their own records. Profit by
- *  branch is the ledger split by the branch each journal line was posted in.
- *
- *  Not claimed: jobs *completed* in a period. A job card records its current
- *  status, not when it reached it, so the only dated workshop figure is when a
- *  job was opened. */
+type Row = RowOf<'businessIntelligence'>
+
+const TREND_TONE: Record<string, [string, string]> = {
+  up: ['var(--tint-blue)', 'var(--salis-blue)'],
+  down: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
+  stable: ['var(--tint-neutral)', 'var(--text-muted)'],
+  unknown: ['var(--tint-neutral)', 'var(--text-muted)'],
+}
+
+function TrendBadge({ value }: { value: string }) {
+  const { t } = usePreferences()
+  const [bg, fg] = TREND_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
+  return <Badge background={bg} color={fg}>{t(value)}</Badge>
+}
+
 export function BusinessIntelligence() {
   const { t } = usePreferences()
-  const { choice, setChoice, query } = usePeriodChoice()
-  const report = useBiOverview(query)
-  const data = report.data
 
-  const header = (
-    <FeatureHeader
-      icon="BarChart3"
-      title="Business Intelligence"
-      subtitle="The business for a period, from the ledger and the records"
-      actions={
-        biReports ? <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} /> : null
-      }
-    />
-  )
-
-  if (biReports === null) {
+  if (!isLive) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        {header}
-        <ReportGap
-          icon="BarChart3"
-          title="Business Intelligence"
-          collection="GET /bi/reports/overview"
-          detail="Every figure on this screen is aggregated by the server. This build has no API configured, so no figure is shown."
-        />
+        <PageHeader icon="Brain" title={t('Business Intelligence')} subtitle={t('Key metrics and trend analysis')} />
+        <Card className="p-4">
+          <EmptyState icon="Brain" title={t('No insights')} description={t('BI data is read from the API.')} />
+          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+            {t('Connect the API — no data source yet:')}{' '}
+            <span dir="ltr" translate="no" className="font-mono text-body">businessIntelligence</span>
+          </p>
+        </Card>
       </div>
     )
   }
 
-  const stats: Stat[] = data
-    ? [
-        { label: 'Revenue', value: formatSar(fromHalalas(data.ledger.revenueHalalas)), caption: 'Posted to the ledger', highlight: true },
-        {
-          label: 'Net Income',
-          value: formatSar(fromHalalas(data.ledger.netIncomeHalalas)),
-          caption: 'Revenue less expense',
-          tone: data.ledger.netIncomeHalalas < 0 ? 'warning' : 'info',
-        },
-        { label: 'Invoiced', value: formatSar(fromHalalas(data.invoices.invoicedHalalas)), caption: 'Raised, less drafts and cancellations' },
-        {
-          label: 'Outstanding',
-          value: formatSar(fromHalalas(data.invoices.outstandingHalalas)),
-          caption: 'Invoiced less paid',
-          tone: data.invoices.outstandingHalalas > 0 ? 'warning' : undefined,
-        },
-      ]
-    : []
+  return <BILive />
+}
 
-  const activity: Stat[] = data
-    ? [
-        { label: 'Job Cards Opened', value: data.jobs.opened, caption: 'In period' },
-        { label: 'Customers', value: data.customers.total, caption: 'On record' },
-        { label: 'New Customers', value: data.customers.addedInPeriod, caption: 'Added in period', tone: 'info' },
-        { label: 'Appointments', value: data.appointments.scheduledInPeriod, caption: 'Scheduled in period' },
-      ]
-    : []
+function BILive() {
+  const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
 
-  const branchColumns: Column<BiBranch>[] = [
-    { header: 'Branch', cell: (b) => <span className="font-medium text-heading">{b.branchName ?? t('No branch')}</span> },
-    { header: 'Revenue', cell: (b) => <HalalasCell value={b.revenueHalalas} />, className: 'text-end' },
-    { header: 'Expense', cell: (b) => <HalalasCell value={b.expenseHalalas} />, className: 'text-end' },
-    { header: 'Net Income', cell: (b) => <HalalasCell value={b.netIncomeHalalas} strong />, className: 'text-end' },
+  const query: Record<string, string> = { page: String(page) }
+  if (search) query['filter[search]'] = search
+
+  const q = usePagedCollection('businessIntelligence', query, { keepPrevious: true })
+  const rows = (q.data?.rows ?? []) as Row[]
+  const total = q.data?.page?.total ?? 0
+
+  const columns: Column<Row>[] = [
+    { header: t('Category'), cell: (r) => r.category },
+    { header: t('Title'), cell: (r) => r.title },
+    { header: t('Value'), cell: (r) => r.metricValue != null ? <span className="font-mono tabular-nums">{r.metricValue}</span> : '—' },
+    { header: t('Unit'), cell: (r) => r.metricUnit ?? '—' },
+    { header: t('Trend'), cell: (r) => <TrendBadge value={r.trend} /> },
+    { header: t('Period'), cell: (r) => r.period },
   ]
 
+  const header = isMobile
+    ? <MobilePageHeader icon="Brain" title={t('BI')} subtitle={t('Key metrics and trend analysis')} />
+    : <PageHeader icon="Brain" title={t('Business Intelligence')} subtitle={t('Key metrics and trend analysis')} />
+
+  if (q.error) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        {header}
+        <ErrorState title={t('Failed to load insights')} onRetry={() => q.refetch()} />
+      </div>
+    )
+  }
+
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
       {header}
-      <ReportState
-        isLoading={report.isLoading}
-        error={report.error}
-        onRetry={() => void report.refetch()}
-        label="Loading business intelligence..."
+      <Search value={search} onChange={setSearch} placeholder={t('Search insights…')} className="w-60" />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.id}
+        loading={q.isLoading}
+        empty={<EmptyState icon="Brain" title={t('No insights')} description={t('No BI entries found.')} />}
+        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
+        mobileCard={(r) => (
+          <Card key={r.id} className="p-3">
+            <MobileCardHeader title={r.title} trailing={<TrendBadge value={r.trend} />} />
+            <MobileCardRow label={t('Category')} value={r.category} />
+            <MobileCardRow label={t('Value')} value={r.metricValue != null ? `${r.metricValue} ${r.metricUnit ?? ''}` : '—'} />
+          </Card>
+        )}
       />
-      {data ? (
-        <>
-          <PeriodNote period={data.period} />
-          <ServerTotalsNote endpoint="GET /bi/reports/overview" />
-          <StatRow stats={stats} />
-          <StatRow stats={activity} />
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Section title="Job cards by status" subtitle="Opened in the period">
-              <DataTable
-                caption="Job cards by status"
-                columns={[
-                  { header: 'Status', cell: (r: { status: string; count: number }) => t(r.status.replace(/_/g, ' ')) },
-                  { header: 'Job Cards', cell: (r: { status: string; count: number }) => r.count, className: 'text-end' },
-                ]}
-                rows={data.jobs.byStatus}
-                rowKey={(r) => r.status}
-                mobileCard={(r) => <MobileCardHeader title={t(r.status.replace(/_/g, ' '))} trailing={String(r.count)} />}
-              />
-            </Section>
-            <Section title="Profit by branch" subtitle="Ledger lines by the branch they were posted in">
-              <DataTable
-                caption="Profit by branch"
-                columns={branchColumns}
-                rows={data.byBranch}
-                rowKey={(b) => b.branchId ?? 'none'}
-                mobileCard={(b) => (
-                  <MobileCardHeader title={b.branchName ?? t('No branch')} trailing={<HalalasCell value={b.netIncomeHalalas} strong />} />
-                )}
-              />
-            </Section>
-          </div>
-          {!data.completionDatesTracked ? (
-            <NotTrackedNote title="Why there is no jobs-completed figure">
-              {t('A job card records its current status but not when it was completed, so the workshop figure for a period is the job cards opened in it.')}
-            </NotTrackedNote>
-          ) : null}
-        </>
-      ) : null}
     </div>
   )
 }

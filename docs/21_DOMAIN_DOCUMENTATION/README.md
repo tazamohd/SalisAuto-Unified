@@ -9,7 +9,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-10-03
 
 One document per business domain, to a single standard.
 
@@ -26,7 +26,7 @@ One document per business domain, to a single standard.
 | [`CUSTOMERS.md`](CUSTOMERS.md) | Domain — Customer management | generated |
 | [`DESIGNSYSTEM.md`](DESIGNSYSTEM.md) | Domain — Design system and reference surfaces | generated |
 | [`DOMAIN_INDEX.md`](DOMAIN_INDEX.md) | Domain documentation | generated |
-| [`GOVERNANCE.md`](GOVERNANCE.md) | Domain — Approvals, governance and compliance | generated |
+| [`GOVERNANCE.md`](GOVERNANCE.md) | Domain — Approvals and governance | generated |
 | [`HR.md`](HR.md) | Domain — HR and payroll | generated |
 | [`IDENTITY.md`](IDENTITY.md) | Domain — Identity and access | generated |
 | [`INVENTORY.md`](INVENTORY.md) | Domain — Parts and inventory | generated |

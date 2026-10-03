@@ -1,125 +1,107 @@
-import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { useState } from 'react'
+import { Badge } from '@/components/ui/Badge'
+import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { formatSar } from '@/components/ui/Money'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { Icon } from '@/components/ui/Icon'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { EmptyState, ErrorState } from '@/components/ui/States'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { isLive } from '@/data/repository'
+import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { biReports, type BiMonth } from '@/data/repository'
-import { fromHalalas } from '@/screens/finance/money'
-import { PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from '@/screens/accounting/PeriodControls'
-import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
-import { HalalasCell } from '@/screens/accounting/StatementViews'
-import { BarList } from './BiViews'
-import { useBiOverview } from './useBiReports'
 
-/** Business Intelligence Dashboard (BLK-013 wave 2, pack AA) — the period month
- *  by month, from `GET /bi/reports/overview`'s `monthly` series: revenue,
- *  expense and net income from the posted ledger, invoices raised and their
- *  value, and job cards opened. A month appears only when something was
- *  recorded in it; the chart never pads the series with invented zeros. */
+type Row = RowOf<'businessIntelligenceDashboard'>
+
+const WIDGET_TONE: Record<string, [string, string]> = {
+  metric: ['var(--tint-blue)', 'var(--salis-blue)'],
+  chart: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
+  table: ['var(--tint-neutral)', 'var(--text-muted)'],
+  gauge: ['var(--tint-blue)', 'var(--salis-blue)'],
+}
+
+function WidgetBadge({ value }: { value: string }) {
+  const { t } = usePreferences()
+  const [bg, fg] = WIDGET_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
+  return <Badge background={bg} color={fg}>{t(value)}</Badge>
+}
+
 export function BusinessIntelligenceDashboard() {
   const { t } = usePreferences()
-  const { choice, setChoice, query } = usePeriodChoice()
-  const report = useBiOverview(query)
-  const data = report.data
 
-  const header = (
-    <FeatureHeader
-      icon="LineChart"
-      title="Business Intelligence Dashboard"
-      subtitle="Month by month, from the ledger and the records"
-      actions={
-        biReports ? <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} /> : null
-      }
-    />
-  )
-
-  if (biReports === null) {
+  if (!isLive) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        {header}
-        <ReportGap
-          icon="LineChart"
-          title="Business Intelligence Dashboard"
-          collection="GET /bi/reports/overview"
-          detail="The monthly series is aggregated by the server. This build has no API configured, so no figure is shown."
-        />
+        <PageHeader icon="LayoutDashboard" title={t('BI Dashboard')} subtitle={t('Configurable dashboard widgets')} />
+        <Card className="p-4">
+          <EmptyState icon="LayoutDashboard" title={t('No widgets')} description={t('Dashboard widgets are read from the API.')} />
+          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+            {t('Connect the API — no data source yet:')}{' '}
+            <span dir="ltr" translate="no" className="font-mono text-body">businessIntelligenceDashboard</span>
+          </p>
+        </Card>
       </div>
     )
   }
 
-  const stats: Stat[] = data
-    ? [
-        { label: 'Revenue', value: formatSar(fromHalalas(data.ledger.revenueHalalas)), caption: 'Posted to the ledger', highlight: true },
-        { label: 'Expense', value: formatSar(fromHalalas(data.ledger.expenseHalalas)), caption: 'Posted to the ledger' },
-        { label: 'Invoices Raised', value: data.invoices.count, caption: 'Less drafts and cancellations', tone: 'info' },
-        { label: 'Months With Activity', value: data.monthly.length, caption: 'In the period' },
-      ]
-    : []
+  return <DashboardLive />
+}
 
-  const columns: Column<BiMonth>[] = [
-    { header: 'Month', cell: (m) => m.month, code: true },
-    { header: 'Revenue', cell: (m) => <HalalasCell value={m.revenueHalalas} />, className: 'text-end' },
-    { header: 'Expense', cell: (m) => <HalalasCell value={m.expenseHalalas} />, className: 'text-end' },
-    { header: 'Net Income', cell: (m) => <HalalasCell value={m.netIncomeHalalas} strong />, className: 'text-end' },
-    { header: 'Invoices', cell: (m) => m.invoiceCount, className: 'text-end' },
-    { header: 'Invoiced', cell: (m) => <HalalasCell value={m.invoicedHalalas} />, className: 'text-end' },
-    { header: 'Jobs Opened', cell: (m) => m.jobsOpened, className: 'text-end' },
+function DashboardLive() {
+  const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+
+  const query: Record<string, string> = { page: String(page) }
+  if (search) query['filter[search]'] = search
+
+  const q = usePagedCollection('businessIntelligenceDashboard', query, { keepPrevious: true })
+  const rows = (q.data?.rows ?? []) as Row[]
+  const total = q.data?.page?.total ?? 0
+
+  const columns: Column<Row>[] = [
+    { header: t('Title'), cell: (r) => r.title },
+    { header: t('Widget'), cell: (r) => <WidgetBadge value={r.widgetType} /> },
+    { header: t('Value'), cell: (r) => r.metricValue != null ? <span className="font-mono tabular-nums">{r.metricValue}</span> : '—' },
+    { header: t('Unit'), cell: (r) => r.metricUnit ?? '—' },
+    { header: t('Position'), cell: (r) => <span className="font-mono tabular-nums">{r.position}</span> },
   ]
 
-  const money = (v: number) => <HalalasCell value={v} />
+  const header = isMobile
+    ? <MobilePageHeader icon="LayoutDashboard" title={t('BI Dashboard')} subtitle={t('Configurable widgets')} />
+    : <PageHeader icon="LayoutDashboard" title={t('BI Dashboard')} subtitle={t('Configurable dashboard widgets')} />
+
+  if (q.error) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        {header}
+        <ErrorState title={t('Failed to load dashboard')} onRetry={() => q.refetch()} />
+      </div>
+    )
+  }
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
       {header}
-      <ReportState
-        isLoading={report.isLoading}
-        error={report.error}
-        onRetry={() => void report.refetch()}
-        label="Loading the dashboard..."
+      <Search value={search} onChange={setSearch} placeholder={t('Search widgets…')} className="w-60" />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.id}
+        loading={q.isLoading}
+        empty={<EmptyState icon="LayoutDashboard" title={t('No widgets')} description={t('No dashboard widgets found.')} />}
+        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
+        mobileCard={(r) => (
+          <Card key={r.id} className="p-3">
+            <MobileCardHeader title={r.title} trailing={<WidgetBadge value={r.widgetType} />} />
+            <MobileCardRow label={t('Value')} value={r.metricValue != null ? `${r.metricValue} ${r.metricUnit ?? ''}` : '—'} />
+            <MobileCardRow label={t('Position')} value={String(r.position)} />
+          </Card>
+        )}
       />
-      {data ? (
-        <>
-          <PeriodNote period={data.period} />
-          <ServerTotalsNote endpoint="GET /bi/reports/overview" />
-          <StatRow stats={stats} />
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Section title="Net income by month" subtitle="Posted revenue less expense">
-              <BarList
-                caption="Net income by month"
-                rows={data.monthly.map((m) => ({ key: m.month, label: <span dir="ltr" className="font-mono">{m.month}</span>, value: m.netIncomeHalalas }))}
-                format={money}
-              />
-            </Section>
-            <Section title="Invoiced by month" subtitle="Invoices raised, less drafts and cancellations">
-              <BarList
-                caption="Invoiced by month"
-                rows={data.monthly.map((m) => ({ key: m.month, label: <span dir="ltr" className="font-mono">{m.month}</span>, value: m.invoicedHalalas }))}
-                format={money}
-              />
-            </Section>
-          </div>
-          <Section title="Monthly detail">
-            <DataTable
-              caption="Monthly detail"
-              columns={columns}
-              rows={data.monthly}
-              rowKey={(m) => m.month}
-              mobileCard={(m) => (
-                <>
-                  <MobileCardHeader title={m.month} trailing={<HalalasCell value={m.netIncomeHalalas} strong />} />
-                  <MobileCardRow label={t('Revenue')}>
-                    <HalalasCell value={m.revenueHalalas} />
-                  </MobileCardRow>
-                  <MobileCardRow label={t('Invoiced')}>
-                    <HalalasCell value={m.invoicedHalalas} />
-                  </MobileCardRow>
-                  <MobileCardRow label={t('Jobs Opened')} value={String(m.jobsOpened)} />
-                </>
-              )}
-            />
-          </Section>
-        </>
-      ) : null}
     </div>
   )
 }

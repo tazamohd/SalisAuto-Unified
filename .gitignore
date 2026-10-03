@@ -1,5 +1,5 @@
 # Dependencies and build output, wherever they appear.
-node_modules
+node_modules/
 .vite/
 dist/
 build/

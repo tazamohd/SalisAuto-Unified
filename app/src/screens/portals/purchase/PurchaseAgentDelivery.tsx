@@ -1,176 +1,131 @@
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Badge } from '@/components/ui/Badge'
+import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { KpiCard } from '@/components/ui/KpiCard'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { Select } from '@/components/ui/Select'
+import { EmptyState, ErrorState } from '@/components/ui/States'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDate } from '@/lib/format'
+import { isLive } from '@/data/repository'
+import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { procurementInsights, type DeliveryNetworkOrder, type DeliveryOrder } from '@/data/repository'
-import { NetworkBadge } from '@/screens/network/parts-network/bits'
-import { DateCell, Halalas, LiveOnlyNotice, OverdueBadge, PoStatusBadge, SourceNote } from './insights'
 
-/** Delivery (BLK-013 wave 2). Was an honest gap: the design's rows (an Aramex
- *  tracking number against a fictional PO) were fixtures, and nothing records
- *  a carrier shipment for a purchase order.
- *
- *  What *is* recorded is enough for a delivery schedule: each order's expected
- *  date, its status, and — summed server-side from its lines — how many units
- *  have arrived against how many were ordered (`GET /procurement/deliveries`).
- *  "Overdue" is an expected date before today with goods still owed, from the
- *  order's own record rather than a threshold. Parts-network orders do record a
- *  tracking reference and a shipped date, so those are listed beside, with the
- *  reference exactly as recorded. No carrier, ETA or courier is shown for a
- *  purchase order, because none is recorded. */
-function Progress({ order }: { order: DeliveryOrder }) {
+type Shipment = RowOf<'shipments'>
+type StatusFilter = 'all' | Shipment['status']
+
+const STATUS_TONE: Record<string, [string, string]> = {
+  pending: ['var(--tint-neutral)', 'var(--text-muted)'],
+  in_transit: ['var(--tint-blue)', 'var(--salis-blue)'],
+  delivered: ['var(--tint-blue)', 'var(--salis-blue)'],
+  cancelled: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
+}
+
+function StatusPill({ value }: { value: string }) {
   const { t } = usePreferences()
-  const ratio = order.orderedQty > 0 ? Math.min(1, order.receivedQty / order.orderedQty) : 0
-  return (
-    <div className="flex min-w-[120px] flex-col gap-1">
-      <span dir="ltr" className="font-mono text-[12.5px] text-body">
-        {order.receivedQty} / {order.orderedQty}
-      </span>
-      <div
-        className="h-1.5 w-full overflow-hidden rounded-full bg-tint-neutral"
-        role="progressbar"
-        aria-label={t('Units received')}
-        aria-valuemin={0}
-        aria-valuemax={order.orderedQty}
-        aria-valuenow={order.receivedQty}
-      >
-        <div className="h-full rounded-full bg-salis-blue" style={{ width: `${Math.round(ratio * 100)}%` }} />
-      </div>
-    </div>
-  )
+  const [bg, fg] = STATUS_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
+  return <Badge background={bg} color={fg}>{t(value.replace(/_/g, ' '))}</Badge>
 }
 
 export function PurchaseAgentDelivery() {
   const { t } = usePreferences()
-  const deliveries = useQuery({
-    queryKey: ['procurement', 'deliveries', 'open'],
-    queryFn: () => procurementInsights!.deliveries('open'),
-    enabled: procurementInsights !== null,
-  })
 
-  const header = <PageHeader icon="Truck" title={t('Delivery')} subtitle={t('Inbound purchase orders and their receipts')} />
-
-  if (procurementInsights === null) {
+  if (!isLive) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        {header}
-        <LiveOnlyNotice endpoint="procurement/deliveries" />
+        <PageHeader icon="Truck" title={t('Deliveries')} subtitle={t('Track incoming shipments and deliveries')} />
+        <Card className="p-4">
+          <EmptyState
+            icon="Truck"
+            title={t('No deliveries to show')}
+            description={t('Deliveries are read from the shipments collection, which needs the API.')}
+          />
+          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+            {t('Connect the API — no data source yet:')}{' '}
+            <span dir="ltr" translate="no" className="font-mono text-body">shipments</span>
+          </p>
+        </Card>
       </div>
     )
   }
-  if (deliveries.isError) {
-    return <ErrorState description={deliveries.error?.message} onRetry={() => void deliveries.refetch()} />
+
+  return <DeliveriesLive />
+}
+
+function DeliveriesLive() {
+  const { t, language } = usePreferences()
+  const isMobile = useIsMobile()
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState<StatusFilter>('all')
+
+  const query: Record<string, string> = { page: String(page) }
+  if (search) query['filter[search]'] = search
+  if (status !== 'all') query['filter[status]'] = status
+
+  const shipments = usePagedCollection('shipments', query, { keepPrevious: true })
+  const rows = (shipments.data?.rows ?? []) as Shipment[]
+  const total = shipments.data?.page?.total ?? 0
+
+  const fmtDate = (v: string | null) => (v ? formatDate(v, language) : '—')
+
+  const columns: Column<Shipment>[] = [
+    { header: t('Code'), cell: (r) => <span dir="ltr" className="font-mono text-xs">{r.code}</span>, code: true },
+    { header: t('Supplier'), cell: (r) => r.supplierName },
+    { header: t('Carrier'), cell: (r) => r.carrier ?? '—' },
+    { header: t('Tracking #'), cell: (r) => r.trackingNumber ? <span dir="ltr" className="font-mono text-xs">{r.trackingNumber}</span> : '—', code: true },
+    { header: t('Status'), cell: (r) => <StatusPill value={r.status} /> },
+    { header: t('Expected'), cell: (r) => fmtDate(r.expectedAt) },
+  ]
+
+  const header = isMobile
+    ? <MobilePageHeader icon="Truck" title={t('Deliveries')} subtitle={t('Track incoming shipments and deliveries')} />
+    : <PageHeader icon="Truck" title={t('Deliveries')} subtitle={t('Track incoming shipments and deliveries')} />
+
+  if (shipments.error) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        {header}
+        <ErrorState title={t('Failed to load shipments')} onRetry={() => shipments.refetch()} />
+      </div>
+    )
   }
 
-  const data = deliveries.data
-  const kpis = data
-    ? [
-        { label: t('Awaiting delivery'), value: String(data.counts.awaitingDelivery), icon: 'Truck', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-        { label: t('Partially received'), value: String(data.counts.partiallyReceived), icon: 'PackageSearch', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-        { label: t('Overdue'), value: String(data.counts.overdue), icon: 'AlertCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-        { label: t('No expected date'), value: String(data.counts.noExpectedDate), icon: 'CalendarClock', bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
-      ]
-    : []
-
-  const columns: Column<DeliveryOrder>[] = [
-    { header: t('Order'), cell: (o) => o.code, code: true },
-    { header: t('Supplier'), cell: (o) => o.supplierName },
-    { header: t('Status'), cell: (o) => <PoStatusBadge status={o.status} /> },
-    {
-      header: t('Expected'),
-      cell: (o) => (
-        <span className="inline-flex items-center gap-2">
-          <DateCell value={o.expectedAt} />
-          {o.overdue ? <OverdueBadge /> : null}
-        </span>
-      ),
-    },
-    { header: t('Received'), cell: (o) => <Progress order={o} /> },
-    { header: t('Total'), cell: (o) => <Halalas value={o.totalHalalas} /> },
-  ]
-
-  const networkColumns: Column<DeliveryNetworkOrder>[] = [
-    { header: t('Order'), cell: (o) => o.code, code: true },
-    { header: t('Member'), cell: (o) => o.memberName },
-    { header: t('Part'), cell: (o) => o.partName },
-    { header: t('Quantity'), cell: (o) => o.qty },
-    { header: t('Status'), cell: (o) => <NetworkBadge dictionary="orderStatus" value={o.status} /> },
-    { header: t('Tracking reference'), cell: (o) => (o.trackingRef ? <span dir="ltr" className="font-mono">{o.trackingRef}</span> : <span className="text-muted">—</span>) },
-    {
-      header: t('Expected'),
-      cell: (o) => (
-        <span className="inline-flex items-center gap-2">
-          <DateCell value={o.expectedAt} />
-          {o.overdue ? <OverdueBadge /> : null}
-        </span>
-      ),
-    },
-  ]
-
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
       {header}
-      <SourceNote>
-        {t('Expected dates, statuses and received quantities are read from the purchase orders themselves. Purchase orders record no carrier or tracking number, so none is shown for them.')}
-      </SourceNote>
 
-      {deliveries.isLoading || !data ? (
-        <Loading label={t('Loading deliveries...')} />
-      ) : (
-        <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-            {kpis.map((k) => (
-              <KpiCard key={k.label} {...k} />
-            ))}
-          </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <Search value={search} onChange={setSearch} placeholder={t('Search shipments…')} className="w-60" />
+        <Select value={status} onChange={(e) => { setStatus(e.target.value as StatusFilter); setPage(1) }}>
+          <option value="all">{t('All statuses')}</option>
+          <option value="pending">{t('Pending')}</option>
+          <option value="in_transit">{t('In transit')}</option>
+          <option value="delivered">{t('Delivered')}</option>
+          <option value="cancelled">{t('Cancelled')}</option>
+        </Select>
+      </div>
 
-          <DataTable
-            caption="Inbound purchase orders"
-            columns={columns}
-            rows={data.orders}
-            rowKey={(o) => o._id}
-            empty={<EmptyState icon="Truck" title={t('Nothing inbound')} description={t('No approved purchase order is waiting on goods.')} />}
-            mobileCard={(o) => (
-              <>
-                <MobileCardHeader title={o.code} code trailing={<PoStatusBadge status={o.status} />} />
-                <MobileCardRow label={t('Supplier')}>{o.supplierName}</MobileCardRow>
-                <MobileCardRow label={t('Expected')}>
-                  <DateCell value={o.expectedAt} /> {o.overdue ? <OverdueBadge /> : null}
-                </MobileCardRow>
-                <MobileCardRow label={t('Received')}>
-                  <Progress order={o} />
-                </MobileCardRow>
-              </>
-            )}
-          />
-          {data.truncated ? (
-            <p className="m-0 text-[12.5px] text-muted">{t('Showing the first 200 inbound orders; the tiles count all of them.')}</p>
-          ) : null}
-
-          {data.networkIncluded ? (
-            <section className="flex flex-col gap-2" aria-label={t('Parts-network orders in transit')}>
-              <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Parts-network orders in transit')}</h2>
-              <DataTable
-                caption="Parts-network orders in transit"
-                columns={networkColumns}
-                rows={data.networkOrders}
-                rowKey={(o) => o._id}
-                empty={<EmptyState icon="Route" title={t('No network orders in transit')} />}
-                mobileCard={(o) => (
-                  <>
-                    <MobileCardHeader title={o.code} code trailing={<NetworkBadge dictionary="orderStatus" value={o.status} />} />
-                    <MobileCardRow label={t('Part')}>{o.partName}</MobileCardRow>
-                    <MobileCardRow label={t('Tracking reference')}>{o.trackingRef ?? '—'}</MobileCardRow>
-                  </>
-                )}
-              />
-            </section>
-          ) : null}
-        </>
-      )}
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.id}
+        loading={shipments.isLoading}
+        empty={<EmptyState icon="Truck" title={t('No shipments')} description={t('Shipments will appear here once deliveries are tracked.')} />}
+        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
+        mobileCard={(r) => (
+          <Card key={r.id} className="p-3">
+            <MobileCardHeader title={r.supplierName} leading={<span dir="ltr" className="font-mono text-xs text-muted">{r.code}</span>} trailing={<StatusPill value={r.status} />} />
+            <MobileCardRow label={t('Carrier')} value={r.carrier ?? '—'} />
+            <MobileCardRow label={t('Tracking #')} value={r.trackingNumber ?? '—'} />
+            <MobileCardRow label={t('Expected')} value={fmtDate(r.expectedAt)} />
+          </Card>
+        )}
+      />
     </div>
   )
 }

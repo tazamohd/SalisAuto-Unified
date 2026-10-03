@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 19 screens, 115 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 18 screens, 151 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -65,8 +65,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/employees` | hr:v | generated | — | 3 |
-| POST | `/api/v1/employees` | hr:c | generated | — | 3 |
+| GET | `/api/v1/employees` | hr:v | generated | — | 2 |
+| POST | `/api/v1/employees` | hr:c | generated | — | 2 |
 | DELETE | `/api/v1/employees/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/employees/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/employees/:id` | hr:e | generated | — | **0** |
@@ -75,8 +75,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/employees/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/employees/export` | hr:x | generated | — | **0** |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/leave-requests` | hr:v | generated | — | 5 |
-| POST | `/api/v1/leave-requests` | hr:c | generated | — | 5 |
+| GET | `/api/v1/leave-requests` | hr:v | generated | — | 4 |
+| POST | `/api/v1/leave-requests` | hr:c | generated | — | 4 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/leave-requests/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/leave-requests/:id` | hr:e | generated | — | **0** |
@@ -86,8 +86,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/leave-requests/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/leave-requests/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/leave-requests/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 3 |
-| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 3 |
+| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 2 |
+| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 2 |
 | DELETE | `/api/v1/payroll/lines/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/payroll/lines/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/payroll/lines/:id` | hr:e | generated | — | **0** |
@@ -136,6 +136,42 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:d | generated | — | **0** |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:e | generated | — | **0** |
 | GET | `/api/v1/staff-schedules/export` | technicians:x | generated | — | **0** |
+| GET | `/api/v1/technician/docs` | technicians:v | generated | — | **0** |
+| POST | `/api/v1/technician/docs` | technicians:c | generated | — | **0** |
+| DELETE | `/api/v1/technician/docs/:id` | technicians:d | generated | — | **0** |
+| GET | `/api/v1/technician/docs/:id` | technicians:v | generated | — | **0** |
+| PATCH | `/api/v1/technician/docs/:id` | technicians:e | generated | — | **0** |
+| GET | `/api/v1/technician/docs/:id/history` | technicians:v | explicit | — | **0** |
+| POST | `/api/v1/technician/docs/bulk-delete` | technicians:d | generated | — | **0** |
+| POST | `/api/v1/technician/docs/bulk-update` | technicians:e | generated | — | **0** |
+| GET | `/api/v1/technician/docs/export` | technicians:x | generated | — | **0** |
+| GET | `/api/v1/technician/parts` | technicians:v | generated | — | **0** |
+| POST | `/api/v1/technician/parts` | technicians:c | generated | — | **0** |
+| DELETE | `/api/v1/technician/parts/:id` | technicians:d | generated | — | **0** |
+| GET | `/api/v1/technician/parts/:id` | technicians:v | generated | — | **0** |
+| PATCH | `/api/v1/technician/parts/:id` | technicians:e | generated | — | **0** |
+| GET | `/api/v1/technician/parts/:id/history` | technicians:v | explicit | — | **0** |
+| POST | `/api/v1/technician/parts/bulk-delete` | technicians:d | generated | — | **0** |
+| POST | `/api/v1/technician/parts/bulk-update` | technicians:e | generated | — | **0** |
+| GET | `/api/v1/technician/parts/export` | technicians:x | generated | — | **0** |
+| GET | `/api/v1/technician/performance` | technicians:v | generated | — | **0** |
+| POST | `/api/v1/technician/performance` | technicians:c | generated | — | **0** |
+| DELETE | `/api/v1/technician/performance/:id` | technicians:d | generated | — | **0** |
+| GET | `/api/v1/technician/performance/:id` | technicians:v | generated | — | **0** |
+| PATCH | `/api/v1/technician/performance/:id` | technicians:e | generated | — | **0** |
+| GET | `/api/v1/technician/performance/:id/history` | technicians:v | explicit | — | **0** |
+| POST | `/api/v1/technician/performance/bulk-delete` | technicians:d | generated | — | **0** |
+| POST | `/api/v1/technician/performance/bulk-update` | technicians:e | generated | — | **0** |
+| GET | `/api/v1/technician/performance/export` | technicians:x | generated | — | **0** |
+| GET | `/api/v1/technician/software` | technicians:v | generated | — | **0** |
+| POST | `/api/v1/technician/software` | technicians:c | generated | — | **0** |
+| DELETE | `/api/v1/technician/software/:id` | technicians:d | generated | — | **0** |
+| GET | `/api/v1/technician/software/:id` | technicians:v | generated | — | **0** |
+| PATCH | `/api/v1/technician/software/:id` | technicians:e | generated | — | **0** |
+| GET | `/api/v1/technician/software/:id/history` | technicians:v | explicit | — | **0** |
+| POST | `/api/v1/technician/software/bulk-delete` | technicians:d | generated | — | **0** |
+| POST | `/api/v1/technician/software/bulk-update` | technicians:e | generated | — | **0** |
+| GET | `/api/v1/technician/software/export` | technicians:x | generated | — | **0** |
 | GET | `/api/v1/technicians` | technicians:v | generated | — | 4 |
 | GET | `/api/v1/technicians/:id` | technicians:v | generated | — | **0** |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | **0** |
@@ -153,8 +189,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/time-clock/entries/export` | timeclock:x | generated | — | 1 |
 | GET | `/api/v1/time-clock/policy` | timeclock:v | explicit | — | 1 |
 | GET | `/api/v1/time-clock/summary` | timeclock:v | explicit | — | 1 |
-| GET | `/api/v1/timesheets` | hr:v | generated | — | 3 |
-| POST | `/api/v1/timesheets` | hr:c | generated | — | 3 |
+| GET | `/api/v1/timesheets` | hr:v | generated | — | 2 |
+| POST | `/api/v1/timesheets` | hr:c | generated | — | 2 |
 | DELETE | `/api/v1/timesheets/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/timesheets/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/timesheets/:id` | hr:e | generated | — | **0** |
@@ -241,7 +277,6 @@ stateDiagram-v2
 | F-092 | `/technician-portal-time-clock` | app | yes | yes | yes | — | verified | yes |
 | F-096 | `/technician-portal-attendance` | app | yes | yes | yes | yes | verified | yes |
 | F-100 | `/technician-leaderboards` | app | yes | yes | yes | yes | verified | yes |
-| F-101 | `/technician-performance` | app | yes | yes | — | — | verified | yes |
 | F-105 | `/technician-app-clock` | app | yes | yes | yes | — | verified | yes |
 | F-134 | `/productivity-tracker` | app | yes | yes | yes | yes | verified | yes |
 | F-135 | `/hr-management` | app | yes | yes | yes | yes | verified | yes |
@@ -255,7 +290,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **80 of 115 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **116 of 151 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **7 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

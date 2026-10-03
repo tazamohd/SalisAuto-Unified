@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>937 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>1180 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>162 tables<br/>Row-level security on 158<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>189 tables<br/>Row-level security on 185<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -65,8 +65,8 @@ flowchart TB
     authn["authn onRequest hook<br/>authenticated by default"]
   end
   subgraph routing[Routing]
-    generic["collections.ts<br/>542 generated routes<br/>from registry.ts"]
-    explicit["395 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    generic["collections.ts<br/>793 generated routes<br/>from registry.ts"]
+    explicit["387 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -119,38 +119,36 @@ sequenceDiagram
 
 | Domain | Endpoints | Capability |
 | --- | --- | --- |
-| accounting | 67 | CAP-ACCOUNTING |
-| admin | 41 | CAP-PLATFORM |
-| ai | 18 | CAP-AI |
+| accounting | 104 | CAP-ACCOUNTING |
+| admin | 86 | CAP-PLATFORM |
+| ai | 45 | CAP-AI |
 | aiadmin | 9 | CAP-AI |
 | appointments | 13 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 2 | CAP-GOVERNANCE |
 | auth | 29 | CAP-IDENTITY |
 | callcenter | 20 | CAP-CRM |
-| compliance | 19 | CAP-GOVERNANCE |
-| crm | 81 | CAP-CRM |
-| customers | 20 | CAP-CUSTOMERS |
-| dashboard | 21 | CAP-PLATFORM |
+| crm | 78 | CAP-CRM |
+| customers | 29 | CAP-CUSTOMERS |
+| dashboard | 39 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
 | estimates | 37 | CAP-WORKSHOP |
-| execreports | 4 | CAP-REPORTING |
+| execreports | 45 | CAP-REPORTING |
 | hr | 77 | CAP-HR |
 | insurance | 22 | CAP-ACCOUNTING |
-| inventory | 53 | CAP-INVENTORY |
+| inventory | 75 | CAP-INVENTORY |
 | invoices | 31 | CAP-BILLING |
-| jobcards | 125 | CAP-WORKSHOP |
-| network | 38 | CAP-PLATFORM |
+| jobcards | 143 | CAP-WORKSHOP |
+| network | 37 | CAP-PLATFORM |
 | payments | 14 | CAP-BILLING |
 | performance | 12 | CAP-HR |
-| platform | 28 | CAP-PLATFORM |
-| portalcustomer | 4 | CAP-PORTALS |
+| platform | 17 | CAP-PLATFORM |
+| portalcustomer | 31 | CAP-PORTALS |
+| portalsupplier | 4 | CAP-PORTALS |
 | portaltech | 2 | CAP-PORTALS |
-| procurement | 31 | CAP-PROCUREMENT |
-| quality | 29 | CAP-GOVERNANCE |
-| safety | 10 | CAP-GOVERNANCE |
-| settings | 20 | CAP-PLATFORM |
+| procurement | 64 | CAP-PROCUREMENT |
+| settings | 19 | CAP-PLATFORM |
 | superadmin | 2 | CAP-PLATFORM |
-| technicians | 13 | CAP-HR |
+| technicians | 49 | CAP-HR |
 | timeclock | 13 | CAP-HR |
 | vehicles | 18 | CAP-VEHICLES |

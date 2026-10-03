@@ -36,9 +36,6 @@ export type AuditAction =
    *  (`x`) exists to control, and the log is where "who took the customer list"
    *  is answered (DF-006). */
   | 'export'
-  /** One auto-reorder evaluation run (BLK-013 wave 2): what it looked at and
-   *  which draft requisitions it created, as one row for the set. */
-  | 'evaluate'
   /** A platform principal (`superadmin`) reading tenant data through an
    *  ordinary tenant endpoint (DEF-010). Tenant reads are not audited — RLS
    *  confines them to the reader's own org — but a platform read crosses the
@@ -46,9 +43,6 @@ export type AuditAction =
    *  whose rows it returned gets a record of it. See `platform-reads.ts`. */
   | 'read'
   | 'seed'
-  /** One bulk import (BLK-013 wave 2, pack AH): the batch as one row, beside
-   *  the per-record `create` rows it made (each with `source: 'import'`). */
-  | 'import'
 
 export interface AuditInput {
   actor: Principal

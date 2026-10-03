@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-10-02'
+export const REGISTRY_GENERATED_AT = '2026-10-03'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -196,63 +196,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": true,
     "designSource": "project/ApprovalInbox.dc.html",
     "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-DeclinedJobs",
-    "name": "DeclinedJobs",
-    "title": "DeclinedJobs",
-    "route": "/declined-jobs",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "estimates",
-    "category": "PRODUCT",
-    "domain": "admin",
-    "owner": "—",
-    "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [],
-    "inNav": true,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-CannedJobs",
-    "name": "CannedJobs",
-    "title": "CannedJobs",
-    "route": "/canned-jobs",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "estimates",
-    "category": "PRODUCT",
-    "domain": "admin",
-    "owner": "—",
-    "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-HealthCheckReport",
-    "name": "HealthCheckReport",
-    "title": "HealthCheckReport",
-    "route": "/customer-portal/health-check-report",
-    "surface": "app",
-    "shell": "PortalShell",
-    "module": "jobcards",
-    "category": "PRODUCT",
-    "domain": "admin",
-    "owner": "—",
-    "mobileType": "A-designed",
-    "status": "PRODUCTION_READY",
-    "flags": [],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": "project/HealthCheckReport.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -885,44 +828,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
-    "screenId": "D-CustomerPortal.Vehicles",
-    "name": "CustomerPortal.Vehicles",
-    "title": "CustomerPortal · Vehicles",
-    "route": "/customer-portal/vehicles",
-    "surface": "portal",
-    "shell": "PortalShell",
-    "module": "portalcustomer",
-    "category": "PRODUCT",
-    "domain": "portals",
-    "owner": "16",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-CustomerRegister",
-    "name": "CustomerRegister",
-    "title": "CustomerRegister",
-    "route": "/customer-register",
-    "surface": "auth",
-    "shell": "none",
-    "module": null,
-    "category": "PRODUCT",
-    "domain": "auth",
-    "owner": "06",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
     "screenId": "D-Customers",
     "name": "Customers",
     "title": "Customers",
@@ -996,6 +901,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": true,
     "designSource": "project/Dashboard.dc.html",
     "designMobileSource": "project/Dashboard.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-DeclinedJobs",
+    "name": "DeclinedJobs",
+    "title": "DeclinedJobs",
+    "route": "/declined-jobs",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "estimates",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "TESTED",
+    "flags": [],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {
@@ -1241,9 +1165,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "02",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/FlowSpec.dc.html",
     "designMobileSource": null,
@@ -1321,9 +1243,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "02",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/Index.dc.html",
     "designMobileSource": null,
@@ -2547,25 +2467,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
-    "screenId": "D-PublicPortal.FindGarage",
-    "name": "PublicPortal.FindGarage",
-    "title": "PublicPortal · FindGarage",
-    "route": "/find-a-garage",
-    "surface": "public",
-    "shell": "PublicShell",
-    "module": null,
-    "category": "PRODUCT",
-    "domain": "website",
-    "owner": "17",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
     "screenId": "D-PublicPortal.CRM",
     "name": "PublicPortal.CRM",
     "title": "PublicPortal · CRM",
@@ -3206,9 +3107,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "02",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/RBACSpec.dc.html",
     "designMobileSource": null,
@@ -3819,9 +3718,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ActivityFeed.dc.html",
     "designMobileSource": null,
@@ -3840,9 +3737,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.AdvancedFilters.dc.html",
     "designMobileSource": null,
@@ -3861,9 +3756,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Attachments.dc.html",
     "designMobileSource": null,
@@ -3882,9 +3775,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.CalendarView.dc.html",
     "designMobileSource": null,
@@ -3903,9 +3794,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.CardView.dc.html",
     "designMobileSource": null,
@@ -3924,9 +3813,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Charts.dc.html",
     "designMobileSource": null,
@@ -3945,9 +3832,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Comments.dc.html",
     "designMobileSource": null,
@@ -3966,9 +3851,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.EmptyStates.dc.html",
     "designMobileSource": null,
@@ -3987,9 +3870,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ExportCenter.dc.html",
     "designMobileSource": null,
@@ -4008,9 +3889,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.FormValidation.dc.html",
     "designMobileSource": null,
@@ -4029,9 +3908,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ImportCenter.dc.html",
     "designMobileSource": null,
@@ -4050,9 +3927,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.KanbanView.dc.html",
     "designMobileSource": null,
@@ -4071,9 +3946,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ListView.dc.html",
     "designMobileSource": null,
@@ -4092,9 +3965,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.LoadingStates.dc.html",
     "designMobileSource": null,
@@ -4113,9 +3984,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.MapView.dc.html",
     "designMobileSource": null,
@@ -4134,9 +4003,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.MediaGallery.dc.html",
     "designMobileSource": null,
@@ -4155,9 +4022,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Messages.dc.html",
     "designMobileSource": null,
@@ -4176,9 +4041,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Actions.dc.html",
     "designMobileSource": null,
@@ -4197,9 +4060,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Capture.dc.html",
     "designMobileSource": null,
@@ -4218,9 +4079,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.CRUD.dc.html",
     "designMobileSource": null,
@@ -4239,9 +4098,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Data.dc.html",
     "designMobileSource": null,
@@ -4260,9 +4117,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Lifecycle.dc.html",
     "designMobileSource": null,
@@ -4281,9 +4136,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Status.dc.html",
     "designMobileSource": null,
@@ -4302,9 +4155,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.TableView.dc.html",
     "designMobileSource": null,
@@ -4323,9 +4174,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.TimelineView.dc.html",
     "designMobileSource": null,
@@ -4499,10 +4348,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "ai",
     "owner": "15",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/WorkflowBuilder.dc.html",
     "designMobileSource": "project/WorkflowBuilder.Mobile.dc.html",
@@ -4827,13 +4674,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/customer-ltv-analysis",
     "surface": "app",
     "shell": "AppShell",
-    "module": "crm",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5410,9 +5259,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5543,13 +5391,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/parts-availability",
     "surface": "app",
     "shell": "AppShell",
-    "module": "inventory",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5562,13 +5412,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/parts-auto-reorder",
     "surface": "app",
     "shell": "AppShell",
-    "module": "procurement",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5638,13 +5490,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/automated-reordering",
     "surface": "app",
     "shell": "AppShell",
-    "module": "procurement",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5737,13 +5591,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/parts-marketplace",
     "surface": "app",
     "shell": "AppShell",
-    "module": "network",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5756,13 +5612,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/dynamic-pricing",
     "surface": "app",
     "shell": "AppShell",
-    "module": "inventory",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5775,13 +5633,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/intelligent-price-optimizer",
     "surface": "app",
     "shell": "AppShell",
-    "module": "inventory",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5836,13 +5696,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/vendor-supplier-portal",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portalsupplier",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5939,13 +5801,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/purchase-agent-tasks",
     "surface": "app",
     "shell": "AppShell",
-    "module": "procurement",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5998,13 +5862,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/purchase-agent-delivery",
     "surface": "app",
     "shell": "AppShell",
-    "module": "procurement",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6078,13 +5944,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/purchase-agent-price-compare",
     "surface": "app",
     "shell": "AppShell",
-    "module": "network",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6097,13 +5965,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/purchase-agent-tracking",
     "surface": "app",
     "shell": "AppShell",
-    "module": "procurement",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6116,13 +5986,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/purchase-agent-reports",
     "surface": "app",
     "shell": "AppShell",
-    "module": "procurement",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6192,13 +6064,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-portal-parts",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portaltech",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6211,13 +6085,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-portal-documentation",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portaltech",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6289,13 +6165,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-portal-software",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portaltech",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6348,13 +6226,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-performance",
     "surface": "app",
     "shell": "AppShell",
-    "module": "hr",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6565,13 +6445,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/client-portal-profile",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portalcustomer",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6626,13 +6508,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/client-portal-reminders",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portalcustomer",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6645,13 +6529,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/client-portal-review-chat",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portalcustomer",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6727,13 +6613,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/portal-dashboard",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portalcustomer",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6809,13 +6697,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/portal-communications",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portalcustomer",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6828,13 +6718,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/business-intelligence",
     "surface": "app",
     "shell": "AppShell",
-    "module": "execreports",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6847,13 +6739,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/business-intelligence-dashboard",
     "surface": "app",
     "shell": "AppShell",
-    "module": "execreports",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6866,13 +6760,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/business-heatmaps",
     "surface": "app",
     "shell": "AppShell",
-    "module": "execreports",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6885,13 +6781,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/profit-analysis",
     "surface": "app",
     "shell": "AppShell",
-    "module": "execreports",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6904,13 +6802,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/kpi-dashboard",
     "surface": "app",
     "shell": "AppShell",
-    "module": "execreports",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7216,13 +7116,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/cash-flow-statement",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7296,13 +7198,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/budget-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7315,13 +7219,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/capital-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7334,13 +7240,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/assets-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7353,13 +7261,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/liabilities-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7435,13 +7345,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/loss-account",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7454,13 +7366,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/partners-current-account",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7597,13 +7511,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/contract-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": "accounting",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7810,13 +7726,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/compliance-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": "compliance",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7886,13 +7804,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/safety-incidents",
     "surface": "app",
     "shell": "AppShell",
-    "module": "safety",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7905,13 +7825,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/environmental-compliance",
     "surface": "app",
     "shell": "AppShell",
-    "module": "compliance",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7924,13 +7846,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/iso-quality-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": "quality",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7943,13 +7867,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/equipment-calibration",
     "surface": "app",
     "shell": "AppShell",
-    "module": "quality",
+    "module": null,
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [],
+    "flags": [
+      "NO_RBAC_MODULE"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8026,9 +7952,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8048,9 +7973,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,

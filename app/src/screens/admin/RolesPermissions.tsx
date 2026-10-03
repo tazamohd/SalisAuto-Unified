@@ -53,9 +53,6 @@ const MODULE_LABELS: Record<string, string> = {
   portalsupplier: 'Supplier Portal',
   portaltech: 'Technician Portal',
   portalprocure: 'Procurement Portal',
-  compliance: 'Compliance',
-  quality: 'Quality',
-  safety: 'Safety',
   /* ── BLK-013 pack T: time & attendance ── */
   timeclock: 'Time Clock',
   /* ── end pack T ── */

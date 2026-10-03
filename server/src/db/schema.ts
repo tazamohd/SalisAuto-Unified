@@ -145,12 +145,6 @@ export const users = pgTable(
      *  to write a policy against. Null for staff, whose scope is decided by
      *  branch or by assignment instead. */
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
-    /** The `suppliers` row this account *is*, for a supplier-portal login —
-     *  the `external` scope's counterpart of `customerId`.
-     *  `drizzle/0058_portal_scopes.sql`'s `app_supplier()` resolves it from the
-     *  caller's own row and every `r_external` policy narrows by it. Null for
-     *  everyone else, and null for an unlinked supplier, who then sees nothing. */
-    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),
     status: varchar('status', { length: 20 }).notNull().default('active'),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
@@ -158,7 +152,6 @@ export const users = pgTable(
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
     byCustomer: index('users_customer_idx').on(t.orgId, t.customerId),
-    bySupplier: index('users_supplier_idx').on(t.orgId, t.supplierId),
     /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
      * (`drizzle/0040`); `id` is the primary key, so it adds no uniqueness. */
     orgScopedId: uniqueIndex('users_org_id_key').on(t.orgId, t.id),
@@ -1070,11 +1063,6 @@ export const purchaseOrders = pgTable(
     submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
     approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
     approvedAt: timestamp('approved_at', { withTimezone: true }),
-    /** When the last outstanding line was met (BLK-013 wave 2, pack AB).
-     *  Written by the receiving route from that transition, never accepted as
-     *  input; null until the order has fully arrived. The lead-time report
-     *  reads `ordered_at → received_at`. */
-    receivedAt: timestamp('received_at', { withTimezone: true }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('purchase_orders_org_code_idx').on(t.orgId, t.code),
@@ -1098,44 +1086,6 @@ export const purchaseOrderLines = pgTable(
     sort: integer('sort').notNull().default(0),
   },
   (t) => ({ byPo: index('po_lines_po_idx').on(t.orgId, t.purchaseOrderId) }),
-)
-
-/** Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the
- *  recorded point at which available stock is low enough to reorder, the
- *  quantity to ask for, and an optional preferred supplier. The evaluation
- *  turns a due rule into a **draft** row in `requisitions` — never a parallel
- *  requisition model, never submitted, approved or ordered. `pausedAt` is
- *  derived from the `active` ⇄ `paused` transition; the two `last*` columns
- *  are written by the evaluation only. See `drizzle/0057_reorder_rules.sql`. */
-export const reorderRules = pgTable(
-  'reorder_rules',
-  {
-    ...tenant,
-    partId: varchar('part_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => parts.id, { onDelete: 'restrict' }),
-    reorderPoint: integer('reorder_point').notNull(),
-    reorderQty: integer('reorder_qty').notNull(),
-    preferredSupplierId: varchar('preferred_supplier_id', { length: ULID_LENGTH }).references(
-      () => suppliers.id,
-      { onDelete: 'set null' },
-    ),
-    /** `active` · `paused`. */
-    status: varchar('status', { length: 16 }).notNull().default('active'),
-    pausedAt: timestamp('paused_at', { withTimezone: true }),
-    lastTriggeredAt: timestamp('last_triggered_at', { withTimezone: true }),
-    lastRequisitionId: varchar('last_requisition_id', { length: ULID_LENGTH }).references(
-      () => requisitions.id,
-      { onDelete: 'set null' },
-    ),
-    notes: text('notes'),
-  },
-  (t) => ({
-    livePerPart: uniqueIndex('reorder_rules_org_part_live_idx')
-      .on(t.orgId, t.partId)
-      .where(sql`${t.deletedAt} is null`),
-    byOrg: index('reorder_rules_org_idx').on(t.orgId, t.branchId, t.status),
-  }),
 )
 
 /* ------------------------------------------------------------------- people */
@@ -1346,46 +1296,6 @@ export const journalLines = pgTable(
   (t) => ({
     byEntry: index('journal_lines_entry_idx').on(t.orgId, t.journalEntryId),
     byAccount: index('journal_lines_account_idx').on(t.orgId, t.accountId),
-  }),
-)
-
-/** A planned amount for one account over one period (BLK-013 wave 2, pack AA,
- *  `drizzle/0056_budgets.sql`). Only the plan is stored: the actual it is
- *  compared against is derived from posted `journal_lines` on the same account
- *  and period, every time it is read.
- *
- *  `status` walks `BUDGET_TRANSITIONS` in `@salis/contract` (draft → submitted
- *  → approved → closed, with submitted → draft to return one), enforced by
- *  `routes/budgets.ts`. `submittedAt`/`approvedAt`/`closedAt` and the matching
- *  `*By` columns are written by the transition, never accepted from a client.
- *  Organization-owned, so `branch_id` is null. */
-export const budgets = pgTable(
-  'budgets',
-  {
-    ...tenant,
-    code: varchar('code', { length: 32 }).notNull(),
-    accountId: varchar('account_id', { length: ULID_LENGTH }).notNull(),
-    accountCode: varchar('account_code', { length: 24 }).notNull(),
-    periodStart: date('period_start').notNull(),
-    periodEnd: date('period_end').notNull(),
-    amountHalalas: money('amount_halalas').notNull(),
-    status: varchar('status', { length: 16 }).notNull().default('draft'),
-    notes: text('notes'),
-    submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
-    submittedAt: timestamp('submitted_at', { withTimezone: true }),
-    approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
-    approvedAt: timestamp('approved_at', { withTimezone: true }),
-    closedBy: varchar('closed_by', { length: ULID_LENGTH }),
-    closedAt: timestamp('closed_at', { withTimezone: true }),
-  },
-  (t) => ({
-    codePerOrg: uniqueIndex('budgets_org_code_idx').on(t.orgId, t.code),
-    accountPeriod: uniqueIndex('budgets_org_account_period_idx').on(
-      t.orgId,
-      t.accountCode,
-      t.periodStart,
-      t.periodEnd,
-    ),
   }),
 )
 
@@ -1634,24 +1544,6 @@ export const warehouseZones = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('warehouse_zones_org_code_idx').on(t.orgId, t.code),
     byOrg: index('warehouse_zones_org_idx').on(t.orgId, t.branchId, t.status),
-  }),
-)
-
-/** Organization configuration (BLK-013 wave 2, `drizzle/0055_org_decisions.sql`).
- *  One row per configured key; a key with no row is *unconfigured* and the
- *  screens that need it say so rather than applying a default. The keys, their
- *  types and the open decision each one records are declared once, in
- *  `@salis/contract`'s `ORG_DECISIONS`; `value` is validated against that on
- *  every write by `routes/org-decisions.ts`. */
-export const orgDecisions = pgTable(
-  'org_decisions',
-  {
-    ...tenant,
-    key: varchar('key', { length: 64 }).notNull(),
-    value: jsonb('value').notNull(),
-  },
-  (t) => ({
-    keyPerOrg: uniqueIndex('org_decisions_org_key_idx').on(t.orgId, t.key),
   }),
 )
 
@@ -1998,54 +1890,6 @@ export const timesheets = pgTable(
   }),
 )
 
-/** Each portal person's self-editable contact preferences (0032): the one
- *  row a customer, technician or supplier login may change about how the
- *  workshop reaches them. Narrowed to `user_id = app_user()` under every
- *  portal scope by `r_self` / `r_own` / `r_external`. A customer's phone is not
- *  here — it lives on their `customers` row, which is the number the workshop
- *  actually calls — so `phone` is used by the other portal personas, whose
- *  records carry no phone of their own. */
-export const portalContactPrefs = pgTable(
-  'portal_contact_prefs',
-  {
-    ...tenant,
-    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
-    phone: varchar('phone', { length: 32 }),
-    /** `ar` · `en`, or null for "not stated". */
-    preferredLanguage: varchar('preferred_language', { length: 2 }),
-    notifySms: boolean('notify_sms').notNull().default(false),
-    notifyEmail: boolean('notify_email').notNull().default(false),
-    notifyWhatsapp: boolean('notify_whatsapp').notNull().default(false),
-  },
-  (t) => ({
-    userPerOrg: uniqueIndex('portal_contact_prefs_org_user_idx').on(t.orgId, t.userId),
-  }),
-)
-
-/** A customer <-> workshop message thread (0032), optionally about one of the
- *  customer's reviews (`customer_feedback`) or job cards. `customer_id` is
- *  stamped from the principal on a customer's message and from the review or
- *  job on a staff reply — never read from a request body — and `r_self`
- *  narrows every read and write to `customer_id = app_customer()`. */
-export const portalMessages = pgTable(
-  'portal_messages',
-  {
-    ...tenant,
-    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
-    feedbackId: varchar('feedback_id', { length: ULID_LENGTH }),
-    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
-    /** `customer` · `staff`. */
-    authorKind: varchar('author_kind', { length: 16 }).notNull(),
-    authorUserId: varchar('author_user_id', { length: ULID_LENGTH }).notNull(),
-    authorName: varchar('author_name', { length: 200 }).notNull(),
-    body: text('body').notNull(),
-  },
-  (t) => ({
-    byCustomer: index('portal_messages_customer_idx').on(t.orgId, t.customerId, t.createdAt),
-    byFeedback: index('portal_messages_feedback_idx').on(t.orgId, t.feedbackId),
-  }),
-)
-
 /** Leave requests — a range of days an employee asks off. The approval (approve
  *  / reject) is the bespoke router, gated on the `hr` `a` grant and audited; the
  *  approver is recorded for segregation of duties. Gated on `hr`. */
@@ -2148,225 +1992,6 @@ export const trainingEnrolments = pgTable(
       .where(sql`${t.deletedAt} is null`),
     byOrg: index('training_enrolments_org_idx').on(t.orgId, t.branchId, t.status),
     byEmployee: index('training_enrolments_employee_idx').on(t.orgId, t.employeeId),
-  }),
-)
-
-/* ---------------------------------------- compliance registers (pack AF) */
-
-/** Compliance obligations (BLK-013 wave 2) — the register behind Compliance
- *  Management: a duty, who imposes it, who owns it, and when it falls due.
- *  `overdue` is not a column and not a status: it is derived on read from
- *  `due_date`, so it cannot be set or go stale. `met_at` comes from the
- *  transition into `met` (`COMPLIANCE_OBLIGATION_TRANSITIONS`), never from the
- *  request. Gated on `compliance`. */
-export const complianceObligations = pgTable(
-  'compliance_obligations',
-  {
-    ...tenant,
-    /** `CMP-0001`, counted within the tenant. */
-    code: varchar('code', { length: 16 }).notNull(),
-    title: varchar('title', { length: 200 }).notNull(),
-    regulator: varchar('regulator', { length: 120 }).notNull(),
-    reference: varchar('reference', { length: 120 }),
-    category: varchar('category', { length: 24 }).notNull().default('other'),
-    ownerName: varchar('owner_name', { length: 200 }),
-    dueDate: date('due_date'),
-    /** `open` · `in_progress` · `met` · `waived`. */
-    status: varchar('status', { length: 16 }).notNull().default('open'),
-    metAt: timestamp('met_at', { withTimezone: true }),
-    evidenceNote: text('evidence_note'),
-    notes: text('notes'),
-  },
-  (t) => ({
-    codePerOrg: uniqueIndex('compliance_obligations_org_code_idx').on(t.orgId, t.code),
-    byOrg: index('compliance_obligations_org_idx').on(t.orgId, t.branchId, t.status, t.dueDate),
-  }),
-)
-
-/** Nonconformities and their corrective actions (CAPA) — ISO Quality
- *  Management's register. `raised_by_name` is the signed-in user's, and
- *  `verified_at`/`verified_by`/`closed_at` come from the transitions in
- *  `NONCONFORMITY_TRANSITIONS`, never from the request. `job_card_id` is
- *  resolved server-side from the job code a person types, so a link always
- *  names one of this tenant's job cards. Gated on `quality`. */
-export const qualityNonconformities = pgTable(
-  'quality_nonconformities',
-  {
-    ...tenant,
-    /** `NCR-0001`. */
-    code: varchar('code', { length: 16 }).notNull(),
-    title: varchar('title', { length: 200 }).notNull(),
-    description: text('description'),
-    severity: varchar('severity', { length: 16 }).notNull().default('minor'),
-    source: varchar('source', { length: 24 }).notNull().default('other'),
-    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
-    jobCardCode: varchar('job_card_code', { length: 32 }),
-    rootCause: text('root_cause'),
-    correctiveAction: text('corrective_action'),
-    actionDueDate: date('action_due_date'),
-    /** `raised` · `investigating` · `action` · `verified` · `closed`. */
-    status: varchar('status', { length: 16 }).notNull().default('raised'),
-    raisedByName: varchar('raised_by_name', { length: 200 }),
-    verifiedAt: timestamp('verified_at', { withTimezone: true }),
-    verifiedBy: varchar('verified_by', { length: ULID_LENGTH }),
-    closedAt: timestamp('closed_at', { withTimezone: true }),
-  },
-  (t) => ({
-    codePerOrg: uniqueIndex('quality_nonconformities_org_code_idx').on(t.orgId, t.code),
-    byOrg: index('quality_nonconformities_org_idx').on(t.orgId, t.branchId, t.status),
-  }),
-)
-
-/** Waste consignments — Environmental Compliance's register: what went, how
- *  much of it in which unit, who took it and under which manifest. Quantities
- *  are whole numbers of a named unit and are only ever summed within the same
- *  unit. `cost_halalas` is money. `confirmed_at` comes from the transition into
- *  `confirmed`, which the writer only allows once a manifest reference is
- *  recorded. Gated on `compliance`. */
-export const wasteDisposals = pgTable(
-  'waste_disposals',
-  {
-    ...tenant,
-    /** `WST-0001`. */
-    code: varchar('code', { length: 16 }).notNull(),
-    wasteType: varchar('waste_type', { length: 24 }).notNull(),
-    quantity: integer('quantity').notNull(),
-    /** `litre` · `kg` · `piece`. */
-    unit: varchar('unit', { length: 8 }).notNull(),
-    method: varchar('method', { length: 16 }).notNull(),
-    carrierName: varchar('carrier_name', { length: 200 }).notNull(),
-    carrierLicence: varchar('carrier_licence', { length: 120 }),
-    manifestRef: varchar('manifest_ref', { length: 120 }),
-    collectedOn: date('collected_on'),
-    costHalalas: money('cost_halalas').notNull().default(0),
-    /** `pending_collection` · `collected` · `confirmed` · `cancelled`. */
-    status: varchar('status', { length: 24 }).notNull().default('pending_collection'),
-    confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
-    notes: text('notes'),
-  },
-  (t) => ({
-    codePerOrg: uniqueIndex('waste_disposals_org_code_idx').on(t.orgId, t.code),
-    byOrg: index('waste_disposals_org_idx').on(t.orgId, t.branchId, t.status, t.collectedOn),
-  }),
-)
-
-/** Workplace safety incidents — Safety Incidents' log. Branch-scoped by
- *  `r_branch`: a row takes the reporter's branch from the access token, and a
- *  branch manager sees only their own branch's incidents. `occurred_at` is
- *  recorded (a report is often filed after the fact); `reported_by_name` and
- *  `closed_at` are derived. Gated on `safety`. */
-export const safetyIncidents = pgTable(
-  'safety_incidents',
-  {
-    ...tenant,
-    /** `INC-0001`. */
-    code: varchar('code', { length: 16 }).notNull(),
-    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
-    location: varchar('location', { length: 200 }),
-    /** `near_miss` · `minor` · `serious` · `critical`. */
-    severity: varchar('severity', { length: 16 }).notNull(),
-    injury: boolean('injury').notNull().default(false),
-    description: text('description').notNull(),
-    immediateAction: text('immediate_action'),
-    rootCause: text('root_cause'),
-    correctiveActions: text('corrective_actions'),
-    /** `reported` · `investigating` · `actions` · `closed`. */
-    status: varchar('status', { length: 16 }).notNull().default('reported'),
-    reportedByName: varchar('reported_by_name', { length: 200 }),
-    closedAt: timestamp('closed_at', { withTimezone: true }),
-  },
-  (t) => ({
-    codePerOrg: uniqueIndex('safety_incidents_org_code_idx').on(t.orgId, t.code),
-    byOrg: index('safety_incidents_org_idx').on(t.orgId, t.branchId, t.status, t.occurredAt),
-  }),
-)
-
-/** Equipment that must be calibrated — Equipment Calibration's register.
- *  `interval_days` is a recorded property of the tool, entered by a person;
- *  null means nobody has recorded one, and the tool's next due date is then
- *  reported as unknown rather than assumed. There is no next-due, last-
- *  calibrated or overdue column: all three are derived from
- *  `calibration_records` on read. Gated on `quality`. */
-export const calibrationEquipment = pgTable(
-  'calibration_equipment',
-  {
-    ...tenant,
-    /** The asset tag, or `EQP-0001` when none is given. */
-    code: varchar('code', { length: 32 }).notNull(),
-    name: varchar('name', { length: 200 }).notNull(),
-    category: varchar('category', { length: 32 }).notNull().default('other'),
-    serialNumber: varchar('serial_number', { length: 120 }),
-    manufacturer: varchar('manufacturer', { length: 120 }),
-    location: varchar('location', { length: 200 }),
-    intervalDays: integer('interval_days'),
-    /** `active` · `out_of_service` · `retired`. */
-    status: varchar('status', { length: 16 }).notNull().default('active'),
-    notes: text('notes'),
-  },
-  (t) => ({
-    codePerOrg: uniqueIndex('calibration_equipment_org_code_idx').on(t.orgId, t.code),
-    byOrg: index('calibration_equipment_org_idx').on(t.orgId, t.branchId, t.status),
-  }),
-)
-
-/** One calibration of one tool on one day. The tool reference is composite in
- *  `drizzle/0033` — `(org_id, equipment_id)` → `calibration_equipment
- *  (org_id, id)` — so it is same-tenant by construction. `equipment_code` is
- *  read from the tool, never posted. Gated on `quality`. */
-export const calibrationRecords = pgTable(
-  'calibration_records',
-  {
-    ...tenant,
-    equipmentId: varchar('equipment_id', { length: ULID_LENGTH }).notNull(),
-    equipmentCode: varchar('equipment_code', { length: 32 }).notNull(),
-    calibratedOn: date('calibrated_on').notNull(),
-    performedBy: varchar('performed_by', { length: 200 }).notNull(),
-    certificateRef: varchar('certificate_ref', { length: 120 }),
-    /** `pass` · `adjusted` · `fail`. */
-    result: varchar('result', { length: 16 }).notNull(),
-    notes: text('notes'),
-  },
-  (t) => ({
-    byEquipment: index('calibration_records_equipment_idx').on(t.orgId, t.equipmentId, t.calibratedOn),
-  }),
-)
-
-/** Contracts — Contract Management's register, for every agreement that is not
- *  already an entity of its own (fleet service contracts live on `fleets`,
- *  loans on `loan_contracts`, insurance on `insurance_policies`).
- *  `value_halalas` is money. The counterparty is a real customer or supplier
- *  row when it is one, and its name is read from that row. `expiring` and
- *  `lapsed` are derived on read from `end_date` and the contract's own
- *  `notice_days`; `activated_at`/`ended_at` from the transitions. Gated on
- *  `accounting`. */
-export const contracts = pgTable(
-  'contracts',
-  {
-    ...tenant,
-    /** `CTR-0001`. */
-    code: varchar('code', { length: 16 }).notNull(),
-    title: varchar('title', { length: 200 }).notNull(),
-    /** `customer` · `supplier` · `other`. */
-    counterpartyType: varchar('counterparty_type', { length: 16 }).notNull(),
-    customerId: varchar('customer_id', { length: ULID_LENGTH }),
-    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
-    counterpartyName: varchar('counterparty_name', { length: 200 }).notNull(),
-    contractType: varchar('contract_type', { length: 24 }).notNull(),
-    startDate: date('start_date').notNull(),
-    endDate: date('end_date'),
-    valueHalalas: money('value_halalas').notNull().default(0),
-    autoRenew: boolean('auto_renew').notNull().default(false),
-    noticeDays: integer('notice_days'),
-    renewalTerms: text('renewal_terms'),
-    /** `draft` · `active` · `expired` · `terminated`. */
-    status: varchar('status', { length: 16 }).notNull().default('draft'),
-    activatedAt: timestamp('activated_at', { withTimezone: true }),
-    endedAt: timestamp('ended_at', { withTimezone: true }),
-    notes: text('notes'),
-  },
-  (t) => ({
-    codePerOrg: uniqueIndex('contracts_org_code_idx').on(t.orgId, t.code),
-    byOrg: index('contracts_org_idx').on(t.orgId, t.branchId, t.status, t.endDate),
   }),
 )
 
@@ -4260,3 +3885,740 @@ export const performanceReviews = pgTable(
 )
 
 /* ── end pack U ── */
+
+/* ── NS3: reorder rules, shipments, quotes, purchase tasks ─────────────── */
+
+/** Automated reorder rules (F-060, F-056). When stock drops below
+ *  `reorder_at`, the system can trigger a purchase order. */
+export const reorderRules = pgTable(
+  'reorder_rules',
+  {
+    ...tenant,
+    partId: varchar('part_id', { length: ULID_LENGTH }).notNull(),
+    partSku: varchar('part_sku', { length: 64 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    reorderAt: integer('reorder_at').notNull(),
+    orderQty: integer('order_qty').notNull(),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    supplierName: varchar('supplier_name', { length: 200 }),
+    /** `active` · `paused` · `triggered`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    onePerPart: uniqueIndex('reorder_rules_org_part_idx')
+      .on(t.orgId, t.partId)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('reorder_rules_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Incoming shipments (F-083, F-088). Tracks deliveries against POs. */
+export const shipments = pgTable(
+  'shipments',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    purchaseOrderId: varchar('purchase_order_id', { length: ULID_LENGTH }),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    supplierName: varchar('supplier_name', { length: 200 }).notNull(),
+    carrier: varchar('carrier', { length: 200 }),
+    trackingNumber: varchar('tracking_number', { length: 200 }),
+    /** `pending` · `in_transit` · `delivered` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    shippedAt: timestamp('shipped_at', { withTimezone: true }),
+    expectedAt: timestamp('expected_at', { withTimezone: true }),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('shipments_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('shipments_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Parts network quotes (F-087). Side-by-side vendor pricing. */
+export const partsNetworkQuotes = pgTable(
+  'parts_network_quotes',
+  {
+    ...tenant,
+    partSku: varchar('part_sku', { length: 64 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    qtyRequested: integer('qty_requested').notNull(),
+    supplierName: varchar('supplier_name', { length: 200 }).notNull(),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    unitPriceHalalas: money('unit_price_halalas'),
+    leadTimeDays: integer('lead_time_days'),
+    /** `requested` · `quoted` · `accepted` · `declined` · `expired`. */
+    status: varchar('status', { length: 16 }).notNull().default('requested'),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('parts_network_quotes_org_idx').on(t.orgId, t.branchId, t.status),
+    byPart: index('parts_network_quotes_part_idx').on(t.orgId, t.partSku),
+  }),
+)
+
+/** Purchase tasks (F-080). Task list for order processing and follow-ups. */
+export const purchaseTasks = pgTable(
+  'purchase_tasks',
+  {
+    ...tenant,
+    title: varchar('title', { length: 300 }).notNull(),
+    description: text('description'),
+    purchaseOrderId: varchar('purchase_order_id', { length: ULID_LENGTH }),
+    assignedTo: varchar('assigned_to', { length: 200 }),
+    priority: varchar('priority', { length: 16 }).notNull().default('normal'),
+    /** `open` · `in_progress` · `done` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    dueAt: timestamp('due_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('purchase_tasks_org_idx').on(t.orgId, t.branchId, t.status),
+    byAssignee: index('purchase_tasks_assignee_idx').on(t.orgId, t.assignedTo, t.status),
+  }),
+)
+
+/* ── end NS3 ── */
+
+/* ── NS4: finance, reporting, BI ─────────────────────────────────────────── */
+
+export const budgets = pgTable(
+  'budgets',
+  {
+    ...tenant,
+    department: varchar('department', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    fiscalYear: integer('fiscal_year').notNull(),
+    period: varchar('period', { length: 40 }).notNull(),
+    plannedHalalas: money('planned_halalas').notNull().default(0),
+    actualHalalas: money('actual_halalas').notNull().default(0),
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('budgets_org_idx').on(t.orgId, t.branchId, t.fiscalYear),
+  }),
+)
+
+export const capitalAssets = pgTable(
+  'capital_assets',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    acquisitionDate: date('acquisition_date'),
+    acquisitionCostHalalas: money('acquisition_cost_halalas').notNull().default(0),
+    currentValueHalalas: money('current_value_halalas').notNull().default(0),
+    depreciationMethod: varchar('depreciation_method', { length: 40 }).notNull().default('straight_line'),
+    usefulLifeMonths: integer('useful_life_months').notNull().default(60),
+    status: varchar('status', { length: 20 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('capital_assets_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const cashFlowEntries = pgTable(
+  'cash_flow_entries',
+  {
+    ...tenant,
+    activityType: varchar('activity_type', { length: 20 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    amountHalalas: money('amount_halalas').notNull().default(0),
+    entryDate: date('entry_date').notNull().defaultNow(),
+    description: varchar('description', { length: 500 }),
+    reference: varchar('reference', { length: 200 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('cash_flow_entries_org_idx').on(t.orgId, t.branchId, t.entryDate),
+  }),
+)
+
+export const lossEntries = pgTable(
+  'loss_entries',
+  {
+    ...tenant,
+    accountName: varchar('account_name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    amountHalalas: money('amount_halalas').notNull().default(0),
+    lossDate: date('loss_date').notNull().defaultNow(),
+    description: varchar('description', { length: 500 }),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('loss_entries_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const profitReports = pgTable(
+  'profit_reports',
+  {
+    ...tenant,
+    period: varchar('period', { length: 40 }).notNull(),
+    periodType: varchar('period_type', { length: 20 }).notNull(),
+    revenueHalalas: money('revenue_halalas').notNull().default(0),
+    cogsHalalas: money('cogs_halalas').notNull().default(0),
+    grossProfitHalalas: money('gross_profit_halalas').notNull().default(0),
+    opexHalalas: money('opex_halalas').notNull().default(0),
+    netProfitHalalas: money('net_profit_halalas').notNull().default(0),
+    marginPct: numeric('margin_pct', { precision: 5, scale: 2, mode: 'number' }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('profit_reports_org_idx').on(t.orgId, t.branchId, t.periodType),
+  }),
+)
+
+export const businessHeatmapCells = pgTable(
+  'business_heatmap_cells',
+  {
+    ...tenant,
+    metric: varchar('metric', { length: 200 }).notNull(),
+    dimensionX: varchar('dimension_x', { length: 200 }).notNull(),
+    dimensionY: varchar('dimension_y', { length: 200 }).notNull(),
+    cellValue: quantity('cell_value').notNull().default(0),
+    period: varchar('period', { length: 40 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('business_heatmap_cells_org_idx').on(t.orgId, t.branchId, t.metric),
+  }),
+)
+
+export const biInsights = pgTable(
+  'bi_insights',
+  {
+    ...tenant,
+    category: varchar('category', { length: 200 }).notNull(),
+    title: varchar('title', { length: 300 }).notNull(),
+    metricValue: quantity('metric_value'),
+    metricUnit: varchar('metric_unit', { length: 40 }),
+    trend: varchar('trend', { length: 20 }).notNull().default('stable'),
+    period: varchar('period', { length: 40 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('bi_insights_org_idx').on(t.orgId, t.branchId, t.category),
+  }),
+)
+
+export const biDashboardWidgets = pgTable(
+  'bi_dashboard_widgets',
+  {
+    ...tenant,
+    widgetType: varchar('widget_type', { length: 20 }).notNull().default('metric'),
+    title: varchar('title', { length: 300 }).notNull(),
+    metricValue: quantity('metric_value'),
+    metricUnit: varchar('metric_unit', { length: 40 }),
+    config: jsonb('config').default({}),
+    position: integer('position').notNull().default(0),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('bi_dashboard_widgets_org_idx').on(t.orgId, t.branchId, t.widgetType),
+  }),
+)
+
+export const kpiSnapshots = pgTable(
+  'kpi_snapshots',
+  {
+    ...tenant,
+    kpiName: varchar('kpi_name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    targetValue: quantity('target_value').notNull().default(0),
+    actualValue: quantity('actual_value').notNull().default(0),
+    unit: varchar('unit', { length: 40 }).notNull().default('%'),
+    period: varchar('period', { length: 40 }).notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('on_track'),
+    trend: varchar('trend', { length: 20 }).notNull().default('stable'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('kpi_snapshots_org_idx').on(t.orgId, t.branchId, t.category),
+  }),
+)
+
+export const portalActivities = pgTable(
+  'portal_activities',
+  {
+    ...tenant,
+    portal: varchar('portal', { length: 100 }).notNull(),
+    action: varchar('action', { length: 200 }).notNull(),
+    entityType: varchar('entity_type', { length: 100 }),
+    entityId: varchar('entity_id', { length: ULID_LENGTH }),
+    entityLabel: varchar('entity_label', { length: 300 }),
+    actorName: varchar('actor_name', { length: 200 }).notNull(),
+    description: varchar('description', { length: 500 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('portal_activities_org_idx').on(t.orgId, t.branchId, t.portal),
+  }),
+)
+
+export const procurementReports = pgTable(
+  'procurement_reports',
+  {
+    ...tenant,
+    reportType: varchar('report_type', { length: 20 }).notNull(),
+    period: varchar('period', { length: 40 }).notNull(),
+    metricName: varchar('metric_name', { length: 200 }).notNull(),
+    metricValue: quantity('metric_value').notNull().default(0),
+    metricUnit: varchar('metric_unit', { length: 40 }),
+    comparisonValue: quantity('comparison_value'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('procurement_reports_org_idx').on(t.orgId, t.branchId, t.reportType),
+  }),
+)
+
+/* ── end NS4 ── */
+
+/* ── NS5: customer, portal, CRM, quality, compliance ── */
+
+export const clientProfiles = pgTable(
+  'client_profiles',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: 100 }).notNull(),
+    fullName: varchar('full_name', { length: 200 }).notNull(),
+    email: varchar('email', { length: 200 }),
+    phone: varchar('phone', { length: 40 }),
+    vehicleCount: integer('vehicle_count').notNull().default(0),
+    memberSince: varchar('member_since', { length: 40 }),
+    preferredLanguage: varchar('preferred_language', { length: 10 }).notNull().default('ar'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('client_profiles_org_idx').on(t.orgId, t.branchId, t.customerId),
+  }),
+)
+
+export const clientReminders = pgTable(
+  'client_reminders',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: 100 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    message: text('message').notNull(),
+    reminderDate: varchar('reminder_date', { length: 40 }).notNull(),
+    channel: varchar('channel', { length: 20 }).notNull().default('sms'),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('client_reminders_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const clientReviewChat = pgTable(
+  'client_review_chat',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: 100 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: 100 }),
+    rating: integer('rating'),
+    comment: text('comment').notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('open'),
+    repliedBy: varchar('replied_by', { length: 200 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('client_review_chat_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const customerLtv = pgTable(
+  'customer_ltv',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: 100 }).notNull(),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    totalRevenueHalalas: bigint('total_revenue_halalas', { mode: 'number' }).notNull().default(0),
+    visitCount: integer('visit_count').notNull().default(0),
+    avgTicketHalalas: bigint('avg_ticket_halalas', { mode: 'number' }).notNull().default(0),
+    firstVisit: varchar('first_visit', { length: 40 }),
+    lastVisit: varchar('last_visit', { length: 40 }),
+    ltvSegment: varchar('ltv_segment', { length: 20 }).notNull().default('low'),
+    churnRisk: varchar('churn_risk', { length: 20 }).notNull().default('none'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('customer_ltv_org_idx').on(t.orgId, t.branchId, t.ltvSegment),
+  }),
+)
+
+export const isoQuality = pgTable(
+  'iso_quality',
+  {
+    ...tenant,
+    standardCode: varchar('standard_code', { length: 40 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('pending_audit'),
+    lastAuditDate: varchar('last_audit_date', { length: 40 }),
+    nextAuditDate: varchar('next_audit_date', { length: 40 }),
+    owner: varchar('owner', { length: 200 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('iso_quality_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const qualityControl = pgTable(
+  'quality_control',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: 100 }),
+    inspectionType: varchar('inspection_type', { length: 200 }).notNull(),
+    inspector: varchar('inspector', { length: 200 }).notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    defectsFound: integer('defects_found').notNull().default(0),
+    checkedAt: varchar('checked_at', { length: 40 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('quality_control_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const technicianPerformance = pgTable(
+  'technician_performance',
+  {
+    ...tenant,
+    technicianId: varchar('technician_id', { length: 100 }).notNull(),
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    period: varchar('period', { length: 40 }).notNull(),
+    jobsCompleted: integer('jobs_completed').notNull().default(0),
+    avgCompletionMinutes: integer('avg_completion_minutes').notNull().default(0),
+    reworkRate: quantity('rework_rate').notNull().default(0),
+    customerRating: quantity('customer_rating'),
+    utilizationPct: quantity('utilization_pct'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('technician_performance_org_idx').on(t.orgId, t.branchId, t.technicianId),
+  }),
+)
+
+export const technicianDocs = pgTable(
+  'technician_docs',
+  {
+    ...tenant,
+    technicianId: varchar('technician_id', { length: 100 }),
+    title: varchar('title', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    documentUrl: text('document_url'),
+    versionLabel: varchar('version_label', { length: 40 }).notNull().default('1.0'),
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('technician_docs_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const technicianParts = pgTable(
+  'technician_parts',
+  {
+    ...tenant,
+    technicianId: varchar('technician_id', { length: 100 }).notNull(),
+    partNumber: varchar('part_number', { length: 100 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    quantityRequested: integer('quantity_requested').notNull().default(0),
+    quantityIssued: integer('quantity_issued').notNull().default(0),
+    status: varchar('status', { length: 20 }).notNull().default('requested'),
+    jobCardId: varchar('job_card_id', { length: 100 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('technician_parts_org_idx').on(t.orgId, t.branchId, t.technicianId),
+  }),
+)
+
+export const technicianSoftware = pgTable(
+  'technician_software',
+  {
+    ...tenant,
+    toolName: varchar('tool_name', { length: 200 }).notNull(),
+    toolVersion: varchar('tool_version', { length: 40 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    licenseStatus: varchar('license_status', { length: 20 }).notNull().default('active'),
+    deviceCount: integer('device_count').notNull().default(0),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('technician_software_org_idx').on(t.orgId, t.branchId, t.licenseStatus),
+  }),
+)
+
+export const complianceManagement = pgTable(
+  'compliance_management',
+  {
+    ...tenant,
+    regulation: varchar('regulation', { length: 200 }).notNull(),
+    requirement: varchar('requirement', { length: 500 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('in_progress'),
+    owner: varchar('owner', { length: 200 }).notNull(),
+    dueDate: varchar('due_date', { length: 40 }),
+    evidenceUrl: text('evidence_url'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('compliance_management_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const environmentalCompliance = pgTable(
+  'environmental_compliance',
+  {
+    ...tenant,
+    regulation: varchar('regulation', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    metric: varchar('metric', { length: 200 }),
+    metricValue: quantity('metric_value'),
+    metricUnit: varchar('metric_unit', { length: 40 }),
+    status: varchar('status', { length: 20 }).notNull().default('monitoring'),
+    lastInspection: varchar('last_inspection', { length: 40 }),
+    nextInspection: varchar('next_inspection', { length: 40 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('environmental_compliance_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/* ── end NS5 ── */
+
+/* ── NS6: advanced pricing, partners, workflow, integrations ── */
+
+export const contractManagementTable = pgTable(
+  'contract_management',
+  {
+    ...tenant,
+    partyName: varchar('party_name', { length: 200 }).notNull(),
+    contractType: varchar('contract_type', { length: 40 }).notNull().default('service'),
+    startDate: varchar('start_date', { length: 40 }).notNull(),
+    endDate: varchar('end_date', { length: 40 }),
+    valueHalalas: money('value_halalas').notNull().default(0),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    renewalDate: varchar('renewal_date', { length: 40 }),
+    autoRenew: boolean('auto_renew').notNull().default(false),
+    terms: text('terms'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('contract_management_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const dynamicPricing = pgTable(
+  'dynamic_pricing',
+  {
+    ...tenant,
+    partNumber: varchar('part_number', { length: 100 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    basePriceHalalas: money('base_price_halalas').notNull().default(0),
+    currentPriceHalalas: money('current_price_halalas').notNull().default(0),
+    priceSource: varchar('price_source', { length: 20 }).notNull().default('manual'),
+    trend: varchar('trend', { length: 20 }).notNull().default('stable'),
+    marginPercent: numeric('margin_percent', { precision: 5, scale: 2, mode: 'number' }),
+    lastUpdated: varchar('last_updated', { length: 40 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('dynamic_pricing_org_idx').on(t.orgId, t.branchId, t.partNumber),
+  }),
+)
+
+export const emergingTechnologies = pgTable(
+  'emerging_technologies',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 40 }).notNull().default('ev'),
+    maturity: varchar('maturity', { length: 40 }).notNull().default('research'),
+    relevance: varchar('relevance', { length: 20 }).notNull().default('medium'),
+    description: text('description'),
+    impactAssessment: text('impact_assessment'),
+    adoptionTarget: varchar('adoption_target', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('emerging_technologies_org_idx').on(t.orgId, t.branchId, t.category),
+  }),
+)
+
+export const equipmentCalibration = pgTable(
+  'equipment_calibration',
+  {
+    ...tenant,
+    equipmentName: varchar('equipment_name', { length: 200 }).notNull(),
+    equipmentCode: varchar('equipment_code', { length: 100 }).notNull(),
+    calibrationType: varchar('calibration_type', { length: 200 }),
+    lastCalibration: varchar('last_calibration', { length: 40 }),
+    nextCalibration: varchar('next_calibration', { length: 40 }),
+    calibratedBy: varchar('calibrated_by', { length: 200 }),
+    certificateNumber: varchar('certificate_number', { length: 100 }),
+    status: varchar('status', { length: 20 }).notNull().default('due'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('equipment_calibration_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const intelligentPriceOptimizer = pgTable(
+  'intelligent_price_optimizer',
+  {
+    ...tenant,
+    partNumber: varchar('part_number', { length: 100 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    currentPriceHalalas: money('current_price_halalas').notNull().default(0),
+    suggestedPriceHalalas: money('suggested_price_halalas').notNull().default(0),
+    confidence: numeric('confidence', { precision: 5, scale: 2, mode: 'number' }),
+    reason: text('reason'),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    appliedAt: varchar('applied_at', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('intelligent_price_optimizer_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const nextGenTechnologies = pgTable(
+  'next_gen_technologies',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    domain: varchar('domain', { length: 40 }).notNull().default('diagnostics'),
+    readiness: varchar('readiness', { length: 40 }).notNull().default('concept'),
+    investmentHalalas: money('investment_halalas'),
+    expectedRoi: varchar('expected_roi', { length: 200 }),
+    timeline: varchar('timeline', { length: 200 }),
+    status: varchar('status', { length: 20 }).notNull().default('evaluating'),
+    description: text('description'),
+  },
+  (t) => ({
+    byOrg: index('next_gen_technologies_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const partnersCurrentAccount = pgTable(
+  'partners_current_account',
+  {
+    ...tenant,
+    partnerName: varchar('partner_name', { length: 200 }).notNull(),
+    partnerType: varchar('partner_type', { length: 40 }).notNull().default('supplier'),
+    transactionDate: varchar('transaction_date', { length: 40 }).notNull(),
+    transactionType: varchar('transaction_type', { length: 20 }).notNull().default('debit'),
+    amountHalalas: money('amount_halalas').notNull().default(0),
+    balanceHalalas: money('balance_halalas').notNull().default(0),
+    reference: varchar('reference', { length: 200 }),
+    description: text('description'),
+  },
+  (t) => ({
+    byOrg: index('partners_current_account_org_idx').on(t.orgId, t.branchId, t.partnerType),
+  }),
+)
+
+export const partsMarketplace = pgTable(
+  'parts_marketplace',
+  {
+    ...tenant,
+    listingCode: varchar('listing_code', { length: 100 }).notNull(),
+    partNumber: varchar('part_number', { length: 100 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    sellerName: varchar('seller_name', { length: 200 }),
+    priceHalalas: money('price_halalas').notNull().default(0),
+    condition: varchar('condition', { length: 20 }).notNull().default('new'),
+    quantity: integer('quantity').notNull().default(0),
+    status: varchar('status', { length: 20 }).notNull().default('active'),
+    listedAt: varchar('listed_at', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('parts_marketplace_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const portalCommunications = pgTable(
+  'portal_communications',
+  {
+    ...tenant,
+    sender: varchar('sender', { length: 200 }).notNull(),
+    recipient: varchar('recipient', { length: 200 }).notNull(),
+    channel: varchar('channel', { length: 20 }).notNull().default('in_app'),
+    subject: varchar('subject', { length: 400 }),
+    body: text('body'),
+    status: varchar('status', { length: 20 }).notNull().default('sent'),
+    sentAt: varchar('sent_at', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('portal_communications_org_idx').on(t.orgId, t.branchId, t.channel),
+  }),
+)
+
+export const safetyIncidents = pgTable(
+  'safety_incidents',
+  {
+    ...tenant,
+    incidentDate: varchar('incident_date', { length: 40 }).notNull(),
+    location: varchar('location', { length: 200 }).notNull(),
+    incidentType: varchar('incident_type', { length: 40 }).notNull().default('near_miss'),
+    severity: varchar('severity', { length: 20 }).notNull().default('low'),
+    reportedBy: varchar('reported_by', { length: 200 }),
+    description: text('description'),
+    rootCause: text('root_cause'),
+    correctiveAction: text('corrective_action'),
+    status: varchar('status', { length: 20 }).notNull().default('open'),
+  },
+  (t) => ({
+    byOrg: index('safety_incidents_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const workflowBuilderTable = pgTable(
+  'workflow_builder',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    trigger: varchar('trigger', { length: 40 }).notNull().default('on_create'),
+    entityType: varchar('entity_type', { length: 200 }),
+    conditions: text('conditions'),
+    actions: text('actions'),
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
+    lastRun: varchar('last_run', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const partsAvailability = pgTable(
+  'parts_availability',
+  {
+    ...tenant,
+    partNumber: varchar('part_number', { length: 100 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    currentStock: integer('current_stock').notNull().default(0),
+    reorderLevel: integer('reorder_level').notNull().default(0),
+    leadTimeDays: integer('lead_time_days'),
+    supplier: varchar('supplier', { length: 200 }),
+    status: varchar('status', { length: 20 }).notNull().default('in_stock'),
+    lastChecked: varchar('last_checked', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('parts_availability_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/* ── end NS6 ── */

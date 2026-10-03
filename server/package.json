@@ -16,7 +16,6 @@
     "db:migrate:deploy": "tsx scripts/deploy-migrate.ts",
     "ops:restore-drill": "tsx scripts/backup-restore-drill.ts",
     "rbac-lab": "tsx scripts/rbac-lab.ts",
-    "ops:record-backup": "tsx scripts/record-backup-run.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "zatca:mock": "tsx scripts/zatca-mock.ts",

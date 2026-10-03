@@ -31,8 +31,6 @@ const ALL_MODULES = [
   'approvals', 'kiosk', 'execreports', 'portaltech', 'portalcustomer',
   'portalsupplier', 'portalprocure', 'insurance', 'ai', 'aiadmin', 'admin',
   'departments', 'settings', 'superadmin', 'audit', 'network',
-  /* BLK-013 wave 2, pack AF — the compliance registers (D-072). */
-  'compliance', 'quality', 'safety',
   /* ── BLK-013 pack T: time & attendance ── */
   'timeclock',
   /* ── end pack T ── */
@@ -52,11 +50,10 @@ describe('RBAC data integrity', () => {
     expect(ROLES).toHaveLength(15)
   })
 
-  /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
-   * pack AF's `compliance`, `quality` and `safety`. MERGE HOTSPOT: a parallel
-   * pack adding its own module adds its own one here too. */
-  it('defines exactly 37 modules', () => {
-    expect(Object.keys(PERMS)).toHaveLength(37)
+  /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance`. MERGE
+   * HOTSPOT: a parallel pack adding its own module adds its own one here too. */
+  it('defines exactly 34 modules', () => {
+    expect(Object.keys(PERMS)).toHaveLength(34)
   })
 
   it('ROLES ids match the expected list', () => {
@@ -677,23 +674,17 @@ describe('critical permission boundaries', () => {
         expect(expected.has(mod), `customer has unexpected access to "${mod}"`).toBe(true)
       }
     }
-    /* Read-only on every operational module but for the two things the
-     * portal creates: a booking, and the customer's own car (`vehicles: c` —
-     * the row is theirs by construction, see the grant's note in the
-     * contract). Never an edit or a delete there: the garage corrects a plate
-     * or a VIN, since its records hang off them. The portal module itself
-     * carries `c` and `e` since BLK-013 wave 2 (pack AE): the customer rates
-     * their own finished job, writes to the service desk and edits their own
-     * phone and preferences. No collection route is gated on `portalcustomer`
-     * — only `server/src/routes/portal.ts`, which also requires the `self`
-     * scope and whose rows `r_self` narrows — so these letters reach nothing
-     * but the customer's own records. Still no `d` and no `a` anywhere. */
+    /* Read-only but for the two things the portal creates: a booking, and
+     * the customer's own car (`vehicles: c` — the row is theirs by
+     * construction, see the grant's note in the contract). Never an edit or a
+     * delete: the garage corrects a plate or a VIN, since its records hang off
+     * them. */
     for (const mod of expected) {
       const grant = PERMS[mod]?.['customer'] ?? ''
       expect(grant, `customer grant on "${mod}"`).not.toBe('')
       const writes = [...grant].filter((letter) => 'ceda'.includes(letter))
       expect(writes, `customer write actions on "${mod}"`).toEqual(
-        mod === 'appointments' || mod === 'vehicles' ? ['c'] : mod === 'portalcustomer' ? ['c', 'e'] : [],
+        mod === 'appointments' || mod === 'vehicles' ? ['c'] : [],
       )
     }
   })
