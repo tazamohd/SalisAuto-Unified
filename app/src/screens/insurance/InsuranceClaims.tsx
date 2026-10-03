@@ -30,6 +30,7 @@ import {
   SupplementsList,
 } from './CaseActions'
 import { ConnectApi, ProvenanceNote, StatCard, StatusPill } from './bits'
+import { IncidentsPanel, ProvidersPanel } from './CaseBrowse'
 import { LoansPanel, PoliciesPanel } from './ProductBrowsing'
 
 /** The insurance workspace (`Insurance-Claims`, `/insurance-claims`).
@@ -57,16 +58,18 @@ const CLAIM_STATUSES: readonly InsuranceClaimRow['status'][] = [
   'paid',
 ]
 
-type Tab = 'claims' | 'policies' | 'loans'
+type Tab = 'claims' | 'incidents' | 'providers' | 'policies' | 'loans'
 
 export function InsuranceClaims() {
   const { t } = usePreferences()
   const [tab, setTab] = useState<Tab>('claims')
 
-  const tabs: readonly [Tab, string, string][] = [
-    ['claims', 'Claims', 'ShieldAlert'],
-    ['policies', 'Policies', 'ShieldCheck'],
-    ['loans', 'Loans', 'Banknote'],
+  const tabs: readonly [Tab, string][] = [
+    ['claims', 'Claims'],
+    ['incidents', 'Incidents'],
+    ['providers', 'Providers'],
+    ['policies', 'Policies'],
+    ['loans', 'Loans'],
   ]
 
   return (
@@ -85,7 +88,17 @@ export function InsuranceClaims() {
         ))}
       </ChipGroup>
 
-      {tab === 'claims' ? <ClaimsPanel /> : tab === 'policies' ? <PoliciesPanel /> : <LoansPanel />}
+      {tab === 'claims' ? (
+        <ClaimsPanel />
+      ) : tab === 'incidents' ? (
+        <IncidentsPanel />
+      ) : tab === 'providers' ? (
+        <ProvidersPanel />
+      ) : tab === 'policies' ? (
+        <PoliciesPanel />
+      ) : (
+        <LoansPanel />
+      )}
     </div>
   )
 }

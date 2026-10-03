@@ -695,8 +695,8 @@ export interface LoanContractRow extends EntityMeta {
 }
 
 /** A loan repayment, as `GET /loan-repayments` presents it (vertical A). No
- *  design fixture, so declared here. Read-only; the schedule's amounts sum to
- *  principal + interest across the contract. */
+ *  design fixture, so declared here. Read-only; the monthly instalment is the
+ *  amortised figure the server computes at origination. */
 export interface LoanRepaymentRow extends EntityMeta {
   contractId: string | null
   contractNumber: string
@@ -708,6 +708,41 @@ export interface LoanRepaymentRow extends EntityMeta {
   amountPaidHalalas: number
   paidDate: string | null
   status: 'due' | 'paid' | 'overdue'
+}
+
+/** An insurance incident, as `GET /insurance-incidents` presents it (NS7).
+ *  No design fixture, so declared here. Writable through the collection,
+ *  gated on `insurance:c`. */
+export interface InsuranceIncidentRow extends EntityMeta {
+  incidentNumber: string
+  occurredAt: string
+  location: string | null
+  city: string | null
+  description: string
+  incidentType: string
+  faultStatus: string
+  reportSource: string
+  reportReference: string | null
+  reportDate: string | null
+  customerId: string | null
+}
+
+/** An insurance ecosystem provider, as `GET /insurance-providers` presents it
+ *  (NS7 register). No design fixture, so declared here. `deliveryMode` is how
+ *  work is handed over (MANUAL/HANDOFF/API); `readiness` is how verified the
+ *  connection is (UNVERIFIED/BLOCKED/SANDBOX/LIVE) — the two are separate on
+ *  purpose, and LIVE is refused by the writer without an official URL and an
+ *  evidence date. */
+export interface InsuranceProviderRow extends EntityMeta {
+  code: string
+  name: string
+  category: string
+  deliveryMode: string
+  readiness: string
+  capabilities: string[]
+  officialUrl: string | null
+  evidenceDate: string | null
+  activationBlocker: string | null
 }
 
 /** An employee, as `GET /employees` presents it (vertical B). No design fixture,
@@ -1278,6 +1313,8 @@ export interface Repository {
   savedReports: Collection<SavedReportRow>
   insurancePolicies: Collection<InsurancePolicyRow>
   insuranceClaims: Collection<InsuranceClaimRow>
+  insuranceIncidents: Collection<InsuranceIncidentRow>
+  insuranceProviders: Collection<InsuranceProviderRow>
   loanContracts: Collection<LoanContractRow>
   loanRepayments: Collection<LoanRepaymentRow>
   employees: Collection<EmployeeRow>
@@ -1445,6 +1482,8 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   savedReports: 'saved-reports',
   insurancePolicies: 'insurance-policies',
   insuranceClaims: 'insurance-claims',
+  insuranceIncidents: 'insurance-incidents',
+  insuranceProviders: 'insurance-providers',
   loanContracts: 'loan-contracts',
   loanRepayments: 'loan-repayments',
   employees: 'employees',
@@ -1926,6 +1965,8 @@ export const mockRepository: Repository = {
    * live API serves the seeded coherent rows. */
   insurancePolicies: fixture<InsurancePolicyRow>([]),
   insuranceClaims: fixture<InsuranceClaimRow>([]),
+  insuranceIncidents: fixture<InsuranceIncidentRow>([]),
+  insuranceProviders: fixture<InsuranceProviderRow>([]),
   loanContracts: fixture<LoanContractRow>([]),
   loanRepayments: fixture<LoanRepaymentRow>([]),
   /* No design fixture for any HR table (vertical B) — they were mock in the
