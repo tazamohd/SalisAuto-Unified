@@ -278,6 +278,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'CRMCalendar',
     'Customers-List',
     'Customer-Reviews-Ratings',
+    'Customer-LTV-Analysis',
     // ── BLK-013 wave 2 · pack AG ──
     'Appointment-Reminders',
   ]),
@@ -291,6 +292,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Suppliers',
     'Automated-Reordering',
     'Parts-Auto-Reorder',
+    'Parts-Availability',
     'Barcode-Scanner',
     'Interactive-3D-Parts',
     'Purchase-Orders',

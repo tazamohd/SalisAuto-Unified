@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-10-03",
+  "generatedAt": "2026-10-02",
   "totals": {
-    "capabilities": 430,
-    "product": 371,
+    "capabilities": 431,
+    "product": 372,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 430,
+    "rendered": 431,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 301,
-    "e2eCovered": 430,
-    "contentAsserted": 430,
+    "dataBacked": 302,
+    "e2eCovered": 431,
+    "contentAsserted": 431,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 330,
-    "hasErrorState": 302,
-    "hasEmptyState": 322,
-    "tabletVerified": 430,
-    "arabicVerified": 430,
+    "hasLoadingState": 331,
+    "hasErrorState": 303,
+    "hasEmptyState": 323,
+    "tabletVerified": 431,
+    "arabicVerified": 431,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -39,7 +39,7 @@
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 72,
-      "DATA_BACKED": 211,
+      "DATA_BACKED": 212,
       "TESTED": 65,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 23,
@@ -123,12 +123,12 @@
       "dataBacked": 0
     },
     "public": {
-      "total": 39,
-      "rendered": 39,
+      "total": 40,
+      "rendered": 40,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 39,
-      "dataBacked": 0
+      "e2e": 40,
+      "dataBacked": 1
     }
   },
   "byDomain": {
@@ -221,12 +221,12 @@
       "dataBacked": 10
     },
     "website": {
-      "total": 39,
-      "rendered": 39,
+      "total": 40,
+      "rendered": 40,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 39,
-      "dataBacked": 0
+      "e2e": 40,
+      "dataBacked": 1
     },
     "procurement": {
       "total": 1,
