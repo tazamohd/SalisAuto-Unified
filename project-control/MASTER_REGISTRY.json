@@ -1907,8 +1907,17 @@
       "route": "/customer-app/appointments",
       "surface": "customer-app",
       "shell": "CustomerAppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "customerapp",
       "owner": "16",
@@ -1965,9 +1974,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerApp.Garage",
@@ -1976,8 +1983,17 @@
       "route": "/customer-app/garage",
       "surface": "customer-app",
       "shell": "CustomerAppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "customerapp",
       "owner": "16",
@@ -2032,9 +2048,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerApp.Home",
@@ -2043,8 +2057,17 @@
       "route": "/customer-app/home",
       "surface": "customer-app",
       "shell": "CustomerAppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "customerapp",
       "owner": "16",
@@ -2098,9 +2121,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerApp.Insurance",
@@ -2109,8 +2130,17 @@
       "route": "/customer-app/insurance",
       "surface": "customer-app",
       "shell": "CustomerAppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "customerapp",
       "owner": "16",
@@ -2166,9 +2196,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerApp.Loans",
@@ -2177,8 +2205,17 @@
       "route": "/customer-app/loans",
       "surface": "customer-app",
       "shell": "CustomerAppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "customerapp",
       "owner": "16",
@@ -2234,9 +2271,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerApp.Marketplace",
@@ -2468,8 +2503,17 @@
       "route": "/customer-app/profile",
       "surface": "customer-app",
       "shell": "CustomerAppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "customerapp",
       "owner": "16",
@@ -2522,8 +2566,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "CONTENT_ONLY",
-        "NO_RBAC_MODULE"
+        "CONTENT_ONLY"
       ]
     },
     {
@@ -2533,8 +2576,17 @@
       "route": "/customer-app/service-tracking",
       "surface": "customer-app",
       "shell": "CustomerAppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "customerapp",
       "owner": "16",
@@ -2590,9 +2642,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerApp.Wallet",
@@ -6422,8 +6472,17 @@
       "route": "/native/android",
       "surface": "native",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "portals",
       "owner": "16",
@@ -6476,8 +6535,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "CONTENT_ONLY",
-        "NO_RBAC_MODULE"
+        "CONTENT_ONLY"
       ]
     },
     {
@@ -6487,8 +6545,17 @@
       "route": "/native/i-os",
       "surface": "native",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "portals",
       "owner": "16",
@@ -6541,8 +6608,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "CONTENT_ONLY",
-        "NO_RBAC_MODULE"
+        "CONTENT_ONLY"
       ]
     },
     {
@@ -7344,8 +7410,16 @@
       "route": "/parts-network/incoming",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "network",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "parts:vced",
+        "procurement:vcedax",
+        "supplier:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "parts",
       "owner": "10",
@@ -7400,9 +7474,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PartsNetwork.Members",
@@ -7411,8 +7483,16 @@
       "route": "/parts-network/members",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "network",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "parts:vced",
+        "procurement:vcedax",
+        "supplier:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "parts",
       "owner": "10",
@@ -7466,9 +7546,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PartsNetwork.Orders",
@@ -7477,8 +7555,16 @@
       "route": "/parts-network/orders",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "network",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "parts:vced",
+        "procurement:vcedax",
+        "supplier:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "parts",
       "owner": "10",
@@ -7532,9 +7618,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PartsNetwork.Quotations",
@@ -7543,8 +7627,16 @@
       "route": "/parts-network/quotations",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "network",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "parts:vced",
+        "procurement:vcedax",
+        "supplier:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "parts",
       "owner": "10",
@@ -7602,9 +7694,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PartsNetwork.Requests",
@@ -7613,8 +7703,16 @@
       "route": "/parts-network/requests",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "network",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "parts:vced",
+        "procurement:vcedax",
+        "supplier:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "parts",
       "owner": "10",
@@ -7669,9 +7767,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PartsNetwork.SendRequest",
@@ -7680,8 +7776,16 @@
       "route": "/parts-network/send-request",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "network",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "parts:vced",
+        "procurement:vcedax",
+        "supplier:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "parts",
       "owner": "10",
@@ -7735,9 +7839,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PartsSupplyNetwork",
@@ -15857,8 +15959,22 @@
       "route": "/dashboard-home",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -15914,9 +16030,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-002",
@@ -15925,8 +16039,22 @@
       "route": "/welcome-page",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -15982,9 +16110,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-003",
@@ -15993,8 +16119,22 @@
       "route": "/dashboard-main",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -16049,9 +16189,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-004",
@@ -16208,8 +16346,15 @@
       "route": "/customer-reviews-ratings",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "crm",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "callcenter:vced",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -16264,9 +16409,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-008",
@@ -16422,8 +16565,18 @@
       "route": "/customer-ltv-analysis",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "customers",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "technician:v",
+        "accountant:vx",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -16477,9 +16630,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-013",
@@ -16564,8 +16715,17 @@
       "route": "/calendar",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "appointments",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vced",
+        "technician:v",
+        "frontdesk:vced",
+        "callcenter:vced",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -16619,9 +16779,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-015",
@@ -16934,8 +17092,19 @@
       "route": "/vehicles-list",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "vehicles",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "technician:v",
+        "qc:v",
+        "accountant:v",
+        "frontdesk:vce",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -16989,9 +17158,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-021",
@@ -17000,8 +17167,20 @@
       "route": "/vehicle-inspections",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "jobcards",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -17056,9 +17235,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-022",
@@ -17145,8 +17322,19 @@
       "route": "/vehicle-history",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "vehicles",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "technician:v",
+        "qc:v",
+        "accountant:v",
+        "frontdesk:vce",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -17202,9 +17390,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-024",
@@ -17288,8 +17474,19 @@
       "route": "/vehicle-tracking",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "vehicles",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "technician:v",
+        "qc:v",
+        "accountant:v",
+        "frontdesk:vce",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -17509,8 +17706,19 @@
       "route": "/fleet-tracking",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "vehicles",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "technician:v",
+        "qc:v",
+        "accountant:v",
+        "frontdesk:vce",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -17885,8 +18093,19 @@
       "route": "/telematics-integration",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "vehicles",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "technician:v",
+        "qc:v",
+        "accountant:v",
+        "frontdesk:vce",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -18027,8 +18246,20 @@
       "route": "/license-plate-recognition",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "jobcards",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -18634,8 +18865,20 @@
       "route": "/quality-control",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "jobcards",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -18689,9 +18932,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-046",
@@ -18857,8 +19098,15 @@
       "route": "/video-consultations",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "crm",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "callcenter:vced",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -18921,8 +19169,13 @@
       "route": "/stripe-payment-processing",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "settings",
+      "permissions": [
+        "owner:vcedax",
+        "manager:ve",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19059,8 +19312,18 @@
       "route": "/inventory-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19114,9 +19377,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-055",
@@ -19125,8 +19386,18 @@
       "route": "/parts-availability",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19180,9 +19451,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-056",
@@ -19191,8 +19460,18 @@
       "route": "/parts-auto-reorder",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19246,9 +19525,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-057",
@@ -19483,8 +19760,18 @@
       "route": "/automated-reordering",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19538,9 +19825,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-061",
@@ -19549,8 +19834,18 @@
       "route": "/spare-parts",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19604,9 +19899,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-062",
@@ -19615,8 +19908,18 @@
       "route": "/barcode-scanner",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19670,9 +19973,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-063",
@@ -19830,8 +20131,18 @@
       "route": "/parts-marketplace",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19885,9 +20196,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-066",
@@ -19896,8 +20205,18 @@
       "route": "/dynamic-pricing",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19951,9 +20270,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-067",
@@ -19962,8 +20279,15 @@
       "route": "/intelligent-price-optimizer",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "ai",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "advisor:v",
+        "accountant:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20017,9 +20341,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-068",
@@ -20028,8 +20350,17 @@
       "route": "/suppliers",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20083,9 +20414,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-069",
@@ -20094,8 +20423,17 @@
       "route": "/purchase-orders",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20149,9 +20487,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-070",
@@ -20160,8 +20496,16 @@
       "route": "/vendor-supplier-portal",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalsupplier",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "parts:v",
+        "procurement:v",
+        "supplier:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20215,9 +20559,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-071",
@@ -20226,8 +20568,16 @@
       "route": "/parts-network-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "network",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "parts:vced",
+        "procurement:vcedax",
+        "supplier:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20285,9 +20635,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-073",
@@ -20296,8 +20644,16 @@
       "route": "/parts-network-my-requests",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "network",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "parts:vced",
+        "procurement:vcedax",
+        "supplier:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20352,9 +20708,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-074",
@@ -20363,8 +20717,16 @@
       "route": "/parts-network-incoming-requests",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "network",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "parts:vced",
+        "procurement:vcedax",
+        "supplier:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20419,9 +20781,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-079",
@@ -20430,8 +20790,17 @@
       "route": "/purchase-agent-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20487,9 +20856,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-080",
@@ -20498,8 +20865,17 @@
       "route": "/purchase-agent-tasks",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20553,9 +20929,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-081",
@@ -20564,8 +20938,17 @@
       "route": "/purchase-agent-quotations",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20620,9 +21003,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-082",
@@ -20704,8 +21085,17 @@
       "route": "/purchase-agent-delivery",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20759,9 +21149,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-084",
@@ -20770,8 +21158,17 @@
       "route": "/purchase-agent-orders",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20825,9 +21222,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-085",
@@ -20909,8 +21304,17 @@
       "route": "/purchase-agent-inventory",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -20964,9 +21368,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-087",
@@ -20975,8 +21377,17 @@
       "route": "/purchase-agent-price-compare",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21030,9 +21441,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-088",
@@ -21041,8 +21450,17 @@
       "route": "/purchase-agent-tracking",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21096,9 +21514,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-089",
@@ -21107,8 +21523,17 @@
       "route": "/purchase-agent-reports",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "procurement",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcax",
+        "parts:vc",
+        "accountant:vax",
+        "procurement:vcedax",
+        "supplier:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21162,9 +21587,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-090",
@@ -21404,8 +21827,18 @@
       "route": "/technician-portal-parts",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "technicians",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "qc:v",
+        "hr:vcedx",
+        "frontdesk:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21459,9 +21892,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-094",
@@ -21470,8 +21901,18 @@
       "route": "/technician-portal-documentation",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "technicians",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "qc:v",
+        "hr:vcedx",
+        "frontdesk:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21525,9 +21966,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-095",
@@ -21682,8 +22121,18 @@
       "route": "/technician-portal-guides",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "technicians",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "qc:v",
+        "hr:vcedx",
+        "frontdesk:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21737,9 +22186,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-098",
@@ -21748,8 +22195,18 @@
       "route": "/technician-portal-software",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "technicians",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "qc:v",
+        "hr:vcedx",
+        "frontdesk:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21803,9 +22260,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-099",
@@ -21814,8 +22269,18 @@
       "route": "/technician-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "technicians",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "qc:v",
+        "hr:vcedx",
+        "frontdesk:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -21869,9 +22334,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-100",
@@ -21954,8 +22417,18 @@
       "route": "/technician-performance",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "technicians",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "qc:v",
+        "hr:vcedx",
+        "frontdesk:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22009,9 +22482,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-102",
@@ -22096,8 +22567,16 @@
       "route": "/technician-app-home",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portaltech",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "advisor:v",
+        "technician:vx",
+        "qc:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22152,9 +22631,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-104",
@@ -22318,8 +22795,16 @@
       "route": "/technician-app-lookup",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portaltech",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "advisor:v",
+        "technician:vx",
+        "qc:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22373,9 +22858,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-107",
@@ -22457,8 +22940,17 @@
       "route": "/client-portal-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22514,9 +23006,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-109",
@@ -22525,16 +23015,14 @@
       "route": "/client-portal-vehicles",
       "surface": "app",
       "shell": "AppShell",
-      "module": "vehicles",
+      "module": "portalcustomer",
       "permissions": [
-        "owner:vcedax",
-        "manager:vcedx",
+        "owner:vce",
+        "manager:vce",
         "advisor:vce",
-        "technician:v",
-        "qc:v",
-        "accountant:v",
         "frontdesk:vce",
-        "callcenter:v",
+        "callcenter:vce",
+        "customer:vx",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -22600,14 +23088,14 @@
       "route": "/client-portal-appointments",
       "surface": "app",
       "shell": "AppShell",
-      "module": "appointments",
+      "module": "portalcustomer",
       "permissions": [
-        "owner:vcedax",
-        "manager:vcedax",
-        "advisor:vced",
-        "technician:v",
-        "frontdesk:vced",
-        "callcenter:vced",
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -22673,8 +23161,17 @@
       "route": "/client-portal-invoices",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22728,9 +23225,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-112",
@@ -22739,8 +23234,17 @@
       "route": "/client-portal-profile",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22794,9 +23298,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-113",
@@ -22805,8 +23307,17 @@
       "route": "/client-portal-service-history",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22860,9 +23371,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-114",
@@ -22871,8 +23380,17 @@
       "route": "/client-portal-live-tracking",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22926,9 +23444,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-115",
@@ -22937,8 +23453,17 @@
       "route": "/client-portal-reminders",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -22992,9 +23517,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-116",
@@ -23003,8 +23526,17 @@
       "route": "/client-portal-review-chat",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23058,9 +23590,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-118",
@@ -23069,8 +23599,17 @@
       "route": "/customer-app-booking",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23124,9 +23663,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-119",
@@ -23135,8 +23672,17 @@
       "route": "/customer-app-vehicles",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23190,9 +23736,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-120",
@@ -23201,8 +23745,17 @@
       "route": "/customer-app-payments",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23256,9 +23809,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-122",
@@ -23267,8 +23818,22 @@
       "route": "/portal-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23322,9 +23887,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-123",
@@ -23333,8 +23896,17 @@
       "route": "/portal-appointments",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23388,9 +23960,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-124",
@@ -23399,8 +23969,17 @@
       "route": "/portal-invoices",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23454,9 +24033,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-125",
@@ -23465,8 +24042,17 @@
       "route": "/portal-vehicles",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:vce",
+        "manager:vce",
+        "advisor:vce",
+        "frontdesk:vce",
+        "callcenter:vce",
+        "customer:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23520,9 +24106,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-126",
@@ -23531,8 +24115,22 @@
       "route": "/portal-communications",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23586,9 +24184,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-129",
@@ -23597,8 +24193,14 @@
       "route": "/business-intelligence",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "execreports",
+      "permissions": [
+        "owner:vx",
+        "manager:vx",
+        "accountant:vx",
+        "superadmin:vx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23652,9 +24254,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-130",
@@ -23663,8 +24263,14 @@
       "route": "/business-intelligence-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "execreports",
+      "permissions": [
+        "owner:vx",
+        "manager:vx",
+        "accountant:vx",
+        "superadmin:vx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23718,9 +24324,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-131",
@@ -23729,8 +24333,14 @@
       "route": "/business-heatmaps",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "execreports",
+      "permissions": [
+        "owner:vx",
+        "manager:vx",
+        "accountant:vx",
+        "superadmin:vx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23784,9 +24394,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-132",
@@ -23795,8 +24403,14 @@
       "route": "/profit-analysis",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "execreports",
+      "permissions": [
+        "owner:vx",
+        "manager:vx",
+        "accountant:vx",
+        "superadmin:vx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23850,9 +24464,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-133",
@@ -23861,8 +24473,14 @@
       "route": "/kpi-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "execreports",
+      "permissions": [
+        "owner:vx",
+        "manager:vx",
+        "accountant:vx",
+        "superadmin:vx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -23916,9 +24534,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-134",
@@ -24656,8 +25272,13 @@
       "route": "/wearable-integration",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "settings",
+      "permissions": [
+        "owner:vcedax",
+        "manager:ve",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24720,8 +25341,14 @@
       "route": "/general-ledger",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24775,9 +25402,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-148",
@@ -24786,8 +25411,14 @@
       "route": "/trial-balance",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24841,9 +25472,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-149",
@@ -24852,8 +25481,14 @@
       "route": "/balance-sheet",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24907,9 +25542,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-150",
@@ -24918,8 +25551,14 @@
       "route": "/income-statement",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24973,9 +25612,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-151",
@@ -24984,8 +25621,14 @@
       "route": "/cash-flow-statement",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25039,9 +25682,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-152",
@@ -25050,8 +25691,14 @@
       "route": "/accounts-receivable",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25106,9 +25753,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-153",
@@ -25191,8 +25836,14 @@
       "route": "/bank-account-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25246,9 +25897,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-155",
@@ -25257,8 +25906,14 @@
       "route": "/budget-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25312,9 +25967,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-156",
@@ -25323,8 +25976,14 @@
       "route": "/capital-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25378,9 +26037,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-157",
@@ -25389,8 +26046,14 @@
       "route": "/assets-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25444,9 +26107,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-158",
@@ -25455,8 +26116,14 @@
       "route": "/liabilities-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25510,9 +26177,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-159",
@@ -25521,8 +26186,14 @@
       "route": "/equity-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25576,9 +26247,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-160",
@@ -25587,8 +26256,14 @@
       "route": "/retained-earnings",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25643,9 +26318,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-161",
@@ -25654,8 +26327,15 @@
       "route": "/cost-centers",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "departments",
+      "permissions": [
+        "owner:vcedax",
+        "manager:v",
+        "hr:vc",
+        "accountant:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25709,9 +26389,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-162",
@@ -25720,8 +26398,14 @@
       "route": "/loss-account",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25775,9 +26459,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-163",
@@ -25786,8 +26468,14 @@
       "route": "/partners-current-account",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25841,9 +26529,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-164",
@@ -25852,8 +26538,14 @@
       "route": "/expense-tracking",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25907,9 +26599,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-165",
@@ -25918,8 +26608,14 @@
       "route": "/expenses-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -25973,9 +26669,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-166",
@@ -25984,8 +26678,17 @@
       "route": "/sales-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "invoices",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vceax",
+        "advisor:vc",
+        "accountant:vcedax",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26040,9 +26743,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-167",
@@ -26051,8 +26752,13 @@
       "route": "/accounting-integration",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "settings",
+      "permissions": [
+        "owner:vcedax",
+        "manager:ve",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26106,9 +26812,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-168",
@@ -26117,8 +26821,14 @@
       "route": "/financial-settings",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26173,9 +26883,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-169",
@@ -26254,8 +26962,14 @@
       "route": "/contract-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "accounting",
+      "permissions": [
+        "owner:vax",
+        "manager:vx",
+        "accountant:vcedax",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26309,9 +27023,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-171",
@@ -26392,8 +27104,15 @@
       "route": "/marketing-hub",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "crm",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "callcenter:vced",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26447,9 +27166,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-173",
@@ -26604,8 +27321,15 @@
       "route": "/social-media-integration",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "crm",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "callcenter:vced",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26668,8 +27392,15 @@
       "route": "/social-media-monitoring",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "crm",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "callcenter:vced",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26732,8 +27463,15 @@
       "route": "/google-my-business",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "crm",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "callcenter:vced",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26944,8 +27682,22 @@
       "route": "/notifications",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26999,9 +27751,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-182",
@@ -27010,8 +27760,13 @@
       "route": "/compliance-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "admin",
+      "permissions": [
+        "owner:vcedax",
+        "manager:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27065,9 +27820,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-183",
@@ -27290,8 +28043,13 @@
       "route": "/safety-incidents",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "admin",
+      "permissions": [
+        "owner:vcedax",
+        "manager:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27345,9 +28103,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-187",
@@ -27356,8 +28112,13 @@
       "route": "/environmental-compliance",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "admin",
+      "permissions": [
+        "owner:vcedax",
+        "manager:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27411,9 +28172,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-188",
@@ -27422,8 +28181,20 @@
       "route": "/iso-quality-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "jobcards",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27477,9 +28248,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-189",
@@ -27488,8 +28257,13 @@
       "route": "/equipment-calibration",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "admin",
+      "permissions": [
+        "owner:vcedax",
+        "manager:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27543,9 +28317,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-190",
@@ -27693,8 +28465,22 @@
       "route": "/multi-location-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27748,9 +28534,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-202",
@@ -27759,8 +28543,15 @@
       "route": "/emerging-technologies",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "ai",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "advisor:v",
+        "accountant:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27814,9 +28605,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-203",
@@ -27825,8 +28614,15 @@
       "route": "/next-gen-technologies",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "ai",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "advisor:v",
+        "accountant:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27880,9 +28676,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-204",
@@ -27891,8 +28685,15 @@
       "route": "/io-t-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "ai",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "advisor:v",
+        "accountant:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -27955,8 +28756,15 @@
       "route": "/edge-computing",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "ai",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "advisor:v",
+        "accountant:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28019,8 +28827,15 @@
       "route": "/digital-twin-viewer",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "ai",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "advisor:v",
+        "accountant:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28083,8 +28898,20 @@
       "route": "/drone-inspection",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "jobcards",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28147,8 +28974,20 @@
       "route": "/ar-repair-guide",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "jobcards",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28211,8 +29050,20 @@
       "route": "/ar-overlay",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "jobcards",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28275,8 +29126,15 @@
       "route": "/vr-showroom",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "crm",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "callcenter:vced",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28339,8 +29197,19 @@
       "route": "/blockchain-service-history",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "vehicles",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "technician:v",
+        "qc:v",
+        "accountant:v",
+        "frontdesk:vce",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28403,8 +29272,15 @@
       "route": "/smart-contracts",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "ai",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "advisor:v",
+        "accountant:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28467,8 +29343,15 @@
       "route": "/quantum-computing",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "ai",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "advisor:v",
+        "accountant:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28531,8 +29414,15 @@
       "route": "/sustainable-energy-monitoring",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "ai",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "advisor:v",
+        "accountant:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28595,8 +29485,13 @@
       "route": "/digital-signage",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "admin",
+      "permissions": [
+        "owner:vcedax",
+        "manager:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28659,8 +29554,13 @@
       "route": "/security-cameras",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "admin",
+      "permissions": [
+        "owner:vcedax",
+        "manager:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28723,8 +29623,13 @@
       "route": "/mobile-device-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "admin",
+      "permissions": [
+        "owner:vcedax",
+        "manager:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -28856,8 +29761,13 @@
       "route": "/document-ocr",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "admin",
+      "permissions": [
+        "owner:vcedax",
+        "manager:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",
@@ -29056,8 +29966,22 @@
       "route": "/user-profile",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -29111,9 +30035,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-225",
@@ -29122,8 +30044,13 @@
       "route": "/system-settings",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "settings",
+      "permissions": [
+        "owner:vcedax",
+        "manager:ve",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -29179,9 +30106,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-226",
@@ -29190,8 +30115,22 @@
       "route": "/user-settings",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -29244,8 +30183,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "CONTENT_ONLY",
-        "NO_RBAC_MODULE"
+        "CONTENT_ONLY"
       ]
     },
     {
@@ -29255,8 +30193,13 @@
       "route": "/security-settings",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "settings",
+      "permissions": [
+        "owner:vcedax",
+        "manager:ve",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -29310,9 +30253,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-229",
@@ -29321,8 +30262,13 @@
       "route": "/role-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "admin",
+      "permissions": [
+        "owner:vcedax",
+        "manager:v",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -29376,9 +30322,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-230",
@@ -29458,8 +30402,15 @@
       "route": "/task-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "crm",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "callcenter:vced",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -29513,9 +30464,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-232",
@@ -29602,8 +30551,22 @@
       "route": "/dashboard-widgets",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "dashboard",
+      "permissions": [
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -29658,9 +30621,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-234",
@@ -29669,8 +30630,13 @@
       "route": "/sms-integration",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "settings",
+      "permissions": [
+        "owner:vcedax",
+        "manager:ve",
+        "superadmin:vcedax",
+        "test:vcedax"
+      ],
       "category": "EXTERNAL_DEPENDENCY",
       "domain": "featuremap",
       "owner": "08–17",

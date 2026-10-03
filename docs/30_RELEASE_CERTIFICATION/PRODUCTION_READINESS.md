@@ -19,16 +19,16 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 | PR-02 | Every screen has an end-to-end assertion on its content | yes | contentAsserted: 430 of 430 |
 | PR-03 | Golden paths pass | yes | 23 passing, 0 failing, 0 unwritten |
 | PR-04 | Screens are wired to the live API rather than design fixtures | yes | 301 of 430 wired; 0 no backend, 0 mock-only |
-| PR-05 | Tenant isolation covers every tenant-scoped table | yes | 185 tables with RLS, all FORCEd; 0 uncovered |
+| PR-05 | Tenant isolation covers every tenant-scoped table | yes | 191 tables with RLS, all FORCEd; 0 uncovered |
 | PR-06 | The permission matrix is enforced server-side and the two copies are asserted identical | yes | server/tests/rbac-parity.test.ts |
 | PR-07 | Segregation of duties is enforced, not advisory | yes | server/tests/authz-sod.test.ts |
 | PR-08 | The audit log is append-only at the database level | yes | server/drizzle/0011_audit_log_statement_immutability.sql |
 | PR-09 | RTL hazards are at zero | yes | rtlHazards: 0 |
 | PR-10 | Arabic is verified on every screen | yes | arabicVerified: 430 of 430 |
 | PR-11 | Tablet layouts are verified | yes | tabletVerified: 430 of 430 |
-| PR-12 | Every endpoint has a test matched to it | **no** | 857 of 1179 unmatched by path |
+| PR-12 | Every endpoint has a test matched to it | **no** | 618 of 1217 unmatched by normalised path and method |
 | PR-13 | No open release blocker | yes | project-control/BLOCKERS.json |
-| PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 39 of 77 declared |
+| PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 39 of 82 declared |
 | PR-15 | A requirements baseline exists that traces to stated business need | **no** | Requirements in this set are IMPLEMENTATION_DERIVED. No elicited baseline exists in the workspace. |
 
 ## What the failing criteria mean together

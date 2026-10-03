@@ -16,15 +16,15 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/staff-schedules` | technicians:v | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/staff-schedules` | technicians:c | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/staff-schedules/:id` | technicians:d | token | `staffSchedules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/staff-schedules/:id` | technicians:v | token | `staffSchedules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/staff-schedules/:id` | technicians:e | token | `staffSchedules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/staff-schedules/:id` | technicians:d | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/staff-schedules/:id` | technicians:v | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/staff-schedules/:id` | technicians:e | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/staff-schedules/:id/history` | technicians:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:d | token | `staffSchedules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:e | token | `staffSchedules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/staff-schedules/export` | technicians:x | token | `staffSchedules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/technician/docs` | technicians:v | token | `technicianDocs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/technician/docs` | technicians:c | token | `technicianDocs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/staff-schedules/export` | technicians:x | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/technician/docs` | technicians:v | token | `technicianDocs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/technician/docs` | technicians:c | token | `technicianDocs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/technician/docs/:id` | technicians:d | token | `technicianDocs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technician/docs/:id` | technicians:v | token | `technicianDocs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/technician/docs/:id` | technicians:e | token | `technicianDocs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -32,8 +32,8 @@
 | POST | `/api/v1/technician/docs/bulk-delete` | technicians:d | token | `technicianDocs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/technician/docs/bulk-update` | technicians:e | token | `technicianDocs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technician/docs/export` | technicians:x | token | `technicianDocs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/technician/parts` | technicians:v | token | `technicianParts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/technician/parts` | technicians:c | token | `technicianParts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/technician/parts` | technicians:v | token | `technicianParts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/technician/parts` | technicians:c | token | `technicianParts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/technician/parts/:id` | technicians:d | token | `technicianParts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technician/parts/:id` | technicians:v | token | `technicianParts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/technician/parts/:id` | technicians:e | token | `technicianParts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -41,8 +41,8 @@
 | POST | `/api/v1/technician/parts/bulk-delete` | technicians:d | token | `technicianParts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/technician/parts/bulk-update` | technicians:e | token | `technicianParts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technician/parts/export` | technicians:x | token | `technicianParts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/technician/performance` | technicians:v | token | `technicianPerformance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/technician/performance` | technicians:c | token | `technicianPerformance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/technician/performance` | technicians:v | token | `technicianPerformance` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/technician/performance` | technicians:c | token | `technicianPerformance` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/technician/performance/:id` | technicians:d | token | `technicianPerformance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technician/performance/:id` | technicians:v | token | `technicianPerformance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/technician/performance/:id` | technicians:e | token | `technicianPerformance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -50,8 +50,8 @@
 | POST | `/api/v1/technician/performance/bulk-delete` | technicians:d | token | `technicianPerformance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/technician/performance/bulk-update` | technicians:e | token | `technicianPerformance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technician/performance/export` | technicians:x | token | `technicianPerformance` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/technician/software` | technicians:v | token | `technicianSoftware` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/technician/software` | technicians:c | token | `technicianSoftware` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/technician/software` | technicians:v | token | `technicianSoftware` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/technician/software` | technicians:c | token | `technicianSoftware` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/technician/software/:id` | technicians:d | token | `technicianSoftware` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technician/software/:id` | technicians:v | token | `technicianSoftware` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/technician/software/:id` | technicians:e | token | `technicianSoftware` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

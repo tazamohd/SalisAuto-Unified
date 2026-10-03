@@ -18,19 +18,19 @@
 | GET | `/api/v1/ai/agents/:id` | ai:v | token | `aiAgents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/agents/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/ai/agents/export` | ai:x | token | `aiAgents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | token | — | — | — | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/assistant/threads` | ai:v | token | — | — | 2 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/assistant/threads` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | POST | `/api/v1/ai/assistant/threads` | ai:v | token | — | — | 2 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | token | — | — | — | `server/src/routes/ai.ts` |
-| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | token | — | — | — | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | token | — | — | 2 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | token | — | — | 2 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/conversations` | ai:v | token | `conversations` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/conversations/:id` | ai:v | token | `conversations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/conversations/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/ai/conversations/export` | ai:x | token | `conversations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/ai/explain` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/price-optimizer` | ai:v | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/ai/price-optimizer` | ai:c | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/ai/price-optimizer` | ai:v | token | `intelligentPriceOptimizer` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/ai/price-optimizer` | ai:c | token | `intelligentPriceOptimizer` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/ai/price-optimizer/:id` | ai:d | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/price-optimizer/:id` | ai:v | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/ai/price-optimizer/:id` | ai:e | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -39,10 +39,10 @@
 | POST | `/api/v1/ai/price-optimizer/bulk-update` | ai:e | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/price-optimizer/export` | ai:x | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | token | — | — | 1 | `server/src/routes/ai-reports.ts` |
-| GET | `/api/v1/ai/settings` | ai:v | token | — | — | 5 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/templates` | ai:v | token | — | — | 2 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/emerging/next-gen` | ai:v | token | `nextGenTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/emerging/next-gen` | ai:c | token | `nextGenTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/ai/settings` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/templates` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/emerging/next-gen` | ai:v | token | `nextGenTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/emerging/next-gen` | ai:c | token | `nextGenTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/emerging/next-gen/:id` | ai:d | token | `nextGenTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/emerging/next-gen/:id` | ai:v | token | `nextGenTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/emerging/next-gen/:id` | ai:e | token | `nextGenTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -50,8 +50,8 @@
 | POST | `/api/v1/emerging/next-gen/bulk-delete` | ai:d | token | `nextGenTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/emerging/next-gen/bulk-update` | ai:e | token | `nextGenTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/emerging/next-gen/export` | ai:x | token | `nextGenTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/emerging/technologies` | ai:v | token | `emergingTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/emerging/technologies` | ai:c | token | `emergingTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/emerging/technologies` | ai:v | token | `emergingTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/emerging/technologies` | ai:c | token | `emergingTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/emerging/technologies/:id` | ai:d | token | `emergingTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/emerging/technologies/:id` | ai:v | token | `emergingTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/emerging/technologies/:id` | ai:e | token | `emergingTechnologies` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

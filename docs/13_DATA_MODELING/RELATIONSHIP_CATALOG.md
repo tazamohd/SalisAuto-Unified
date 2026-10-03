@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 499 relationships in the model, **193 are backed by a database foreign key** and **306 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 519 relationships in the model, **202 are backed by a database foreign key** and **317 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -519,6 +519,26 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-WORKFLOW-BUILDER-BRANCH-ID | `workflow_builder` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-PARTS-AVAILABILITY-ORG-ID | `parts_availability` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PARTS-AVAILABILITY-BRANCH-ID | `parts_availability` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-INSURANCE-INCIDENTS-ORG-ID | `insurance_incidents` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-INCIDENTS-BRANCH-ID | `insurance_incidents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-INSURANCE-INCIDENTS-CUSTOMER-ID | `insurance_incidents` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-INCIDENT-PARTIES-ORG-ID | `insurance_incident_parties` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-INCIDENT-PARTIES-BRANCH-ID | `insurance_incident_parties` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-INCIDENT-PARTIES-INCIDENT-ID | `insurance_incident_parties` | `incident_id` | `insurance_incidents` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-INCIDENT-PARTIES-VEHICLE-ID | `insurance_incident_parties` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-INCIDENT-PARTIES-CUSTOMER-ID | `insurance_incident_parties` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-CASE-EVENTS-ORG-ID | `insurance_case_events` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-CASE-EVENTS-BRANCH-ID | `insurance_case_events` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-CASE-EVENTS-CLAIM-ID | `insurance_case_events` | `claim_id` | `insurance_claims` | many-to-one | optional | **INFERRED** | yes |
+| REL-INSURANCE-REPAIR-AUTHORIZATIONS-ORG-ID | `insurance_repair_authorizations` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-REPAIR-AUTHORIZATIONS-BRANCH-ID | `insurance_repair_authorizations` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-REPAIR-AUTHORIZATIONS-CLAIM-ID | `insurance_repair_authorizations` | `claim_id` | `insurance_claims` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-REPAIR-AUTHORIZATIONS-JOB-CARD-ID | `insurance_repair_authorizations` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-CLAIM-SUPPLEMENTS-ORG-ID | `insurance_claim_supplements` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-CLAIM-SUPPLEMENTS-BRANCH-ID | `insurance_claim_supplements` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-CLAIM-SUPPLEMENTS-CLAIM-ID | `insurance_claim_supplements` | `claim_id` | `insurance_claims` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-PROVIDERS-ORG-ID | `insurance_providers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-PROVIDERS-BRANCH-ID | `insurance_providers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 
 ## Reference columns with no resolvable target
 
@@ -537,6 +557,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `chart_of_accounts` | `parent_id` |
 | `journal_entries` | `source_id` |
 | `bank_statements` | `matched_receipt_id` |
+| `insurance_claims` | `incident_id` |
 | `parts_network_requests` | `member_id` |
 | `parts_network_quotations` | `request_id` |
 | `parts_network_quotations` | `member_id` |
@@ -576,3 +597,5 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `performance_reviews` | `employee_user_id` |
 | `performance_reviews` | `reviewer_id` |
 | `portal_activities` | `entity_id` |
+| `insurance_case_events` | `incident_id` |
+| `insurance_claim_supplements` | `authorization_id` |
