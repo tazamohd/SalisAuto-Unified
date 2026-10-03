@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**191 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 189 tenant-scoped tables, **0 lack a policy**.
+**185 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 183 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -466,24 +466,6 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `client_profiles` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR (customer_id = app_customer())` |
 | `r_self` | `client_reminders` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR (customer_id = app_customer())` |
 | `r_self` | `client_review_chat` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR (customer_id = app_customer())` |
-| `p_tenant` | `insurance_incidents` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
-| `r_branch` | `insurance_incidents` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
-| `r_self` | `insurance_incidents` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
-| `p_tenant` | `insurance_incident_parties` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
-| `r_branch` | `insurance_incident_parties` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
-| `r_self` | `insurance_incident_parties` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
-| `p_tenant` | `insurance_case_events` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
-| `r_branch` | `insurance_case_events` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
-| `r_self` | `insurance_case_events` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
-| `p_tenant` | `insurance_repair_authorizations` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
-| `r_branch` | `insurance_repair_authorizations` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
-| `r_self` | `insurance_repair_authorizations` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
-| `p_tenant` | `insurance_claim_supplements` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
-| `r_branch` | `insurance_claim_supplements` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
-| `r_self` | `insurance_claim_supplements` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
-| `p_tenant` | `insurance_providers` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
-| `r_branch` | `insurance_providers` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
-| `r_self` | `insurance_providers` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 
 ## Triggers
 
@@ -658,12 +640,6 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `safety_incidents_bump_version` | `safety_incidents` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
 | `workflow_builder_bump_version` | `workflow_builder` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
 | `parts_availability_bump_version` | `parts_availability` | `bump_version` | `server/drizzle/0058_ns6_pricing_partners.sql` |
-| `insurance_incidents_bump_version` | `insurance_incidents` | `bump_version` | `server/drizzle/0060_ns7_insurance_cases.sql` |
-| `insurance_incident_parties_bump_version` | `insurance_incident_parties` | `bump_version` | `server/drizzle/0060_ns7_insurance_cases.sql` |
-| `insurance_case_events_bump_version` | `insurance_case_events` | `bump_version` | `server/drizzle/0060_ns7_insurance_cases.sql` |
-| `insurance_repair_auth_bump_version` | `insurance_repair_authorizations` | `bump_version` | `server/drizzle/0060_ns7_insurance_cases.sql` |
-| `insurance_claim_suppl_bump_version` | `insurance_claim_supplements` | `bump_version` | `server/drizzle/0060_ns7_insurance_cases.sql` |
-| `insurance_providers_bump_version` | `insurance_providers` | `bump_version` | `server/drizzle/0060_ns7_insurance_cases.sql` |
 
 ## Sequence: a request that reads tenant data
 

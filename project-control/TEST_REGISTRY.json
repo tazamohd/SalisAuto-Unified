@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 423,
-    "cases": 4309,
+    "cases": 4295,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 272,
-      "UNIT_OR_API": 3001,
+      "UNIT_OR_API": 2987,
       "CONTRACT": 253,
       "DATA_FIDELITY": 15
     }
@@ -6542,7 +6542,7 @@
         "TrialBalance — trialBalance accounts",
         "BalanceSheet — trialBalance accounts",
         "IncomeStatement — trialBalance accounts",
-        "CashFlowStatement — no activity classification exists",
+        "CashFlowStatement — activity classification",
         "BankReconciliation — bankStatements + match",
         "CustomReports — savedReports persistence"
       ],
@@ -6565,7 +6565,7 @@
         "fixture: names the gap, invents no line items",
         "live: Revenue and Expense sections are real accounts, totals are the server’s P&L",
         "fixture: names the gap, invents no line items",
-        "live: still names the gap — a live API does not create an activity classification",
+        "live: renders the served rows under their real activity classification",
         "fixture: honest that no statement source is connected",
         "live: renders the imported statement lines with a reconcile action",
         "fixture: honest that saved definitions need a server collection",
@@ -7072,7 +7072,7 @@
       "cases": [
         "lists every part on Overview, with the stock figures",
         "shows only the parts below their reorder point on Alerts, worst first",
-        "says outright that no auto-reorder rule can exist yet, rather than showing the parts table",
+        "points at the Parts Auto-Reorder screen, rather than showing the parts table",
         "names the panel the active tab controls, so it is reachable and announced",
         "keeps the search visible on every tab it still filters",
         "prices parts on Pricing, and explains a dataset that carries no cost",
@@ -7112,7 +7112,13 @@
         "shows the load failure with a retry rather than an empty table"
       ],
       "caseCount": 40,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-auto-reorder",
+          "norm": "parts-auto-reorder"
+        }
+      ],
       "touchesRoles": [
         "parts",
         "technician"
@@ -8884,6 +8890,23 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-DEFAULT-SERVICES-TEST-TS",
+      "file": "app/tests/unit/default-services.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a new garage’s default services"
+      ],
+      "cases": [
+        "are the design’s service picker, icon for icon",
+        "cover every job-card service once",
+        "go to a garage and to no other kind of business"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-DERIVATIONS-TEST-TS",
       "file": "app/tests/unit/derivations.test.ts",
       "kind": "UNIT_OR_API",
@@ -10646,9 +10669,11 @@
         "records the kind on the organization, names it after the kind, and echoes it back",
         "is a garage when the form does not say, as every tenant before the column was",
         "takes every kind the contract names, with the given business name",
-        "refuses a kind the contract does not name"
+        "refuses a kind the contract does not name",
+        "opens a garage with the default services, so its first booking has a list to pick from",
+        "opens every other kind with no services — a parts store is not a workshop"
       ],
-      "caseCount": 23,
+      "caseCount": 25,
       "touches": [
         {
           "method": "POST",
@@ -10684,6 +10709,11 @@
           "method": "GET",
           "path": "/organization",
           "norm": "organization"
+        },
+        {
+          "method": "GET",
+          "path": "/services",
+          "norm": "services"
         }
       ],
       "touchesRoles": [
@@ -13939,130 +13969,6 @@
         "advisor",
         "customer",
         "manager"
-      ]
-    },
-    {
-      "id": "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
-      "file": "server/tests/insurance-case.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "the seeded NS7 case layer",
-        "incident creation and multi-party recording",
-        "the case summary answers the seven questions",
-        "repair authorization and the supplement path",
-        "the provider register separates delivery mode from readiness",
-        "case actions are audited and never cross tenants",
-        "NS7 rows stay coherent in SQL"
-      ],
-      "cases": [
-        "serves the coherent incident, parties, timeline and register to the insurance grant",
-        "refuses a role without the insurance view grant",
-        "links the seeded claim to the seeded incident",
-        "seeds every provider as UNVERIFIED or BLOCKED — no live claim",
-        "creates an incident, adds parties, and records a timeline entry for each",
-        "refuses a party that names a different incident",
-        "serves what happened, coverage, who acts next, missing items and money as stored",
-        "refuses the summary to a role without insurance view",
-        "404s a claim from another tenant",
-        "refuses a permit on an unapproved claim, then authorizes after approval",
-        "submits a supplement, responds approved, and clears the next action",
-        "requires an approved amount on a partial supplement response",
-        "refuses supplements on a rejected claim",
-        "creates a MANUAL provider as UNVERIFIED and refuses LIVE without evidence",
-        "refuses provider writes to a role without insurance create",
-        "writes an audit row for incident, authorize and supplement create",
-        "404s a neighbour trying to authorize or read our case",
-        "every seeded party names a real incident, and every event names a claim or incident",
-        "keeps provider capabilities as a real JSON array on the wire"
-      ],
-      "caseCount": 19,
-      "touches": [
-        {
-          "method": "GET",
-          "path": "/api/v1/insurance-policies",
-          "norm": "insurance-policies"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/insurance-incidents",
-          "norm": "insurance-incidents"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/insurance-incidents/${incident._id}/parties",
-          "norm": "insurance-incidents/*/parties"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/insurance-incident-parties",
-          "norm": "insurance-incident-parties"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/insurance-incidents",
-          "norm": "insurance-incidents"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/insurance-claims/${claimId}/case",
-          "norm": "insurance-claims/*/case"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/insurance-incidents/${incidentId}/claims",
-          "norm": "insurance-incidents/*/claims"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/insurance-claims/${claim._id}/authorize",
-          "norm": "insurance-claims/*/authorize"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/insurance-claims/${claim._id}/approve",
-          "norm": "insurance-claims/*/approve"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/insurance-claims/${claimId}/supplements",
-          "norm": "insurance-claims/*/supplements"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/insurance-supplements/${supplement._id}/respond",
-          "norm": "insurance-supplements/*/respond"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/insurance-claims",
-          "norm": "insurance-claims"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/insurance-claims/${claimId}/reject",
-          "norm": "insurance-claims/*/reject"
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/insurance-providers",
-          "norm": "insurance-providers"
-        },
-        {
-          "method": "PATCH",
-          "path": "/api/v1/insurance-providers/${provider._id}",
-          "norm": "insurance-providers/*"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/insurance-providers",
-          "norm": "insurance-providers"
-        }
-      ],
-      "touchesRoles": [
-        "accountant",
-        "technician",
-        "owner"
       ]
     },
     {
