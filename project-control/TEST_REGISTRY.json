@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 473,
-    "cases": 4784,
+    "suites": 476,
+    "cases": 4796,
     "byKind": {
       "INVENTORY_INTEGRITY": 279,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 309,
-      "SECURITY": 266,
-      "UNIT_OR_API": 3326,
+      "SECURITY": 267,
+      "UNIT_OR_API": 3337,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -4949,6 +4949,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CALENDAR-HONESTY-TEST-TSX",
+      "file": "app/tests/component/workshop-calendar-honesty.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "WorkshopCalendar — live schedule honesty (DEF-090)"
+      ],
+      "cases": [
+        "renders a real appointment on the bay grid without the invented job codes",
+        "shows an honest gap when no bays and no appointments exist",
+        "shows an honest gap when bays exist but nothing is booked",
+        "does not place cancelled bookings on the grid",
+        "derives Occupied Slots from the appointment data, not a literal"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CANNED-JOBS-TEST-TSX",
       "file": "app/tests/component/workshop-canned-jobs.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6004,7 +6025,7 @@
       "cases": [
         "lists every part on Overview, with the stock figures",
         "shows only the parts below their reorder point on Alerts, worst first",
-        "says outright that no auto-reorder rule can exist yet, rather than showing the parts table",
+        "points to Parts Auto-Reorder for the rules, rather than showing the parts table again",
         "names the panel the active tab controls, so it is reachable and announced",
         "keeps the search visible on every tab it still filters",
         "prices parts on Pricing, and explains a dataset that carries no cost",
@@ -13441,6 +13462,27 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PUBLIC-LEADS-SCOPE-TEST-TS",
+      "file": "server/tests/public-leads-scope.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "S2-4: public lead intake under the external scope"
+      ],
+      "cases": [
+        "still accepts a submission and lands it in the configured org",
+        "cannot see branch-scoped tenant rows an org member sees"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [
+        "/api/v1/public/leads"
+      ],
+      "touchesRoles": [
+        "callcenter",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PUSH-NOTIFICATIONS-TEST-TS",
       "file": "server/tests/push-notifications.test.ts",
       "kind": "UNIT_OR_API",
@@ -13512,9 +13554,10 @@
       "cases": [
         "probed a real, non-trivial matrix of surfaces",
         "finds no cell where the server disagrees with the matrix",
+        "kept the deliberately-ungated surfaces open (and their scope guards closed)",
         "ran every tenant-isolation / IDOR check and none leaked"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touchesPaths": [],
       "touchesRoles": []
     },
@@ -14964,6 +15007,24 @@
         "owner",
         "supplier"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WRITERS-COVERAGE-TEST-TS",
+      "file": "server/tests/writers-coverage.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "WRITERS covers exactly the writable collections"
+      ],
+      "cases": [
+        "every writable collection has a writer",
+        "every writer has usable create and update schemas and a toColumns",
+        "no writer is orphaned from the registry",
+        "a writer on a read-only collection is one of the known bespoke consumers"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-WRITES-TEST-TS",

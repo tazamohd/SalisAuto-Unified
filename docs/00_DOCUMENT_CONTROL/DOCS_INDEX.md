@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-10-02 · 553 documents, 190 in the numbered architecture
+**Sources as of:** 2026-10-03 · 566 documents, 203 in the numbered architecture
 
 ## Start here
 
@@ -34,7 +34,7 @@ An executive or an agent should be able to understand the state of this project 
 | `01_EXECUTIVE_STRATEGY/` | Why SALIS AUTO exists, what it is for, and what success is. | 2 |
 | `02_MARKET_BUSINESS_RESEARCH/` | Market, segments, personas and competitors — with claims marked by evidence level. | 1 |
 | `03_PRINCE2_GOVERNANCE/` | Project governance in PRINCE2 form, as views over the canonical registers. | 4 |
-| `04_PROJECT_MANAGEMENT/` | The live control centre: dashboard, plan, risks, blockers, decisions. | 2 |
+| `04_PROJECT_MANAGEMENT/` | The live control centre: dashboard, plan, risks, blockers, decisions. | 3 |
 | `05_PLANNING/` | Roadmap, work breakdown, milestones, dependencies, release plan. | 1 |
 | `06_AGILE_DELIVERY/` | Epics, features, stories, acceptance criteria, definition of done. | 1 |
 | `07_BUSINESS_ANALYSIS/` | Capability map, stakeholders, business requirements, business rules. | 2 |
@@ -47,7 +47,7 @@ An executive or an agent should be able to understand the state of this project 
 | `14_SOLUTION_ARCHITECTURE/` | Master architecture, principles, constraints, risks — current versus target. | 2 |
 | `15_C4_ARCHITECTURE_DIAGRAMS/` | Context, container and component views, and dynamic views. | 2 |
 | `16_SYSTEM_DESIGN/` | High- and low-level design of each cross-cutting mechanism. | 5 |
-| `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 38 |
+| `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 45 |
 | `18_DATABASE/` | Physical model, migrations, RLS, backup, retention. | 2 |
 | `19_SECURITY/` | Authentication, authorization, isolation, audit, threat model. | 5 |
 | `20_UI_UX_EXPERIENCE/` | Information architecture, screen registry, states, accessibility, Arabic and RTL. | 2 |
@@ -60,7 +60,7 @@ An executive or an agent should be able to understand the state of this project 
 | `27_TESTING_VALIDATION/` | Strategy, catalogue, coverage and the requirement-to-test trace. | 2 |
 | `28_ITIL_SERVICE_MANAGEMENT/` | Service catalogue, SLAs, incident, problem, change, release. | 3 |
 | `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 7 |
-| `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 5 |
+| `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 10 |
 | `31_ARCHITECTURE_DECISIONS/` | ADRs for the decisions the code actually reflects. | 5 |
 | `32_METRICS_KPI_REPORTING/` | What is measured, where the number comes from, and what it is for. | 1 |
 | `33_MASTER_DIAGRAM_LIBRARY/` | Every diagram, in version-controlled source form. | 16 |
@@ -101,10 +101,10 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 | `project-control/ENTITY_REGISTRY.json` | 175 tables with every column | `server/src/db/schema.ts` |
 | `project-control/RELATIONSHIP_REGISTRY.json` | 477 relationships, declared versus inferred | `server/src/db/schema.ts` |
 | `project-control/API_REGISTRY.json` | 955 endpoints with guards and scopes | the route files |
-| `project-control/PERMISSION_REGISTRY.json` | 585 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
+| `project-control/PERMISSION_REGISTRY.json` | 555 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
 | `project-control/BUSINESS_RULES.json` | 56 rules, each naming its function | `packages/contract/src/rules/*.ts` |
 | `project-control/STATE_MACHINE_REGISTRY.json` | 68 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 473 suites, 4784 cases | the spec files |
+| `project-control/TEST_REGISTRY.json` | 476 suites, 4796 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
 | `project-control/MASTER_REGISTRY.json` | 435 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

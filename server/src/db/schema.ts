@@ -147,7 +147,7 @@ export const users = pgTable(
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     /** The `suppliers` row this account *is*, for a supplier-portal login —
      *  the `external` scope's counterpart of `customerId`.
-     *  `drizzle/0059_portal_scopes.sql`'s `app_supplier()` resolves it from the
+     *  `drizzle/0065_portal_scopes.sql`'s `app_supplier()` resolves it from the
      *  caller's own row and every `r_external` policy narrows by it. Null for
      *  everyone else, and null for an unlinked supplier, who then sees nothing. */
     supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
@@ -1106,7 +1106,7 @@ export const purchaseOrderLines = pgTable(
  *  turns a due rule into a **draft** row in `requisitions` — never a parallel
  *  requisition model, never submitted, approved or ordered. `pausedAt` is
  *  derived from the `active` ⇄ `paused` transition; the two `last*` columns
- *  are written by the evaluation only. See `drizzle/0058_reorder_rules.sql`. */
+ *  are written by the evaluation only. See `drizzle/0064_reorder_rules.sql`. */
 export const reorderRules = pgTable(
   'reorder_rules',
   {
@@ -1350,7 +1350,7 @@ export const journalLines = pgTable(
 )
 
 /** A planned amount for one account over one period (BLK-013 wave 2, pack AA,
- *  `drizzle/0057_budgets.sql`). Only the plan is stored: the actual it is
+ *  `drizzle/0063_budgets.sql`). Only the plan is stored: the actual it is
  *  compared against is derived from posted `journal_lines` on the same account
  *  and period, every time it is read.
  *
@@ -1637,7 +1637,7 @@ export const warehouseZones = pgTable(
   }),
 )
 
-/** Organization configuration (BLK-013 wave 2, `drizzle/0056_org_decisions.sql`).
+/** Organization configuration (BLK-013 wave 2, `drizzle/0062_org_decisions.sql`).
  *  One row per configured key; a key with no row is *unconfigured* and the
  *  screens that need it say so rather than applying a default. The keys, their
  *  types and the open decision each one records are declared once, in
@@ -1720,7 +1720,7 @@ export const dashboardWidgetPrefs = pgTable(
 
 /** Device tokens (MB2) — the push address of one user's phone.
  *
- *  **Own-scope, for every role.** `drizzle/0061` narrows both tables below to
+ *  **Own-scope, for every role.** `drizzle/0067` narrows both tables below to
  *  `user_id = app_user()` with no platform or owner exception: a push token is
  *  a way to put text on one person's lock screen, and nobody else needs to
  *  read it. The dispatcher (`src/notify/notify.ts`) reads a recipient's tokens
@@ -1747,7 +1747,7 @@ export const deviceTokens = pgTable(
   },
   (t) => ({
     /** One row per device per tenant — a handed-over phone is claimed by its
-     *  new user, not duplicated (`drizzle/0061`, `r_user`). */
+     *  new user, not duplicated (`drizzle/0067`, `r_user`). */
     orgToken: uniqueIndex('device_tokens_org_token_idx').on(t.orgId, t.token),
     byUser: index('device_tokens_user_idx').on(t.orgId, t.userId),
   }),
@@ -4643,3 +4643,8 @@ export const performanceReviews = pgTable(
 )
 
 /* ── end pack U ── */
+
+/* NS3-NS6 (drizzle/0055-0058) built the BLK-013 wave-2 screens a second way,
+ * as hand-entered collection rows; wave 2 (derived from the ledger and the
+ * operational records) was kept and NS retired (drizzle/0060). Their tables
+ * remain in the database, unused, and are deliberately not modelled here. */

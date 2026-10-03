@@ -107,11 +107,11 @@ describe('job-backed screens on an empty jobs read', () => {
   it('WorkshopCalendar says there is nothing to schedule and drops the static bay board', async () => {
     const { WorkshopCalendar } = await import('@/screens/workshop/WorkshopCalendar')
     renderWithProviders(<WorkshopCalendar />, { role: 'owner' })
-    expect(await screen.findByText('No job cards to schedule yet')).toBeInTheDocument()
-    // The bay grid's slots are not read from `jobs`; with no jobs they must
-    // not put job cards on the board.
+    // The grid is the `appointments` and `serviceBays` collections; with
+    // neither it says so (tests/component/workshop-calendar-honesty.test.tsx
+    // covers each case) and puts nothing on the board.
+    expect(await screen.findByText(/No service bays yet|No appointments scheduled/)).toBeInTheDocument()
     expect(screen.queryByText('JC-2026-0481')).toBeNull()
-    expect(screen.queryByText('Occupied Slots')).toBeNull()
   })
 
   it('ClientPortalServiceHistory explains the empty history', async () => {

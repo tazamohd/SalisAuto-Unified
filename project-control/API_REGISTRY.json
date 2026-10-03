@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -26571,6 +26571,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
+        "TS-SERVER-TESTS-PUBLIC-LEADS-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },

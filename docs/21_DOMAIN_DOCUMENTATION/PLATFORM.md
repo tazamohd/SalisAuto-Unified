@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
@@ -23,9 +23,9 @@ This domain serves the objective **OBJ-CONTROL** (Keep financial control auditab
 
 | Role | Data scope | Approval ceiling | Grants in this domain |
 | --- | --- | --- | --- |
-| owner | all | unlimited | `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:vcedax` |
-| superadmin | platform | unlimited | `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:v` |
-| manager | branch | SAR 50,000 | `departments:v` `settings:ve` `dashboard:vedx` `network:vcedx` |
+| owner | all | unlimited | `admin:vcedax` `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:vcedax` |
+| superadmin | platform | unlimited | `admin:vcedax` `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:v` |
+| manager | branch | SAR 50,000 | `admin:v` `departments:v` `settings:ve` `dashboard:vedx` `network:vcedx` |
 | advisor | branch | SAR 5,000 | `dashboard:ved` |
 | technician | own | may not approve | `dashboard:ved` |
 | qc | branch | may not approve | `dashboard:ved` |
@@ -36,7 +36,7 @@ This domain serves the objective **OBJ-CONTROL** (Keep financial control auditab
 | callcenter | all | may not approve | `dashboard:ved` |
 | procurement | all | SAR 20,000 | `dashboard:ved` `network:vcedax` |
 | supplier | external | may not approve | `network:vce` |
-| test | all | unlimited | `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vcedax` `network:vcedax` |
+| test | all | unlimited | `admin:vcedax` `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vcedax` `network:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
 
@@ -227,7 +227,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | **0** |
 | POST | `/api/v1/public/estimates/:token/sign` | — | explicit | — | 2 |
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | explicit | — | **0** |
-| POST | `/api/v1/public/leads` | — | explicit | — | 2 |
+| POST | `/api/v1/public/leads` | — | explicit | — | 3 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 2 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |

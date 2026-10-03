@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -11,13 +11,13 @@
   ],
   "note": "A document is GENERATED only if it carries the generator banner; nothing may claim the status without it. VERIFIED is never set by this generator — it requires a human or a test run as evidence, and self-certification is exactly what this registry exists to prevent.",
   "totals": {
-    "documents": 553,
-    "inNumberedArchitecture": 190,
+    "documents": 566,
+    "inNumberedArchitecture": 203,
     "legacy": 363,
-    "generated": 136,
-    "authored": 396,
+    "generated": 143,
+    "authored": 402,
     "archived": 22,
-    "substantive": 544,
+    "substantive": 557,
     "thin": 9,
     "requiredTotal": 37,
     "requiredPresent": 37,
@@ -299,7 +299,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCS_INDEX.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 7515,
+      "bytes": 7516,
       "lines": 111,
       "type": "GENERATED",
       "archived": false,
@@ -310,8 +310,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 20204,
-      "lines": 199,
+      "bytes": 20088,
+      "lines": 197,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -332,8 +332,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 176426,
-      "lines": 6373,
+      "bytes": 180759,
+      "lines": 6516,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -464,8 +464,8 @@
     {
       "path": "03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md",
       "section": "03_PRINCE2_GOVERNANCE",
-      "bytes": 12130,
-      "lines": 138,
+      "bytes": 13425,
+      "lines": 140,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -486,7 +486,7 @@
     {
       "path": "03_PRINCE2_GOVERNANCE/PRINCE2_REGISTER_VIEWS.md",
       "section": "03_PRINCE2_GOVERNANCE",
-      "bytes": 17819,
+      "bytes": 17825,
       "lines": 112,
       "type": "GENERATED",
       "archived": false,
@@ -508,8 +508,8 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 7113,
-      "lines": 88,
+      "bytes": 8007,
+      "lines": 99,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -519,13 +519,24 @@
     {
       "path": "04_PROJECT_MANAGEMENT/README.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 3608,
-      "lines": 57,
+      "bytes": 3711,
+      "lines": 58,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
       "sourceOfTruth": "the source files named in its banner",
       "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "path": "04_PROJECT_MANAGEMENT/SPRINT_REPLAN_2026-10-01.md",
+      "section": "04_PROJECT_MANAGEMENT",
+      "bytes": 15364,
+      "lines": 228,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
     },
     {
       "path": "05_PLANNING/README.md",
@@ -552,7 +563,7 @@
     {
       "path": "07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
       "section": "07_BUSINESS_ANALYSIS",
-      "bytes": 15597,
+      "bytes": 15649,
       "lines": 361,
       "type": "GENERATED",
       "archived": false,
@@ -596,8 +607,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 46357,
-      "lines": 330,
+      "bytes": 43973,
+      "lines": 328,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -651,7 +662,7 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 29330,
+      "bytes": 29988,
       "lines": 208,
       "type": "GENERATED",
       "archived": false,
@@ -904,8 +915,8 @@
     {
       "path": "17_API_INTEGRATION/README.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5051,
-      "lines": 81,
+      "bytes": 5613,
+      "lines": 88,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1001,6 +1012,17 @@
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
     {
+      "path": "17_API_INTEGRATION/endpoints/bi.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 8627,
+      "lines": 74,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
       "path": "17_API_INTEGRATION/endpoints/callcenter.md",
       "section": "17_API_INTEGRATION",
       "bytes": 4131,
@@ -1034,6 +1056,17 @@
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
     {
+      "path": "17_API_INTEGRATION/endpoints/customer.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 7404,
+      "lines": 64,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
       "path": "17_API_INTEGRATION/endpoints/customers.md",
       "section": "17_API_INTEGRATION",
       "bytes": 4072,
@@ -1060,6 +1093,17 @@
       "section": "17_API_INTEGRATION",
       "bytes": 2427,
       "lines": 34,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "path": "17_API_INTEGRATION/endpoints/emerging.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 4257,
+      "lines": 44,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1155,6 +1199,17 @@
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
     {
+      "path": "17_API_INTEGRATION/endpoints/parts.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 5803,
+      "lines": 54,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
       "path": "17_API_INTEGRATION/endpoints/payments.md",
       "section": "17_API_INTEGRATION",
       "bytes": 3725,
@@ -1195,6 +1250,28 @@
       "type": "GENERATED",
       "archived": false,
       "substantive": false,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "path": "17_API_INTEGRATION/endpoints/portals.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 4205,
+      "lines": 44,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "path": "17_API_INTEGRATION/endpoints/portalsupplier.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 1614,
+      "lines": 29,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": true,
       "sourceOfTruth": "the source files named in its banner",
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
@@ -1298,10 +1375,21 @@
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
     {
+      "path": "17_API_INTEGRATION/endpoints/workshop.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 7569,
+      "lines": 64,
+      "type": "GENERATED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "the source files named in its banner",
+      "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 25538,
-      "lines": 360,
+      "bytes": 25912,
+      "lines": 367,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1322,8 +1410,8 @@
     {
       "path": "19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md",
       "section": "19_SECURITY",
-      "bytes": 6116,
-      "lines": 104,
+      "bytes": 9166,
+      "lines": 120,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1333,8 +1421,8 @@
     {
       "path": "19_SECURITY/RBAC_MATRIX.md",
       "section": "19_SECURITY",
-      "bytes": 7864,
-      "lines": 118,
+      "bytes": 6695,
+      "lines": 116,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1366,8 +1454,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 71034,
-      "lines": 630,
+      "bytes": 91068,
+      "lines": 790,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1399,7 +1487,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/ACCOUNTING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 15057,
+      "bytes": 15140,
       "lines": 272,
       "type": "GENERATED",
       "archived": false,
@@ -1410,8 +1498,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/AI.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 7377,
-      "lines": 131,
+      "bytes": 7647,
+      "lines": 138,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1542,7 +1630,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 32726,
+      "bytes": 32781,
       "lines": 437,
       "type": "GENERATED",
       "archived": false,
@@ -1718,8 +1806,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 42472,
-      "lines": 519,
+      "bytes": 42709,
+      "lines": 522,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1837,6 +1925,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "30_RELEASE_CERTIFICATION/CERTIFICATION_REPORT_2026-10-01.md",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 11361,
+      "lines": 150,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "30_RELEASE_CERTIFICATION/DOCUMENTATION_CERTIFICATION.md",
       "section": "30_RELEASE_CERTIFICATION",
       "bytes": 3751,
@@ -1859,6 +1958,17 @@
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
     {
+      "path": "30_RELEASE_CERTIFICATION/NS8_ENDPOINT_TRACEABILITY_AUDIT.md",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 19933,
+      "lines": 327,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md",
       "section": "30_RELEASE_CERTIFICATION",
       "bytes": 2817,
@@ -1870,10 +1980,21 @@
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
     {
+      "path": "30_RELEASE_CERTIFICATION/RBAC_ACTIVATION_EVIDENCE.md",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 24642,
+      "lines": 456,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "30_RELEASE_CERTIFICATION/README.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 2244,
-      "lines": 48,
+      "bytes": 2937,
+      "lines": 53,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1883,13 +2004,35 @@
     {
       "path": "30_RELEASE_CERTIFICATION/RELEASE_GATES.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 5517,
+      "bytes": 5565,
       "lines": 36,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
       "sourceOfTruth": "the source files named in its banner",
       "status": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "path": "30_RELEASE_CERTIFICATION/evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 20580,
+      "lines": 318,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "30_RELEASE_CERTIFICATION/evidence/2026-10-02/SPRINT0_BASELINE.md",
+      "section": "30_RELEASE_CERTIFICATION",
+      "bytes": 9286,
+      "lines": 178,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
     },
     {
       "path": "31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md",
@@ -2543,8 +2686,8 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 3942,
-      "lines": 80,
+      "bytes": 4694,
+      "lines": 91,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

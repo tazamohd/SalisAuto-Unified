@@ -1,6 +1,6 @@
 {
   "note": "Risks to delivery, with an owner and a mitigation. A risk with no owner is a wish. Reviewed at each wave boundary.",
-  "updatedAt": "2026-09-25",
+  "updatedAt": "2026-10-01",
   "risks": [
     {
       "id": "R-01",
@@ -35,12 +35,12 @@
     {
       "id": "R-04",
       "title": "The repository is public",
-      "likelihood": "certain",
+      "likelihood": "occurred",
       "impact": "high",
       "owner": "01",
-      "status": "open",
-      "detail": "It carries the design bundle, 235 production screenshots, the RBAC matrix, the API contract and now the full execution plan — a detailed map of a commercial product's internals. Re-checked against the GitHub API on 2026-09-25: still public. FINAL_VERIFICATION.md §7 recorded 'private' in error. Escalated 2026-09-25: the public history also carries a production-shaped database dump with personal data (DEF-001, docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md).",
-      "mitigation": "Make it private. Costs nothing and changes nothing about the work."
+      "status": "mitigated",
+      "detail": "Was public with the design bundle, production screenshots, RBAC matrix, API contract and the full execution plan — a detailed map of a commercial product's internals. Re-checked against the GitHub API on 2026-09-25: still public. Escalated 2026-09-25: the public history also carried a production-shaped database dump with personal data (DEF-001, docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md).",
+      "mitigation": "Made private. Verified against the GitHub API on 2026-10-01: `private: true`, `visibility: private`. The dump is gone from the `main` tip. Residual: the blob is still in git history and GitHub Support cache/PR refs are not confirmed purged; the owner accepted that residual risk on 2026-10-01 under private-repo containment (DEF-001 resolution). History purge remains a recommended follow-up."
     },
     {
       "id": "R-05",

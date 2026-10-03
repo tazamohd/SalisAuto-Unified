@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Sources as of:** 2026-10-03
 
-473 spec files containing 4784 test cases.
+476 spec files containing 4796 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,11 +22,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 365 | 3326 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 368 | 3337 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 21 | 309 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 20 | 279 | Stock movement, reservation, procurement receipt arithmetic |
-| SECURITY | 14 | 266 | Permission grants, tenant isolation, segregation of duties, session handling |
+| SECURITY | 14 | 267 | Permission grants, tenant isolation, segregation of duties, session handling |
 | CONTRACT | 10 | 256 | The shared rule functions both sides depend on |
 | ACCESSIBILITY | 2 | 9 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 2 | 15 | That the seeded data matches what the design bundle carried |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 172 | 2188 |
-| app | 250 | 2195 |
+| server | 174 | 2195 |
+| app | 251 | 2200 |
 | browser | 51 | 401 |
 
 ## Suites
@@ -234,6 +234,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/WorkflowStepper.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/workshop-approval-gaps.test.tsx` | UNIT_OR_API | 5 | owner, advisor, customer, technician |
 | `app/tests/component/workshop-approval-inbox.test.tsx` | UNIT_OR_API | 6 | owner, advisor |
+| `app/tests/component/workshop-calendar-honesty.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/workshop-canned-jobs.test.tsx` | UNIT_OR_API | 3 | advisor |
 | `app/tests/component/workshop-declined-jobs.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/workshop-delivery.test.tsx` | UNIT_OR_API | 4 | advisor |
@@ -469,8 +470,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/procurement-receive-regression.test.ts` | INVENTORY_INTEGRITY | 1 | owner, procurement |
 | `server/tests/procurement-writes.test.ts` | INVENTORY_INTEGRITY | 20 | procurement, owner, parts |
 | `server/tests/procurement.test.ts` | INVENTORY_INTEGRITY | 11 | owner, procurement, manager, technician |
+| `server/tests/public-leads-scope.test.ts` | UNIT_OR_API | 2 | callcenter, owner |
 | `server/tests/push-notifications.test.ts` | UNIT_OR_API | 28 | advisor, owner, customer, test |
-| `server/tests/rbac-lab.test.ts` | SECURITY | 3 | — |
+| `server/tests/rbac-lab.test.ts` | SECURITY | 4 | — |
 | `server/tests/rbac-parity.test.ts` | SECURITY | 4 | — |
 | `server/tests/referrals.test.ts` | UNIT_OR_API | 8 | owner, advisor, technician |
 | `server/tests/refresh-cookie.test.ts` | UNIT_OR_API | 13 | manager, test |
@@ -510,6 +512,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/workshop-ops.test.ts` | UNIT_OR_API | 33 | owner, technician, manager, qc, accountant, frontdesk, hr, advisor, customer |
 | `server/tests/workshop-qc.test.ts` | UNIT_OR_API | 7 | qc, manager, technician, hr |
 | `server/tests/workshop-reports.test.ts` | UNIT_OR_API | 6 | manager, qc, owner, supplier |
+| `server/tests/writers-coverage.test.ts` | UNIT_OR_API | 4 | — |
 | `server/tests/writes.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/zatca-chain-migration.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/zatca-e2e.test.ts` | UNIT_OR_API | 35 | owner, manager, accountant, advisor |

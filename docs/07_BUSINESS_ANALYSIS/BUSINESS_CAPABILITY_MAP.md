@@ -9,7 +9,7 @@
 
 # Business capability map
 
-**Status:** GENERATED · **Sources as of:** 2026-10-02 · 18 capabilities
+**Status:** GENERATED · **Sources as of:** 2026-10-03 · 18 capabilities
 
 ## How capabilities are defined here
 
@@ -82,7 +82,7 @@ flowchart LR
 | CAP-REPORTING | Reporting and analytics | OBJ-VISIBILITY | `reports`, `execreports` | 17 | 17 | 4 | 0 | 10 |
 | CAP-GOVERNANCE | Approvals, governance and compliance | OBJ-CONTROL | `approvals`, `audit`, `compliance`, `quality`, `safety` | 7 | 7 | 65 | 7 | 10 |
 | CAP-PORTALS | Portals and channels | OBJ-RETENTION | `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` | 45 | 44 | 6 | 0 | 14 |
-| CAP-AI | AI and automation | OBJ-THROUGHPUT | `ai`, `aiadmin` | 22 | 10 | 27 | 2 | 0 |
+| CAP-AI | AI and automation | OBJ-THROUGHPUT | `ai`, `aiadmin` | 22 | 10 | 27 | 2 | 6 |
 | CAP-PLATFORM | Administration and platform | OBJ-CONTROL | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` | 153 | 49 | 171 | 13 | 14 |
 | CAP-IDENTITY | Identity and access | OBJ-CONTROL | `auth` | 0 | 0 | 24 | 0 | 0 |
 | CAP-WEBSITE | Public website and acquisition | OBJ-RETENTION | _(screen domain: website)_ | 0 | 0 | 0 | 0 | 0 |
@@ -286,7 +286,7 @@ flowchart LR
 | Screens | 22 (10 data-backed) |
 | Endpoints | 27 |
 | Entities | `aiAgents`, `conversations` |
-| Roles with any grant | — |
+| Roles with any grant | owner, superadmin, manager, advisor, accountant, test |
 | Rule guards | — |
 
 ### CAP-PLATFORM — Administration and platform

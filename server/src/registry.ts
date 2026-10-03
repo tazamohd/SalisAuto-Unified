@@ -3004,6 +3004,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   /* ── end pack U ── */
+
 ]
 
 /* ── BLK-013 pack T: time & attendance ── */

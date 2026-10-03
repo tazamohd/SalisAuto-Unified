@@ -38,13 +38,6 @@ emit(
     `export const AR: Record<string, string> = ${lit(D.AR)}\n`
 )
 
-/** Screens retired from the product. Batch 8 (AI4) folded three chatbot
- *  screens into the one assistant surface (`AIAssistant`); their routes now
- *  redirect there. They were removed from SCREEN_MAP.md, gms-data.js and
- *  project/spec/ too — this list is the guard against a refreshed design
- *  bundle quietly bringing them back as three more doors to one feature. */
-const RETIRED_SCREENS = new Set(['AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor'])
-
 // ── RBAC ─────────────────────────────────────────────────────────────────────
 emit(
   'rbac.ts',
@@ -62,6 +55,17 @@ emit(
 )
 
 // ── Navigation ───────────────────────────────────────────────────────────────
+/** Screens retired from the product. Batch 8 (AI4) folded three chatbot
+ *  screens into the one assistant surface (`AIAssistant`); their routes now
+ *  redirect there. They were removed from SCREEN_MAP.md, gms-data.js and
+ *  project/spec/ too — this list is the guard against a refreshed design
+ *  bundle quietly bringing them back as three more doors to one feature.
+ *
+ *  Declared ahead of the `parseScreenMap()` call below — as a `const` after
+ *  it, the call died in the temporal dead zone and the script could not run
+ *  at all (S2-5 found it; broken since the Batch 8 commit). */
+const RETIRED_SCREENS = new Set(['AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor'])
+
 // The design's hrefs are `.dc.html` filenames. Rewrite them to router paths via
 // the screen registry parsed from SCREEN_MAP.md below.
 const screenMap = parseScreenMap()

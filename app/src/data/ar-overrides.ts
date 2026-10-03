@@ -2346,7 +2346,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "No audit entries": "لا بنود تدقيق",
   "No authenticator is enrolled in this build. Code issued locally": "لا مطبّق مصادقة مسجّل في هذه النسخة. أُصدر الرمز محليًا",
   "No auto-reorder rules configured": "لا قواعد إعادة طلب تلقائية مُهيّأة",
-  "No auto-reorder rules exist yet": "لا توجد قواعد إعادة طلب تلقائية بعد",
   "No backups found": "لم يُعثر على نُسخ احتياطية",
   "No backups taken yet": "لم تُؤخذ نُسخ احتياطية بعد",
   "No bank accounts found": "لم يتم العثور على حسابات بنكية",
@@ -3226,7 +3225,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Reorder Qty": "كمية إعادة الطلب",
   "Reorder Rules": "قواعد إعادة الطلب",
   "Reorder at": "إعادة الطلب عند",
-  "Reorder rules have no storage behind them — no table, no endpoint — so none can be listed or created here. Until they do, the Alerts tab is the working reorder signal.": "قواعد إعادة الطلب لا يوجد خلفها تخزين — لا جدول ولا نقطة نهاية — لذا لا يمكن إدراج أي منها أو إنشاؤه هنا. حتى ذلك الحين، يبقى تبويب التنبيهات هو إشارة إعادة الطلب الفعلية.",
   "Repair Guides": "أدلة الإصلاح",
   "Repair knowledge base": "قاعدة معرفة الإصلاح",
   "Repayment schedule": "جدول السداد",
@@ -4632,7 +4630,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "order": "الطلب",
   "own jobs": "مهامه هو",
   "parts below reorder level": "قطع تحت مستوى إعادة الطلب",
-  "parts would trigger a rule today, judged against their reorder points.": "قطع ستُفعّل قاعدة اليوم، مقيسة مقابل حدود إعادة طلبها.",
   "per month, excluding VAT": "شهريًا، غير شاملة ضريبة القيمة المضافة",
   "per standing": "حسب المكانة",
   "per year · 15% off the monthly": "سنويًا · خصم ١٥٪ عن الشهري",
@@ -8125,6 +8122,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Language, currency and regional settings": "إعدادات اللغة والعملة والمنطقة",
   "Total Imports": "إجمالي الاستيرادات",
   "Bay utilisation": "استخدام مسارات الخدمة",
+  // ── NS2 · DEF-090 Workshop Calendar live schedule honesty (2026-10-01) ──
+  "Schedule not shown for this role": "الجدول غير معروض لهذا الدور",
+  "This screen maps to the job-cards module. Your role can open it but cannot view appointments, so the bay time grid is not rendered.": "تُطابَق هذه الشاشة مع وحدة بطاقات العمل. يستطيع دورك فتحها لكنه لا يستطيع عرض المواعيد، لذا لا يُعرض شبكة أوقات المسارات.",
+  "Add a bay, or book an appointment that names one. The grid is never invented.": "أضف مسار خدمة، أو احجز موعدًا يذكر مسارًا. لا تُختلق الشبكة أبدًا.",
+  "Booked appointments place themselves on the bay grid. Nothing is scheduled here yet.": "تضع المواعيد المحجوزة نفسها على شبكة المسارات. لم يُجدَّل شيء هنا بعد.",
+  "Where this grid comes from": "مصدر هذه الشبكة",
+  "Bay columns are service bays (or bay labels on bookings). Occupied cells are open appointments with a bay and a time. Job cards count under Active Jobs; they carry no scheduled minute.": "أعمدة المسارات هي مسارات الخدمة (أو تسميات المسارات على الحجوزات). الخلايا المشغولة هي المواعيد المفتوحة ذات المسار والوقت. بطاقات العمل تُحتسب ضمن الأعمال النشطة؛ لا تحمل وقتًا مجدولًا.",
   // ── BLK-013: Assets/Liabilities Management wired to the real chart of accounts (2026-09) ──
   "Asset accounts and their balances": "حسابات الأصول وأرصدتها",
   "Asset accounts are summed by the server over your whole organization. Connect the API to see it — no figures are estimated here.": "تُجمَع حسابات الأصول على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
@@ -8163,4 +8167,101 @@ export const AR_OVERRIDES: Record<string, string> = {
   "We will send a one-time code to the phone on file.": "سنرسل رمزًا لمرة واحدة إلى الهاتف المسجَّل.",
   "What would you like changed?": "ما الذي تود تغييره؟",
   "Why are you declining?": "ما سبب الرفض؟",
+  // ── NS4 · accounting screens (2026-10-02) ──
+  "No budgets": "لا توجد ميزانيات",
+  "No assets": "لا توجد أصول",
+  "No entries": "لا توجد حركات",
+  "No losses": "لا توجد خسائر",
+  // ── NS4 · BI screens ──
+  "X": "X",
+  "Y": "Y",
+  "BI": "ذكاء الأعمال",
+  "No widgets": "لا توجد أدوات",
+  "KPIs": "مؤشرات الأداء",
+  "Key performance indicators": "مؤشرات الأداء الرئيسية",
+  "No KPIs": "لا توجد مؤشرات أداء",
+  "No profit data": "لا توجد بيانات أرباح",
+  // ── NS5 · compliance screens ──
+  "No records": "لا توجد سجلات",
+  "Regulatory compliance": "الامتثال التنظيمي",
+  "Checked": "تم الفحص",
+  "No inspections": "لا توجد فحوصات",
+  "Quality control": "مراقبة الجودة",
+  // ── NS5 · CRM screens ──
+  "Segment": "الشريحة",
+  // ── NS5 · HR screens ──
+  "Rework": "إعادة العمل",
+  // ── NS4 · parts screens ──
+  "Manage reorder rules on Parts Auto-Reorder": "إدارة قواعد إعادة الطلب في إعادة طلب قطع الغيار",
+  "parts sit at or below their reorder points right now.": "القطع الموجودة الآن عند حدود إعادة الطلب أو دونها.",
+  // ── NS5 · client portal screens ──
+  "No reminders": "لا توجد تذكيرات",
+  "No reviews": "لا توجد مراجعات",
+  // ── NS4 · portal screens ──
+  "Actor": "المنفِّذ",
+  "No activity": "لا يوجد نشاط",
+  "No shipments": "لا توجد شحنات",
+  "No reports": "لا توجد تقارير",
+  // ── NS5 · technician portal screens ──
+  "No documents": "لا توجد مستندات",
+  "No requests": "لا توجد طلبات",
+  "Parts requests": "طلبات القطع",
+  "Diagnostic software": "برامج التشخيص",
+  "License": "الترخيص",
+  "No software": "لا توجد برامج",
+  // ── NS4 · vendor portal ──
+  "No suppliers": "لا يوجد موردون",
+  // ── NS6 · advanced pricing, partners, workflow, external integrations ──
+  // ContractManagement
+  "Start": "البداية",
+  "pending": "معلّق",
+  "expired": "منتهي",
+  "cancelled": "ملغى",
+  // DynamicPricing
+  "Part Name": "اسم القطعة",
+  "Trend": "الاتجاه",
+  "up": "صاعد",
+  "down": "هابط",
+  "stable": "مستقر",
+  // EmergingTechnologies
+  "pilot": "تجريبي",
+  // EquipmentCalibration
+  "Equipment": "المعدات",
+  "calibrated": "مُعاير",
+  "due": "مستحق",
+  "out_of_service": "خارج الخدمة",
+  // IntelligentPriceOptimizer
+  "applied": "مُطبّق",
+  // NextGenTechnologies
+  "Timeline": "الجدول الزمني",
+  "deployed": "مُنشر",
+  // PartnersCurrentAccount
+  "Partner": "الشريك",
+  "debit": "مدين",
+  "credit": "دائن",
+  // PartsMarketplace
+  "Condition": "الحالة",
+  "sold": "مباع",
+  // SafetyIncidents
+  "Location": "الموقع",
+  "low": "منخفض",
+  "medium": "متوسط",
+  "high": "مرتفع",
+  "critical": "حرج",
+  "open": "مفتوح",
+  "investigating": "قيد التحقيق",
+  "resolved": "تم الحل",
+  "closed": "مغلق",
+  // PortalCommunications
+  "delivered": "تم التوصيل",
+  "read": "مقروء",
+  // WorkflowBuilder
+  "Workflow Builder": "منشئ سير العمل",
+  "Trigger": "المحفز",
+  "disabled": "معطّل",
+  // PartsAvailability
+  "Stock": "المخزون",
+  "Reorder Level": "مستوى إعادة الطلب",
+  "Lead Time": "وقت التوريد",
+  "low_stock": "مخزون منخفض",
 }
