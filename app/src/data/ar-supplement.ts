@@ -1,21 +1,3 @@
-// Arabic for strings the literal-`t()` gate cannot see.
-//
-// `check-i18n` covers every call whose argument is a string literal. Two kinds
-// of English reach `t()` without being a literal at the call site, and both
-// used to render English on an Arabic page with every gate green:
-//
-//   - values passed by variable: a feature definition's title, a nav label, a
-//     status read from a row, a column header — `t(item.label)`;
-//   - literal props handed to a component that translates them itself —
-//     `<Field label="Hire date">`, `<DataTable caption="Users list">`.
-//
-// `scripts/audit-arabic.mjs` renders every route in Arabic and reports what
-// still reaches `t()` untranslated; that is where these entries come from.
-// Merged after `ar-overrides.ts` in PreferencesProvider, which still wins on a
-// clash. Kept separate so each lazy dictionary chunk stays under its budget.
-//
-// House terms follow ar-overrides.ts. A key here must still appear as a string
-// literal somewhere in src (ar-coverage.test.ts), so the file cannot rot.
 export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── Vehicle identity on the job card and appointment (VehicleFields) ──────
@@ -255,7 +237,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No-Show Rate": "معدل عدم الحضور",
   "No Show": "لم يحضر",
   "Loading approvals...": "جارٍ تحميل الموافقات…",
-  "sent": "مُرسل",
   "AR headsets": "نظارات الواقع المعزز",
   "Active Overlays": "الطبقات النشطة",
   "Data Feeds": "مصادر البيانات",
@@ -394,7 +375,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "awaiting": "بالانتظار",
   "confirmed": "مؤكد",
   "no-show": "لم يحضر",
-  "overdue": "متأخر",
   "unpaid": "غير مدفوع",
   "Back to Portal": "العودة إلى البوابة",
   "Customer segments": "شرائح العملاء",
@@ -483,8 +463,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Expense Records": "سجلات المصروفات",
   "Expense submissions": "طلبات المصروفات",
   "Office Supplies": "اللوازم المكتبية",
-  "approved": "معتمد",
-  "rejected": "مرفوض",
   "Outstanding invoices": "الفواتير المستحقة",
   "Contract terms — type, value, start and end dates, and the fleet contact — are not on record for this fleet yet.": "شروط العقد — النوع والقيمة وتاريخا البدء والانتهاء وجهة اتصال الأسطول — غير مسجلة لهذا الأسطول بعد.",
   "No service history": "لا يوجد سجل خدمات",
@@ -618,9 +596,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Triggered": "مُفعَّلة",
   "Above reorder point": "فوق حد إعادة الطلب",
   "At or below": "عند الحد أو أقل",
-  "Availability": "التوفر",
   "Distinct SKUs": "أصناف SKU مميزة",
-  "Parts Availability": "توفر القطع",
   "Parts Tracked": "القطع المتتبَّعة",
   "Stock on hand across branches and partner garages": "المخزون المتاح عبر الفروع والورش الشريكة",
   "Active partners": "الشركاء النشطون",
@@ -645,7 +621,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Partners": "الشركاء",
   "Suppliers Linked": "الموردون المرتبطون",
   "Portal appointments": "مواعيد البوابة",
-  "Email, SMS and WhatsApp messages are handled by external channels this API does not expose or store. Nothing is shown here rather than invented messages.": "رسائل البريد الإلكتروني وSMS وواتساب تُدار عبر قنوات خارجية لا تعرضها واجهة البرمجة هذه ولا تخزنها. لا يُعرض شيء هنا بدلاً من اختلاق رسائل.",
   "Portal invoices": "فواتير البوابة",
   "Portal vehicle registry": "سجل مركبات البوابة",
   "Act soon": "تصرّف قريباً",
@@ -1181,7 +1156,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Equity accounts": "حسابات حقوق الملكية",
 
   // ── screens/accounting/ExpenseFormModal.tsx ───────────────────────────────────
-  "Amount (SAR)": "المبلغ (SAR)",
 
   // ── screens/accounting/GapReports.tsx ─────────────────────────────────────────
   "Claims by status": "المطالبات حسب الحالة",
@@ -1796,7 +1770,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "At workshop": "في الورشة",
   "Portal Communications": "مراسلات البوابة",
   "Messages and notifications through the portal": "الرسائل والإشعارات عبر البوابة",
-  "No messages": "لا توجد رسائل",
   "Data-driven insights for strategic decision making": "رؤى قائمة على البيانات لاتخاذ القرارات الاستراتيجية",
   "Month-over-month": "مقارنة شهرية",
   "Active Customers": "العملاء النشطون",
@@ -2033,7 +2006,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "In force": "سارية",
   "Monthly recurring": "متكرر شهريًا",
   "Renewal Rate": "معدل التجديد",
-  "No contracts": "لا توجد عقود",
   "Manage insurance claims and repair authorisations": "إدارة مطالبات التأمين وموافقات الإصلاح",
   "Awaiting Auth": "بانتظار الموافقة",
   "Pending insurer": "بانتظار شركة التأمين",
@@ -2631,95 +2603,15 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Choose a file, run a dry run, then import if the check is clean.": "اختر ملفًا، وشغّل تشغيلًا تجريبيًا، ثم استورد إذا كان الفحص نظيفًا.",
 
   // ── Registry/API-backed product screens (check-i18n 2026-10) ──
-  "Contract records are read from the API.": "تُقرأ سجلات العقود من واجهة برمجة التطبيقات.",
-  "Failed to load contracts": "تعذّر تحميل العقود",
-  "No contract records found.": "لم يتم العثور على سجلات عقود.",
-  "Search contracts…": "البحث في العقود…",
   "Service and supply contracts": "عقود الخدمة والتوريد",
-  "Value (SAR)": "القيمة (ر.س)",
-  "Balance (SAR)": "الرصيد (ر.س)",
-  "Failed to load transactions": "تعذّر تحميل المعاملات",
-  "No partner account records found.": "لم يتم العثور على سجلات حسابات الشركاء.",
-  "No transactions": "لا توجد معاملات",
-  "Partner account records are read from the API.": "تُقرأ سجلات حسابات الشركاء من واجهة برمجة التطبيقات.",
-  "Partner transactions and balances": "معاملات الشركاء وأرصدتهم",
-  "Search partners…": "البحث في الشركاء…",
-  "Transaction": "معاملة",
-  "Transactions and balances": "المعاملات والأرصدة",
-  "AI pricing": "التسعير بالذكاء الاصطناعي",
-  "AI-powered pricing optimization": "تحسين التسعير بالذكاء الاصطناعي",
-  "Current (SAR)": "الحالي (ر.س)",
-  "Failed to load suggestions": "تعذّر تحميل الاقتراحات",
-  "No price optimization records found.": "لم يتم العثور على سجلات تحسين التسعير.",
-  "No suggestions": "لا توجد اقتراحات",
-  "Price optimization records are read from the API.": "تُقرأ سجلات تحسين التسعير من واجهة برمجة التطبيقات.",
-  "Suggested (SAR)": "المقترح (ر.س)",
-  "Calibrated By": "تمت المعايرة بواسطة",
-  "Calibration records are read from the API.": "تُقرأ سجلات المعايرة من واجهة برمجة التطبيقات.",
-  "Calibration schedules and compliance": "جداول المعايرة والامتثال",
-  "Equipment compliance": "امتثال المعدات",
-  "Failed to load equipment": "تعذّر تحميل المعدات",
-  "No calibration records found.": "لم يتم العثور على سجلات معايرة.",
-  "No equipment": "لا توجد معدات",
-  "Search equipment…": "البحث في المعدات…",
-  "Failed to load incidents": "تعذّر تحميل الحوادث",
-  "Incident log and corrective actions": "سجل الحوادث والإجراءات التصحيحية",
-  "No incidents": "لا توجد حوادث",
-  "No safety incident records found.": "لم يتم العثور على سجلات حوادث السلامة.",
-  "Reported By": "أُبلغ بواسطة",
-  "Safety incident records are read from the API.": "تُقرأ سجلات حوادث السلامة من واجهة برمجة التطبيقات.",
-  "Search incidents…": "البحث في الحوادث…",
-  "Emerging technology records are read from the API.": "تُقرأ سجلات التقنيات الناشئة من واجهة برمجة التطبيقات.",
-  "Failed to load technologies": "تعذّر تحميل التقنيات",
-  "Maturity": "النضج",
-  "No emerging technology records found.": "لم يتم العثور على سجلات تقنيات ناشئة.",
-  "No technologies": "لا توجد تقنيات",
-  "Relevance": "الصلة",
-  "Search technologies…": "البحث في التقنيات…",
-  "Technology radar": "رادار التقنيات",
-  "Technology radar and readiness tracking": "رادار التقنيات وتتبع الجاهزية",
-  "Innovation pipeline": "خط إنتاج الابتكارات",
-  "Next-gen technology records are read from the API.": "تُقرأ سجلات التقنيات من الجيل التالي من واجهة برمجة التطبيقات.",
-  "No next-gen technology records found.": "لم يتم العثور على سجلات تقنيات من الجيل التالي.",
-  "Readiness": "الجاهزية",
-  "Base (SAR)": "الأساسي (ر.س)",
   "Dynamic pricing records are read from the API.": "تُقرأ سجلات التسعير الديناميكي من واجهة برمجة التطبيقات.",
   "Failed to load pricing data": "تعذّر تحميل بيانات التسعير",
   "No dynamic pricing records found.": "لم يتم العثور على سجلات تسعير ديناميكي.",
   "No pricing data": "لا توجد بيانات تسعير",
   "Price trends": "اتجاهات الأسعار",
   "Real-time pricing rules and trends": "قواعد التسعير والاتجاهات اللحظية",
-  "Buy and sell parts across the network": "بيع وشراء القطع عبر الشبكة",
-  "Failed to load listings": "تعذّر تحميل الإعلانات",
-  "Listing": "إعلان",
-  "Marketplace listings are read from the API.": "تُقرأ إعلانات سوق القطع من واجهة برمجة التطبيقات.",
-  "No listings": "لا توجد إعلانات",
-  "No marketplace listings found.": "لم يتم العثور على إعلانات سوق القطع.",
-  "Parts network": "شبكة قطع الغيار",
-  "Price (SAR)": "السعر (ر.س)",
-  "Search listings…": "البحث في الإعلانات…",
 
   // ── WorkflowBuilder / PartsAvailability / PortalCommunications (check-i18n) ──
-  "Automated rules": "القواعد الآلية",
-  "Automated workflows and rules": "مسارات العمل والقواعد الآلية",
-  "Entity Type": "نوع الكيان",
-  "Failed to load workflows": "تعذّر تحميل مسارات العمل",
-  "No workflow definitions found.": "لم يتم العثور على تعريفات مسارات عمل.",
-  "No workflows": "لا توجد مسارات عمل",
-  "Search workflows…": "البحث في مسارات العمل…",
-  "Workflow definitions are read from the API.": "تُقرأ تعريفات مسارات العمل من واجهة برمجة التطبيقات.",
-  "Failed to load availability": "تعذّر تحميل التوافر",
-  "No availability data": "لا توجد بيانات توافر",
-  "No parts availability records found.": "لم يتم العثور على سجلات توافر القطع.",
-  "Parts availability records are read from the API.": "تُقرأ سجلات توافر القطع من واجهة برمجة التطبيقات.",
-  "Real-time stock levels and reorder tracking": "مستويات المخزون اللحظية وتتبع إعادة الطلب",
-  "Stock levels": "مستويات المخزون",
-  "Communication records are read from the API.": "تُقرأ سجلات الاتصال من واجهة برمجة التطبيقات.",
-  "Failed to load messages": "تعذّر تحميل الرسائل",
-  "Messages & alerts": "الرسائل والتنبيهات",
-  "No communication records found.": "لم يتم العثور على سجلات اتصال.",
-  "Search messages…": "البحث في الرسائل…",
-  "Sender": "المرسل",
 
   // ── Registration: what kind of business is registering ──
   // The chooser's kind labels (`ORGANIZATION_KIND_META`, passed to t() as
@@ -2729,7 +2621,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Garage": "ورشة",
   "Insurance company": "شركة تأمين",
   "Spare parts store": "متجر قطع غيار",
-  "Supplier": "مورّد",
   "Garage name": "اسم الورشة",
   "Fleet company name": "اسم شركة الأسطول",
   "Insurance company name": "اسم شركة التأمين",

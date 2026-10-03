@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "domains": [
     {
       "id": "workshop",
@@ -1673,6 +1673,15 @@
         {
           "name": "PublicPortal · Features",
           "route": "/public-portal/features",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "PublicPortal · FindGarage",
+          "route": "/find-a-garage",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -3985,8 +3994,8 @@
     }
   ],
   "totals": {
-    "total": 430,
-    "built": 430,
+    "total": 431,
+    "built": 431,
     "designedMobile": 113
   }
 }

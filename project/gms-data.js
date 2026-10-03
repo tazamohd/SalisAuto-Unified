@@ -668,8 +668,8 @@ export const SYS_INTEGRATIONS=[
  {name:"Salla / Zid",       ar:"سلة / زد",                    cat:"Commerce",   icon:"ShoppingBag",  status:"pending",   detail:"Parts storefront sync",          ar_detail:"مزامنة متجر القطع"},
  {name:"SAP Business One",  ar:"ساب بزنس ون",                 cat:"ERP",        icon:"Database",     status:"pending",   detail:"GL, AP/AR, cost centres",        ar_detail:"دفتر الأستاذ والذمم ومراكز التكلفة"},
  {name:"QuickBooks",        ar:"كويك بوكس",                   cat:"ERP",        icon:"Calculator",   status:"available", detail:"SMB bookkeeping sync",           ar_detail:"مزامنة الدفاتر للمنشآت الصغيرة"},
- {name:"WhatsApp Business", ar:"واتساب للأعمال",              cat:"Messaging",  icon:"MessageCircle",status:"connected", detail:"Approvals, reminders, invoices", ar_detail:"الاعتمادات والتذكيرات والفواتير"},
- {name:"Unifonic SMS",      ar:"يونيفونيك للرسائل",           cat:"Messaging",  icon:"MessageSquare",status:"connected", detail:"OTP & transactional SMS",        ar_detail:"رموز التحقق والرسائل التشغيلية"}
+ {name:"WhatsApp Business", ar:"واتساب للأعمال",              cat:"Messaging",  icon:"MessageCircle",status:"available", detail:"Approvals, reminders, invoices", ar_detail:"الاعتمادات والتذكيرات والفواتير"},
+ {name:"Unifonic SMS",      ar:"يونيفونيك للرسائل",           cat:"Messaging",  icon:"MessageSquare",status:"available", detail:"OTP & transactional SMS",        ar_detail:"رموز التحقق والرسائل التشغيلية"}
 ];
 export const KB_PROCEDURES=[
  {id:"TSB-2411",title:"Front brake pad & rotor replacement",ar:"استبدال فحمات وأقراص الفرامل الأمامية",cat:"Brakes",     make:"Toyota Camry 2018-2024",mins:75, torque:"Caliper bolt 34 N·m · Wheel nut 103 N·m",ar_torque:"مسمار الكماشة 34 نيوتن·م · صامولة العجل 103 نيوتن·م",steps:9,  views:1204,tsb:true, media:"diagram"},

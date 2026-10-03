@@ -165,7 +165,7 @@ Legend: 🖥 desktop only · 📱 mobile only · 🖥📱 both.
 | **CustomerApp.ServiceTracking** | `/customer-app/service-tracking` | 🖥 `CustomerApp.ServiceTracking.dc.html` | Customer mobile app — ServiceTracking |
 | **CustomerApp.Wallet** | `/customer-app/wallet` | 🖥 `CustomerApp.Wallet.dc.html` | Customer mobile app — Wallet |
 
-## PublicPortal (39 screens)
+## PublicPortal (40 screens)
 
 | Screen | Route | Files | Purpose |
 |---|---|---|---|
@@ -183,6 +183,7 @@ Legend: 🖥 desktop only · 📱 mobile only · 🖥📱 both.
 | **PublicPortal.CustomerPortal** | `/public-portal/customer-portal` | 🖥 | Public website — Customer Portal product page |
 | **PublicPortal.FAQ** | `/public-portal/faq` | 🖥 `PublicPortal.FAQ.dc.html` | Public website — FAQ |
 | **PublicPortal.Features** | `/public-portal/features` | 🖥 | Public website — Features overview |
+| **PublicPortal.FindGarage** | `/find-a-garage` | 🖥 | Public website — find a workshop on the map and register with it |
 | **PublicPortal.Fleet** | `/public-portal/fleet` | 🖥 | Public website — Fleet Management product page |
 | **PublicPortal.GettingStarted** | `/public-portal/getting-started` | 🖥 | Public website — Getting started, onboarding walkthrough |
 | **PublicPortal.Industries** | `/public-portal/industries` | 🖥 | Public website — Industries served |
