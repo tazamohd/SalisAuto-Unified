@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-430 capabilities · 430 rendering · 0 placeholder · 301 data-backed.
+431 capabilities · 431 rendering · 0 placeholder · 302 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -136,6 +136,7 @@
 | PublicPortal · DealsOffers | `/public-portal/deals-offers` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | PublicPortal · FAQ | `/public-portal/faq` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | PublicPortal · Features | `/public-portal/features` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| PublicPortal · FindGarage | `/find-a-garage` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | PublicPortal · Fleet | `/public-portal/fleet` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | PublicPortal · GettingStarted | `/public-portal/getting-started` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | PublicPortal · Industries | `/public-portal/industries` | public | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
