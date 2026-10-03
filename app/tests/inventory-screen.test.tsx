@@ -111,17 +111,24 @@ describe('Inventory tabs each show their own content', () => {
     expect(screen.getByRole('columnheader', { name: /shortfall/i })).toBeInTheDocument()
   })
 
-  it('points to Parts Auto-Reorder for the rules, rather than showing the parts table', async () => {
+  /* This tab used to say no auto-reorder rule could exist — there was no table
+   * and no endpoint behind one. F-056 built both: rules are seeded and served
+   * by `inventory/reorder-rules`, and the working list lives at
+   * `/parts-auto-reorder`. So the tab is now a pointer to that screen rather
+   * than a second copy of it, and the assertion that moved with it is where it
+   * sends the reader. What has NOT changed is the defect the tab was built to
+   * fix, and it is still asserted below: whatever this tab shows, it must not
+   * fall back to dumping the parts table. */
+  it('points at the Parts Auto-Reorder screen, rather than showing the parts table', async () => {
     const user = userEvent.setup()
     renderWithProviders(<Inventory api={null} />)
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
     await openTab(user, /auto-reorder/i)
 
-    // Rules live in their own collection (inventory/reorder-rules); this tab
-    // sends the user to the screen that lists them instead of copying it.
     expect(screen.getByText(/manage reorder rules on parts auto-reorder/i)).toBeInTheDocument()
-    expect(screen.getByText(/parts sit at or below their reorder points/i)).toBeInTheDocument()
+    expect(screen.getByText(/reorder-rules collection/i)).toBeInTheDocument()
+    expect(screen.getByText(/at or below their reorder points/i)).toBeInTheDocument()
     for (const part of PARTS) expect(screen.queryByText(part.name)).not.toBeInTheDocument()
   })
 

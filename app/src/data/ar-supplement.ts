@@ -1,21 +1,3 @@
-// Arabic for strings the literal-`t()` gate cannot see.
-//
-// `check-i18n` covers every call whose argument is a string literal. Two kinds
-// of English reach `t()` without being a literal at the call site, and both
-// used to render English on an Arabic page with every gate green:
-//
-//   - values passed by variable: a feature definition's title, a nav label, a
-//     status read from a row, a column header — `t(item.label)`;
-//   - literal props handed to a component that translates them itself —
-//     `<Field label="Hire date">`, `<DataTable caption="Users list">`.
-//
-// `scripts/audit-arabic.mjs` renders every route in Arabic and reports what
-// still reaches `t()` untranslated; that is where these entries come from.
-// Merged after `ar-overrides.ts` in PreferencesProvider, which still wins on a
-// clash. Kept separate so each lazy dictionary chunk stays under its budget.
-//
-// House terms follow ar-overrides.ts. A key here must still appear as a string
-// literal somewhere in src (ar-coverage.test.ts), so the file cannot rot.
 export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── Notification event titles (server/src/notify/events.ts), 2026-10 ──

@@ -361,11 +361,11 @@ export const OPPORTUNITIES=[
  {name:"Premium Service Package",company:"Saudi Express Delivery",value:"SAR 95,000",stage:"Won",prob:"100%",close:"Jul 5, 2026",owner:"Omar Al-Ghamdi"}
 ];
 export const CAMPAIGNS=[
- {name:"Summer Service Offer",type:"email",status:"running",start:"",end:"",reach:2450,opens:1840,clicks:612,conversions:89,budget:"SAR 5,000",spent:"SAR 3,200"},
- {name:"Ramadan Discount",type:"sms",status:"completed",start:"",end:"",reach:5200,opens:4800,clicks:0,conversions:342,budget:"SAR 8,000",spent:"SAR 7,800"},
- {name:"New Customer Welcome",type:"whatsapp",status:"running",start:"",end:"",reach:890,opens:780,clicks:245,conversions:56,budget:"SAR 2,000",spent:"SAR 1,100"},
- {name:"Fleet Owner Outreach",type:"email",status:"scheduled",start:"",end:"",reach:0,opens:0,clicks:0,conversions:0,budget:"SAR 3,500",spent:"SAR 0"},
- {name:"Service Reminder",type:"sms",status:"running",start:"",end:"",reach:3100,opens:2900,clicks:0,conversions:187,budget:"SAR 4,000",spent:"SAR 2,800"}
+ {name:"Summer Service Offer",type:"email",status:"running",reach:2450,opens:1840,clicks:612,conversions:89,budget:"SAR 5,000",spent:"SAR 3,200"},
+ {name:"Ramadan Discount",type:"sms",status:"completed",reach:5200,opens:4800,clicks:0,conversions:342,budget:"SAR 8,000",spent:"SAR 7,800"},
+ {name:"New Customer Welcome",type:"whatsapp",status:"running",reach:890,opens:780,clicks:245,conversions:56,budget:"SAR 2,000",spent:"SAR 1,100"},
+ {name:"Fleet Owner Outreach",type:"email",status:"scheduled",reach:0,opens:0,clicks:0,conversions:0,budget:"SAR 3,500",spent:"SAR 0"},
+ {name:"Service Reminder",type:"sms",status:"running",reach:3100,opens:2900,clicks:0,conversions:187,budget:"SAR 4,000",spent:"SAR 2,800"}
 ];
 export const SEGMENTS=[
  {name:"High-Value Customers",count:124,rules:"Total Spent > SAR 10,000",lastUpdated:"Jul 20, 2026"},
@@ -668,9 +668,6 @@ export const SYS_INTEGRATIONS=[
  {name:"Salla / Zid",       ar:"سلة / زد",                    cat:"Commerce",   icon:"ShoppingBag",  status:"pending",   detail:"Parts storefront sync",          ar_detail:"مزامنة متجر القطع"},
  {name:"SAP Business One",  ar:"ساب بزنس ون",                 cat:"ERP",        icon:"Database",     status:"pending",   detail:"GL, AP/AR, cost centres",        ar_detail:"دفتر الأستاذ والذمم ومراكز التكلفة"},
  {name:"QuickBooks",        ar:"كويك بوكس",                   cat:"ERP",        icon:"Calculator",   status:"available", detail:"SMB bookkeeping sync",           ar_detail:"مزامنة الدفاتر للمنشآت الصغيرة"},
- {name:"Xero",              ar:"زيرو",                         cat:"ERP",        icon:"BookOpen",     status:"available", detail:"Cloud invoicing & reconciliation", ar_detail:"الفوترة السحابية والتسوية"},
- {name:"Oracle Financials", ar:"أوراكل للشؤون المالية",          cat:"ERP",        icon:"HardDrive",    status:"available", detail:"GL consolidation & multi-entity close", ar_detail:"دمج دفتر الأستاذ وإقفال متعدد الكيانات"},
- {name:"Sage",              ar:"سيج",                          cat:"ERP",        icon:"Briefcase",    status:"available", detail:"Payroll & fixed-asset ledgers",  ar_detail:"دفاتر الرواتب والأصول الثابتة"},
  {name:"WhatsApp Business", ar:"واتساب للأعمال",              cat:"Messaging",  icon:"MessageCircle",status:"available", detail:"Approvals, reminders, invoices", ar_detail:"الاعتمادات والتذكيرات والفواتير"},
  {name:"Unifonic SMS",      ar:"يونيفونيك للرسائل",           cat:"Messaging",  icon:"MessageSquare",status:"available", detail:"OTP & transactional SMS",        ar_detail:"رموز التحقق والرسائل التشغيلية"}
 ];
