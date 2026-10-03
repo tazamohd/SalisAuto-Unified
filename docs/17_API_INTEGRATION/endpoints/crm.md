@@ -78,7 +78,7 @@
 | GET | `/api/v1/crm/tasks/export` | crm:x | token | `crmTasks` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/customer-app/notifications` | crm:c | token | — | — | 2 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-feedback` | crm:v | token | `customerFeedback` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customer-feedback` | crm:c | token | `customerFeedback` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/customer-feedback` | crm:c | token | `customerFeedback` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:d | token | `customerFeedback` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customer-feedback/:id` | crm:v | token | `customerFeedback` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/customer-feedback/:id` | crm:e | token | `customerFeedback` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

@@ -33,8 +33,8 @@
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 555 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 56 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 68 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 530 policies |
-| Test catalogue | the spec files | 479 suites |
+| Isolation and policies | `server/drizzle/*.sql` | 532 policies |
+| Test catalogue | the spec files | 481 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
 | Capability map, requirements, traceability | all of the above | 272 requirements |
 

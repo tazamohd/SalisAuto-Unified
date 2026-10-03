@@ -16,7 +16,7 @@
  *        the code. CN (credit notes, S3-T4) is allocated at draft creation,
  *        as INV is, so a cancelled draft leaves a gap in the CN series;
  *        Batch 6 may move allocation to issue if ZATCA requires it.
- *    EST-, PO-, REQ-, INS-CLM-, NWM-, NRQ-, NQT-, NOR-NNNN   never reset: the
+ *    EST-, PO-, REQ-, INS-CLM-, NWM-, NRQ-, NQT-, NOR-, BUD-NNNN   never reset: the
  *        format carries no year, and adding one would change visible codes.
  *    NNNN is zero-padded to four digits and widens naturally past 9999.
  *
@@ -116,6 +116,9 @@ export type SequencePrefix =
    * INV and CN. A voided draft keeps its number (a gap, never a reuse). */
   | 'BILL'
   /* ── end pack S ── */
+  /* Budgets, BUD-NNNN, never reset (drizzle/0070). Was `count(*) + 1`, which
+   * concurrent creates raced into budgets_org_code_idx. */
+  | 'BUD'
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'

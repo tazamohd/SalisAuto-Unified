@@ -478,7 +478,9 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
    *  A retry with the same key after C returns the stored response; after B
    *  (refunded at the gateway, not yet recorded) it goes straight to C; after
    *  a gateway refusal it tries the gateway again. A `processing` row is never
-   *  retried blind: the gateway may already have paid it. */
+   *  retried blind: the gateway may already have paid it — and after a gateway
+   *  success whose recording failed, it certainly has, so that row stays
+   *  `processing` (never `failed`) and carries the gateway's reference. */
   app.post('/credit-notes/:id/card-refund', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
@@ -505,6 +507,13 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
         }
         if (existing.status === 'refunded') return existing
         if (existing.status === 'processing') {
+          if (existing.providerRefundRef) {
+            /* The gateway refunded it (we hold its reference) and recording
+             * failed — see step B. Never sent to the gateway again. */
+            throw conflict(
+              `The gateway already refunded this (reference ${existing.providerRefundRef}) but it was not recorded. Reconcile it before refunding again.`,
+            )
+          }
           const stale = Date.now() - existing.updatedAt.getTime() >= STALE_PROCESSING_MS
           throw conflict(
             stale
@@ -572,12 +581,42 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
       return row
     })
 
-    /* B — the gateway, unless an earlier attempt with this key got that far. */
+    /* B — the gateway, unless an earlier attempt with this key got that far.
+     *
+     * Two failures, kept apart on purpose:
+     *  - the gateway call itself rejects → nothing left the account, so the
+     *    row becomes `failed` and the key may be retried;
+     *  - the gateway refunded, but recording it failed → money *did* leave.
+     *    The row stays `processing` — which step A never retries — with the
+     *    gateway's refund reference saved if the database will take it, so a
+     *    retry is refused with a pointer to reconcile instead of paying the
+     *    customer a second time. Marking this `failed` was the bug: a retry
+     *    would have refunded the card again. */
     let refund = reserved
     if (refund.status !== 'refunded') {
       const gp = await withTenant(deps.db, principal, (tx) => loadGatewayPayment(tx, refund.gatewayPaymentId))
+      let result: Awaited<ReturnType<PaymentGateway['refund']>>
       try {
-        const result = await gateway.refund(gp.providerPaymentId as string, refund.amountHalalas)
+        result = await gateway.refund(gp.providerPaymentId as string, refund.amountHalalas)
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'gateway error'
+        await withTenant(deps.db, principal, async (tx) => {
+          await tx
+            .update(gatewayRefunds)
+            .set({ status: 'failed', failureReason: message.slice(0, 1000), updatedBy: principal.userId })
+            .where(eq(gatewayRefunds.id, refund.id))
+          await writeAudit(tx, {
+            actor: principal,
+            action: 'transition',
+            entity: 'gateway_refund',
+            entityId: refund.id,
+            after: { status: 'failed', error: message },
+            ...meta,
+          })
+        })
+        throw error
+      }
+      try {
         refund = await withTenant(deps.db, principal, async (tx) => {
           const [row] = await tx
             .update(gatewayRefunds)
@@ -597,21 +636,37 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
           return row ?? refund
         })
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'gateway error'
-        await withTenant(deps.db, principal, async (tx) => {
-          await tx
-            .update(gatewayRefunds)
-            .set({ status: 'failed', failureReason: message.slice(0, 1000), updatedBy: principal.userId })
-            .where(eq(gatewayRefunds.id, refund.id))
-          await writeAudit(tx, {
-            actor: principal,
-            action: 'transition',
-            entity: 'gateway_refund',
-            entityId: refund.id,
-            after: { status: 'failed', error: message },
-            ...meta,
+        const reason = error instanceof Error ? error.message : 'database error'
+        /* For reconciliation: the log always gets it; the row gets the
+         * gateway's reference too unless the database is what failed. The
+         * status is left at `processing` either way. */
+        request.log.error(
+          { err: error, gatewayRefundId: refund.id, providerRefundRef: result.refundRef, amountHalalas: refund.amountHalalas },
+          'gateway refund succeeded but could not be recorded; left processing for reconciliation',
+        )
+        try {
+          await withTenant(deps.db, principal, async (tx) => {
+            await tx
+              .update(gatewayRefunds)
+              .set({
+                providerRefundRef: result.refundRef,
+                mock: result.mock,
+                failureReason: `Refunded at the gateway; recording failed: ${reason}`.slice(0, 1000),
+                updatedBy: principal.userId,
+              })
+              .where(and(eq(gatewayRefunds.id, refund.id), eq(gatewayRefunds.status, 'processing')))
+            await writeAudit(tx, {
+              actor: principal,
+              action: 'transition',
+              entity: 'gateway_refund',
+              entityId: refund.id,
+              after: { status: 'processing', reconcile: true, providerRefundRef: result.refundRef, error: reason },
+              ...meta,
+            })
           })
-        })
+        } catch (secondary) {
+          request.log.error({ err: secondary, gatewayRefundId: refund.id }, 'could not annotate the unrecorded gateway refund')
+        }
         throw error
       }
     }

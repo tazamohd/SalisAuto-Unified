@@ -40,6 +40,7 @@ import {
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { budgets, chartOfAccounts, journalEntries, journalLines } from '../db/schema'
+import { nextDocumentCode } from '../db/document-sequences'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -144,9 +145,12 @@ async function loadBudget(tx: Tx, ref: string, forUpdate = false): Promise<Budge
   return row
 }
 
-async function nextCode(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(budgets)
-  return `BUD-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+/** BUD-NNNN from the org's `document_sequences` counter, in the create's own
+ *  transaction. It was `count(*) + 1`, so two simultaneous creates read the
+ *  same count and the second died on budgets_org_code_idx; the counter's
+ *  upsert row lock serializes them instead. Same format, never reset. */
+function nextCode(tx: Tx): Promise<string> {
+  return nextDocumentCode(tx, 'BUD', { yearly: false })
 }
 
 /** A second budget for the same account and the same dates is refused before

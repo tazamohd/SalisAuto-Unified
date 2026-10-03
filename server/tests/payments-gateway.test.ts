@@ -25,6 +25,7 @@ import { buildApp } from '../src/app'
 import { hmacSha256Hex } from '../src/integrations/http'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { paymentGatewayFor } from '../src/integrations/payments'
+import { createDb } from '../src/db/client'
 import { SEED, startHarness, type Harness } from './harness'
 import { lastRequest, startMoyasarMock, type MoyasarMock } from './provider-mocks'
 
@@ -468,6 +469,59 @@ describe('credit-note refunds to the card, through the gateway', () => {
 
     const fresh = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, `card-refund-${Math.random()}`)
     expect(fresh.statusCode, fresh.body).toBe(422) // nothing left to refund
+  })
+
+  it('keeps a refund the gateway paid but the books could not record out of the retryable state', async () => {
+    /* The database refuses step B's `refunded` write for this one key, after
+     * the gateway has already paid — the window the shared catch used to mark
+     * `failed`, which a retry then sent to the gateway a second time. A
+     * trigger through the admin (migration) role is the failure injection. */
+    const accountant = await harness.token('accountant')
+    const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
+    const cn = await issuedCreditNote(live, accountant, invoice._id)
+    const cashBefore = await balance('1000')
+    const key = `boom-card-refund-${Math.random()}`
+    const body = { gatewayPaymentId }
+    const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+    try {
+      await admin.db.execute(
+        sql.raw(`CREATE OR REPLACE FUNCTION test_refuse_refunded() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN RAISE EXCEPTION 'injected: recording the refund failed'; END $$`),
+      )
+      await admin.db.execute(sql.raw('DROP TRIGGER IF EXISTS test_refuse_refunded ON gateway_refunds'))
+      await admin.db.execute(
+        sql.raw(`CREATE TRIGGER test_refuse_refunded BEFORE UPDATE ON gateway_refunds FOR EACH ROW
+          WHEN (NEW.status = 'refunded' AND NEW.idempotency_key LIKE 'boom-%')
+          EXECUTE FUNCTION test_refuse_refunded()`),
+      )
+      const callsBefore = refundCalls()
+      const first = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
+      expect(first.statusCode, first.body).toBe(500)
+      expect(refundCalls()).toBe(callsBefore + 1) // the gateway did pay
+
+      const [row] = await rows<{ status: string; provider_refund_ref: string | null; failure_reason: string | null }>(
+        sql`select status, provider_refund_ref, failure_reason from gateway_refunds where idempotency_key = ${key}`,
+      )
+      expect(row?.status).toBe('processing') // never `failed`: money left the account
+      expect(row?.provider_refund_ref).toBeTruthy() // kept for reconciliation
+      expect(row?.failure_reason).toMatch(/Refunded at the gateway/)
+
+      const retry = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
+      expect(retry.statusCode, retry.body).toBe(409)
+      expect(retry.json().error.message).toMatch(/already refunded this .* Reconcile/)
+      expect(refundCalls()).toBe(callsBefore + 1) // and never a second time
+      expect(await balance('1000')).toBe(cashBefore) // nothing posted twice, or at all, yet
+
+      /* The amount stays reserved against the card payment and the note, so
+       * a fresh key cannot refund it again either. */
+      const fresh = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, `card-refund-${Math.random()}`)
+      expect(fresh.statusCode, fresh.body).toBe(422)
+      expect(refundCalls()).toBe(callsBefore + 1)
+    } finally {
+      await admin.db.execute(sql.raw('DROP TRIGGER IF EXISTS test_refuse_refunded ON gateway_refunds'))
+      await admin.db.execute(sql.raw('DROP FUNCTION IF EXISTS test_refuse_refunded()'))
+      await admin.close()
+    }
   })
 
   it('requires an Idempotency-Key, and refuses a payment from another invoice', async () => {

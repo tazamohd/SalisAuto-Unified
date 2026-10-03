@@ -1268,8 +1268,22 @@ export const customerFeedback = pgTable(
     jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     customerName: varchar('customer_name', { length: 200 }),
+    /** Who captured the rating (`drizzle/0070`): `staff` — the CRM capture
+     *  form through the generic `/customer-feedback` writer, which may record
+     *  several against one job — or `portal`, the customer's own review from
+     *  `POST /portal/customer/reviews`, which is one per job. Server-set only:
+     *  `feedbackCreate` has no such key, so a client cannot claim either. */
+    source: varchar('source', { length: 16 }).notNull().default('staff'),
   },
-  (t) => ({ byOrg: index('customer_feedback_org_idx').on(t.orgId, t.branchId) }),
+  (t) => ({
+    byOrg: index('customer_feedback_org_idx').on(t.orgId, t.branchId),
+    /** One live portal review per job, enforced where concurrent submissions
+     *  cannot both pass a check-then-insert. Scoped to `portal` because staff
+     *  capture is not bound by that rule. */
+    portalReviewPerJob: uniqueIndex('customer_feedback_portal_job_idx')
+      .on(t.jobCardId)
+      .where(sql`${t.source} = 'portal' and ${t.jobCardId} is not null and ${t.deletedAt} is null`),
+  }),
 )
 
 /* --------------------------------------------------------------- accounting */

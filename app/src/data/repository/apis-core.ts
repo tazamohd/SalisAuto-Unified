@@ -604,7 +604,12 @@ export interface PublicOtpVerified {
 
 export interface PublicSignResult {
   action: 'approve' | 'reject' | 'request_changes'
+  /** On `approve` this is still the pre-sign status (normally `sent`): the
+   *  customer's acceptance is not the workshop's approval. */
   estimateStatus: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
+  /** The estimate total after the sign — on a partial acceptance, the total of
+   *  the accepted lines. */
+  totalHalalas: number
   evidenceId: string
 }
 
@@ -658,7 +663,13 @@ export function createApprovalLinksApi(baseUrl: string): ApprovalLinksApi {
 export interface PublicEstimateApi {
   load(token: string): Promise<PublicEstimate>
   requestOtp(token: string): Promise<PublicOtpRequested>
-  verifyOtp(token: string, code: string): Promise<PublicOtpVerified | { verified: false; reason: string; attemptsLeft?: number }>
+  /** `challengeId` is the one `requestOtp` returned — the server verifies the
+   *  code against that challenge and this estimate only. */
+  verifyOtp(
+    token: string,
+    challengeId: string,
+    code: string,
+  ): Promise<PublicOtpVerified | { verified: false; reason: string; attemptsLeft?: number }>
   sign(token: string, body: PublicSignInput): Promise<PublicSignResult>
 }
 
@@ -675,10 +686,10 @@ export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
         body: '{}',
       })
     },
-    async verifyOtp(token, code) {
+    async verifyOtp(token, challengeId, code) {
       return request(`${est(token)}/verify-otp`, {
         method: 'POST',
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ challengeId, code }),
       })
     },
     async sign(token, body) {

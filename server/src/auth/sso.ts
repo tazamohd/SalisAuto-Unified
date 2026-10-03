@@ -19,8 +19,17 @@
  *  - **`redirect_uri` is allow-listed** (`SSO_REDIRECT_URIS`), and the state is
  *    single-use and expires — an authorization code cannot be steered to a URL
  *    we did not name, nor a state replayed.
+ *  - **A per-organization issuer cannot reach our network.** An org owner
+ *    names the issuer, and its discovery document names the token and JWKS
+ *    endpoints the server then calls. The issuer and every discovered
+ *    endpoint must be https on a public address (`security/outbound-url.ts`),
+ *    checked before each call, with redirects refused and the JWKS fetched
+ *    through an agent that re-checks the address it dials. The deployment IdP
+ *    (`SSO_ISSUER_URL`) is operator configuration, not tenant input, and may
+ *    be an internal host.
  */
 import { createHash, randomBytes } from 'node:crypto'
+import { Agent as HttpsAgent } from 'node:https'
 import { and, eq, isNull } from 'drizzle-orm'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { ulid } from 'ulid'
@@ -28,6 +37,7 @@ import type { Database } from '../db/client'
 import { authChallenges, orgIdentityProviders, organizations, userIdentities, users } from '../db/schema'
 import { withTenant, type Principal } from '../db/tenant'
 import { writeAudit } from '../audit/audit'
+import { assertPublicUrl, publicOnlyLookup, UnsafeOutboundUrl, type HostResolver } from '../security/outbound-url'
 import { createSecretBox, type SecretBox } from '../security/secretbox'
 import type { AuthConfig } from './config'
 import { withAuthPlane } from './context'
@@ -65,9 +75,32 @@ interface Discovery {
 const b64url = (bytes: Buffer) => bytes.toString('base64url')
 const sha256 = (value: string) => createHash('sha256').update(value).digest()
 
-export function createSsoService(deps: { db: Database; config: AuthConfig; service: AuthService; fetch?: typeof fetch }) {
+export function createSsoService(deps: {
+  db: Database
+  config: AuthConfig
+  service: AuthService
+  fetch?: typeof fetch
+  /** Development/test only — see `SSO_ALLOW_PRIVATE_ISSUERS`. */
+  allowPrivateIssuers?: boolean
+  /** Injected in tests; defaults to the system resolver. */
+  resolveHost?: HostResolver
+}) {
   const { db, config } = deps
   const fetchImpl = deps.fetch ?? fetch
+  /** Re-checks the dialled address on every JWKS connection (DNS rebinding). */
+  const guardedAgent = new HttpsAgent({ lookup: publicOnlyLookup })
+  /** Whether an IdP's URLs must pass the SSRF guard: tenant-configured ones
+   *  do, the operator's deployment IdP does not. */
+  const guarded = (source: ResolvedIdp['source']) => source === 'org' && !deps.allowPrivateIssuers
+  async function assertSafe(url: string, what: string, source: ResolvedIdp['source']): Promise<void> {
+    if (!guarded(source)) return
+    try {
+      await assertPublicUrl(url, { resolve: deps.resolveHost })
+    } catch (error) {
+      if (!(error instanceof UnsafeOutboundUrl)) throw error
+      throw new SsoRefused(`The identity provider’s ${what} ${error.message}.`, 400)
+    }
+  }
   let box: SecretBox | null = null
   const sealer = (): SecretBox | null => {
     if (!config.encryptionConfigured) return null
@@ -87,13 +120,20 @@ export function createSsoService(deps: { db: Database; config: AuthConfig; servi
     }
   }
 
-  async function discover(issuer: string): Promise<Discovery> {
-    const cached = discoveryCache.get(issuer)
+  async function discover(issuer: string, source: ResolvedIdp['source']): Promise<Discovery> {
+    /* Keyed by whether the guard applied, so a document fetched for the
+     * operator's (unguarded) IdP is never served to an org naming the same
+     * URL. */
+    const cacheKey = `${guarded(source) ? 'guarded' : 'trusted'}|${issuer}`
+    const cached = discoveryCache.get(cacheKey)
     if (cached && Date.now() - cached.at < 10 * 60_000) return cached.doc
+    await assertSafe(issuer, 'issuer URL', source)
     let doc: Discovery
     try {
       const response = await fetchImpl(`${issuer.replace(/\/+$/, '')}/.well-known/openid-configuration`, {
         signal: AbortSignal.timeout(10_000),
+        /* A redirect would skip the address check above. */
+        ...(guarded(source) ? { redirect: 'error' as const } : {}),
       })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       doc = (await response.json()) as Discovery
@@ -103,7 +143,17 @@ export function createSsoService(deps: { db: Database; config: AuthConfig; servi
     /* OIDC Discovery §4.3: the document must name the issuer it was fetched
      * for, or a compromised or mistyped URL could pose as another IdP. */
     if (doc.issuer !== issuer) throw new SsoRefused('The identity provider’s discovery document names a different issuer.')
-    discoveryCache.set(issuer, { at: Date.now(), doc })
+    /* Every endpoint the document names is called (or sent to the browser)
+     * later, so each is held to the same rule as the issuer. */
+    for (const [field, what] of [
+      ['authorization_endpoint', 'authorization endpoint'],
+      ['token_endpoint', 'token endpoint'],
+      ['jwks_uri', 'JWKS URL'],
+    ] as const) {
+      if (typeof doc[field] !== 'string') throw new SsoRefused(`The identity provider’s discovery document names no ${what}.`)
+      await assertSafe(doc[field], what, source)
+    }
+    discoveryCache.set(cacheKey, { at: Date.now(), doc })
     return doc
   }
 
@@ -160,7 +210,7 @@ export function createSsoService(deps: { db: Database; config: AuthConfig; servi
       const idp = org && org.status === 'active' ? await idpForOrg(org.id, org.slug) : null
       if (!org || !idp) throw new SsoRefused('Single sign-on is not set up for that organization.')
 
-      const discovery = await discover(idp.issuer)
+      const discovery = await discover(idp.issuer, idp.source)
       const state = b64url(randomBytes(32))
       const nonce = b64url(randomBytes(16))
       const verifier = b64url(randomBytes(48))
@@ -217,13 +267,17 @@ export function createSsoService(deps: { db: Database; config: AuthConfig; servi
       if (!pending || !payload?.orgId) throw new SsoRefused('That sign-in link has expired or was already used. Start again.', 401)
       const idp = await idpForOrg(payload.orgId, payload.orgSlug)
       if (!idp) throw new SsoRefused('Single sign-on is no longer set up for that organization.')
-      const discovery = await discover(idp.issuer)
+      const discovery = await discover(idp.issuer, idp.source)
       const verifier = payload.sealed ? (sealer()?.open(payload.verifier) ?? '') : payload.verifier
 
+      /* Re-checked at use: the discovery document is cached for minutes, and
+       * the host's DNS may have moved since. */
+      await assertSafe(discovery.token_endpoint, 'token endpoint', idp.source)
       let tokenBody: { id_token?: string }
       try {
         const response = await fetchImpl(discovery.token_endpoint, {
           method: 'POST',
+          ...(guarded(idp.source) ? { redirect: 'error' as const } : {}),
           headers: {
             'content-type': 'application/x-www-form-urlencoded',
             accept: 'application/json',
@@ -244,10 +298,13 @@ export function createSsoService(deps: { db: Database; config: AuthConfig; servi
       }
       if (!tokenBody.id_token) throw new SsoRefused('The identity provider returned no ID token.', 401)
 
-      let jwks = jwksCache.get(discovery.jwks_uri)
+      const jwksKey = `${guarded(idp.source) ? 'guarded' : 'trusted'}|${discovery.jwks_uri}`
+      let jwks = jwksCache.get(jwksKey)
       if (!jwks) {
-        jwks = createRemoteJWKSet(new URL(discovery.jwks_uri))
-        jwksCache.set(discovery.jwks_uri, jwks)
+        /* jose fetches with node:https and does not follow redirects; the
+         * guarded agent refuses a private address at connect time. */
+        jwks = createRemoteJWKSet(new URL(discovery.jwks_uri), guarded(idp.source) ? { agent: guardedAgent } : {})
+        jwksCache.set(jwksKey, jwks)
       }
       let claims: Record<string, unknown>
       try {
@@ -335,7 +392,7 @@ export function createSsoService(deps: { db: Database; config: AuthConfig; servi
       }
       /* Verified before it is saved: a mistyped issuer is caught here rather
        * than at the first employee's failed sign-in. */
-      await discover(input.issuer)
+      await discover(input.issuer, 'org')
       await withTenant(db, principal, async (tx) => {
         const [existing] = await tx
           .select()

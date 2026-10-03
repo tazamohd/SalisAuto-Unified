@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 479,
-    "cases": 4815,
+    "suites": 481,
+    "cases": 4845,
     "byKind": {
       "INVENTORY_INTEGRITY": 279,
       "ACCESSIBILITY": 9,
       "E2E": 324,
-      "FINANCIAL_INTEGRITY": 309,
+      "FINANCIAL_INTEGRITY": 310,
       "SECURITY": 276,
-      "UNIT_OR_API": 3347,
+      "UNIT_OR_API": 3376,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -10133,9 +10133,10 @@
         "frees the address to register again",
         "refuses the only owner of an organization, and says what to do",
         "allows an owner to leave once another owner exists",
-        "deletes a customer portal account and keeps the workshop’s customer record"
+        "deletes a customer portal account and keeps the workshop’s customer record",
+        "serialises two owners deleting at once: one goes, the other is refused as the last owner"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": "POST",
@@ -10172,7 +10173,9 @@
         "owner",
         "advisor",
         "manager",
-        "customer"
+        "customer",
+        "qc",
+        "hr"
       ]
     },
     {
@@ -11147,6 +11150,90 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
+      "file": "server/tests/approval-link-review.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "finding 1: the accepted line set governs what proceeds",
+        "finding 2: approval OTPs are bound to their estimate",
+        "finding 3: the customer's acceptance is not the shop's approval",
+        "findings 4 and 5: the link row and its revocation evidence",
+        "findings 7, 8 and 9: the reminder worker"
+      ],
+      "cases": [
+        "declines, retires and re-totals the lines the customer deselected",
+        "refuses a line id that is not on this estimate, without consuming the link",
+        "issues an approval-channel challenge bound to the estimate",
+        "requires the challenge id on verify",
+        "never lets a login code verify an approval link",
+        "never lets an approval-link code log in",
+        "records the signature, leaves status for staff, and staff approval still runs",
+        "binds the link to the estimate's customer and revocation evidence to its version",
+        "does not remind a fresh link on the next tick",
+        "finds a due link under forced RLS and sends a link that actually opens it",
+        "leaves the old token live when the provider refuses the reminder"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/approve",
+          "norm": "approve"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${encodeURIComponent(estimateId)}/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/${encodeURIComponent(token)}${path}",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": null,
+          "path": "/sign",
+          "norm": "sign"
+        },
+        {
+          "method": null,
+          "path": "/request-otp",
+          "norm": "request-otp"
+        },
+        {
+          "method": null,
+          "path": "/verify-otp",
+          "norm": "verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${est.id}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${est.id}/approve",
+          "norm": "estimates/*/approve"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-APPROVAL-LINKS-TEST-TS",
       "file": "server/tests/approval-links.test.ts",
       "kind": "UNIT_OR_API",
@@ -12047,6 +12134,8 @@
         "creates a draft with a server-assigned code and no lifecycle stamps",
         "refuses an account the chart does not have, a second budget for the same account and dates, and a backwards period",
         "does not accept a status or a lifecycle timestamp from the client",
+        "numbers concurrent creates distinctly — every one is recorded",
+        "continues above a BUD code written outside the generator once the counters are resynced",
         "edits a draft, then walks draft → submitted → approved → closed under approval authority",
         "holds an approval to the role’s SAR ceiling against the budgeted amount",
         "reports the posted movement on the account over the budget’s own period",
@@ -12055,7 +12144,7 @@
         "refuses roles without accounting",
         "lets a viewer read but not record"
       ],
-      "caseCount": 10,
+      "caseCount": 12,
       "touches": [
         {
           "method": "POST",
@@ -14232,6 +14321,11 @@
           "method": null,
           "path": "/sign",
           "norm": "sign"
+        },
+        {
+          "method": null,
+          "path": "/approve",
+          "norm": "approve"
         },
         {
           "method": "POST",
@@ -17823,6 +17917,7 @@
         "caps each number per hour across campaigns and OTP, answering 429 with retry-after",
         "answers 503 and records the failure when Unifonic refuses",
         "delivers the estimate-approval code with the approval wording",
+        "carries informational messages (approval reminders) as SMS, so the reminder worker can run",
         "sends a WhatsApp OTP template when OTP_SMS_CHANNEL=whatsapp",
         "dispatches a WhatsApp campaign as a template and counts deliveries from signed reports",
         "refuses a live send with no recipients rather than pretending it went",
@@ -17834,7 +17929,7 @@
         "refuses receipt email, delivery webhooks and phone codes with 503",
         "reports email and messaging in diagnostics"
       ],
-      "caseCount": 15,
+      "caseCount": 16,
       "touches": [
         {
           "method": "POST",
@@ -19141,11 +19236,12 @@
         "records a declined card as failed and an amount mismatch as unapplied, posting neither",
         "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr cash",
         "leaves a refused refund retryable under the same key, and never pays it twice",
+        "keeps a refund the gateway paid but the books could not record out of the retryable state",
         "requires an Idempotency-Key, and refuses a payment from another invoice",
         "is refused to a role that cannot pay money out",
         "reports the payment gateway beside the other integrations"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [
         {
           "method": "POST",
@@ -19653,6 +19749,8 @@
         "shows another organization’s customer nothing, even claiming Ahmed’s customer id",
         "lists the caller’s finished jobs as reviewable, not the neighbour’s",
         "records a review against the caller’s own finished job, once",
+        "keeps one review per job when the submissions race",
+        "leaves staff-captured feedback free to name the same job more than once",
         "refuses a job still in the workshop",
         "answers 404 — not 403 — when a customer reviews somebody else’s job",
         "shows the review to its author and to nobody else on the portal",
@@ -19666,10 +19764,11 @@
         "derives the due date from the last recorded service once configured",
         "lists the caller’s own upcoming appointments only",
         "sums the caller’s own outstanding invoices on the server, in halalas",
+        "nets applied credit out of the outstanding balance, as the invoice routes do",
         "counts nothing for another organization",
         "keeps invoices as a table the customer can only see their own of"
       ],
-      "caseCount": 24,
+      "caseCount": 27,
       "touches": [
         {
           "method": null,
@@ -19720,6 +19819,11 @@
           "method": "POST",
           "path": "/portal/customer/reviews",
           "norm": "portal/customer/reviews"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-feedback",
+          "norm": "customer-feedback"
         },
         {
           "method": "POST",
@@ -21188,6 +21292,36 @@
           "norm": "reject"
         }
       ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SSO-SSRF-TEST-TS",
+      "file": "server/tests/sso-ssrf.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "isPrivateAddress",
+        "assertPublicUrl",
+        "PUT /admin/sso issuer validation (putOrgIdp)",
+        "SSO_ALLOW_PRIVATE_ISSUERS"
+      ],
+      "cases": [
+        "allows an https URL whose host resolves only to public addresses",
+        "allows http and private hosts only when explicitly told to (dev/test)",
+        "refuses a loopback issuer without fetching it",
+        "refuses the cloud metadata address",
+        "refuses a host name that resolves to a private address",
+        "refuses a public issuer whose discovery document points the token endpoint inside",
+        "refuses a discovered JWKS URL on plain http, and one on an internal host name",
+        "refuses a discovered authorization endpoint that is not https",
+        "lets a public https issuer with public endpoints through to the save",
+        "permits a local http issuer only when the dev/test flag is on",
+        "is off unless set to true"
+      ],
+      "caseCount": 11,
+      "touches": [],
       "touchesRoles": [
         "owner"
       ]

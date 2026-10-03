@@ -844,6 +844,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       db: deps.db,
       transport: auth.transport,
       log: app.log,
+      publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
     })
     app.addHook('onClose', async () => {
       reminders.stop()

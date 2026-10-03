@@ -202,4 +202,74 @@ describe('POST /auth/delete-account', () => {
       expect(record).toBeDefined()
     }
   })
+  it('serialises two owners deleting at once: one goes, the other is refused as the last owner', async () => {
+    /* Exactly two active owners. */
+    const a = ids.get('qc') as string
+    const b = ids.get('hr') as string
+    await withAuthPlane(handle.db, async (tx) => {
+      await tx
+        .update(users)
+        .set({ role: 'manager' })
+        .where(and(eq(users.orgId, SEED.orgId), eq(users.role, 'owner'), eq(users.status, 'active')))
+      await tx.update(users).set({ role: 'owner' }).where(sql`${users.id} in (${a}, ${b})`)
+    })
+    const admin = systemPrincipal(SEED.orgId, SEED.systemUserId)
+    for (const id of [a, b]) await app.auth.service.setPassword(admin, { userId: id }, PASSWORD, {})
+    const tokens = await Promise.all(
+      (['qc', 'hr'] as RoleId[]).map(async (role) => {
+        const res = await call('POST', '/auth/login', { email: emails.get(role), password: PASSWORD })
+        expect(res.statusCode, res.body).toBe(200)
+        return (res.json() as { accessToken: string }).accessToken
+      }),
+    )
+
+    /* Hold `device_tokens` — the first write after the owner check — so both
+     * deletions are parked *past* the check before either can commit. Without
+     * serialisation both have already counted the other as active by then;
+     * with it, the second is parked on the lock instead, before counting. */
+    const holder = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 1)
+    let release!: () => void
+    const released = new Promise<void>((resolve) => (release = resolve))
+    let locked!: () => void
+    const isLocked = new Promise<void>((resolve) => (locked = resolve))
+    const holding = holder.db.transaction(async (tx) => {
+      await tx.execute(sql`lock table device_tokens in share mode`)
+      locked()
+      await released
+    })
+    try {
+      await isLocked
+      const both = Promise.all(tokens.map((token) => call('POST', '/auth/delete-account', { password: PASSWORD }, token)))
+      /* Wait until both requests are blocked in PostgreSQL (one on the table,
+       * the other on the table or the advisory lock). */
+      const deadline = Date.now() + 15_000
+      for (;;) {
+        const [row] = (await handle.db.execute(
+          sql`select count(*)::int as n from pg_stat_activity
+              where datname = current_database() and wait_event_type = 'Lock' and pid <> pg_backend_pid()`,
+        )) as unknown as Array<{ n: number }>
+        if ((row?.n ?? 0) >= 2 || Date.now() > deadline) break
+        await new Promise((resolve) => setTimeout(resolve, 25))
+      }
+      release()
+      await holding
+      const results = await both
+      const codes = results.map((res) => res.statusCode).sort()
+      expect(codes, results.map((res) => res.body).join(' | ')).toEqual([200, 409])
+      const refused = results.find((res) => res.statusCode === 409)
+      expect(refused?.json().error.message).toMatch(/another user an owner/)
+    } finally {
+      release()
+      await holding.catch(() => undefined)
+      await holder.close()
+    }
+
+    const owners = await withAuthPlane(handle.db, (tx) =>
+      tx
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.orgId, SEED.orgId), eq(users.role, 'owner'), eq(users.status, 'active'))),
+    )
+    expect(owners).toHaveLength(1) // never zero
+  })
 })

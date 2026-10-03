@@ -135,7 +135,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/crm/tasks/export` | crm:x | generated | — | 1 |
 | POST | `/api/v1/customer-app/notifications` | crm:c | explicit | — | 2 |
 | GET | `/api/v1/customer-feedback` | crm:v | generated | — | 6 |
-| POST | `/api/v1/customer-feedback` | crm:c | generated | — | 7 |
+| POST | `/api/v1/customer-feedback` | crm:c | generated | — | 8 |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:d | generated | — | 1 |
 | GET | `/api/v1/customer-feedback/:id` | crm:v | generated | — | 1 |
 | PATCH | `/api/v1/customer-feedback/:id` | crm:e | generated | — | 1 |

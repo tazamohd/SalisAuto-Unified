@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-03
 
-Every column of every table, 3110 in total.
+Every column of every table, 3111 in total.
 
 ## `organizations`
 
@@ -1342,10 +1342,12 @@ Customer feedback (F-027). A rating and optional comment against a job card / cu
 | `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `customer_name` | varchar(200) | nullable | — | — | — |
+| `source` | varchar(16) | NOT NULL | — | 'staff' | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `customer_feedback_org_idx` | no | orgId, branchId |
+| `customer_feedback_portal_job_idx` | yes | jobCardId |
 
 ## `chart_of_accounts`
 

@@ -78,7 +78,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 3 |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 3 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 2 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 6 |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 7 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 1 |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | **0** |
 | GET | `/api/v1/invoice-lines` | invoices:v | generated | — | 1 |

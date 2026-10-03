@@ -185,6 +185,9 @@ const LIVE_ENV = {
   WEBAUTHN_RP_ID: RP_ID,
   WEBAUTHN_ORIGIN: ORIGIN,
   SSO_REDIRECT_URIS: REDIRECT,
+  /* The OIDC mock listens on http://127.0.0.1 — exactly what the SSRF guard
+   * refuses for a per-organization issuer (`tests/sso-ssrf.test.ts`). */
+  SSO_ALLOW_PRIVATE_ISSUERS: 'true',
   LOGIN_RATE_LIMIT_PER_MINUTE: '10000',
   AUTH_RATE_LIMIT_PER_MINUTE: '10000',
 }

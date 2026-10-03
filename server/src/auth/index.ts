@@ -81,7 +81,14 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
   })
   const mfa = createMfaService({ db: options.db, config, signer, service, throttle })
   const webauthn = createWebAuthnService({ db: options.db, config, service })
-  const sso = createSsoService({ db: options.db, config, service })
+  const sso = createSsoService({
+    db: options.db,
+    config,
+    service,
+    /* A local IdP mock on http://127.0.0.1 is a development and test
+     * instrument; production refuses it whatever the flag says. */
+    allowPrivateIssuers: config.SSO_ALLOW_PRIVATE_ISSUERS && options.env.NODE_ENV !== 'production',
+  })
   return {
     service,
     config,

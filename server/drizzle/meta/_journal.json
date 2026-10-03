@@ -491,6 +491,20 @@
       "when": 1794059800000,
       "tag": "0069_external_scope_reconcile",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1794146200000,
+      "tag": "0070_review_and_budget_races",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1794232600000,
+      "tag": "0071_approval_link_review_fixes",
+      "breakpoints": true
     }
   ]
 }

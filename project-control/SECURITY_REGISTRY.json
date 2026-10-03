@@ -5190,6 +5190,24 @@
         "predicate": "app_scope() <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0069_external_scope_reconcile.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "approval_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external' OR app_user() IN ('public-approval', 'public-approval-lookup', 'approval-reminder-job')",
+        "purpose": null,
+        "file": "server/drizzle/0071_approval_link_review_fixes.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "declined_jobs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external' OR app_user() = 'public-approval'",
+        "purpose": null,
+        "file": "server/drizzle/0071_approval_link_review_fixes.sql"
       }
     ],
     "triggers": [
@@ -6442,7 +6460,9 @@
       "server/drizzle/0066_compliance_registers.sql",
       "server/drizzle/0067_device_tokens_push.sql",
       "server/drizzle/0068_approval_links.sql",
-      "server/drizzle/0069_external_scope_reconcile.sql"
+      "server/drizzle/0069_external_scope_reconcile.sql",
+      "server/drizzle/0070_review_and_budget_races.sql",
+      "server/drizzle/0071_approval_link_review_fixes.sql"
     ]
   },
   "authenticationSurface": [

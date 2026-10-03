@@ -95,6 +95,15 @@ const schema = z.object({
   SSO_REDIRECT_URIS: z.string().default(''),
   /** Minutes an authorization request (state + PKCE verifier) stays valid. */
   SSO_STATE_TTL_MINUTES: z.coerce.number().int().min(1).max(30).default(10),
+  /** Development and test only: lets a per-organization issuer (and the
+   *  endpoints its discovery document names) be plain `http:` or a private /
+   *  loopback address, for a local IdP mock. Off by default, and ignored when
+   *  `NODE_ENV=production` (`auth/index.ts`) — in production an org owner must
+   *  never be able to aim the server at its own network (`security/outbound-url.ts`). */
+  SSO_ALLOW_PRIVATE_ISSUERS: z
+    .string()
+    .default('')
+    .transform((raw) => raw.trim().toLowerCase() === 'true'),
 
   /** WebAuthn / passkeys. The relying party is this deployment's domain and
    *  the origin the browser reports; both must match exactly. */

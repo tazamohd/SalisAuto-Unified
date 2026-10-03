@@ -15,7 +15,7 @@
     "audited": 161,
     "withMoneyColumns": 55,
     "rlsEnabled": 168,
-    "columns": 3110
+    "columns": 3111
   },
   "entities": [
     {
@@ -16906,6 +16906,21 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "source",
+          "column": "source",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'staff'",
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -16915,6 +16930,13 @@
           "columns": [
             "orgId",
             "branchId"
+          ]
+        },
+        {
+          "name": "customer_feedback_portal_job_idx",
+          "unique": true,
+          "columns": [
+            "jobCardId"
           ]
         }
       ],
