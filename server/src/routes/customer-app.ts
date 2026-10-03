@@ -37,7 +37,12 @@
  *  — there is no cart, order or charge, so none is faked here. Filing an
  *  insurance claim from the portal: the customer role holds no `insurance:c`
  *  (F-034), so the overview reports `canFileClaim: false` and the screen shows
- *  no control rather than one that would 403.
+ *  no control rather than one that would 403. Recording an incident is a
+ *  different act from filing a claim: the customer reports what happened
+ *  (`POST /customer-app/insurance/incidents`), the server stamps their own
+ *  customer id, allocates the org's `INS-INC` number, and writes a
+ *  `source: 'customer'` case event. Adjudication, repair authorisation and the
+ *  claim itself stay on the staff workspace.
  */
 import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -46,6 +51,7 @@ import {
   cardDataKeysIn,
   catalogueVisibilityUpdate,
   containsPanLikeDigits,
+  customerInsuranceIncidentCreate,
   customerNotificationCreate,
   paymentTokenAttach,
   type CustomerNotificationView,
@@ -54,10 +60,12 @@ import {
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
+import { nextDocumentCode } from '../db/document-sequences'
 import {
   cannedJobs,
   customerNotifications,
   customers,
+  insuranceCaseEvents,
   insuranceClaims,
   insuranceIncidents,
   insurancePolicies,
@@ -694,9 +702,98 @@ export function registerCustomerAppRoutes(app: FastifyInstance, deps: CustomerAp
           reportReference: row.reportReference,
         })),
         /* Filing is a workshop act: the customer role holds no `insurance:c`
-         * in the RBAC matrix (F-034), so this surface never offers the control. */
+         * in the RBAC matrix (F-034), so this surface never offers the control.
+         * Recording an incident is separate and is served by POST below. */
         canFileClaim: false,
       }
     })
+  })
+
+  /* Record an incident against this customer's own account. The customerId is
+   * stamped from the session, never taken from the body — the schema is
+   * `.strict()` and has no such field. Fault defaults to `unknown`: the
+   * customer reports the event; liability is decided on the staff workspace. */
+  app.post('/customer-app/insurance/incidents', async (request, reply) => {
+    const principal = principalOf(request)
+    requireCustomer(principal, 'Insurance incidents')
+    const customerId = requireLinkedCustomer(principal)
+    const parsed = customerInsuranceIncidentCreate.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid incident.', issue?.path.join('.'))
+    }
+    const input = parsed.data
+
+    const created = await withTenant(deps.db, principal, async (tx) => {
+      const id = ulid()
+      const [row] = await tx
+        .insert(insuranceIncidents)
+        .values({
+          id,
+          orgId: principal.orgId,
+          branchId: principal.branchId,
+          incidentNumber: await nextDocumentCode(tx, 'INS-INC', { yearly: false }),
+          occurredAt: new Date(input.occurredAt),
+          location: input.location ?? null,
+          city: input.city ?? null,
+          description: input.description,
+          incidentType: input.incidentType,
+          faultStatus: input.faultStatus,
+          reportSource: input.reportSource,
+          reportReference: input.reportReference ?? null,
+          customerId,
+          createdBy: principal.userId,
+          updatedBy: principal.userId,
+        })
+        .returning()
+      if (!row) throw notFound('Insurance incident')
+
+      /* Same timeline entry the staff route writes; `source` names who filed
+       * it. `r_self` on `insurance_case_events` (0063) allows this only for an
+       * incident the caller owns. */
+      const [event] = await tx
+        .insert(insuranceCaseEvents)
+        .values({
+          id: ulid(),
+          orgId: principal.orgId,
+          branchId: principal.branchId,
+          incidentId: id,
+          eventType: 'incident_recorded',
+          summary: `Incident ${row.incidentNumber} recorded by the customer (${row.incidentType}).`,
+          actorRole: principal.role,
+          actorLabel: principal.userId,
+          source: 'customer',
+          createdBy: principal.userId,
+          updatedBy: principal.userId,
+        })
+        .returning()
+      if (!event) throw notFound('Insurance case event')
+
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'create',
+        entity: 'insurance_incident',
+        entityId: id,
+        after: row,
+        ...metaOf(request),
+      })
+
+      /* Present the same shape the overview's incident cards read. */
+      return {
+        id: row.id,
+        incidentNumber: row.incidentNumber,
+        occurredAt: new Date(row.occurredAt).toISOString(),
+        location: row.location,
+        city: row.city,
+        description: row.description,
+        incidentType: row.incidentType,
+        faultStatus: row.faultStatus,
+        reportSource: row.reportSource,
+        reportReference: row.reportReference,
+      }
+    })
+
+    reply.code(201)
+    return created
   })
 }
