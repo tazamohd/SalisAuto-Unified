@@ -108,6 +108,22 @@ describe('the claim lifecycle transport', () => {
     const [url] = fetchMock.mock.calls[0] as [string]
     expect(url).toBe('https://api.test/api/v1/insurance-claims/..%2Floan-contracts%2FL1/approve')
   })
+
+  it('reads the case summary from the claim’s case endpoint, authenticated', async () => {
+    const fetchMock = vi.fn(() =>
+      respond(200, { whatHappened: 'x', whoActsNext: 'Insurer', missingItems: [] }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const summary = await api.caseSummary('01CLAIM')
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://api.test/api/v1/insurance-claims/01CLAIM/case')
+    expect(init.method).toBeUndefined()
+    const headers = new Headers(init.headers)
+    expect(headers.get('authorization')).toBe('Bearer token-insure')
+    expect(summary.whoActsNext).toBe('Insurer')
+  })
 })
 
 // ── the wrapper the screen imports ───────────────────────────────────────────
@@ -118,6 +134,7 @@ describe('the lifecycle wrapper', () => {
     approve: vi.fn(() => Promise.resolve({ claimNumber: 'CLM-1' } as never)),
     reject: vi.fn(() => Promise.resolve({ claimNumber: 'CLM-1' } as never)),
     pay: vi.fn(() => Promise.resolve({ claimNumber: 'CLM-1' } as never)),
+    caseSummary: vi.fn(() => Promise.resolve({ whatHappened: 'x' } as never)),
   }
 
   beforeEach(() => {
@@ -125,6 +142,7 @@ describe('the lifecycle wrapper', () => {
     spy.approve.mockClear()
     spy.reject.mockClear()
     spy.pay.mockClear()
+    spy.caseSummary.mockClear()
     setInsuranceClaimsApi(spy)
   })
 
@@ -153,6 +171,11 @@ describe('the lifecycle wrapper', () => {
     expect(spy.reject).toHaveBeenCalledWith('C1', 'no cover')
     await lifecycle.pay('C1')
     expect(spy.pay).toHaveBeenCalledWith('C1')
+  })
+
+  it('forwards caseSummary by claim id', async () => {
+    await lifecycle.caseSummary('C1')
+    expect(spy.caseSummary).toHaveBeenCalledWith('C1')
   })
 })
 

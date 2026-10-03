@@ -21,6 +21,7 @@ import {
   RepositoryError,
   insuranceClaimsApi,
   isLive,
+  type InsuranceCaseSummary,
   type InsuranceClaimRow,
   type InsuranceClaimSubmit,
   type InsuranceClaimsApi,
@@ -64,6 +65,11 @@ export const lifecycle = {
   },
   pay(id: string): Promise<InsuranceClaimRow> {
     return require().pay(id)
+  },
+  /** NS7: the seven case answers. Live-only, like the transitions — the panel
+   *  has nothing honest to show on fixtures. */
+  caseSummary(id: string): Promise<InsuranceCaseSummary> {
+    return require().caseSummary(id)
   },
 }
 
