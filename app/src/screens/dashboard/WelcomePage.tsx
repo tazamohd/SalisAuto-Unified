@@ -6,8 +6,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { isLive } from '@/data/repository'
 import { useCollection } from '@/data/useCollection'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState } from '@/components/ui/States'
+import { PageHeader } from '@/components/ui/PageHeader'
 
 function getGreeting(t: (s: string) => string): string {
   const hour = new Date().getHours()
@@ -52,7 +52,7 @@ export function useQuickStats() {
 
   const stats = [
     { label: 'Appointments', value: figure(appointments, appointmentCount), icon: 'Calendar', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: 'Active Jobs', value: figure(jobs, activeJobs), icon: 'Wrench', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: 'Active Jobs', value: figure(jobs, activeJobs), icon: 'Wrench', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: 'Pending Invoices', value: figure(invoices, pendingInvoices), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
   const reads = [appointments, jobs, invoices]

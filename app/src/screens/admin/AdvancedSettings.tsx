@@ -743,7 +743,7 @@ export function AdvancedSettings() {
                     {t('Connected')}
                   </Badge>
                 ) : (
-                  <Badge background="var(--tint-orange)" color="var(--salis-orange)">
+                  <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
                     {t('Not connected')}
                   </Badge>
                 )}

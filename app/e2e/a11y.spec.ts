@@ -21,13 +21,13 @@ import { seedRole, gotoReady } from './helpers'
  *    keyboard cannot reach is a defect in one component and is fixed there.
  *
  *  - `color-contrast` is ratcheted against `project-control/BASELINE.json`
- *    (`axeColourContrastNodes`, per project and route) rather than gated at
- *    zero. The failing pairs are the brand palette itself — orange `#F97316`
- *    and bright blue `#0BB3FF` on white or on their own tints, straight from
- *    the design bundle's badge tables (`src/data/generated/badges.ts`) — and
- *    the fix is a palette decision, not a code one. The counts may fall and
- *    never rise: a screen that adds another failing pair fails here. Lower
- *    the baseline as the backlog in docs/A11Y_AUDIT.md is burned down.
+ *    (`axeColourContrastNodes`, per project and route). The failing pairs
+ *    were the brand palette itself — orange `#F97316` and bright blue
+ *    `#0BB3FF` as small text or behind white text, straight from the design
+ *    bundle's badge tables (`src/data/generated/badges.ts`). Batch 9 answered
+ *    that inside the palette with ink shades of the same two hues, and every
+ *    ceiling is now zero; the mechanism stays so a regression reads as one.
+ *    `a11y-inventory.spec.ts` holds every other registered route to zero.
  *
  *  Moderate and minor findings are listed in the failure message when a gate
  *  trips but do not fail it — the same threshold the strategy sets, chosen so

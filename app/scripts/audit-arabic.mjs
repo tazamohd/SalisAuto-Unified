@@ -34,7 +34,7 @@
 //   node scripts/audit-arabic.mjs            # report; exit 1 on any product gap
 //   node scripts/audit-arabic.mjs --json out.json
 //   node scripts/audit-arabic.mjs --only /customer   # routes containing the text
-//   node scripts/audit-arabic.mjs --mobile            # 390px: the card layouts
+//   node scripts/audit-arabic.mjs --mobile            # 390px: the card layouts (default 1280px)
 //   node scripts/audit-arabic.mjs --role technician  # another role's view
 import fs from 'node:fs'
 import path from 'node:path'
@@ -82,6 +82,10 @@ async function liveBrowser() {
 
 async function audit(page, entry) {
   await page.goto(BASE + entry.route, { waitUntil: 'networkidle' }).catch(() => {})
+  // A fresh page fetches its route's chunk cold. Until it lands the route
+  // shows only the Suspense loader, so auditing then would pass the route on
+  // a spinner; wait for the screen itself.
+  await page.waitForFunction(() => !document.querySelector('[data-route-loader]'), null, { timeout: 20000 }).catch(() => {})
   await page.waitForTimeout(200)
   const found = await page.evaluate(() => {
     const LATIN = /[A-Za-z]{2,}/
@@ -138,7 +142,7 @@ const TRANSIENT = /Page crashed|Target crashed|Target page, context or browser h
  *  route that actually crashed. */
 async function openContext() {
   const context = await newContext(await liveBrowser(), {
-    viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+    viewport: MOBILE ? { width: 390, height: 844 } : { width: 1280, height: 800 },
   })
   await context.addInitScript((role) => {
     window.localStorage.setItem('salis-role', role)
@@ -205,7 +209,7 @@ const uniq = (rows, pick) => new Set(rows.flatMap(pick)).size
 const out = flag('--json')
 if (out) fs.writeFileSync(out, JSON.stringify(results, null, 1))
 
-console.log(`Arabic runtime audit — ${MOBILE ? '390px' : '1440px'}, role ${ROLE}\n`)
+console.log(`Arabic runtime audit — ${MOBILE ? '390px' : '1280px'}, role ${ROLE}\n`)
 console.log(`  routes rendered      : ${results.length} (${results.filter(gated).length} product)`)
 console.log(`  product routes clean : ${results.filter(gated).length - failing.length}`)
 console.log(`  untranslated t() keys: ${uniq(results.filter(gated), (r) => r.misses)} unique`)

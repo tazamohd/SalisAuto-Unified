@@ -171,7 +171,7 @@ export function RefundManagement() {
     return (
       <div className="flex flex-col items-end gap-1">
         {buttons.length ? <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div> : null}
-        {blocked ? <span className="text-[11px] text-salis-orange">{ceilingText(note)}</span> : null}
+        {blocked ? <span className="text-[11px] text-salis-orange-ink">{ceilingText(note)}</span> : null}
       </div>
     )
   }

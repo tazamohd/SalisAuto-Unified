@@ -37,7 +37,7 @@ export function PortalVehicles() {
 
   const kpis = [
     { label: t('Total Vehicles'), value: total === undefined ? UNKNOWN : String(total), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('In Service'), value: String(countOf('service')), icon: 'Wrench', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('In Service'), value: String(countOf('service')), icon: 'Wrench', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Active'), value: String(countOf('active')), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('New This Month'), value: UNKNOWN, icon: 'Plus', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]

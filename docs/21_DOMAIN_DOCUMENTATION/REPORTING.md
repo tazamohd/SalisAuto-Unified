@@ -12,11 +12,11 @@
 
 # Domain — Reporting and analytics
 
-**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 16 screens, 4 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 17 screens, 4 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
 
 
 ## Actors
@@ -74,11 +74,12 @@ _No lifecycle in the contract belongs to this domain._
 | D-ReportsAnalytics | `/reports-analytics` | app | yes | yes | yes | yes | verified | yes |
 | D-SalesReports | `/sales-reports` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopReports | `/workshop-reports` | app | yes | yes | yes | yes | verified | yes |
-| F-129 | `/business-intelligence` | app | yes | yes | — | — | verified | yes |
-| F-130 | `/business-intelligence-dashboard` | app | yes | yes | — | — | verified | yes |
-| F-131 | `/business-heatmaps` | app | yes | yes | — | — | verified | yes |
-| F-132 | `/profit-analysis` | app | yes | yes | — | — | verified | yes |
-| F-133 | `/kpi-dashboard` | app | yes | yes | — | — | verified | yes |
+| F-129 | `/business-intelligence` | app | yes | yes | yes | yes | verified | yes |
+| F-130 | `/business-intelligence-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-131 | `/business-heatmaps` | app | yes | yes | yes | yes | verified | yes |
+| F-132 | `/profit-analysis` | app | yes | yes | yes | yes | verified | yes |
+| F-133 | `/kpi-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-192 | `/multi-location-dashboard` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

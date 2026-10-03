@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>937 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>955 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>162 tables<br/>Row-level security on 158<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>175 tables<br/>Row-level security on 168<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -66,7 +66,7 @@ flowchart TB
   end
   subgraph routing[Routing]
     generic["collections.ts<br/>542 generated routes<br/>from registry.ts"]
-    explicit["395 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    explicit["413 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -126,24 +126,24 @@ sequenceDiagram
 | appointments | 13 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 2 | CAP-GOVERNANCE |
-| auth | 29 | CAP-IDENTITY |
+| auth | 24 | CAP-IDENTITY |
 | callcenter | 20 | CAP-CRM |
 | compliance | 19 | CAP-GOVERNANCE |
-| crm | 81 | CAP-CRM |
+| crm | 82 | CAP-CRM |
 | customers | 20 | CAP-CUSTOMERS |
-| dashboard | 21 | CAP-PLATFORM |
+| dashboard | 22 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
-| estimates | 37 | CAP-WORKSHOP |
+| estimates | 39 | CAP-WORKSHOP |
 | execreports | 4 | CAP-REPORTING |
 | hr | 77 | CAP-HR |
 | insurance | 22 | CAP-ACCOUNTING |
 | inventory | 53 | CAP-INVENTORY |
 | invoices | 31 | CAP-BILLING |
-| jobcards | 125 | CAP-WORKSHOP |
+| jobcards | 126 | CAP-WORKSHOP |
 | network | 38 | CAP-PLATFORM |
-| payments | 14 | CAP-BILLING |
+| payments | 21 | CAP-BILLING |
 | performance | 12 | CAP-HR |
-| platform | 28 | CAP-PLATFORM |
+| platform | 39 | CAP-PLATFORM |
 | portalcustomer | 4 | CAP-PORTALS |
 | portaltech | 2 | CAP-PORTALS |
 | procurement | 31 | CAP-PROCUREMENT |

@@ -1,6 +1,8 @@
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { Card } from '@/components/ui/Card'
 import { formatSar } from '@/components/ui/Money'
+import { EmptyState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { biReports, type BiBranch, type ProfitReport } from '@/data/repository'
@@ -26,6 +28,21 @@ import { useProfitReport } from './useBiReports'
  *  dates. Margin and shares are the server's basis points — one division,
  *  done there — and absent, not zero, when there is no revenue to divide by. */
 type ProfitAccount = ProfitReport['accounts'][number]
+
+/** True when the period has nothing posted to a revenue or expense account.
+ *  Every total, account, month and branch figure must be zero, so a non-zero
+ *  one is never hidden behind the empty state — a 0.0% margin over nothing
+ *  would read like a period that broke even. */
+function nothingPosted(data: ProfitReport): boolean {
+  return (
+    data.revenueHalalas === 0 &&
+    data.expenseHalalas === 0 &&
+    data.netIncomeHalalas === 0 &&
+    data.accounts.every((a) => a.amountHalalas === 0) &&
+    data.byMonth.every((m) => m.revenueHalalas === 0 && m.expenseHalalas === 0 && m.netIncomeHalalas === 0) &&
+    data.byBranch.every((b) => b.revenueHalalas === 0 && b.expenseHalalas === 0 && b.netIncomeHalalas === 0)
+  )
+}
 
 export function ProfitAnalysis() {
   const { t } = usePreferences()
@@ -108,45 +125,57 @@ export function ProfitAnalysis() {
         <>
           <PeriodNote period={data.period} />
           <ServerTotalsNote endpoint="GET /bi/reports/profit" />
-          <StatRow stats={stats} />
-          <Section title="By account" subtitle="Each revenue and expense account's movement in the period">
-            <DataTable
-              caption="Profit by account"
-              columns={accountColumns}
-              rows={data.accounts}
-              rowKey={(a) => a.code}
-              mobileCard={(a) => (
-                <>
-                  <MobileCardHeader title={`${a.code} · ${a.name}`} trailing={<HalalasCell value={a.amountHalalas} strong />} />
-                  <MobileCardRow label={t('Share Of Revenue')} value={formatBps(a.shareOfRevenueBps)} />
-                </>
-              )}
-            />
-          </Section>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Section title="By month">
-              <BarList
-                caption="Net income by month"
-                rows={data.byMonth.map((m) => ({
-                  key: m.month,
-                  label: <span dir="ltr" className="font-mono">{m.month}</span>,
-                  value: m.netIncomeHalalas,
-                }))}
-                format={(v) => <HalalasCell value={v} />}
+          {nothingPosted(data) ? (
+            <Card className="p-6">
+              <EmptyState
+                icon="TrendingUp"
+                title="No revenue or expenses posted in this period"
+                description="Profit is read from journal entries posted to revenue and expense accounts. Choose another period above."
               />
-            </Section>
-            <Section title="By branch">
-              <DataTable
-                caption="Profit by branch"
-                columns={branchColumns}
-                rows={data.byBranch}
-                rowKey={(b) => b.branchId ?? 'none'}
-                mobileCard={(b) => (
-                  <MobileCardHeader title={b.branchName ?? t('No branch')} trailing={<HalalasCell value={b.netIncomeHalalas} strong />} />
-                )}
-              />
-            </Section>
-          </div>
+            </Card>
+          ) : (
+            <>
+              <StatRow stats={stats} />
+              <Section title="By account" subtitle="Each revenue and expense account's movement in the period">
+                <DataTable
+                  caption="Profit by account"
+                  columns={accountColumns}
+                  rows={data.accounts}
+                  rowKey={(a) => a.code}
+                  mobileCard={(a) => (
+                    <>
+                      <MobileCardHeader title={`${a.code} · ${a.name}`} trailing={<HalalasCell value={a.amountHalalas} strong />} />
+                      <MobileCardRow label={t('Share Of Revenue')} value={formatBps(a.shareOfRevenueBps)} />
+                    </>
+                  )}
+                />
+              </Section>
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <Section title="By month">
+                  <BarList
+                    caption="Net income by month"
+                    rows={data.byMonth.map((m) => ({
+                      key: m.month,
+                      label: <span dir="ltr" className="font-mono">{m.month}</span>,
+                      value: m.netIncomeHalalas,
+                    }))}
+                    format={(v) => <HalalasCell value={v} />}
+                  />
+                </Section>
+                <Section title="By branch">
+                  <DataTable
+                    caption="Profit by branch"
+                    columns={branchColumns}
+                    rows={data.byBranch}
+                    rowKey={(b) => b.branchId ?? 'none'}
+                    mobileCard={(b) => (
+                      <MobileCardHeader title={b.branchName ?? t('No branch')} trailing={<HalalasCell value={b.netIncomeHalalas} strong />} />
+                    )}
+                  />
+                </Section>
+              </div>
+            </>
+          )}
         </>
       ) : null}
     </div>

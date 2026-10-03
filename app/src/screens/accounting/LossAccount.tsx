@@ -1,6 +1,8 @@
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { Card } from '@/components/ui/Card'
 import { formatSar } from '@/components/ui/Money'
+import { EmptyState } from '@/components/ui/States'
 import { MobileCardHeader } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { financeStatements, type LedgerAccount } from '@/data/repository'
@@ -71,6 +73,18 @@ export function LossAccount() {
     { header: 'Amount', cell: (a) => <HalalasCell value={a.movementHalalas} strong />, className: 'text-end' },
   ]
 
+  /* Nothing posted to a revenue or expense account in the period: both totals
+   * and every account's movement are zero, so no figure is hidden. Two tables
+   * of zeros under "Net Profit SAR 0.00" would read like a period that broke
+   * even. Balances carried outside any period are still named below. */
+  const nothingPosted =
+    pnl !== undefined &&
+    pnl.revenueHalalas === 0 &&
+    pnl.expenseHalalas === 0 &&
+    (data?.accounts ?? [])
+      .filter((a) => a.type === 'Revenue' || a.type === 'Expense')
+      .every((a) => a.movementHalalas === 0)
+
   const table = (type: 'Revenue' | 'Expense', caption: string) => (
     <DataTable
       caption={caption}
@@ -96,13 +110,25 @@ export function LossAccount() {
         <>
           <PeriodNote period={data.period} />
           <ServerTotalsNote endpoint="GET /accounting/reports/statements" />
-          <StatRow stats={stats} />
-          <Section title="Revenue" subtitle="Credits less debits on each revenue account">
-            {table('Revenue', 'Revenue accounts')}
-          </Section>
-          <Section title="Expense" subtitle="Debits less credits on each expense account">
-            {table('Expense', 'Expense accounts')}
-          </Section>
+          {nothingPosted ? (
+            <Card className="p-6">
+              <EmptyState
+                icon="TrendingDown"
+                title="No revenue or expenses posted in this period"
+                description="No revenue or expense was posted in this period, so the account shows no profit and no loss."
+              />
+            </Card>
+          ) : (
+            <>
+              <StatRow stats={stats} />
+              <Section title="Revenue" subtitle="Credits less debits on each revenue account">
+                {table('Revenue', 'Revenue accounts')}
+              </Section>
+              <Section title="Expense" subtitle="Debits less credits on each expense account">
+                {table('Expense', 'Expense accounts')}
+              </Section>
+            </>
+          )}
           {data.classes.Revenue.carriedHalalas !== 0 || data.classes.Expense.carriedHalalas !== 0 ? (
             <NotTrackedNote title="Balances that belong to no period">
               {t(
@@ -112,7 +138,7 @@ export function LossAccount() {
               <HalalasCell value={data.classes.Expense.carriedHalalas} />
             </NotTrackedNote>
           ) : null}
-          {pnl.revenueHalalas === 0 && pnl.expenseHalalas === 0 ? (
+          {!nothingPosted && pnl.revenueHalalas === 0 && pnl.expenseHalalas === 0 ? (
             <p className="m-0 text-[12.5px] text-muted">
               {t('No revenue or expense was posted in this period, so the account shows no profit and no loss.')}
             </p>

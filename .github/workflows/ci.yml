@@ -79,6 +79,13 @@ jobs:
       - name: No placeholders or fake completion
         run: npm run check-no-fake
 
+      # The registry's per-screen UX verdicts — RBAC module, success/error/
+      # empty/loading states, axe, tablet and Arabic coverage, oversized files,
+      # unused state libraries — against project-control/BASELINE.json
+      # (uxRatchet). Each is a gap count that may fall and never rise.
+      - name: UX ratchet
+        run: npm run check-ux
+
       - name: Design tokens and brand palette
         run: npm run check-tokens
 
@@ -236,7 +243,8 @@ jobs:
       # axe-core over one rendered screen per shell family, both viewports.
       # Serious/critical findings other than colour contrast fail outright;
       # contrast is ratcheted per screen in project-control/BASELINE.json, the
-      # same may-fall-never-rise convention the other gates use. The static
+      # same may-fall-never-rise convention the other gates use, and every
+      # ceiling there is now zero. The static
       # source linter (check-a11y) runs in the build job; this is the half it
       # cannot do without a browser. playwright.config.ts owns the webServer.
       - name: Axe sweep — ratcheted against the baseline
@@ -417,6 +425,45 @@ jobs:
       # work, on both viewports. playwright.config.ts owns the webServer.
       - name: File input and typed-entry fallbacks
         run: npx playwright test e2e/native-capture.spec.ts
+
+  a11y-inventory:
+    # The same axe rules as the job above, over every registered capability at
+    # desktop and phone, with no allowance: 870 checks, zero serious or
+    # critical violations, colour contrast included — plus the skip-link focus
+    # order on each of the four shells. The twelve-screen job stays on every
+    # push because it is cheap and uses the roles that really open those
+    # screens; this is the inventory, and it runs on the schedule the tablet
+    # and RTL sweeps use for the same reason given there: metered minutes.
+    #
+    # Sharded four ways (about ten minutes at eight local workers, so four CI
+    # runners at two workers each land near the other jobs), and pinned to one
+    # project because each check opens its own context at its own viewport.
+    name: Axe inventory (${{ matrix.shard }}/4)
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # playwright.config.ts owns the webServer.
+      - name: Axe over the inventory — zero serious or critical
+        run: npx playwright test e2e/a11y-inventory.spec.ts --project=desktop --shard=${{ matrix.shard }}/4
 
   tablet:
     # Every registered capability at eight tablet viewports — the four iPad

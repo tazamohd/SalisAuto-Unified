@@ -12,11 +12,11 @@
 
 # Domain — Design system and reference surfaces
 
-**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 109 screens, 0 API endpoints and 0 entities, gated by the `ui`, `featuremap` screen domain.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 0 screens, 0 API endpoints and 0 entities, gated by the `ui`, `featuremap` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -46,122 +46,11 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-UI.ActivityFeed | `/ui/activity-feed` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.AdvancedFilters | `/ui/advanced-filters` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Attachments | `/ui/attachments` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.CalendarView | `/ui/calendar-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.CardView | `/ui/card-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Charts | `/ui/charts` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Comments | `/ui/comments` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.ExportCenter | `/ui/export-center` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.ImportCenter | `/ui/import-center` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.KanbanView | `/ui/kanban-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.ListView | `/ui/list-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.MapView | `/ui/map-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.MediaGallery | `/ui/media-gallery` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Messages | `/ui/messages` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.Actions | `/ui/modals/actions` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.Capture | `/ui/modals/capture` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.CRUD | `/ui/modals/crud` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.Data | `/ui/modals/data` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.Lifecycle | `/ui/modals/lifecycle` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.Status | `/ui/modals/status` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.TableView | `/ui/table-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.TimelineView | `/ui/timeline-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
-| F-002 | `/welcome-page` | app | yes | yes | yes | yes | verified | yes |
-| F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
-| F-007 | `/customer-reviews-ratings` | app | yes | yes | yes | yes | verified | yes |
-| F-014 | `/calendar` | app | yes | yes | yes | yes | verified | yes |
-| F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
-| F-021 | `/vehicle-inspections` | app | yes | yes | yes | yes | verified | yes |
-| F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
-| F-025 | `/vehicle-tracking` | app | **mock** | — | — | — | verified | yes |
-| F-029 | `/fleet-tracking` | app | **mock** | — | — | — | verified | yes |
-| F-034 | `/telematics-integration` | app | **mock** | — | — | — | verified | yes |
-| F-036 | `/license-plate-recognition` | app | **mock** | — | — | — | verified | yes |
-| F-045 | `/quality-control` | app | **mock** | — | — | — | verified | yes |
-| F-050 | `/video-consultations` | app | **mock** | — | — | — | verified | yes |
-| F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | verified | yes |
-| F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
-| F-061 | `/spare-parts` | app | yes | yes | yes | yes | verified | yes |
-| F-062 | `/barcode-scanner` | app | yes | yes | yes | — | verified | yes |
-| F-068 | `/suppliers` | app | yes | yes | yes | yes | verified | yes |
-| F-069 | `/purchase-orders` | app | yes | yes | yes | yes | verified | yes |
-| F-071 | `/parts-network-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-073 | `/parts-network-my-requests` | app | yes | yes | yes | yes | verified | yes |
-| F-074 | `/parts-network-incoming-requests` | app | yes | yes | yes | yes | verified | yes |
-| F-079 | `/purchase-agent-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-081 | `/purchase-agent-quotations` | app | yes | yes | yes | yes | verified | yes |
-| F-084 | `/purchase-agent-orders` | app | yes | yes | yes | yes | verified | yes |
-| F-086 | `/purchase-agent-inventory` | app | yes | yes | yes | yes | verified | yes |
-| F-097 | `/technician-portal-guides` | app | yes | yes | yes | yes | verified | yes |
-| F-099 | `/technician-management` | app | yes | yes | yes | yes | verified | yes |
-| F-103 | `/technician-app-home` | app | yes | yes | yes | yes | verified | yes |
-| F-106 | `/technician-app-lookup` | app | yes | yes | yes | yes | verified | yes |
-| F-108 | `/client-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-111 | `/client-portal-invoices` | app | yes | yes | yes | yes | verified | yes |
-| F-113 | `/client-portal-service-history` | app | yes | yes | yes | yes | verified | yes |
-| F-114 | `/client-portal-live-tracking` | app | yes | yes | yes | yes | verified | yes |
-| F-118 | `/customer-app-booking` | app | yes | yes | yes | yes | verified | yes |
-| F-119 | `/customer-app-vehicles` | app | yes | yes | yes | yes | verified | yes |
-| F-120 | `/customer-app-payments` | app | yes | yes | yes | yes | verified | yes |
-| F-123 | `/portal-appointments` | app | yes | yes | yes | yes | verified | yes |
-| F-124 | `/portal-invoices` | app | yes | yes | yes | yes | verified | yes |
-| F-125 | `/portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
-| F-144 | `/wearable-integration` | app | **mock** | — | — | — | verified | yes |
-| F-146 | `/general-ledger` | app | yes | yes | yes | yes | verified | yes |
-| F-148 | `/trial-balance` | app | yes | yes | yes | yes | verified | yes |
-| F-149 | `/balance-sheet` | app | yes | yes | yes | yes | verified | yes |
-| F-150 | `/income-statement` | app | yes | yes | yes | yes | verified | yes |
-| F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | verified | yes |
-| F-154 | `/bank-account-management` | app | yes | yes | yes | yes | verified | yes |
-| F-159 | `/equity-management` | app | yes | yes | yes | yes | verified | yes |
-| F-160 | `/retained-earnings` | app | yes | yes | yes | yes | verified | yes |
-| F-161 | `/cost-centers` | app | yes | yes | yes | yes | verified | yes |
-| F-164 | `/expense-tracking` | app | yes | yes | yes | yes | verified | yes |
-| F-165 | `/expenses-management` | app | yes | yes | yes | yes | verified | yes |
-| F-166 | `/sales-management` | app | yes | yes | yes | yes | verified | yes |
-| F-167 | `/accounting-integration` | app | yes | yes | yes | yes | verified | yes |
-| F-168 | `/financial-settings` | app | yes | yes | yes | — | verified | yes |
-| F-172 | `/marketing-hub` | app | yes | yes | yes | yes | verified | yes |
-| F-175 | `/social-media-integration` | app | **mock** | — | — | — | verified | yes |
-| F-176 | `/social-media-monitoring` | app | **mock** | — | — | — | verified | yes |
-| F-177 | `/google-my-business` | app | **mock** | — | — | — | verified | yes |
-| F-181 | `/notifications` | app | yes | yes | yes | yes | verified | yes |
-| F-192 | `/multi-location-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-202 | `/emerging-technologies` | app | **mock** | — | — | yes | verified | yes |
-| F-203 | `/next-gen-technologies` | app | **mock** | — | — | yes | verified | yes |
-| F-204 | `/io-t-dashboard` | app | **mock** | — | — | — | verified | yes |
-| F-205 | `/edge-computing` | app | **mock** | — | — | — | verified | yes |
-| F-206 | `/digital-twin-viewer` | app | **mock** | — | — | — | verified | yes |
-| F-207 | `/drone-inspection` | app | **mock** | — | — | — | verified | yes |
-| F-208 | `/ar-repair-guide` | app | **mock** | — | — | — | verified | yes |
-| F-209 | `/ar-overlay` | app | **mock** | — | — | — | verified | yes |
-| F-210 | `/vr-showroom` | app | **mock** | — | — | — | verified | yes |
-| F-211 | `/blockchain-service-history` | app | **mock** | — | — | — | verified | yes |
-| F-212 | `/smart-contracts` | app | **mock** | — | — | — | verified | yes |
-| F-213 | `/quantum-computing` | app | **mock** | — | — | — | verified | yes |
-| F-214 | `/sustainable-energy-monitoring` | app | **mock** | — | — | — | verified | yes |
-| F-215 | `/digital-signage` | app | **mock** | — | — | — | verified | yes |
-| F-217 | `/security-cameras` | app | **mock** | — | — | — | verified | yes |
-| F-218 | `/mobile-device-management` | app | **mock** | — | — | — | verified | yes |
-| F-220 | `/document-ocr` | app | **mock** | — | — | — | verified | yes |
-| F-224 | `/user-profile` | app | yes | yes | yes | yes | verified | yes |
-| F-225 | `/system-settings` | app | yes | yes | yes | — | verified | yes |
-| F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
-| F-228 | `/security-settings` | app | yes | yes | yes | — | verified | yes |
-| F-229 | `/role-management` | app | yes | yes | yes | yes | verified | yes |
-| F-231 | `/task-management` | app | yes | yes | yes | yes | verified | yes |
-| F-233 | `/dashboard-widgets` | app | yes | yes | yes | yes | verified | yes |
-| F-234 | `/sms-integration` | app | yes | yes | yes | yes | verified | yes |
+_No screens._
 
 ## Known gaps in this domain
 
-- **51 of 109 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **29 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+_None identified by the generated checks. That is not the same as none existing — the checks look for absent tests, absent states, unguarded lifecycles and unenforced integrity, and cannot see a rule that was never written down._
 
 ## Evidence
 

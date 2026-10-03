@@ -1,6 +1,8 @@
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Section } from '@/components/shell/FeatureScreen'
+import { Card } from '@/components/ui/Card'
 import { formatSar } from '@/components/ui/Money'
+import { EmptyState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { financeStatements } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
@@ -54,6 +56,7 @@ export function CapitalManagement() {
 
   const equity = data?.classes.Equity
   const sheet = data?.balanceSheet
+  const equityAccounts = data?.accounts.filter((a) => a.type === 'Equity') ?? []
   const stats: Stat[] =
     equity && sheet && data
       ? [
@@ -93,7 +96,19 @@ export function CapitalManagement() {
           <ServerTotalsNote endpoint="GET /accounting/reports/statements" />
           <StatRow stats={stats} />
           <CarriedBalancesNote included={data.carriedBalancesIncluded} carriedHalalas={equity.carriedHalalas} />
-          <LedgerAccountsTable caption="Equity accounts" accounts={data.accounts.filter((a) => a.type === 'Equity')} />
+          {equityAccounts.length === 0 ? (
+            /* Balances are cumulative, so a quiet period is not empty here:
+             * what can be empty is the chart itself having no equity account. */
+            <Card className="p-6">
+              <EmptyState
+                icon="PiggyBank"
+                title="No equity accounts"
+                description="The chart of accounts has no account of type Equity, so there is no owners' capital to list. The balance-sheet check below still reads the whole ledger."
+              />
+            </Card>
+          ) : (
+            <LedgerAccountsTable caption="Equity accounts" accounts={equityAccounts} />
+          )}
           <Section title="Balance-sheet check" subtitle="Assets against liabilities, equity and unclosed earnings">
             <dl className="grid grid-cols-1 gap-2 text-[13px] sm:grid-cols-2">
               <CheckRow label="Assets" value={sheet.assetsHalalas} />

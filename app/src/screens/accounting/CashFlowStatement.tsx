@@ -1,6 +1,8 @@
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { Card } from '@/components/ui/Card'
 import { formatSar } from '@/components/ui/Money'
+import { EmptyState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -93,6 +95,16 @@ export function CashFlowStatement() {
     { header: 'Net', cell: (l) => <HalalasCell value={l.netHalalas} strong />, className: 'text-end' },
   ]
 
+  /* No posted entry in the period touched a cash account. The movement
+   * tables would be empty and the stats all zero; the reconciliation stays,
+   * because opening and closing cash can still be non-zero. */
+  const noCashMoved =
+    data !== undefined &&
+    data.totals.inflowHalalas === 0 &&
+    data.totals.outflowHalalas === 0 &&
+    data.totals.netHalalas === 0 &&
+    data.byAccount.every((l) => l.inflowHalalas === 0 && l.outflowHalalas === 0)
+
   type ClassLine = CashFlowReportClass
   const classColumns: Column<ClassLine>[] = [
     { header: 'Class', cell: (c) => <span className="font-medium text-heading">{t(c.type)}</span> },
@@ -119,45 +131,57 @@ export function CashFlowStatement() {
               'Each cash movement is classified by the account on the other side of the entry and that account’s recorded class. No journal entry or account is classified as operating, investing or financing activity, so that split is not shown and not estimated.',
             )}
           </NotTrackedNote>
-          <StatRow stats={stats} />
-          <Section title="By class" subtitle="The counter account's recorded class">
-            <DataTable
-              caption="Cash flow by class"
-              columns={classColumns}
-              rows={data.byClass}
-              rowKey={(c) => c.type}
-              mobileCard={(c) => (
-                <>
-                  <MobileCardHeader title={t(c.type)} trailing={<HalalasCell value={c.netHalalas} strong />} />
-                  <MobileCardRow label={t('Cash In')}>
-                    <HalalasCell value={c.inflowHalalas} />
-                  </MobileCardRow>
-                  <MobileCardRow label={t('Cash Out')}>
-                    <HalalasCell value={c.outflowHalalas} />
-                  </MobileCardRow>
-                </>
-              )}
-            />
-          </Section>
-          <Section title="By counter account">
-            <DataTable
-              caption="Cash flow by counter account"
-              columns={accountColumns}
-              rows={data.byAccount}
-              rowKey={(l) => l.code}
-              mobileCard={(l) => (
-                <>
-                  <MobileCardHeader title={`${l.code} · ${l.name}`} trailing={<HalalasCell value={l.netHalalas} strong />} />
-                  <MobileCardRow label={t('Cash In')}>
-                    <HalalasCell value={l.inflowHalalas} />
-                  </MobileCardRow>
-                  <MobileCardRow label={t('Cash Out')}>
-                    <HalalasCell value={l.outflowHalalas} />
-                  </MobileCardRow>
-                </>
-              )}
-            />
-          </Section>
+          {noCashMoved ? (
+            <Card className="p-6">
+              <EmptyState
+                icon="ArrowUpDown"
+                title="No cash moved in this period"
+                description="No posted journal entry in this period touches a cash account. The cash balance is reconciled below. Choose another period above."
+              />
+            </Card>
+          ) : (
+            <>
+              <StatRow stats={stats} />
+              <Section title="By class" subtitle="The counter account's recorded class">
+                <DataTable
+                  caption="Cash flow by class"
+                  columns={classColumns}
+                  rows={data.byClass}
+                  rowKey={(c) => c.type}
+                  mobileCard={(c) => (
+                    <>
+                      <MobileCardHeader title={t(c.type)} trailing={<HalalasCell value={c.netHalalas} strong />} />
+                      <MobileCardRow label={t('Cash In')}>
+                        <HalalasCell value={c.inflowHalalas} />
+                      </MobileCardRow>
+                      <MobileCardRow label={t('Cash Out')}>
+                        <HalalasCell value={c.outflowHalalas} />
+                      </MobileCardRow>
+                    </>
+                  )}
+                />
+              </Section>
+              <Section title="By counter account">
+                <DataTable
+                  caption="Cash flow by counter account"
+                  columns={accountColumns}
+                  rows={data.byAccount}
+                  rowKey={(l) => l.code}
+                  mobileCard={(l) => (
+                    <>
+                      <MobileCardHeader title={`${l.code} · ${l.name}`} trailing={<HalalasCell value={l.netHalalas} strong />} />
+                      <MobileCardRow label={t('Cash In')}>
+                        <HalalasCell value={l.inflowHalalas} />
+                      </MobileCardRow>
+                      <MobileCardRow label={t('Cash Out')}>
+                        <HalalasCell value={l.outflowHalalas} />
+                      </MobileCardRow>
+                    </>
+                  )}
+                />
+              </Section>
+            </>
+          )}
           <Section title="Reconciliation to the cash account">
             <dl className="grid grid-cols-1 gap-2 text-[13px] sm:grid-cols-2">
               <Row label="Opening cash" value={data.reconciliation.openingCashHalalas} />

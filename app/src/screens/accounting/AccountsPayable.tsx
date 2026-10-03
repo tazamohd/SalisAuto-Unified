@@ -604,7 +604,7 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
           onChange={(e) => setVatNumber(e.target.value)}
         />
         {needsVatNumber ? (
-          <span className="text-[11px] text-salis-orange">
+          <span className="text-[11px] text-salis-orange-ink">
             {t('A bill that carries VAT needs the supplier’s 15-digit VAT number.')}
           </span>
         ) : null}

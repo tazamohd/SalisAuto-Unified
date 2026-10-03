@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { Card } from '@/components/ui/Card'
 import { formatSar } from '@/components/ui/Money'
+import { EmptyState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -33,6 +35,37 @@ import { HalalasCell } from '@/screens/accounting/StatementViews'
 function ratio(part: number, whole: number): string {
   if (whole === 0) return '—'
   return `${Math.round((part / whole) * 1000) / 10}%`
+}
+
+/** What the reader sees in place of the table when there is nothing to
+ *  measure. The rows are the roster (one per technician, zeros included), so
+ *  no rows means no technician is on it; technicians with no job card naming
+ *  them would be a table of zeros that reads like measured idleness, which it
+ *  is not. */
+function emptyPanel(data: TechnicianLeaderboard) {
+  if (data.rows.length === 0) {
+    return (
+      <Card className="p-6">
+        <EmptyState
+          icon="Activity"
+          title="No technicians on the roster"
+          description="Performance is measured per technician. Add technicians to see their assigned and completed job cards here."
+        />
+      </Card>
+    )
+  }
+  if (data.counted.assignedJobCards === 0) {
+    return (
+      <Card className="p-6">
+        <EmptyState
+          icon="ClipboardList"
+          title="No job cards assigned to a technician yet"
+          description="Figures appear here once job cards are assigned to technicians."
+        />
+      </Card>
+    )
+  }
+  return null
 }
 
 export function TechnicianPerformance() {
@@ -126,23 +159,25 @@ export function TechnicianPerformance() {
         <>
           <ServerTotalsNote endpoint="GET /reports/technician-leaderboard" />
           <StatRow stats={stats} />
-          <DataTable
-            caption="Technician performance"
-            columns={columns}
-            rows={data.rows}
-            rowKey={(r) => r.technicianId}
-            mobileCard={(r) => (
-              <>
-                <MobileCardHeader title={r.name} trailing={ratio(r.jobsCompleted, r.jobsAssigned)} />
-                <MobileCardRow label={t('Completed')} value={`${r.jobsCompleted} / ${r.jobsAssigned}`} />
-                <MobileCardRow label={t('Invoiced')} value={formatSar(fromHalalas(r.invoicedHalalas))} />
-                <MobileCardRow
-                  label={t('Rating')}
-                  value={r.avgRatingTenths === null ? '—' : (r.avgRatingTenths / 10).toFixed(1)}
-                />
-              </>
-            )}
-          />
+          {emptyPanel(data) ?? (
+            <DataTable
+              caption="Technician performance"
+              columns={columns}
+              rows={data.rows}
+              rowKey={(r) => r.technicianId}
+              mobileCard={(r) => (
+                <>
+                  <MobileCardHeader title={r.name} trailing={ratio(r.jobsCompleted, r.jobsAssigned)} />
+                  <MobileCardRow label={t('Completed')} value={`${r.jobsCompleted} / ${r.jobsAssigned}`} />
+                  <MobileCardRow label={t('Invoiced')} value={formatSar(fromHalalas(r.invoicedHalalas))} />
+                  <MobileCardRow
+                    label={t('Rating')}
+                    value={r.avgRatingTenths === null ? '—' : (r.avgRatingTenths / 10).toFixed(1)}
+                  />
+                </>
+              )}
+            />
+          )}
           <p className="m-0 text-[12.5px] text-muted">
             {t('Completed means a job card in one of these statuses:')}{' '}
             <span dir="ltr" translate="no" className="font-mono text-body">{data.completedStatuses.join(', ')}</span>

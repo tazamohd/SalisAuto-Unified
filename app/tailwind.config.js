@@ -28,6 +28,10 @@ export default {
           navy: 'var(--salis-navy)',
           orange: 'var(--salis-orange)',
           'orange-hover': 'var(--salis-orange-hover)',
+          // Text on light surfaces: the same hues deepened to clear AA 4.5:1.
+          'orange-ink': 'var(--salis-orange-ink)',
+          'bright-ink': 'var(--salis-bright-ink)',
+          'blue-ink': 'var(--salis-blue-ink)',
         },
         page: 'var(--bg-page)',
         'page-alt': 'var(--bg-page-alt)',

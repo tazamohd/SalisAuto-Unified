@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 28 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-02 · 39 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,6 +20,11 @@
 | GET | `/api/v1/customer-app/wallet` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/wallet/tokens` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | token | — | — | — | `server/src/routes/customer-app.ts` |
+| DELETE | `/api/v1/devices/push-token` | — | token | — | — | 2 | `server/src/routes/push.ts` |
+| POST | `/api/v1/devices/push-token` | — | token | — | — | 2 | `server/src/routes/push.ts` |
+| GET | `/api/v1/devices/push-tokens` | — | token | — | — | 1 | `server/src/routes/push.ts` |
+| GET | `/api/v1/notification-preferences` | — | token | — | — | 1 | `server/src/routes/push.ts` |
+| PUT | `/api/v1/notification-preferences/:category` | — | token | — | — | — | `server/src/routes/push.ts` |
 | GET | `/api/v1/org-settings/effective` | — | token | — | — | 1 | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | — | token | — | — | 5 | `server/src/routes/organization.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
@@ -38,8 +43,14 @@
 | GET | `/api/v1/portal/technician/documentation` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/technician/parts` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/technician/software` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/public/estimates/:token` | — | public | — | — | — | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | — | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/sign` | — | public | — | — | 2 | `server/src/routes/public-approval.ts` |
+| POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | — | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 2 | `server/src/routes/public.ts` |
 | GET | `/api/v1/security/summary` | — | token | — | — | 2 | `server/src/routes/security.ts` |
+| POST | `/api/v1/webhooks/messaging/unifonic` | — | token | — | — | 1 | `server/src/routes/messaging.ts` |
+| POST | `/api/v1/webhooks/payments/moyasar` | — | token | — | — | 1 | `server/src/routes/payments.ts` |
 | GET | `/health` | — | public | — | — | 3 | `server/src/routes/health.ts` |
 | GET | `/ready` | — | public | — | — | 1 | `server/src/routes/health.ts` |
 

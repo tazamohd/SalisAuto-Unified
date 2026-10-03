@@ -24,7 +24,7 @@ const FILTERS: { key: FilterKey; label: string }[] = [
 
 const CATEGORY_STYLE: Record<AuditLogEntry['category'], { dot: string; bg: string; color: string }> = {
   auth: { dot: 'bg-salis-blue', bg: 'rgba(10,94,215,.08)', color: 'var(--salis-blue)' },
-  data: { dot: 'bg-salis-bright', bg: 'rgba(11,179,255,.08)', color: 'var(--salis-blue-bright)' },
+  data: { dot: 'bg-salis-bright', bg: 'rgba(11,179,255,.08)', color: 'var(--salis-bright-ink)' },
   system: { dot: 'bg-muted', bg: 'rgba(100,116,139,.06)', color: 'var(--text-muted)' },
 }
 
@@ -295,7 +295,7 @@ export function AuditLog() {
                       </div>
                       <div className="flex-shrink-0 text-end">
                         <span className="text-[11px] text-muted">{timeOf(entry, language)}</span>
-                        <p className="m-0 mt-0.5 font-mono text-[10px] text-faint" dir="ltr">
+                        <p className="m-0 mt-0.5 font-mono text-[10px] text-muted" dir="ltr">
                           {entry.ip ?? '—'}
                         </p>
                       </div>

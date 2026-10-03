@@ -80,6 +80,18 @@ export function Calendar() {
   if (isLoading) return <Loading label={t('Loading calendar...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
+  /* The read answered with no appointments at all. "Click a day" would send
+   * the reader hunting through a month in which every day is empty, so the
+   * panel says so up front; the calendar itself stays navigable. */
+  const noneBooked = rows.length === 0
+  const noneBookedState = (
+    <EmptyState
+      icon="CalendarX"
+      title="No appointments booked yet"
+      description="Appointments appear on this calendar as soon as one is booked."
+    />
+  )
+
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
@@ -92,7 +104,8 @@ export function Calendar() {
             renderDay={renderDay}
           />
         </MobileCard>
-        {selectedDay && (
+        {noneBooked ? noneBookedState : null}
+        {selectedDay && !noneBooked && (
           <div className="flex flex-col gap-2">
             <h2 className="text-sm font-bold text-heading">{monthLabel}</h2>
             {selectedAppointments.length === 0 ? (
@@ -140,7 +153,9 @@ export function Calendar() {
           <h2 className="mb-3 text-[15px] font-bold text-heading">
             {monthLabel ?? t('Select a day')}
           </h2>
-          {!selectedDay ? (
+          {noneBooked ? (
+            noneBookedState
+          ) : !selectedDay ? (
             <p className="text-sm text-muted">{t('Click a day to see appointments')}</p>
           ) : selectedAppointments.length === 0 ? (
             <EmptyState icon="CalendarX" title={t('No appointments')} description={t('Nothing is booked on this day.')} />

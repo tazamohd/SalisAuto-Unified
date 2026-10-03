@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { formatSar } from '@/components/ui/Money'
+import { EmptyState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { biReports, type KpiFigure } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
@@ -89,6 +90,11 @@ export function KPIDashboard() {
   }
 
   const unset = data?.kpis.filter((k) => !k.targetConfigured) ?? []
+  /* A month with nothing recorded: every actual is zero, or a dash because
+   * there was nothing to divide. Tiles of zeros against targets would read as
+   * a month measured and missed; the month picker above stays so another can
+   * be chosen. Targets not configured are still named below. */
+  const quietMonth = data ? data.kpis.every((k) => k.actual === null || k.actual === 0) : false
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
@@ -117,11 +123,21 @@ export function KPIDashboard() {
               </span>
             </NotTrackedNote>
           ) : null}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {data.kpis.map((kpi) => (
-              <KpiTile key={kpi.key} kpi={kpi} />
-            ))}
-          </div>
+          {quietMonth ? (
+            <Card className="p-6">
+              <EmptyState
+                icon="Gauge"
+                title="Nothing recorded in this month"
+                description="No revenue, job card, invoice or customer feedback falls in this month. Choose another month above."
+              />
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {data.kpis.map((kpi) => (
+                <KpiTile key={kpi.key} kpi={kpi} />
+              ))}
+            </div>
+          )}
         </>
       ) : null}
     </div>

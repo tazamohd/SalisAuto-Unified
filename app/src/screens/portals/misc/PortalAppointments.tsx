@@ -37,8 +37,8 @@ type Appointment = RowOf<'appointments'> & {
 
 const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
   confirmed: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  awaiting: { bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-  'no-show': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  awaiting: { bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+  'no-show': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
 }
 
 const FALLBACK_STYLE = { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' }
@@ -63,8 +63,8 @@ export function PortalAppointments() {
 
   const kpis = [
     { label: t('Total'), value: total === undefined ? UNKNOWN : String(total), icon: 'Calendar', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Awaiting'), value: String(countOf('awaiting')), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-    { label: t('This Week'), value: UNKNOWN, icon: 'CalendarDays', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Awaiting'), value: String(countOf('awaiting')), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('This Week'), value: UNKNOWN, icon: 'CalendarDays', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Avg Duration'), value: UNKNOWN, icon: 'Timer', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
 

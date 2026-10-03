@@ -295,7 +295,11 @@ function MobileStageStrip({ current }: { current: string }) {
   const currentIndex = WORKSHOP_STAGES.indexOf(current as (typeof WORKSHOP_STAGES)[number])
 
   return (
-    <ol className="flex list-none items-center overflow-x-auto border-b border-border bg-card px-4 py-2">
+    <ol
+      aria-label={t('Progress')}
+      tabIndex={0}
+      className="flex list-none items-center overflow-x-auto border-b border-border bg-card px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue"
+    >
       {WORKSHOP_STAGES.map((stage, index) => {
         const isCurrent = index === currentIndex
         const isDone = index < currentIndex
@@ -364,7 +368,7 @@ function CustomerPanel({
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-heading">{job.cust}</p>
           {hideContact ? (
-            <p className="mt-0.5 text-xs text-faint" title={t('Hidden for your role')}>
+            <p className="mt-0.5 text-xs text-muted" title={t('Hidden for your role')}>
               —
             </p>
           ) : (

@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn'
 import { Card } from './Card'
 import { EmptyState, Skeleton } from './States'
 import { Pagination, type PaginationProps } from './Pagination'
+import { ScrollRegion } from './ScrollRegion'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCard, MobileList } from '@/components/shell/MobileShell'
@@ -104,7 +105,7 @@ export function DataTable<TRow>({
 
   return (
     <Card className={cn('overflow-hidden', className)}>
-      <div className="overflow-x-auto">
+      <ScrollRegion label={caption ?? 'Scrollable table'}>
         <table className="w-full border-collapse font-ui text-sm text-heading">
           {caption ? <caption className="sr-only">{t(caption)}</caption> : null}
           <thead>
@@ -178,7 +179,7 @@ export function DataTable<TRow>({
             )}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       {pagination ? <Pagination {...pagination} className="px-6 py-4" /> : null}
       {footer}
     </Card>

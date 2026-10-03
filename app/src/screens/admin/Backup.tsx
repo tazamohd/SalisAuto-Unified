@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { Card } from '@/components/ui/Card'
+import { EmptyState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { backupDrillsApi, type BackupDrillInput, type BackupDrills } from '@/data/repository'
@@ -47,7 +49,20 @@ export function Backup() {
   const body = drills.data ? (
     <>
       <BlockerBanner drills={drills.data} />
-      <DrillList drills={drills.data.drills} />
+      {/* No drill on record is this screen's empty state, said here rather
+        * than left to the list: the blocker above says why it matters, this
+        * says what fills the list. */}
+      {drills.data.drills.length === 0 ? (
+        <Card className="p-4">
+          <EmptyState
+            icon="Database"
+            title="No restore drill recorded"
+            description="Recorded drills appear here with their date, operator, backup, duration and outcome."
+          />
+        </Card>
+      ) : (
+        <DrillList drills={drills.data.drills} />
+      )}
       <RecordDrillForm
         onSubmit={(input) => record.mutate(input)}
         submitting={record.isPending}

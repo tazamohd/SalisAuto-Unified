@@ -180,7 +180,7 @@ describe('empty states — a read that answered with nothing says so', () => {
   it('Appointment Calendar', async () => {
     emptying('appointments')
     renderScreen(await load('@/screens/workshop/AppointmentCalendar', 'AppointmentCalendar'), { role: 'advisor' })
-    expect(await screen.findByText('No appointments scheduled')).toBeInTheDocument()
+    expect(await screen.findByText('No appointments booked yet')).toBeInTheDocument()
   })
 
   it('Financial Reports', async () => {

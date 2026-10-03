@@ -17,6 +17,7 @@ import {
   SOD,
 } from '../src/data/rbac'
 import type { Action, RoleId } from '../src/data/types'
+import { REGISTRY } from '../src/data/generated/master-registry'
 
 const ALL_ROLE_IDS: RoleId[] = [
   'owner', 'superadmin', 'manager', 'advisor', 'technician', 'qc',
@@ -242,6 +243,40 @@ describe('canScreen()', () => {
         canScreen(screen, role),
         `canScreen("${screen}", "${role}") should be ${expected}`,
       ).toBe(expected)
+    }
+  })
+
+  it('every registered screen has a module or is named ungated — none is open by omission', () => {
+    // Batch 9 (UX6): 190 screens had neither, and `canScreen` opens a screen
+    // with no module, so any signed-in role — a customer included — could
+    // reach /general-ledger. Omission is not a decision; this pins that there
+    // is none left.
+    const unclassified = REGISTRY.map((e) => e.name).filter(
+      (name) => !SCREEN_MODULE[name] && !RBAC_UNGATED.includes(name),
+    )
+    expect(unclassified).toEqual([])
+  })
+
+  it('feature-map screens follow the module of the data they read', () => {
+    const samples: [string, string, boolean][] = [
+      ['General-Ledger', 'accountant', true],
+      ['General-Ledger', 'customer', false],
+      ['General-Ledger', 'technician', false],
+      ['Client-Portal-Dashboard', 'customer', true],
+      ['Client-Portal-Dashboard', 'technician', false],
+      ['Technician-Portal-Time-Clock', 'technician', true],
+      ['Technician-Portal-Time-Clock', 'customer', false],
+      ['CustomerApp.Home', 'customer', true],
+      ['CustomerApp.Home', 'supplier', false],
+      ['PartsNetwork.Requests', 'parts', true],
+      ['PartsNetwork.Requests', 'customer', false],
+      ['Purchase-Agent-Orders', 'procurement', true],
+      ['Purchase-Agent-Orders', 'frontdesk', false],
+      ['Security-Settings', 'owner', true],
+      ['Security-Settings', 'advisor', false],
+    ]
+    for (const [screen, role, expected] of samples) {
+      expect(canScreen(screen, role), `canScreen("${screen}", "${role}")`).toBe(expected)
     }
   })
 

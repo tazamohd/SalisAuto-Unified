@@ -227,11 +227,14 @@ export function WorkshopInspection() {
         />
       ) : findingsQuery.isLoading ? (
         <Loading inline label={t('Loading saved findings...')} />
-      ) : findings.length === 0 && stage.job ? (
+      ) : stage.job && findings.length === 0 ? (
+        /* The read answered with nothing saved for this job — a fresh
+         * inspection, not a failed one. The checklist below is where the
+         * first finding is recorded. */
         <EmptyState
           icon="SearchCheck"
-          title={t('No findings recorded yet')}
-          description={t('Record a pass or a fail for each check below; each one saves to the job card as you go.')}
+          title="No findings recorded yet"
+          description="Mark each check below. A Pass or Fail is saved as soon as you choose it."
         />
       ) : null}
 
@@ -365,7 +368,7 @@ export function WorkshopInspection() {
  *  green, so "fail" reads as the warning colour (README §7). */
 const TONES: Record<'pass' | 'fail' | 'na', string> = {
   pass: 'bg-salis-blue/[.15] text-salis-blue',
-  fail: 'bg-salis-orange/[.15] text-salis-orange',
+  fail: 'bg-salis-orange/[.15] text-salis-orange-ink',
   na: 'bg-tint-neutral text-muted',
 }
 
@@ -374,7 +377,7 @@ const TONES: Record<'pass' | 'fail' | 'na', string> = {
  * identical ladder. */
 const SEVERITY_TONE: Record<string, string> = {
   monitor: 'bg-tint-blue text-salis-blue',
-  attention: 'bg-[rgba(249,115,22,.13)] text-salis-orange',
+  attention: 'bg-[rgba(249,115,22,.13)] text-salis-orange-ink',
   urgent: 'bg-[rgba(249,115,22,.22)] text-salis-orange-hover',
   unsafe: 'bg-[var(--warning)] text-[var(--warning-fg)]',
 }

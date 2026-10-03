@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-02
 
-PostgreSQL, accessed through Drizzle ORM. 162 tables, 2915 columns, 60 migrations.
+PostgreSQL, accessed through Drizzle ORM. 175 tables, 3110 columns, 63 migrations.
 
 ## Migrations
 
@@ -71,29 +71,32 @@ PostgreSQL, accessed through Drizzle ORM. 162 tables, 2915 columns, 60 migration
 | `server/drizzle/0052_job_card_vehicle_details.sql` | — |
 | `server/drizzle/0053_branch_location.sql` | — |
 | `server/drizzle/0054_organization_kind.sql` | — |
-| `server/drizzle/0055_org_decisions.sql` | — |
-| `server/drizzle/0056_budgets.sql` | — |
-| `server/drizzle/0057_reorder_rules.sql` | — |
-| `server/drizzle/0058_portal_scopes.sql` | — |
-| `server/drizzle/0059_compliance_registers.sql` | — |
+| `server/drizzle/0055_integrations_h5.sql` | — |
+| `server/drizzle/0056_org_decisions.sql` | — |
+| `server/drizzle/0057_budgets.sql` | — |
+| `server/drizzle/0058_reorder_rules.sql` | — |
+| `server/drizzle/0059_portal_scopes.sql` | — |
+| `server/drizzle/0060_compliance_registers.sql` | — |
+| `server/drizzle/0061_device_tokens_push.sql` | — |
+| `server/drizzle/0062_approval_links.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 158 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 158 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 20 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 158 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 168 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 168 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 23 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 168 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 151 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 53 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 161 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 55 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **169 of 440** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 271 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **181 of 477** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 296 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -203,6 +206,9 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `notifications` | `notifications_org_idx` | no | orgId, branchId, readAt |
 | `notifications` | `notifications_org_created_idx` | no | orgId, createdAt |
 | `dashboard_widget_prefs` | `dashboard_widget_prefs_org_widget_idx` | yes | orgId, widgetKey |
+| `device_tokens` | `device_tokens_org_token_idx` | yes | orgId, token |
+| `device_tokens` | `device_tokens_user_idx` | no | orgId, userId |
+| `notification_preferences` | `notification_preferences_user_category_idx` | yes | orgId, userId, category |
 | `parts_network_members` | `parts_network_members_org_code_idx` | yes | orgId, code |
 | `parts_network_members` | `parts_network_members_org_idx` | no | orgId, branchId, status |
 | `parts_network_requests` | `parts_network_requests_org_code_idx` | yes | orgId, code |
@@ -252,7 +258,26 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `automation_runs` | `automation_runs_org_created_idx` | no | orgId, createdAt |
 | `damage_assessments` | `damage_assessments_job_idx` | no | orgId, jobCardId |
 | `otp_challenges` | `otp_destination_idx` | no | destination, createdAt |
+| `gateway_payments` | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
+| `gateway_payments` | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |
+| `gateway_refunds` | `gateway_refunds_org_key_idx` | yes | orgId, idempotencyKey |
+| `gateway_refunds` | `gateway_refunds_payment_idx` | no | orgId, gatewayPaymentId |
+| `gateway_refunds` | `gateway_refunds_note_idx` | no | orgId, creditNoteId |
+| `webhook_events` | `webhook_events_provider_event_idx` | yes | provider, eventId |
+| `message_deliveries` | `message_deliveries_recipient_idx` | no | recipientHash, createdAt |
+| `message_deliveries` | `message_deliveries_provider_msg_idx` | yes | provider, providerMessageId |
+| `user_mfa` | `user_mfa_org_user_idx` | yes | orgId, userId |
+| `webauthn_credentials` | `webauthn_credentials_credential_idx` | yes | credentialId |
+| `webauthn_credentials` | `webauthn_credentials_user_idx` | no | orgId, userId |
+| `auth_challenges` | `auth_challenges_challenge_idx` | no | purpose, challenge |
+| `org_identity_providers` | `org_identity_providers_org_idx` | yes | orgId |
+| `user_identities` | `user_identities_org_subject_idx` | yes | orgId, issuer, subject |
 | `login_throttle` | `login_throttle_updated_idx` | no | updatedAt |
+| `approval_links` | `approval_links_token_idx` | yes | orgId, tokenHash |
+| `approval_links` | `approval_links_estimate_idx` | no | orgId, estimateId, usedAt |
+| `approval_links` | `approval_links_active_idx` | no | expiresAt |
+| `approval_evidence` | `approval_evidence_link_idx` | no | orgId, approvalLinkId |
+| `approval_evidence` | `approval_evidence_estimate_idx` | no | orgId, estimateId |
 | `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |
 | `audit_log` | `audit_ts_idx` | no | orgId, ts |
 | `idempotency_keys` | `idempotency_org_key_idx` | yes | orgId, key, endpoint |

@@ -12,11 +12,11 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 7 screens, 0 API endpoints and 0 entities, gated by the `customerapp` screen domain.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 0 screens, 0 API endpoints and 0 entities, gated by the `customerapp` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -46,19 +46,11 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CustomerApp.Appointments | `/customer-app/appointments` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Garage | `/customer-app/garage` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Home | `/customer-app/home` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Insurance | `/customer-app/insurance` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Loans | `/customer-app/loans` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Profile | `/customer-app/profile` | customer-app | **mock** | yes | yes | yes | verified | yes |
-| D-CustomerApp.ServiceTracking | `/customer-app/service-tracking` | customer-app | yes | yes | yes | yes | verified | yes |
+_No screens._
 
 ## Known gaps in this domain
 
-- **1 of 7 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+_None identified by the generated checks. That is not the same as none existing — the checks look for absent tests, absent states, unguarded lifecycles and unenforced integrity, and cannot see a rule that was never written down._
 
 ## Evidence
 

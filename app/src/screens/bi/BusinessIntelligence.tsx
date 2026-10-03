@@ -1,9 +1,11 @@
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { Card } from '@/components/ui/Card'
 import { formatSar } from '@/components/ui/Money'
+import { EmptyState } from '@/components/ui/States'
 import { MobileCardHeader } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { biReports, type BiBranch } from '@/data/repository'
+import { biReports, type BiBranch, type BiOverview } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
 import {
   NotTrackedNote,
@@ -28,6 +30,28 @@ import { useBiOverview } from './useBiReports'
  *  Not claimed: jobs *completed* in a period. A job card records its current
  *  status, not when it reached it, so the only dated workshop figure is when a
  *  job was opened. */
+/** True when nothing dated in the period moved: no ledger posting, no invoice,
+ *  no job card, no new customer, no appointment. Every period figure must be
+ *  zero, so a non-zero one is never hidden behind the empty state. The
+ *  customers on record are not a period figure and stay on screen. */
+function periodIsQuiet(data: BiOverview): boolean {
+  const { ledger, invoices } = data
+  return (
+    ledger.revenueHalalas === 0 &&
+    ledger.expenseHalalas === 0 &&
+    ledger.netIncomeHalalas === 0 &&
+    invoices.count === 0 &&
+    invoices.invoicedHalalas === 0 &&
+    invoices.paidHalalas === 0 &&
+    invoices.outstandingHalalas === 0 &&
+    data.jobs.opened === 0 &&
+    data.customers.addedInPeriod === 0 &&
+    data.appointments.scheduledInPeriod === 0 &&
+    data.monthly.length === 0 &&
+    data.byBranch.every((b) => b.revenueHalalas === 0 && b.expenseHalalas === 0 && b.netIncomeHalalas === 0)
+  )
+}
+
 export function BusinessIntelligence() {
   const { t } = usePreferences()
   const { choice, setChoice, query } = usePeriodChoice()
@@ -107,33 +131,48 @@ export function BusinessIntelligence() {
         <>
           <PeriodNote period={data.period} />
           <ServerTotalsNote endpoint="GET /bi/reports/overview" />
-          <StatRow stats={stats} />
-          <StatRow stats={activity} />
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Section title="Job cards by status" subtitle="Opened in the period">
-              <DataTable
-                caption="Job cards by status"
-                columns={[
-                  { header: 'Status', cell: (r: { status: string; count: number }) => t(r.status.replace(/_/g, ' ')) },
-                  { header: 'Job Cards', cell: (r: { status: string; count: number }) => r.count, className: 'text-end' },
-                ]}
-                rows={data.jobs.byStatus}
-                rowKey={(r) => r.status}
-                mobileCard={(r) => <MobileCardHeader title={t(r.status.replace(/_/g, ' '))} trailing={String(r.count)} />}
-              />
-            </Section>
-            <Section title="Profit by branch" subtitle="Ledger lines by the branch they were posted in">
-              <DataTable
-                caption="Profit by branch"
-                columns={branchColumns}
-                rows={data.byBranch}
-                rowKey={(b) => b.branchId ?? 'none'}
-                mobileCard={(b) => (
-                  <MobileCardHeader title={b.branchName ?? t('No branch')} trailing={<HalalasCell value={b.netIncomeHalalas} strong />} />
-                )}
-              />
-            </Section>
-          </div>
+          {periodIsQuiet(data) ? (
+            <>
+              <Card className="p-6">
+                <EmptyState
+                  icon="BarChart3"
+                  title="No activity in this period"
+                  description="No ledger posting, invoice, job card, new customer or appointment falls in this period. Choose another period above."
+                />
+              </Card>
+              <StatRow stats={activity} />
+            </>
+          ) : (
+            <>
+              <StatRow stats={stats} />
+              <StatRow stats={activity} />
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <Section title="Job cards by status" subtitle="Opened in the period">
+                  <DataTable
+                    caption="Job cards by status"
+                    columns={[
+                      { header: 'Status', cell: (r: { status: string; count: number }) => t(r.status.replace(/_/g, ' ')) },
+                      { header: 'Job Cards', cell: (r: { status: string; count: number }) => r.count, className: 'text-end' },
+                    ]}
+                    rows={data.jobs.byStatus}
+                    rowKey={(r) => r.status}
+                    mobileCard={(r) => <MobileCardHeader title={t(r.status.replace(/_/g, ' '))} trailing={String(r.count)} />}
+                  />
+                </Section>
+                <Section title="Profit by branch" subtitle="Ledger lines by the branch they were posted in">
+                  <DataTable
+                    caption="Profit by branch"
+                    columns={branchColumns}
+                    rows={data.byBranch}
+                    rowKey={(b) => b.branchId ?? 'none'}
+                    mobileCard={(b) => (
+                      <MobileCardHeader title={b.branchName ?? t('No branch')} trailing={<HalalasCell value={b.netIncomeHalalas} strong />} />
+                    )}
+                  />
+                </Section>
+              </div>
+            </>
+          )}
           {!data.completionDatesTracked ? (
             <NotTrackedNote title="Why there is no jobs-completed figure">
               {t('A job card records its current status but not when it was completed, so the workshop figure for a period is the job cards opened in it.')}

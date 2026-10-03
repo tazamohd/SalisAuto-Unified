@@ -12,11 +12,11 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 15 screens, 27 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 22 screens, 27 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
 
 
 ## Actors
@@ -91,26 +91,33 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-AgentRegistry | `/agent-registry` | app | yes | yes | yes | yes | verified | yes |
 | D-AI-Automation | `/ai-automation` | app | yes | yes | yes | yes | verified | yes |
 | D-AIAnalytics | `/aianalytics` | app | yes | yes | yes | yes | verified | yes |
-| D-AIAssistant | `/aiassistant` | app | yes | — | yes | — | verified | yes |
+| D-AIAssistant | `/aiassistant` | app | yes | yes | yes | yes | verified | yes |
 | D-AutomationRules | `/automation-rules` | app | yes | yes | yes | yes | verified | yes |
 | D-ConversationHistory | `/conversation-history` | app | yes | yes | yes | yes | verified | yes |
 | D-KnowledgeBase | `/knowledge-base` | app | yes | yes | yes | yes | verified | yes |
 | D-ML-Fraud-Detection | `/ml-fraud-detection` | app | **mock** | — | — | — | verified | yes |
 | D-ModelSettings | `/model-settings` | app | yes | yes | yes | yes | verified | yes |
 | D-Neural-Network-Prediction | `/neural-network-prediction` | app | **mock** | — | — | — | verified | yes |
-| D-PromptLibrary | `/prompt-library` | app | yes | yes | yes | — | verified | yes |
+| D-PromptLibrary | `/prompt-library` | app | yes | yes | yes | yes | verified | yes |
 | D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | yes | verified | yes |
 | D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | yes | verified | yes |
 | D-WorkflowBuilder | `/workflow-builder` | app | **mock** | — | — | yes | verified | yes |
+| F-202 | `/emerging-technologies` | app | **mock** | — | — | yes | verified | yes |
+| F-203 | `/next-gen-technologies` | app | **mock** | — | — | yes | verified | yes |
+| F-204 | `/io-t-dashboard` | app | **mock** | — | — | — | verified | yes |
+| F-205 | `/edge-computing` | app | **mock** | — | — | — | verified | yes |
+| F-206 | `/digital-twin-viewer` | app | **mock** | — | — | — | verified | yes |
+| F-209 | `/ar-overlay` | app | **mock** | — | — | — | verified | yes |
+| F-213 | `/quantum-computing` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
-- **5 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **12 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **8 of 27 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`pendingActionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **12 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

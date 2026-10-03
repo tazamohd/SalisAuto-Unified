@@ -58,8 +58,12 @@ describe('palette-driven badges', () => {
         <PriorityBadge value="high" />
       </>
     )
-    expect(screen.getByText('maintenance')).toHaveStyle({ color: SVC_BADGE.maintenance[1] })
-    expect(screen.getByText('pending')).toHaveStyle({ color: ST_BADGE.pending[1] })
+    // Text reads the table's hue at its ink depth, which is what clears AA on
+    // the tint behind it: blue maintenance, orange pending.
+    expect(SVC_BADGE.maintenance[1]).toBe('var(--salis-blue)')
+    expect(screen.getByText('maintenance')).toHaveStyle({ color: 'var(--salis-blue-ink)' })
+    expect(ST_BADGE.pending[1]).toBe('var(--salis-orange)')
+    expect(screen.getByText('pending')).toHaveStyle({ color: 'var(--salis-orange-ink)' })
     // Priority pills are a solid fill with white text.
     expect(screen.getByText('high')).toHaveStyle({ color: 'rgb(255, 255, 255)' })
   })

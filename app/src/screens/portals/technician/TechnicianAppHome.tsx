@@ -45,7 +45,7 @@ export function TechnicianAppHome() {
   const kpis = [
     { label: t('Jobs Today'), value: figure(appointments, schedule.length), icon: 'Clipboard', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Completed'), value: figure(jobs, rows.filter(isDone).length), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Hours Logged'), value: t('Not connected'), icon: 'Clock', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Hours Logged'), value: t('Not connected'), icon: 'Clock', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   ]
 
   const loadError =

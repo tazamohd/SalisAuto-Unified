@@ -68,7 +68,7 @@ export function PublicCareers() {
         <h3 className="m-0 text-[15px] font-bold text-heading">{t('No open positions listed right now')}</h3>
         <p className="m-0 text-[13px] leading-normal text-muted">
           {t('Think you would be a good fit anyway? ')}
-          <Link to="/public-portal/contact" className="text-salis-blue">
+          <Link to="/public-portal/contact" className="text-salis-blue underline">
             {t('Get in touch')}
           </Link>
           {t(' and tell us about yourself.')}
