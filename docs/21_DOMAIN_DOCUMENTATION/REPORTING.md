@@ -46,8 +46,8 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/bi/dashboard-widgets` | execreports:v | generated | — | 2 |
-| POST | `/api/v1/bi/dashboard-widgets` | execreports:c | generated | — | 2 |
+| GET | `/api/v1/bi/dashboard-widgets` | execreports:v | generated | — | 1 |
+| POST | `/api/v1/bi/dashboard-widgets` | execreports:c | generated | — | 1 |
 | DELETE | `/api/v1/bi/dashboard-widgets/:id` | execreports:d | generated | — | **0** |
 | GET | `/api/v1/bi/dashboard-widgets/:id` | execreports:v | generated | — | **0** |
 | PATCH | `/api/v1/bi/dashboard-widgets/:id` | execreports:e | generated | — | **0** |

@@ -17,7 +17,16 @@ const rbacSrc = read('src/data/generated/rbac.ts')
 const SCREEN_MODULE = pickObject(rbacSrc, 'SCREEN_MODULE')
 const RBAC_UNGATED = pickArray(rbacSrc, 'RBAC_UNGATED')
 const routes = read('src/routes/index.tsx')
-const SIGNED_IN_ONLY = new Set([]) // decided allowlist goes here
+// S3-2 decided allowlist — must match SIGNED_IN_ONLY in src/data/rbac.ts.
+const SIGNED_IN_ONLY = new Set([
+  'FlowSpec', 'Index', 'RBACSpec',
+  'UI.ActivityFeed', 'UI.AdvancedFilters', 'UI.Attachments', 'UI.CalendarView',
+  'UI.CardView', 'UI.Charts', 'UI.Comments', 'UI.EmptyStates', 'UI.ExportCenter',
+  'UI.FormValidation', 'UI.ImportCenter', 'UI.KanbanView', 'UI.ListView',
+  'UI.LoadingStates', 'UI.MapView', 'UI.MediaGallery', 'UI.Messages',
+  'UI.Modals.Actions', 'UI.Modals.Capture', 'UI.Modals.CRUD', 'UI.Modals.Data',
+  'UI.Modals.Lifecycle', 'UI.Modals.Status', 'UI.TableView', 'UI.TimelineView',
+])
 const ungated = new Set()
 const ps = routes.indexOf('const PUBLIC_SCREENS'); if (ps < 0) throw new Error('PUBLIC_SCREENS not found')
 for (const m of routes.slice(ps, routes.indexOf('\n}\n', ps)).matchAll(/^\s+([A-Za-z0-9]+)[:,]/gm)) ungated.add(m[1])

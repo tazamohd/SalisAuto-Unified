@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 33 screens, 37 API endpoints and 1 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 42 screens, 37 API endpoints and 1 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -88,7 +88,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customer/reviews/bulk-update` | portalcustomer:e | generated | — | **0** |
 | GET | `/api/v1/customer/reviews/export` | portalcustomer:x | generated | — | **0** |
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | **0** |
+| GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/suppliers` | portalsupplier:v | generated | — | 1 |
 | GET | `/api/v1/portal/suppliers/:id` | portalsupplier:v | generated | — | **0** |
@@ -136,6 +136,8 @@ stateDiagram-v2
 | D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | yes | verified | yes |
 | D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | verified | yes |
+| D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
+| D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
 | D-ProcurementPortal | `/procurement-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-ProcurementPortal.Requisitions | `/procurement-portal/requisitions` | portal | yes | yes | yes | yes | verified | yes |
 | D-SupplierPortal | `/supplier-portal` | portal | yes | yes | yes | yes | verified | yes |
@@ -144,8 +146,12 @@ stateDiagram-v2
 | D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | verified | yes |
 | F-070 | `/vendor-supplier-portal` | app | yes | yes | yes | yes | verified | yes |
 | F-095 | `/technician-portal-profile` | app | yes | yes | yes | — | verified | yes |
+| F-103 | `/technician-app-home` | app | yes | yes | yes | yes | verified | yes |
+| F-106 | `/technician-app-lookup` | app | yes | yes | yes | yes | verified | yes |
 | F-107 | `/technician-app-profile` | app | yes | yes | yes | — | verified | yes |
 | F-108 | `/client-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-110 | `/client-portal-appointments` | app | yes | yes | yes | yes | verified | yes |
 | F-111 | `/client-portal-invoices` | app | yes | yes | yes | yes | verified | yes |
 | F-112 | `/client-portal-profile` | app | yes | yes | yes | yes | verified | yes |
 | F-113 | `/client-portal-service-history` | app | yes | yes | yes | yes | verified | yes |
@@ -155,13 +161,17 @@ stateDiagram-v2
 | F-118 | `/customer-app-booking` | app | yes | yes | yes | yes | verified | yes |
 | F-119 | `/customer-app-vehicles` | app | yes | yes | yes | yes | verified | yes |
 | F-120 | `/customer-app-payments` | app | yes | yes | yes | yes | verified | yes |
+| F-123 | `/portal-appointments` | app | yes | yes | yes | yes | verified | yes |
+| F-124 | `/portal-invoices` | app | yes | yes | yes | yes | verified | yes |
+| F-125 | `/portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **1 of 33 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **25 of 37 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **3 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **24 of 37 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
+- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

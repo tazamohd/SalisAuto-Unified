@@ -247,27 +247,27 @@
   },
   "byModule": {
     "ungated": {
+      "total": 16,
+      "rendered": 16,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 16,
+      "dataBacked": 0
+    },
+    "settings": {
+      "total": 13,
+      "rendered": 13,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 13,
+      "dataBacked": 11
+    },
+    "ai": {
       "total": 18,
       "rendered": 18,
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 18,
-      "dataBacked": 0
-    },
-    "settings": {
-      "total": 10,
-      "rendered": 10,
-      "placeholder": 0,
-      "mobileOwed": 0,
-      "e2e": 10,
-      "dataBacked": 10
-    },
-    "ai": {
-      "total": 12,
-      "rendered": 12,
-      "placeholder": 0,
-      "mobileOwed": 0,
-      "e2e": 12,
       "dataBacked": 8
     },
     "aiadmin": {
@@ -279,12 +279,12 @@
       "dataBacked": 6
     },
     "appointments": {
-      "total": 7,
-      "rendered": 7,
+      "total": 5,
+      "rendered": 5,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 7,
-      "dataBacked": 7
+      "e2e": 5,
+      "dataBacked": 5
     },
     "approvals": {
       "total": 1,
@@ -311,12 +311,12 @@
       "dataBacked": 4
     },
     "accounting": {
-      "total": 30,
-      "rendered": 30,
+      "total": 31,
+      "rendered": 31,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 30,
-      "dataBacked": 30
+      "e2e": 31,
+      "dataBacked": 31
     },
     "execreports": {
       "total": 10,
@@ -327,11 +327,11 @@
       "dataBacked": 10
     },
     "admin": {
-      "total": 12,
-      "rendered": 12,
+      "total": 16,
+      "rendered": 16,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 12,
+      "e2e": 16,
       "dataBacked": 12
     },
     "callcenter": {
@@ -343,20 +343,20 @@
       "dataBacked": 4
     },
     "crm": {
-      "total": 20,
-      "rendered": 20,
+      "total": 25,
+      "rendered": 25,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 20,
+      "e2e": 25,
       "dataBacked": 20
     },
     "portalcustomer": {
-      "total": 23,
-      "rendered": 23,
+      "total": 30,
+      "rendered": 30,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 23,
-      "dataBacked": 22
+      "e2e": 30,
+      "dataBacked": 27
     },
     "estimates": {
       "total": 9,
@@ -399,14 +399,22 @@
       "dataBacked": 11
     },
     "jobcards": {
-      "total": 33,
-      "rendered": 33,
+      "total": 34,
+      "rendered": 34,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 33,
-      "dataBacked": 33
+      "e2e": 34,
+      "dataBacked": 30
     },
     "vehicles": {
+      "total": 16,
+      "rendered": 16,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 16,
+      "dataBacked": 12
+    },
+    "inventory": {
       "total": 13,
       "rendered": 13,
       "placeholder": 0,
@@ -414,21 +422,13 @@
       "e2e": 13,
       "dataBacked": 13
     },
-    "inventory": {
-      "total": 15,
-      "rendered": 15,
-      "placeholder": 0,
-      "mobileOwed": 0,
-      "e2e": 15,
-      "dataBacked": 15
-    },
     "invoices": {
-      "total": 8,
-      "rendered": 8,
+      "total": 6,
+      "rendered": 6,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 8,
-      "dataBacked": 8
+      "e2e": 6,
+      "dataBacked": 6
     },
     "kiosk": {
       "total": 1,
@@ -439,12 +439,12 @@
       "dataBacked": 1
     },
     "network": {
-      "total": 12,
-      "rendered": 12,
+      "total": 11,
+      "rendered": 11,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 12,
-      "dataBacked": 12
+      "e2e": 11,
+      "dataBacked": 11
     },
     "payments": {
       "total": 2,
@@ -463,12 +463,12 @@
       "dataBacked": 2
     },
     "procurement": {
-      "total": 12,
-      "rendered": 12,
+      "total": 14,
+      "rendered": 14,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 12,
-      "dataBacked": 12
+      "e2e": 14,
+      "dataBacked": 14
     },
     "portalsupplier": {
       "total": 3,
@@ -479,20 +479,20 @@
       "dataBacked": 3
     },
     "technicians": {
-      "total": 9,
-      "rendered": 9,
+      "total": 10,
+      "rendered": 10,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 9,
-      "dataBacked": 9
+      "e2e": 10,
+      "dataBacked": 10
     },
     "portaltech": {
-      "total": 4,
-      "rendered": 4,
+      "total": 6,
+      "rendered": 6,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 4,
-      "dataBacked": 4
+      "e2e": 6,
+      "dataBacked": 6
     },
     "timeclock": {
       "total": 3,

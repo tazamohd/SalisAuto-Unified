@@ -8,7 +8,7 @@
 
 # Known limitations
 
-**Sources as of:** 2026-10-02
+**Sources as of:** 2026-10-03
 
 Properties of the system as it stands. Each is a deliberate position or a known gap — none is a defect report, and none is speculation.
 
@@ -19,6 +19,6 @@ Properties of the system as it stands. Each is a deliberate position or a known 
 | L-03 | 38 of 77 lifecycles declare states but no legal transitions | An illegal status move is refused only where a handler happens to check | `packages/contract/src/entities/*.ts` |
 | L-04 | Only 431 of 431 screens are tablet-verified | Tablet is the primary device on a workshop floor; layout regressions would not be caught | `project-control/STATUS.json` |
 | L-05 | Requirements are reverse-engineered from the implementation | The set cannot answer whether the system does what the business asked for | `docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md` |
-| L-06 | 858 endpoints have no test matched to them by path | Over-reports (helpers and golden paths do not match), but the write endpoints among them are real exposure | `project-control/API_REGISTRY.json` |
+| L-06 | 592 endpoints have no test matched to them by normalised path | Over-reports (golden paths and path-hiding wrappers do not match), but the write endpoints among them are real exposure | `project-control/API_REGISTRY.json` |
 | L-07 | Market, pricing and financial figures are unsourced | Anything in those sections is marked `RESEARCH_REQUIRED` and must not be quoted | `docs/02_MARKET_BUSINESS_RESEARCH/` |
 | L-08 | ZATCA and privacy material states system behaviour, not legal sufficiency | Compliance conclusions are marked `LEGAL_REVIEW_REQUIRED` | `docs/26_LEGAL_COMPLIANCE/` |

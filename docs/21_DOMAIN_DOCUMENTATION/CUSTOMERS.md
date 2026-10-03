@@ -58,8 +58,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customer/ltv` | customers:v | generated | — | **0** |
-| POST | `/api/v1/customer/ltv` | customers:c | generated | — | **0** |
+| GET | `/api/v1/customer/ltv` | customers:v | generated | — | 1 |
+| POST | `/api/v1/customer/ltv` | customers:c | generated | — | 1 |
 | DELETE | `/api/v1/customer/ltv/:id` | customers:d | generated | — | **0** |
 | GET | `/api/v1/customer/ltv/:id` | customers:v | generated | — | **0** |
 | PATCH | `/api/v1/customer/ltv/:id` | customers:e | generated | — | **0** |
@@ -67,23 +67,23 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customer/ltv/bulk-delete` | customers:d | generated | — | **0** |
 | POST | `/api/v1/customer/ltv/bulk-update` | customers:e | generated | — | **0** |
 | GET | `/api/v1/customer/ltv/export` | customers:x | generated | — | **0** |
-| GET | `/api/v1/customers` | customers:v | generated | — | 18 |
+| GET | `/api/v1/customers` | customers:v | generated | — | 19 |
 | POST | `/api/v1/customers` | customers:c | generated | — | 18 |
-| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 1 |
-| GET | `/api/v1/customers/:id` | customers:v | generated | — | 1 |
-| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 1 |
+| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 6 |
+| GET | `/api/v1/customers/:id` | customers:v | generated | — | 8 |
+| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 4 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | **0** |
-| POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 1 |
-| POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customers/export` | customers:x | generated | — | 3 |
-| GET | `/api/v1/fleets` | customers:v | generated | — | 2 |
+| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 1 |
+| POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 2 |
+| POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | 1 |
+| GET | `/api/v1/customers/export` | customers:x | generated | — | 8 |
+| GET | `/api/v1/fleets` | customers:v | generated | — | 3 |
 | POST | `/api/v1/fleets` | customers:c | generated | — | 2 |
 | DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | **0** |
 | GET | `/api/v1/fleets/:id` | customers:v | generated | — | **0** |
-| PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | **0** |
+| PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | 1 |
 | GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | **0** |
+| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 2 |
 | POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | **0** |
 | POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | **0** |
 | GET | `/api/v1/fleets/export` | customers:x | generated | — | **0** |
@@ -124,7 +124,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **20 of 29 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **14 of 29 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
