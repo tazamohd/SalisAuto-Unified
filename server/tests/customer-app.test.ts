@@ -590,3 +590,65 @@ describe('marketplace', () => {
     expect((await call(app, 'GET', '/customer-app/marketplace', await token('technician'))).statusCode).toBe(403)
   })
 })
+
+/* ═══════════════════════════════════════════════════════════ insurance */
+
+describe('insurance: the customer sees only their own cover, claims and incidents', () => {
+  interface Overview {
+    policies: { policyNumber: string; insurer: string; status: string }[]
+    claims: { claimNumber: string; status: string; incidentType: string }[]
+    incidents: { incidentNumber: string; incidentType: string; faultStatus: string }[]
+    canFileClaim: boolean
+  }
+
+  it("Ahmed's overview carries his seeded policy, claim and incident, and never offers filing", async () => {
+    const res = await call(app, 'GET', '/customer-app/insurance', await ahmedToken())
+    expect(res.statusCode, res.body).toBe(200)
+    const body = res.json() as Overview
+    expect(body.policies.map((p) => p.policyNumber)).toEqual(['INS-POL-0001'])
+    expect(body.policies[0]?.insurer).toBe('Tawuniya')
+    expect(body.policies[0]?.status).toBe('active')
+    expect(body.claims.map((c) => c.claimNumber)).toEqual(['INS-CLM-0001'])
+    expect(body.claims[0]?.status).toBe('submitted')
+    expect(body.claims[0]?.incidentType).toBe('collision')
+    expect(body.incidents.map((i) => i.incidentNumber)).toEqual(['INS-INC-0001'])
+    expect(body.incidents[0]?.faultStatus).toBe('own_fault')
+    /* The customer role holds no `insurance:c` (F-034): filing is a workshop
+     * act, and the overview says so rather than offering a control that 403s. */
+    expect(body.canFileClaim).toBe(false)
+  })
+
+  it("Fatima's overview carries her own policy and claim, and none of Ahmed's", async () => {
+    const res = await call(app, 'GET', '/customer-app/insurance', await fatimaToken())
+    expect(res.statusCode, res.body).toBe(200)
+    const body = res.json() as Overview
+    expect(body.policies.map((p) => p.policyNumber)).toEqual(['INS-POL-0002'])
+    expect(body.claims.map((c) => c.claimNumber)).toEqual(['INS-CLM-0002'])
+    expect(body.claims[0]?.status).toBe('approved')
+    /* Ahmed's incident is his alone; Fatima's claim has no incident link. */
+    expect(body.incidents).toEqual([])
+    expect(res.body).not.toContain('INS-POL-0001')
+    expect(res.body).not.toContain('INS-CLM-0001')
+    expect(res.body).not.toContain('INS-INC-0001')
+  })
+
+  it('is refused to staff holding portalcustomer:v without a self scope', async () => {
+    /* Owner, manager and the demo test account all hold portalcustomer grants;
+     * none of them is a self-scoped customer account, so none may read this. */
+    for (const role of ['owner', 'manager', 'test'] as const) {
+      const res = await call(app, 'GET', '/customer-app/insurance', await token(role))
+      expect(res.statusCode, `${role}: ${res.body}`).toBe(403)
+    }
+  })
+
+  it('is refused to a customer account with no customer-record link', async () => {
+    const res = await call(app, 'GET', '/customer-app/insurance', await token('customer'))
+    expect(res.statusCode, res.body).toBe(403)
+    const body = res.json() as { error: { message: string } }
+    expect(body.error.message).toMatch(/not linked to a customer record/i)
+  })
+
+  it('is refused to a role without the customer-portal grant at all', async () => {
+    expect((await call(app, 'GET', '/customer-app/insurance', await token('technician'))).statusCode).toBe(403)
+  })
+})

@@ -1,5 +1,6 @@
-/** The customer app's own endpoints (BLK-013): the wallet's saved payment
- *  methods, the customer inbox, and the marketplace catalogue.
+/** The customer app's own endpoints (BLK-013, NS7 portal): the wallet's saved
+ *  payment methods, the customer inbox, the marketplace catalogue, and the
+ *  customer's own insurance cover, claims and incidents.
  *
  *  Orders has no route here on purpose: a customer's job cards, estimates and
  *  invoices are already served by the `jobs` / `estimates` / `invoices`
@@ -8,14 +9,17 @@
  *
  *  **Who may call what.**
  *
- *   - Wallet and inbox are the customer's own and nobody else's. Both require
- *     `portalcustomer:v` *and* the `self` scope — a member of staff holding
- *     `portalcustomer:v` (owner, manager, advisor, front desk, call centre,
- *     super admin) is refused with 403, not served an empty list: their scope
- *     is not narrowed by a customer, so RLS alone would hand them *every*
- *     customer's inbox. The payment-token table additionally refuses every
- *     non-self scope at the database (`r_holder_only`), so a later route that
- *     forgot this check still could not read a token reference.
+ *   - Wallet, inbox and insurance are the customer's own and nobody else's. All
+ *     three require `portalcustomer:v` *and* the `self` scope — a member of
+ *     staff holding `portalcustomer:v` (owner, manager, advisor, front desk,
+ *     call centre, super admin) is refused with 403, not served an empty list:
+ *     their scope is not narrowed by a customer, so RLS alone would hand them
+ *     *every* customer's inbox. The payment-token table additionally refuses
+ *     every non-self scope at the database (`r_holder_only`), so a later route
+ *     that forgot this check still could not read a token reference. Insurance
+ *     narrows under `r_self` (`insurance_policies.customer_id`, and claims and
+ *     incidents through 0062), so this route restates the customer filter in
+ *     SQL the same way the marketplace restates its visibility predicates.
  *   - Filing a notification into a customer's inbox is a staff act, gated on
  *     `crm:c` — messaging a customer is customer-relationship work, and the
  *     roles holding it (owner, manager, advisor, call centre) are the ones who
@@ -30,9 +34,12 @@
  *  different capability), so the wallet reports `balanceTracked: false` rather
  *  than a zero. Checkout and payment: the marketplace browses real catalogue
  *  rows, and booking a service goes through the existing, real appointment flow
- *  — there is no cart, order or charge, so none is faked here.
+ *  — there is no cart, order or charge, so none is faked here. Filing an
+ *  insurance claim from the portal: the customer role holds no `insurance:c`
+ *  (F-034), so the overview reports `canFileClaim: false` and the screen shows
+ *  no control rather than one that would 403.
  */
-import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import {
@@ -47,7 +54,17 @@ import {
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { cannedJobs, customerNotifications, customers, parts, paymentTokens, services } from '../db/schema'
+import {
+  cannedJobs,
+  customerNotifications,
+  customers,
+  insuranceClaims,
+  insuranceIncidents,
+  insurancePolicies,
+  parts,
+  paymentTokens,
+  services,
+} from '../db/schema'
 import { withTenant, type Principal } from '../db/tenant'
 import { ApiError, badRequest, forbidden, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -549,4 +566,137 @@ export function registerCustomerAppRoutes(app: FastifyInstance, deps: CustomerAp
   }
   visibility('parts', 'inventory', 'part')
   visibility('canned-jobs', 'estimates', 'canned_job')
+
+  /* ──────────────────────────────────────────────── insurance (NS7 portal) */
+
+  app.get('/customer-app/insurance', async (request) => {
+    const principal = principalOf(request)
+    requireCustomer(principal, 'Insurance cover, claims and incidents')
+    const customerId = requireLinkedCustomer(principal)
+    return withTenant(deps.db, principal, async (tx) => {
+      /* `insurance_policies` already narrows under `r_self`
+       * (`customer_id = app_customer()`, 0014). Claims and incidents take the
+       * same bargain from `0062_ns7_portal_self_scope.sql`: incidents through
+       * their own `customer_id`, claims through the policy they sit on. The
+       * filters below are defence in depth over that policy, the same way the
+       * marketplace restates its visibility predicates — RLS narrows the
+       * caller, and this route never trusts it to pick the right customer. */
+      const policyRows = await tx
+        .select({
+          id: insurancePolicies.id,
+          policyNumber: insurancePolicies.policyNumber,
+          insurer: insurancePolicies.insurer,
+          type: insurancePolicies.type,
+          holderName: insurancePolicies.holderName,
+          vehicleId: insurancePolicies.vehicleId,
+          vehicleLabel: insurancePolicies.vehicleLabel,
+          coverageHalalas: insurancePolicies.coverageHalalas,
+          startDate: insurancePolicies.startDate,
+          endDate: insurancePolicies.endDate,
+          status: insurancePolicies.status,
+        })
+        .from(insurancePolicies)
+        .where(and(eq(insurancePolicies.customerId, customerId), isNull(insurancePolicies.deletedAt)))
+        .orderBy(desc(insurancePolicies.startDate))
+
+      const incidentRows = await tx
+        .select({
+          id: insuranceIncidents.id,
+          incidentNumber: insuranceIncidents.incidentNumber,
+          occurredAt: insuranceIncidents.occurredAt,
+          location: insuranceIncidents.location,
+          city: insuranceIncidents.city,
+          description: insuranceIncidents.description,
+          incidentType: insuranceIncidents.incidentType,
+          faultStatus: insuranceIncidents.faultStatus,
+          reportSource: insuranceIncidents.reportSource,
+          reportReference: insuranceIncidents.reportReference,
+        })
+        .from(insuranceIncidents)
+        .where(and(eq(insuranceIncidents.customerId, customerId), isNull(insuranceIncidents.deletedAt)))
+        .orderBy(desc(insuranceIncidents.occurredAt))
+
+      /* Claims carry no `customerId`. They reach this account only through a
+       * stored link: the policy they sit on, or the incident they name. A text
+       * match on the denormalised `policyNumber` is not a link the portal can
+       * trust, so a claim with neither is not shown here. */
+      const policyIds = policyRows.map((row) => row.id)
+      const incidentIds = incidentRows.map((row) => row.id)
+      const links = [
+        policyIds.length > 0 ? inArray(insuranceClaims.policyId, policyIds) : null,
+        incidentIds.length > 0 ? inArray(insuranceClaims.incidentId, incidentIds) : null,
+      ].filter((clause): clause is NonNullable<typeof clause> => clause !== null)
+
+      const claimRows =
+        links.length === 0
+          ? []
+          : await tx
+              .select({
+                id: insuranceClaims.id,
+                claimNumber: insuranceClaims.claimNumber,
+                policyNumber: insuranceClaims.policyNumber,
+                vehicleLabel: insuranceClaims.vehicleLabel,
+                amountClaimedHalalas: insuranceClaims.amountClaimedHalalas,
+                amountApprovedHalalas: insuranceClaims.amountApprovedHalalas,
+                status: insuranceClaims.status,
+                incidentDate: insuranceClaims.incidentDate,
+                description: insuranceClaims.description,
+                incidentType: insuranceClaims.incidentType,
+                faultStatus: insuranceClaims.faultStatus,
+                coverageStatus: insuranceClaims.coverageStatus,
+                nextAction: insuranceClaims.nextAction,
+                nextUpdateDue: insuranceClaims.nextUpdateDue,
+              })
+              .from(insuranceClaims)
+              .where(and(isNull(insuranceClaims.deletedAt), or(...links)))
+              .orderBy(desc(insuranceClaims.incidentDate))
+
+      return {
+        policies: policyRows.map((row) => ({
+          id: row.id,
+          policyNumber: row.policyNumber,
+          insurer: row.insurer,
+          type: row.type,
+          holder: row.holderName,
+          vehicleId: row.vehicleId,
+          vehicleLabel: row.vehicleLabel,
+          coverageHalalas: Number(row.coverageHalalas),
+          startDate: row.startDate,
+          endDate: row.endDate,
+          status: row.status,
+        })),
+        claims: claimRows.map((row) => ({
+          id: row.id,
+          claimNumber: row.claimNumber,
+          policyNumber: row.policyNumber,
+          vehicleLabel: row.vehicleLabel,
+          amountClaimedHalalas: Number(row.amountClaimedHalalas),
+          amountApprovedHalalas: row.amountApprovedHalalas == null ? null : Number(row.amountApprovedHalalas),
+          status: row.status,
+          incidentDate: row.incidentDate,
+          description: row.description,
+          incidentType: row.incidentType,
+          faultStatus: row.faultStatus,
+          coverageStatus: row.coverageStatus,
+          nextAction: row.nextAction,
+          nextUpdateDue: row.nextUpdateDue ? new Date(row.nextUpdateDue).toISOString() : null,
+        })),
+        incidents: incidentRows.map((row) => ({
+          id: row.id,
+          incidentNumber: row.incidentNumber,
+          occurredAt: new Date(row.occurredAt).toISOString(),
+          location: row.location,
+          city: row.city,
+          description: row.description,
+          incidentType: row.incidentType,
+          faultStatus: row.faultStatus,
+          reportSource: row.reportSource,
+          reportReference: row.reportReference,
+        })),
+        /* Filing is a workshop act: the customer role holds no `insurance:c`
+         * in the RBAC matrix (F-034), so this surface never offers the control. */
+        canFileClaim: false,
+      }
+    })
+  })
 }

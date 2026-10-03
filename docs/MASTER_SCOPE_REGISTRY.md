@@ -34,7 +34,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
 | crud create | 55 |
-| crud read | 252 |
+| crud read | 251 |
 | crud update | 53 |
 | crud delete | 38 |
 | unregistered designs | 0 |
