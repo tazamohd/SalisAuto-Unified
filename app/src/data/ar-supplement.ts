@@ -18,6 +18,13 @@
 // literal somewhere in src (ar-coverage.test.ts), so the file cannot rot.
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Notification event titles (server/src/notify/events.ts), 2026-10 ──
+  // Stored once in English on the row; NotificationCenter renders t(title).
+  "Job ready for delivery": "أمر عمل جاهز للتسليم",
+  "Customer approved an estimate": "وافق العميل على عرض سعر",
+  "Invoice paid in full": "سُددت الفاتورة بالكامل",
+  "Part at or below its reorder point": "قطعة عند حد إعادة الطلب أو دونه",
+
   // ── Privacy Policy v1.3: location, map tiles, ZATCA e-invoicing (2026-10) ──
   // Clause text reaches t() by variable through LegalDocument.
   "Finding a garage near you":

@@ -67,6 +67,7 @@ import { redact, requireApproval, requirePermission } from '../security/permissi
 import { count, meta, sarString } from '../present'
 import { assertTransition } from '../writers'
 import { presentRow, type RouteDeps } from './collections'
+import { events } from '../notify/events'
 import { pihOf, v1Hash } from '../zatca/chain'
 import { ZatcaService, creditNoteDocument, invoiceDocument, profileFor } from '../zatca/service'
 import { ZatcaTotalsError } from '../zatca/ubl'
@@ -819,6 +820,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
      * body 400 → key 400, the same order as procurement's receive route. A
      * payment without a key is one a timed-out retry can take twice. */
     const key = idempotencyKeyOf(request, 'Recording a payment')
+    /* Set only when this call — not a replay of it — settled the balance. */
+    let paidInFull = null as { code: string; branchId: string | null } | null
 
     const result = await withTenant(deps.db, principal, async (tx) =>
       once(
@@ -834,6 +837,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             note: input.note,
             via: 'payment',
           })
+          const invoice = settled.invoice as { status?: string; code?: string; branchId?: string | null } | null
+          if (invoice?.status === 'paid' && invoice.code) {
+            paidInFull = { code: invoice.code, branchId: invoice.branchId ?? null }
+          }
           return {
             payment: presentRow(PAYMENTS(), principal, settled.payment as Record<string, unknown>),
             invoice: settled.invoice
@@ -844,6 +851,14 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       ),
     )
 
+    if (paidInFull) {
+      const { code, branchId } = paidInFull
+      await deps.notifier?.emit(
+        { orgId: principal.orgId, branchId, actorUserId: principal.userId },
+        events.invoicePaid(code),
+        metaOf(request),
+      )
+    }
     reply.code(result.status)
     return result.body
   })
