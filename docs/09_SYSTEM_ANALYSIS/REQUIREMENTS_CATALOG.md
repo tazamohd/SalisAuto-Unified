@@ -20,7 +20,7 @@ This is a catalogue of **requirements as built**. Every entry is derived from so
 
 It answers: *what does this system guarantee, and what proves it.* That is the question an auditor, a new engineer and a release gate ask.
 
-It does **not** answer: *what did the business ask for, and did we build it.* The evidence for the first half of that question — elicited, numbered, stakeholder-signed requirements — is not in this workspace. The eight documents under `docs/requirements/functional/` are domain narratives with a document ID each, not itemised requirements. Closing that gap needs a business analyst and a stakeholder, not a generator, and the gap report records it as an open item rather than filling it in.
+It does **not** answer: *what did the business ask for, and did we build it.* That question is answered separately by the elicited baseline in `project-control/REQUIREMENTS_BASELINE.json` — Approved PRD `SA-REQ-PRD-001` and SRS `SA-REQ-SRS-001` traced unit-by-unit to capabilities, golden paths and tests, with disposition marks for deferred exclusions and accepted gaps. The eight documents under `docs/requirements/functional/` remain domain narratives with a document ID each, not itemised requirements; the approval gate is the PRD/SRS pair, not those drafts.
 
 ## Identifier scheme
 
@@ -49,7 +49,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-GOVERNANCE-001 | The system provides approvals and governance through 2 screens and 7 API endpoints, gated by the `approvals`, `audit` permission modules. | CAP-GOVERNANCE | 7 | 2 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PORTALS-001 | The system provides portals and channels through 42 screens and 37 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules. | CAP-PORTALS | 37 | 42 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-AI-001 | The system provides ai and automation through 24 screens and 54 API endpoints, gated by the `ai`, `aiadmin` permission modules. | CAP-AI | 54 | 24 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-PLATFORM-001 | The system provides administration and platform through 77 screens and 208 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 208 | 77 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-PLATFORM-001 | The system provides administration and platform through 77 screens and 210 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 210 | 77 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-IDENTITY-001 | The system provides identity and access through 19 screens and 29 API endpoints, gated by the `auth` permission module. | CAP-IDENTITY | 29 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-WEBSITE-001 | The system provides public website and acquisition through 40 screens and 0 API endpoints, gated by the domain permission modules. | CAP-WEBSITE | — | 40 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERAPP-001 | The system provides customer mobile application through 0 screens and 0 API endpoints, gated by the domain permission modules. | CAP-CUSTOMERAPP | — | — | `project-control/CAPABILITY_REGISTRY.json` |

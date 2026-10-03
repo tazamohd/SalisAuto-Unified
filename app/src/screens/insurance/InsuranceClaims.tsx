@@ -505,7 +505,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
                   {caseSummary.timeline.map((event, index) => (
                     <li
                       key={(event._id as string | undefined) ?? `${index}`}
-                      className="flex flex-col gap-0.5 border-l-2 border-border pl-2.5"
+                      className="flex flex-col gap-0.5 border-s-2 border-border ps-2.5"
                     >
                       <span className="text-[12px] font-semibold text-heading">
                         {t(String(event.eventType ?? '').replace(/_/g, ' '))}
