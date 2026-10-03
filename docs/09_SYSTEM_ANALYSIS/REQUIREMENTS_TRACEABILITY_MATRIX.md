@@ -41,7 +41,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 54 | 6 | 24 | 0 | 5 |
 | OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 20 | 209 | 14 | 77 | 0 | 39 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 29 | 0 | 19 | 0 | 16 |
-| OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 39 | 0 | **0** |
+| OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 40 | 0 | **0** |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 0 | 0 | 0 | 0 | **0** |
 | OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 22 | 0 | **0** |
 
@@ -66,7 +66,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 | Capability | Endpoints | Screens |
 | --- | --- | --- |
-| CAP-WEBSITE | 0 | 39 |
+| CAP-WEBSITE | 0 | 40 |
 | CAP-CUSTOMERAPP | 0 | 0 |
 | CAP-DESIGNSYSTEM | 0 | 22 |
 

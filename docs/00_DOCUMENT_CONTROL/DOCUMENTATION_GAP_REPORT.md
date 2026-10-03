@@ -26,13 +26,13 @@ This report exists to be read before anything else in the set is relied on. It i
 | Endpoints with a linked test | 588 of 1180 |
 | Business rules documented | 53, each naming its enforcing function |
 | Lifecycles with a declared transition table | 39 of 77 |
-| Screens registered and mapped to a capability | 430 of 430 |
-| Screens wired to the live API | 301 of 430 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 0 of 430 |
+| Screens registered and mapped to a capability | 431 of 431 |
+| Screens wired to the live API | 302 of 431 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 0 of 431 |
 | Test suites catalogued | 425 containing 4300 cases |
 | Capabilities with no linked test suite | 3 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
-| Direct contradictions between registers | 2 |
+| Direct contradictions between registers | 0 |
 
 ## What is not verified
 
@@ -73,9 +73,9 @@ The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, the 
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 129 of 430 screens are not wired to the live API
+### 5. 129 of 431 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 430 of 430 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 431 of 431 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -110,7 +110,7 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-10-03; 4 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-03; 4 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
@@ -119,14 +119,7 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/DEPENDENCIES.json` | 2026-09-25 | 8 |
 | `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 7 |
 
-Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
-
-| Claim | Current reality |
-| --- | --- |
-| RELEASE_GATES.json gate RB-01 quotes 1 open blockers | BLOCKERS.json currently holds 0 |
-| RELEASE_GATES.json gate RB-02 quotes 1 open blockers | BLOCKERS.json currently holds 0 |
-
-A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
+_No cross-register contradictions detected._
 
 ## Gaps in the documentation itself
 

@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 430,
-    "screensTotal": 430,
+    "screensMapped": 431,
+    "screensTotal": 431,
     "endpointsMapped": 1180,
     "endpointsTotal": 1180
   },
@@ -2272,7 +2272,7 @@
       "objectiveName": "Retain customers",
       "endpointCount": 0,
       "endpoints": [],
-      "screenCount": 39,
+      "screenCount": 40,
       "screens": [
         "D-PublicPortal.About",
         "D-PublicPortal.Accounting",
@@ -2289,6 +2289,7 @@
         "D-PublicPortal.DealsOffers",
         "D-PublicPortal.FAQ",
         "D-PublicPortal.Features",
+        "D-PublicPortal.FindGarage",
         "D-PublicPortal.Fleet",
         "D-PublicPortal.GettingStarted",
         "D-PublicPortal.Industries",
@@ -2314,7 +2315,7 @@
         "D-PublicPortal.TechnicianPortal",
         "D-PublicPortal.Workshop"
       ],
-      "dataBackedScreens": 0,
+      "dataBackedScreens": 1,
       "entities": [],
       "rules": [],
       "roles": [],

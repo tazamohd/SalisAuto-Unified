@@ -6562,7 +6562,7 @@
         "TrialBalance — trialBalance accounts",
         "BalanceSheet — trialBalance accounts",
         "IncomeStatement — trialBalance accounts",
-        "CashFlowStatement — no activity classification exists",
+        "CashFlowStatement — activity classification",
         "BankReconciliation — bankStatements + match",
         "CustomReports — savedReports persistence"
       ],
@@ -6585,7 +6585,7 @@
         "fixture: names the gap, invents no line items",
         "live: Revenue and Expense sections are real accounts, totals are the server’s P&L",
         "fixture: names the gap, invents no line items",
-        "live: still names the gap — a live API does not create an activity classification",
+        "live: renders the served rows under their real activity classification",
         "fixture: honest that no statement source is connected",
         "live: renders the imported statement lines with a reconcile action",
         "fixture: honest that saved definitions need a server collection",
@@ -7092,7 +7092,7 @@
       "cases": [
         "lists every part on Overview, with the stock figures",
         "shows only the parts below their reorder point on Alerts, worst first",
-        "says outright that no auto-reorder rule can exist yet, rather than showing the parts table",
+        "points at the Parts Auto-Reorder screen, rather than showing the parts table",
         "names the panel the active tab controls, so it is reachable and announced",
         "keeps the search visible on every tab it still filters",
         "prices parts on Pricing, and explains a dataset that carries no cost",
@@ -7132,7 +7132,13 @@
         "shows the load failure with a retry rather than an empty table"
       ],
       "caseCount": 40,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-auto-reorder",
+          "norm": "parts-auto-reorder"
+        }
+      ],
       "touchesRoles": [
         "parts",
         "technician"

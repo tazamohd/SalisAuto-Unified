@@ -2545,6 +2545,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-PublicPortal.FindGarage",
+    "name": "PublicPortal.FindGarage",
+    "title": "PublicPortal · FindGarage",
+    "route": "/find-a-garage",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-PublicPortal.Fleet",
     "name": "PublicPortal.Fleet",
     "title": "PublicPortal · Fleet",
