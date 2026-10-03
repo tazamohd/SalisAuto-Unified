@@ -95,6 +95,7 @@ import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
 import { pushTransportFor, type PushTransport } from './notify/push'
 import { registerPushRoutes } from './routes/push'
+import { createNotifier } from './notify/events'
 import { createLocalMediaStore } from './storage/media'
 // ── BLK-013 wave 2 · pack AC ──
 import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
@@ -386,6 +387,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const messagingTransport = deps.messagingTransport ?? messagingTransportFor(integrationConfig)
   const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
+  const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
   const mediaStore = createLocalMediaStore(deps.env.MEDIA_STORAGE_DIR)
   /* ZATCA Phase 2. Constructed in every deployment; with ZATCA_MODE=off (the
    * default) it signs nothing and every onboarding route answers 503. */
@@ -618,7 +620,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* A credit note is issued and refunded at one URL whichever document it
        * corrects; one that reverses a debit note is served by the debit-note
        * router's handlers. */
-      registerInvoiceRoutes(api, { db: deps.db, zatca, debitReversal: debitReversalHandlers({ db: deps.db, zatca }) })
+      registerInvoiceRoutes(api, { db: deps.db, notifier, zatca, debitReversal: debitReversalHandlers({ db: deps.db, zatca }) })
       registerZatcaRoutes(api, { db: deps.db, zatca })
       registerDebitNoteRoutes(api, { db: deps.db, zatca })
       registerDebitReversalRoutes(api, { db: deps.db, zatca })
@@ -631,7 +633,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerSecurityRoutes(api, { db: deps.db, authConfig: auth.config })
       registerSubscriptionRoutes(api, { db: deps.db })
       registerEstimateRoutes(api, { db: deps.db })
-      registerWorkshopRoutes(api, { db: deps.db })
+      registerWorkshopRoutes(api, { db: deps.db, notifier })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       registerCannedJobRoutes(api, { db: deps.db })
@@ -642,8 +644,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
       registerObdRoutes(api, { db: deps.db, bridge: obdBridge, messaging: messagingTransport, push: pushTransport, config: integrationConfig })
-      registerEstimateOtpRoutes(api, { db: deps.db })
-      registerInventoryRoutes(api, { db: deps.db })
+      registerEstimateOtpRoutes(api, { db: deps.db, notifier })
+      registerInventoryRoutes(api, { db: deps.db, notifier })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })
