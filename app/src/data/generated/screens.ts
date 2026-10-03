@@ -3,7 +3,7 @@
 import type { ScreenMeta } from '../types'
 
 /** Every designed screen with its canonical route. Parsed from
- *  handoff/SCREEN_MAP.md — 228 screens. */
+ *  handoff/SCREEN_MAP.md — 229 screens. */
 export const SCREENS: readonly ScreenMeta[] = [
   {
     "name": "AccountLocked",
@@ -784,6 +784,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/public-portal/features",
     "hasMobile": false,
     "purpose": "Public website — Features overview"
+  },
+  {
+    "name": "PublicPortal.FindGarage",
+    "route": "/find-a-garage",
+    "hasMobile": false,
+    "purpose": "Public website — find a workshop on the map and register with it"
   },
   {
     "name": "PublicPortal.Fleet",
