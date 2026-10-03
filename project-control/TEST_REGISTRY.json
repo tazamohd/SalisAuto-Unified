@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 481,
-    "cases": 4845,
+    "suites": 482,
+    "cases": 4850,
     "byKind": {
       "INVENTORY_INTEGRITY": 279,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 310,
       "SECURITY": 276,
-      "UNIT_OR_API": 3376,
+      "UNIT_OR_API": 3381,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -9371,6 +9371,23 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-DEFAULT-SERVICES-TEST-TS",
+      "file": "app/tests/unit/default-services.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a new garage’s default services"
+      ],
+      "cases": [
+        "are the design’s service picker, icon for icon",
+        "cover every job-card service once",
+        "go to a garage and to no other kind of business"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-DERIVATIONS-TEST-TS",
       "file": "app/tests/unit/derivations.test.ts",
       "kind": "UNIT_OR_API",
@@ -11490,9 +11507,11 @@
         "records the kind on the organization, names it after the kind, and echoes it back",
         "is a garage when the form does not say, as every tenant before the column was",
         "takes every kind the contract names, with the given business name",
-        "refuses a kind the contract does not name"
+        "refuses a kind the contract does not name",
+        "opens a garage with the default services, so its first booking has a list to pick from",
+        "opens every other kind with no services — a parts store is not a workshop"
       ],
-      "caseCount": 23,
+      "caseCount": 25,
       "touches": [
         {
           "method": "POST",
@@ -11528,6 +11547,11 @@
           "method": "GET",
           "path": "/organization",
           "norm": "organization"
+        },
+        {
+          "method": "GET",
+          "path": "/services",
+          "norm": "services"
         }
       ],
       "touchesRoles": [

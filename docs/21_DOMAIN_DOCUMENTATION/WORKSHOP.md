@@ -213,7 +213,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/kb/procedures/export` | jobcards:x | generated | — | 1 |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/reports/workshop` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/services` | jobcards:v | generated | — | 2 |
+| GET | `/api/v1/services` | jobcards:v | generated | — | 3 |
 | GET | `/api/v1/services/:id` | jobcards:v | generated | — | 1 |
 | GET | `/api/v1/services/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/services/export` | jobcards:x | generated | — | 1 |
