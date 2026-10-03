@@ -27122,6 +27122,7 @@
       "dataSource": [
         "insurance/claims/summary",
         "insuranceClaims",
+        "insuranceIncidents",
         "insurancePolicies"
       ],
       "crud": {

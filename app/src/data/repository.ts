@@ -3136,6 +3136,15 @@ export interface InsuranceClaimSubmit {
   amountClaimedHalalas: number
   incidentDate: string
   description: string
+  /** NS7: optional join to a recorded incident. When present the server keeps
+   *  the claim's case fields consistent with that incident. */
+  incidentId?: string
+  incidentType?: string
+  faultStatus?: string
+  reportSource?: string
+  reportReference?: string
+  liabilityStatus?: string
+  coverageStatus?: string
 }
 
 export interface InsuranceClaimsApi {
