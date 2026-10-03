@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 7 screens, 45 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 10 screens, 45 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -170,6 +170,9 @@ stateDiagram-v2
 | D-Payments | `/payments` | app | yes | yes | yes | yes | verified | yes |
 | D-Receipts | `/receipts` | app | yes | yes | yes | yes | verified | yes |
 | F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
+| F-124 | `/portal-invoices` | app | yes | yes | yes | yes | verified | yes |
+| F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | verified | yes |
+| F-166 | `/sales-management` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

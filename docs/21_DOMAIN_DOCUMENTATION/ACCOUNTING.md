@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 126 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 31 screens, 126 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -259,8 +259,26 @@ stateDiagram-v2
 | D-FinancialStatements | `/financial-statements` | app | yes | yes | yes | yes | verified | yes |
 | D-JournalEntries | `/journal-entries` | app | yes | yes | yes | yes | verified | yes |
 | D-TaxManagement | `/tax-management` | app | yes | yes | yes | yes | verified | yes |
+| F-146 | `/general-ledger` | app | yes | yes | yes | yes | verified | yes |
+| F-148 | `/trial-balance` | app | yes | yes | yes | yes | verified | yes |
+| F-149 | `/balance-sheet` | app | yes | yes | yes | yes | verified | yes |
+| F-150 | `/income-statement` | app | yes | yes | yes | yes | verified | yes |
+| F-151 | `/cash-flow-statement` | app | yes | yes | yes | yes | verified | yes |
 | F-153 | `/accounts-payable` | app | yes | yes | yes | yes | verified | yes |
+| F-154 | `/bank-account-management` | app | yes | yes | yes | yes | verified | yes |
+| F-155 | `/budget-management` | app | yes | yes | yes | yes | verified | yes |
+| F-156 | `/capital-management` | app | yes | yes | yes | yes | verified | yes |
+| F-157 | `/assets-management` | app | yes | yes | yes | yes | verified | yes |
+| F-158 | `/liabilities-management` | app | yes | yes | yes | yes | verified | yes |
+| F-159 | `/equity-management` | app | yes | yes | yes | yes | verified | yes |
+| F-160 | `/retained-earnings` | app | yes | yes | yes | yes | verified | yes |
+| F-162 | `/loss-account` | app | yes | yes | yes | yes | verified | yes |
+| F-163 | `/partners-current-account` | app | yes | yes | yes | yes | verified | yes |
+| F-164 | `/expense-tracking` | app | yes | yes | yes | yes | verified | yes |
+| F-165 | `/expenses-management` | app | yes | yes | yes | yes | verified | yes |
+| F-168 | `/financial-settings` | app | yes | yes | yes | — | verified | yes |
 | F-169 | `/warranty-management` | app | yes | yes | yes | yes | verified | yes |
+| F-170 | `/contract-management` | app | yes | yes | yes | yes | verified | yes |
 | F-171 | `/insurance-claims` | app | yes | yes | yes | yes | verified | yes |
 | F-183 | `/zatca-settings` | app | yes | yes | yes | — | verified | yes |
 | F-184 | `/vat-settings` | app | yes | yes | yes | yes | verified | yes |

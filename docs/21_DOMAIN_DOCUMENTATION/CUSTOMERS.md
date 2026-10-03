@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 29 API endpoints and 2 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 29 API endpoints and 2 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -120,6 +120,7 @@ stateDiagram-v2
 | D-CustomerFeedback | `/customer-feedback` | app | yes | yes | yes | yes | verified | yes |
 | D-Customers | `/customers` | app | yes | yes | yes | yes | verified | yes |
 | F-004 | `/customers-list` | app | yes | yes | yes | yes | verified | yes |
+| F-011 | `/customer-ltv-analysis` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

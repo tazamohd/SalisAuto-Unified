@@ -838,6 +838,36 @@ export const PERMS: PermissionMatrix = {
 }
 
 /** Screens that bypass RBAC entirely (auth, errors, design reference). */
+// ── NO_RBAC_MODULE sweep ──
+// Hand-applied like the exception entries in this file's header: the last
+// 114 entries of SCREEN_MODULE below (from "CustomerApp.Appointments" on), and "Native.Android" / "Native.iOS" in
+// RBAC_UNGATED above. Before this, `canScreen` let every role — the customer
+// included — open each of these screens, because a screen with no module is
+// ungated. Each now carries the module the server already enforces on the
+// screen's own reads (the registry's `dataSource` for the screen, resolved
+// through `server/src/registry.ts`, or the bespoke route's
+// `requirePermission`: trial-balance and net-income-by-year on
+// `accounting:v`, invoices/summary on `invoices:v`, feedback-summary on
+// `crm:v`, quotation accept on `network`), so a role that could only have
+// reached a 403 no longer reaches the screen. Every mapping narrows; no cell
+// of PERMS moves.
+//
+// Customer-facing screens — CustomerApp.*, Client-Portal-* (whose feeds S2-5
+// moved onto `portalcustomer`, drizzle/0059) and Customer-App-* — map to
+// `portalcustomer`, the precedent of pack AH1, not to the operational module
+// they read: `canScreen` keeps a `self`-scoped role off every non-portal
+// module, so mapping them to `jobcards`/`invoices` would lock the customer
+// out of screens built for them. (Client-Portal-Appointments and
+// -Vehicles, mapped earlier to `appointments`/`vehicles`, are left as
+// they were.) Landing pages that read several operational modules
+// (Dashboard-Home, Welcome-Page, Dashboard-Main), and the per-user Profile /
+// Settings / Notifications screens, follow "Dashboard", "Profile" and
+// "NotificationCenter" onto `dashboard`, which every staff role holds.
+// Settings screens follow "Settings" onto `settings`; Role-Management follows
+// "UsersTeams" onto `admin`. The two Native.* pages render build-time
+// constants (native-build.ts), no row of any collection, so they join the
+// design-reference pages in RBAC_UNGATED.
+//
 export const RBAC_UNGATED: readonly string[] = [
   "Index",
   "RBACSpec",
@@ -854,7 +884,9 @@ export const RBAC_UNGATED: readonly string[] = [
   "AccountLocked",
   "Unauthorized",
   "PrivacyPolicy",
-  "TermsConditions"
+  "TermsConditions",
+  "Native.Android",
+  "Native.iOS"
 ]
 
 // ── BLK-013 pack S: accounts payable & refunds ──
@@ -1075,7 +1107,121 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-Profile": "portaltech",
   "Technician-App-Profile": "portaltech",
   "Staff-Scheduling": "technicians",
-  "Staff-Performance-Review": "dashboard"
+  "Staff-Performance-Review": "dashboard",
+  "CustomerApp.Appointments": "portalcustomer",
+  "CustomerApp.Garage": "portalcustomer",
+  "CustomerApp.Home": "portalcustomer",
+  "CustomerApp.Insurance": "portalcustomer",
+  "CustomerApp.Loans": "portalcustomer",
+  "CustomerApp.Profile": "portalcustomer",
+  "CustomerApp.ServiceTracking": "portalcustomer",
+  "PartsNetwork.Incoming": "network",
+  "PartsNetwork.Members": "network",
+  "PartsNetwork.Orders": "network",
+  "PartsNetwork.Quotations": "network",
+  "PartsNetwork.Requests": "network",
+  "PartsNetwork.SendRequest": "network",
+  "Dashboard-Home": "dashboard",
+  "Welcome-Page": "dashboard",
+  "Dashboard-Main": "dashboard",
+  "Customer-Reviews-Ratings": "crm",
+  "Customer-LTV-Analysis": "customers",
+  "Calendar": "appointments",
+  "Vehicles-List": "vehicles",
+  "Vehicle-Inspections": "jobcards",
+  "Vehicle-History": "jobcards",
+  "Quality-Control": "jobcards",
+  "Inventory-Management": "inventory",
+  "Parts-Availability": "inventory",
+  "Parts-Auto-Reorder": "inventory",
+  "Automated-Reordering": "inventory",
+  "Spare-Parts": "inventory",
+  "Barcode-Scanner": "inventory",
+  "Parts-Marketplace": "inventory",
+  "Dynamic-Pricing": "inventory",
+  "Intelligent-Price-Optimizer": "ai",
+  "Suppliers": "procurement",
+  "Purchase-Orders": "procurement",
+  "Vendor-Supplier-Portal": "portalsupplier",
+  "Parts-Network-Dashboard": "network",
+  "Parts-Network-My-Requests": "network",
+  "Parts-Network-Incoming-Requests": "network",
+  "Purchase-Agent-Dashboard": "procurement",
+  "Purchase-Agent-Tasks": "procurement",
+  "Purchase-Agent-Quotations": "network",
+  "Purchase-Agent-Delivery": "procurement",
+  "Purchase-Agent-Orders": "procurement",
+  "Purchase-Agent-Inventory": "inventory",
+  "Purchase-Agent-Price-Compare": "procurement",
+  "Purchase-Agent-Tracking": "procurement",
+  "Purchase-Agent-Reports": "procurement",
+  "Technician-Portal-Parts": "technicians",
+  "Technician-Portal-Documentation": "technicians",
+  "Technician-Portal-Guides": "jobcards",
+  "Technician-Portal-Software": "technicians",
+  "Technician-Management": "technicians",
+  "Technician-Performance": "technicians",
+  "Technician-App-Home": "jobcards",
+  "Technician-App-Lookup": "inventory",
+  "Client-Portal-Dashboard": "portalcustomer",
+  "Client-Portal-Invoices": "portalcustomer",
+  "Client-Portal-Profile": "portalcustomer",
+  "Client-Portal-Service-History": "portalcustomer",
+  "Client-Portal-Live-Tracking": "portalcustomer",
+  "Client-Portal-Reminders": "portalcustomer",
+  "Client-Portal-Review-Chat": "portalcustomer",
+  "Customer-App-Booking": "portalcustomer",
+  "Customer-App-Vehicles": "portalcustomer",
+  "Customer-App-Payments": "portalcustomer",
+  "Portal-Dashboard": "dashboard",
+  "Portal-Appointments": "appointments",
+  "Portal-Invoices": "invoices",
+  "Portal-Vehicles": "vehicles",
+  "Portal-Communications": "dashboard",
+  "Business-Intelligence": "execreports",
+  "Business-Intelligence-Dashboard": "execreports",
+  "Business-Heatmaps": "execreports",
+  "Profit-Analysis": "execreports",
+  "KPI-Dashboard": "execreports",
+  "General-Ledger": "accounting",
+  "Trial-Balance": "accounting",
+  "Balance-Sheet": "accounting",
+  "Income-Statement": "accounting",
+  "Cash-Flow-Statement": "accounting",
+  "Accounts-Receivable": "invoices",
+  "Bank-Account-Management": "accounting",
+  "Budget-Management": "accounting",
+  "Capital-Management": "accounting",
+  "Assets-Management": "accounting",
+  "Liabilities-Management": "accounting",
+  "Equity-Management": "accounting",
+  "Retained-Earnings": "accounting",
+  "Cost-Centers": "departments",
+  "Loss-Account": "accounting",
+  "Partners-Current-Account": "accounting",
+  "Expense-Tracking": "accounting",
+  "Expenses-Management": "accounting",
+  "Sales-Management": "invoices",
+  "Accounting-Integration": "settings",
+  "Financial-Settings": "accounting",
+  "Contract-Management": "accounting",
+  "Marketing-Hub": "crm",
+  "Notifications": "dashboard",
+  "Compliance-Management": "admin",
+  "Safety-Incidents": "admin",
+  "Environmental-Compliance": "admin",
+  "ISO-Quality-Management": "jobcards",
+  "Equipment-Calibration": "admin",
+  "Multi-Location-Dashboard": "dashboard",
+  "Emerging-Technologies": "ai",
+  "NextGen-Technologies": "ai",
+  "User-Profile": "dashboard",
+  "System-Settings": "settings",
+  "User-Settings": "dashboard",
+  "Security-Settings": "settings",
+  "Role-Management": "admin",
+  "Task-Management": "crm",
+  "Dashboard-Widgets": "dashboard"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

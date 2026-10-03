@@ -7,7 +7,7 @@
 
 # Screen registry
 
-**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-10-02
+**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-10-03
 
 `project-control/MASTER_REGISTRY.json` is built by `app/scripts/build-registry.mjs` from the screen sources and the design bundle. This document is a reading of it, not a second copy — the numbers below change when that registry is rebuilt, never when someone edits this file.
 
@@ -55,24 +55,24 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Capability | Screens | Data-backed | Loading | Error | Empty | Arabic verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | 41 | 41 | 41 | 41 | 41 | 41 |
-| CAP-CUSTOMERS | 4 | 4 | 4 | 4 | 4 | 4 |
-| CAP-VEHICLES | 11 | 11 | 11 | 11 | 11 | 11 |
-| CAP-INVENTORY | 11 | 11 | 11 | 11 | 11 | 11 |
-| CAP-PROCUREMENT | 3 | 3 | 3 | 3 | 3 | 3 |
-| CAP-BILLING | 7 | 7 | 7 | 7 | 7 | 7 |
-| CAP-ACCOUNTING | 13 | 13 | 13 | 13 | 11 | 13 |
-| CAP-HR | 18 | 18 | 18 | 18 | 16 | 18 |
-| CAP-CRM | 21 | 21 | 21 | 21 | 21 | 21 |
-| CAP-REPORTING | 11 | 11 | 11 | 11 | 11 | 11 |
+| CAP-WORKSHOP | 49 | 49 | 49 | 49 | 49 | 49 |
+| CAP-CUSTOMERS | 5 | 5 | 5 | 5 | 5 | 5 |
+| CAP-VEHICLES | 13 | 13 | 13 | 13 | 13 | 13 |
+| CAP-INVENTORY | 15 | 15 | 15 | 15 | 15 | 15 |
+| CAP-PROCUREMENT | 12 | 12 | 12 | 12 | 12 | 12 |
+| CAP-BILLING | 10 | 10 | 10 | 10 | 10 | 10 |
+| CAP-ACCOUNTING | 31 | 31 | 31 | 31 | 28 | 31 |
+| CAP-HR | 23 | 23 | 23 | 23 | 21 | 23 |
+| CAP-CRM | 24 | 24 | 24 | 24 | 24 | 24 |
+| CAP-REPORTING | 16 | 16 | 16 | 16 | 16 | 16 |
 | CAP-GOVERNANCE | 2 | 2 | 2 | 2 | 2 | 2 |
-| CAP-PORTALS | 17 | 15 | 15 | 15 | 13 | 17 |
-| CAP-AI | 15 | 11 | 11 | 11 | 13 | 15 |
-| CAP-PLATFORM | 42 | 25 | 31 | 25 | 29 | 42 |
+| CAP-PORTALS | 33 | 32 | 33 | 33 | 31 | 33 |
+| CAP-AI | 18 | 14 | 14 | 14 | 16 | 18 |
+| CAP-PLATFORM | 73 | 53 | 59 | 53 | 55 | 73 |
 | CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 19 |
 | CAP-WEBSITE | 40 | 1 | 1 | 1 | 1 | 40 |
-| CAP-CUSTOMERAPP | 7 | 6 | 7 | 7 | 7 | 7 |
-| CAP-DESIGNSYSTEM | 149 | 101 | 123 | 101 | 120 | 149 |
+| CAP-CUSTOMERAPP | 0 | 0 | 0 | 0 | 0 | 0 |
+| CAP-DESIGNSYSTEM | 48 | 1 | 23 | 1 | 23 | 48 |
 
 ## Full registry
 

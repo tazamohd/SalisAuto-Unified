@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -563,7 +563,7 @@
     {
       "path": "07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
       "section": "07_BUSINESS_ANALYSIS",
-      "bytes": 16174,
+      "bytes": 16177,
       "lines": 361,
       "type": "GENERATED",
       "archived": false,
@@ -607,7 +607,7 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 45815,
+      "bytes": 45817,
       "lines": 341,
       "type": "GENERATED",
       "archived": false,
@@ -1454,7 +1454,7 @@
     {
       "path": "20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md",
       "section": "20_UI_UX_EXPERIENCE",
-      "bytes": 3345,
+      "bytes": 3349,
       "lines": 80,
       "type": "GENERATED",
       "archived": false,
@@ -1465,8 +1465,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/ACCOUNTING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 16548,
-      "lines": 284,
+      "bytes": 17994,
+      "lines": 302,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1476,8 +1476,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/AI.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 9201,
-      "lines": 158,
+      "bytes": 9459,
+      "lines": 161,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1487,8 +1487,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 9551,
-      "lines": 190,
+      "bytes": 9791,
+      "lines": 193,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1509,8 +1509,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CRM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 13202,
-      "lines": 225,
+      "bytes": 13443,
+      "lines": 228,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1520,8 +1520,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CUSTOMERAPP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 3010,
-      "lines": 72,
+      "bytes": 2195,
+      "lines": 64,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1531,8 +1531,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CUSTOMERS.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6506,
-      "lines": 139,
+      "bytes": 6590,
+      "lines": 140,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1542,8 +1542,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/DESIGNSYSTEM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 14928,
-      "lines": 215,
+      "bytes": 6634,
+      "lines": 114,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1553,7 +1553,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 2377,
+      "bytes": 2379,
       "lines": 39,
       "type": "GENERATED",
       "archived": false,
@@ -1575,8 +1575,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/HR.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 19215,
-      "lines": 305,
+      "bytes": 19653,
+      "lines": 310,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1597,8 +1597,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/INVENTORY.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 13733,
-      "lines": 225,
+      "bytes": 13919,
+      "lines": 229,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1608,8 +1608,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 26375,
-      "lines": 369,
+      "bytes": 29038,
+      "lines": 400,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1619,8 +1619,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PORTALS.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 9548,
-      "lines": 160,
+      "bytes": 10967,
+      "lines": 175,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1630,8 +1630,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PROCUREMENT.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11560,
-      "lines": 216,
+      "bytes": 12313,
+      "lines": 225,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1652,8 +1652,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/REPORTING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 7554,
-      "lines": 133,
+      "bytes": 7966,
+      "lines": 138,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1663,8 +1663,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6379,
-      "lines": 136,
+      "bytes": 6533,
+      "lines": 138,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1685,8 +1685,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 25365,
-      "lines": 406,
+      "bytes": 26010,
+      "lines": 414,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2576,7 +2576,7 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 4151,
+      "bytes": 4149,
       "lines": 86,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2609,8 +2609,8 @@
     {
       "path": "MASTER_SCOPE_REGISTRY.md",
       "section": "(root)",
-      "bytes": 3386,
-      "lines": 114,
+      "bytes": 3428,
+      "lines": 115,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2697,7 +2697,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 61667,
+      "bytes": 63354,
       "lines": 440,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 75 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 15 screens, 75 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -196,15 +196,19 @@ stateDiagram-v2
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-Inventory | `/inventory` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Incoming | `/parts-network/incoming` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Members | `/parts-network/members` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Orders | `/parts-network/orders` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Quotations | `/parts-network/quotations` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Requests | `/parts-network/requests` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
+| F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
+| F-055 | `/parts-availability` | app | yes | yes | yes | yes | verified | yes |
+| F-056 | `/parts-auto-reorder` | app | yes | yes | yes | yes | verified | yes |
 | F-059 | `/smart-inventory-forecasting` | app | yes | yes | yes | yes | verified | yes |
+| F-060 | `/automated-reordering` | app | yes | yes | yes | yes | verified | yes |
+| F-061 | `/spare-parts` | app | yes | yes | yes | yes | verified | yes |
+| F-062 | `/barcode-scanner` | app | yes | yes | yes | yes | verified | yes |
 | F-063 | `/internal-warehouse` | app | yes | yes | yes | yes | verified | yes |
 | F-064 | `/interactive-3-d-parts` | app | yes | yes | yes | yes | verified | yes |
+| F-065 | `/parts-marketplace` | app | yes | yes | yes | yes | verified | yes |
+| F-066 | `/dynamic-pricing` | app | yes | yes | yes | yes | verified | yes |
+| F-086 | `/purchase-agent-inventory` | app | yes | yes | yes | yes | verified | yes |
+| F-106 | `/technician-app-lookup` | app | yes | yes | yes | yes | verified | yes |
 | F-232 | `/tools` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain

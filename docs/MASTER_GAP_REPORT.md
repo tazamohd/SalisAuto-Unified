@@ -20,7 +20,6 @@ _None — every product screen has a backend collection._
 
 | Flag | Count | Meaning |
 |---|---|---|
-| NO_RBAC_MODULE | 116 | no RBAC module maps to this screen |
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
 | ARABIC_MISSING | 0 | Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
@@ -29,6 +28,7 @@ _None — every product screen has a backend collection._
 | MOCK_ONLY | 0 | renders, but from fixtures rather than an API |
 | NO_BACKEND | 0 | shows the honest gap state: no collection exists yet for it to read |
 | NO_CONTENT_ASSERTION | 0 | the route is visited but nothing is asserted about it |
+| NO_RBAC_MODULE | 0 | no RBAC module maps to this screen |
 | PLACEHOLDER | 0 | product route renders PendingScreen |
 | RTL_BROKEN | 0 | a hard-coded physical side (ml-/pr-/text-left) the RTL flip will not mirror |
 | TABLET_MISSING | 0 | no md:/lg: layout in the source — nothing written for 768–1024 |

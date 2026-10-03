@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 21 screens, 98 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 24 screens, 98 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -198,13 +198,16 @@ stateDiagram-v2
 | D-SMSCampaigns | `/smscampaigns` | app | yes | yes | yes | yes | verified | yes |
 | D-WhatsAppCampaigns | `/whats-app-campaigns` | app | yes | yes | yes | yes | verified | yes |
 | F-006 | `/customer-loyalty` | app | yes | yes | yes | yes | verified | yes |
+| F-007 | `/customer-reviews-ratings` | app | yes | yes | yes | yes | verified | yes |
 | F-008 | `/referral-program` | app | yes | yes | yes | yes | verified | yes |
 | F-010 | `/loyalty-program` | app | yes | yes | yes | yes | verified | yes |
+| F-172 | `/marketing-hub` | app | yes | yes | yes | yes | verified | yes |
 | F-173 | `/marketing-automation` | app | yes | yes | yes | yes | verified | yes |
 | F-174 | `/email-marketing-campaigns` | app | yes | yes | yes | yes | verified | yes |
 | F-179 | `/chat` | app | yes | yes | yes | yes | verified | yes |
 | F-180 | `/support-chat-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-230 | `/tasks` | app | yes | yes | yes | yes | verified | yes |
+| F-231 | `/task-management` | app | yes | yes | yes | yes | verified | yes |
 | F-235 | `/sales-guide` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
