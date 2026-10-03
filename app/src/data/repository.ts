@@ -133,6 +133,12 @@ export interface BranchRow extends EntityMeta {
   nameAr: string
   city: string
   isMain: boolean
+  /** Where the branch is (0053). The pin is integer micro-degrees, null
+   *  until the branch chose to be found on the public directory. */
+  address: string
+  phone: string
+  latMicro: number | null
+  lngMicro: number | null
 }
 
 /** Customer feedback, as `GET /customer-feedback` presents it (F-027). The
@@ -888,6 +894,16 @@ export interface WarehouseZoneRow extends EntityMeta {
 export type AppointmentRow = WithMeta<(typeof T.APPOINTMENTS)[number]> & {
   scheduledDate?: string | null
   startMinute?: number
+  /** The vehicle label's parts and the VIN taken at booking (0052), plus the
+   *  ids behind the names, so an edit reopens on the same records. Null on a
+   *  booking made with a label only; absent on a fixture row. */
+  vehicleBrand?: string | null
+  vehicleSeries?: string | null
+  vehicleModel?: string | null
+  vehicleYear?: number | null
+  vin?: string | null
+  technicianId?: string | null
+  customerId?: string | null
 }
 
 /** The VAT breakdown and document chain `GET /invoices` serves beside the
@@ -1235,6 +1251,55 @@ export interface Repository {
   performanceCriteria: Collection<PerformanceCriterionRow>
   performanceReviews: Collection<PerformanceReviewRow>
   /* ── end pack U ── */
+  /* ── BLK-013 pack V: NS3 procurement & inventory ── */
+  automatedReordering: Collection<ReorderRuleRow>
+  shipments: Collection<ShipmentRow>
+  partsNetworkQuotes: Collection<PartsNetworkQuoteRow>
+  purchaseTasks: Collection<PurchaseTaskRow>
+  vendorSupplierPortal: Collection<SupplierRow>
+  /* ── end pack V ── */
+  /* ── NS4: finance, reporting, BI ── */
+  budgetManagement: Collection<BudgetRow>
+  capitalManagement: Collection<CapitalAssetRow>
+  cashFlowStatement: Collection<CashFlowEntryRow>
+  lossAccount: Collection<LossEntryRow>
+  profitAnalysis: Collection<ProfitReportRow>
+  businessHeatmaps: Collection<HeatmapCellRow>
+  businessIntelligence: Collection<BiInsightRow>
+  businessIntelligenceDashboard: Collection<BiDashboardWidgetRow>
+  kPIDashboard: Collection<KpiSnapshotRow>
+  portalActivity: Collection<PortalActivityRow>
+  procurementReports: Collection<ProcurementReportRow>
+  /* ── end NS4 ── */
+  /* ── NS5: customer, portal, CRM, quality, compliance ── */
+  clientProfiles: Collection<ClientProfileRow>
+  clientReminders: Collection<ClientReminderRow>
+  clientReviewChat: Collection<ClientReviewChatRow>
+  customerLtv: Collection<CustomerLtvRow>
+  isoQuality: Collection<IsoQualityRow>
+  qualityControl: Collection<QualityControlRow>
+  technicianPerformance: Collection<TechnicianPerformanceRow>
+  technicianDocs: Collection<TechnicianDocRow>
+  technicianParts: Collection<TechnicianPartRow>
+  technicianSoftware: Collection<TechnicianSoftwareRow>
+  complianceManagement: Collection<ComplianceManagementRow>
+  environmentalCompliance: Collection<EnvironmentalComplianceRow>
+  /* ── end NS5 ── */
+
+  /* ── NS6: advanced pricing, partners, workflow, integrations ── */
+  contractManagement: Collection<ContractManagementRow>
+  dynamicPricing: Collection<DynamicPricingRow>
+  emergingTechnologies: Collection<EmergingTechnologiesRow>
+  equipmentCalibration: Collection<EquipmentCalibrationRow>
+  intelligentPriceOptimizer: Collection<IntelligentPriceOptimizerRow>
+  nextGenTechnologies: Collection<NextGenTechnologiesRow>
+  partnersCurrentAccount: Collection<PartnersCurrentAccountRow>
+  partsMarketplace: Collection<PartsMarketplaceRow>
+  portalCommunications: Collection<PortalCommunicationsRow>
+  safetyIncidents: Collection<SafetyIncidentsRow>
+  workflowBuilder: Collection<WorkflowBuilderRow>
+  partsAvailability: Collection<PartsAvailabilityRow>
+  /* ── end NS6 ── */
 }
 
 export type CollectionKey = keyof Repository
@@ -1351,6 +1416,55 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   performanceCriteria: 'performance/criteria',
   performanceReviews: 'performance-reviews',
   /* ── end pack U ── */
+  /* ── BLK-013 pack V: NS3 procurement & inventory ── */
+  automatedReordering: 'inventory/reorder-rules',
+  shipments: 'procurement/shipments',
+  partsNetworkQuotes: 'procurement/network-quotes',
+  purchaseTasks: 'procurement/tasks',
+  vendorSupplierPortal: 'portal/suppliers',
+  /* ── end pack V ── */
+  /* ── NS4: finance, reporting, BI ── */
+  budgetManagement: 'finance/budgets',
+  capitalManagement: 'finance/capital-assets',
+  cashFlowStatement: 'finance/cash-flow',
+  lossAccount: 'finance/loss-entries',
+  profitAnalysis: 'bi/profit-analysis',
+  businessHeatmaps: 'bi/heatmaps',
+  businessIntelligence: 'bi/insights',
+  businessIntelligenceDashboard: 'bi/dashboard-widgets',
+  kPIDashboard: 'bi/kpi-snapshots',
+  portalActivity: 'portal/activity',
+  procurementReports: 'procurement/reports',
+  /* ── end NS4 ── */
+  /* ── NS5: customer, portal, CRM, quality, compliance ── */
+  clientProfiles: 'customer/profiles',
+  clientReminders: 'customer/reminders',
+  clientReviewChat: 'customer/reviews',
+  customerLtv: 'customer/ltv',
+  isoQuality: 'quality/iso',
+  qualityControl: 'quality/control',
+  technicianPerformance: 'technician/performance',
+  technicianDocs: 'technician/docs',
+  technicianParts: 'technician/parts',
+  technicianSoftware: 'technician/software',
+  complianceManagement: 'compliance/management',
+  environmentalCompliance: 'compliance/environmental',
+  /* ── end NS5 ── */
+
+  /* ── NS6: advanced pricing, partners, workflow, integrations ── */
+  contractManagement: 'accounting/contracts',
+  dynamicPricing: 'parts/dynamic-pricing',
+  emergingTechnologies: 'emerging/technologies',
+  equipmentCalibration: 'compliance/equipment-calibration',
+  intelligentPriceOptimizer: 'ai/price-optimizer',
+  nextGenTechnologies: 'emerging/next-gen',
+  partnersCurrentAccount: 'accounting/partners-account',
+  partsMarketplace: 'parts/marketplace',
+  portalCommunications: 'portals/communications',
+  safetyIncidents: 'compliance/safety-incidents',
+  workflowBuilder: 'admin/workflow-builder',
+  partsAvailability: 'parts/availability',
+  /* ── end NS6 ── */
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1772,6 +1886,55 @@ export const mockRepository: Repository = {
   partsNetworkRequests: fixture<PartsNetworkRequestRow>([]),
   partsNetworkQuotations: fixture<PartsNetworkQuotationRow>([]),
   partsNetworkOrders: fixture<PartsNetworkOrderRow>([]),
+  /* ── BLK-013 pack V: NS3 procurement & inventory ── */
+  automatedReordering: fixture<ReorderRuleRow>([]),
+  shipments: fixture<ShipmentRow>([]),
+  partsNetworkQuotes: fixture<PartsNetworkQuoteRow>([]),
+  purchaseTasks: fixture<PurchaseTaskRow>([]),
+  vendorSupplierPortal: fixture<SupplierRow>([]),
+  /* ── end pack V ── */
+  /* ── NS4: finance, reporting, BI ── */
+  budgetManagement: fixture<BudgetRow>([]),
+  capitalManagement: fixture<CapitalAssetRow>([]),
+  cashFlowStatement: fixture<CashFlowEntryRow>([]),
+  lossAccount: fixture<LossEntryRow>([]),
+  profitAnalysis: fixture<ProfitReportRow>([]),
+  businessHeatmaps: fixture<HeatmapCellRow>([]),
+  businessIntelligence: fixture<BiInsightRow>([]),
+  businessIntelligenceDashboard: fixture<BiDashboardWidgetRow>([]),
+  kPIDashboard: fixture<KpiSnapshotRow>([]),
+  portalActivity: fixture<PortalActivityRow>([]),
+  procurementReports: fixture<ProcurementReportRow>([]),
+  /* ── end NS4 ── */
+  /* ── NS5: customer, portal, CRM, quality, compliance ── */
+  clientProfiles: fixture<ClientProfileRow>([]),
+  clientReminders: fixture<ClientReminderRow>([]),
+  clientReviewChat: fixture<ClientReviewChatRow>([]),
+  customerLtv: fixture<CustomerLtvRow>([]),
+  isoQuality: fixture<IsoQualityRow>([]),
+  qualityControl: fixture<QualityControlRow>([]),
+  technicianPerformance: fixture<TechnicianPerformanceRow>([]),
+  technicianDocs: fixture<TechnicianDocRow>([]),
+  technicianParts: fixture<TechnicianPartRow>([]),
+  technicianSoftware: fixture<TechnicianSoftwareRow>([]),
+  complianceManagement: fixture<ComplianceManagementRow>([]),
+  environmentalCompliance: fixture<EnvironmentalComplianceRow>([]),
+  /* ── end NS5 ── */
+
+  /* ── NS6: advanced pricing, partners, workflow, integrations ── */
+  contractManagement: fixture<ContractManagementRow>([]),
+  dynamicPricing: fixture<DynamicPricingRow>([]),
+  emergingTechnologies: fixture<EmergingTechnologiesRow>([]),
+  equipmentCalibration: fixture<EquipmentCalibrationRow>([]),
+  intelligentPriceOptimizer: fixture<IntelligentPriceOptimizerRow>([]),
+  nextGenTechnologies: fixture<NextGenTechnologiesRow>([]),
+  partnersCurrentAccount: fixture<PartnersCurrentAccountRow>([]),
+  partsMarketplace: fixture<PartsMarketplaceRow>([]),
+  portalCommunications: fixture<PortalCommunicationsRow>([]),
+  safetyIncidents: fixture<SafetyIncidentsRow>([]),
+  workflowBuilder: fixture<WorkflowBuilderRow>([]),
+  partsAvailability: fixture<PartsAvailabilityRow>([]),
+  /* ── end NS6 ── */
   receipts: fixture(T.RECEIPTS),
   departments: fixture(T.DEPARTMENTS),
   aiAgents: fixture(T.AI_AGENTS),
@@ -4636,6 +4799,103 @@ export function createVinApi(baseUrl: string): VinApi {
 
 export const vinApi: VinApi | null = API_URL ? createVinApi(API_URL) : null
 
+/** `POST /appointments/:id/job-card` (DF-007): a kept booking becomes a job
+ *  card. The server copies the customer, the vehicle and the booked
+ *  technician from the appointment and marks it completed; only the job-card
+ *  service (an enum the free-text booking label cannot be mapped to), the
+ *  priority and the complaint come from the caller. Answers the job card as
+ *  `GET /jobs` presents it. */
+export interface AppointmentsApi {
+  openJobCard(
+    appointmentId: string,
+    body: { service: string; priority?: string; complaint?: string },
+  ): Promise<JobCardRowLike>
+}
+
+/** The job card row as `GET /jobs` presents it — enough of it to land on the
+ *  record (`id` is the human code the detail route takes). */
+export interface JobCardRowLike extends EntityMeta {
+  id: string
+  cust: string
+  veh: string
+}
+
+export function createAppointmentsApi(baseUrl: string): AppointmentsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async openJobCard(appointmentId, body) {
+      return request<JobCardRowLike>(
+        `${root}/appointments/${encodeURIComponent(appointmentId)}/job-card`,
+        { method: 'POST', body: JSON.stringify(body) },
+      )
+    },
+  }
+}
+
+export const appointmentsApi: AppointmentsApi | null = API_URL ? createAppointmentsApi(API_URL) : null
+
+/* ------------------------------------------------------- public plane */
+
+/** A listed garage branch, as `GET /public/garages` presents it — the shop
+ *  front only. `garageId` is what registration takes. */
+export interface PublicGarage {
+  garageId: string
+  branchId: string
+  name: string
+  nameAr: string | null
+  branchName: string
+  branchNameAr: string | null
+  city: string | null
+  address: string | null
+  phone: string | null
+  lat: number
+  lng: number
+  distanceKm: number | null
+}
+
+/** The unauthenticated routes a visitor uses before they have an account:
+ *  the garage directory, and registering with the garage they picked. The
+ *  server answers registration with 202 and nothing identifying; the account
+ *  is usable once the SMS code is verified. */
+export interface PublicApi {
+  garages(query: { lat?: number; lng?: number; q?: string; limit?: number }): Promise<PublicGarage[]>
+  registerCustomer(input: {
+    garageId: string
+    name: string
+    phone: string
+    email: string
+    password: string
+  }): Promise<{ status: 'pending'; message: string; expiresAt: string }>
+  verifyCustomer(input: { phone: string; code: string }): Promise<{ verified: boolean }>
+  resendCustomerCode(input: { phone: string }): Promise<unknown>
+}
+
+export function createPublicApi(baseUrl: string): PublicApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async garages(query) {
+      const url = new URL(`${root}/public/garages`)
+      if (query.lat !== undefined) url.searchParams.set('lat', String(query.lat))
+      if (query.lng !== undefined) url.searchParams.set('lng', String(query.lng))
+      if (query.q) url.searchParams.set('q', query.q)
+      if (query.limit) url.searchParams.set('limit', String(query.limit))
+      const body = await request<{ garages: PublicGarage[] }>(url.toString())
+      return body.garages
+    },
+    async registerCustomer(input) {
+      return request(`${root}/public/customers/register`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async verifyCustomer(input) {
+      return request(`${root}/public/customers/verify-otp`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async resendCustomerCode(input) {
+      return request(`${root}/public/customers/resend-otp`, { method: 'POST', body: JSON.stringify(input) })
+    },
+  }
+}
+
+export const publicApi: PublicApi | null = API_URL ? createPublicApi(API_URL) : null
+
 export type TowRequestStatus = 'requested' | 'dispatched' | 'en_route' | 'arrived' | 'towing' | 'delivered' | 'cancelled'
 
 export interface TowProviderRow extends EntityMeta {
@@ -5992,3 +6252,492 @@ export interface PerformanceReviewRow extends EntityMeta {
 }
 
 /* ── end pack U ── */
+
+/* ── BLK-013 pack V: NS3 procurement & inventory ── */
+
+export interface ReorderRuleRow extends EntityMeta {
+  id: string
+  partId: string
+  partSku: string
+  partName: string
+  reorderAt: number
+  orderQty: number
+  supplierId: string | null
+  supplierName: string | null
+  status: 'active' | 'paused' | 'triggered'
+  notes: string | null
+}
+
+export interface ShipmentRow extends EntityMeta {
+  id: string
+  code: string
+  purchaseOrderId: string | null
+  supplierId: string | null
+  supplierName: string
+  carrier: string | null
+  trackingNumber: string | null
+  status: 'pending' | 'in_transit' | 'delivered' | 'cancelled'
+  shippedAt: string | null
+  expectedAt: string | null
+  deliveredAt: string | null
+  notes: string | null
+}
+
+export interface PartsNetworkQuoteRow extends EntityMeta {
+  id: string
+  partSku: string
+  partName: string
+  qtyRequested: number
+  supplierName: string
+  supplierId: string | null
+  unitPrice: string | null
+  unitPriceHalalas: number | null
+  leadTimeDays: number | null
+  status: 'requested' | 'quoted' | 'accepted' | 'declined' | 'expired'
+  expiresAt: string | null
+  notes: string | null
+}
+
+export interface PurchaseTaskRow extends EntityMeta {
+  id: string
+  title: string
+  description: string | null
+  purchaseOrderId: string | null
+  assignedTo: string | null
+  priority: 'low' | 'normal' | 'high' | 'urgent'
+  status: 'open' | 'in_progress' | 'done' | 'cancelled'
+  dueAt: string | null
+  notes: string | null
+}
+
+/* ── end pack V ── */
+
+/* ── NS4: finance, reporting, BI (pack VI) ── */
+
+export interface BudgetRow extends EntityMeta {
+  id: string
+  department: string
+  category: string
+  fiscalYear: number
+  period: string
+  plannedHalalas: number
+  actualHalalas: number
+  status: 'draft' | 'approved' | 'closed'
+  notes: string | null
+}
+
+export interface CapitalAssetRow extends EntityMeta {
+  id: string
+  code: string
+  name: string
+  category: string
+  acquisitionDate: string | null
+  acquisitionCostHalalas: number
+  currentValueHalalas: number
+  depreciationMethod: 'straight_line' | 'declining_balance' | 'units_of_production'
+  usefulLifeMonths: number
+  status: 'active' | 'disposed' | 'under_review'
+  notes: string | null
+}
+
+export interface CashFlowEntryRow extends EntityMeta {
+  id: string
+  activityType: 'operating' | 'investing' | 'financing'
+  category: string
+  amountHalalas: number
+  entryDate: string | null
+  description: string | null
+  reference: string | null
+  notes: string | null
+}
+
+export interface LossEntryRow extends EntityMeta {
+  id: string
+  accountName: string
+  category: string
+  amountHalalas: number
+  lossDate: string | null
+  description: string | null
+  status: 'pending' | 'confirmed' | 'reversed'
+  notes: string | null
+}
+
+export interface ProfitReportRow extends EntityMeta {
+  id: string
+  period: string
+  periodType: 'monthly' | 'quarterly' | 'yearly'
+  revenueHalalas: number
+  cogsHalalas: number
+  grossProfitHalalas: number
+  opexHalalas: number
+  netProfitHalalas: number
+  marginPct: number | null
+  notes: string | null
+}
+
+export interface HeatmapCellRow extends EntityMeta {
+  id: string
+  metric: string
+  dimensionX: string
+  dimensionY: string
+  cellValue: number
+  period: string
+  notes: string | null
+}
+
+export interface BiInsightRow extends EntityMeta {
+  id: string
+  category: string
+  title: string
+  metricValue: number | null
+  metricUnit: string | null
+  trend: 'up' | 'down' | 'stable' | 'unknown'
+  period: string
+  notes: string | null
+}
+
+export interface BiDashboardWidgetRow extends EntityMeta {
+  id: string
+  widgetType: 'metric' | 'chart' | 'table' | 'gauge'
+  title: string
+  metricValue: number | null
+  metricUnit: string | null
+  config: unknown
+  position: number
+  notes: string | null
+}
+
+export interface KpiSnapshotRow extends EntityMeta {
+  id: string
+  kpiName: string
+  category: string
+  targetValue: number
+  actualValue: number
+  unit: string
+  period: string
+  status: 'on_track' | 'at_risk' | 'behind' | 'exceeded'
+  trend: 'up' | 'down' | 'stable' | 'unknown'
+  notes: string | null
+}
+
+export interface PortalActivityRow extends EntityMeta {
+  id: string
+  portal: string
+  action: string
+  entityType: string | null
+  entityId: string | null
+  entityLabel: string | null
+  actorName: string
+  description: string | null
+  notes: string | null
+}
+
+export interface ProcurementReportRow extends EntityMeta {
+  id: string
+  reportType: 'spend' | 'supplier' | 'compliance' | 'performance'
+  period: string
+  metricName: string
+  metricValue: number
+  metricUnit: string | null
+  comparisonValue: number | null
+  notes: string | null
+}
+
+/* ── end pack VI ── */
+
+/* ── NS5: customer, portal, CRM, quality, compliance ── */
+
+export interface ClientProfileRow extends EntityMeta {
+  id: string
+  customerId: string
+  fullName: string
+  email: string | null
+  phone: string | null
+  vehicleCount: number
+  memberSince: string | null
+  preferredLanguage: string
+  notes: string | null
+}
+
+export interface ClientReminderRow extends EntityMeta {
+  id: string
+  customerId: string
+  title: string
+  message: string
+  reminderDate: string
+  channel: 'sms' | 'email' | 'push' | 'whatsapp'
+  status: 'pending' | 'sent' | 'cancelled'
+  notes: string | null
+}
+
+export interface ClientReviewChatRow extends EntityMeta {
+  id: string
+  customerId: string
+  jobCardId: string | null
+  rating: number | null
+  comment: string
+  status: 'open' | 'resolved' | 'flagged'
+  repliedBy: string | null
+  notes: string | null
+}
+
+export interface CustomerLtvRow extends EntityMeta {
+  id: string
+  customerId: string
+  customerName: string
+  totalRevenueHalalas: number
+  visitCount: number
+  avgTicketHalalas: number
+  firstVisit: string | null
+  lastVisit: string | null
+  ltvSegment: 'high' | 'medium' | 'low'
+  churnRisk: 'high' | 'medium' | 'low' | 'none'
+  notes: string | null
+}
+
+export interface IsoQualityRow extends EntityMeta {
+  id: string
+  standardCode: string
+  title: string
+  category: string
+  status: 'compliant' | 'non_compliant' | 'in_progress' | 'pending_audit'
+  lastAuditDate: string | null
+  nextAuditDate: string | null
+  owner: string
+  notes: string | null
+}
+
+export interface QualityControlRow extends EntityMeta {
+  id: string
+  jobCardId: string | null
+  inspectionType: string
+  inspector: string
+  status: 'passed' | 'failed' | 'pending' | 'rework'
+  defectsFound: number
+  checkedAt: string
+  notes: string | null
+}
+
+export interface TechnicianPerformanceRow extends EntityMeta {
+  id: string
+  technicianId: string
+  technicianName: string
+  period: string
+  jobsCompleted: number
+  avgCompletionMinutes: number
+  reworkRate: number
+  customerRating: number | null
+  utilizationPct: number | null
+  notes: string | null
+}
+
+export interface TechnicianDocRow extends EntityMeta {
+  id: string
+  technicianId: string | null
+  title: string
+  category: string
+  documentUrl: string | null
+  versionLabel: string
+  status: 'current' | 'archived' | 'draft'
+  notes: string | null
+}
+
+export interface TechnicianPartRow extends EntityMeta {
+  id: string
+  technicianId: string
+  partNumber: string
+  partName: string
+  quantityRequested: number
+  quantityIssued: number
+  status: 'requested' | 'issued' | 'returned' | 'consumed'
+  jobCardId: string | null
+  notes: string | null
+}
+
+export interface TechnicianSoftwareRow extends EntityMeta {
+  id: string
+  toolName: string
+  toolVersion: string
+  category: string
+  licenseStatus: 'active' | 'expired' | 'trial'
+  deviceCount: number
+  notes: string | null
+}
+
+export interface ComplianceManagementRow extends EntityMeta {
+  id: string
+  regulation: string
+  requirement: string
+  category: string
+  status: 'compliant' | 'non_compliant' | 'in_progress' | 'not_applicable'
+  owner: string
+  dueDate: string | null
+  evidenceUrl: string | null
+  notes: string | null
+}
+
+export interface EnvironmentalComplianceRow extends EntityMeta {
+  id: string
+  regulation: string
+  category: string
+  metric: string | null
+  metricValue: number | null
+  metricUnit: string | null
+  status: 'compliant' | 'non_compliant' | 'monitoring'
+  lastInspection: string | null
+  nextInspection: string | null
+  notes: string | null
+}
+
+/* ── end NS5 types ── */
+
+/* ── NS6: advanced pricing, partners, workflow, integrations ── */
+
+export interface ContractManagementRow extends EntityMeta {
+  id: string
+  partyName: string
+  contractType: string
+  startDate: string
+  endDate: string | null
+  valueHalalas: number
+  status: string
+  renewalDate: string | null
+  autoRenew: boolean
+  terms: string | null
+  notes: string | null
+}
+
+export interface DynamicPricingRow extends EntityMeta {
+  id: string
+  partNumber: string
+  partName: string
+  basePriceHalalas: number
+  currentPriceHalalas: number
+  priceSource: string
+  trend: string
+  marginPercent: number | null
+  lastUpdated: string | null
+  notes: string | null
+}
+
+export interface EmergingTechnologiesRow extends EntityMeta {
+  id: string
+  name: string
+  category: string
+  maturity: string
+  relevance: string
+  description: string | null
+  impactAssessment: string | null
+  adoptionTarget: string | null
+}
+
+export interface EquipmentCalibrationRow extends EntityMeta {
+  id: string
+  equipmentName: string
+  equipmentCode: string
+  calibrationType: string | null
+  lastCalibration: string | null
+  nextCalibration: string | null
+  calibratedBy: string | null
+  certificateNumber: string | null
+  status: string
+  notes: string | null
+}
+
+export interface IntelligentPriceOptimizerRow extends EntityMeta {
+  id: string
+  partNumber: string
+  partName: string
+  currentPriceHalalas: number
+  suggestedPriceHalalas: number
+  confidence: number | null
+  reason: string | null
+  status: string
+  appliedAt: string | null
+}
+
+export interface NextGenTechnologiesRow extends EntityMeta {
+  id: string
+  name: string
+  domain: string
+  readiness: string
+  investmentHalalas: number | null
+  expectedRoi: string | null
+  timeline: string | null
+  status: string
+  description: string | null
+}
+
+export interface PartnersCurrentAccountRow extends EntityMeta {
+  id: string
+  partnerName: string
+  partnerType: string
+  transactionDate: string
+  transactionType: string
+  amountHalalas: number
+  balanceHalalas: number
+  reference: string | null
+  description: string | null
+}
+
+export interface PartsMarketplaceRow extends EntityMeta {
+  id: string
+  listingCode: string
+  partNumber: string
+  partName: string
+  sellerName: string | null
+  priceHalalas: number
+  condition: string
+  quantity: number
+  status: string
+  listedAt: string | null
+}
+
+export interface PortalCommunicationsRow extends EntityMeta {
+  id: string
+  sender: string
+  recipient: string
+  channel: string
+  subject: string | null
+  body: string | null
+  status: string
+  sentAt: string | null
+}
+
+export interface SafetyIncidentsRow extends EntityMeta {
+  id: string
+  incidentDate: string
+  location: string
+  incidentType: string
+  severity: string
+  reportedBy: string | null
+  description: string | null
+  rootCause: string | null
+  correctiveAction: string | null
+  status: string
+}
+
+export interface WorkflowBuilderRow extends EntityMeta {
+  id: string
+  name: string
+  trigger: string
+  entityType: string | null
+  conditions: string | null
+  actions: string | null
+  status: string
+  lastRun: string | null
+}
+
+export interface PartsAvailabilityRow extends EntityMeta {
+  id: string
+  partNumber: string
+  partName: string
+  currentStock: number
+  reorderLevel: number
+  leadTimeDays: number | null
+  supplier: string | null
+  status: string
+  lastChecked: string | null
+}
+
+/* ── end NS6 types ── */

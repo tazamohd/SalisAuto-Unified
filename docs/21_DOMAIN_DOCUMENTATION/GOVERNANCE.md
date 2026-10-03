@@ -12,7 +12,7 @@
 
 # Domain — Approvals and governance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-03
 
 ## Purpose and scope
 
@@ -50,7 +50,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/approvals/lines/:id` | approvals:v | generated | — | **0** |
 | GET | `/api/v1/approvals/lines/:id/history` | approvals:v | explicit | — | **0** |
 | GET | `/api/v1/approvals/lines/export` | approvals:x | generated | — | **0** |
-| GET | `/api/v1/audit-log` | audit:v | explicit | — | 1 |
+| GET | `/api/v1/audit-log` | audit:v | explicit | — | 3 |
 | GET | `/api/v1/zatca/chain/verify` | audit:v | explicit | — | 1 |
 
 ## Business rules

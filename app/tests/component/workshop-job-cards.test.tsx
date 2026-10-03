@@ -17,9 +17,15 @@ describe('JobCards — New Job Card', () => {
     await user.click(await screen.findByRole('button', { name: /New Job Card/ }))
 
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByLabelText(/Customer/)).toBeInTheDocument()
-    expect(within(dialog).getByLabelText(/Vehicle/)).toBeInTheDocument()
-    expect(within(dialog).getByLabelText(/Service/)).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/^Customer/)).toBeInTheDocument()
+    /* The vehicle is four fields — brand, series, model, year — plus the
+     * odometer read at check-in, never one "Vehicle" box. */
+    expect(within(dialog).getByLabelText(/^Brand/)).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/^Series/)).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/^Model$|^Model \*/)).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/^Model Year/)).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/^Odometer/)).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/^Service/)).toBeInTheDocument()
   })
 
   it('refuses an empty submit and puts the message on the field', async () => {
@@ -41,8 +47,13 @@ describe('JobCards — New Job Card', () => {
     await user.click(await screen.findByRole('button', { name: /New Job Card/ }))
     const dialog = await screen.findByRole('dialog')
 
-    await user.type(within(dialog).getByLabelText(/Customer/), 'Ahmed Al-Rashid')
-    await user.type(within(dialog).getByLabelText(/Vehicle/), 'Toyota Camry 2022')
+    await user.type(within(dialog).getByLabelText(/^Customer/), 'Ahmed Al-Rashid')
+    /* The brand's native select sits behind the visual picker; the series
+     * is a combobox that takes typing; the year is a select. */
+    await user.selectOptions(within(dialog).getByLabelText(/^Brand/), 'toyota')
+    await user.type(within(dialog).getByLabelText(/^Series/), 'Camry')
+    await user.selectOptions(within(dialog).getByLabelText(/^Model Year/), '2022')
+    await user.type(within(dialog).getByLabelText(/^Odometer/), '42180')
     await user.click(container.ownerDocument.querySelector('button[type="submit"]') as HTMLElement)
 
     await waitFor(() => {

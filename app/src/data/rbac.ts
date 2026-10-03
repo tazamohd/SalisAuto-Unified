@@ -12,6 +12,7 @@ import {
   SOD,
 } from './generated/rbac'
 import { NAV } from './generated/nav'
+import { ORGANIZATION_KIND_HOME, type OrganizationKind } from './organization-kinds'
 import type { Action, NavGroup, Role, RoleId, SodRule } from './types'
 
 export { ROLES, PERMS, SCREEN_MODULE, RBAC_UNGATED, FIELD_RULES, SOD }
@@ -94,15 +95,58 @@ export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
   'Data-Backup': ['owner'],
 }
 
-/** May `role` open `screen`? Screens with no module mapping are open by design
- *  — those are the auth, error and design-reference pages in RBAC_UNGATED.
+/** The design-reference pages: fixture content, no tenant data, no module to
+ *  gate on. They are the only screens allowed to exist without a
+ *  `SCREEN_MODULE` entry — everything else is refused (S3-2, fail closed).
+ *  Enumerated rather than pattern-matched so a new unmapped screen fails
+ *  `canScreen` (and `scripts/audit-unmapped-screens.mjs --check`) instead of
+ *  quietly inheriting reference-page access. */
+export const SIGNED_IN_ONLY: readonly string[] = [
+  'FlowSpec',
+  'Index',
+  'RBACSpec',
+  'UI.ActivityFeed',
+  'UI.AdvancedFilters',
+  'UI.Attachments',
+  'UI.CalendarView',
+  'UI.CardView',
+  'UI.Charts',
+  'UI.Comments',
+  'UI.EmptyStates',
+  'UI.ExportCenter',
+  'UI.FormValidation',
+  'UI.ImportCenter',
+  'UI.KanbanView',
+  'UI.ListView',
+  'UI.LoadingStates',
+  'UI.MapView',
+  'UI.MediaGallery',
+  'UI.Messages',
+  'UI.Modals.Actions',
+  'UI.Modals.Capture',
+  'UI.Modals.CRUD',
+  'UI.Modals.Data',
+  'UI.Modals.Lifecycle',
+  'UI.Modals.Status',
+  'UI.TableView',
+  'UI.TimelineView',
+]
+
+/** May `role` open `screen`?
+ *
+ *  Fail closed (S3-2): a screen with no `SCREEN_MODULE` entry is refused —
+ *  170 routes once rode the old open default, Role-Management and
+ *  General-Ledger among them. The only exceptions are the enumerated
+ *  `SIGNED_IN_ONLY` reference pages, and even those are staff-only: `self`
+ *  and `external` principals are refused because RBACSpec renders the whole
+ *  permission matrix, which is not a customer's or supplier's to read.
  *
  *  A `self`-scoped role is confined to its portal on top of the module check.
  *  Scope is the discriminator rather than a role list because it is the same
  *  fact the server narrows rows by: `self` means "this principal is one record,
  *  not one branch", and a principal like that has no staff screen to be on.
- *  `own` (technician) and `external` (supplier) are deliberately untouched —
- *  both hold operational modules the workshop expects them to work in.
+ *  `own` (technician) is deliberately untouched — it holds operational modules
+ *  the workshop expects it to work in.
  *
  *  This hides and disables; it is not the boundary. The API re-checks the
  *  module on every request, and `drizzle/0014`'s `r_self` policies decide which
@@ -110,7 +154,11 @@ export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
  *  turned away here, and would have seen only their own row if they weren't. */
 export function canScreen(screen: string, role: string): boolean {
   const module = SCREEN_MODULE[screen]
-  if (!module) return true
+  if (!module) {
+    if (!SIGNED_IN_ONLY.includes(screen)) return false
+    const scope = roleMeta(role).scope
+    return scope !== 'self' && scope !== 'external'
+  }
   if (!can(module, 'v', role)) return false
   const only = SCREEN_ROLES[screen]
   if (only && !only.includes(role)) return false
@@ -204,8 +252,16 @@ const LOGIN_DESTINATION: Partial<Record<RoleId, string>> = {
   procurement: '/procurement-portal',
 }
 
-export function destinationFor(role: string): string {
-  return LOGIN_DESTINATION[role as RoleId] ?? '/dashboard'
+/** Where a signed-in account lands. The role decides for the portal roles;
+ *  an `owner` lands on the dashboard unless their organization registered as
+ *  something other than a garage, in which case the screen that kind of
+ *  business exists for (`ORGANIZATION_KIND_HOME`) — a fleet operator's first
+ *  screen is the fleet, not a workshop's bays. */
+export function destinationFor(role: string, organizationKind?: OrganizationKind | null): string {
+  const byRole = LOGIN_DESTINATION[role as RoleId]
+  if (byRole) return byRole
+  if (organizationKind && organizationKind !== 'garage') return ORGANIZATION_KIND_HOME[organizationKind]
+  return '/dashboard'
 }
 
 // ── Segregation of duties ────────────────────────────────────────────────────

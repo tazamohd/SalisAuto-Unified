@@ -14,6 +14,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { RepositoryError, type DeliverySignoffChecklist } from '@/data/repository'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
@@ -56,6 +57,12 @@ type Signoff = RowOf<'deliverySignoffs'>
  *  signature on it isn't one. */
 export function WorkshopDelivery() {
   const { t, language } = usePreferences()
+  /* Action-level RBAC (S3-3): the sign-off upload, the checklist PATCH and the
+   * stage transition are all `jobcards:e` on the server. The capture and
+   * complete controls are hidden, not disabled, from a role without it —
+   * `stage.mayAdvance` still carries the live-API half of the check. */
+  const { can } = useSession()
+  const mayDeliver = can('jobcards', 'e')
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
@@ -207,12 +214,14 @@ export function WorkshopDelivery() {
                 title={t('No signature captured yet')}
                 description={t('The customer needs to sign before delivery can be completed.')}
                 action={
-                  <Button
-                    size="sm"
-                    onClick={() => navigate(`/workshop-signature?id=${encodeURIComponent(stage.job?.id ?? '')}`)}
-                  >
-                    {t('Capture Signature')}
-                  </Button>
+                  mayDeliver ? (
+                    <Button
+                      size="sm"
+                      onClick={() => navigate(`/workshop-signature?id=${encodeURIComponent(stage.job?.id ?? '')}`)}
+                    >
+                      {t('Capture Signature')}
+                    </Button>
+                  ) : undefined
                 }
               />
             ) : (
@@ -292,10 +301,12 @@ export function WorkshopDelivery() {
           <Icon name="Printer" size={16} />
           {t('Print Delivery Note')}
         </Button>
-        <Button size="lg" onClick={() => void completeDelivery()} disabled={stageBusy(stage) || completing}>
-          <Icon name="CheckCircle" size={16} />
-          {completing || stage.status === 'saving' ? t('Saving...') : t('Complete Delivery')}
-        </Button>
+        {mayDeliver ? (
+          <Button size="lg" onClick={() => void completeDelivery()} disabled={stageBusy(stage) || completing}>
+            <Icon name="CheckCircle" size={16} />
+            {completing || stage.status === 'saving' ? t('Saving...') : t('Complete Delivery')}
+          </Button>
+        ) : null}
       </div>
     </div>
   )

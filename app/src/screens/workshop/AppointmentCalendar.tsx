@@ -30,6 +30,12 @@ export function AppointmentCalendar() {
   const [view, setView] = useState<'day' | 'week'>('week')
   const [cursor, setCursor] = useState(() => new Date())
   const [booking, setBooking] = useState(false)
+  /* A booking on the grid opens for editing — and, once the car is here, for
+   * opening its job card (the form's "Open Job Card"). Keyed on the id so the
+   * form's state starts fresh for each record. */
+  const [editing, setEditing] = useState<Appointment | null>(null)
+  const canEdit = can('appointments', 'e')
+  const select = canEdit ? (appt: Appointment) => setEditing(appt) : undefined
 
   const rows = (appointments.data ?? []) as readonly Appointment[]
   /* An empty grid reads as "a quiet week"; nothing booked at all is worth
@@ -92,9 +98,17 @@ export function AppointmentCalendar() {
         ) : appointments.isLoading ? (
           <Card className="p-6"><Loading label="Loading appointments..." /></Card>
         ) : (
-          nothingBooked ?? <CalendarGrid appointments={rows} date={cursor} view={view} />
+          nothingBooked ?? <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} />
         )}
         <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+        {editing ? (
+          <AppointmentForm
+            key={editing._id ?? `${editing.cust}-${editing.time}`}
+            open
+            existingRecord={editing}
+            onClose={() => setEditing(null)}
+          />
+        ) : null}
       </div>
     )
   }
@@ -176,10 +190,18 @@ export function AppointmentCalendar() {
           <Loading label="Loading appointments..." />
         </Card>
       ) : (
-        nothingBooked ?? <CalendarGrid appointments={rows} date={cursor} view={view} />
+        nothingBooked ?? <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} />
       )}
 
       <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+      {editing ? (
+        <AppointmentForm
+          key={editing._id ?? `${editing.cust}-${editing.time}`}
+          open
+          existingRecord={editing}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
     </div>
   )
 }

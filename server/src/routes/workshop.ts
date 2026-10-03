@@ -254,6 +254,12 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           customerName: appointment.customerName,
           vehicleId: appointment.vehicleId,
           vehicleLabel: appointment.vehicleLabel,
+          /* The label's parts (0052) ride along; the odometer does not — it is
+           * read off the dash at check-in, not promised at booking. */
+          vehicleBrand: appointment.vehicleBrand,
+          vehicleSeries: appointment.vehicleSeries,
+          vehicleModel: appointment.vehicleModel,
+          vehicleYear: appointment.vehicleYear,
           service: parsed.data.service,
           /* The start of the stage machine, always. */
           status: 'pending',

@@ -2,7 +2,7 @@
 // Source: project/gms-data.js (the design bundle's source of truth).
 import type { SpecScreen } from '../types'
 
-/** The product’s full feature map — 232 screens parsed from
+/** The product's full feature map — 232 screens parsed from
  *  project/spec/. 30 have a matching `.dc.html` design;
  *  the rest have only a screenshot and a templated spec. */
 export const SPEC_SCREENS: readonly SpecScreen[] = [

@@ -30,9 +30,11 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   PERMS,
   ROLE_META,
+  organizationKind,
   publicCustomerRegister,
   publicCustomerResend,
   publicCustomerVerify,
+  publicGarageQuery,
   type ModuleId,
 } from '@salis/contract'
 import { badRequest } from '../http/errors'
@@ -90,6 +92,9 @@ const PUBLIC_AUTH_PATHS = [
   '/public/customers/register',
   '/public/customers/verify-otp',
   '/public/customers/resend-otp',
+  /* The garage directory a visitor registers from — read-only, and the only
+   * public read; `service.listGarages` says what it exposes. */
+  '/public/garages',
 ] as const
 
 /* `/auth/invite/:token` (preview) and `/auth/invite/:token/accept` are public
@@ -127,6 +132,9 @@ const registerBody = z.object({
    * column for it, so it is not stored as though it were one. */
   phone: z.string().trim().min(3).max(40).optional(),
   organizationName: z.string().trim().min(1).max(200).optional(),
+  /** What the registrant is registering: a garage unless they say otherwise.
+   *  Not a role — every kind's first user is the `owner` of its own tenant. */
+  organizationKind: organizationKind.optional(),
 })
 
 const switchRoleBody = z.object({ role: z.string().trim().min(1).max(32) })
@@ -306,8 +314,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/auth/register', veryStrictLimit, async (request, reply) => {
     const body = parse(registerBody, request.body)
     try {
-      const { tokens, user } = await service.register(body, facts(request))
-      return sendTokens(request, reply, 201, tokens, user)
+      const { tokens, user, organizationKind } = await service.register(body, facts(request))
+      /* The kind rides along so the client can land the new owner on the
+       * screen their kind of business exists for, without a second request. */
+      return sendTokens(request, reply, 201, tokens, user, { organizationKind })
     } catch (error) {
       if (error instanceof RegistrationRefused) {
         /* 409 for a taken address, 400 for a password the policy refuses: the
@@ -477,7 +487,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
    * in this file, not `routes/public.ts`, because they need the auth service,
    * the OTP transport and the rate limiters that are already here — and
    * because everything that opens a session or issues a credential belongs in
-   * `src/auth/**`, which is the boundary `tests/isolation-plane.test.ts`
+   * `src/auth/**`, which is the boundary `tests/isolation.test.ts ('the authentication plane does not widen anything')`
    * enforces.
    *
    * The security posture is `routes/public.ts`'s, with one deliberate
@@ -522,6 +532,20 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       return authFailureReply(reply, request, error)
     }
   })
+
+  /* The directory a visitor registers from. Read-only, no principal, and
+   * answers only the shop front (see `service.listGarages`). Rate-limited
+   * like the other public routes — a directory is browsed, not hammered — but
+   * more generously than a credential endpoint, since a map pans. */
+  app.get(
+    '/public/garages',
+    { config: { rateLimit: { max: config.LOGIN_RATE_LIMIT_PER_MINUTE * 6, timeWindow: '1 minute' } } },
+    async (request) => {
+      const query = parse(publicGarageQuery, request.query)
+      const garages = await service.listGarages(query)
+      return { garages }
+    },
+  )
 
   app.post('/public/customers/verify-otp', veryStrictLimit, async (request, reply) => {
     const body = parse(publicCustomerVerify, request.body)

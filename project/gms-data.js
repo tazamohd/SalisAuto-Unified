@@ -482,7 +482,13 @@ export const PERMS={
  kiosk:          {owner:"v",manager:"v",advisor:"v",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"vcex",callcenter:"v",procurement:"",supplier:"",customer:"",superadmin:"v",test:"vcedax"},
  execreports:    {owner:"vx",manager:"vx",advisor:"",technician:"",qc:"",parts:"",accountant:"vx",hr:"",frontdesk:"",callcenter:"",procurement:"",superadmin:"vx",test:"vcedax"},
  portaltech:     {owner:"v",manager:"v",advisor:"v",technician:"vx",qc:"vx",parts:"",accountant:"",hr:"",frontdesk:"",callcenter:"",procurement:"",superadmin:"v",test:"vcedax"},
- portalcustomer: {owner:"v",manager:"v",advisor:"v",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"v",callcenter:"v",procurement:"",customer:"vx",superadmin:"v",test:"vcedax"},
+ /* S2-5: staff who manage the client portal feeds (clientProfiles,
+  * clientReminders, clientReviewChat — remapped to this module with
+  * drizzle/0059) need create/edit; `v` alone closed every production write
+  * path when the collections left `customers`. Customer stays read+export;
+  * superadmin stays view-only (platform operators don't author tenant
+  * reminders). */
+ portalcustomer: {owner:"vce",manager:"vce",advisor:"vce",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"vce",callcenter:"vce",procurement:"",customer:"vx",superadmin:"v",test:"vcedax"},
  portalsupplier: {owner:"v",manager:"v",advisor:"",technician:"",qc:"",parts:"v",accountant:"",hr:"",frontdesk:"",callcenter:"",procurement:"v",supplier:"vx",superadmin:"v",test:"vcedax"},
  portalprocure:  {owner:"v",manager:"v",advisor:"",technician:"",qc:"",parts:"v",accountant:"v",hr:"",frontdesk:"",callcenter:"",procurement:"vx",superadmin:"v",test:"vcedax"},
  // Insurance policies/claims and loan contracts/repayments (F-034): these were
@@ -548,9 +554,33 @@ export const SCREEN_MODULE={
  "CustomerApproval":"estimates","DeclinedJobs":"estimates","TechnicianKB":"technicians","OBDDiagnostics":"jobcards","DiagnosticReport":"jobcards","OEMIntegrations":"settings","SystemIntegrations":"settings",
  "Insurance-Claims":"insurance","Payroll-Management":"hr","Timesheet-Management":"hr","Timeclock-Payroll":"hr","Leave-Requests":"hr",
  "Interactive-3D-Parts":"inventory","Purchase-Agent-Payments":"procurement","Purchase-Agent-Suppliers":"procurement",
- "Client-Portal-Appointments":"appointments","Client-Portal-Vehicles":"vehicles",
+ "Client-Portal-Appointments":"portalcustomer","Client-Portal-Vehicles":"portalcustomer",
  "Technician-App-Jobs":"jobcards","Technician-Mobile":"jobcards","Technician-Portal-Dashboard":"jobcards","Technician-Portal-My-Jobs":"jobcards","Workshop-Calendar":"jobcards",
- "Email-Marketing-Campaigns":"crm","Customers-List":"customers"
+ "Email-Marketing-Campaigns":"crm","Customers-List":"customers",
+ "Accounts-Receivable":"accounting","Assets-Management":"accounting","Balance-Sheet":"accounting","Bank-Account-Management":"accounting","Budget-Management":"accounting","Capital-Management":"accounting",
+ "Cash-Flow-Statement":"accounting","Contract-Management":"accounting","Equity-Management":"accounting","Expense-Tracking":"accounting","Expenses-Management":"accounting","Financial-Settings":"accounting",
+ "General-Ledger":"accounting","Income-Statement":"accounting","Liabilities-Management":"accounting","Loss-Account":"accounting","Partners-Current-Account":"accounting","Retained-Earnings":"accounting","Trial-Balance":"accounting",
+ "Cost-Centers":"departments","Sales-Management":"invoices",
+ "Business-Heatmaps":"execreports","Business-Intelligence":"execreports","Business-Intelligence-Dashboard":"execreports","KPI-Dashboard":"execreports","Profit-Analysis":"execreports","Customer-LTV-Analysis":"customers",
+ "System-Settings":"settings","Security-Settings":"settings","Accounting-Integration":"settings","SMS-Integration":"settings","Stripe-Payment-Processing":"settings","Wearable-Integration":"settings",
+ "Role-Management":"admin","Compliance-Management":"admin","Environmental-Compliance":"admin","Equipment-Calibration":"admin","Safety-Incidents":"admin","Mobile-Device-Management":"admin","Document-OCR":"admin","Digital-Signage":"admin","Security-Cameras":"admin",
+ "Dashboard-Home":"dashboard","Dashboard-Main":"dashboard","Dashboard-Widgets":"dashboard","Welcome-Page":"dashboard","Multi-Location-Dashboard":"dashboard","Notifications":"dashboard","User-Profile":"dashboard","User-Settings":"dashboard",
+ "Portal-Dashboard":"dashboard","Portal-Communications":"dashboard",
+ "Calendar":"appointments",
+ "Task-Management":"crm","Marketing-Hub":"crm","Google-My-Business":"crm","Social-Media-Integration":"crm","Social-Media-Monitoring":"crm","Customer-Reviews-Ratings":"crm","Video-Consultations":"crm","VR-Showroom":"crm",
+ "Automated-Reordering":"inventory","Barcode-Scanner":"inventory","Dynamic-Pricing":"inventory","Inventory-Management":"inventory","Parts-Auto-Reorder":"inventory","Parts-Availability":"inventory","Parts-Marketplace":"inventory","Spare-Parts":"inventory",
+ "Parts-Network-Dashboard":"network","Parts-Network-Incoming-Requests":"network","Parts-Network-My-Requests":"network","PartsNetwork.Incoming":"network","PartsNetwork.Members":"network","PartsNetwork.Orders":"network","PartsNetwork.Quotations":"network","PartsNetwork.Requests":"network","PartsNetwork.SendRequest":"network",
+ "Purchase-Agent-Dashboard":"procurement","Purchase-Agent-Delivery":"procurement","Purchase-Agent-Inventory":"procurement","Purchase-Agent-Orders":"procurement","Purchase-Agent-Price-Compare":"procurement","Purchase-Agent-Quotations":"procurement","Purchase-Agent-Reports":"procurement","Purchase-Agent-Tasks":"procurement","Purchase-Agent-Tracking":"procurement","Purchase-Orders":"procurement","Suppliers":"procurement",
+ "Vendor-Supplier-Portal":"portalsupplier",
+ "Client-Portal-Dashboard":"portalcustomer","Client-Portal-Invoices":"portalcustomer","Client-Portal-Live-Tracking":"portalcustomer","Client-Portal-Profile":"portalcustomer","Client-Portal-Reminders":"portalcustomer","Client-Portal-Review-Chat":"portalcustomer","Client-Portal-Service-History":"portalcustomer",
+ "Customer-App-Booking":"portalcustomer","Customer-App-Payments":"portalcustomer","Customer-App-Vehicles":"portalcustomer",
+ "CustomerApp.Appointments":"portalcustomer","CustomerApp.Garage":"portalcustomer","CustomerApp.Home":"portalcustomer","CustomerApp.Insurance":"portalcustomer","CustomerApp.Loans":"portalcustomer","CustomerApp.Profile":"portalcustomer","CustomerApp.ServiceTracking":"portalcustomer",
+ "Native.iOS":"portalcustomer","Native.Android":"portalcustomer","Portal-Appointments":"portalcustomer","Portal-Invoices":"portalcustomer","Portal-Vehicles":"portalcustomer",
+ "Technician-App-Home":"portaltech","Technician-App-Lookup":"portaltech",
+ "Technician-Management":"technicians","Technician-Performance":"technicians","Technician-Portal-Documentation":"technicians","Technician-Portal-Guides":"technicians","Technician-Portal-Parts":"technicians","Technician-Portal-Software":"technicians",
+ "Quality-Control":"jobcards","ISO-Quality-Management":"jobcards","Vehicle-Inspections":"jobcards","License-Plate-Recognition":"jobcards","Drone-Inspection":"jobcards","AR-Repair-Guide":"jobcards","AR-Overlay":"jobcards",
+ "Vehicle-History":"vehicles","Vehicles-List":"vehicles","Fleet-Tracking":"vehicles","Vehicle-Tracking":"vehicles","Telematics-Integration":"vehicles","Blockchain-Service-History":"vehicles",
+ "Emerging-Technologies":"ai","NextGen-Technologies":"ai","Intelligent-Price-Optimizer":"ai","IoT-Dashboard":"ai","Edge-Computing":"ai","Digital-Twin-Viewer":"ai","Quantum-Computing":"ai","Smart-Contracts":"ai","Sustainable-Energy-Monitoring":"ai"
 };
 
 // field-level redaction: which roles may NOT see these
@@ -638,8 +668,8 @@ export const SYS_INTEGRATIONS=[
  {name:"Salla / Zid",       ar:"سلة / زد",                    cat:"Commerce",   icon:"ShoppingBag",  status:"pending",   detail:"Parts storefront sync",          ar_detail:"مزامنة متجر القطع"},
  {name:"SAP Business One",  ar:"ساب بزنس ون",                 cat:"ERP",        icon:"Database",     status:"pending",   detail:"GL, AP/AR, cost centres",        ar_detail:"دفتر الأستاذ والذمم ومراكز التكلفة"},
  {name:"QuickBooks",        ar:"كويك بوكس",                   cat:"ERP",        icon:"Calculator",   status:"available", detail:"SMB bookkeeping sync",           ar_detail:"مزامنة الدفاتر للمنشآت الصغيرة"},
- {name:"WhatsApp Business", ar:"واتساب للأعمال",              cat:"Messaging",  icon:"MessageCircle",status:"connected", detail:"Approvals, reminders, invoices", ar_detail:"الاعتمادات والتذكيرات والفواتير"},
- {name:"Unifonic SMS",      ar:"يونيفونيك للرسائل",           cat:"Messaging",  icon:"MessageSquare",status:"connected", detail:"OTP & transactional SMS",        ar_detail:"رموز التحقق والرسائل التشغيلية"}
+ {name:"WhatsApp Business", ar:"واتساب للأعمال",              cat:"Messaging",  icon:"MessageCircle",status:"available", detail:"Approvals, reminders, invoices", ar_detail:"الاعتمادات والتذكيرات والفواتير"},
+ {name:"Unifonic SMS",      ar:"يونيفونيك للرسائل",           cat:"Messaging",  icon:"MessageSquare",status:"available", detail:"OTP & transactional SMS",        ar_detail:"رموز التحقق والرسائل التشغيلية"}
 ];
 export const KB_PROCEDURES=[
  {id:"TSB-2411",title:"Front brake pad & rotor replacement",ar:"استبدال فحمات وأقراص الفرامل الأمامية",cat:"Brakes",     make:"Toyota Camry 2018-2024",mins:75, torque:"Caliper bolt 34 N·m · Wheel nut 103 N·m",ar_torque:"مسمار الكماشة 34 نيوتن·م · صامولة العجل 103 نيوتن·م",steps:9,  views:1204,tsb:true, media:"diagram"},

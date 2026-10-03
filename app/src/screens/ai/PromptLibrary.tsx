@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
@@ -84,10 +84,19 @@ export function PromptLibrary() {
     groups.set(slot, [...(groups.get(slot) ?? []), template])
   }
 
+  const groupEntries = [...groups.entries()]
+
   return shell(
     <>
+      {groupEntries.length === 0 ? (
+        <EmptyState
+          icon="BookOpen"
+          title={t('No templates yet')}
+          description={t('Built-in and custom template versions appear here.')}
+        />
+      ) : (
       <div className={isMobile ? 'flex flex-col gap-3' : 'grid grid-cols-2 gap-4'}>
-        {[...groups.entries()].map(([slot, versions]) => {
+        {groupEntries.map(([slot, versions]) => {
           const [templateKey, lang] = slot.split('/') as [AiTemplateKey, AiLocale]
           const ordered = [...versions].sort((a, b) => b.version - a.version)
           return (
@@ -120,6 +129,7 @@ export function PromptLibrary() {
           )
         })}
       </div>
+      )}
 
       {canAuthor ? (
       <Card className="flex flex-col gap-3 p-5">

@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Money, parseSar } from '@/components/ui/Money'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -93,6 +93,12 @@ export function BarcodeScanner() {
         <Loading label="Loading parts..." />
       ) : parts.error ? (
         <ErrorState description={parts.error.message} onRetry={() => void parts.refetch()} />
+      ) : (parts.data ?? []).length === 0 ? (
+        <EmptyState
+          icon="PackageSearch"
+          title={t('No parts in inventory')}
+          description={t('Parts you look up by barcode appear here.')}
+        />
       ) : looked === null ? null : match ? (
         <PartMatch part={match} />
       ) : (

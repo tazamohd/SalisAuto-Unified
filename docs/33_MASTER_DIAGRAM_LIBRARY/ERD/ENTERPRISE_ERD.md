@@ -8,7 +8,7 @@
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-03 · 8 tables
 
 ### ENTERPRISE
 
@@ -21,6 +21,7 @@ erDiagram
     varchar slug
     varchar cr_number
     varchar vat_number
+    varchar kind
     varchar plan
     varchar status
     text status_reason
@@ -33,6 +34,10 @@ erDiagram
     varchar name_ar
     varchar city
     boolean is_main
+    varchar address
+    varchar phone
+    integer lat_micro
+    integer lng_micro
   }
   users {
     varchar id PK

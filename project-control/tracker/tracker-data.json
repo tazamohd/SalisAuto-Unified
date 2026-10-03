@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-10-03",
   "domains": [
     {
       "id": "workshop",
@@ -838,33 +838,6 @@
           "category": "PRODUCT"
         },
         {
-          "name": "DeclinedJobs",
-          "route": "/declined-jobs",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "CannedJobs",
-          "route": "/canned-jobs",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "HealthCheckReport",
-          "route": "/customer-portal/health-check-report",
-          "status": "built",
-          "mobile": "designed",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
           "name": "AuditLog",
           "route": "/audit-log",
           "status": "built",
@@ -888,6 +861,15 @@
           "status": "built",
           "mobile": "designed",
           "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "DeclinedJobs",
+          "route": "/declined-jobs",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1691,6 +1673,15 @@
         {
           "name": "PublicPortal · Features",
           "route": "/public-portal/features",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "PublicPortal · FindGarage",
+          "route": "/find-a-garage",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -4003,8 +3994,8 @@
     }
   ],
   "totals": {
-    "total": 432,
-    "built": 432,
-    "designedMobile": 114
+    "total": 431,
+    "built": 431,
+    "designedMobile": 113
   }
 }

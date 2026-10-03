@@ -13,6 +13,7 @@ import {
   PERMS,
   SCREEN_MODULE,
   RBAC_UNGATED,
+  SIGNED_IN_ONLY,
   FIELD_RULES,
   SOD,
 } from '../src/data/rbac'
@@ -197,16 +198,28 @@ describe('can() — edge cases', () => {
 // ---------------------------------------------------------------------------
 
 describe('canScreen()', () => {
-  it('ungated screens are accessible to every role', () => {
+  it('ungated screens never grant through canScreen — the router skips the gate instead', () => {
+    /* S3-2 flipped canScreen to fail closed. RBAC_UNGATED routes render with
+     * no <RequireAccess> at all, so canScreen's answer for them is moot at
+     * runtime — but the function must no longer say "yes" for anything
+     * unmapped. The six design-reference names in the list sit on the
+     * SIGNED_IN_ONLY allowlist (staff scopes only); the rest are refused. */
     for (const screen of RBAC_UNGATED) {
+      const allowlisted = SIGNED_IN_ONLY.includes(screen)
       for (const roleId of ALL_ROLE_IDS) {
-        expect(canScreen(screen, roleId), `${roleId} should access ungated "${screen}"`).toBe(true)
+        const staffScope = !['customer', 'supplier'].includes(roleId)
+        expect(
+          canScreen(screen, roleId),
+          `${roleId} on ungated "${screen}" (allowlisted: ${allowlisted})`,
+        ).toBe(allowlisted && staffScope)
       }
     }
   })
 
-  it('screens with no SCREEN_MODULE entry are open to all roles', () => {
-    expect(canScreen('CompletelyMadeUpScreen', 'customer')).toBe(true)
+  it('screens with no SCREEN_MODULE entry are closed to every role (S3-2)', () => {
+    for (const roleId of ALL_ROLE_IDS) {
+      expect(canScreen('CompletelyMadeUpScreen', roleId), roleId).toBe(false)
+    }
   })
 
   it('gated screens follow module view permission', () => {
@@ -674,13 +687,17 @@ describe('critical permission boundaries', () => {
         expect(expected.has(mod), `customer has unexpected access to "${mod}"`).toBe(true)
       }
     }
-    /* Read-only but for booking, which is the one thing the portal creates. */
+    /* Read-only but for the two things the portal creates: a booking, and
+     * the customer's own car (`vehicles: c` — the row is theirs by
+     * construction, see the grant's note in the contract). Never an edit or a
+     * delete: the garage corrects a plate or a VIN, since its records hang off
+     * them. */
     for (const mod of expected) {
       const grant = PERMS[mod]?.['customer'] ?? ''
       expect(grant, `customer grant on "${mod}"`).not.toBe('')
       const writes = [...grant].filter((letter) => 'ceda'.includes(letter))
       expect(writes, `customer write actions on "${mod}"`).toEqual(
-        mod === 'appointments' ? ['c'] : [],
+        mod === 'appointments' || mod === 'vehicles' ? ['c'] : [],
       )
     }
   })

@@ -2,7 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { backupDrillsApi, type BackupDrillInput, type BackupDrills } from '@/data/repository'
+import { Card } from '@/components/ui/Card'
+import { EmptyState } from '@/components/ui/States'
 import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote } from './backup-drills'
 
 /** Backup & Export (BLK-013, pack AH1).
@@ -23,6 +26,11 @@ import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote }
  *  real audited `GET /{collection}/export`. */
 export function Backup() {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3): `POST /backup/drills` requires `superadmin:c`
+   * (and the owner role, which `SCREEN_ROLES` already narrows this screen to).
+   * The record form is hidden, not disabled, from a role without the grant. */
+  const { can } = useSession()
+  const mayRecord = can('superadmin', 'c')
   const isMobile = useIsMobile()
   const queryClient = useQueryClient()
   const drills = useQuery<BackupDrills>({
@@ -47,12 +55,24 @@ export function Backup() {
   const body = drills.data ? (
     <>
       <BlockerBanner drills={drills.data} />
-      <DrillList drills={drills.data.drills} />
-      <RecordDrillForm
-        onSubmit={(input) => record.mutate(input)}
-        submitting={record.isPending}
-        error={record.error ? record.error.message : null}
-      />
+      {drills.data.drills.length === 0 ? (
+        <Card className="p-4">
+          <EmptyState
+            icon="Database"
+            title={t('No restore drill recorded')}
+            description={t('Recorded drills appear here with their date, operator, backup, duration and outcome.')}
+          />
+        </Card>
+      ) : (
+        <DrillList drills={drills.data.drills} />
+      )}
+      {mayRecord ? (
+        <RecordDrillForm
+          onSubmit={(input) => record.mutate(input)}
+          submitting={record.isPending}
+          error={record.error ? record.error.message : null}
+        />
+      ) : null}
     </>
   ) : (
     states
