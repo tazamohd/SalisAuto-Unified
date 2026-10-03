@@ -8,35 +8,35 @@
 
 # Documentation status
 
-**Sources as of:** 2026-09-27
+**Sources as of:** 2026-10-02
 
 ## Coverage
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 542 |
-| In the numbered architecture | 180 |
-| In the pre-existing folders (classified, not yet migrated) | 362 |
+| Documents in `docs/` | 553 |
+| In the numbered architecture | 190 |
+| In the pre-existing folders (classified, not yet migrated) | 363 |
 | Machine-generated from source | 136 |
-| Authored | 393 |
-| Substantive (> 1.2 kB) | 534 |
-| Thin — placeholder or stub | 8 |
+| Authored | 396 |
+| Substantive (> 1.2 kB) | 544 |
+| Thin — placeholder or stub | 9 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 162 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 440 relationships |
-| API reference | the route files | 937 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 175 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 477 relationships |
+| API reference | the route files | 955 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 585 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 56 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 68 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 367 policies |
-| Test catalogue | the spec files | 435 suites |
+| Isolation and policies | `server/drizzle/*.sql` | 409 policies |
+| Test catalogue | the spec files | 473 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
-| Capability map, requirements, traceability | all of the above | 261 requirements |
+| Capability map, requirements, traceability | all of the above | 274 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

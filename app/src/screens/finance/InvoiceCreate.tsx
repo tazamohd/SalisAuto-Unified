@@ -16,7 +16,7 @@ import {
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
-import { EmptyState, ErrorState, PermissionDenied } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -392,10 +392,17 @@ export function InvoiceCreate() {
                 * field above still takes a typed name either way. */}
               {customersFailed && !saved ? (
                 <ErrorState
-                  title={t('Customers could not be loaded')}
-                  description={customersError?.message}
+                  title={t("Couldn't load customers")}
+                  description={[
+                    t('Invoices saved now are not linked to the customer register. Retry before saving to link this one.'),
+                    customersError?.message,
+                  ].filter(Boolean).join(' ')}
                   onRetry={() => void refetchCustomers()}
                 />
+              ) : !saved && customersSearching && customerTerm.trim() === '' && customers.length === 0 ? (
+                /* The first, unfiltered read is still on its way: the
+                 * register is unknown, not empty. */
+                <Loading inline label="Loading customers..." className="mt-3" />
               ) : !saved && !customersSearching && customerTerm.trim() === '' && customers.length === 0 ? (
                 /* The unfiltered read answered with nobody: the register is
                  * empty, not the search (a term with no match is the
@@ -403,7 +410,7 @@ export function InvoiceCreate() {
                 <EmptyState
                   icon="Users"
                   title={t('No customers yet')}
-                  description={t('Type the customer name above. The invoice is billed to the name you enter.')}
+                  description={t('This invoice will save without a customer link. Add the customer under Customers to link the ones after it.')}
                 />
               ) : null}
             </Panel>
@@ -531,7 +538,7 @@ export function InvoiceCreate() {
               {form.errors.lines && (form.submitted || form.touched.lines) ? (
                 <p
                   role="alert"
-                  className="border-t border-border px-5 py-2.5 text-[13px] text-salis-orange"
+                  className="border-t border-border px-5 py-2.5 text-[13px] text-salis-orange-ink"
                 >
                   {t(form.errors.lines)}
                 </p>
@@ -583,7 +590,7 @@ export function InvoiceCreate() {
                   : t('A preview. The server prices the invoice when the draft is saved.')}
               </p>
               {saved && drift(saved, provisional) ? (
-                <p className="text-[11px] leading-[1.5] text-salis-orange">
+                <p className="text-[11px] leading-[1.5] text-salis-orange-ink">
                   {t(
                     'The preview and the server disagree about this invoice. The server’s figures are shown; the difference is a defect worth reporting.'
                   )}

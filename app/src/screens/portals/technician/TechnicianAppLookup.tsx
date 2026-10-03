@@ -36,8 +36,8 @@ export function TechnicianAppLookup() {
 
   const statusStyle: Record<string, { bg: string; fg: string }> = {
     'In Stock': { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    'Low Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-    'Out of Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    'Low Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    'Out of Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   }
 
   const columns: Column<Part>[] = [

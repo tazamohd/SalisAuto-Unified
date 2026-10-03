@@ -100,7 +100,7 @@ export function TechnicianPortalAttendance() {
       cell: (d) => (
         <span className="inline-flex flex-wrap gap-1.5 text-[12.5px] font-medium">
           {d.openShift ? <span className="text-salis-blue">{t('In progress')}</span> : null}
-          {d.late === true ? <span className="text-salis-orange">{t('Late')}</span> : null}
+          {d.late === true ? <span className="text-salis-orange-ink">{t('Late')}</span> : null}
           {d.late === false ? <span className="text-salis-blue">{t('On time')}</span> : null}
           {d.late === null && !d.openShift ? <span className="text-muted">{t('Present')}</span> : null}
         </span>

@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { organizationApi, type OrgTaxProfile } from '@/data/repository'
+import { isNotFound, organizationApi, type OrgTaxProfile } from '@/data/repository'
 import { HALALAS_PER_SAR } from '@/screens/finance/money'
 import { ModuleSettingsSection } from '@/screens/admin/OrgDecisions'
 
@@ -48,6 +48,15 @@ export function FinancialSettings() {
       </p>
     ) : profile.isLoading ? (
       <Loading label={t('Reading the enforced tax rate…')} />
+    ) : isNotFound(profile.error) ? (
+      /* `GET /organization` answered 404: this account's organization row
+       * does not exist (or was removed). Retrying returns the same answer, so
+       * this names the absence rather than offering a retry that cannot help. */
+      <EmptyState
+        icon="Building2"
+        title="Organization not set up yet"
+        description="This account has no organization record, so there is nothing to read here yet."
+      />
     ) : profile.error || !profile.data ? (
       <ErrorState
         title={t('Could not read the tax rate')}

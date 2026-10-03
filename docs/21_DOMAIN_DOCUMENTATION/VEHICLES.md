@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-02
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 11 screens, 18 API endpoints and 1 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 18 screens, 18 API endpoints and 1 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -59,15 +59,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/maintenance` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-health` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 12 |
-| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 12 |
-| DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | **0** |
-| GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | **0** |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | **0** |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 13 |
+| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 13 |
+| DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | 1 |
+| GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 1 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 1 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | **0** |
-| POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | generated | — | **0** |
-| POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | 1 |
-| GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 1 |
+| POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | generated | — | 1 |
+| POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | 2 |
+| GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 2 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 1 |
 | GET | `/api/v1/vin/decodes` | vehicles:v | generated | — | 1 |
 | GET | `/api/v1/vin/decodes/:id` | vehicles:v | generated | — | **0** |
@@ -109,20 +109,29 @@ stateDiagram-v2
 | D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
 | D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
+| F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
 | F-024 | `/vehicle-health-monitoring` | app | yes | yes | yes | yes | verified | yes |
+| F-025 | `/vehicle-tracking` | app | **mock** | — | — | — | verified | yes |
 | F-026 | `/vehicle-storage` | app | yes | yes | yes | yes | verified | yes |
 | F-027 | `/vin-decoder` | app | yes | yes | yes | yes | verified | yes |
+| F-029 | `/fleet-tracking` | app | **mock** | — | — | — | verified | yes |
 | F-030 | `/tire-management` | app | yes | yes | yes | yes | verified | yes |
 | F-031 | `/loaner-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-034 | `/telematics-integration` | app | **mock** | — | — | — | verified | yes |
+| F-036 | `/license-plate-recognition` | app | **mock** | — | — | — | verified | yes |
 | F-039 | `/predictive-maintenance` | app | yes | yes | yes | yes | verified | yes |
 | F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-211 | `/blockchain-service-history` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
-- **9 of 18 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **5 of 18 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **5 of 18 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 3 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
+- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

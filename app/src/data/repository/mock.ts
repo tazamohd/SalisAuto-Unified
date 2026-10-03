@@ -1,0 +1,620 @@
+import * as T from '../generated/tables'
+import type {
+  CalibrationEquipmentRow,
+  CalibrationRecordRow,
+  ComplianceObligationRow,
+  ContractRow,
+  NonconformityRow,
+  SafetyIncidentRow,
+  WasteDisposalRow,
+} from '../compliance-types'
+import { type Collection, type EntityMeta, type Query, RepositoryError } from './types'
+import type {
+  BankStatementRow,
+  BranchRow,
+  CannedJobRow,
+  DashboardWidgetPrefRow,
+  DeclinedJobRow,
+  DeliverySignoffRow,
+  EmployeeRow,
+  EquipmentWarrantyRow,
+  FeedbackRow,
+  InspectionFindingRow,
+  InspectionMediaRow,
+  InsuranceClaimRow,
+  InsurancePolicyRow,
+  LeaveRequestRow,
+  LoanContractRow,
+  LoanRepaymentRow,
+  NotificationRow,
+  ObdReadingRow,
+  PartRow,
+  PartsNetworkMemberRow,
+  PartsNetworkOrderRow,
+  PartsNetworkQuotationRow,
+  PartsNetworkRequestRow,
+  PayrollLineRow,
+  PayrollRunRow,
+  PurchaseOrderRow,
+  ReorderRuleRow,
+  RequisitionRow,
+  SavedReportRow,
+  SupplierRow,
+  SupportTicketRow,
+  TimeClockEntryRow,
+  TimesheetRow,
+  TrainingCourseRow,
+  TrainingEnrolmentRow,
+  WarehouseZoneRow,
+} from './rows'
+import type {
+  CallLogRow,
+  ChecklistTemplateRow,
+  LoanerAgreementRow,
+  LoanerVehicleRow,
+  ServiceBayRow,
+  StorageSlotRow,
+  StoredItemRow,
+  TyreMeasurementRow,
+  TyreRow,
+  TyreSetRow,
+  VehicleChecklistRow,
+  VehicleWalkaroundRow,
+  WorkshopPhotoRow,
+} from './rows-blk013'
+import type { Repository } from './collections'
+import type {
+  DocumentRow,
+  DocumentTemplateRow,
+  EstimateVideoRow,
+  FranchiseUnitRow,
+  SalesPlaybookEntryRow,
+  TowProviderRow,
+  TowRequestRow,
+  TowTruckRow,
+  VinDecodeRow,
+  WorkshopToolCheckoutRow,
+  WorkshopToolRow,
+} from './apis-vehicle'
+import type {
+  PerformanceCriterionRow,
+  PerformanceReviewRow,
+  StaffScheduleRow,
+  SupplierBillRow,
+} from './apis-blk013'
+
+/* One slice of `../repository.ts`, the module every importer uses. The
+ * fixture backend. */
+
+/* ------------------------------------------------------------ mock backend */
+
+export const DEFAULT_PAGE_SIZE = 25
+
+function matchesSearch(row: unknown, term: string): boolean {
+  const needle = term.toLowerCase()
+  if (Array.isArray(row)) return row.some((v) => String(v).toLowerCase().includes(needle))
+  if (row && typeof row === 'object') {
+    return Object.values(row as Record<string, unknown>).some(
+      (value) =>
+        (typeof value === 'string' || typeof value === 'number') &&
+        String(value).toLowerCase().includes(needle),
+    )
+  }
+  return false
+}
+
+function matchesFilter(row: unknown, filter: Record<string, string | number | boolean>): boolean {
+  if (!row || typeof row !== 'object') return false
+  return Object.entries(filter).every(
+    ([field, value]) => String((row as Record<string, unknown>)[field]) === String(value),
+  )
+}
+
+function compare(a: unknown, b: unknown): number {
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  return String(a ?? '').localeCompare(String(b ?? ''))
+}
+
+let nextSeq = 1
+function generateId(): string {
+  return `demo_${Date.now()}_${nextSeq++}`
+}
+
+function applyMeta<TRow>(row: TRow, id: string, version: number): TRow & EntityMeta {
+  const now = new Date().toISOString()
+  return { ...row, _id: id, _version: version, _createdAt: now, _updatedAt: now }
+}
+
+function rowId(row: unknown): string {
+  const r = row as Record<string, unknown> & EntityMeta
+  return r._id ?? String(r.id ?? '')
+}
+
+function listSlice<TRow>(data: TRow[], query: Query) {
+  let result = data.slice()
+  if (query.q) result = result.filter((row) => matchesSearch(row, query.q as string))
+  if (query.filter) {
+    result = result.filter((row) => matchesFilter(row, query.filter as Record<string, string>))
+  }
+  if (query.sort) {
+    const [field = '', dir = 'asc'] = query.sort.split(':')
+    result.sort((a, b) => {
+      const order = compare(
+        (a as Record<string, unknown>)[field],
+        (b as Record<string, unknown>)[field],
+      )
+      return dir === 'desc' ? -order : order
+    })
+  }
+  const total = result.length
+  const pageSize = query.pageSize ?? Math.max(total, 1)
+  const page = query.page ?? 1
+  const start = (page - 1) * pageSize
+  return {
+    rows: result.slice(start, start + pageSize),
+    page: { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) },
+  }
+}
+
+/** In-memory collection seeded from the design bundle.
+ *
+ *  Reads work identically to the old fixture. Writes mutate a session-local
+ *  copy — data resets on reload, which is honest: no fake persistence, no
+ *  silent data loss. This lets every screen with mutation hooks work in demo
+ *  mode without a backend. */
+function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
+  const data: TRow[] = seed.slice()
+
+  const idempotencyLog = new Map<string, TRow | TRow[] | void>()
+
+  return {
+    async list(query = {}) {
+      return listSlice(data, query)
+    },
+
+    async get(id) {
+      /* By `_id` or `id`, as the server resolves a ULID or a business code: a
+       * row created this session carries both, and a detail link may name it
+       * by either (DEF-002 parity). */
+      const found = data.find((row) => {
+        const r = row as Record<string, unknown> & EntityMeta
+        return rowId(row) === id || (typeof r.id === 'string' && r.id === id)
+      })
+      if (!found) throw new RepositoryError('not_found', `No record with id "${id}".`)
+      return found
+    },
+
+    async create(input, options) {
+      if (options?.idempotencyKey && idempotencyLog.has(options.idempotencyKey)) {
+        return idempotencyLog.get(options.idempotencyKey) as TRow
+      }
+      const id = generateId()
+      const created = applyMeta(input as TRow, id, 1)
+      data.unshift(created)
+      if (options?.idempotencyKey) idempotencyLog.set(options.idempotencyKey, created)
+      return created
+    },
+
+    async update(id, patch, options) {
+      const idx = data.findIndex((row) => rowId(row) === id)
+      if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
+      const existing = data[idx] as TRow & EntityMeta
+      if (options?.version !== undefined && existing._version !== undefined
+          && options.version !== existing._version) {
+        throw new RepositoryError('version_conflict', 'Record was modified by another user.')
+      }
+      const updated = {
+        ...existing,
+        ...patch,
+        _id: existing._id ?? id,
+        _version: (existing._version ?? 0) + 1,
+        _updatedAt: new Date().toISOString(),
+      }
+      data[idx] = updated
+      return updated
+    },
+
+    async delete(id) {
+      const idx = data.findIndex((row) => rowId(row) === id)
+      if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
+      data.splice(idx, 1)
+    },
+
+    async bulkCreate(inputs) {
+      const results: TRow[] = []
+      for (const input of inputs) {
+        const id = generateId()
+        const created = applyMeta(input as TRow, id, 1)
+        data.unshift(created)
+        results.push(created)
+      }
+      return results
+    },
+
+    async bulkUpdate(ids, patch) {
+      const results: TRow[] = []
+      for (const id of ids) {
+        const idx = data.findIndex((row) => rowId(row) === id)
+        if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
+        const existing = data[idx] as TRow & EntityMeta
+        const updated = {
+          ...existing,
+          ...patch,
+          _id: existing._id ?? id,
+          _version: (existing._version ?? 0) + 1,
+          _updatedAt: new Date().toISOString(),
+        }
+        data[idx] = updated
+        results.push(updated)
+      }
+      return results
+    },
+
+    async bulkDelete(ids) {
+      for (const id of ids) {
+        const idx = data.findIndex((row) => rowId(row) === id)
+        if (idx === -1) throw new RepositoryError('not_found', `No record with id "${id}".`)
+        data.splice(idx, 1)
+      }
+    },
+  }
+}
+
+/** Which warehouse zone each design-bundle part is racked in (BLK-004), by
+ *  SKU. The prototype had no zones, so this assignment lives here rather than
+ *  in the generated fixture — filters and pads on the main floor, the smaller
+ *  service items on the mezzanine.
+ *
+ *  Mirrored by `PART_ZONE_CODES` in `server/scripts/seed.ts`, which assigns the
+ *  same zone to the same SKU; `server/tests/repository-swap.test.ts` compares
+ *  the fixture rows against the seeded ones field by field, so the two copies
+ *  cannot drift apart unnoticed. */
+export const PART_ZONE_CODES: Readonly<Record<string, string>> = {
+  'OF-TY-118': 'A1',
+  'BP-FR-220': 'A1',
+  'AF-UN-002': 'A2',
+  'SP-SET-04': 'A2',
+}
+
+/** The eight training courses the fixture build serves (BLK-004).
+ *
+ *  Most collections new to BLK-004 ship an **empty** fixture, because
+ *  `server/tests/repository-swap.test.ts` asserts each collection's live rows are
+ *  exactly this fixture's rows plus `SEED_COHERENCE_EXTRAS`. The course
+ *  catalogue is an exception on purpose, the same one `WAREHOUSE_ZONE_FIXTURE`
+ *  below is: Golden Path 14 (`app/e2e/employee-onboarding.spec.ts`) asserts the
+ *  catalogue contains `Workplace Safety Essentials` in a build with **no API**,
+ *  so an empty fixture here would leave the screen with nothing real to render.
+ *  The answer is not to weaken the assertion but to ship the same eight courses
+ *  the server seeds: `server/scripts/seed.ts` inserts these rows, in this order,
+ *  with `SEED_COHERENCE_EXTRAS.trainingCourses = 0`, and both
+ *  `repository-swap.test.ts` and `seed-fidelity.test.ts` compare the two copies
+ *  field by field.
+ *
+ *  The titles, categories and durations are ported from the array
+ *  `TrainingLMS.tsx` used to render (course names, not invented people). What is
+ *  deliberately *not* ported is that array's `enrolled` and `completion`: both
+ *  are counted from `trainingEnrolments`, so a course row has no place to record
+ *  them. One title is not verbatim — the mock's `Regulatory Compliance 2024` is
+ *  `Regulatory Compliance 2026` here, so a course published in 2026 is not named
+ *  after a compliance year two years gone.
+ *
+ *  There is no matching enrolment fixture, and so no head count in this build:
+ *  an enrolment names an employee, and the app's `employees` fixture is
+ *  deliberately empty (the prototype had no staff records). Inventing fixture
+ *  employees to make the percentages look busy is exactly the fabrication this
+ *  change removes, so a fixture build reads 0 enrolled and no completion figure —
+ *  which is what "nobody is enrolled" honestly looks like. */
+export const TRAINING_COURSE_FIXTURE: readonly TrainingCourseRow[] = [
+  { id: 'TRN-0001', code: 'TRN-0001', title: 'Workplace Safety Essentials', titleAr: 'أساسيات السلامة في مكان العمل', category: 'safety', durationMinutes: 240, status: 'active', publishedAt: '2026-01-15T08:00:00.000Z', archivedAt: null, notes: null },
+  { id: 'TRN-0002', code: 'TRN-0002', title: 'Advanced Engine Diagnostics', titleAr: 'تشخيص المحركات المتقدم', category: 'technical', durationMinutes: 480, status: 'active', publishedAt: '2026-02-01T08:00:00.000Z', archivedAt: null, notes: null },
+  { id: 'TRN-0003', code: 'TRN-0003', title: 'Customer Communication Skills', titleAr: 'مهارات التواصل مع العملاء', category: 'customer_service', durationMinutes: 180, status: 'active', publishedAt: '2026-02-20T08:00:00.000Z', archivedAt: null, notes: null },
+  { id: 'TRN-0004', code: 'TRN-0004', title: 'Regulatory Compliance 2026', titleAr: 'الالتزام التنظيمي 2026', category: 'compliance', durationMinutes: 120, status: 'active', publishedAt: '2026-03-05T08:00:00.000Z', archivedAt: null, notes: null },
+  { id: 'TRN-0005', code: 'TRN-0005', title: 'Electrical Systems Overview', titleAr: 'نظرة عامة على الأنظمة الكهربائية', category: 'technical', durationMinutes: 360, status: 'active', publishedAt: '2026-03-18T08:00:00.000Z', archivedAt: null, notes: null },
+  /* Two courses still being written, so the publish move the screen can drive is
+   * visible in the demo build too. */
+  { id: 'TRN-0006', code: 'TRN-0006', title: 'Fire Safety Procedures', titleAr: 'إجراءات السلامة من الحرائق', category: 'safety', durationMinutes: 90, status: 'draft', publishedAt: null, archivedAt: null, notes: null },
+  { id: 'TRN-0007', code: 'TRN-0007', title: 'Hybrid Vehicle Maintenance', titleAr: 'صيانة المركبات الهجينة', category: 'technical', durationMinutes: 600, status: 'draft', publishedAt: null, archivedAt: null, notes: null },
+  /* Retired from the catalogue. Its roster outlives it on the server: who has
+   * done a course is a fact the course being withdrawn does not undo. */
+  { id: 'TRN-0008', code: 'TRN-0008', title: 'Service Desk Best Practices', titleAr: 'أفضل ممارسات مكتب الخدمة', category: 'customer_service', durationMinutes: 150, status: 'archived', publishedAt: '2025-06-01T08:00:00.000Z', archivedAt: '2026-06-30T08:00:00.000Z', notes: null },
+]
+
+/** The six warehouse zones the fixture build serves (BLK-004).
+ *
+ *  Every other collection new to BLK-004 ships an **empty** fixture, because
+ *  `server/tests/repository-swap.test.ts` asserts each collection's live rows
+ *  are exactly this fixture's rows plus `SEED_COHERENCE_EXTRAS`. Zones are the
+ *  exception on purpose: Golden Path 7 (`app/e2e/inventory-receiving.spec.ts`)
+ *  asserts a real numeric utilisation per zone in a build with **no API**, so an
+ *  empty fixture here would leave the screen with nothing real to render. The
+ *  answer is not to weaken the assertion but to ship the same six zones the
+ *  server seeds: `server/scripts/seed.ts` inserts these rows, in this order,
+ *  with `SEED_COHERENCE_EXTRAS.warehouseZones = 0`, and both
+ *  `repository-swap.test.ts` and `seed-fidelity.test.ts` compare the two copies
+ *  field by field.
+ *
+ *  The names and capacities are ported from the array `InternalWarehouse.tsx`
+ *  used to render (they are plausible shop bays, not invented people or
+ *  customers). What is deliberately *not* ported is that array's `utilized` and
+ *  `itemCount`: those are derived from the parts assigned to each zone, so a
+ *  zone row has no place to record them. */
+export const WAREHOUSE_ZONE_FIXTURE: readonly WarehouseZoneRow[] = [
+  { id: 'A1', code: 'A1', name: 'Main Floor', nameAr: 'الصالة الرئيسية', kind: 'storage', capacityUnits: 500, status: 'active', maintenanceSince: null, notes: null },
+  { id: 'A2', code: 'A2', name: 'Mezzanine', nameAr: 'الميزانين', kind: 'storage', capacityUnits: 200, status: 'active', maintenanceSince: null, notes: null },
+  /* One bay genuinely out of service, so the lifecycle the screen can drive is
+   * visible in the demo build too. `maintenanceSince` matches the seed's fixed
+   * timestamp exactly — through the API it is derived from the status
+   * transition and never posted. */
+  {
+    id: 'A3',
+    code: 'A3',
+    name: 'Cold Storage',
+    nameAr: 'التخزين المبرد',
+    kind: 'cold',
+    capacityUnits: 80,
+    status: 'maintenance',
+    maintenanceSince: '2026-09-10T06:00:00.000Z',
+    notes: 'Compressor service; chiller offline.',
+  },
+  { id: 'A4', code: 'A4', name: 'Hazmat', nameAr: 'المواد الخطرة', kind: 'hazmat', capacityUnits: 50, status: 'active', maintenanceSince: null, notes: null },
+  { id: 'A5', code: 'A5', name: 'Receiving', nameAr: 'الاستلام', kind: 'receiving', capacityUnits: 150, status: 'active', maintenanceSince: null, notes: null },
+  { id: 'A6', code: 'A6', name: 'Shipping', nameAr: 'الشحن', kind: 'shipping', capacityUnits: 120, status: 'active', maintenanceSince: null, notes: null },
+]
+
+/** Demo data straight from the design bundle. Same rows every screen in the
+ *  prototypes showed, so a rebuilt screen can be diffed against its `.dc.html`
+ *  original without accounting for different content — and the same rows
+ *  `server/scripts/seed.ts` loads, so the API serves them identically. */
+export const mockRepository: Repository = {
+  /* The bundle carries no branches. An empty read-only collection is the
+   * honest mock: the fixture repository never invents rows, and the transfer
+   * form already explains that a live API is needed for stock operations. */
+  branches: fixture<BranchRow>([]),
+  vehicles: fixture(T.VEHICLES),
+  invoices: fixture(T.INVOICES),
+  invoiceLines: fixture(T.INVOICE_LINES),
+  invoicePayments: fixture(T.INVOICE_PAYMENTS),
+  jobs: fixture(T.JOBS),
+  appointments: fixture(T.APPOINTMENTS),
+  estimates: fixture(T.ESTIMATES),
+  /* No design fixture — declined job tracking is new (Sprint 1, P0). An empty
+   * read-only mock is the honest fixture: every row is born from an estimate
+   * decline action, which the fixture repository cannot perform (`isLive` is
+   * false), so there is nothing to seed here. The live API serves rows once a
+   * line has actually been declined. */
+  declinedJobs: fixture<DeclinedJobRow>([]),
+  /* No design fixture — DVHC is new (Sprint 2, P0). An empty read-only mock is
+   * the honest fixture, same reasoning as declinedJobs: every finding is born
+   * from `POST /job-cards/:id/inspection-findings` and every media row from a
+   * multipart upload, neither of which the fixture repository can perform
+   * (`isLive` is false) — `screens/workshop/inspection-api.ts` refuses both
+   * outright in that mode rather than routing through this collection. */
+  inspectionFindings: fixture<InspectionFindingRow>([]),
+  inspectionMedia: fixture<InspectionMediaRow>([]),
+  /* No design fixture — customer sign-off at delivery is new (Sprint 2, P0).
+   * An empty read-only mock is the honest fixture, same reasoning as
+   * inspectionFindings: every row is born from
+   * `POST /job-cards/:id/delivery-signoff`, which the fixture repository
+   * cannot perform (`isLive` is false) — `screens/workshop/delivery-api.ts`
+   * refuses it outright in that mode rather than routing through this
+   * collection. */
+  deliverySignoffs: fixture<DeliverySignoffRow>([]),
+  /* No design fixture — canned jobs are new (build-order item 5). An empty
+   * read-only mock is the honest fixture, same reasoning as declinedJobs:
+   * every row is born from `POST /canned-jobs`, which the fixture
+   * repository cannot perform (`isLive` is false) —
+   * `screens/workshop/canned-job-api.ts` refuses it outright in that mode
+   * rather than routing through this collection. */
+  cannedJobs: fixture<CannedJobRow>([]),
+  customers: fixture(T.CUSTOMERS),
+  fleets: fixture(T.FLEETS),
+  /* The design bundle's parts, each with the bay it is racked in (BLK-004).
+   * `zoneCode` is absent from the generated fixture — the prototype had no
+   * warehouse zones — so it is added here rather than left undefined, because
+   * Golden Path 7 asserts a real numeric utilisation per zone in a build with
+   * no API, and a fixture with no zone assignment could only ever show 0%. */
+  parts: fixture<PartRow>(
+    T.PARTS.map((part) => ({ ...part, zoneCode: PART_ZONE_CODES[part.sku] ?? null }) as PartRow),
+  ),
+  warehouseZones: fixture<WarehouseZoneRow>(WAREHOUSE_ZONE_FIXTURE),
+  technicians: fixture(T.TECHS),
+  services: fixture(T.SERVICES),
+  leads: fixture(T.LEADS),
+  opportunities: fixture(T.OPPORTUNITIES),
+  campaigns: fixture(T.CAMPAIGNS),
+  segments: fixture(T.SEGMENTS),
+  crmTasks: fixture(T.CRM_TASKS),
+  /* The bundle carries no feedback fixture — the capture form was write-only in
+   * the prototype. An empty read-only collection is the honest mock; the live
+   * API serves the seeded feedback rows. */
+  feedback: fixture<FeedbackRow>([]),
+  chartOfAccounts: fixture(T.ACCOUNTS_COA),
+  journalEntries: fixture(T.JOURNAL_ENTRIES),
+  expenses: fixture(T.EXPENSES_DATA),
+  /* No design fixture for either report-source table (F-028). An empty
+   * read-only collection is the honest mock; the live API serves the seeded
+   * rows. Writes to `savedReports` need a server and are refused by the mock. */
+  bankStatements: fixture<BankStatementRow>([]),
+  savedReports: fixture<SavedReportRow>([]),
+  /* No design fixture for any financial-products table (vertical A) — they were
+   * mock in the prototype. An empty read-only collection is the honest mock; the
+   * live API serves the seeded coherent rows. */
+  insurancePolicies: fixture<InsurancePolicyRow>([]),
+  insuranceClaims: fixture<InsuranceClaimRow>([]),
+  loanContracts: fixture<LoanContractRow>([]),
+  loanRepayments: fixture<LoanRepaymentRow>([]),
+  /* No design fixture for any HR table (vertical B) — they were mock in the
+   * prototype. An empty read-only collection is the honest mock; the live API
+   * serves the seeded coherent rows, and writes need a server. */
+  employees: fixture<EmployeeRow>([]),
+  payrollRuns: fixture<PayrollRunRow>([]),
+  payrollLines: fixture<PayrollLineRow>([]),
+  timesheets: fixture<TimesheetRow>([]),
+  leaveRequests: fixture<LeaveRequestRow>([]),
+  /* The course catalogue is the one HR collection with a real fixture, because
+   * Golden Path 14 asserts a course *title* in a build with no API (see
+   * `TRAINING_COURSE_FIXTURE`). The roster stays empty: an enrolment names an
+   * employee, and there are no fixture employees to name — so this build shows
+   * no head count rather than an invented one. */
+  trainingCourses: fixture<TrainingCourseRow>(TRAINING_COURSE_FIXTURE),
+  trainingEnrolments: fixture<TrainingEnrolmentRow>([]),
+  /* No design fixture for any procurement table (F-022) — the procurement
+   * server did not exist in the prototype. An empty read-only collection is the
+   * honest mock; the live API serves the seeded coherent rows, and the writes
+   * (raise/approve/receive) need a server. */
+  suppliers: fixture<SupplierRow>([]),
+  requisitions: fixture<RequisitionRow>([]),
+  purchaseOrders: fixture<PurchaseOrderRow>([]),
+  /* No design fixture — auto-reorder rules are new (BLK-013 wave 2). Empty:
+   * a reorder point is a figure a person records against a real part, and the
+   * evaluation that acts on it needs a server, so the demo build shows no
+   * rules rather than invented ones. */
+  reorderRules: fixture<ReorderRuleRow>([]),
+  /* No design fixture — equipment warranties are new (BLK-004). Unlike
+   * `cannedJobs`/`declinedJobs`, a warranty is born from a plain create on
+   * this same collection rather than a bespoke route, so `fixture()`'s
+   * generic create/update/delete genuinely works here in demo mode too —
+   * session-local, same as everywhere else `isLive` is false. */
+  equipmentWarranties: fixture<EquipmentWarrantyRow>([]),
+  /* No design fixture — notifications are new (BLK-004). Empty, same as
+   * `equipmentWarranties`: `tests/repository-swap.test.ts` asserts every
+   * collection's live rows are exactly this fixture's rows plus
+   * `SEED_COHERENCE_EXTRAS`, so a literal seed here would have to match the
+   * server's seeded rows verbatim or break that check. Unlike
+   * `equipmentWarranties` there is no create action on the real screen (a
+   * notification is filed by the system, not typed in by a user, so
+   * `dashboard` grants `c` only to `test` — see `writers.ts`), so
+   * `app/tests/component/notification-center.test.tsx` seeds this fixture
+   * directly through `repository.notifications.create(...)` before
+   * rendering, the same generic write path the real API's `test` role
+   * uses. */
+  notifications: fixture<NotificationRow>([]),
+  /* No design fixture — dashboard widget preferences are new (BLK-004), for
+   * the same reason `notifications` above has none: a literal seed here
+   * would have to match the server's own rows verbatim or break
+   * `tests/repository-swap.test.ts`'s seed-coherence check. Empty, so a demo
+   * build shows every widget at the catalog's own default rather than a
+   * fabricated per-org layout. */
+  dashboardWidgets: fixture<DashboardWidgetPrefRow>([]),
+  /* No design fixture — the parts network is new (BLK-004). Empty, for the
+   * same reason `notifications` is: `tests/repository-swap.test.ts` asserts
+   * every collection's live rows are exactly this fixture's rows plus
+   * `SEED_COHERENCE_EXTRAS`, so a literal seed here would have to match the
+   * server's seeded rows verbatim or break that check. The generic
+   * create/update/delete genuinely works against these in demo mode, so
+   * `app/tests/component/parts-network.test.tsx` seeds them through
+   * `repository.partsNetworkRequests.create(...)` and friends before
+   * rendering — the same write path a live deployment uses. */
+  partsNetworkMembers: fixture<PartsNetworkMemberRow>([]),
+  partsNetworkRequests: fixture<PartsNetworkRequestRow>([]),
+  partsNetworkQuotations: fixture<PartsNetworkQuotationRow>([]),
+  partsNetworkOrders: fixture<PartsNetworkOrderRow>([]),
+  receipts: fixture(T.RECEIPTS),
+  departments: fixture(T.DEPARTMENTS),
+  aiAgents: fixture(T.AI_AGENTS),
+  conversations: fixture(T.CONVERSATIONS),
+  obdDevices: fixture(T.OBD_DEVICES),
+  /* No design fixture — the device↔dtc readings link is new (F-029). An empty
+   * read-only collection is the honest mock; the live API serves recorded
+   * readings, and the commands that write them refuse without a bridge. */
+  /* Empty rather than invented: the design data has no support tickets, and a
+   * fabricated one would be the fixture-as-real defect this seam refuses. */
+  supportTickets: fixture<SupportTicketRow>([]),
+  obdReadings: fixture<ObdReadingRow>([]),
+  dtcCodes: fixture(T.DTC_CODES),
+  oemTools: fixture(T.OEM_TOOLS),
+  integrations: fixture(T.SYS_INTEGRATIONS),
+  kbProcedures: fixture(T.KB_PROCEDURES),
+  approvalLines: fixture(T.APPROVAL_LINES),
+  diagStages: fixture(T.DIAG_STAGES),
+  diagFindings: fixture(T.DIAG_FINDINGS),
+  diagParts: fixture(T.DIAG_PARTS),
+  diagLabour: fixture(T.DIAG_LABOUR),
+  diagCopies: fixture(T.DIAG_COPIES),
+  /* No design fixture — the compliance registers are new (BLK-013 wave 2,
+   * pack AF) and the server seeds none of them, because every row is a record
+   * a person makes and a seeded one would be an invented compliance history.
+   * Empty, for the reason `notifications` is: `tests/repository-swap.test.ts`
+   * compares these with the live rows. The generic create/update genuinely
+   * works against them in a demo build (session-local), which is what the
+   * component tests exercise; the derived flags and the summaries need the
+   * server, and the screens say so rather than computing them here. */
+  complianceObligations: fixture<ComplianceObligationRow>([]),
+  qualityNonconformities: fixture<NonconformityRow>([]),
+  wasteDisposals: fixture<WasteDisposalRow>([]),
+  safetyIncidents: fixture<SafetyIncidentRow>([]),
+  calibrationEquipment: fixture<CalibrationEquipmentRow>([]),
+  calibrationRecords: fixture<CalibrationRecordRow>([]),
+  contracts: fixture<ContractRow>([]),
+  // ── BLK-013 wave 2 · pack AD ──
+  /* Empty rather than invented: no design fixture carries a VIN decode, a tow
+   * request, a tow operator or an estimate video, and a fabricated one would be
+   * the fixture-as-real defect this seam refuses. The live API serves the real
+   * rows; on a fixture build the screens show their empty states. */
+  vinDecodes: fixture<VinDecodeRow>([]),
+  towProviders: fixture<TowProviderRow>([]),
+  towTrucks: fixture<TowTruckRow>([]),
+  towRequests: fixture<TowRequestRow>([]),
+  estimateVideos: fixture<EstimateVideoRow>([]),
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /* Empty rather than invented: the design data has no templates, documents,
+   * franchise units, tools, checkouts or playbook entries, and a fabricated
+   * one would be the fixture-as-real defect this seam refuses. The generic
+   * writes work against these in demo mode, which is how the component tests
+   * seed them. */
+  documentTemplates: fixture<DocumentTemplateRow>([]),
+  documents: fixture<DocumentRow>([]),
+  franchiseUnits: fixture<FranchiseUnitRow>([]),
+  workshopTools: fixture<WorkshopToolRow>([]),
+  workshopToolCheckouts: fixture<WorkshopToolCheckoutRow>([]),
+  salesPlaybookEntries: fixture<SalesPlaybookEntryRow>([]),
+  // ── BLK-013 wave 2 · pack AC ──
+  /* Empty, not invented: none of these has a design fixture, and a fabricated
+   * bay, tyre, stay or loan on the fixture build would be the fixture-as-real
+   * defect this seam refuses. The generic writes still work against them in
+   * demo mode, which is how the component tests seed real-shaped rows. */
+  serviceBays: fixture<ServiceBayRow>([]),
+  workshopPhotos: fixture<WorkshopPhotoRow>([]),
+  checklistTemplates: fixture<ChecklistTemplateRow>([]),
+  vehicleChecklists: fixture<VehicleChecklistRow>([]),
+  vehicleWalkarounds: fixture<VehicleWalkaroundRow>([]),
+  tyreSets: fixture<TyreSetRow>([]),
+  tyres: fixture<TyreRow>([]),
+  tyreMeasurements: fixture<TyreMeasurementRow>([]),
+  storageSlots: fixture<StorageSlotRow>([]),
+  storedItems: fixture<StoredItemRow>([]),
+  loanerVehicles: fixture<LoanerVehicleRow>([]),
+  loanerAgreements: fixture<LoanerAgreementRow>([]),
+  /* ── BLK-013 pack R: call center ── Empty, never invented: the design's call
+   * log was eight fictional calls, and a seeded one here would be the caller
+   * the console used to make up. Every row is born from an agent logging a
+   * call against the live API. */
+  callLogs: fixture<CallLogRow>([]),
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   * No fixture: every supplier bill is born from the bespoke create route
+   * (`POST /accounting/supplier-bills`), and an invented payable would be the
+   * fixture-as-real defect this seam refuses. The demo build shows the empty
+   * state, not rows. */
+  supplierBills: fixture<SupplierBillRow>([]),
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  /* Empty, and it stays empty in a build with no API: a punch is stamped by
+   * the server's clock, so there is nothing a demo build could honestly hold
+   * here. The clock screens show a read-only notice instead of a live Clock In
+   * button. Component tests seed it through `repository.timeClockEntries
+   * .create(...)`, the fixture's generic write. */
+  timeClockEntries: fixture<TimeClockEntryRow>([]),
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ──
+   * No fixture for any of the three, and deliberately empty rather than
+   * invented: a shift and a review name employees, and the `employees` fixture
+   * is empty by design (the prototype had no staff records); the criteria are
+   * each tenant's own configuration. Both screens show their ConnectApi state
+   * in a build with no API rather than reading these. */
+  staffSchedules: fixture<StaffScheduleRow>([]),
+  performanceCriteria: fixture<PerformanceCriterionRow>([]),
+  performanceReviews: fixture<PerformanceReviewRow>([]),
+  /* ── end pack U ── */
+}

@@ -39,7 +39,7 @@ export function PurchaseAgentPayments() {
 
   const kpis = [
     { label: t('Total on Open Orders'), value: formatSar(fromHalalas(totalOwedHalalas)), icon: 'Wallet', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Open Orders'), value: String(rows.length), icon: 'FileText', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Open Orders'), value: String(rows.length), icon: 'FileText', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   ]
 
   const columns: Column<PurchaseOrder>[] = [

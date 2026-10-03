@@ -66,7 +66,7 @@ export function SSOLogin() {
               invalid={!!error}
               aria-describedby={error ? 'sso-domain-error' : undefined}
             />
-            {error && <p id="sso-domain-error" className="text-xs text-salis-orange">{t(error)}</p>}
+            {error && <p id="sso-domain-error" className="text-xs text-salis-orange-ink">{t(error)}</p>}
           </div>
 
           <Button type="submit" size="lg" className="w-full">

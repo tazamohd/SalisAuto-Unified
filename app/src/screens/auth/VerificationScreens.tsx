@@ -200,7 +200,7 @@ export function OTPVerification() {
             onClick={() => void resend()}
             className={cn(
               'border-none bg-transparent p-0 font-semibold',
-              cooldown > 0 ? 'cursor-not-allowed text-faint' : 'cursor-pointer text-salis-blue'
+              cooldown > 0 ? 'cursor-not-allowed text-muted' : 'cursor-pointer text-salis-blue'
             )}
           >
             {cooldown > 0 ? `${t('Resend Code')} (${cooldown}s)` : t('Resend Code')}
@@ -278,7 +278,7 @@ export function TwoFactorVerification() {
             </button>
           </p>
         ) : null}
-        <p className="mt-3.5 text-xs text-faint">
+        <p className="mt-3.5 text-xs text-muted">
           {t('Code refreshes every 30 seconds')}
         </p>
       </AuthCard>

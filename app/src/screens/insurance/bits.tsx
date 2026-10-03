@@ -5,7 +5,7 @@ export { StatCard, ConnectApi, ProvenanceNote } from '@/screens/hr/bits'
 
 const TONES = {
   blue: ['var(--tint-blue)', 'var(--salis-blue)'],
-  orange: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
+  orange: ['rgba(249,115,22,.13)', 'var(--salis-orange-ink)'],
   slate: ['var(--tint-neutral)', 'var(--text-muted)'],
 } as const
 

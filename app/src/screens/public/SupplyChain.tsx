@@ -182,7 +182,7 @@ export function PublicSupplyChain() {
               <tr key={row.part} className="border-b border-default last:border-0">
                 <td className="p-3 font-medium text-heading">{row.part}</td>
                 <td className="p-3 text-muted">{row.supplier}</td>
-                <td className={row.warn ? 'p-3 text-salis-orange' : 'p-3 text-muted'}>{row.state}</td>
+                <td className={row.warn ? 'p-3 text-salis-orange-ink' : 'p-3 text-muted'}>{row.state}</td>
               </tr>
             ))}
           </tbody>

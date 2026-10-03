@@ -46,7 +46,7 @@ const OPEN_STATUSES = new Set(['declined', 'follow_up_scheduled', 'contacted', '
  * orange for the two levels that mean "act on this now". */
 const SEVERITY_TONE: Record<string, { bg: string; fg: string }> = {
   monitor: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  attention: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange)' },
+  attention: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange-ink)' },
   urgent: { bg: 'rgba(249,115,22,.22)', fg: 'var(--salis-orange-hover)' },
   unsafe: { bg: 'var(--warning)', fg: 'var(--warning-fg)' },
 }

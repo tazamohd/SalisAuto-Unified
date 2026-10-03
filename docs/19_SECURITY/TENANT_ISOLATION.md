@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-02
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**158 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 156 tenant-scoped tables, **0 lack a policy**.
+**168 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 166 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -346,6 +346,27 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_tenant` | `debit_note_payments` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_branch` | `debit_note_payments` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `debit_note_payments` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `gateway_payments` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `gateway_payments` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `gateway_payments` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `gateway_refunds` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `gateway_refunds` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `gateway_refunds` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `user_mfa` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `user_mfa` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_own` | `user_mfa` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned') OR user_id = app_user()` |
+| `r_self` | `user_mfa` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user()` |
+| `p_tenant` | `webauthn_credentials` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `webauthn_credentials` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_own` | `webauthn_credentials` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned') OR user_id = app_user()` |
+| `r_self` | `webauthn_credentials` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user()` |
+| `p_tenant` | `org_identity_providers` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `org_identity_providers` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `org_identity_providers` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `user_identities` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `user_identities` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_own` | `user_identities` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned') OR user_id = app_user()` |
+| `r_self` | `user_identities` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user()` |
 | `p_tenant` | `org_decisions` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_self` | `org_decisions` | RESTRICTIVE | ALL | `app_scope() NOT IN ('self','external')` |
 | `p_tenant` | `budgets` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
@@ -402,6 +423,27 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_external` | `calibration_equipment` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
 | `r_external` | `calibration_records` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
 | `r_external` | `contracts` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `p_tenant` | `device_tokens` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_user` | `device_tokens` | RESTRICTIVE | ALL | `user_id = app_user() OR token = app_device_token()` |
+| `r_self` | `device_tokens` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user() OR token = app_device_token()` |
+| `p_tenant` | `notification_preferences` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_user` | `notification_preferences` | RESTRICTIVE | ALL | `user_id = app_user()` |
+| `r_self` | `notification_preferences` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user()` |
+| `r_external` | `device_tokens` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR user_id = app_user() OR token = app_device_token()` |
+| `r_external` | `notification_preferences` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR user_id = app_user()` |
+| `p_tenant` | `approval_links` | PERMISSIVE | ALL | `app_scope() = 'platform' OR app_scope() = 'external' OR org_id = app_org()` |
+| `r_branch` | `approval_links` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `p_tenant` | `approval_evidence` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `approval_evidence` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `approval_links` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR estimate_id IN (SELECT id FROM estimates)` |
+| `r_self` | `approval_evidence` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR estimate_id IN (SELECT id FROM estimates)` |
+| `r_external` | `estimates` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() = 'public-approval'` |
+| `r_external` | `estimate_lines` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() = 'public-approval'` |
+| `r_external` | `customers` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() = 'public-approval'` |
+| `r_external` | `vehicles` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() = 'public-approval'` |
+| `r_external` | `users` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR id = app_user() OR app_user() = 'public-approval'` |
+| `r_external` | `approval_links` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() IN ('public-approval', 'public-approval-lookup')` |
+| `r_external` | `approval_evidence` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() = 'public-approval'` |
 
 ## Triggers
 
@@ -537,18 +579,31 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `credit_notes_reference_immutable` | `credit_notes` | `credit_note_reference_immutable` | `server/drizzle/0051_debit_note_reversal.sql` |
 | `credit_note_lines_source_consistent` | `credit_note_lines` | `credit_note_source_consistent` | `server/drizzle/0051_debit_note_reversal.sql` |
 | `credit_note_refunds_source_consistent` | `credit_note_refunds` | `credit_note_source_consistent` | `server/drizzle/0051_debit_note_reversal.sql` |
-| `org_decisions_bump_version` | `org_decisions` | `bump_version` | `server/drizzle/0055_org_decisions.sql` |
-| `budgets_bump_version` | `budgets` | `bump_version` | `server/drizzle/0056_budgets.sql` |
-| `reorder_rules_bump_version` | `reorder_rules` | `bump_version` | `server/drizzle/0057_reorder_rules.sql` |
-| `portal_contact_prefs_bump_version` | `portal_contact_prefs` | `bump_version` | `server/drizzle/0058_portal_scopes.sql` |
-| `portal_messages_bump_version` | `portal_messages` | `bump_version` | `server/drizzle/0058_portal_scopes.sql` |
-| `compliance_obligations_bump_version` | `compliance_obligations` | `bump_version` | `server/drizzle/0059_compliance_registers.sql` |
-| `quality_nonconformities_bump_version` | `quality_nonconformities` | `bump_version` | `server/drizzle/0059_compliance_registers.sql` |
-| `waste_disposals_bump_version` | `waste_disposals` | `bump_version` | `server/drizzle/0059_compliance_registers.sql` |
-| `safety_incidents_bump_version` | `safety_incidents` | `bump_version` | `server/drizzle/0059_compliance_registers.sql` |
-| `calibration_equipment_bump_version` | `calibration_equipment` | `bump_version` | `server/drizzle/0059_compliance_registers.sql` |
-| `calibration_records_bump_version` | `calibration_records` | `bump_version` | `server/drizzle/0059_compliance_registers.sql` |
-| `contracts_bump_version` | `contracts` | `bump_version` | `server/drizzle/0059_compliance_registers.sql` |
+| `gateway_payments_bump_version` | `gateway_payments` | `bump_version` | `server/drizzle/0055_integrations_h5.sql` |
+| `gateway_refunds_bump_version` | `gateway_refunds` | `bump_version` | `server/drizzle/0055_integrations_h5.sql` |
+| `user_mfa_bump_version` | `user_mfa` | `bump_version` | `server/drizzle/0055_integrations_h5.sql` |
+| `webauthn_credentials_bump_version` | `webauthn_credentials` | `bump_version` | `server/drizzle/0055_integrations_h5.sql` |
+| `org_identity_providers_bump_version` | `org_identity_providers` | `bump_version` | `server/drizzle/0055_integrations_h5.sql` |
+| `user_identities_bump_version` | `user_identities` | `bump_version` | `server/drizzle/0055_integrations_h5.sql` |
+| `org_decisions_bump_version` | `org_decisions` | `bump_version` | `server/drizzle/0056_org_decisions.sql` |
+| `budgets_bump_version` | `budgets` | `bump_version` | `server/drizzle/0057_budgets.sql` |
+| `reorder_rules_bump_version` | `reorder_rules` | `bump_version` | `server/drizzle/0058_reorder_rules.sql` |
+| `portal_contact_prefs_bump_version` | `portal_contact_prefs` | `bump_version` | `server/drizzle/0059_portal_scopes.sql` |
+| `portal_messages_bump_version` | `portal_messages` | `bump_version` | `server/drizzle/0059_portal_scopes.sql` |
+| `compliance_obligations_bump_version` | `compliance_obligations` | `bump_version` | `server/drizzle/0060_compliance_registers.sql` |
+| `quality_nonconformities_bump_version` | `quality_nonconformities` | `bump_version` | `server/drizzle/0060_compliance_registers.sql` |
+| `waste_disposals_bump_version` | `waste_disposals` | `bump_version` | `server/drizzle/0060_compliance_registers.sql` |
+| `safety_incidents_bump_version` | `safety_incidents` | `bump_version` | `server/drizzle/0060_compliance_registers.sql` |
+| `calibration_equipment_bump_version` | `calibration_equipment` | `bump_version` | `server/drizzle/0060_compliance_registers.sql` |
+| `calibration_records_bump_version` | `calibration_records` | `bump_version` | `server/drizzle/0060_compliance_registers.sql` |
+| `contracts_bump_version` | `contracts` | `bump_version` | `server/drizzle/0060_compliance_registers.sql` |
+| `device_tokens_bump_version` | `device_tokens` | `bump_version` | `server/drizzle/0061_device_tokens_push.sql` |
+| `notification_preferences_bump_version` | `notification_preferences` | `bump_version` | `server/drizzle/0061_device_tokens_push.sql` |
+| `approval_links_bump_version` | `approval_links` | `bump_version` | `server/drizzle/0062_approval_links.sql` |
+| `approval_evidence_bump_version` | `approval_evidence` | `bump_version` | `server/drizzle/0062_approval_links.sql` |
+| `approval_evidence_no_update` | `approval_evidence` | `audit_log_is_immutable` | `server/drizzle/0062_approval_links.sql` |
+| `approval_evidence_no_delete` | `approval_evidence` | `audit_log_is_immutable` | `server/drizzle/0062_approval_links.sql` |
+| `approval_evidence_no_truncate` | `approval_evidence` | `audit_log_is_immutable` | `server/drizzle/0062_approval_links.sql` |
 
 ## Sequence: a request that reads tenant data
 

@@ -134,7 +134,7 @@ export function RolesPermissions() {
           : selectedRole.limit === 0
             ? t('No approval rights')
             : `SAR ${selectedRole.limit.toLocaleString('en-US')}`,
-      color: selectedRole.limit === 0 ? 'var(--text-muted)' : 'var(--salis-blue-bright)',
+      color: selectedRole.limit === 0 ? 'var(--text-muted)' : 'var(--salis-bright-ink)',
     },
     {
       label: t('Modules visible'),
@@ -324,7 +324,7 @@ export function RolesPermissions() {
 
       <Card className="rounded-xl p-4">
         <div className="mb-2.5 flex items-center gap-2">
-          <span className="flex rounded-lg bg-salis-orange/[.12] p-1.5 text-salis-orange">
+          <span className="flex rounded-lg bg-salis-orange/[.12] p-1.5 text-salis-orange-ink">
             <Icon name="EyeOff" size={14} />
           </span>
           <p className="font-display text-sm font-bold text-heading">

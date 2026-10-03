@@ -44,7 +44,6 @@ export default defineConfig({
             return 'router-vendor'
           if (/[\\/]node_modules[\\/]@tanstack[\\/]/.test(id)) return 'query-vendor'
           if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return 'icons-vendor'
-          if (/[\\/]node_modules[\\/]zustand[\\/]/.test(id)) return 'state-vendor'
           return 'vendor'
         },
       },

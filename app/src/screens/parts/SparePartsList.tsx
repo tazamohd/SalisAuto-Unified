@@ -30,8 +30,8 @@ function statusOf(part: Part): Status {
 }
 
 function statusColor(status: Status) {
-  if (status === 'Out of Stock') return { background: 'var(--tint-orange)', color: 'var(--salis-orange)' }
-  if (status === 'Low Stock') return { background: 'var(--tint-orange)', color: 'var(--salis-orange)' }
+  if (status === 'Out of Stock') return { background: 'var(--tint-orange)', color: 'var(--salis-orange-ink)' }
+  if (status === 'Low Stock') return { background: 'var(--tint-orange)', color: 'var(--salis-orange-ink)' }
   return { background: 'var(--tint-blue)', color: 'var(--salis-blue)' }
 }
 
@@ -58,8 +58,8 @@ export function SparePartsList() {
   const kpis = [
     { label: t('Total Parts'), value: String(parts.length), icon: 'Wrench', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Available'), value: String(available), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Low Stock'), value: String(lowStock), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-    { label: t('Out of Stock'), value: String(outOfStock), icon: 'AlertTriangle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Low Stock'), value: String(lowStock), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('Out of Stock'), value: String(outOfStock), icon: 'AlertTriangle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   if (isLoading) return <Loading label={t('Loading parts...')} />

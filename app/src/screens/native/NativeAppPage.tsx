@@ -49,7 +49,7 @@ export function NativeAppPage({
    * exist. */
   const availability = (
     <div className="flex items-start gap-3 rounded-xl border border-border bg-tint-orange p-4">
-      <span className="flex flex-shrink-0 text-salis-orange" aria-hidden>
+      <span className="flex flex-shrink-0 text-salis-orange-ink" aria-hidden>
         <Icon name="Info" size={18} />
       </span>
       <div>

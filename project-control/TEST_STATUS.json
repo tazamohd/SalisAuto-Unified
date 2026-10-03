@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-02",
   "suites": {
     "unit": {
       "runner": "vitest",
       "present": true,
       "covered": 6,
       "of": 435,
-      "note": "240 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
+      "note": "247 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
     },
     "component": {
       "runner": "vitest+RTL",
@@ -27,7 +27,7 @@
       "present": true,
       "covered": null,
       "of": null,
-      "note": "142 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
+      "note": "172 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
     },
     "routeSmoke": {
       "runner": "playwright",
@@ -67,9 +67,9 @@
     "a11y": {
       "runner": "axe",
       "present": true,
-      "covered": 12,
+      "covered": 435,
       "of": 435,
-      "note": "e2e/a11y.spec.ts sweeps 12 route(s) with axe-core in its own CI job, one per shell family, serious/critical failing outright and colour contrast ratcheted per screen in BASELINE.json. The static half (check-a11y, lint:a11y) covers every file."
+      "note": "e2e/a11y.spec.ts sweeps 435 route(s) with axe-core in its own CI job, one per shell family, serious/critical failing outright and colour contrast ratcheted per screen in BASELINE.json. The static half (check-a11y, lint:a11y) covers every file."
     },
     "visual": {
       "runner": null,

@@ -38,6 +38,13 @@ emit(
     `export const AR: Record<string, string> = ${lit(D.AR)}\n`
 )
 
+/** Screens retired from the product. Batch 8 (AI4) folded three chatbot
+ *  screens into the one assistant surface (`AIAssistant`); their routes now
+ *  redirect there. They were removed from SCREEN_MAP.md, gms-data.js and
+ *  project/spec/ too — this list is the guard against a refreshed design
+ *  bundle quietly bringing them back as three more doors to one feature. */
+const RETIRED_SCREENS = new Set(['AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor'])
+
 // ── RBAC ─────────────────────────────────────────────────────────────────────
 emit(
   'rbac.ts',
@@ -104,12 +111,6 @@ emit(
 )
 
 // ── Screen registry (from SCREEN_MAP.md) ─────────────────────────────────────
-/** Screens retired from the product. Batch 8 (AI4) folded three chatbot
- *  screens into the one assistant surface (`AIAssistant`); their routes now
- *  redirect there. They were removed from SCREEN_MAP.md, gms-data.js and
- *  project/spec/ too — this list is the guard against a refreshed design
- *  bundle quietly bringing them back as three more doors to one feature. */
-const RETIRED_SCREENS = new Set(['AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor'])
 
 function parseScreenMap() {
   const md = readFileSync(resolve(designDir, 'handoff/SCREEN_MAP.md'), 'utf8')

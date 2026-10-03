@@ -88,7 +88,7 @@ export function InvoicePrint() {
       qrCode={
         <div className="flex items-start gap-3">
           <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded border border-dashed border-border-strong bg-inset">
-            <Icon name="QrCode" size={28} className="text-faint" />
+            <Icon name="QrCode" size={28} className="text-muted" />
           </div>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-heading">
@@ -98,7 +98,7 @@ export function InvoicePrint() {
               {t('Scan the QR to verify this invoice with the tax authority.')}
             </p>
             {invoice.qrCode && (
-              <p className="mt-1 truncate font-mono text-[9px] text-faint" dir="ltr">
+              <p className="mt-1 truncate font-mono text-[9px] text-muted" dir="ltr">
                 {invoice.qrCode}
               </p>
             )}
@@ -143,7 +143,7 @@ export function InvoicePrint() {
           <tbody>
             {lines.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-3 py-4 text-center text-xs text-faint">
+                <td colSpan={6} className="px-3 py-4 text-center text-xs text-muted">
                   {t('No line items to show')}
                 </td>
               </tr>
@@ -153,15 +153,15 @@ export function InvoicePrint() {
                 const lineTotal = roundHalfUp(line.qty * unitH)
                 return (
                   <tr key={`${line.part || line.desc}-${index}`} className="border-b border-border">
-                    <td className="px-3 py-2.5 text-xs text-faint">{index + 1}</td>
+                    <td className="px-3 py-2.5 text-xs text-muted">{index + 1}</td>
                     <td className="px-3 py-2.5 text-heading">
                       {rtl && line.ar ? line.ar : line.desc}
                       {line.kind === 'labour' && (
-                        <span className="ms-1.5 text-[10px] text-faint">({t('Labour')})</span>
+                        <span className="ms-1.5 text-[10px] text-muted">({t('Labour')})</span>
                       )}
                     </td>
                     <td className="px-3 py-2.5">
-                      <span className="font-mono text-xs text-faint" dir="ltr">
+                      <span className="font-mono text-xs text-muted" dir="ltr">
                         {line.part || '-'}
                       </span>
                     </td>
@@ -224,7 +224,7 @@ export function InvoicePrint() {
                     {rtl && payment.ar_method ? payment.ar_method : payment.method}
                   </td>
                   <td className="px-3 py-2">
-                    <span className="font-mono text-xs text-faint" dir="ltr">
+                    <span className="font-mono text-xs text-muted" dir="ltr">
                       {payment.ref || '-'}
                     </span>
                   </td>
@@ -243,7 +243,7 @@ export function InvoicePrint() {
               <div className="w-72">
                 <div
                   className={`flex justify-between border-t border-border-strong pt-1.5 text-sm font-bold ${
-                    money.balanceHalalas > 0 ? 'text-salis-orange' : 'text-salis-blue'
+                    money.balanceHalalas > 0 ? 'text-salis-orange-ink' : 'text-salis-blue'
                   }`}
                 >
                   <span>{t('Balance Due')}</span>

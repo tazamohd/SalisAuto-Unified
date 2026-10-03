@@ -133,7 +133,7 @@ export function CustomerAppHome() {
           onClick={() => navigate('/customer-app/garage')}
           trailing={
             vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-blue-bright)">
+              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
                 {t('In Service')}
               </Badge>
             ) : null
@@ -171,7 +171,7 @@ export function CustomerAppGarage() {
               </p>
             </div>
             {vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-blue-bright)">
+              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
                 {t('In Service')}
               </Badge>
             ) : null}

@@ -48,14 +48,38 @@ export function WorkshopCalendar() {
   if (isLoading) return <Loading label="Loading calendar..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
+  /* The `jobs` read answered with no job cards. The bay grid and its slot
+   * KPIs come from `useSlots`, not from this read, so showing them beside
+   * "0 active jobs" would put job cards on the board that the workshop does
+   * not have. With nothing to schedule, the screen says that and stops. */
+  if (jobData.length === 0) {
+    const header = isMobile ? (
+      <MobilePageHeader icon="CalendarDays" title={t('Workshop Calendar')} subtitle={t('Workshop')} />
+    ) : (
+      <PageHeader icon="CalendarDays" title={t('Workshop Calendar')} subtitle={t('Workshop')} />
+    )
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        {header}
+        <Card className="rounded-2xl p-6 shadow-sm">
+          <EmptyState
+            icon="CalendarX"
+            title="No job cards to schedule yet"
+            description="Bays fill in as job cards are opened."
+          />
+        </Card>
+      </div>
+    )
+  }
+
   const activeJobs = jobData.length
   const occupiedSlots = slots.filter((s) => s.status === 'occupied').length
   const availableSlots = BAYS.length * HOURS.length - occupiedSlots
 
   const kpis = [
     { label: t('Active Jobs'), value: String(activeJobs), icon: 'Wrench', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Occupied Slots'), value: String(occupiedSlots), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-    { label: t('Available Slots'), value: String(availableSlots), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Occupied Slots'), value: String(occupiedSlots), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('Available Slots'), value: String(availableSlots), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Bays'), value: String(BAYS.length), icon: 'LayoutGrid', bg: 'var(--tint-navy)', fg: 'var(--text-heading)' },
   ]
 
@@ -76,9 +100,9 @@ export function WorkshopCalendar() {
           )
         }
         if (slot?.status === 'break') {
-          return <Badge background="var(--tint-orange)" color="var(--salis-orange)">{t('Break')}</Badge>
+          return <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{t('Break')}</Badge>
         }
-        return <span className="text-xs text-faint">—</span>
+        return <span className="text-xs text-muted">—</span>
       },
     })),
   ]

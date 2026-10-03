@@ -34,6 +34,8 @@ const rows = vi.hoisted(() => ({
   invoices: [] as Record<string, unknown>[],
   invoiceLines: [] as Record<string, unknown>[],
   invoicePayments: [] as Record<string, unknown>[],
+  /** Collections whose read fails, for the error-state tests. */
+  failing: [] as string[],
 }))
 
 vi.mock('@/data/useCollection', async () => {
@@ -41,8 +43,9 @@ vi.mock('@/data/useCollection', async () => {
   return {
     ...actual,
     useCollection: (key: string) => ({
-      data: (rows as Record<string, unknown[]>)[key] ?? [],
+      data: rows.failing.includes(key) ? undefined : ((rows as Record<string, unknown[]>)[key] ?? []),
       isLoading: false,
+      isError: rows.failing.includes(key),
       error: null,
       refetch: () => undefined,
     }),
@@ -397,6 +400,20 @@ describe('creating an invoice', () => {
       screen.getByText('A preview. The server prices the invoice when the draft is saved.')
     ).toBeInTheDocument()
     expect(screen.queryByText('From the server')).not.toBeInTheDocument()
+  })
+
+  it('says the customer register failed rather than dropping the link silently', async () => {
+    rows.failing = ['customers']
+    try {
+      const { InvoiceCreate } = await import('@/screens/finance/InvoiceCreate')
+      renderScreen(InvoiceCreate, { role: 'accountant' })
+      const alert = screen.getByRole('alert')
+      expect(alert).toHaveTextContent("Couldn't load customers")
+      expect(alert).toHaveTextContent('not linked to the customer register')
+      expect(within(alert).getByRole('button', { name: /Retry/ })).toBeInTheDocument()
+    } finally {
+      rows.failing = []
+    }
   })
 
   it('will not raise an invoice for a customer it cannot name', async () => {

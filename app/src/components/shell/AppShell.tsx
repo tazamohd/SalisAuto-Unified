@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [drawerOpen, handleDrawerKey])
 
   return (
-    <div className="flex h-viewport overflow-hidden bg-page font-ui">
+    <div data-shell="app" className="flex h-viewport overflow-hidden bg-page font-ui">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg bg-salis-blue px-5 py-2.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-salis-blue focus:ring-offset-2"
@@ -114,10 +114,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* The mobile designs use their own 56px header composition, not a
             narrowed Topbar — no search box, user chip instead. */}
         {isMobile ? <MobileHeader onOpenNav={() => setDrawerOpen(true)} /> : <Topbar />}
-        {/* `tabIndex={-1}` so the skip link's target takes focus in every
-         * browser, and so the scroll container is reachable from the keyboard
-         * on a screen whose mobile layout has no focusable content of its own. */}
-        <main id="main-content" tabIndex={-1} className="relative flex-1 overflow-auto">
+        {/* Focusable so the skip link's target takes focus in every browser,
+         * and in the tab order (0, not -1) because it is the page's scroll
+         * container: on a screen with nothing focusable inside it — a read-only
+         * report, a mobile layout of cards — `-1` left the keyboard no way to
+         * scroll it at all, which axe reports as scrollable-region-focusable. */}
+        <main
+          id="main-content"
+          tabIndex={0}
+          className="relative flex-1 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue"
+        >
           <PageBackdrop />
           <div
             className={cn(

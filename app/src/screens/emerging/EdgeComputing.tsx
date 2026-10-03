@@ -16,7 +16,7 @@ const MOCK_NODES = [
 
 const STATUS_COLORS: Record<string, readonly [string, string]> = {
   Online: ['var(--tint-blue)', 'var(--salis-blue)'],
-  Warning: ['var(--tint-orange)', 'var(--salis-orange)'],
+  Warning: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   Offline: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -32,7 +32,7 @@ export function EdgeComputing() {
   const kpis = [
     { label: t('Edge Nodes'), value: String(MOCK_NODES.length), icon: 'Cpu', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Online'), value: String(online), icon: 'Activity', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Avg CPU'), value: `${avgCpu}%`, icon: 'Gauge', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Avg CPU'), value: `${avgCpu}%`, icon: 'Gauge', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Active Tasks'), value: String(totalTasks), icon: 'Zap', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
 
