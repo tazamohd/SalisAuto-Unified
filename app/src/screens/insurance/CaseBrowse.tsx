@@ -18,6 +18,7 @@ import {
   type InsuranceProviderRow,
 } from '@/data/repository'
 import { ConnectApi, StatusPill } from './bits'
+import { insuranceEn } from './en-labels'
 
 /** NS7 browse surfaces the claim workspace tabs read: the incident log a claim
  *  is filed against, and the provider register (insurers, Najm, Taqdeer and
@@ -97,8 +98,8 @@ export function IncidentsPanel() {
       code: true,
       cell: (r) => <span dir="ltr">{r.occurredAt.slice(0, 10)}</span>,
     },
-    { header: 'Type', cell: (r) => t(r.incidentType.replace(/_/g, ' ')) },
-    { header: 'Fault', cell: (r) => t(r.faultStatus.replace(/_/g, ' ')) },
+    { header: 'Type', cell: (r) => t(insuranceEn(r.incidentType)) },
+    { header: 'Fault', cell: (r) => t(insuranceEn(r.faultStatus)) },
     {
       header: 'Location',
       cell: (r) => [r.city, r.location].filter(Boolean).join(' · ') || '—',
@@ -107,7 +108,7 @@ export function IncidentsPanel() {
       header: 'Report',
       cell: (r) => (
         <span>
-          {t(r.reportSource.replace(/_/g, ' '))}
+          {t(insuranceEn(r.reportSource))}
           {r.reportReference ? <span className="text-muted"> · {r.reportReference}</span> : null}
         </span>
       ),
@@ -208,7 +209,7 @@ export function IncidentsPanel() {
               >
                 {INCIDENT_TYPES.map((v) => (
                   <option key={v} value={v}>
-                    {t(v.replace(/_/g, ' '))}
+                    {t(insuranceEn(v))}
                   </option>
                 ))}
               </Select>
@@ -230,7 +231,7 @@ export function IncidentsPanel() {
               >
                 {FAULT_STATUSES.map((v) => (
                   <option key={v} value={v}>
-                    {t(v.replace(/_/g, ' '))}
+                    {t(insuranceEn(v))}
                   </option>
                 ))}
               </Select>
@@ -357,10 +358,10 @@ export function IncidentsPanel() {
               </span>
             </div>
             <span className="text-[12px] font-semibold text-heading">
-              {t(r.incidentType.replace(/_/g, ' '))}
+              {t(insuranceEn(r.incidentType))}
             </span>
             <span className="text-[11px] text-muted">
-              {t(r.faultStatus.replace(/_/g, ' '))}
+              {t(insuranceEn(r.faultStatus))}
               {r.city ? ` · ${r.city}` : ''}
             </span>
             <span className="line-clamp-2 text-[12px] text-body">{r.description}</span>
@@ -402,7 +403,7 @@ export function ProvidersPanel() {
   const columns: readonly Column<InsuranceProviderRow>[] = [
     { header: 'Code', code: true, cell: (r) => r.code },
     { header: 'Name', cell: (r) => r.name },
-    { header: 'Category', cell: (r) => t(r.category.replace(/_/g, ' ')) },
+    { header: 'Category', cell: (r) => t(insuranceEn(r.category)) },
     {
       header: 'Delivery',
       cell: (r) => (
@@ -464,7 +465,7 @@ export function ProvidersPanel() {
             </div>
             <span className="text-[13px] font-semibold text-heading">{r.name}</span>
             <span className="text-[11px] text-muted">
-              {t(r.category.replace(/_/g, ' '))} ·{' '}
+              {t(insuranceEn(r.category))} ·{' '}
               <span className="font-mono" dir="ltr">
                 {r.deliveryMode}
               </span>

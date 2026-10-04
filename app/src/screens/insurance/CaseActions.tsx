@@ -9,6 +9,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { can, canApprove } from '@/data/rbac'
 import { lifecycle } from './api'
+import { insuranceEn, INSURANCE_ROLE_DENIAL } from './en-labels'
 
 /** NS7 case-layer actions the ClaimDetail renders beside the lifecycle controls.
  *
@@ -38,7 +39,7 @@ export function RepairAuthorizationsList({ authorizations }: { authorizations: R
             {' · '}
             {formatSar(Number(auth.authorizedHalalas ?? 0) / 100)}
             {' · '}
-            {t(String(auth.status ?? '').replace(/_/g, ' '))}
+            {t(insuranceEn(auth.status))}
             {auth.authorizedRepairer ? <span className="text-muted"> · {String(auth.authorizedRepairer)}</span> : null}
           </li>
         ))}
@@ -78,14 +79,14 @@ export function SupplementsList({
               {' · '}
               {formatSar(Number(supp.amountHalalas ?? 0) / 100)}
               {' · '}
-              {t(String(supp.status ?? '').replace(/_/g, ' '))}
+              {t(insuranceEn(supp.status))}
             </span>
             {supp.description ? (
               <span className="text-[12px] text-muted">{String(supp.description)}</span>
             ) : null}
             {supp.insurerResponse ? (
               <span className="text-[12px] text-muted">
-                {t('Insurer')}: {t(String(supp.insurerResponse).replace(/_/g, ' '))}
+                {t('Insurer')}: {t(insuranceEn(supp.insurerResponse))}
               </span>
             ) : null}
             {String(supp.status) === 'submitted' && mayRespond ? (
@@ -194,7 +195,7 @@ function RespondToSupplement({
         <Button
           size="sm"
           disabled={busy || !mayDecide || (response === 'partial' && !partialValid)}
-          title={mayDecide ? undefined : t('Your role cannot decide claims')}
+          title={mayDecide ? undefined : t(INSURANCE_ROLE_DENIAL.respondToSupplements)}
           onClick={() => void respond()}
         >
           <Icon name="Check" size={13} />
@@ -330,7 +331,11 @@ export function AuthorizeRepairForm({
           title={
             mayAuthorize
               ? undefined
-              : t('Above your approval ceiling, or your role cannot approve')
+              : t(
+                  can('insurance', 'a', role)
+                    ? 'Above your approval ceiling, or your role cannot approve'
+                    : INSURANCE_ROLE_DENIAL.authorizeRepairs,
+                )
           }
           onClick={() => void authorize()}
         >
@@ -426,7 +431,7 @@ export function RequestSupplementForm({
         <Button
           size="sm"
           disabled={busy || !amountValid || !descriptionValid || !mayCreate}
-          title={mayCreate ? undefined : t('Your role cannot file claims')}
+          title={mayCreate ? undefined : t(INSURANCE_ROLE_DENIAL.requestSupplements)}
           onClick={() => void request()}
         >
           <Icon name="Plus" size={13} />

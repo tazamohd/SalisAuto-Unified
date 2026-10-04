@@ -24,6 +24,7 @@ import {
   type InsurancePolicyRow,
 } from '@/data/repository'
 import { lifecycle, claimActionFailureMessage, isSodRefusal } from './api'
+import { insuranceEn } from './en-labels'
 import {
   AuthorizeRepairForm,
   RepairAuthorizationsList,
@@ -173,7 +174,7 @@ function ClaimsPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ChipGroup label={t('Filter by status')}>
           {(['all', ...CLAIM_STATUSES] as const).map((key) => (
-            <Chip key={key} label={key === 'all' ? t('All') : t(key.replace(/_/g, ' '))} selected={filter === key} onToggle={() => setFilter(key)} />
+            <Chip key={key} label={key === 'all' ? t('All') : t(insuranceEn(key))} selected={filter === key} onToggle={() => setFilter(key)} />
           ))}
         </ChipGroup>
         <Button
@@ -396,13 +397,13 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
           <Row label="Incident">
             <span dir="ltr">{claim.incidentDate}</span>
           </Row>
-          {claim.incidentType ? <Row label="Incident type">{t(claim.incidentType.replace(/_/g, ' '))}</Row> : null}
-          {claim.faultStatus ? <Row label="Fault">{t(claim.faultStatus.replace(/_/g, ' '))}</Row> : null}
+          {claim.incidentType ? <Row label="Incident type">{t(insuranceEn(claim.incidentType))}</Row> : null}
+          {claim.faultStatus ? <Row label="Fault">{t(insuranceEn(claim.faultStatus))}</Row> : null}
           {claim.liabilityStatus ? (
-            <Row label="Liability">{t(claim.liabilityStatus.replace(/_/g, ' '))}</Row>
+            <Row label="Liability">{t(insuranceEn(claim.liabilityStatus))}</Row>
           ) : null}
           {claim.coverageStatus ? (
-            <Row label="Coverage">{t(claim.coverageStatus.replace(/_/g, ' '))}</Row>
+            <Row label="Coverage">{t(insuranceEn(claim.coverageStatus))}</Row>
           ) : null}
           <Row label="Claimed">
             <Money sar={claimedSar} className="font-bold" />
@@ -488,7 +489,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
                       <li key={`${label}-${index}`} className="text-[12px] text-body">
                         <span dir="auto">{label}</span>
                         {role ? (
-                          <span className="text-muted"> · {t(role.replace(/_/g, ' '))}</span>
+                          <span className="text-muted"> · {t(insuranceEn(role))}</span>
                         ) : null}
                       </li>
                     )
@@ -508,7 +509,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
                       className="flex flex-col gap-0.5 border-s-2 border-border ps-2.5"
                     >
                       <span className="text-[12px] font-semibold text-heading">
-                        {t(String(event.eventType ?? '').replace(/_/g, ' '))}
+                        {t(insuranceEn(event.eventType))}
                       </span>
                       {event.summary ? (
                         <span className="text-[12px] text-body">{String(event.summary)}</span>
@@ -792,7 +793,7 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
           <option value="">{t('No linked incident')}</option>
           {incidentRows.map((i) => (
             <option key={i._id ?? i.incidentNumber} value={i._id ?? i.incidentNumber}>
-              {i.incidentNumber} — {t(i.incidentType.replace(/_/g, ' '))} ·{' '}
+              {i.incidentNumber} — {t(insuranceEn(i.incidentType))} ·{' '}
               <span dir="ltr">{i.occurredAt.slice(0, 10)}</span>
             </option>
           ))}
@@ -803,7 +804,7 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
             <span className="font-mono" dir="ltr">
               {chosenIncident.incidentNumber}
             </span>{' '}
-            · {t(chosenIncident.faultStatus.replace(/_/g, ' '))}
+            · {t(insuranceEn(chosenIncident.faultStatus))}
           </span>
         ) : null}
         {incidentRows.length === 0 ? (
