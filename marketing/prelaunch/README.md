@@ -22,7 +22,7 @@ then the calendar, email and WhatsApp material.
 
 | CTA | Arabic | Destination | State today |
 |---|---|---|---|
-| Try the demo | جرّب العرض التجريبي | `https://app.salisauto.app/login` — the sign-in screen with one-click demo role cards, running on demo data | Works on the deployed demo build. Confirm the domain resolves before linking it. |
+| Try the demo | جرّب العرض التجريبي | `https://app.salisauto.app/login` — the sign-in screen with one-click demo role cards, running on demo data | Works on the deployed demo build. Domain `salisauto.app` confirmed 2026-10-04. |
 | Book a walkthrough | احجز جولة تعريفية | `https://app.salisauto.app/public-portal/book-demo` | **Does not deliver leads yet.** On the demo build the form answers "Online requests have not launched for this site yet" and falls back to `info@salisauto.sa` / `+966 11 234 5678`, neither of which is confirmed as monitored (`LEGAL_REVIEW_REQUIRED.md` item 4). Until fixed, point this CTA at `[WALKTHROUGH_BOOKING_LINK — to set up]` or the confirmed WhatsApp Business number. |
 | Join the founding-workshops list | انضم لقائمة الورش المؤسِّسة | `[WAITLIST_FORM_URL — to set up]` | No form exists. It must capture consent to be contacted (PDPL) and say the programme terms are not final. |
 
