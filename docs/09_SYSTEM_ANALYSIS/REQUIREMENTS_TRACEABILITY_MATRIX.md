@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 ## The chain
 
@@ -32,14 +32,14 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 8 | 75 | 9 | 13 | 5 | 19 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 7 | 64 | 8 | 14 | 4 | 7 |
 | OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 45 | 9 | 8 | 0 | 34 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 17 | 126 | 5 | 32 | 0 | 19 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 23 | 164 | 5 | 32 | 0 | 20 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 16 | 151 | 10 | 24 | 3 | 16 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 98 | 7 | 29 | 0 | 19 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 5 | 45 | 10 | 16 | 0 | 1 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 1 | 7 | 9 | 2 | 4 | 5 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 4 | 37 | 14 | 42 | 0 | 6 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 54 | 6 | 24 | 0 | 5 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 20 | 208 | 14 | 77 | 0 | 38 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 20 | 210 | 14 | 77 | 0 | 40 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 29 | 0 | 19 | 0 | 16 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 40 | 0 | **0** |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 0 | 0 | 0 | 0 | **0** |
@@ -72,7 +72,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (592 of 1179)
+### Endpoints with no linked test (618 of 1219)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -139,7 +139,7 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | GET | `/api/v1/bank-statements/export` | accounting:x |
 | DELETE | `/api/v1/bi/dashboard-widgets/:id` | execreports:d |
 
-_…and 532 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 558 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (3 of 23)
 

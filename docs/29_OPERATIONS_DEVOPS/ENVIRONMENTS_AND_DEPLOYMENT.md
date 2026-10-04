@@ -74,7 +74,7 @@ Runs on every push to any branch, every pull request and manual dispatch, on Nod
 | `a11y` | `npx playwright test e2e/a11y.spec.ts` — axe over one screen per shell family at both viewports; serious and critical findings other than contrast fail outright, contrast is ratcheted per screen |
 | `server-typecheck` | Installs `packages/contract` then `server`, runs `tsc --noEmit` |
 | `server-test` | `vitest run` against a real `postgres:16` service container, with **two roles**: `DATABASE_ADMIN_URL` as the bootstrap owner for migrations, `DATABASE_URL` as a separate non-superuser application role. A superuser bypasses row-level security even where the migrations set `FORCE`, so running the suite on a superuser DSN passes every isolation assertion vacuously. Secret names used: `DATABASE_ADMIN_URL`, `DATABASE_URL`, `JWT_SECRET` (CI test values, set inline in the workflow, not repository secrets) |
-| `security` | `gitleaks/gitleaks-action@v2` over full history, then `npm audit --audit-level=high` separately for `app`, `server` and `packages/contract` so a failure names its lockfile |
+| `security` | `gitleaks/gitleaks-action@v2` over full history, then `node tools/ci/npm-audit.mjs <workspace>` separately for `app`, `server` and `packages/contract` so a failure names its lockfile. The script is `npm audit --json` judged at high or above; an advisory listed in `tools/ci/npm-audit-allowlist.json` for that workspace, with a reason and an expiry, is accepted until it expires |
 
 The pipeline deliberately contains no job that reports success without running anything; suites not yet written are absent rather than stubbed green.
 

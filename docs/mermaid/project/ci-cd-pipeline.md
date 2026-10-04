@@ -60,7 +60,7 @@ flowchart TB
 | `a11y` | `app/` (needs `build`) | axe-core sweep per shell family/viewport; contrast findings ratcheted, other serious/critical findings fail outright |
 | `server-typecheck` | `server/`, `packages/contract/` | TypeScript typecheck |
 | `server-test` | `server/` + Postgres 16 service container | vitest, with RLS enforced via a non-superuser `salis_app` DB role distinct from the migration-owner role |
-| `security` | all three lockfiles | Gitleaks secret scan, `npm audit --audit-level=high` per workspace (app, server, packages/contract) |
+| `security` | all three lockfiles | Gitleaks secret scan, `tools/ci/npm-audit.mjs` per workspace (app, server, packages/contract): `npm audit` judged at high or above, with a dated, reasoned allowlist in `tools/ci/npm-audit-allowlist.json` |
 
 ## Notes
 
