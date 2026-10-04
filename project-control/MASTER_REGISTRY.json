@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -28,8 +28,8 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 54,
-    "crudRead": 252,
+    "crudCreate": 55,
+    "crudRead": 251,
     "crudUpdate": 53,
     "crudDelete": 38,
     "unregisteredDesigns": 0,
@@ -1940,7 +1940,6 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
-        "insurancePolicies",
         "jobs",
         "loanContracts"
       ],
@@ -2162,13 +2161,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "appointments",
-        "insurancePolicies",
-        "vehicles"
+        "customer-app/insurance"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -2608,7 +2605,6 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "insurancePolicies",
         "jobs",
         "loanContracts"
       ],
@@ -27122,10 +27118,11 @@
       "dataSource": [
         "insurance/claims/summary",
         "insuranceClaims",
+        "insuranceIncidents",
         "insurancePolicies"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": false,
         "delete": false

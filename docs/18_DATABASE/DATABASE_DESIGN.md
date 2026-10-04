@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-03
 
-PostgreSQL, accessed through Drizzle ORM. 189 tables, 3350 columns, 60 migrations.
+PostgreSQL, accessed through Drizzle ORM. 195 tables, 3489 columns, 64 migrations.
 
 ## Migrations
 
@@ -76,24 +76,28 @@ PostgreSQL, accessed through Drizzle ORM. 189 tables, 3350 columns, 60 migration
 | `server/drizzle/0057_ns5_portals_crm.sql` | — |
 | `server/drizzle/0058_ns6_pricing_partners.sql` | — |
 | `server/drizzle/0059_client_portal_self_scope.sql` | — |
+| `server/drizzle/0060_ns7_insurance_cases.sql` | — |
+| `server/drizzle/0061_ns7_document_sequences.sql` | — |
+| `server/drizzle/0062_ns7_portal_self_scope.sql` | — |
+| `server/drizzle/0063_ns7_portal_incident_filing.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 185 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 185 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 191 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 191 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 13 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 185 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 191 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 178 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 63 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 184 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 65 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **193 of 499** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 306 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **202 of 519** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 317 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -187,6 +191,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `insurance_claims` | `insurance_claims_org_number_idx` | yes | orgId, claimNumber |
 | `insurance_claims` | `insurance_claims_policy_idx` | no | orgId, policyId |
 | `insurance_claims` | `insurance_claims_org_idx` | no | orgId, branchId, status |
+| `insurance_claims` | `insurance_claims_incident_idx` | no | orgId, incidentId |
 | `loan_contracts` | `loan_contracts_org_number_idx` | yes | orgId, contractNumber |
 | `loan_contracts` | `loan_contracts_org_idx` | no | orgId, branchId, status |
 | `loan_repayments` | `loan_repayments_contract_idx` | no | orgId, loanContractId, sequence |
@@ -353,3 +358,13 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `safety_incidents` | `safety_incidents_org_idx` | no | orgId, branchId, status |
 | `workflow_builder` | `workflow_builder_org_idx` | no | orgId, branchId, status |
 | `parts_availability` | `parts_availability_org_idx` | no | orgId, branchId, status |
+| `insurance_incidents` | `insurance_incidents_org_number_idx` | yes | orgId, incidentNumber |
+| `insurance_incidents` | `insurance_incidents_org_idx` | no | orgId, branchId, occurredAt |
+| `insurance_incident_parties` | `insurance_incident_parties_incident_idx` | no | orgId, incidentId |
+| `insurance_case_events` | `insurance_case_events_claim_idx` | no | orgId, claimId, createdAt |
+| `insurance_case_events` | `insurance_case_events_incident_idx` | no | orgId, incidentId, createdAt |
+| `insurance_repair_authorizations` | `insurance_repair_auth_org_number_idx` | yes | orgId, authorizationNumber |
+| `insurance_repair_authorizations` | `insurance_repair_auth_claim_idx` | no | orgId, claimId |
+| `insurance_claim_supplements` | `insurance_claim_suppl_org_number_idx` | yes | orgId, supplementNumber |
+| `insurance_claim_supplements` | `insurance_claim_suppl_claim_idx` | no | orgId, claimId |
+| `insurance_providers` | `insurance_providers_org_code_idx` | yes | orgId, code |

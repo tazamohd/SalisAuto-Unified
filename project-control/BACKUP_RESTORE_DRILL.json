@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "ranAt": "2026-10-03T01:37:34.872Z",
-  "source": "postgres@127.0.0.1:5432/salis_auto",
-  "target": "postgres@127.0.0.1:5432/salis_auto_drill_20261003013735_3028",
-  "durationMs": 2219,
-  "tableCount": 190,
+  "ranAt": "2026-10-03T13:24:02.298Z",
+  "source": "postgres@localhost:55432/salis_auto",
+  "target": "postgres@localhost:55432/salis_auto_drill_20261003132403_3956",
+  "durationMs": 5505,
+  "tableCount": 196,
   "tables": [
     {
       "table": "drizzle.__drizzle_migrations",
-      "source": 60,
-      "restored": 60,
+      "source": 64,
+      "restored": 64,
       "match": true
     },
     {
@@ -356,8 +356,8 @@
     },
     {
       "table": "public.document_sequences",
-      "source": 11,
-      "restored": 11,
+      "source": 12,
+      "restored": 12,
       "match": true
     },
     {
@@ -475,15 +475,51 @@
       "match": true
     },
     {
+      "table": "public.insurance_case_events",
+      "source": 2,
+      "restored": 2,
+      "match": true
+    },
+    {
+      "table": "public.insurance_claim_supplements",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
       "table": "public.insurance_claims",
       "source": 2,
       "restored": 2,
       "match": true
     },
     {
+      "table": "public.insurance_incident_parties",
+      "source": 2,
+      "restored": 2,
+      "match": true
+    },
+    {
+      "table": "public.insurance_incidents",
+      "source": 1,
+      "restored": 1,
+      "match": true
+    },
+    {
       "table": "public.insurance_policies",
       "source": 3,
       "restored": 3,
+      "match": true
+    },
+    {
+      "table": "public.insurance_providers",
+      "source": 4,
+      "restored": 4,
+      "match": true
+    },
+    {
+      "table": "public.insurance_repair_authorizations",
+      "source": 0,
+      "restored": 0,
       "match": true
     },
     {
@@ -1156,16 +1192,16 @@
   "evidence": {
     "command": "cd server && npm run ops:restore-drill",
     "dumpFormat": "custom",
-    "dumpBytes": 1122909,
+    "dumpBytes": 1171671,
     "consistentSnapshot": true,
     "toolVersions": {
-      "pgDump": "pg_dump (PostgreSQL) 16.13 (Ubuntu 16.13-0ubuntu0.24.04.1)",
-      "pgRestore": "pg_restore (PostgreSQL) 16.13 (Ubuntu 16.13-0ubuntu0.24.04.1)",
+      "pgDump": "pg_dump (PostgreSQL) 16.14",
+      "pgRestore": "pg_restore (PostgreSQL) 16.14",
       "sourceServer": 16,
       "targetServer": 16
     },
     "rls": {
-      "forcedTables": 185,
+      "forcedTables": 191,
       "notForced": [],
       "policyMismatches": []
     },
@@ -1174,16 +1210,16 @@
       "appRole": "salis_app",
       "superuser": false,
       "bypassRls": false,
-      "tablesProbed": 183,
+      "tablesProbed": 189,
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
       "observed": true
     },
     "journal": {
       "journalIntact": true,
-      "sourceEntries": 60,
-      "restoredEntries": 60,
-      "repoEntries": 60,
+      "sourceEntries": 64,
+      "restoredEntries": 64,
+      "repoEntries": 64,
       "matchesRepo": true
     }
   }

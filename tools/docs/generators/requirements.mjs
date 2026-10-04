@@ -10,10 +10,13 @@
  *
  *  That is worth having and it is not the same thing as an elicited catalogue.
  *  It answers "what does this system guarantee, and what proves it" — which is
- *  the question an auditor, a new engineer and a release gate all ask. It does
- *  not answer "what did the business ask for and did we build it", because the
- *  evidence for the first half of that question is not in this workspace. The
- *  gap report says so rather than papering over it.
+ *  the question an auditor, a new engineer and a release gate all ask. The
+ *  complementary question — "what did the business ask for and did we build
+ *  it" — is answered separately by the elicited baseline imported at
+ *  `project-control/REQUIREMENTS_BASELINE.json` (Approved PRD SA-REQ-PRD-001
+ *  and SRS SA-REQ-SRS-001 traced to capabilities, golden paths and tests with
+ *  disposition marks). Neither set is a substitute for the other, and PR-15
+ *  in the release generator decides from the baseline artefact.
  */
 import { join } from 'node:path'
 import { P } from '../lib/paths.mjs'
@@ -132,7 +135,7 @@ export function generateRequirements(model, requirements) {
       '',
       'It answers: *what does this system guarantee, and what proves it.* That is the question an auditor, a new engineer and a release gate ask.',
       '',
-      'It does **not** answer: *what did the business ask for, and did we build it.* The evidence for the first half of that question — elicited, numbered, stakeholder-signed requirements — is not in this workspace. The eight documents under `docs/requirements/functional/` are domain narratives with a document ID each, not itemised requirements. Closing that gap needs a business analyst and a stakeholder, not a generator, and the gap report records it as an open item rather than filling it in.',
+      'It does **not** answer: *what did the business ask for, and did we build it.* That question is answered separately by the elicited baseline in `project-control/REQUIREMENTS_BASELINE.json` — Approved PRD `SA-REQ-PRD-001` and SRS `SA-REQ-SRS-001` traced unit-by-unit to capabilities, golden paths and tests, with disposition marks for deferred exclusions and accepted gaps. The eight documents under `docs/requirements/functional/` remain domain narratives with a document ID each, not itemised requirements; the approval gate is the PRD/SRS pair, not those drafts.',
       '',
       '## Identifier scheme',
       '',
@@ -311,7 +314,7 @@ export function generateTraceability(model, requirements) {
       '',
       '## Where it is weak',
       '',
-      `**The top link is asserted, not derived.** Objectives and their mapping to capabilities are declared by a human; everything below is parsed from code. There is no elicited requirements baseline in this workspace to derive the top link from, so the chain has no business-need anchor. This is the largest structural gap in the documentation.`,
+      `**The top link is asserted, not derived.** Objectives and their mapping to capabilities are declared by a human; everything below is parsed from code. Business-need anchoring now exists separately in \`project-control/REQUIREMENTS_BASELINE.json\` (Approved PRD/SRS traced to capabilities with disposition marks); the generated chain below it still begins from hand-declared objectives.`,
       '',
       `**Endpoint-to-test matching is by normalised path and visible method.** ${untestedEndpoints.length} of ${model.api.length} endpoints have no spec file naming their path (parameters and literal ids are wildcarded on both sides). A test reaching an endpoint through a golden path or a wrapper that hides the path does not match, so this over-reports — and it is still the right number to drive down.`,
       '',
