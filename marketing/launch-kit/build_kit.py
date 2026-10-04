@@ -48,6 +48,7 @@ def media_for(i, row, launch):
         12: ([launch_png(launch, "social", "post_tip_square_ar_sample.png")], "Re-exported with salisauto.app."),
         13: ([short("02-approve-from-phone")], "Bilingual short 02 (9:16) replaces the old 1:1 sample; X plays 9:16."),
         14: ([short("02-approve-from-phone")], "Bilingual short 02 matches this hook."),
+        11: (sorted((REPO / "marketing/launch-kit/whatsapp/png").glob("*.png")), "Upload each card as a catalogue item; leave the price empty."),
         15: ([launch_png(launch, "linkedin", "linkedin-carousel_ar_p05.png")], ""),
         16: ([launch_png(launch, "linkedin", "linkedin-carousel_en_p05.png")], ""),
         19: ([short("06-invoice-to-the-halala")], "FORMAT CHANGE: posted as a Reel with bilingual short 06 instead of a portrait image."),
