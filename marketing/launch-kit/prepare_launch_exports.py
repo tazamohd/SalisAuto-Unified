@@ -6,7 +6,7 @@ Copies brand-completion/data, sets the published web contacts (salisauto.app,
 info@salisauto.app, @salisauto — the ones sites/salisauto already shows), rebuilds the
 social module into <work_dir>/out, and rewrites carousel page 8 to the pre-launch CTA
 ("Try the demo", no SAMPLE flag). Pass <work_dir>/out to build_kit.py --launch-exports.
-Confirm the domain (.app vs .sa) before posting.
+Domain salisauto.app and inbox info@salisauto.app confirmed by the owner on 2026-10-04.
 """
 import json, shutil, subprocess, sys
 from pathlib import Path

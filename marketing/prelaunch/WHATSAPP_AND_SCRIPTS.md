@@ -14,7 +14,7 @@ say "I'll check and come back to you in writing" — never improvise a capabilit
 | Category | Software / Business service |
 | Description (AR) | نظام لإدارة ورش السيارات، بالعربية أولاً. مبني ومختبَر — قبل الإطلاق. |
 | Description (EN) | Workshop management software, Arabic first. Built and tested — pre-launch. |
-| Website | `https://salisauto.app` `[confirm domain]` |
+| Website | `https://salisauto.app` |
 | Email | `[CONTACT_EMAIL — e.g. info@salisauto.app, monitored]` |
 | Hours | `[HOURS — e.g. Sun–Thu 9:00–17:00 KSA]` |
 | Labels | `demo` · `walkthrough` · `waitlist` · `question-open` · `not-now` |

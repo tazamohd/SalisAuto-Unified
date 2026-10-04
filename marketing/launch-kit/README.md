@@ -25,7 +25,7 @@ Instagram 20:30, X 21:00, TikTok/Snapchat 21:30. Adjust after two weeks of real 
 
 ## Before the first post
 
-- Confirm the domain (`salisauto.app` vs `.sa`) and that `info@salisauto.app` is monitored.
+- Confirmed 2026-10-04: the domain is `salisauto.app` and `info@salisauto.app` is monitored.
 - A native Saudi reader checks the Arabic captions and shorts once.
 - Bio links: `app.salisauto.app/login` with UTM tags per platform.
 - Nothing on hold is posted until its dependency is met; testimonial, results and offer posts stay blocked.
