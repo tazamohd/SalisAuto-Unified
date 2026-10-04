@@ -11,7 +11,7 @@ import { t } from './components.mjs';
 import { traceSymbol } from './blocks.mjs';
 import { home } from './page-home.mjs';
 import { lifecycle, features, zatca, parts, fleet, customer, portals, security } from './page-product.mjs';
-import { pricing, about, contact, notFound } from './page-info.mjs';
+import { pricing, about, contact, founding, notFound } from './page-info.mjs';
 import { rolesPage, onboarding, support, roadmap, faqPage, partners, press } from './page-more.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -170,7 +170,7 @@ function head(page) {
 
 const BODIES = {
   home, lifecycle, features, zatca, parts, fleet, customer, portals, security, roles: rolesPage,
-  onboarding, support, roadmap, faq: faqPage, partners, press, pricing, about, contact,
+  onboarding, support, roadmap, faq: faqPage, partners, press, pricing, about, contact, founding,
 };
 
 /* ---------------------------------------------------------------- write */

@@ -219,3 +219,65 @@ export const notFound = () => `
   <p>${t('The address may have changed, or the link was typed by hand. The product pages, pricing and contact are one step away.', 'ربما تغيّر العنوان، أو كُتب الرابط يدوياً. صفحات المنتج والأسعار والتواصل على بُعد خطوة.')}</p>
   <div class="ctas"><a class="btn" href="/">${t('Go to the home page', 'انتقل إلى الصفحة الرئيسية')}${ARR}</a><a class="btn ghost" href="/contact.html">${t('Contact SALIS AUTO', 'تواصل مع SALIS AUTO')}</a></div>
 </section>`;
+
+/* ================================================================ founding workshops (interest list) */
+/* No backend on this site, so joining is an email with the questions and the consent line
+   already written. Nothing here is an offer: no price, no date, no seat count, no discount. */
+const JOIN_SUBJECT = 'Founding workshops — interest list | الورش المؤسِّسة — قائمة الاهتمام';
+const JOIN_BODY = [
+  'اسم الورشة / Workshop name:',
+  'المدينة / City:',
+  'عدد الفروع / Branches:',
+  'عدد الخلجان / Bays:',
+  'اسمك ودورك / Your name and role:',
+  'رقم الجوال (اختياري) / Mobile (optional):',
+  'النظام الحالي (ورق، إكسل، برنامج…) / Current system (paper, Excel, software…):',
+  '',
+  'أوافق أن تتواصل معي سلس أوتو بخصوص تجربة الورش المؤسِّسة فقط. سياسة الخصوصية: https://app.salisauto.app/privacy-policy',
+  'I agree that SALIS AUTO may contact me about the founding-workshops pilot only. Privacy policy: https://app.salisauto.app/privacy-policy',
+].join('\n');
+const JOIN = `mailto:${MAIL}?subject=${encodeURIComponent(JOIN_SUBJECT)}&body=${encodeURIComponent(JOIN_BODY)}`;
+
+export const founding = fieldHero({
+  crumb: ['Founding workshops', 'الورش المؤسِّسة'], eyebrow: ['Founding workshops · pre-launch', 'الورش المؤسِّسة · قبل الإطلاق'],
+  h1: ['An interest list, <span class="o">not a commitment.</span>', 'قائمة اهتمام، <span class="o">لا التزام.</span>'],
+  lede: ['SALIS AUTO is built and tested, and not yet in production with customers. Founding workshops are the first to run it on real work once it is. Join the list and we will write to you when pilots open. No price, no date and no obligation.',
+         'سلس أوتو مبني ومُختبَر، ولم يُشغَّل بعد لدى العملاء. الورش المؤسِّسة هي أول من يشغّله على شغلها الحقيقي حين يُطلق. انضم للقائمة ونراسلك حين تبدأ التجارب. بلا سعر، ولا موعد، ولا أي التزام.'],
+  cta2: `<a class="btn ghost-dark" href="${JOIN}">${t('Join the interest list', 'انضم لقائمة الاهتمام')}</a>`,
+  status: ['<b>Draft.</b> Pilot terms will be written and reviewed before any pilot starts. Nothing on this page is an offer.', '<b>مسودة.</b> شروط التجربة تُكتب وتُراجع قبل أن تبدأ أي تجربة. لا شيء في هذه الصفحة عرض.'],
+}) + `
+<section class="wrap" aria-label="Founding workshops">
+  ${tabs([
+    { label: ['How joining works', 'كيف تنضم'], panel: `<div class="tp one"><div>
+      <h3>${t('One email, written for you.', 'رسالة وحدة، مكتوبة لك.')}</h3>
+      <p>${t('The button opens an email to ' + MAIL + ' with seven short questions and a consent line. Answer what you can and send it. A person reads it and replies from the same address.', 'الزر يفتح رسالة إلى ' + MAIL + ' فيها سبعة أسئلة قصيرة وسطر موافقة. جاوب على اللي تقدر عليه وأرسلها. يقرأها شخص ويرد من نفس العنوان.')}</p>
+      ${facts([
+        ['Workshop name, city, branches and bays, so we know the size of the work.', 'اسم الورشة والمدينة وعدد الفروع والخلجان، عشان نعرف حجم الشغل.'],
+        ['Your name, role and, if you want, a mobile number.', 'اسمك ودورك، ورقم جوالك إذا حبيت.'],
+        ['What you use today: paper, Excel or another system.', 'وش تستخدم اليوم: ورق، إكسل، أو نظام ثاني.'],
+        ['A consent line: we contact you about the pilot only. Reply “remove” and we delete your details.', 'سطر موافقة: نتواصل معك بخصوص التجربة فقط. ردّ بكلمة «احذف» ونمسح بياناتك.'],
+      ])}
+      <div class="ctas" style="margin-top:24px"><a class="btn" href="${JOIN}">${t('Join the interest list', 'انضم لقائمة الاهتمام')}${ARR}</a><a class="btn ghost" href="https://app.salisauto.app/privacy-policy">${t('Privacy policy', 'سياسة الخصوصية')}</a></div>
+      <p class="note">${t('If the button does not open your email app, write to ' + MAIL + ' with the subject “Founding workshops”.', 'إذا ما فتح الزر تطبيق البريد، راسلنا على ' + MAIL + ' بعنوان «الورش المؤسِّسة».')}</p>
+    </div></div>` },
+    { label: ['What a pilot is', 'وش هي التجربة'], panel: `<div class="tp one"><div>
+      <h3>${t('Your real work, on the product, with us close by.', 'شغلك الحقيقي على المنتج، وإحنا قريبين منك.')}</h3>
+      <p>${t('A pilot starts only after SALIS AUTO is in production. A founding workshop runs its own job cards on it and tells us what slows the floor down. The scope, length and terms of each pilot are agreed in writing before it starts.', 'التجربة ما تبدأ إلا بعد ما يكون سلس أوتو في الإنتاج. الورشة المؤسِّسة تشغّل بطاقات عملها عليه وتقول لنا وش اللي يبطّئ الشغل. نطاق كل تجربة ومدتها وشروطها تُتفق كتابةً قبل ما تبدأ.')}</p>
+      ${facts([
+        ['Built and tested today: job cards through every stage, customer approval of estimates, inspections, VAT invoices, parts and inventory, and the customer and technician portals.', 'المبني والمُختبَر اليوم: بطاقات العمل بكل مراحلها، واعتماد العميل لعرض السعر، والفحص، والفواتير الضريبية، والقطع والمخزون، وبوابتا العميل والفني.'],
+        ['Not yet connected: SMS, WhatsApp, payment gateways and email delivery. ZATCA Phase 2 goes live per workshop after Fatoora onboarding.', 'ما انربط بعد: الرسائل النصية، وواتساب، وبوابات الدفع، وإرسال البريد. والمرحلة الثانية من الفوترة تُفعَّل لكل ورشة بعد التسجيل في منصة فاتورة.'],
+        ['What it shows on screen now is demo data. Try the demo before you join.', 'اللي يظهر على الشاشة الآن بيانات تجريبية. جرّب العرض التجريبي قبل ما تنضم.'],
+      ])}
+      <div class="ctas" style="margin-top:24px"><a class="btn ghost" href="roadmap.html">${t('Where it stands', 'أين يقف')}</a><a class="btn ghost" href="https://app.salisauto.app/login">${t('Try the demo', 'جرّب العرض التجريبي')}</a></div>
+    </div></div>` },
+    { label: ['What we will not do', 'وش ما راح نسوي'], panel: `<div class="tp one"><div>
+      <h3>${t('No pressure, no sharing, no surprises.', 'بلا ضغط، بلا مشاركة، بلا مفاجآت.')}</h3>
+      ${facts([
+        ['No price, discount, deadline or seat count on this list. If that changes, it will be in writing first.', 'لا سعر ولا خصم ولا موعد نهائي ولا عدد مقاعد في هذه القائمة. وإذا تغيّر شيء، يكون مكتوباً أولاً.'],
+        ['Your details stay with SALIS AUTO and are used to contact you about the pilot only.', 'بياناتك تبقى عند سلس أوتو، وتُستخدم للتواصل معك بخصوص التجربة فقط.'],
+        ['Joining the list does not commit you to anything, and you can leave it with one reply.', 'الانضمام للقائمة ما يلزمك بشي، وتقدر تطلع منها برد واحد.'],
+      ])}
+    </div></div>` },
+  ], 'Founding workshops')}
+</section>
+${ctaEnd('Want to see it first?', 'تبي تشوفه أول؟', 'The demo runs on demo data in Arabic or English. Join the interest list when you are ready.', 'العرض التجريبي يشتغل على بيانات تجريبية بالعربي أو الإنجليزي. وانضم لقائمة الاهتمام لما تكون جاهز.')}`;
