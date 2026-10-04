@@ -61,13 +61,16 @@ export const PAGES = [
   { path: 'about.html', key: 'about', title: ['About SALIS AUTO', 'عن SALIS AUTO'],
     desc: ['Built in Riyadh for Saudi workshops. SALIS Garage, one of four SALISCO product lines on one backbone.',
            'مبني في الرياض للورش السعودية. SALIS Garage، واحد من أربعة خطوط منتجات ساليسكو على أساس واحد.'] },
+  { path: 'founding-workshops.html', key: 'founding', title: ['Founding workshops', 'الورش المؤسِّسة'],
+    desc: ['An interest list for the first workshops to run SALIS AUTO once it is in production. No price, no date, no obligation.',
+           'قائمة اهتمام لأول الورش التي تشغّل SALIS AUTO حين يُطلق. بلا سعر، ولا موعد، ولا التزام.'] },
   { path: 'contact.html', key: 'contact', title: ['Contact SALIS AUTO', 'تواصل مع SALIS AUTO'],
     desc: ['Email, the demo booking page, sign-in, and the SALIS AUTO accounts on LinkedIn, X, Instagram and YouTube.',
            'البريد، صفحة حجز العرض، تسجيل الدخول، وحسابات SALIS AUTO على لينكدإن وإكس وإنستغرام ويوتيوب.'] },
 ];
 
 export const PRODUCT_KEYS = ['lifecycle', 'features', 'zatca', 'parts', 'fleet', 'customer', 'portals', 'security', 'roles'];
-export const START_KEYS = ['onboarding', 'support', 'roadmap', 'faq', 'resources'];
+export const START_KEYS = ['onboarding', 'support', 'roadmap', 'faq', 'founding', 'resources'];
 export const COMPANY_KEYS = ['about', 'partners', 'press', 'contact'];
 export const PRODUCT_MENU = [
   ['lifecycle.html', 'lifecycle', 'The lifecycle', 'دورة الورشة', 'Check-in to delivery', 'من الاستقبال إلى التسليم'],
@@ -87,6 +90,7 @@ export const START_MENU = [
   ['support.html', 'support', 'Support', 'الدعم', 'Response times and uptime', 'أزمنة الرد والتوافر'],
   ['roadmap.html', 'roadmap', 'Where it stands', 'أين يقف', 'Status on every line, no dates', 'الحالة على كل سطر، بلا تواريخ'],
   ['faq.html', 'faq', 'Questions', 'الأسئلة', 'Everything asked before a demo', 'كل ما يُسأل قبل العرض'],
+  ['founding-workshops.html', 'founding', 'Founding workshops', 'الورش المؤسِّسة', 'Join the interest list', 'انضم لقائمة الاهتمام'],
   ['resources/index.html', 'resources', 'Resources', 'المصادر', 'Training, manuals, media kit', 'التدريب، والأدلة، وعدة الوسائط'],
 ];
 

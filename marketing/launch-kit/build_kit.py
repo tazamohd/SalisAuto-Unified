@@ -79,7 +79,7 @@ def main():
     for i, r in enumerate(rows):
         files, note = media_for(i, r, a.launch_exports)
         text_only = r["asset"].startswith("none")
-        blocked = r["status"].startswith("blocked") or "D5" in r["notes"] or "D7" in r["notes"]
+        blocked = r["status"].startswith("blocked") or (r["status"] != "ready" and ("D7" in r["notes"] or ("D5" in r["notes"] and "interest list now exists" not in r["notes"])))
         have = all(Path(f).exists() for f in files)
         for f in files:
             if not Path(f).exists(): missing.append(str(f))

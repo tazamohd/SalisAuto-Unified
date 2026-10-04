@@ -13,7 +13,7 @@ Two sequences. Both are drafts; nothing has been sent.
 | Sender address | `[SENDER_EMAIL — e.g. name@salisauto.app; must be a monitored mailbox]` |
 | Reply-to | Same as sender. Replies are the main thing we measure. |
 | Format | Plain-text friendly: no images needed, one link per email, short paragraphs. Arabic first, then English, in the same email, separated by a line. Set the Arabic block `dir="rtl"` if sent as HTML. |
-| Links | Demo: `https://app.salisauto.app/login` · Walkthrough: `[WALKTHROUGH_LINK]` (see README — the site form does not deliver yet) · Waitlist: `[WAITLIST_LINK]`. Add UTM `utm_source=email&utm_campaign=nurture_eN`. |
+| Links | Demo: `https://app.salisauto.app/login` · Walkthrough: `[WALKTHROUGH_LINK]` (see README — the site form does not deliver yet) · Waitlist: `https://salisauto.app/founding-workshops.html`. Add UTM `utm_source=email&utm_campaign=nurture_eN`. |
 | Footer (every email) | `سلس أوتو — منتج من SALISCO · [LEGAL_ENTITY_NAME] · س.ت [CR_NUMBER] · [ADDRESS]` / `SALIS AUTO — a SALISCO product · [LEGAL_ENTITY_NAME] · CR [CR_NUMBER] · [ADDRESS]` |
 | Unsubscribe line | `لا تريد هذه الرسائل؟ [UNSUBSCRIBE_LINK] أو ردّ بكلمة «إيقاف».` / `Don't want these emails? [UNSUBSCRIBE_LINK] or reply "stop".` |
 | Rules | No exclamation marks. No percentages, savings, ROI or customer counts. ZATCA only in the wording of `POSITIONING.md` §3. No deadline or scarcity. |
@@ -245,7 +245,7 @@ send a version without the e-invoicing paragraph.*
 | A/B alternative AR | قائمة الورش المؤسِّسة: اهتمام، لا التزام |
 | A/B alternative EN | The founding-workshops list: interest, not commitment |
 | Preview text | برنامج مبدئي، وشروطه قيد المراجعة. / A draft programme; terms under review. |
-| Single CTA | سجّل في قائمة الورش المؤسِّسة / Join the founding-workshops list → `[WAITLIST_LINK]` |
+| Single CTA | سجّل في قائمة الورش المؤسِّسة / Join the founding-workshops list → `https://salisauto.app/founding-workshops.html` |
 
 **العربية**
 
