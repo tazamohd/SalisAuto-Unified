@@ -232,7 +232,7 @@ describe('reviews', () => {
 
   /* Codex review: the one-review rule was a check-then-insert with nothing
    * under it, so simultaneous submissions all passed the check and each
-   * inserted a review. `customer_feedback_portal_job_idx` (drizzle/0070)
+   * inserted a review. `customer_feedback_portal_job_idx` (drizzle/0074)
    * makes the database the arbiter: exactly one wins, the rest are the same
    * 409 the sequential repeat gets — never a 500, never a second review. */
   it('keeps one review per job when the submissions race', async () => {

@@ -7,6 +7,11 @@
  */
 import { z } from 'zod'
 import { nonEmpty, ulid } from '../primitives'
+import {
+  insuranceFaultStatus,
+  insuranceIncidentType,
+  insuranceReportSource,
+} from './insurance'
 
 /* ─────────────────────────────────────────── customer notifications (inbox) */
 
@@ -100,3 +105,25 @@ export interface BackupDrillView {
   notes: string | null
   createdAt: string
 }
+
+/* ────────────────────────────── insurance incidents (NS7 portal filing) */
+
+/** `POST /customer-app/insurance/incidents` — the customer records what
+ *  happened on their own account. No `customerId` field, and `.strict()`: the
+ *  server stamps the principal's linked customer, the same way the wallet
+ *  stamps the tokeniser's customer. Fault defaults to `unknown` — the
+ *  customer reports the event, not an adjudication. Report source defaults to
+ *  `manual`. */
+export const customerInsuranceIncidentCreate = z
+  .object({
+    occurredAt: z.string().datetime({ offset: true }),
+    location: z.string().max(300).optional(),
+    city: z.string().max(120).optional(),
+    description: nonEmpty.max(2000),
+    incidentType: insuranceIncidentType.default('collision'),
+    faultStatus: insuranceFaultStatus.default('unknown'),
+    reportSource: insuranceReportSource.default('manual'),
+    reportReference: z.string().max(80).optional(),
+  })
+  .strict()
+export type CustomerInsuranceIncidentCreate = z.infer<typeof customerInsuranceIncidentCreate>

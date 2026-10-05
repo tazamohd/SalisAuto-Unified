@@ -75,6 +75,14 @@ export type {
   TrainingEnrolmentRow,
   VehicleRow,
   WarehouseZoneRow,
+  InsuranceCaseSummary,
+  InsuranceRepairAuthorizationRow,
+  InsuranceClaimSupplementRow,
+  InsuranceAuthorizationInput,
+  InsuranceSupplementInput,
+  InsuranceSupplementRespondInput,
+  InsuranceIncidentRow,
+  InsuranceProviderRow,
 } from './repository/rows'
 export * from './repository/rows-blk013'
 export * from './repository/collections'

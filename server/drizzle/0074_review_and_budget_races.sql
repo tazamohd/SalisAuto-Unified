@@ -12,7 +12,7 @@
 --    (a follow-up call; the form's own fallback to the first finished job). A
 --    table-wide index would have turned the second of those into a 409.
 --    Nothing in the row said who wrote it, so `source` is added:
---      staff   (default) every existing writer, and every row before 0070;
+--      staff   (default) every existing writer, and every row before 0074;
 --      portal  set by the portal route only. `feedbackCreate` has no `source`
 --              key and zod strips unknown keys, so no client can claim it.
 --    The portal's own check still also refuses a review where staff feedback
@@ -29,7 +29,7 @@
 --    budgets_org_code_idx. They now come from `document_sequences` (0029) under
 --    the doc_type `BUD`, period 0 (the format carries no year). The resync
 --    learns BUD so existing codes seed the counter and a later resync (seed,
---    import) picks up any written outside the generator; it is otherwise 0029's
+--    import) picks up any written outside the generator; it is otherwise 0061's
 --    function unchanged — monotonic and idempotent, so re-running it here over
 --    every other prefix is a no-op.
 --
@@ -99,6 +99,17 @@ BEGIN
     SELECT org_id, 'INS-CLM', 0, substring(claim_number from '-(\d{1,15})$')::bigint
       FROM insurance_claims WHERE claim_number ~ '^INS-CLM-\d{1,15}$'
     UNION ALL
+    SELECT org_id, 'INS-INC', 0, substring(incident_number from '-(\d{1,15})$')::bigint
+      FROM insurance_incidents WHERE incident_number ~ '^INS-INC-\d{1,15}$'
+    UNION ALL
+    SELECT org_id, 'INS-RAA', 0,
+           substring(authorization_number from '-(\d{1,15})$')::bigint
+      FROM insurance_repair_authorizations
+     WHERE authorization_number ~ '^INS-RAA-\d{1,15}$'
+    UNION ALL
+    SELECT org_id, 'INS-SUP', 0, substring(supplement_number from '-(\d{1,15})$')::bigint
+      FROM insurance_claim_supplements WHERE supplement_number ~ '^INS-SUP-\d{1,15}$'
+    UNION ALL
     SELECT org_id, 'NWM', 0, substring(code from '-(\d{1,15})$')::bigint
       FROM parts_network_members WHERE code ~ '^NWM-\d{1,15}$'
     UNION ALL
@@ -111,7 +122,7 @@ BEGIN
     SELECT org_id, 'NOR', 0, substring(code from '-(\d{1,15})$')::bigint
       FROM parts_network_orders WHERE code ~ '^NOR-\d{1,15}$'
     UNION ALL
-    -- 0070: budgets, BUD-NNNN, never reset.
+    -- 0074: budgets, BUD-NNNN, never reset.
     SELECT org_id, 'BUD', 0, substring(code from '-(\d{1,15})$')::bigint
       FROM budgets WHERE code ~ '^BUD-\d{1,15}$'
   ) AS issued

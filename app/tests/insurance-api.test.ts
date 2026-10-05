@@ -108,6 +108,69 @@ describe('the claim lifecycle transport', () => {
     const [url] = fetchMock.mock.calls[0] as [string]
     expect(url).toBe('https://api.test/api/v1/insurance-claims/..%2Floan-contracts%2FL1/approve')
   })
+
+  it('reads the case summary from the claim’s case endpoint, authenticated', async () => {
+    const fetchMock = vi.fn(() =>
+      respond(200, { whatHappened: 'x', whoActsNext: 'Insurer', missingItems: [] }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const summary = await api.caseSummary('01CLAIM')
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://api.test/api/v1/insurance-claims/01CLAIM/case')
+    expect(init.method).toBeUndefined()
+    const headers = new Headers(init.headers)
+    expect(headers.get('authorization')).toBe('Bearer token-insure')
+    expect(summary.whoActsNext).toBe('Insurer')
+  })
+
+  it('authorizes a repair permit against the claim’s authorize endpoint', async () => {
+    const fetchMock = vi.fn(() =>
+      respond(201, { authorizationNumber: 'INS-RAA-0001', status: 'authorized' }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const body = {
+      claimId: '01CLAIM',
+      authorizedHalalas: 900_000,
+      scopeSummary: 'Rear bumper replacement',
+      authorizedRepairer: 'Al-Najm Garage',
+    }
+    const row = await api.authorize('01CLAIM', body)
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://api.test/api/v1/insurance-claims/01CLAIM/authorize')
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(String(init.body))).toEqual(body)
+    expect(row).toMatchObject({ authorizationNumber: 'INS-RAA-0001' })
+  })
+
+  it('requests a supplement and responds to one, each on its own path', async () => {
+    const suppMock = vi.fn(() => respond(201, { supplementNumber: 'INS-SUP-0001' }))
+    vi.stubGlobal('fetch', suppMock)
+    await api.requestSupplement('01CLAIM', {
+      claimId: '01CLAIM',
+      description: 'Additional parts',
+      amountHalalas: 150_000,
+    })
+    expect(String((suppMock.mock.calls[0] as [string, RequestInit])[0])).toBe(
+      'https://api.test/api/v1/insurance-claims/01CLAIM/supplements',
+    )
+
+    const respondMock = vi.fn(() => respond(200, { status: 'approved', insurerResponse: 'approved' }))
+    vi.stubGlobal('fetch', respondMock)
+    await api.respondToSupplement('01SUPP', {
+      insurerResponse: 'approved',
+      responseNotes: 'Within cover',
+    })
+    const [url, init] = respondMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://api.test/api/v1/insurance-supplements/01SUPP/respond')
+    expect(JSON.parse(String(init.body))).toEqual({
+      insurerResponse: 'approved',
+      responseNotes: 'Within cover',
+    })
+  })
 })
 
 // ── the wrapper the screen imports ───────────────────────────────────────────
@@ -118,6 +181,10 @@ describe('the lifecycle wrapper', () => {
     approve: vi.fn(() => Promise.resolve({ claimNumber: 'CLM-1' } as never)),
     reject: vi.fn(() => Promise.resolve({ claimNumber: 'CLM-1' } as never)),
     pay: vi.fn(() => Promise.resolve({ claimNumber: 'CLM-1' } as never)),
+    caseSummary: vi.fn(() => Promise.resolve({ whatHappened: 'x' } as never)),
+    authorize: vi.fn(() => Promise.resolve({ authorizationNumber: 'RAA-1' } as never)),
+    requestSupplement: vi.fn(() => Promise.resolve({ supplementNumber: 'SUP-1' } as never)),
+    respondToSupplement: vi.fn(() => Promise.resolve({ status: 'approved' } as never)),
   }
 
   beforeEach(() => {
@@ -125,6 +192,10 @@ describe('the lifecycle wrapper', () => {
     spy.approve.mockClear()
     spy.reject.mockClear()
     spy.pay.mockClear()
+    spy.caseSummary.mockClear()
+    spy.authorize.mockClear()
+    spy.requestSupplement.mockClear()
+    spy.respondToSupplement.mockClear()
     setInsuranceClaimsApi(spy)
   })
 
@@ -153,6 +224,29 @@ describe('the lifecycle wrapper', () => {
     expect(spy.reject).toHaveBeenCalledWith('C1', 'no cover')
     await lifecycle.pay('C1')
     expect(spy.pay).toHaveBeenCalledWith('C1')
+  })
+
+  it('forwards caseSummary by claim id', async () => {
+    await lifecycle.caseSummary('C1')
+    expect(spy.caseSummary).toHaveBeenCalledWith('C1')
+  })
+
+  it('forwards authorize, requestSupplement and respondToSupplement unchanged', async () => {
+    const auth = {
+      claimId: 'C1',
+      authorizedHalalas: 900_000,
+      scopeSummary: 'Bumper',
+    }
+    await lifecycle.authorize('C1', auth)
+    expect(spy.authorize).toHaveBeenCalledWith('C1', auth)
+
+    const supp = { claimId: 'C1', description: 'Parts', amountHalalas: 150_000 }
+    await lifecycle.requestSupplement('C1', supp)
+    expect(spy.requestSupplement).toHaveBeenCalledWith('C1', supp)
+
+    const resp = { insurerResponse: 'partial' as const, approvedAmountHalalas: 100_000 }
+    await lifecycle.respondToSupplement('S1', resp)
+    expect(spy.respondToSupplement).toHaveBeenCalledWith('S1', resp)
   })
 })
 

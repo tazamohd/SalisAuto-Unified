@@ -38,7 +38,7 @@
 | CustomerApp · Appointments | `/customer-app/appointments` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
 | CustomerApp · Garage | `/customer-app/garage` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
 | CustomerApp · Home | `/customer-app/home` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
-| CustomerApp · Insurance | `/customer-app/insurance` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
+| CustomerApp · Insurance | `/customer-app/insurance` | customer-app | portalcustomer | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |
 | CustomerApp · Loans | `/customer-app/loans` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
 | CustomerApp · Marketplace | `/customer-app/marketplace` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
 | CustomerApp · Notifications | `/customer-app/notifications` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |

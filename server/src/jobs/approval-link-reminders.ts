@@ -19,7 +19,7 @@
  *    (`coalesce(last_reminder_at, created_at)`). A fresh link is not nagged on
  *    the next tick.
  *  - Discovery is cross-tenant, and runs under one narrow, named grant: the
- *    `approval-reminder-job` principal (scope `external`), which drizzle 0071
+ *    `approval-reminder-job` principal (scope `external`), which drizzle 0075
  *    lets *read* `approval_links` and nothing else — it can write nothing, and
  *    reads no other table. Every candidate is then processed under its own
  *    org's tenant context, where the phone is resolved and the row updated.
@@ -68,7 +68,7 @@ export interface ReminderDeps {
 }
 
 /** The discovery principal. Scope `external` with this exact user id is what
- *  drizzle 0071's `r_external` on `approval_links` admits for reads — and
+ *  drizzle 0075's `r_external` on `approval_links` admits for reads — and
  *  `approval_links` is the only table that admits it, so this context sees
  *  link rows across tenants and nothing else; its `WITH CHECK` admits no
  *  writes. The user id is not a ULID, so no signed-in request can carry it.

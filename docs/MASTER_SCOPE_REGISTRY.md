@@ -25,7 +25,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | has loading state | 306 |
 | has error state | 300 |
 | has empty state | 310 |
-| has success state | 79 |
+| has success state | 80 |
 | axe swept | 435 |
 | success state owed | 0 |
 | tablet verified | 435 |
@@ -36,13 +36,13 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths passing | 23 |
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
-| crud create | 62 |
-| crud read | 221 |
+| crud create | 63 |
+| crud read | 220 |
 | crud update | 63 |
 | crud delete | 40 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
-| production ready | 24 |
+| production ready | 25 |
 
 ## By surface
 

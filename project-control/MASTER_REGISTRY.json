@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02",
+  "generatedAt": "2026-10-03",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 306,
     "hasErrorState": 300,
     "hasEmptyState": 310,
-    "hasSuccessState": 79,
+    "hasSuccessState": 80,
     "axeSwept": 435,
     "successStateOwed": 0,
     "tabletVerified": 435,
@@ -31,13 +31,13 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 62,
-    "crudRead": 221,
+    "crudCreate": 63,
+    "crudRead": 220,
     "crudUpdate": 63,
     "crudDelete": 40,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 24
+    "productionReady": 25
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -2148,7 +2148,6 @@
       "dataBacked": true,
       "dataSource": [
         "appointments",
-        "insurancePolicies",
         "jobs",
         "loanContracts"
       ],
@@ -2359,8 +2358,8 @@
       "purpose": "Customer mobile app — Insurance",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -2370,13 +2369,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointments",
-        "insurancePolicies",
-        "vehicles"
+        "customer-app/insurance"
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -2397,7 +2394,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -2816,7 +2813,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "insurancePolicies",
         "jobs",
         "loanContracts"
       ],
@@ -27376,16 +27372,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "insurance/claims/summary",
         "insuranceClaims",
+        "insuranceIncidents",
         "insurancePolicies"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": false,
         "delete": false

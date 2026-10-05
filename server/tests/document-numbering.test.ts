@@ -425,11 +425,15 @@ describe('document_sequences guards', () => {
     })
     expect(new Set(own.map((r) => r.doc_type))).toEqual(new Set(['INV', 'JE', 'INV-CHAIN']))
 
-    /* A self-scoped principal is refused outright by r_self. */
+    /* A self-scoped principal is refused by r_self on every counter except
+     * `INS-INC`, the one series a portal customer advances when filing an
+     * incident (drizzle/0063_ns7_portal_incident_filing). */
     const customer: Principal = { ...managerA, role: 'customer', scope: 'self', customerId: null }
     const portal = await withTenant(harness.handle.db, customer, async (tx) => {
-      return (await tx.execute(sql`select 1 from document_sequences`)) as unknown as unknown[]
+      return (await tx.execute(sql`select doc_type from document_sequences`)) as unknown as Array<{
+        doc_type: string
+      }>
     })
-    expect(portal).toHaveLength(0)
+    expect(portal.filter((r) => r.doc_type !== 'INS-INC')).toHaveLength(0)
   })
 })

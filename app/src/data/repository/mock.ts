@@ -46,6 +46,8 @@ import type {
   TrainingCourseRow,
   TrainingEnrolmentRow,
   WarehouseZoneRow,
+  InsuranceIncidentRow,
+  InsuranceProviderRow,
 } from './rows'
 import type {
   CallLogRow,
@@ -442,6 +444,8 @@ export const mockRepository: Repository = {
    * live API serves the seeded coherent rows. */
   insurancePolicies: fixture<InsurancePolicyRow>([]),
   insuranceClaims: fixture<InsuranceClaimRow>([]),
+  insuranceIncidents: fixture<InsuranceIncidentRow>([]),
+  insuranceProviders: fixture<InsuranceProviderRow>([]),
   loanContracts: fixture<LoanContractRow>([]),
   loanRepayments: fixture<LoanRepaymentRow>([]),
   /* No design fixture for any HR table (vertical B) — they were mock in the

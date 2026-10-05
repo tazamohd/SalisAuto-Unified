@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 482,
-    "cases": 4850,
+    "suites": 484,
+    "cases": 4900,
     "byKind": {
       "INVENTORY_INTEGRITY": 279,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 310,
       "SECURITY": 276,
-      "UNIT_OR_API": 3381,
+      "UNIT_OR_API": 3431,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -3961,7 +3961,7 @@
         "does not route the customer to the appointments list it is already showing",
         "offers no \"Add Vehicle\" control, and says who registers a vehicle",
         "offers no finance application, and says where finance is arranged",
-        "offers no claim filing or document download, and says who files a claim"
+        "offers no claim filing or document download, and names the endpoint that would read them"
       ],
       "caseCount": 5,
       "touches": [
@@ -4021,6 +4021,28 @@
           "norm": "customer-portal/booking"
         }
       ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-INSURANCE-TEST-TSX",
+      "file": "app/tests/component/customer-app-insurance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppInsurance"
+      ],
+      "cases": [
+        "fixture build: names the endpoint it needs",
+        "renders the active policy, the claim and the incident the overview returns",
+        "never offers to file a claim, and names who does",
+        "an empty overview says so rather than inventing a policy",
+        "records an incident: posts to recordIncident without a customerId, then refreshes",
+        "surfaces a record failure without losing the overview"
+      ],
+      "caseCount": 6,
+      "touches": [],
       "touchesRoles": [
         "customer"
       ]
@@ -7300,14 +7322,19 @@
         "approves against the claim’s own action endpoint with an approved amount",
         "rejects with the required reason, and pays with an empty body",
         "escapes the id so a crafted reference cannot reshape the path",
+        "reads the case summary from the claim’s case endpoint, authenticated",
+        "authorizes a repair permit against the claim’s authorize endpoint",
+        "requests a supplement and responds to one, each on its own path",
         "passes the idempotency key through on submit, and omits the option without one",
         "wraps the approved amount in the body, and sends none when omitted",
         "forwards reject reason and pay id unchanged",
+        "forwards caseSummary by claim id",
+        "forwards authorize, requestSupplement and respondToSupplement unchanged",
         "keeps the server’s own words for a role or rule refusal",
         "names the segregation-of-duties refusal so it can be titled honestly",
         "turns an unreachable server and a lost session into sentences of their own"
       ],
-      "caseCount": 10,
+      "caseCount": 15,
       "touches": [],
       "touchesRoles": []
     },
@@ -7339,22 +7366,33 @@
       "describes": [
         "the claims list",
         "the claim lifecycle",
+        "NS7 case-layer actions",
         "filing a claim",
-        "the role gate is UX, honestly surfaced"
+        "the role gate is UX, honestly surfaced",
+        "NS7 incident and provider browse tabs"
       ],
       "cases": [
         "lists the claim with its number, policy, vehicle and claimed amount",
         "filters the list by status",
+        "shows the server’s case answers when the detail opens",
         "approves a claim for an amount not exceeding the claimed figure",
         "refuses an approved amount above the claim without calling the server",
         "requires a reason to reject, then posts it",
         "pays an approved claim",
         "maps a segregation-of-duties refusal to the server’s own words",
+        "authorizes a repair on an approved claim with the ceiling in halalas",
+        "does not show the authorize form on a submitted claim",
+        "requests a supplement on an open claim with the amount in halalas",
+        "responds to a pending supplement as the insurer",
         "submits against a chosen policy with the claimed amount in halalas",
+        "links a recorded incident and carries its NS7 case fields into the submit",
         "disables filing for a role without the accounting create grant",
-        "shows policies as read-only context in the Policies tab"
+        "shows policies as read-only context in the Policies tab",
+        "lists incidents with their number, type and fault on the Incidents tab",
+        "records an incident through the collection seam with the typed fields",
+        "lists providers with delivery mode separate from readiness"
       ],
-      "caseCount": 10,
+      "caseCount": 19,
       "touches": [],
       "touchesRoles": [
         "accountant",
@@ -14226,7 +14264,9 @@
         "wallet: card data is never accepted or stored",
         "wallet: staff never reach a token reference",
         "customer inbox",
-        "marketplace"
+        "marketplace",
+        "insurance: the customer sees only their own cover, claims and incidents",
+        "insurance incidents: the customer records what happened on their own account"
       ],
       "cases": [
         "unconfigured by default: refuses to save a method with a 503 naming the missing settings",
@@ -14254,9 +14294,20 @@
         "a part and a package become visible once flagged, without cost or stock counts",
         "RLS alone hides an unflagged part from a customer session",
         "the visibility switch is gated on the item\\'s own module, and a foreign id is 404",
-        "is refused to a role without the customer-portal grant"
+        "is refused to a role without the customer-portal grant",
+        "Ahmed's overview carries his seeded policy, claim and incident, and never offers filing",
+        "Fatima's overview carries her own policy and claim, and none of Ahmed's",
+        "is refused to staff holding portalcustomer:v without a self scope",
+        "is refused to a customer account with no customer-record link",
+        "is refused to a role without the customer-portal grant at all",
+        "Ahmed records an incident: 201, an INS-INC number, his customer id stamped, and a customer case event",
+        "ignores a customerId in the body — the schema is strict and the session stamps the owner",
+        "refuses staff holding portalcustomer:v without a self scope",
+        "refuses a customer account with no customer-record link",
+        "refuses a role without the customer-portal grant",
+        "refuses an empty description and a missing occurredAt"
       ],
-      "caseCount": 26,
+      "caseCount": 37,
       "touches": [
         {
           "method": "POST",
@@ -14312,6 +14363,16 @@
           "method": "PATCH",
           "path": "/customer-app/catalogue/canned-jobs/${packageId}",
           "norm": "customer-app/catalogue/canned-jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/insurance",
+          "norm": "customer-app/insurance"
+        },
+        {
+          "method": "POST",
+          "path": "/customer-app/insurance/incidents",
+          "norm": "customer-app/insurance/incidents"
         }
       ],
       "touchesRoles": [
@@ -16360,6 +16421,130 @@
         "advisor",
         "customer",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
+      "file": "server/tests/insurance-case.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the seeded NS7 case layer",
+        "incident creation and multi-party recording",
+        "the case summary answers the seven questions",
+        "repair authorization and the supplement path",
+        "the provider register separates delivery mode from readiness",
+        "case actions are audited and never cross tenants",
+        "NS7 rows stay coherent in SQL"
+      ],
+      "cases": [
+        "serves the coherent incident, parties, timeline and register to the insurance grant",
+        "refuses a role without the insurance view grant",
+        "links the seeded claim to the seeded incident",
+        "seeds every provider as UNVERIFIED or BLOCKED — no live claim",
+        "creates an incident, adds parties, and records a timeline entry for each",
+        "refuses a party that names a different incident",
+        "serves what happened, coverage, who acts next, missing items and money as stored",
+        "refuses the summary to a role without insurance view",
+        "404s a claim from another tenant",
+        "refuses a permit on an unapproved claim, then authorizes after approval",
+        "submits a supplement, responds approved, and clears the next action",
+        "requires an approved amount on a partial supplement response",
+        "refuses supplements on a rejected claim",
+        "creates a MANUAL provider as UNVERIFIED and refuses LIVE without evidence",
+        "refuses provider writes to a role without insurance create",
+        "writes an audit row for incident, authorize and supplement create",
+        "404s a neighbour trying to authorize or read our case",
+        "every seeded party names a real incident, and every event names a claim or incident",
+        "keeps provider capabilities as a real JSON array on the wire"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-policies",
+          "norm": "insurance-policies"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-incidents",
+          "norm": "insurance-incidents"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-incidents/${incident._id}/parties",
+          "norm": "insurance-incidents/*/parties"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-incident-parties",
+          "norm": "insurance-incident-parties"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-incidents",
+          "norm": "insurance-incidents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-claims/${claimId}/case",
+          "norm": "insurance-claims/*/case"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-incidents/${incidentId}/claims",
+          "norm": "insurance-incidents/*/claims"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-claims/${claim._id}/authorize",
+          "norm": "insurance-claims/*/authorize"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-claims/${claim._id}/approve",
+          "norm": "insurance-claims/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-claims/${claimId}/supplements",
+          "norm": "insurance-claims/*/supplements"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-supplements/${supplement._id}/respond",
+          "norm": "insurance-supplements/*/respond"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-claims",
+          "norm": "insurance-claims"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-claims/${claimId}/reject",
+          "norm": "insurance-claims/*/reject"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-providers",
+          "norm": "insurance-providers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/insurance-providers/${provider._id}",
+          "norm": "insurance-providers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-providers",
+          "norm": "insurance-providers"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "technician",
+        "owner"
       ]
     },
     {

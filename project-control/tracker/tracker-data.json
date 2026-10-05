@@ -1505,7 +1505,7 @@
           "route": "/customer-app/insurance",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },

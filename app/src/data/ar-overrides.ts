@@ -3849,7 +3849,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "That code is not correct.": "هذا الرمز غير صحيح.",
   "That slot was just taken — pick another time.": "حُجز هذا الموعد للتو — اختر وقتًا آخر.",
   "The": "",
-  "The 14 × 28 permission matrix": "مصفوفة الصلاحيات ١٤ × ٢٨",
+  "The 14 × 34 permission matrix": "مصفوفة الصلاحيات ١٤ × ٣٤",
   "The AI era": "عصر الذكاء الاصطناعي",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none — connect a live API to see the numbers. The screens below still open.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها — اربط واجهة برمجة تطبيقات حية لعرض الأرقام. الشاشات أدناه لا تزال تعمل.",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها.",
@@ -8239,4 +8239,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Workflow Builder has no data source yet": "لا يوجد مصدر بيانات لمنشئ سير العمل بعد",
   "Amount (SAR)": "المبلغ (SAR)",
   "Parts Availability": "توفر القطع",
+  "approved": "معتمد",
+  "rejected": "مرفوض",
 }

@@ -14,13 +14,13 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-02
+**Status:** GENERATED · **Sources as of:** 2026-10-03
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 93 collections once. `server/src/routes/collections.ts` generates 542 endpoints from those descriptions — list, export, detail, and for the 53 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 99 collections once. `server/src/routes/collections.ts` generates 565 endpoints from those descriptions — list, export, detail, and for the 54 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 161 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 167 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -89,6 +89,12 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | savedReports | `/saved-reports` | accounting | yes | 2 | 2 | 1 |
 | insurancePolicies | `/insurance-policies` | insurance | read-only | 4 | 6 | 4 |
 | insuranceClaims | `/insurance-claims` | insurance | read-only | 4 | 5 | 4 |
+| insuranceIncidents | `/insurance-incidents` | insurance | read-only | 5 | 5 | 4 |
+| insuranceIncidentParties | `/insurance-incident-parties` | insurance | read-only | 5 | 4 | 4 |
+| insuranceCaseEvents | `/insurance-case-events` | insurance | read-only | 4 | 3 | 4 |
+| insuranceRepairAuthorizations | `/insurance-repair-authorizations` | insurance | read-only | 4 | 5 | 4 |
+| insuranceClaimSupplements | `/insurance-claim-supplements` | insurance | read-only | 2 | 4 | 4 |
+| insuranceProviders | `/insurance-providers` | insurance | yes | 4 | 6 | 3 |
 | loanContracts | `/loan-contracts` | insurance | read-only | 2 | 5 | 2 |
 | loanRepayments | `/loan-repayments` | insurance | read-only | 1 | 5 | 2 |
 | equipmentWarranties | `/equipment-warranties` | accounting | yes | 3 | 5 | 2 |

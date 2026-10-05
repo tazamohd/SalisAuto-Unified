@@ -126,6 +126,8 @@ import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { AH2_WRITERS } from './writers-admin'
+/* ── NS7: insurance provider register ── */
+import { insuranceProviderCreate, insuranceProviderUpdate } from '@salis/contract'
 /* ── BLK-013 pack R: call center ── */
 import { callLogCreate, callLogUpdate } from '@salis/contract'
 import { customers, jobCards, vehicles } from './db/schema'
@@ -1404,6 +1406,36 @@ const RAW_WRITERS: Record<string, Writer> = {
   ...STAFF_WRITERS,
   /* ── end pack U ── */
 
+
+  /* ── NS7 insurance providers ── A tenant-owned register, writable through
+   *  the generic router — RBAC (`insurance:c/e/d`), tenant RLS, audit and
+   *  optimistic concurrency all come from it. What is specific to this domain
+   *  lives here: `capabilities` is an array on the wire and a JSON text column
+   *  in the table, and `readiness: LIVE` is refused without recorded evidence
+   *  (official URL + evidence date) so no row claims a live integration the
+   *  org does not hold. `deliveryMode` stays free — MANUAL/HANDOFF/API is how
+   *  the org meets the provider today, not a claim about proof. */
+  insuranceProviders: {
+    create: insuranceProviderCreate,
+    update: insuranceProviderUpdate,
+    async toColumns(input, _ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      if (Array.isArray(value.capabilities)) {
+        value.capabilities = JSON.stringify(value.capabilities)
+      }
+      const merged = { ...(existing ?? {}), ...value }
+      const readiness = String(merged.readiness ?? 'UNVERIFIED')
+      if (readiness === 'LIVE') {
+        if (!merged.officialUrl || !merged.evidenceDate) {
+          throw badRequest(
+            'A LIVE provider needs a recorded official URL and evidence date.',
+            'readiness',
+          )
+        }
+      }
+      return value
+    },
+  },
 }
 
 async function assertTowProvider(tx: Tx, id: string): Promise<void> {

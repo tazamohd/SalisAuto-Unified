@@ -56,8 +56,8 @@ describe('S2-4: public lead intake under the external scope', () => {
     )
     expect(landed.some((r) => r.name === 'Scope Narrowing Probe')).toBe(true)
 
-    // `external` is also the supplier scope (drizzle/0065), denied by default
-    // everywhere. drizzle/0069 lets this principal insert a lead and nothing
+    // `external` is also the supplier scope (drizzle/0069), denied by default
+    // everywhere. drizzle/0073 lets this principal insert a lead and nothing
     // more: it cannot read back even the lead it wrote.
     const ownView = await withTenant(harness.handle.db, publicIntakeActor(orgId), (tx) =>
       tx.select().from(publicLeads),

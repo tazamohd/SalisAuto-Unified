@@ -18,22 +18,34 @@ import { can, canApprove } from '@/data/rbac'
 import {
   isLive,
   productReports,
+  type InsuranceCaseSummary,
   type InsuranceClaimRow,
+  type InsuranceIncidentRow,
   type InsurancePolicyRow,
 } from '@/data/repository'
 import { lifecycle, claimActionFailureMessage, isSodRefusal } from './api'
+import { insuranceEn } from './en-labels'
+import {
+  AuthorizeRepairForm,
+  RepairAuthorizationsList,
+  RequestSupplementForm,
+  SupplementsList,
+} from './CaseActions'
 import { ConnectApi, ProvenanceNote, StatCard, StatusPill } from './bits'
+import { IncidentsPanel, ProvidersPanel } from './CaseBrowse'
 import { LoansPanel, PoliciesPanel } from './ProductBrowsing'
 
 /** The insurance workspace (`Insurance-Claims`, `/insurance-claims`).
  *
  *  Three surfaces the back-office finance roles work from: the claims list with
- *  its full lifecycle (submit → approve/reject → pay), and the policies and
- *  loan book as read-only context. The collections are gated on the `accounting`
- *  module server-side — there is no `insurance` module in the matrix yet — so
- *  the audience is whoever holds accounting, and the write gates below read that
- *  module. The server is the boundary and re-checks every action, including the
- *  approval ceiling and the segregation-of-duties rule the client cannot see.
+ *  its full lifecycle (submit → approve/reject → pay) and, on a live build,
+ *  the NS7 case panel (what happened, coverage, who acts next, missing items,
+ *  timeline); plus the policies and loan book as read-only context. The
+ *  collections and the lifecycle are gated on the `insurance` module (F-034) —
+ *  the same module the server enforces on every claim route — so the audience
+ *  is whoever holds insurance, and the write gates below read that module. The
+ *  server is the boundary and re-checks every action, including the approval
+ *  ceiling and the segregation-of-duties rule the client cannot see.
  *
  *  Provenance: this is a feature-map screen with a spec and a screenshot but no
  *  pixel design, so the layout follows the design system rather than a
@@ -48,16 +60,18 @@ const CLAIM_STATUSES: readonly InsuranceClaimRow['status'][] = [
   'paid',
 ]
 
-type Tab = 'claims' | 'policies' | 'loans'
+type Tab = 'claims' | 'incidents' | 'providers' | 'policies' | 'loans'
 
 export function InsuranceClaims() {
   const { t } = usePreferences()
   const [tab, setTab] = useState<Tab>('claims')
 
-  const tabs: readonly [Tab, string, string][] = [
-    ['claims', 'Claims', 'ShieldAlert'],
-    ['policies', 'Policies', 'ShieldCheck'],
-    ['loans', 'Loans', 'Banknote'],
+  const tabs: readonly [Tab, string][] = [
+    ['claims', 'Claims'],
+    ['incidents', 'Incidents'],
+    ['providers', 'Providers'],
+    ['policies', 'Policies'],
+    ['loans', 'Loans'],
   ]
 
   return (
@@ -76,7 +90,17 @@ export function InsuranceClaims() {
         ))}
       </ChipGroup>
 
-      {tab === 'claims' ? <ClaimsPanel /> : tab === 'policies' ? <PoliciesPanel /> : <LoansPanel />}
+      {tab === 'claims' ? (
+        <ClaimsPanel />
+      ) : tab === 'incidents' ? (
+        <IncidentsPanel />
+      ) : tab === 'providers' ? (
+        <ProvidersPanel />
+      ) : tab === 'policies' ? (
+        <PoliciesPanel />
+      ) : (
+        <LoansPanel />
+      )}
     </div>
   )
 }
@@ -104,7 +128,7 @@ function ClaimsPanel() {
     [rows, filter],
   )
 
-  const canCreate = can('accounting', 'c', role)
+  const canCreate = can('insurance', 'c', role)
 
   if (!isLive) {
     return (
@@ -150,7 +174,7 @@ function ClaimsPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ChipGroup label={t('Filter by status')}>
           {(['all', ...CLAIM_STATUSES] as const).map((key) => (
-            <Chip key={key} label={key === 'all' ? t('All') : t(key.replace(/_/g, ' '))} selected={filter === key} onToggle={() => setFilter(key)} />
+            <Chip key={key} label={key === 'all' ? t('All') : t(insuranceEn(key))} selected={filter === key} onToggle={() => setFilter(key)} />
           ))}
         </ChipGroup>
         <Button
@@ -262,14 +286,26 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
   const isOpenForDecision = claim.status === 'submitted' || claim.status === 'under_review'
   const isApproved = claim.status === 'approved'
   const iSubmitted = Boolean(claim.submittedBy) && claim.submittedBy === userName
+  const claimRef = claim._id ?? claim.claimNumber
 
-  // UX gates — the server re-checks all three. `accounting` is the gating module
-  // (there is no `insurance` one yet): create/decide read it, and the approval
-  // ceiling is folded into `canApprove` so an over-ceiling signer sees the
-  // reason rather than a button that 403s.
-  const mayApprove = canApprove(role, claimedSar, 'accounting')
-  const mayDecide = can('accounting', 'a', role)
-  const mayPay = can('accounting', 'e', role)
+  /* NS7 case answers. The server computes them; this panel only displays.
+   * Live-only — the fixture build has no case facts and inventing them would
+   * be the fake-completion this seam refuses. */
+  const caseQuery = useQuery({
+    queryKey: ['insurance', 'claims', 'case', claimRef],
+    queryFn: () => lifecycle.caseSummary(claimRef),
+    enabled: isLive,
+    retry: false,
+  })
+  const caseSummary = caseQuery.data as InsuranceCaseSummary | undefined
+
+  // UX gates — the server re-checks all three. `insurance` is the gating module
+  // (F-034): create/decide read it, and the approval ceiling is folded into
+  // `canApprove` so an over-ceiling signer sees the reason rather than a button
+  // that 403s.
+  const mayApprove = canApprove(role, claimedSar, 'insurance')
+  const mayDecide = can('insurance', 'a', role)
+  const mayPay = can('insurance', 'e', role)
 
   const approvedHalalas = Math.round(parseSar(approvedInput) * 100)
   const approvedValid = approvedHalalas > 0 && approvedHalalas <= claim.amountClaimedHalalas
@@ -277,6 +313,7 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
   function done(row: InsuranceClaimRow, title: string) {
     void client.invalidateQueries({ queryKey: queryKeys.all('insuranceClaims') })
     void client.invalidateQueries({ queryKey: ['insurance', 'claims', 'summary'] })
+    void client.invalidateQueries({ queryKey: ['insurance', 'claims', 'case', claimRef] })
     toast.show({ title: t(title), description: `${row.claimNumber}` })
     onClose()
   }
@@ -287,6 +324,16 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
       description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
       error: true,
     })
+  }
+
+  /** A case-layer action (authorize / supplement / respond) succeeded: refresh
+   *  the case answers and the claims list, keep the detail open so the user
+   *  sees the new permit or supplement, and toast the server's own wording. */
+  function refreshed(title: string, description?: string) {
+    void client.invalidateQueries({ queryKey: queryKeys.all('insuranceClaims') })
+    void client.invalidateQueries({ queryKey: ['insurance', 'claims', 'summary'] })
+    void client.invalidateQueries({ queryKey: ['insurance', 'claims', 'case', claimRef] })
+    toast.show({ title: t(title), ...(description ? { description } : {}) })
   }
 
   async function approve() {
@@ -350,6 +397,14 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
           <Row label="Incident">
             <span dir="ltr">{claim.incidentDate}</span>
           </Row>
+          {claim.incidentType ? <Row label="Incident type">{t(insuranceEn(claim.incidentType))}</Row> : null}
+          {claim.faultStatus ? <Row label="Fault">{t(insuranceEn(claim.faultStatus))}</Row> : null}
+          {claim.liabilityStatus ? (
+            <Row label="Liability">{t(insuranceEn(claim.liabilityStatus))}</Row>
+          ) : null}
+          {claim.coverageStatus ? (
+            <Row label="Coverage">{t(insuranceEn(claim.coverageStatus))}</Row>
+          ) : null}
           <Row label="Claimed">
             <Money sar={claimedSar} className="font-bold" />
           </Row>
@@ -364,6 +419,136 @@ function ClaimDetail({ claim, onClose }: { claim: InsuranceClaimRow; onClose: ()
 
         {claim.description ? (
           <p className="py-2.5 text-[13px] leading-relaxed text-body">{claim.description}</p>
+        ) : null}
+
+        {/* NS7 case answers — the server's seven questions, displayed not
+         * decided. Shown whenever the live case endpoint answers; a failure
+         * leaves the lifecycle controls untouched rather than blocking them. */}
+        {isLive && caseQuery.isFetched && !caseQuery.isError && caseSummary ? (
+          <div className="flex flex-col gap-2.5 py-2.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+              {t('Case')}
+            </p>
+            {caseSummary.whatHappened ? (
+              <p className="text-[13px] leading-relaxed text-body">{caseSummary.whatHappened}</p>
+            ) : null}
+            {caseSummary.coverageSummary ? (
+              <p className="text-[12px] leading-relaxed text-body">{caseSummary.coverageSummary}</p>
+            ) : null}
+            {caseSummary.whoActsNext ? (
+              <p
+                role="note"
+                className="flex items-start gap-2 rounded-lg border border-salis-blue/[.28] bg-salis-blue/[.06] p-2.5 text-[12px] leading-relaxed text-body"
+              >
+                <Icon name="ArrowRight" size={14} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+                <span>
+                  <span className="font-semibold">{t('Who acts next')}:</span>{' '}
+                  {caseSummary.whoActsNext}
+                </span>
+              </p>
+            ) : null}
+            {caseSummary.missingItems.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+                  {t('Missing')}
+                </span>
+                <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+                  {caseSummary.missingItems.map((item) => (
+                    <li key={item} className="flex items-start gap-1.5 text-[12px] text-body">
+                      <Icon
+                        name="AlertTriangle"
+                        size={12}
+                        className="mt-0.5 flex-shrink-0 text-salis-orange"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {caseSummary.nextUpdateDue ? (
+              <Row label="Next update">
+                <span dir="ltr">{new Date(caseSummary.nextUpdateDue).toLocaleDateString()}</span>
+              </Row>
+            ) : null}
+            {caseSummary.parties.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+                  {t('Parties')}
+                </span>
+                <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+                  {caseSummary.parties.map((party, index) => {
+                    const label =
+                      (party.vehicleLabel as string | undefined) ||
+                      (party.driverName as string | undefined) ||
+                      (party.claimantName as string | undefined) ||
+                      (party.partyRole as string | undefined) ||
+                      String(index + 1)
+                    const role = (party.partyRole as string | undefined) ?? ''
+                    return (
+                      <li key={`${label}-${index}`} className="text-[12px] text-body">
+                        <span dir="auto">{label}</span>
+                        {role ? (
+                          <span className="text-muted"> · {t(insuranceEn(role))}</span>
+                        ) : null}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ) : null}
+            {caseSummary.timeline.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+                  {t('Timeline')}
+                </span>
+                <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                  {caseSummary.timeline.map((event, index) => (
+                    <li
+                      key={(event._id as string | undefined) ?? `${index}`}
+                      className="flex flex-col gap-0.5 border-s-2 border-border ps-2.5"
+                    >
+                      <span className="text-[12px] font-semibold text-heading">
+                        {t(insuranceEn(event.eventType))}
+                      </span>
+                      {event.summary ? (
+                        <span className="text-[12px] text-body">{String(event.summary)}</span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            <RepairAuthorizationsList authorizations={caseSummary.repairAuthorizations} />
+            <SupplementsList
+              supplements={caseSummary.supplements}
+              mayRespond={mayDecide}
+              onRefresh={() => refreshed(t('Supplement responded'))}
+              onError={(cause) => fail(cause, 'Supplement response failed')}
+            />
+          </div>
+        ) : null}
+
+        {/* NS7 case-layer actions. The server owns every gate; these forms are
+         * UX only. Authorize needs an approved claim; supplements take any
+         * open claim; the insurer respond form appears on pending supplements. */}
+        {isLive && caseSummary ? (
+          <div className="flex flex-col gap-3 pt-3">
+            {isApproved && mayApprove ? (
+              <AuthorizeRepairForm
+                claimRef={claimRef}
+                onRefreshed={() => refreshed('Repair authorized')}
+                onError={(cause) => fail(cause, 'Authorization failed')}
+              />
+            ) : null}
+            {claim.status !== 'rejected' && claim.status !== 'paid' ? (
+              <RequestSupplementForm
+                claimRef={claimRef}
+                onRefreshed={() => refreshed('Supplement submitted')}
+                onError={(cause) => fail(cause, 'Supplement failed')}
+              />
+            ) : null}
+          </div>
         ) : null}
 
         {isOpenForDecision ? (
@@ -487,18 +672,34 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
   const toast = useToast()
   const client = useQueryClient()
   const policies = useCollection('insurancePolicies')
+  const incidents = useCollection('insuranceIncidents')
 
   const [policyId, setPolicyId] = useState('')
   const [amount, setAmount] = useState('')
+  const [incidentId, setIncidentId] = useState('')
   const [incidentDate, setIncidentDate] = useState('')
   const [description, setDescription] = useState('')
   const [busy, setBusy] = useState(false)
 
   const policyRows = (policies.data ?? []) as readonly InsurancePolicyRow[]
+  const incidentRows = (incidents.data ?? []) as readonly InsuranceIncidentRow[]
   const amountHalalas = Math.round(parseSar(amount) * 100)
   const valid = Boolean(policyId) && amountHalalas > 0 && Boolean(incidentDate) && description.trim().length > 0
 
   const chosen = policyRows.find((p) => (p._id ?? p.policyNumber) === policyId)
+  const chosenIncident = incidentRows.find((i) => (i._id ?? i.incidentNumber) === incidentId)
+
+  /** Choosing a recorded incident fills the claim's own fields from it — the
+   *  date, and the NS7 case fields the server keeps consistent with the
+   *  incident. The operator can still edit the description; the incident id
+   *  itself is the join, not a free-text claim. */
+  function pickIncident(nextId: string) {
+    setIncidentId(nextId)
+    const inc = incidentRows.find((i) => (i._id ?? i.incidentNumber) === nextId)
+    if (!inc) return
+    setIncidentDate(inc.occurredAt.slice(0, 10))
+    setDescription((prev) => (prev.trim() ? prev : inc.description))
+  }
 
   async function submit() {
     if (!valid) return
@@ -511,6 +712,11 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
         amountClaimedHalalas: amountHalalas,
         incidentDate,
         description: description.trim(),
+        incidentId: chosenIncident?._id ?? chosenIncident?.incidentNumber ?? undefined,
+        incidentType: chosenIncident?.incidentType,
+        faultStatus: chosenIncident?.faultStatus,
+        reportSource: chosenIncident?.reportSource,
+        reportReference: chosenIncident?.reportReference ?? undefined,
       })
       void client.invalidateQueries({ queryKey: queryKeys.all('insuranceClaims') })
       void client.invalidateQueries({ queryKey: ['insurance', 'claims', 'summary'] })
@@ -568,6 +774,42 @@ function SubmitClaim({ onClose }: { onClose: () => void }) {
         {policyRows.length === 0 ? (
           <span className="text-[11px] text-muted">
             {t('No policies are loaded to file against.')}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="claim-incident-ref" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+          {t('Incident (optional)')}
+        </label>
+        <Select
+          id="claim-incident-ref"
+          value={incidentId}
+          disabled={busy}
+          onChange={(e) => pickIncident(e.target.value)}
+          aria-label={t('Incident (optional)')}
+          className="h-11 w-full bg-inset px-3.5 font-action text-sm transition-all duration-200 focus:bg-card disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <option value="">{t('No linked incident')}</option>
+          {incidentRows.map((i) => (
+            <option key={i._id ?? i.incidentNumber} value={i._id ?? i.incidentNumber}>
+              {i.incidentNumber} — {t(insuranceEn(i.incidentType))} ·{' '}
+              <span dir="ltr">{i.occurredAt.slice(0, 10)}</span>
+            </option>
+          ))}
+        </Select>
+        {incidentId && chosenIncident ? (
+          <span className="text-[11px] text-muted">
+            {t('Filing against')}{' '}
+            <span className="font-mono" dir="ltr">
+              {chosenIncident.incidentNumber}
+            </span>{' '}
+            · {t(insuranceEn(chosenIncident.faultStatus))}
+          </span>
+        ) : null}
+        {incidentRows.length === 0 ? (
+          <span className="text-[11px] text-muted">
+            {t('No incidents are recorded. File without a link, or record one on the Incidents tab.')}
           </span>
         ) : null}
       </div>
