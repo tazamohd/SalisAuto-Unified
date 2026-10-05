@@ -8187,6 +8187,8 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Start": "البداية",
   "pending": "معلّق",
   "expired": "منتهي",
+  "overdue": "متأخر",
+  "sent": "مُرسَل",
   "cancelled": "ملغى",
   // DynamicPricing
   "Part Name": "اسم القطعة",

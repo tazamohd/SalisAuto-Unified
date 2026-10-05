@@ -1,11 +1,5 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
-  // ── Lower-case status values rendered by t(status), and Careers cards (2026-10) ──
-  "sent": "تم الإرسال",
-  "overdue": "متأخر",
-  "Work on production automotive technology shaping the Saudi market": "اعمل على تقنيات سيارات تعمل فعلياً وتُشكّل السوق السعودي",
-  "Your work directly improves how Saudi workshops operate every day": "عملك يحسّن مباشرةً طريقة عمل الورش السعودية كل يوم",
-
   // ── Notification event titles (server/src/notify/events.ts), 2026-10 ──
   // Stored once in English on the row; NotificationCenter renders t(title).
   "Job ready for delivery": "أمر عمل جاهز للتسليم",
@@ -740,6 +734,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Culture": "الثقافة",
   "Innovation": "الابتكار",
   "Join the team building the future of automotive workshop management": "انضم إلى الفريق الذي يبني مستقبل إدارة ورش السيارات",
+  "Work on production automotive technology shaping the Saudi market": "اعمل على تقنيات سيارات تعمل فعلياً في الإنتاج وتشكّل السوق السعودي",
+  "Your work directly improves how Saudi workshops operate every day": "عملك يحسّن مباشرةً طريقة عمل الورش السعودية كل يوم",
   "An audit row for every change": "سجل تدقيق لكل تغيير",
   "Arabic and English, right to left throughout": "العربية والإنجليزية، مع دعم كامل للكتابة من اليمين إلى اليسار",
   "Fourteen roles, twenty-eight permission modules": "أربعة عشر دوراً وثمانية وعشرون وحدة صلاحيات",

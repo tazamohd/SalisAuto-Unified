@@ -36,7 +36,10 @@ export default defineConfig({
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  reporter: 'list',
+  /* On CI the `github` reporter also turns each failure into a check-run
+   * annotation, so the failing spec and its error are readable from the
+   * checks API without downloading the job log. */
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   timeout: 60_000,
   use: {
     baseURL: `http://localhost:${APP_PORT}`,
