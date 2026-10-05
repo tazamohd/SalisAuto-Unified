@@ -1189,7 +1189,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Tooling tests
-        run: node --test tools/security/licence-audit.test.mjs tools/security/zap.test.mjs
+        run: node --test tools/security/licence-audit.test.mjs tools/security/zap.test.mjs tools/uat/feedback-to-defects.test.mjs
 
       - name: Production dependency licences
         run: node tools/security/licence-audit.mjs
