@@ -1,0 +1,10 @@
+[
+  {
+    "advisory": "GHSA-vfj7-8cjw-p6xm",
+    "package": "braces",
+    "workspaces": ["app"],
+    "reason": "Stack exhaustion on deeply nested glob patterns. In app/ braces is reached only through tailwindcss 3 (devDependency) via chokidar, fast-glob and micromatch, which expand the content globs written in tailwind.config at build time; no pattern comes from a user or from the network, and nothing ships to the browser. No patched braces release exists (3.0.3, the latest, is inside the vulnerable range); the fix npm offers is Tailwind CSS 4, a major migration. Allowed while that is true.",
+    "added": "2026-10-04",
+    "expires": "2027-01-04"
+  }
+]
