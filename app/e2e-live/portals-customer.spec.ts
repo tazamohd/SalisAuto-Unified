@@ -70,9 +70,16 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
     vehicleLabel: 'Toyota Camry 2022',
     service: 'oil_change',
   })) as { _id: string; id: string }
-  for (const to of ['inspection', 'estimate', 'repair', 'qc', 'delivery']) {
+  /* The owner performs the work transitions. Passing QC (qc → delivery) is an
+   * approval the server guards by segregation of duties: whoever performed the
+   * repair may not also pass it (security/sod.ts). So the final step is taken
+   * by the dedicated QC account, which holds `jobcards:a` and did not touch the
+   * repair — the one principal the SOD trail check clears. */
+  for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
     await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
   }
+  const qc = await apiToken(page, 'qc@salisauto.sa')
+  await send(page, 'POST', qc, `/jobs/${job._id}/transition`, { to: 'delivery' })
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')
