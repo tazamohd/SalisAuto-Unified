@@ -102,7 +102,7 @@ test('the read-only screens mount on their feature-map routes and state their me
     ['/predictive-diagnostics', 'Predictive Diagnostics', /Fault codes this vehicle and its peers tend to show/],
     ['/ai-scheduling', 'AI Scheduling', /The earliest free bay windows for a booking/],
     ['/dynamic-pricing', 'Dynamic Pricing', /Gross margin on the sell price/],
-    ['/routing-optimizer', 'Routing Optimizer', /no geocoding or maps service is connected/],
+    ['/routing-optimizer', 'Routing Optimizer', /Shortest straight-line order for open tow pickups/],
   ]
   for (const [route, heading, text] of screens) {
     await page.goto(route)
