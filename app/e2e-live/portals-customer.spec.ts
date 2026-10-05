@@ -59,14 +59,20 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
   const customerToken = await apiToken(page, CUSTOMER)
   const me = await apiGet<{ customer: { id: string } }>(page, customerToken, '/portal/customer/profile')
   const owner = await apiToken(page, 'owner@salisauto.sa')
+  /* S3-T3 (88548c350) enforces the lifecycle: a job card opens at check-in,
+   * and its stage moves only through POST /jobs/:id/transition — setting
+   * `stage`/`status` on create is a 422 now. Walk the machine to delivery,
+   * which projects the board status to completed (STATUS_FOR_STAGE,
+   * routes/workshop.ts). */
   const job = (await send(page, 'POST', owner, '/jobs', {
     customerId: me.customer.id,
     customerName: 'Ahmed Al-Rashid',
     vehicleLabel: 'Toyota Camry 2022',
     service: 'oil_change',
-    status: 'completed',
-    stage: 'delivery',
   })) as { _id: string; id: string }
+  for (const to of ['inspection', 'estimate', 'repair', 'qc', 'delivery']) {
+    await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
+  }
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')
