@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-10-05 · 604 documents, 241 in the numbered architecture
+**Sources as of:** 2026-10-05 · 605 documents, 242 in the numbered architecture
 
 ## Start here
 
@@ -60,7 +60,7 @@ An executive or an agent should be able to understand the state of this project 
 | `27_TESTING_VALIDATION/` | Strategy, catalogue, coverage and the requirement-to-test trace. | 28 |
 | `28_ITIL_SERVICE_MANAGEMENT/` | Service catalogue, SLAs, incident, problem, change, release. | 3 |
 | `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 9 |
-| `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 19 |
+| `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 20 |
 | `31_ARCHITECTURE_DECISIONS/` | ADRs for the decisions the code actually reflects. | 5 |
 | `32_METRICS_KPI_REPORTING/` | What is measured, where the number comes from, and what it is for. | 1 |
 | `33_MASTER_DIAGRAM_LIBRARY/` | Every diagram, in version-controlled source form. | 16 |

@@ -26,6 +26,7 @@ Release plan, readiness, known limitations, certification against evidence.
 | [`evidence/2026-10-03/FINAL_VALIDATION_VERDICT.md`](evidence/2026-10-03/FINAL_VALIDATION_VERDICT.md) | Final validation verdict — commit 9e4945898 (2026-10-03) | authored |
 | [`evidence/2026-10-03/RELEASE_GATES.97c952142.json`](evidence/2026-10-03/RELEASE_GATES.97c952142.json) | RELEASE_GATES.97c952142.json | authored |
 | [`evidence/2026-10-03/RELEASE_GATES.9e4945898.json`](evidence/2026-10-03/RELEASE_GATES.9e4945898.json) | RELEASE_GATES.9e4945898.json | authored |
+| [`evidence/2026-10-05/LOAD_TEST.scaled.c1.after-0078.json`](evidence/2026-10-05/LOAD_TEST.scaled.c1.after-0078.json) | LOAD_TEST.scaled.c1.after-0078.json | authored |
 | [`evidence/2026-10-05/LOAD_TEST.scaled.c1.json`](evidence/2026-10-05/LOAD_TEST.scaled.c1.json) | LOAD_TEST.scaled.c1.json | authored |
 | [`evidence/2026-10-05/LOAD_TEST.seed-volume.c20.json`](evidence/2026-10-05/LOAD_TEST.seed-volume.c20.json) | LOAD_TEST.seed-volume.c20.json | authored |
 | [`evidence/2026-10-05/RELEASE_GATES.80d8917c3.json`](evidence/2026-10-05/RELEASE_GATES.80d8917c3.json) | RELEASE_GATES.80d8917c3.json | authored |
