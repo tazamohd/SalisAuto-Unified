@@ -19,8 +19,8 @@
 | In the pre-existing folders (classified, not yet migrated) | 363 |
 | Machine-generated from source | 143 |
 | Authored | 407 |
-| Substantive (> 1.2 kB) | 563 |
-| Thin — placeholder or stub | 8 |
+| Substantive (> 1.2 kB) | 562 |
+| Thin — placeholder or stub | 9 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently

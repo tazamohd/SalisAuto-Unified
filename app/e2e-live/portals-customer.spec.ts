@@ -70,8 +70,16 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
     vehicleLabel: 'Toyota Camry 2022',
     service: 'oil_change',
   })) as { _id: string; id: string }
-  for (const to of ['inspection', 'estimate', 'repair', 'qc', 'delivery']) {
+  /* Segregation of duties: whoever moved the card into `repair` "performed
+   * the repair" and may not also pass `qc` (contract SOD pair; the server
+   * refused the single-actor chain with 403). The manager passes quality and
+   * hands over. */
+  const manager = await apiToken(page, 'manager@salisauto.sa')
+  for (const to of ['inspection', 'estimate', 'repair']) {
     await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
+  }
+  for (const to of ['qc', 'delivery']) {
+    await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to })
   }
 
   await signInLive(page, CUSTOMER)

@@ -91,7 +91,12 @@ export function inventory() {
       const path = relative(P.docs, abs).replace(/\\/g, '/')
       let content = ''
       try {
-        content = readFileSync(abs, 'utf8')
+        /* Normalised to LF before anything is measured: a Windows checkout
+         * hands this scan CRLF working copies while CI reads LF, and the
+         * `bytes` landing in DOCUMENTATION_REGISTRY.json made every
+         * cross-platform regeneration look stale to `check.mjs`
+         * (generated-docs-stale flip-flop, CI run 37273644334). */
+        content = readFileSync(abs, 'utf8').replace(/\r\n/g, '\n')
       } catch {
         /* unreadable files are reported as such below */
       }
