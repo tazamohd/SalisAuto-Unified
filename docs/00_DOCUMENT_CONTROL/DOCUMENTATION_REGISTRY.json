@@ -310,8 +310,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 19814,
-      "lines": 187,
+      "bytes": 19979,
+      "lines": 190,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2367,7 +2367,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/V1_1_REPORT_2026-10-05.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 9726,
+      "bytes": 9870,
       "lines": 111,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

@@ -31,7 +31,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Product screens still to connect (no backend collection, or reading fixtures) | 4 of 435 |
 | Test suites catalogued | 505 containing 5108 cases |
 | Capabilities with no linked test suite | 3 |
-| Canonical registers at least 3 days behind the newest | 4 of 9 |
+| Canonical registers at least 3 days behind the newest | 7 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -130,14 +130,17 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-05; 4 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-05; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 13 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 10 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 14 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 11 |
+| `project-control/BASELINE.json` | 2026-09-26 | 10 |
 | `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 9 |
-| `project-control/BASELINE.json` | 2026-09-26 | 9 |
+| `project-control/MASTER_REGISTRY.json` | 2026-10-03 | 3 |
+| `project-control/STATUS.json` | 2026-10-03 | 3 |
+| `project-control/BLOCKERS.json` | 2026-10-03 | 3 |
 
 _No cross-register contradictions detected._
 
