@@ -1,50 +1,40 @@
 import { expect, test } from '@playwright/test'
 import { LIVE_API, apiGet, apiToken, signInLive } from './helpers'
 
-/** Pack AJ (BLK-013 wave 2), end to end against the real API. The two writes
- *  these screens lead to — accepting a technician recommendation, and applying
- *  a price suggestion — are a person's ordinary updates, and each is read back
- *  from the API so the assertion is about the database, not the toast. The
- *  read-only screens are checked to mount on their feature-map routes with the
- *  method stated and unset parameters named by decision. */
+/** The AI and pricing screens, end to end against the real API. Smart
+ *  Assignment ranks technicians for a job card and writes nothing, so the job
+ *  is read back unchanged; a price suggestion changes nothing until a person
+ *  saves it, and the saved price is read back from the API. The read-only
+ *  screens are checked to mount on their feature-map routes and say what they
+ *  compute. */
 
-type Ranking = {
-  job: { _id: string; code: string; assignedTechId: string | null }
-  candidates: { id: string; name: string; rank: number; current?: boolean }[]
-}
+type Ranking = { ranking: { techId: string; name: string }[] }
 
-test('accepting a recommendation assigns the job through the job-card update', async ({ page }) => {
+test('Smart Assignment ranks technicians for a job card and assigns no one', async ({ page }) => {
   const manager = 'manager@salisauto.sa'
   const token = await apiToken(page, manager)
   await signInLive(page, manager)
   await page.goto('/smart-assignment')
   await expect(page.getByRole('heading', { name: 'Smart Assignment' }).first()).toBeVisible()
-  await expect(page.getByText(/ranked by a stated sort, not a score/)).toBeVisible()
+  await expect(page.getByText('Technicians ranked by skill match and current load').first()).toBeVisible()
 
-  /* Unassigned jobs list first; take the first one offered. */
-  const recommend = page.getByRole('button', { name: /^Recommend a technician for / }).first()
-  await expect(recommend).toBeVisible()
-  const code = ((await recommend.getAttribute('aria-label')) ?? '').replace('Recommend a technician for ', '')
-  expect(code).not.toBe('')
-  await recommend.click()
+  /* The picker lists the tenant's job cards; take the first one offered. */
+  const picker = page.getByRole('combobox', { name: 'Job card' })
+  await expect(picker.locator('option')).not.toHaveCount(1)
+  const jobId = (await picker.locator('option').nth(1).getAttribute('value')) ?? ''
+  expect(jobId).not.toBe('')
+  const before = await apiGet<{ assignedTechId: string | null }>(page, token, `/jobs/${jobId}`)
+  await picker.selectOption(jobId)
 
-  const ranked = page.getByRole('table', { name: 'Ranked technicians' })
-  await expect(ranked).toBeVisible()
-  /* Specialties are not configured on a fresh database: the screen says so. */
-  await expect(page.getByText('D-208')).toBeVisible()
+  /* The screen shows the API's ranking, top first. */
+  const ranked = await apiGet<Ranking>(page, token, `/ai/recommend/assignment?jobCardId=${encodeURIComponent(jobId)}`)
+  expect(ranked.ranking.length).toBeGreaterThan(0)
+  await expect(page.getByText(`1. ${ranked.ranking[0].name}`)).toBeVisible()
+  await expect(page.getByText(/This ranking does not assign anyone/)).toBeVisible()
 
-  const before = await apiGet<Ranking>(page, token, `/predictive/assignment/${code}`)
-  expect(before.job.assignedTechId).toBeNull()
-  /* The top-ranked technician other than the demo technician, whose own job
-   * list another live spec reads. */
-  const chosen = before.candidates.find((c) => c.name !== 'Saeed Al-Zahrani')!
-  await ranked.getByRole('button', { name: `Assign ${chosen.name}` }).click()
-  await expect(page.getByText('Technician assigned')).toBeVisible()
-
-  const job = await apiGet<{ assignedTechId: string | null }>(page, token, `/jobs/${code}`)
-  expect(job.assignedTechId).toBe(chosen.id)
-  const after = await apiGet<Ranking>(page, token, `/predictive/assignment/${code}`)
-  expect(after.candidates.find((c) => c.current)?.id).toBe(chosen.id)
+  /* Reading a ranking writes nothing: the job's technician is unchanged. */
+  const after = await apiGet<{ assignedTechId: string | null }>(page, token, `/jobs/${jobId}`)
+  expect(after.assignedTechId).toBe(before.assignedTechId)
 })
 
 test('a price suggestion changes nothing until a person saves it', async ({ page }) => {
@@ -105,12 +95,12 @@ test('a price suggestion changes nothing until a person saves it', async ({ page
 test('the read-only screens mount on their feature-map routes and state their method', async ({ page }) => {
   await signInLive(page, 'owner@salisauto.sa')
   const screens: [string, string, RegExp][] = [
-    ['/smart-inventory-forecasting', 'Smart Inventory Forecasting', /D-200/],
-    ['/smart-parts-recommendations', 'Smart Parts Recommendations', /D-204/],
-    ['/smart-parts-recommender', 'Smart Parts Recommender', /Choose a job card to see suggested parts/],
-    ['/predictive-maintenance', 'Predictive Maintenance', /no odometer reading is recorded/],
-    ['/predictive-diagnostics', 'Predictive Diagnostics', /no likelihood or failure window is predicted/],
-    ['/ai-scheduling', 'AI Scheduling', /D-209/],
+    ['/smart-inventory-forecasting', 'Smart Inventory Forecasting', /Consumption, days of cover and suggested reorder quantities/],
+    ['/smart-parts-recommendations', 'Smart Parts Recommendations', /Parts your past estimates for the same work used/],
+    ['/smart-parts-recommender', 'Smart Parts Recommender', /Parts your past estimates for the same work used/],
+    ['/predictive-maintenance', 'Predictive Maintenance', /When a vehicle is next likely to need service/],
+    ['/predictive-diagnostics', 'Predictive Diagnostics', /Fault codes this vehicle and its peers tend to show/],
+    ['/ai-scheduling', 'AI Scheduling', /The earliest free bay windows for a booking/],
     ['/dynamic-pricing', 'Dynamic Pricing', /Gross margin on the sell price/],
     ['/routing-optimizer', 'Routing Optimizer', /no geocoding or maps service is connected/],
   ]
