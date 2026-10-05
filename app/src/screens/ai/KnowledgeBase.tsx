@@ -148,7 +148,7 @@ export function KnowledgeBase() {
                     {(a.views ?? 0).toLocaleString('en-US')}
                   </span>
                   {a.tsb ? (
-                    <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">TSB</Badge>
+                    <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">TSB</Badge>
                   ) : null}
                 </div>
               </MobileCard>
@@ -204,7 +204,7 @@ export function KnowledgeBase() {
                 {(a.views ?? 0).toLocaleString('en-US')}
               </span>
               {a.tsb ? (
-                <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">TSB</Badge>
+                <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">TSB</Badge>
               ) : null}
             </div>
           </Card>

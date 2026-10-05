@@ -1,107 +1,79 @@
-import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import type { ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
+import { StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { portalApi, type TechnicianSoftware } from '@/data/repository'
+import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
 
-type Row = RowOf<'technicianSoftware'>
-
-const LICENSE_TONE: Record<string, [string, string]> = {
-  active: ['var(--tint-blue)', 'var(--salis-blue)'],
-  expired: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-  trial: ['var(--tint-neutral)', 'var(--text-muted)'],
-}
-
-function LicenseBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = LICENSE_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
-}
+/* Technician Portal — Diagnostic Software (BLK-013 wave 2, pack AE).
+ *
+ * The OEM diagnostic tools the workshop has recorded (`oem_tools`, the same
+ * rows OEM Integrations shows), from `GET /portal/technician/software`, each
+ * marked with the technician's own open jobs whose vehicle make it covers —
+ * the jobs come through `r_own`. The tool list is the workshop's shared
+ * equipment, not anyone's own record; licence expiry is compared with today
+ * by the server. */
+type Tool = TechnicianSoftware['tools'][number]
 
 export function TechnicianPortalSoftware() {
   const { t } = usePreferences()
+  const software = useQuery<TechnicianSoftware>({
+    queryKey: ['portal', 'technician', 'software'],
+    queryFn: () => portalApi!.technicianSoftware(),
+    enabled: portalApi !== null,
+  })
 
-  if (!isLive) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="Cpu" title={t('Diagnostic Software')} subtitle={t('Software tools and license management')} />
-        <Card className="p-4">
-          <EmptyState icon="Cpu" title={t('No software')} description={t('Diagnostic software is read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">technicianSoftware</span>
-          </p>
-        </Card>
-      </div>
+  const frame = (body: ReactNode) => (
+    <PortalPage icon="Cpu" title={t('Diagnostic Software')} subtitle={t('OEM tools and the jobs they cover')}>
+      {body}
+    </PortalPage>
+  )
+
+  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/technician/software" />)
+  if (software.isError) return frame(<PortalLoadError error={software.error} onRetry={() => void software.refetch()} />)
+  if (software.isLoading || !software.data) return frame(<Loading />)
+
+  const licence = (tool: Tool) =>
+    tool.expiresOn ? (
+      <span dir="ltr" className="font-mono">{tool.expiresOn}</span>
+    ) : (
+      '—'
     )
-  }
-
-  return <SoftwareLive />
-}
-
-function SoftwareLive() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
-
-  const q = usePagedCollection('technicianSoftware', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
-
-  const columns: Column<Row>[] = [
-    { header: t('Tool'), cell: (r) => r.toolName },
-    { header: t('Version'), cell: (r) => r.toolVersion },
-    { header: t('Category'), cell: (r) => r.category },
-    { header: t('License'), cell: (r) => <LicenseBadge value={r.licenseStatus} /> },
-    { header: t('Devices'), cell: (r) => <span className="font-mono tabular-nums">{r.deviceCount}</span> },
+  const columns: Column<Tool>[] = [
+    { header: 'Brand', cell: (tool) => tool.brand },
+    { header: 'Tool', cell: (tool) => tool.tool },
+    { header: 'Status', cell: (tool) => <StatusBadge value={tool.expired ? 'expired' : tool.status} label={t(tool.expired ? 'expired' : tool.status)} /> },
+    { header: 'Licence expires', cell: licence },
+    {
+      header: 'Your jobs',
+      cell: (tool) =>
+        tool.forMyJobs.length ? <span dir="ltr" className="font-mono text-[12px]">{tool.forMyJobs.join(', ')}</span> : '—',
+    },
   ]
 
-  const header = isMobile
-    ? <MobilePageHeader icon="Cpu" title={t('Software')} subtitle={t('Diagnostic software')} />
-    : <PageHeader icon="Cpu" title={t('Diagnostic Software')} subtitle={t('Software tools and license management')} />
-
-  if (q.error) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        {header}
-        <ErrorState title={t('Failed to load software')} onRetry={() => q.refetch()} />
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search software…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="Cpu" title={t('No software')} description={t('No diagnostic software found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={r.toolName} trailing={<LicenseBadge value={r.licenseStatus} />} />
-            <MobileCardRow label={t('Version')} value={r.toolVersion} />
-            <MobileCardRow label={t('Category')} value={r.category} />
-            <MobileCardRow label={t('Devices')} value={String(r.deviceCount)} />
-          </Card>
-        )}
-      />
-    </div>
+  return frame(
+    <Card className="rounded-2xl p-4 shadow-sm">
+      {software.data.tools.length === 0 ? (
+        <EmptyState icon="Cpu" title={t('No diagnostic tools recorded')} description={t('OEM tools the workshop records appear here.')} />
+      ) : (
+        <DataTable
+          caption="Diagnostic tools"
+          columns={columns}
+          rows={software.data.tools}
+          rowKey={(tool) => tool.id}
+          mobileCard={(tool) => (
+            <>
+              <MobileCardHeader title={tool.tool} trailing={<StatusBadge value={tool.expired ? 'expired' : tool.status} label={t(tool.expired ? 'expired' : tool.status)} />} />
+              <MobileCardRow label={t('Brand')} value={tool.brand} />
+              <MobileCardRow label={t('Your jobs')} value={tool.forMyJobs.length ? tool.forMyJobs.join(', ') : '—'} />
+            </>
+          )}
+        />
+      )}
+    </Card>,
   )
 }

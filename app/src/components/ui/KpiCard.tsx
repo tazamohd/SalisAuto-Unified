@@ -3,8 +3,8 @@ import { Icon } from '@/components/ui/Icon'
 
 export const TONES = {
   blue:    { bg: 'var(--tint-blue)',    fg: 'var(--salis-blue)' },
-  bright:  { bg: 'var(--tint-bright)',  fg: 'var(--salis-blue-bright)' },
-  orange:  { bg: 'var(--tint-orange)',  fg: 'var(--salis-orange)' },
+  bright:  { bg: 'var(--tint-bright)',  fg: 'var(--salis-bright-ink)' },
+  orange:  { bg: 'var(--tint-orange)',  fg: 'var(--salis-orange-ink)' },
   navy:    { bg: 'var(--tint-navy)',    fg: 'var(--text-heading)' },
   neutral: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
 } as const

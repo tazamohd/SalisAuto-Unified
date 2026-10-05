@@ -170,7 +170,7 @@ export function TechnicianSchedule() {
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-[12px] font-semibold">{appt.cust}</p>
-                            <p className="mt-px truncate text-[10px] opacity-80">
+                            <p className="mt-px truncate text-[10px]">
                               {t(appt.svc)} — {appt.veh}
                             </p>
                           </div>

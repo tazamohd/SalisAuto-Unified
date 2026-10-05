@@ -5,6 +5,7 @@ import {
   AppListRow,
   AppSection,
 } from '@/components/shell/CustomerAppShell'
+import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -132,7 +133,7 @@ export function CustomerAppHome() {
           onClick={() => navigate('/customer-app/garage')}
           trailing={
             vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-blue-bright)">
+              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
                 {t('In Service')}
               </Badge>
             ) : null
@@ -170,7 +171,7 @@ export function CustomerAppGarage() {
               </p>
             </div>
             {vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-blue-bright)">
+              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
                 {t('In Service')}
               </Badge>
             ) : null}
@@ -418,6 +419,10 @@ export function CustomerAppProfile() {
           navigate('/login', { replace: true })
         }}
       />
+
+      <div className="mt-4">
+        <DeleteAccountSection compact />
+      </div>
     </>
   )
 }

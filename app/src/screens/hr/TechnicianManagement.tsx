@@ -78,7 +78,7 @@ export function TechnicianManagement() {
       cell: (x) =>
         x.rating ? (
           <span className="inline-flex items-center gap-1">
-            <Icon name="Star" size={13} className="text-salis-orange" />
+            <Icon name="Star" size={13} className="text-salis-orange-ink" />
             <span className="font-mono text-[13px]" dir="ltr">{x.rating}</span>
           </span>
         ) : (
@@ -123,7 +123,7 @@ export function TechnicianManagement() {
           trailing={
             x.rating ? (
               <span className="inline-flex items-center gap-1">
-                <Icon name="Star" size={13} className="text-salis-orange" />
+                <Icon name="Star" size={13} className="text-salis-orange-ink" />
                 <span className="font-mono text-[13px]" dir="ltr">{x.rating}</span>
               </span>
             ) : null

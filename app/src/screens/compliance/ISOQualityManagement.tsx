@@ -1,109 +1,254 @@
-import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable, type Column } from '@/components/ui/DataTable'
+import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { ErrorState } from '@/components/ui/States'
 import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { complianceReports } from '@/data/repository'
+import { useCollection } from '@/data/useCollection'
+import { NONCONFORMITY_TRANSITIONS, type NonconformityRow, type NonconformityStatus } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { formatDate } from '@/lib/format'
+import { useSession } from '@/providers/SessionProvider'
+import { rowId } from '../registry/writes'
+import { NonconformityFormModal } from './NonconformityFormModal'
+import { IsoDate, NotTrackedNote, Pill, ServerTotalsNote, TransitionActions, type Tone } from './shared'
 
-type Row = RowOf<'isoQuality'>
+/** ISO Quality Management (BLK-013 wave 2, pack AF).
+ *
+ *  Was an honest `GapCard`. It is now the nonconformity and corrective-action
+ *  (CAPA) register, `qualityNonconformities`
+ *  (`GET/POST/PATCH /quality/nonconformities`), walked through
+ *  `raised → investigating → action → verified → closed` by buttons that offer
+ *  only the moves `NONCONFORMITY_TRANSITIONS` allows. The server holds the
+ *  same table and two rules besides: no record reaches `action` without a
+ *  corrective action written down, and none is verified without its root
+ *  cause. Who verified it and when are the server's, from the move itself.
+ *
+ *  A nonconformity found on a job links to it by the job card's code, which
+ *  the server resolves to one of this organization's job cards or refuses.
+ *
+ *  The four figures come from `GET /quality/summary`, over every record.
+ *  The design's "compliance score" is not shown: no audit result is recorded
+ *  anywhere to score, and the endpoint says so (`complianceScoreTracked`). */
 
-const STATUS_TONE: Record<string, [string, string]> = {
-  compliant: ['var(--tint-blue)', 'var(--salis-blue)'],
-  non_compliant: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-  in_progress: ['var(--tint-neutral)', 'var(--text-muted)'],
-  pending_audit: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
+const STATUS_TONE: Record<NonconformityStatus, Tone> = {
+  raised: 'orange',
+  investigating: 'blue',
+  action: 'bright',
+  verified: 'navy',
+  closed: 'neutral',
 }
-
-function StatusBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = STATUS_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
+const STATUS_LABEL: Record<NonconformityStatus, string> = {
+  raised: 'Raised',
+  investigating: 'Investigating',
+  action: 'Action',
+  verified: 'Verified',
+  closed: 'Closed',
 }
+const MOVE_LABEL: Partial<Record<NonconformityStatus, string>> = {
+  investigating: 'Investigate',
+  action: 'Start Action',
+  verified: 'Verify',
+  closed: 'Close',
+}
+const SEVERITY_TONE: Record<string, Tone> = { minor: 'neutral', major: 'orange', critical: 'orange' }
+const SEVERITY_LABEL: Record<string, string> = { minor: 'Minor', major: 'Major', critical: 'Critical' }
 
 export function ISOQualityManagement() {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const isMobile = useIsMobile()
+  const { data: rows = [], isLoading, isError, error, refetch } = useCollection('qualityNonconformities')
+  const [query, setQuery] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<NonconformityRow | null>(null)
 
-  if (!isLive) {
+  const mayCreate = can('quality', 'c')
+  const mayEdit = can('quality', 'e')
+  const summary = useQuery({
+    queryKey: ['compliance-report', 'quality'],
+    queryFn: () => complianceReports!.qualitySummary(),
+    enabled: complianceReports !== null,
+  })
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    if (!needle) return rows
+    return rows.filter((r) =>
+      [r.code, r.title, r.jobCardCode, r.raisedByName].some((v) => (v ?? '').toLowerCase().includes(needle)),
+    )
+  }, [rows, query])
+
+  const stats: Stat[] | null = summary.data
+    ? [
+        { label: 'Total NCs', value: summary.data.nonconformities.total, caption: 'All records', highlight: true },
+        { label: 'Open', value: summary.data.nonconformities.open, caption: 'Raised, investigating or in action', tone: 'warning' },
+        { label: 'Overdue Actions', value: summary.data.nonconformities.overdue, caption: 'Action due date passed', tone: 'warning' },
+        { label: 'Closed This Month', value: summary.data.nonconformities.closedThisMonth, caption: 'Verified and closed', tone: 'info' },
+      ]
+    : null
+
+  const columns: Column<NonconformityRow>[] = [
+    { header: 'Code', cell: (r) => r.code ?? '—', code: true },
+    { header: 'Nonconformity', cell: (r) => r.title },
+    {
+      header: 'Severity',
+      cell: (r) => <Pill tone={SEVERITY_TONE[r.severity] ?? 'neutral'}>{t(SEVERITY_LABEL[r.severity] ?? r.severity)}</Pill>,
+    },
+    { header: 'Job Card', cell: (r) => r.jobCardCode ?? '—', code: true },
+    {
+      header: 'Action Due',
+      cell: (r) => (
+        <span className="flex items-center gap-2">
+          <IsoDate value={r.actionDueDate} />
+          {r.overdue ? <Pill tone="orange">{t('Overdue')}</Pill> : null}
+        </span>
+      ),
+    },
+    { header: 'Status', cell: (r) => <Pill tone={STATUS_TONE[r.status] ?? 'neutral'}>{t(STATUS_LABEL[r.status] ?? r.status)}</Pill> },
+    ...(mayEdit
+      ? [
+          {
+            header: 'Actions',
+            cell: (r: NonconformityRow) => (
+              <div className="flex flex-wrap items-center gap-2">
+                <TransitionActions
+                  collection="qualityNonconformities"
+                  row={r}
+                  status={r.status}
+                  table={NONCONFORMITY_TRANSITIONS}
+                  labels={MOVE_LABEL}
+                  rowLabel={r.title}
+                />
+                {r.status !== 'closed' ? (
+                  <Button size="sm" variant="subtle" onClick={() => setEditing(r)} aria-label={`${t('Edit')}: ${r.title}`}>
+                    <Icon name="Pencil" size={13} />
+                    {t('Edit')}
+                  </Button>
+                ) : null}
+              </div>
+            ),
+          },
+        ]
+      : []),
+  ]
+
+  if (isError) {
     return (
-      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="Award" title={t('ISO Quality Management')} subtitle={t('Standards compliance and audit tracking')} />
-        <Card className="p-4">
-          <EmptyState icon="Award" title={t('No standards')} description={t('ISO quality records are read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">isoQuality</span>
-          </p>
-        </Card>
-      </div>
+      <Card className="p-6">
+        <ErrorState description={error?.message} onRetry={() => void refetch()} />
+      </Card>
     )
   }
 
-  return <ISOLive />
-}
+  const figures = complianceReports === null ? (
+    <ServerTotalsNote endpoint="quality/summary" />
+  ) : stats ? (
+    <>
+      <StatRow stats={stats} />
+      <NotTrackedNote>
+        {t('No compliance score is shown: no audit result is recorded anywhere to score.')}
+      </NotTrackedNote>
+    </>
+  ) : null
 
-function ISOLive() {
-  const { t, language } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  const table = (
+    <DataTable
+      caption="Nonconformities"
+      columns={columns}
+      rows={filtered}
+      rowKey={(r, index) => rowId(r) ?? `${r.title}-${index}`}
+      loading={isLoading}
+      mobileCard={(r) => (
+        <>
+          <MobileCardHeader
+            title={r.title}
+            trailing={<Pill tone={STATUS_TONE[r.status] ?? 'neutral'}>{t(STATUS_LABEL[r.status] ?? r.status)}</Pill>}
+          />
+          <MobileCardRow label={t('Severity')} value={t(SEVERITY_LABEL[r.severity] ?? r.severity)} />
+          <MobileCardRow label={t('Action Due')}>
+            <IsoDate value={r.actionDueDate} />
+          </MobileCardRow>
+          {mayEdit ? (
+            <MobileCardRow>
+              <div className="flex flex-wrap gap-2">
+                <TransitionActions
+                  collection="qualityNonconformities"
+                  row={r}
+                  status={r.status}
+                  table={NONCONFORMITY_TRANSITIONS}
+                  labels={MOVE_LABEL}
+                  rowLabel={r.title}
+                />
+              </div>
+            </MobileCardRow>
+          ) : null}
+        </>
+      )}
+      empty={
+        <EmptyState
+          icon="Award"
+          title={t(rows.length === 0 ? 'No nonconformities recorded' : 'No nonconformities match the search')}
+          description={rows.length === 0 ? t('Raise one when an inspection, an audit or a customer finds work that did not meet the standard.') : undefined}
+        />
+      }
+    />
+  )
 
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
+  const newButton = mayCreate ? (
+    <Button size="md" onClick={() => setCreating(true)}>
+      <Icon name="Plus" size={16} />
+      {t('Report Non-Conformance')}
+    </Button>
+  ) : null
 
-  const q = usePagedCollection('isoQuality', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
+  const search = (
+    <Input
+      type="search"
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      placeholder={t('Code, nonconformity or job card')}
+      aria-label={t('Search nonconformities')}
+      inputSize="sm"
+    />
+  )
 
-  const columns: Column<Row>[] = [
-    { header: t('Standard'), cell: (r) => <span className="font-mono">{r.standardCode}</span> },
-    { header: t('Title'), cell: (r) => r.title },
-    { header: t('Category'), cell: (r) => r.category },
-    { header: t('Status'), cell: (r) => <StatusBadge value={r.status} /> },
-    { header: t('Next Audit'), cell: (r) => r.nextAuditDate ? formatDate(r.nextAuditDate, language) : '—' },
-  ]
+  const modals = (
+    <>
+      {creating ? <NonconformityFormModal open onClose={() => setCreating(false)} /> : null}
+      {editing ? <NonconformityFormModal open onClose={() => setEditing(null)} existingRecord={editing} /> : null}
+    </>
+  )
 
-  const header = isMobile
-    ? <MobilePageHeader icon="Award" title={t('ISO Quality')} subtitle={t('Standards compliance')} />
-    : <PageHeader icon="Award" title={t('ISO Quality Management')} subtitle={t('Standards compliance and audit tracking')} />
-
-  if (q.error) {
+  if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        {header}
-        <ErrorState title={t('Failed to load standards')} onRetry={() => q.refetch()} />
+        <MobilePageHeader icon="Award" title={t('ISO Quality Management')} subtitle={t('Quality control and non-conformance tracking')} />
+        {newButton}
+        {modals}
+        {figures}
+        {search}
+        {table}
       </div>
     )
   }
 
   return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search standards…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="Award" title={t('No standards')} description={t('No ISO quality records found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={`${r.standardCode} — ${r.title}`} trailing={<StatusBadge value={r.status} />} />
-            <MobileCardRow label={t('Category')} value={r.category} />
-            <MobileCardRow label={t('Owner')} value={r.owner} />
-            <MobileCardRow label={t('Next Audit')} value={r.nextAuditDate ? formatDate(r.nextAuditDate, language) : '—'} />
-          </Card>
-        )}
-      />
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeader icon="Award" title={t('ISO Quality Management')} subtitle={t('Quality control and non-conformance tracking')} />
+        {newButton}
+      </div>
+      {modals}
+      {figures}
+      <div className="max-w-sm">{search}</div>
+      {table}
     </div>
   )
 }

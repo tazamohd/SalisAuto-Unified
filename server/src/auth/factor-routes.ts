@@ -1,0 +1,267 @@
+/** The second-factor, passkey and SSO endpoints (H.5 Y).
+ *
+ *  Every route checks its provider first and answers the same 503
+ *  `external_dependency_unavailable` envelope the stubs did while it is
+ *  unconfigured — so an unconfigured deployment behaves exactly as before, and
+ *  a configured one gets the real flow.
+ *
+ *  Two public routes act on behalf of a signed-in user (`/auth/2fa/enrol`,
+ *  `/auth/biometric/enrol`): they sit in `PUBLIC_AUTH_PATHS` so the 503 is
+ *  answered before authentication, and then require the principal that
+ *  `app.ts` attaches when a valid bearer token is present.
+ */
+import { z } from 'zod'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server'
+import { requirePermission } from '../security/permissions'
+import { principalOf } from '../http/context'
+import type { Principal } from '../db/tenant'
+import type { AuthConfig } from './config'
+import { MfaRefused, TOTP_KEYS, type MfaService } from './mfa'
+import { ProviderNotConfigured } from './providers'
+import { authFailureReply, facts, parse, presentUser, unavailable } from './routes'
+import type { AuthService } from './service'
+import { SsoRefused, type SsoService } from './sso'
+import { PasskeyRefused, type WebAuthnService } from './webauthn'
+
+export interface FactorRouteDeps {
+  config: AuthConfig
+  service: AuthService
+  mfa: MfaService
+  webauthn: WebAuthnService
+  sso: SsoService
+}
+
+const codeBody = z.object({ code: z.string().trim().min(6).max(32) })
+const verifyBody = z.object({ mfaToken: z.string().min(20).max(4096), code: z.string().trim().min(6).max(32) })
+const passkeyRegisterBody = z.object({
+  challengeId: z.string().min(10).max(40),
+  response: z.record(z.unknown()),
+  name: z.string().trim().max(80).optional(),
+})
+const passkeyVerifyBody = z.object({ challengeId: z.string().min(10).max(40), response: z.record(z.unknown()) })
+const ssoStartBody = z.object({ orgSlug: z.string().trim().min(1).max(80), redirectUri: z.string().trim().url().max(500) })
+const ssoCallbackBody = z.object({ code: z.string().min(1).max(2048), state: z.string().min(20).max(200) })
+const idpBody = z.object({
+  issuer: z.string().trim().url().max(300),
+  clientId: z.string().trim().min(1).max(200),
+  clientSecret: z.string().min(1).max(500).optional(),
+  allowedDomains: z.array(z.string().trim().min(3).max(200)).max(20).default([]),
+  enabled: z.boolean().default(true),
+  scopes: z.string().trim().min(6).max(200).optional(),
+})
+
+function tokensReply(reply: FastifyReply, result: Awaited<ReturnType<AuthService['startVerifiedSession']>>) {
+  return reply.code(200).send({
+    accessToken: result.tokens.accessToken,
+    refreshToken: result.tokens.refreshToken,
+    expiresIn: result.tokens.expiresIn,
+    tokenType: result.tokens.tokenType,
+    user: presentUser(result.user),
+  })
+}
+
+/** The signed-in caller on a public-listed route, or a 401. */
+function signedIn(request: FastifyRequest): Principal | null {
+  return request.principal ?? null
+}
+
+function unauthenticatedReply(reply: FastifyReply, request: FastifyRequest) {
+  return reply.code(401).send({
+    error: { code: 'unauthenticated', message: 'Sign in first.', requestId: request.id },
+  })
+}
+
+function refusal(reply: FastifyReply, request: FastifyRequest, status: number, message: string) {
+  return reply.code(status).send({
+    error: { code: status === 403 ? 'forbidden' : status === 401 ? 'unauthenticated' : 'bad_request', message, requestId: request.id },
+  })
+}
+
+/** Maps the factor modules' refusals onto the shared envelope. */
+function handle(reply: FastifyReply, request: FastifyRequest, error: unknown) {
+  if (error instanceof ProviderNotConfigured) return unavailable(reply, request, error.message)
+  if (error instanceof MfaRefused) {
+    return refusal(reply, request, error.code === 'already_enabled' ? 409 : 400, error.message)
+  }
+  if (error instanceof PasskeyRefused) return refusal(reply, request, 400, error.message)
+  if (error instanceof SsoRefused) return refusal(reply, request, error.status, error.message)
+  return authFailureReply(reply, request, error)
+}
+
+export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps): void {
+  const { config, service, mfa, webauthn, sso } = deps
+  const limit = { config: { rateLimit: { max: config.LOGIN_RATE_LIMIT_PER_MINUTE, timeWindow: '1 minute' } } }
+  const accountOf = async (principal: Principal) => {
+    const user = await service.me(principal)
+    return { email: user?.email ?? principal.userId, name: user?.name ?? '' }
+  }
+
+  /* ----------------------------------------------------------------- TOTP */
+
+  const totpUnconfigured = (reply: FastifyReply, request: FastifyRequest) =>
+    unavailable(
+      reply,
+      request,
+      new ProviderNotConfigured('totp', TOTP_KEYS, 'TOTP two-factor authentication').message +
+        ' No secret was generated and nothing was verified.',
+    )
+
+  app.get('/auth/2fa', async (request) => mfa.status(principalOf(request)))
+
+  app.post('/auth/2fa/enrol', limit, async (request, reply) => {
+    if (!config.totpConfigured) return totpUnconfigured(reply, request)
+    const principal = signedIn(request)
+    if (!principal) return unauthenticatedReply(reply, request)
+    try {
+      const account = await accountOf(principal)
+      return reply.code(200).send(await mfa.enrol(principal, account.email, facts(request)))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.post('/auth/2fa/confirm', limit, async (request, reply) => {
+    const body = parse(codeBody, request.body)
+    try {
+      return reply.code(200).send(await mfa.confirm(principalOf(request), body.code, facts(request)))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.post('/auth/2fa/disable', limit, async (request, reply) => {
+    const body = parse(codeBody, request.body)
+    try {
+      await mfa.disable(principalOf(request), body.code, facts(request))
+      return reply.code(204).send()
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.post('/auth/2fa/recovery-codes', limit, async (request, reply) => {
+    const body = parse(codeBody, request.body)
+    try {
+      return reply.code(200).send(await mfa.regenerateRecoveryCodes(principalOf(request), body.code, facts(request)))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.post('/auth/2fa/verify', limit, async (request, reply) => {
+    if (!config.totpConfigured) return totpUnconfigured(reply, request)
+    const body = parse(verifyBody, request.body)
+    try {
+      return tokensReply(reply, await mfa.redeem(body, facts(request)))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  /* ------------------------------------------------------------- passkeys */
+
+  app.post('/auth/biometric/enrol', limit, async (request, reply) => {
+    try {
+      if (!config.webauthnConfigured) return await webauthn.authenticationOptions() // throws the 503
+      const principal = signedIn(request)
+      if (!principal) return unauthenticatedReply(reply, request)
+      return reply.code(200).send(await webauthn.registrationOptions(principal, await accountOf(principal)))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.post('/auth/biometric/enrol/verify', limit, async (request, reply) => {
+    const body = parse(passkeyRegisterBody, request.body)
+    try {
+      const created = await webauthn.register(
+        principalOf(request),
+        { challengeId: body.challengeId, response: body.response as unknown as RegistrationResponseJSON, name: body.name },
+        facts(request),
+      )
+      return reply.code(201).send(created)
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.post('/auth/biometric/challenge', limit, async (request, reply) => {
+    try {
+      return reply.code(200).send(await webauthn.authenticationOptions())
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.post('/auth/biometric/verify', limit, async (request, reply) => {
+    if (!config.webauthnConfigured) return handle(reply, request, new ProviderNotConfigured('webauthn', ['WEBAUTHN_RP_ID', 'WEBAUTHN_ORIGIN'], 'WebAuthn / biometric sign-in'))
+    const body = parse(passkeyVerifyBody, request.body)
+    try {
+      const result = await webauthn.authenticate(
+        { challengeId: body.challengeId, response: body.response as unknown as AuthenticationResponseJSON },
+        facts(request),
+      )
+      return tokensReply(reply, result)
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.get('/auth/biometric/credentials', async (request) => ({ credentials: await webauthn.list(principalOf(request)) }))
+
+  app.delete('/auth/biometric/credentials/:id', async (request, reply) => {
+    const { id } = request.params as { id: string }
+    const removed = await webauthn.remove(principalOf(request), id, facts(request))
+    if (!removed) {
+      return reply.code(404).send({ error: { code: 'not_found', message: 'Passkey not found.', requestId: request.id } })
+    }
+    return reply.code(204).send()
+  })
+
+  /* ------------------------------------------------------------------ SSO */
+
+  app.post('/auth/sso/start', limit, async (request, reply) => {
+    try {
+      if (!config.ssoConfigured) return await sso.start({ orgSlug: '', redirectUri: '' }) // throws the 503
+      const body = parse(ssoStartBody, request.body)
+      return reply.code(200).send(await sso.start(body))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.post('/auth/sso/callback', limit, async (request, reply) => {
+    try {
+      if (!config.ssoConfigured) return await sso.callback({ code: '', state: '' }, facts(request)) // throws the 503
+      const body = parse(ssoCallbackBody, request.body)
+      return tokensReply(reply, await sso.callback(body, facts(request)))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.get('/admin/sso', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'admin', 'v')
+    return { provider: await sso.getOrgIdp(principal), perOrganizationAvailable: config.encryptionConfigured }
+  })
+
+  app.put('/admin/sso', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'admin', 'e')
+    const body = parse(idpBody, request.body)
+    try {
+      return reply.code(200).send({ provider: await sso.putOrgIdp(principal, body, facts(request)) })
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.delete('/admin/sso', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'admin', 'e')
+    const removed = await sso.deleteOrgIdp(principal, facts(request))
+    return reply.code(removed ? 204 : 404).send()
+  })
+}

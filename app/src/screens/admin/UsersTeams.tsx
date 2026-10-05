@@ -34,9 +34,9 @@ interface Team {
 
 const ROLE_TONES: Record<string, [string, string]> = {
   blue: ['rgba(10,94,215,.15)', 'var(--salis-blue)'],
-  sky: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  sky: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   slate: ['var(--tint-neutral)', 'var(--text-muted)'],
-  orange: ['var(--tint-orange)', 'var(--salis-orange)'],
+  orange: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   navy: ['var(--tint-navy)', 'var(--salis-navy)'],
 }
 
@@ -64,7 +64,7 @@ const LIVE_ROLE_TONE: Record<string, keyof typeof ROLE_TONES> = {
 
 const LIVE_STATUS_STYLES: Record<string, [string, string]> = {
   active: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange)'],
+  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   disabled: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -84,8 +84,8 @@ const FIXTURE_TEAMS: Team[] = [
 
 const TEAM_ICON_BG: Record<string, [string, string]> = {
   blue: ['var(--tint-blue)', 'var(--salis-blue)'],
-  sky: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
-  orange: ['var(--tint-orange)', 'var(--salis-orange)'],
+  sky: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
+  orange: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 export function UsersTeams() {
@@ -266,7 +266,7 @@ export function UsersTeams() {
             * than an empty table. */}
           {loadError ? (
             <div className="p-4 sm:p-6">
-              <ErrorState title={t('Could not load staff')} description={loadError} onRetry={reloadStaff} />
+              <ErrorState title={t('Could not load staff')} description={t(loadError)} onRetry={reloadStaff} />
             </div>
           ) : loadingUsers && !liveUsers ? (
             <Loading label="Loading staff..." />

@@ -115,6 +115,7 @@ emit(
 )
 
 // ── Screen registry (from SCREEN_MAP.md) ─────────────────────────────────────
+
 function parseScreenMap() {
   const md = readFileSync(resolve(designDir, 'handoff/SCREEN_MAP.md'), 'utf8')
   const rows = new Map()

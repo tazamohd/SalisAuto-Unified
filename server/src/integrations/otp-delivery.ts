@@ -1,0 +1,107 @@
+/** `OTP_TRANSPORT=live` — one-time codes and recovery links delivered by the
+ *  real providers, one channel at a time.
+ *
+ *  | channel  | provider                | message                          |
+ *  |----------|-------------------------|----------------------------------|
+ *  | `sms`    | Unifonic SMS / WhatsApp | the code, AR/EN template         |
+ *  | `email`  | SMTP                    | the code                         |
+ *  | `reset`  | SMTP                    | a link to `/reset-password`      |
+ *  | `invite` | SMTP                    | a link to `/invite-acceptance`   |
+ *
+ *  Each channel works only when its own provider is configured. A phone code
+ *  with no messaging provider throws `TransportUnavailable` — the 503 every OTP
+ *  route already maps — even while email works, rather than falling back to a
+ *  channel the recipient did not ask for.
+ */
+import { TransportUnavailable, type OtpTransport } from '../auth/otp'
+import type { AuthConfig } from '../auth/config'
+import { ApiError } from '../http/errors'
+import { EMAIL_KEYS, MESSAGING_KEYS, type IntegrationConfig } from './config'
+import type { EmailSender } from './email'
+import type { SmsSender } from './messaging'
+
+export function liveOtpTransport(input: {
+  sms: SmsSender | null
+  email: EmailSender | null
+  integration: IntegrationConfig
+  auth: AuthConfig
+}): OtpTransport {
+  const { sms, email, integration, auth } = input
+  const base = integration.APP_PUBLIC_URL.replace(/\/+$/, '')
+
+  const needEmail = (): EmailSender => {
+    if (!email || (!email.configured && email.name !== 'mock')) {
+      throw new TransportUnavailable(
+        `Email delivery needs EMAIL_TRANSPORT=smtp and ${(integration.missing.email.length ? integration.missing.email : EMAIL_KEYS).join(', ')}.`,
+      )
+    }
+    return email
+  }
+
+  /* Provider refusals (timeouts, bad credentials) surface as the transport
+   * being unavailable, which is what they are from the caller's side. */
+  const asTransportFailure = (error: unknown): never => {
+    if (error instanceof ApiError && error.code === 'external_dependency_unavailable') {
+      throw new TransportUnavailable(error.message)
+    }
+    throw error
+  }
+
+  return {
+    name: 'live',
+    configured: Boolean(sms) || Boolean(email?.configured),
+    async send(message) {
+      const locale = message.locale ?? integration.MESSAGING_DEFAULT_LOCALE
+      if (message.channel === 'sms') {
+        if (!sms) {
+          throw new TransportUnavailable(
+            `Phone codes need MESSAGING_TRANSPORT=unifonic and ${(integration.missing.messaging.length ? integration.missing.messaging : MESSAGING_KEYS).join(', ')}.`,
+          )
+        }
+        await sms
+          .sendOtp({
+            to: message.destination,
+            code: message.code,
+            purpose: message.purpose ?? 'verification',
+            locale,
+            ttlMinutes: auth.OTP_TTL_MINUTES,
+          })
+          .catch(asTransportFailure)
+        return
+      }
+      const sender = needEmail()
+      const template =
+        message.channel === 'reset'
+          ? {
+              kind: 'reset' as const,
+              link: `${base}/reset-password?token=${encodeURIComponent(message.code)}`,
+              minutes: auth.PASSWORD_RESET_TTL_MINUTES,
+            }
+          : message.channel === 'invite'
+            ? {
+                kind: 'invite' as const,
+                link: `${base}/invite-acceptance?token=${encodeURIComponent(message.code)}`,
+                orgName: null,
+                days: Math.max(1, Math.round(auth.INVITE_TTL_MINUTES / 1440)),
+              }
+            : { kind: 'otp' as const, code: message.code, minutes: auth.OTP_TTL_MINUTES }
+      await sender.send({ to: message.destination, template, locale }).catch(asTransportFailure)
+    },
+    /* Informational messages (the approval-link reminder worker). Phone only,
+     * over the same Unifonic path and ledger as the codes; without a messaging
+     * provider it refuses exactly like `send`, so the worker never counts a
+     * reminder no provider carried. `buildApp` starts that worker only when a
+     * transport has `notify`, which is why the live transport must carry it. */
+    async notify(message) {
+      if (message.channel !== 'sms' && message.channel !== 'approval') {
+        throw new TransportUnavailable(`Informational messages go by SMS only, not '${message.channel}'.`)
+      }
+      if (!sms) {
+        throw new TransportUnavailable(
+          `Reminders need MESSAGING_TRANSPORT=unifonic and ${(integration.missing.messaging.length ? integration.missing.messaging : MESSAGING_KEYS).join(', ')}.`,
+        )
+      }
+      await sms.sendText({ to: message.destination, body: message.body, purpose: 'approval_reminder' }).catch(asTransportFailure)
+    },
+  }
+}

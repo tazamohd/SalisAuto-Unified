@@ -358,6 +358,42 @@ describe('the authentication plane does not widen anything', () => {
      * there. `fileURLToPath` is the portable spelling. */
     const root = fileURLToPath(new URL('../src', import.meta.url))
 
+    /* The scan reads code, not prose. `routes/public-approval.ts` carries a
+     * doc comment naming `withAuthPlane` precisely to record that it may not
+     * use it — and a substring match over the raw file reports that comment as
+     * the breach it warns against, so the fence cries wolf at its own
+     * documentation. Comments and string literals come out first; what is left
+     * is what actually executes. */
+    const stripComments = (src: string): string => {
+      let out = ''
+      let i = 0
+      while (i < src.length) {
+        const two = src.slice(i, i + 2)
+        if (two === '/*') {
+          const end = src.indexOf('*/', i + 2)
+          i = end === -1 ? src.length : end + 2
+          continue
+        }
+        if (two === '//') {
+          const end = src.indexOf('\n', i)
+          i = end === -1 ? src.length : end
+          continue
+        }
+        const ch = src[i]
+        if (ch === '"' || ch === "'" || ch === '`') {
+          i += 1
+          while (i < src.length && src[i] !== ch) {
+            i += src[i] === '\\' ? 2 : 1
+          }
+          i += 1
+          continue
+        }
+        out += ch
+        i += 1
+      }
+      return out
+    }
+
     const offenders: string[] = []
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir)) {
@@ -369,7 +405,7 @@ describe('the authentication plane does not widen anything', () => {
         if (!entry.endsWith('.ts')) continue
         const rel = relative(root, full).replace(/\\/g, '/')
         if (rel.startsWith('auth/')) continue
-        const source = readFileSync(full, 'utf8')
+        const source = stripComments(readFileSync(full, 'utf8'))
         if (source.includes('withAuthPlane')) offenders.push(rel)
         /* The other way to reach every tenant is to set the GUC to the literal
          * `platform` by hand. `db/tenant.ts` sets it from `principal.scope`,

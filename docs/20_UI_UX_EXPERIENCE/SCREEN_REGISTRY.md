@@ -15,37 +15,37 @@
 
 | Measure | Count | Of |
 | --- | --- | --- |
-| Registered capabilities | 431 | — |
-| Product screens | 372 | 431 |
-| Reference-only | 28 | 431 |
-| Rendered | 431 | 431 |
-| Placeholder | 0 | 431 |
-| Data-backed (live API) | 302 | 431 |
-| Mock-only (design fixtures) | 0 | 431 |
-| No backend collection yet | 0 | 431 |
-| End-to-end covered | 431 | 431 |
-| Content-asserted (not just routed) | 431 | 431 |
-| Has a loading state | 331 | 431 |
-| Has an error state | 303 | 431 |
-| Has an empty state | 323 | 431 |
-| Arabic verified | 431 | 431 |
+| Registered capabilities | 435 | — |
+| Product screens | 376 | 435 |
+| Reference-only | 28 | 435 |
+| Rendered | 435 | 435 |
+| Placeholder | 0 | 435 |
+| Data-backed (live API) | 302 | 435 |
+| Mock-only (design fixtures) | 0 | 435 |
+| No backend collection yet | 4 | 435 |
+| End-to-end covered | 435 | 435 |
+| Content-asserted (not just routed) | 435 | 435 |
+| Has a loading state | 306 | 435 |
+| Has an error state | 300 | 435 |
+| Has an empty state | 310 | 435 |
+| Arabic verified | 407 | 435 |
 | RTL hazards | 0 | — |
-| Tablet verified | 431 | 431 |
+| Tablet verified | 435 | 435 |
 | Golden paths passing | 23 of 23 | — |
 
 ## The gap this table is really showing
 
-Every screen renders and every screen has an end-to-end assertion on its content. But **0 of 431 product screens are not yet connected to the API** (0 with no backend collection, 0 on design fixtures), and only 431 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
+Every screen renders and every screen has an end-to-end assertion on its content. But **4 of 435 product screens are not yet connected to the API** (4 with no backend collection, 0 on design fixtures), and only 435 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
 
 ## By surface
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
-| auth | 29 | 1 | 0 |
-| app | 310 | 279 | 85 |
+| auth | 30 | 2 | 0 |
+| app | 312 | 277 | 85 |
 | call-center | 2 | 2 | 2 |
 | customer-app | 11 | 10 | 0 |
-| portal | 8 | 8 | 4 |
+| portal | 9 | 9 | 4 |
 | reference | 28 | 0 | 0 |
 | kiosk | 1 | 1 | 1 |
 | native | 2 | 0 | 0 |
@@ -55,24 +55,24 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Capability | Screens | Data-backed | Loading | Error | Empty | Arabic verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | 48 | 44 | 44 | 44 | 44 | 48 |
-| CAP-CUSTOMERS | 5 | 5 | 5 | 5 | 5 | 5 |
-| CAP-VEHICLES | 16 | 12 | 12 | 12 | 12 | 16 |
-| CAP-INVENTORY | 13 | 13 | 13 | 13 | 13 | 13 |
-| CAP-PROCUREMENT | 14 | 14 | 14 | 14 | 14 | 14 |
-| CAP-BILLING | 8 | 8 | 8 | 8 | 8 | 8 |
-| CAP-ACCOUNTING | 32 | 32 | 32 | 32 | 29 | 32 |
-| CAP-HR | 24 | 24 | 24 | 24 | 22 | 24 |
-| CAP-CRM | 29 | 24 | 24 | 24 | 24 | 29 |
-| CAP-REPORTING | 16 | 16 | 16 | 16 | 16 | 16 |
-| CAP-GOVERNANCE | 2 | 2 | 2 | 2 | 2 | 2 |
-| CAP-PORTALS | 42 | 39 | 40 | 40 | 38 | 42 |
-| CAP-AI | 24 | 14 | 14 | 14 | 16 | 24 |
-| CAP-PLATFORM | 77 | 53 | 59 | 53 | 55 | 77 |
-| CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 19 |
-| CAP-WEBSITE | 40 | 1 | 1 | 1 | 1 | 40 |
+| CAP-WORKSHOP | 46 | 44 | 44 | 44 | 44 | 46 |
+| CAP-CUSTOMERS | 4 | 4 | 4 | 4 | 4 | 4 |
+| CAP-VEHICLES | 17 | 12 | 12 | 12 | 12 | 17 |
+| CAP-INVENTORY | 11 | 11 | 11 | 11 | 11 | 11 |
+| CAP-PROCUREMENT | 15 | 15 | 15 | 15 | 15 | 15 |
+| CAP-BILLING | 10 | 9 | 9 | 9 | 9 | 10 |
+| CAP-ACCOUNTING | 34 | 33 | 33 | 33 | 33 | 34 |
+| CAP-HR | 22 | 20 | 20 | 20 | 20 | 22 |
+| CAP-CRM | 30 | 25 | 25 | 25 | 25 | 30 |
+| CAP-REPORTING | 17 | 17 | 17 | 17 | 17 | 17 |
+| CAP-GOVERNANCE | 7 | 7 | 7 | 7 | 7 | 7 |
+| CAP-PORTALS | 49 | 46 | 47 | 47 | 47 | 49 |
+| CAP-AI | 22 | 10 | 10 | 10 | 15 | 22 |
+| CAP-PLATFORM | 151 | 49 | 55 | 49 | 56 | 123 |
+| CAP-IDENTITY | 0 | 0 | 0 | 0 | 0 | 0 |
+| CAP-WEBSITE | 0 | 0 | 0 | 0 | 0 | 0 |
 | CAP-CUSTOMERAPP | 0 | 0 | 0 | 0 | 0 | 0 |
-| CAP-DESIGNSYSTEM | 22 | 0 | 22 | 0 | 22 | 22 |
+| CAP-DESIGNSYSTEM | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Full registry
 

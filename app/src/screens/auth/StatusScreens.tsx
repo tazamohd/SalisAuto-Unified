@@ -77,7 +77,7 @@ export function Unauthorized() {
             {t('Your role')}: {roleLabel}
           </p>
         </div>
-        <span className="rounded-full bg-tint-orange px-2.5 py-1 text-[11px] font-semibold text-salis-orange">
+        <span className="rounded-full bg-tint-orange px-2.5 py-1 text-[11px] font-semibold text-salis-orange-ink">
           {t('Denied')}
         </span>
       </div>
@@ -134,7 +134,7 @@ export function SessionExpired() {
             strokeDashoffset={isMobile ? '47' : '60'}
           />
         </svg>
-        <Icon name="TimerOff" size={isMobile ? 22 : 28} className="text-salis-bright" />
+        <Icon name="TimerOff" size={isMobile ? 22 : 28} className="text-salis-bright-ink" />
       </span>
       <h1 className={`font-display font-extrabold text-heading ${isMobile ? 'text-lg' : 'text-[22px]'}`}>
         {t('Session Expired')}
@@ -142,7 +142,7 @@ export function SessionExpired() {
       <p className="font-action text-sm text-muted">
         {t('Your session has expired. Please sign in again.')}
       </p>
-      <p className="font-mono text-[11px] text-faint" dir="ltr">
+      <p className="font-mono text-[11px] text-muted" dir="ltr">
         {rtl ? 'انتهت الجلسة الساعة ' : 'Timed out at '}
         {at}
       </p>
@@ -179,8 +179,8 @@ export function AccountLocked() {
       }
     >
       <div className={`relative flex items-center justify-center rounded-[24px] border-2 border-salis-orange/[.15] bg-salis-orange/[.08] ${isMobile ? 'h-20 w-20' : 'h-24 w-24'}`}>
-        <Icon name="Lock" size={isMobile ? 28 : 36} className="text-salis-orange" />
-        <div className="absolute -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-salis-orange text-xs font-extrabold text-white shadow-[0_2px_8px_rgba(249,115,22,.4)] -end-1.5">
+        <Icon name="Lock" size={isMobile ? 28 : 36} className="text-salis-orange-ink" />
+        <div className="absolute -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-salis-orange-ink text-xs font-extrabold text-white shadow-[0_2px_8px_rgba(249,115,22,.4)] -end-1.5">
           !
         </div>
       </div>
@@ -209,7 +209,7 @@ export function AccountLocked() {
         </Link>
         <Link
           to="/support"
-          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded border-none bg-salis-orange font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(249,115,22,.3)] hover:text-white hover:no-underline"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded border-none bg-salis-orange-ink font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(249,115,22,.3)] hover:text-white hover:no-underline"
         >
           <Icon name="Headphones" size={16} />
           {t('Contact Support')}
@@ -238,7 +238,7 @@ export function LogoutConfirmation() {
     <main id="main-content" className="flex min-h-viewport items-center justify-center bg-salis-navy/[.5] font-ui">
       <div className={`w-full animate-fade-up motion-reduce:animate-none ${isMobile ? 'max-w-full px-3' : 'max-w-[360px] p-4'}`}>
         <div className={`rounded-lg border border-border bg-card text-center shadow-lg ${isMobile ? 'p-4' : 'p-6'}`}>
-          <span className="mb-3.5 inline-flex rounded-full bg-tint-orange p-3.5 text-salis-orange">
+          <span className="mb-3.5 inline-flex rounded-full bg-tint-orange p-3.5 text-salis-orange-ink">
             <Icon name="LogOut" size={isMobile ? 20 : 24} />
           </span>
           <h2 className={`font-display font-bold text-heading ${isMobile ? 'text-base' : 'text-lg'}`}>{t('Confirm Logout')}</h2>
@@ -256,7 +256,7 @@ export function LogoutConfirmation() {
             <button
               type="button"
               onClick={confirm}
-              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded border-none bg-salis-orange font-action text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded border-none bg-salis-orange-ink font-action text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
             >
               {t('Logout')}
             </button>

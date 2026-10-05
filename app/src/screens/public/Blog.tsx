@@ -34,7 +34,7 @@ export function PublicBlog() {
           {t(
             "We haven't published any articles here yet. For product updates and workshop insights in the meantime, "
           )}
-          <Link to="/public-portal/contact" className="text-salis-blue">
+          <Link to="/public-portal/contact" className="text-salis-blue underline">
             {t('contact us')}
           </Link>
           .

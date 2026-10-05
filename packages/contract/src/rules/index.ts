@@ -5,6 +5,7 @@ export * from './workshop'
 export * from './loans'
 export * from './hr'
 export * from './procurement'
+export * from './predictive'
 export * from './transitions'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 export * from './payables'

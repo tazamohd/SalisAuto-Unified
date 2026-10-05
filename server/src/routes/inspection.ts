@@ -190,11 +190,25 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: InspectionR
     const { id } = request.params as { id: string }
 
     const row = await withTenant(deps.db, principal, (tx) => findOne(tx, mediaDef(), id))
-    const stream = await deps.mediaStore.read(String(row.storageKey))
+    const stream = await deps.mediaStore.read(String(row.storageKey), String(row.orgId))
     reply.header('content-type', String(row.mimeType))
     reply.header('content-disposition', 'inline')
     reply.header('cache-control', 'private, max-age=3600')
     return reply.send(stream)
+  })
+
+  /** `GET /inspection-media/:id/url` — where the client may fetch the bytes
+   *  from. With object storage, a signed URL for this one object that expires
+   *  in `S3_SIGNED_URL_TTL_SECONDS`; on local disk, the gated `/file` path
+   *  above. Same gate as the bytes, so a URL is never handed to someone who
+   *  could not have read the file. */
+  app.get('/inspection-media/:id/url', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'v')
+    const { id } = request.params as { id: string }
+    const row = await withTenant(deps.db, principal, (tx) => findOne(tx, mediaDef(), id))
+    const signed = await deps.mediaStore.signedUrl(String(row.storageKey), String(row.orgId), String(row.mimeType))
+    return signed ?? { url: `inspection-media/${String(row.id)}/file`, expiresAt: null }
   })
 
   /** `GET /jobs/:id/health-check-report` — the customer-facing read.

@@ -6,3 +6,5 @@ dist/
 # Inspection-media files (server/src/storage/media.ts) — real evidence bytes,
 # never committed, same as any other uploaded file.
 /var/
+# Endpoint path coverage scratch output (scripts/endpoint-coverage.ts).
+/.endpoint-coverage/

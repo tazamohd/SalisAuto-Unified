@@ -47,6 +47,7 @@ erDiagram
     varchar role
     varchar acting_role
     varchar customer_id FK
+    varchar supplier_id FK
     text password_hash
     varchar status
     timestamptz last_login_at

@@ -14,6 +14,7 @@ import { EmptyState, ErrorState, Loading, PermissionDenied, ReadOnlyNotice } fro
 import { useToast } from '@/components/ui/Toast'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { OrgDecisionsSection } from './OrgDecisions'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -742,7 +743,7 @@ export function AdvancedSettings() {
                     {t('Connected')}
                   </Badge>
                 ) : (
-                  <Badge background="var(--tint-orange)" color="var(--salis-orange)">
+                  <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
                     {t('Not connected')}
                   </Badge>
                 )}
@@ -751,6 +752,8 @@ export function AdvancedSettings() {
           </div>
         )}
       </FactCard>
+
+      <OrgDecisionsSection />
 
       <Modal
         open={confirmReset}
