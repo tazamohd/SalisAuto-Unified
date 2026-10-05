@@ -1,50 +1,57 @@
 import { expect, test } from '@playwright/test'
 import { LIVE_API, apiGet, apiToken, signInLive } from './helpers'
 
-/** Pack AJ (BLK-013 wave 2), end to end against the real API. The two writes
- *  these screens lead to — accepting a technician recommendation, and applying
- *  a price suggestion — are a person's ordinary updates, and each is read back
- *  from the API so the assertion is about the database, not the toast. The
- *  read-only screens are checked to mount on their feature-map routes with the
- *  method stated and unset parameters named by decision. */
+/** The predictive and recommender screens, end to end against the real API.
+ *
+ *  Two generations met here. Pack AJ (BLK-013 wave 2) built these screens on
+ *  decision-coded settings (D-200…D-213); batch 8 (AI2) then rebuilt the six
+ *  recommenders on `/ai/recommend/*` and `/ai/predict/*`
+ *  (`screens/ai/Recommenders.tsx`), which compute from the workshop's own
+ *  records and carry no decision codes — and whose rankings are advice only:
+ *  the screen itself says "This ranking does not assign anyone." Dynamic
+ *  Pricing and the Intelligent Price Optimizer kept the pack-AJ
+ *  `/predictive/pricing` design, where the one write — applying a price
+ *  suggestion — is a person's ordinary update, read back from the API so the
+ *  assertion is about the database, not the toast. The read-only screens are
+ *  checked to mount on their feature-map routes with their method stated. */
 
-type Ranking = {
-  job: { _id: string; code: string; assignedTechId: string | null }
-  candidates: { id: string; name: string; rank: number; current?: boolean }[]
-}
-
-test('accepting a recommendation assigns the job through the job-card update', async ({ page }) => {
+test('the assignment ranking is computed advice and writes nothing to the job card', async ({ page }) => {
   const manager = 'manager@salisauto.sa'
   const token = await apiToken(page, manager)
   await signInLive(page, manager)
   await page.goto('/smart-assignment')
   await expect(page.getByRole('heading', { name: 'Smart Assignment' }).first()).toBeVisible()
-  await expect(page.getByText(/ranked by a stated sort, not a score/)).toBeVisible()
+  /* The screen's stated basis for the ranking — Recommenders.tsx:211. */
+  await expect(page.getByText('Technicians ranked by skill match and current load').first()).toBeVisible()
+  /* And its stated limit: ranking is not assignment — Recommenders.tsx:233. */
+  await expect(page.getByText(/This ranking does not assign anyone/).first()).toBeVisible()
 
-  /* Unassigned jobs list first; take the first one offered. */
-  const recommend = page.getByRole('button', { name: /^Recommend a technician for / }).first()
-  await expect(recommend).toBeVisible()
-  const code = ((await recommend.getAttribute('aria-label')) ?? '').replace('Recommend a technician for ', '')
-  expect(code).not.toBe('')
-  await recommend.click()
+  /* Pick the first job card the picker offers (Recommenders.tsx:112-130; the
+   * option value is the job's API id). */
+  const picker = page.getByRole('combobox', { name: 'Job card' })
+  await expect(picker).toBeVisible()
+  const option = picker.locator('option:not([value=""])').first()
+  await option.waitFor({ state: 'attached' })
+  const jobId = (await option.getAttribute('value')) ?? ''
+  expect(jobId).not.toBe('')
+  const before = await apiGet<{ assignedTechId: string | null }>(page, token, `/jobs/${jobId}`)
+  await picker.selectOption(jobId)
 
-  const ranked = page.getByRole('table', { name: 'Ranked technicians' })
-  await expect(ranked).toBeVisible()
-  /* Specialties are not configured on a fresh database: the screen says so. */
-  await expect(page.getByText('D-208')).toBeVisible()
+  /* The ranking arrives with its method stated (AiShared.tsx:83) and, per
+   * seeded technician, the specialty match and current load that rank them
+   * (Recommenders.tsx:221-223). Four technicians are always seeded
+   * (server/src/db/seed-data.ts TECHS), so the list is never empty. */
+  await expect(
+    page.getByText('Computed from your workshop’s own records by a fixed method. No AI model produced these figures.').first(),
+  ).toBeVisible()
+  await expect(page.getByText(/Specialty matches|No specialty match/).first()).toBeVisible()
+  await expect(page.getByText(/Open jobs:/).first()).toBeVisible()
+  await expect(page.getByText(/Completed this service:/).first()).toBeVisible()
 
-  const before = await apiGet<Ranking>(page, token, `/predictive/assignment/${code}`)
-  expect(before.job.assignedTechId).toBeNull()
-  /* The top-ranked technician other than the demo technician, whose own job
-   * list another live spec reads. */
-  const chosen = before.candidates.find((c) => c.name !== 'Saeed Al-Zahrani')!
-  await ranked.getByRole('button', { name: `Assign ${chosen.name}` }).click()
-  await expect(page.getByText('Technician assigned')).toBeVisible()
-
-  const job = await apiGet<{ assignedTechId: string | null }>(page, token, `/jobs/${code}`)
-  expect(job.assignedTechId).toBe(chosen.id)
-  const after = await apiGet<Ranking>(page, token, `/predictive/assignment/${code}`)
-  expect(after.candidates.find((c) => c.current)?.id).toBe(chosen.id)
+  /* Showing the ranking wrote nothing: the job card's assignee, read straight
+   * from the API, is exactly what it was before the recommendation. */
+  const after = await apiGet<{ assignedTechId: string | null }>(page, token, `/jobs/${jobId}`)
+  expect(after.assignedTechId).toBe(before.assignedTechId)
 })
 
 test('a price suggestion changes nothing until a person saves it', async ({ page }) => {
@@ -105,14 +112,32 @@ test('a price suggestion changes nothing until a person saves it', async ({ page
 test('the read-only screens mount on their feature-map routes and state their method', async ({ page }) => {
   await signInLive(page, 'owner@salisauto.sa')
   const screens: [string, string, RegExp][] = [
-    ['/smart-inventory-forecasting', 'Smart Inventory Forecasting', /D-200/],
-    ['/smart-parts-recommendations', 'Smart Parts Recommendations', /D-204/],
-    ['/smart-parts-recommender', 'Smart Parts Recommender', /Choose a job card to see suggested parts/],
-    ['/predictive-maintenance', 'Predictive Maintenance', /no odometer reading is recorded/],
-    ['/predictive-diagnostics', 'Predictive Diagnostics', /no likelihood or failure window is predicted/],
-    ['/ai-scheduling', 'AI Scheduling', /D-209/],
+    /* Was /D-200/ (pack AJ): the batch-8 forecaster states its outputs in the
+     * subtitle — Recommenders.tsx:393. */
+    ['/smart-inventory-forecasting', 'Smart Inventory Forecasting', /Consumption, days of cover and suggested reorder quantities/],
+    /* Was /D-204/: the recommender states its basis (past estimates for the
+     * same work) in the subtitle — Recommenders.tsx:165. */
+    ['/smart-parts-recommendations', 'Smart Parts Recommendations', /Parts your past estimates for the same work used/],
+    /* Was /Choose a job card to see suggested parts/: the recommender is the
+     * same screen under its second feature-map name (Recommenders.tsx:196-198),
+     * so it carries the same method subtitle — Recommenders.tsx:165. */
+    ['/smart-parts-recommender', 'Smart Parts Recommender', /Parts your past estimates for the same work used/],
+    /* Was /no odometer reading is recorded/: the batch-8 predictor works from
+     * visit intervals, and before a vehicle is chosen the screen states its
+     * question in the subtitle — Recommenders.tsx:300. */
+    ['/predictive-maintenance', 'Predictive Maintenance', /When a vehicle is next likely to need service/],
+    /* Was /no likelihood or failure window is predicted/: the method basis
+     * (this vehicle and its peers) is the subtitle — Recommenders.tsx:342. */
+    ['/predictive-diagnostics', 'Predictive Diagnostics', /Fault codes this vehicle and its peers tend to show/],
+    /* Was /D-209/: the scheduler's method (free bay windows) is the
+     * subtitle — Recommenders.tsx:255. */
+    ['/ai-scheduling', 'AI Scheduling', /The earliest free bay windows for a booking/],
+    /* Unchanged: the MethodNote still opens with this — DynamicPricing.tsx:110. */
     ['/dynamic-pricing', 'Dynamic Pricing', /Gross margin on the sell price/],
-    ['/routing-optimizer', 'Routing Optimizer', /no geocoding or maps service is connected/],
+    /* Was /no geocoding or maps service is connected/: the screen now states
+     * its actual method, rendered whether or not any pickups exist —
+     * RoutingOptimizer.tsx:86. */
+    ['/routing-optimizer', 'Routing Optimizer', /great-circle distance between two pickups/],
   ]
   for (const [route, heading, text] of screens) {
     await page.goto(route)

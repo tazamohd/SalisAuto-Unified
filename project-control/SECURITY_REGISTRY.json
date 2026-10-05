@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-03",
+  "generatedAt": "2026-10-05",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -6712,7 +6712,8 @@
       "server/drizzle/0072_approval_links.sql",
       "server/drizzle/0073_external_scope_reconcile.sql",
       "server/drizzle/0074_review_and_budget_races.sql",
-      "server/drizzle/0075_approval_link_review_fixes.sql"
+      "server/drizzle/0075_approval_link_review_fixes.sql",
+      "server/drizzle/0076_insurance_claim_not_null.sql"
     ]
   },
   "authenticationSurface": [
