@@ -22,13 +22,15 @@ function loadingText(): { text: string; lang: 'ar' | 'en' } {
  *  can render before the preference context or i18n layer mounts, which matters
  *  for the outermost Suspense that gates lazy route chunks. The spinner uses
  *  the design tokens directly through CSS variables so it stays in sync with
- *  light/dark mode without importing anything. */
+ *  light/dark mode without importing anything. Its one word of text comes
+ *  from `loadingText()` above, for the same reason. */
 export function RouteLoader() {
   const loading = loadingText()
   return (
     <div
       role="status"
       aria-live="polite"
+      data-route-loader
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -54,7 +56,7 @@ export function RouteLoader() {
         dir={loading.lang === 'ar' ? 'rtl' : 'ltr'}
         style={{
           fontSize: 13,
-          color: 'var(--text-muted, #64748B)',
+          color: 'var(--text-muted, #526176)',
         }}
       >
         {loading.text}

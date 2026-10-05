@@ -141,6 +141,19 @@ function useHeadlineFigures(fixture: ReturnType<typeof useLedgerTotals>) {
   }
 }
 
+/** The operational counts beside the ledger figures. A failed read of one of
+ *  them must not render as a count of zero, so screens fold these into their
+ *  loading and error gates; retry re-runs only the reads that failed. */
+function useCountReads(reads: readonly { isLoading: boolean; isError: boolean; error: Error | null; refetch: () => unknown }[]) {
+  const failed = reads.filter((read) => read.isError)
+  return {
+    isLoading: reads.some((read) => read.isLoading),
+    isError: failed.length > 0,
+    error: failed[0]?.error ?? null,
+    retry: () => failed.forEach((read) => void read.refetch()),
+  }
+}
+
 // ── Financial reports ───────────────────────────────────────────────────────
 export function FinancialReports() {
   const { t } = usePreferences()
@@ -276,7 +289,7 @@ export function FinancialReports() {
             beats letting it pass silently into a statement. */}
         {Math.abs(totals.assets - (totals.liabilities + totals.equity)) > 0.005 ? (
           <p className="flex items-center gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body">
-            <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange" />
+            <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
             {t('Assets do not equal liabilities plus equity in the seeded ledger.')}
           </p>
         ) : null}
@@ -347,14 +360,14 @@ function ServerLedgerSummary() {
             <span>{row.label}</span>
             <Money
               sar={fromHalalas(row.halalas)}
-              className={row.warn ? 'font-semibold text-salis-orange' : row.strong ? 'font-bold' : ''}
+              className={row.warn ? 'font-semibold text-salis-orange-ink' : row.strong ? 'font-bold' : ''}
             />
           </div>
         ))}
       </div>
       {bs.balanced ? null : (
         <p className="mt-2 flex items-center gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body">
-          <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange" />
+          <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
           {t('The server confirms assets do not equal liabilities plus equity — the books are not tied off.')}
         </p>
       )}
@@ -456,16 +469,20 @@ export function ExecutiveReports() {
   const { fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures(useLedgerTotals())
-  const { data: jobs = [] } = useCollection('jobs')
-  const { data: customers = [] } = useCollection('customers')
+  const jobsQuery = useCollection('jobs')
+  const customersQuery = useCollection('customers')
+  const jobs = jobsQuery.data ?? []
+  const customers = customersQuery.data ?? []
+  const counts = useCountReads([jobsQuery, customersQuery])
 
   /* Nothing recorded at all is said outright rather than left as a page of
    * zeros that reads like a result (BLK-013 pack U). */
   const nothingRecorded = totals.accounts.length === 0 && totals.expenses.length === 0 && jobs.length === 0
   const hidePnl = fieldHidden('Branch P&L')
 
-  if (isLoading) return <Loading label={t('Loading reports...')} />
+  if (isLoading || counts.isLoading) return <Loading label={t('Loading reports...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  if (counts.isError) return <ErrorState description={counts.error?.message} onRetry={counts.retry} />
 
   if (isMobile) {
     return (
@@ -547,9 +564,14 @@ export function ExecutiveReports() {
 export function OperationalReports() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { data: jobs = [] } = useCollection('jobs')
-  const { data: appointments = [] } = useCollection('appointments')
-  const { data: technicians = [] } = useCollection('technicians')
+  const jobsQuery = useCollection('jobs')
+  const appointmentsQuery = useCollection('appointments')
+  const techniciansQuery = useCollection('technicians')
+  const counts = useCountReads([jobsQuery, appointmentsQuery, techniciansQuery])
+
+  const jobs = useMemo(() => jobsQuery.data ?? [], [jobsQuery.data])
+  const appointments = appointmentsQuery.data ?? []
+  const technicians = useMemo(() => techniciansQuery.data ?? [], [techniciansQuery.data])
 
   const byStatus = useMemo(() => {
     const map = new Map<string, number>()
@@ -568,6 +590,24 @@ export function OperationalReports() {
     [technicians],
   )
 
+  if (counts.isLoading) return <Loading label={t('Loading reports...')} />
+  if (counts.isError) return <ErrorState description={counts.error?.message} onRetry={counts.retry} />
+
+  const jobsByStatus = jobs.length === 0 ? (
+    <EmptyState
+      icon="ClipboardList"
+      title={t('No job cards yet')}
+      description={t('Job cards appear here once a vehicle is checked in. Start with a walk-in or convert an approved estimate.')}
+    />
+  ) : (
+    <CountBars rows={byStatus} total={Math.max(1, jobs.length)} />
+  )
+  const technicianLoad = technicians.length === 0 ? (
+    <EmptyState icon="Users" title={t('No technicians yet')} description={t('Add technicians to assign work.')} />
+  ) : (
+    <CountBars rows={techRows} />
+  )
+
   if (isMobile) {
     return (
       <>
@@ -581,10 +621,10 @@ export function OperationalReports() {
           ]}
         />
         <Section title={t('Jobs by Status')}>
-          <CountBars rows={byStatus} total={Math.max(1, jobs.length)} />
+          {jobsByStatus}
         </Section>
         <Section title={t('Technician Load')}>
-          <CountBars rows={techRows} />
+          {technicianLoad}
         </Section>
       </>
     )
@@ -613,11 +653,11 @@ export function OperationalReports() {
       />
 
       <Section title={t('Jobs by Status')} subtitle={t('Current distribution')}>
-        <CountBars rows={byStatus} total={Math.max(1, jobs.length)} />
+        {jobsByStatus}
       </Section>
 
       <Section title={t('Technician Load')} subtitle={t('Active jobs per technician')}>
-        <CountBars rows={techRows} />
+        {technicianLoad}
       </Section>
     </>
   )
@@ -628,7 +668,9 @@ export function BIDashboard() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures(useLedgerTotals())
-  const { data: jobs = [] } = useCollection('jobs')
+  const jobsQuery = useCollection('jobs')
+  const jobs = useMemo(() => jobsQuery.data ?? [], [jobsQuery.data])
+  const counts = useCountReads([jobsQuery])
 
   const bySvc = useMemo(() => {
     const map = new Map<string, number>()
@@ -639,8 +681,17 @@ export function BIDashboard() {
   /* Nothing recorded at all is said outright rather than left as a page of
    * zeros that reads like a result (BLK-013 pack U). */
   const nothingRecorded = totals.accounts.length === 0 && totals.expenses.length === 0 && jobs.length === 0
-  if (isLoading) return <Loading label={t('Loading dashboard...')} />
+  if (isLoading || counts.isLoading) return <Loading label={t('Loading dashboard...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  if (counts.isError) return <ErrorState description={counts.error?.message} onRetry={counts.retry} />
+
+  const noJobs = (
+    <EmptyState
+      icon="PieChart"
+      title={t('No job cards yet')}
+      description={t('Job cards appear here once a vehicle is checked in. Start with a walk-in or convert an approved estimate.')}
+    />
+  )
 
   if (isMobile) {
     return (
@@ -652,7 +703,7 @@ export function BIDashboard() {
           { label: 'Receivable', value: formatSar(totals.receivable), caption: 'Outstanding', tone: 'warning' },
         ]} />
         <Section title={t('Jobs by Service')}>
-          <Donut segments={bySvc} centerValue={String(jobs.length)} centerLabel="jobs" />
+          {jobs.length === 0 ? noJobs : <Donut segments={bySvc} centerValue={String(jobs.length)} centerLabel="jobs" />}
         </Section>
         <Section title={t('Ledger Composition')}>
           <BarList rows={[
@@ -686,11 +737,13 @@ export function BIDashboard() {
       />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Section title={t('Jobs by Service')}>
-          <Donut
-            segments={bySvc}
-            centerValue={String(jobs.length)}
-            centerLabel="jobs"
-          />
+          {jobs.length === 0 ? noJobs : (
+            <Donut
+              segments={bySvc}
+              centerValue={String(jobs.length)}
+              centerLabel="jobs"
+            />
+          )}
         </Section>
         <Section title={t('Ledger Composition')}>
           <BarList

@@ -155,7 +155,7 @@ export function EstimatePrint() {
           <tbody>
             {lineRows.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-3 py-4 text-center text-xs text-faint">
+                <td colSpan={6} className="px-3 py-4 text-center text-xs text-muted">
                   {t('No line items to show')}
                 </td>
               </tr>
@@ -164,11 +164,11 @@ export function EstimatePrint() {
                 const lineTotal = line.qty * line.unitPriceHalalas
                 return (
                   <tr key={line.id} className="border-b border-border">
-                    <td className="px-3 py-2.5 text-xs text-faint">{index + 1}</td>
+                    <td className="px-3 py-2.5 text-xs text-muted">{index + 1}</td>
                     <td className="px-3 py-2.5 text-heading">
                       {rtl && line.descriptionAr ? line.descriptionAr : line.description}
                       {line.partSku && (
-                        <span className="ms-1.5 font-mono text-[10px] text-faint" dir="ltr">
+                        <span className="ms-1.5 font-mono text-[10px] text-muted" dir="ltr">
                           {line.partSku}
                         </span>
                       )}
@@ -209,7 +209,7 @@ export function EstimatePrint() {
             <span>{t('Estimated Total')}</span>
             <Money sar={amount} className="font-bold" />
           </div>
-          <p className="text-[10px] text-faint">
+          <p className="text-[10px] text-muted">
             {t('VAT is included and computed server-side at the ZATCA rate.')}
           </p>
         </div>

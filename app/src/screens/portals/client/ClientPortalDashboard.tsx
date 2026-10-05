@@ -42,8 +42,8 @@ export function ClientPortalDashboard() {
 
   const kpis = [
     { label: t('My Vehicles'), value: figure(vehicles, (vehicles.data as readonly VehicleRow[] | undefined)?.length ?? 0), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Appointments'), value: figure(appointments, upcoming.length), icon: 'Calendar', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-    { label: t('Open Invoices'), value: figure(invoices, openInvoices.length), icon: 'FileText', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Appointments'), value: figure(appointments, upcoming.length), icon: 'Calendar', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Open Invoices'), value: figure(invoices, openInvoices.length), icon: 'FileText', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   return (

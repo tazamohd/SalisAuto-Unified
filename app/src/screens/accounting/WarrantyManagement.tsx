@@ -31,7 +31,7 @@ type Warranty = RowOf<'equipmentWarranties'>
 const STATUS_PALETTE: Record<string, readonly [string, string]> = {
   active: ['var(--tint-blue)', 'var(--salis-blue)'],
   expired: ['var(--tint-neutral)', 'var(--text-muted)'],
-  claimed: ['var(--tint-orange)', 'var(--salis-orange)'],
+  claimed: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -43,7 +43,7 @@ const STATUS_LABEL: Record<string, string> = {
 const COVERAGE_PALETTE: Record<string, readonly [string, string]> = {
   full: ['var(--tint-blue)', 'var(--salis-blue)'],
   limited: ['var(--tint-navy)', 'var(--salis-navy)'],
-  extended: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  extended: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
 }
 
 const COVERAGE_LABEL: Record<string, string> = {

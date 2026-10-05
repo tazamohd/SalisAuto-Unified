@@ -67,7 +67,7 @@ function portals(t: T): readonly Portal[] {
     {
       key: 'admin', name: t('The admin door'), then: t('Super admin · المشرف العام'),
       body: t('Tenants, branches, roles and the audit log. The most powerful door in the building and the most heavily recorded one.'),
-      sees: [t('Tenants and branches'), t('The 14 × 28 permission matrix'), t('Every change and every refusal')],
+      sees: [t('Tenants and branches'), t('The 14 × 34 permission matrix'), t('Every change and every refusal')],
       to: null,
     },
   ]
@@ -182,7 +182,7 @@ export function PublicSupplyChain() {
               <tr key={row.part} className="border-b border-default last:border-0">
                 <td className="p-3 font-medium text-heading">{row.part}</td>
                 <td className="p-3 text-muted">{row.supplier}</td>
-                <td className={row.warn ? 'p-3 text-salis-orange' : 'p-3 text-muted'}>{row.state}</td>
+                <td className={row.warn ? 'p-3 text-salis-orange-ink' : 'p-3 text-muted'}>{row.state}</td>
               </tr>
             ))}
           </tbody>

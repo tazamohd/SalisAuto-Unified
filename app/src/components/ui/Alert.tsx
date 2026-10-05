@@ -16,7 +16,7 @@ const VARIANT_STYLES: Record<AlertVariant, { bg: string; border: string; icon: s
     bg: 'bg-salis-orange/[.06]',
     border: 'border-salis-orange/[.2]',
     icon: 'AlertTriangle',
-    iconColor: 'text-salis-orange',
+    iconColor: 'text-salis-orange-ink',
   },
   error: {
     bg: 'bg-salis-orange-hover/[.06]',

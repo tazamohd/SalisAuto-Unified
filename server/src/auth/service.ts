@@ -38,6 +38,7 @@ import {
   organizations,
   services,
   technicians,
+  userMfa,
   users,
 } from '../db/schema'
 import type { Database } from '../db/client'
@@ -201,6 +202,17 @@ export interface TokenPair {
   tokenType: 'Bearer'
   sessionId: string
 }
+
+/** Sign-in step one succeeded and a second factor is owed. No session exists
+ *  yet; `mfaToken` is a five-minute ticket `POST /auth/2fa/verify` redeems. */
+export interface MfaChallenge {
+  mfaRequired: true
+  mfaToken: string
+  methods: ('totp' | 'recovery_code')[]
+}
+
+/** How a session was opened, for the audit row. */
+export type SignInMethod = 'password' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
 
 export interface RequestFacts {
   ip?: string
@@ -568,12 +580,31 @@ export function createAuthService(deps: AuthDeps) {
     })
   }
 
+  async function startSession(
+    user: AuthenticatedUser,
+    facts: RequestFacts,
+    method: SignInMethod,
+  ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    const tokens = await openSession(user, facts)
+    await withTenant(db, principalOf(user), async (tx) => {
+      await writeAudit(tx, {
+        actor: principalOf(user),
+        action: 'create',
+        entity: 'session',
+        entityId: tokens.sessionId,
+        after: { event: 'login', method },
+        ...facts,
+      })
+    })
+    return { tokens, user }
+  }
+
   return {
     /** `POST /auth/login`. */
     async login(
       input: { email: string; password: string; orgSlug?: string },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
       const email = input.email.trim().toLowerCase()
       /* Reserved before the user lookup and identically for every address, so
        * the lockout adds no signal about which addresses exist. Reserving (not
@@ -641,18 +672,53 @@ export function createAuthService(deps: AuthDeps) {
         })
       }
 
-      const tokens = await openSession(user, facts)
-      await withTenant(db, principalOf(user), async (tx) => {
-        await writeAudit(tx, {
-          actor: principalOf(user),
-          action: 'create',
-          entity: 'session',
-          entityId: tokens.sessionId,
-          after: { event: 'login' },
-          ...facts,
-        })
-      })
-      return { tokens, user }
+      /* A confirmed TOTP enrolment makes the password step one of two. No
+       * session is opened here — only a short ticket naming the user, which
+       * `redeemSecondFactor` turns into one after the code checks out. */
+      const [enrolled] = await withAuthPlane(db, (tx) =>
+        tx
+          .select({ id: userMfa.id })
+          .from(userMfa)
+          .where(
+            and(
+              eq(userMfa.userId, user.id),
+              eq(userMfa.orgId, user.orgId),
+              isNotNull(userMfa.totpConfirmedAt),
+              isNull(userMfa.deletedAt),
+            ),
+          )
+          .limit(1),
+      )
+      if (enrolled) {
+        return {
+          mfaRequired: true,
+          mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId }),
+          methods: ['totp', 'recovery_code'],
+        }
+      }
+
+      return startSession(user, facts, 'password')
+    },
+
+    /** Opens a session for a user whose identity another factor has already
+     *  proved — a TOTP code on an MFA ticket, a passkey assertion, an SSO
+     *  callback. Re-reads the row so a disabled account or a changed role is
+     *  honoured, exactly as a password sign-in would. */
+    async startVerifiedSession(
+      target: { userId: string; orgId: string },
+      facts: RequestFacts,
+      method: SignInMethod,
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      const [row] = await withAuthPlane(db, (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.id, target.userId), eq(users.orgId, target.orgId), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (!row) throw new AuthFailure('invalid_credentials', 'That account no longer exists.')
+      if (row.status !== 'active') throw new AuthFailure('account_disabled', 'This account is not active.')
+      return startSession(toUser(row), facts, method)
     },
 
     /** `POST /auth/register` — a brand-new organization and its first user.
@@ -958,7 +1024,7 @@ export function createAuthService(deps: AuthDeps) {
         return issueChallenge(tx, { channel: 'sms', destination: phone }, config)
       })
 
-      await transport.send({ channel: 'sms', destination: phone, code: issued.code })
+      await transport.send({ channel: 'sms', destination: phone, code: issued.code, purpose: 'registration' })
 
       const principal: Principal = {
         userId,
@@ -1074,7 +1140,7 @@ export function createAuthService(deps: AuthDeps) {
       const issued = await withAuthPlane(db, (tx) =>
         issueChallenge(tx, { channel: 'sms', destination }, config),
       )
-      await transport.send({ channel: 'sms', destination, code: issued.code })
+      await transport.send({ channel: 'sms', destination, code: issued.code, purpose: 'registration' })
     },
 
     /** `GET /admin/staff` — the organization's own accounts, for the Users &
@@ -1913,6 +1979,7 @@ export function createAuthService(deps: AuthDeps) {
        * row through the public request path. */
       channel: Extract<OtpChannel, 'email' | 'sms'>
       destination: string
+      locale?: 'ar' | 'en'
     }): Promise<{ cooldownSeconds: number; transport: string }> {
       const challenge = await withAuthPlane(db, async (tx) =>
         issueChallenge(tx, { channel: input.channel, destination: input.destination }, config),
@@ -1921,6 +1988,8 @@ export function createAuthService(deps: AuthDeps) {
         channel: input.channel,
         destination: input.destination,
         code: challenge.code,
+        purpose: 'verification',
+        locale: input.locale,
       })
       return { cooldownSeconds: config.OTP_RESEND_SECONDS, transport: transport.name }
     },
@@ -2076,6 +2145,14 @@ export function createAuthService(deps: AuthDeps) {
 
       return withTenant(db, principal, async (tx) => {
         if (row.role === 'owner') {
+          /* Serialises owner departures per organization (same pattern as
+           * `integrations/messaging.ts`). Without it two owners deleting at
+           * once each see the other still active under READ COMMITTED, both
+           * pass the check below, and the tenant is left with no owner. With
+           * it the second waits for the first to commit; its count — a fresh
+           * snapshot, taken after the lock — then sees the first one gone and
+           * refuses. Released with the transaction. */
+          await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`owner-departure:${principal.orgId}`}))`)
           /* Read under the caller's own context: an owner's scope is the whole
            * organization, so every other owner is visible here. */
           const others = await tx

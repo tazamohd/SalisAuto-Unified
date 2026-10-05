@@ -33,7 +33,7 @@ const REASON_MAX = 500
  * green/red are forbidden brand-wide (README §7). */
 const STATUS_STYLE: Record<string, readonly [string, string]> = {
   active: ['var(--tint-blue)', 'var(--salis-blue)'],
-  suspended: ['var(--tint-orange)', 'var(--salis-orange)'],
+  suspended: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 type StatusFilter = '' | 'active' | 'suspended'
@@ -202,7 +202,7 @@ export function Organizations() {
 
   const pendingChip = (row: PlatformOrganizationRow) =>
     row.subscription.pendingRequest ? (
-      <span className="ms-1.5 inline-flex items-center rounded-full bg-tint-orange px-2 py-0.5 text-[11px] font-medium text-salis-orange">
+      <span className="ms-1.5 inline-flex items-center rounded-full bg-tint-orange px-2 py-0.5 text-[11px] font-medium text-salis-orange-ink">
         {t('Pending plan change')}:{' '}
         <span className="ms-1 font-mono" dir="ltr" translate="no">
           {row.subscription.pendingRequest.toPlan}

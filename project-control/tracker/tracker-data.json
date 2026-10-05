@@ -838,6 +838,33 @@
           "category": "PRODUCT"
         },
         {
+          "name": "DeclinedJobs",
+          "route": "/declined-jobs",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "CannedJobs",
+          "route": "/canned-jobs",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "HealthCheckReport",
+          "route": "/customer-portal/health-check-report",
+          "status": "built",
+          "mobile": "designed",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "AuditLog",
           "route": "/audit-log",
           "status": "built",
@@ -861,15 +888,6 @@
           "status": "built",
           "mobile": "designed",
           "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "DeclinedJobs",
-          "route": "/declined-jobs",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1075,6 +1093,15 @@
           "route": "/create-pin",
           "status": "built",
           "mobile": "designed",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "CustomerRegister",
+          "route": "/customer-register",
+          "status": "built",
+          "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
@@ -1349,6 +1376,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "CustomerPortal · Vehicles",
+          "route": "/customer-portal/vehicles",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "KioskCheckIn",
           "route": "/kiosk-check-in",
           "status": "built",
@@ -1469,7 +1505,7 @@
           "route": "/customer-app/insurance",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1635,6 +1671,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "PublicPortal · FindGarage",
+          "route": "/find-a-garage",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "PublicPortal · CRM",
           "route": "/public-portal/crm",
           "status": "built",
@@ -1673,15 +1718,6 @@
         {
           "name": "PublicPortal · Features",
           "route": "/public-portal/features",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "PublicPortal · FindGarage",
-          "route": "/find-a-garage",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -3994,8 +4030,8 @@
     }
   ],
   "totals": {
-    "total": 431,
-    "built": 431,
-    "designedMobile": 113
+    "total": 435,
+    "built": 435,
+    "designedMobile": 114
   }
 }

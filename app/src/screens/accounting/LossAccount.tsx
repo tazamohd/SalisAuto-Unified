@@ -1,115 +1,150 @@
-import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
-import { Card } from '@/components/ui/Card'
+import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { formatDate } from '@/lib/format'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { Card } from '@/components/ui/Card'
+import { formatSar } from '@/components/ui/Money'
+import { EmptyState } from '@/components/ui/States'
+import { MobileCardHeader } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { financeStatements, type LedgerAccount } from '@/data/repository'
+import { fromHalalas } from '@/screens/finance/money'
+import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from './PeriodControls'
+import { ReportGap, ServerTotalsNote } from './ReportControls'
+import { HalalasCell } from './StatementViews'
+import { useFinancialStatements } from './useFinanceStatements'
 
-type Row = RowOf<'lossAccount'>
-
-const TONE: Record<string, [string, string]> = {
-  confirmed: ['var(--tint-blue)', 'var(--salis-blue)'],
-  reversed: ['var(--tint-neutral)', 'var(--text-muted)'],
-  pending: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-}
-
-function StatusBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
-}
-
-function Money({ halalas }: { halalas: number }) {
-  const sar = (halalas / 100).toLocaleString('en-SA', { minimumFractionDigits: 2 })
-  return <span className="font-mono tabular-nums">{sar}</span>
-}
-
+/** Profit and Loss Account (BLK-013 wave 2, pack AA — `Loss-Account`).
+ *
+ *  Revenue and expense for the period, account by account, from
+ *  `GET /accounting/reports/statements`: each Revenue account's credits less
+ *  debits and each Expense account's debits less credits over the posted
+ *  journal lines dated in the period. The net figure is the same one
+ *  `net-income-by-year` reports for the same dates — the server test pins
+ *  that — and a loss is shown as a loss, in orange, not rounded away. */
 export function LossAccount() {
   const { t } = usePreferences()
+  const { choice, setChoice, query } = usePeriodChoice()
+  const report = useFinancialStatements(query)
+  const data = report.data
 
-  if (!isLive) {
+  const header = (
+    <FeatureHeader
+      icon="TrendingDown"
+      title="Profit and Loss Account"
+      subtitle="Revenue and expense for the period, from the posted ledger"
+      actions={
+        financeStatements ? (
+          <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
+        ) : null
+      }
+    />
+  )
+
+  if (financeStatements === null) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="TrendingDown" title={t('Loss Account')} subtitle={t('Loss tracking and write-offs')} />
-        <Card className="p-4">
-          <EmptyState icon="TrendingDown" title={t('No losses')} description={t('Loss entries are read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">lossAccount</span>
-          </p>
-        </Card>
+        {header}
+        <ReportGap
+          icon="TrendingDown"
+          title="Profit and Loss Account"
+          collection="GET /accounting/reports/statements"
+          detail="Revenue and expense for a period are summed by the server over the posted ledger. This build has no API configured, so no figure is shown."
+        />
       </div>
     )
   }
 
-  return <LossLive />
-}
+  const pnl = data?.profitAndLoss
+  const stats: Stat[] = pnl
+    ? [
+        {
+          label: pnl.netIncomeHalalas < 0 ? 'Net Loss' : 'Net Profit',
+          value: formatSar(fromHalalas(pnl.netIncomeHalalas)),
+          caption: 'Revenue less expense',
+          highlight: true,
+        },
+        { label: 'Revenue', value: formatSar(fromHalalas(pnl.revenueHalalas)), caption: 'Posted in period', tone: 'info' },
+        { label: 'Expense', value: formatSar(fromHalalas(pnl.expenseHalalas)), caption: 'Posted in period' },
+      ]
+    : []
 
-function LossLive() {
-  const { t, language } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
-
-  const q = usePagedCollection('lossAccount', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
-
-  const fmtDate = (v: string | null) => (v ? formatDate(v, language) : '—')
-
-  const columns: Column<Row>[] = [
-    { header: t('Account'), cell: (r) => r.accountName },
-    { header: t('Category'), cell: (r) => r.category },
-    { header: t('Amount'), cell: (r) => <Money halalas={r.amountHalalas} /> },
-    { header: t('Date'), cell: (r) => fmtDate(r.lossDate) },
-    { header: t('Status'), cell: (r) => <StatusBadge value={r.status} /> },
+  const columns: Column<LedgerAccount>[] = [
+    { header: 'Code', cell: (a) => a.code, code: true },
+    { header: 'Account', cell: (a) => <span className="font-medium text-heading">{a.name}</span> },
+    { header: 'Amount', cell: (a) => <HalalasCell value={a.movementHalalas} strong />, className: 'text-end' },
   ]
 
-  const header = isMobile
-    ? <MobilePageHeader icon="TrendingDown" title={t('Loss Account')} subtitle={t('Loss tracking and write-offs')} />
-    : <PageHeader icon="TrendingDown" title={t('Loss Account')} subtitle={t('Loss tracking and write-offs')} />
+  /* Nothing posted to a revenue or expense account in the period: both totals
+   * and every account's movement are zero, so no figure is hidden. Two tables
+   * of zeros under "Net Profit SAR 0.00" would read like a period that broke
+   * even. Balances carried outside any period are still named below. */
+  const nothingPosted =
+    pnl !== undefined &&
+    pnl.revenueHalalas === 0 &&
+    pnl.expenseHalalas === 0 &&
+    (data?.accounts ?? [])
+      .filter((a) => a.type === 'Revenue' || a.type === 'Expense')
+      .every((a) => a.movementHalalas === 0)
 
-  if (q.error) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        {header}
-        <ErrorState title={t('Failed to load losses')} onRetry={() => q.refetch()} />
-      </div>
-    )
-  }
+  const table = (type: 'Revenue' | 'Expense', caption: string) => (
+    <DataTable
+      caption={caption}
+      columns={columns}
+      rows={data?.accounts.filter((a) => a.type === type) ?? []}
+      rowKey={(a) => a.code}
+      mobileCard={(a) => (
+        <MobileCardHeader title={`${a.code} · ${a.name}`} trailing={<HalalasCell value={a.movementHalalas} strong />} />
+      )}
+    />
+  )
 
   return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search losses…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="TrendingDown" title={t('No losses')} description={t('No loss entries found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={r.accountName} trailing={<StatusBadge value={r.status} />} />
-            <MobileCardRow label={t('Category')} value={r.category} />
-            <MobileCardRow label={t('Amount')} value={<Money halalas={r.amountHalalas} />} />
-            <MobileCardRow label={t('Date')} value={fmtDate(r.lossDate)} />
-          </Card>
-        )}
+      <ReportState
+        isLoading={report.isLoading}
+        error={report.error}
+        onRetry={() => void report.refetch()}
+        label="Loading profit and loss..."
       />
+      {data && pnl ? (
+        <>
+          <PeriodNote period={data.period} />
+          <ServerTotalsNote endpoint="GET /accounting/reports/statements" />
+          {nothingPosted ? (
+            <Card className="p-6">
+              <EmptyState
+                icon="TrendingDown"
+                title="No revenue or expenses posted in this period"
+                description="No revenue or expense was posted in this period, so the account shows no profit and no loss."
+              />
+            </Card>
+          ) : (
+            <>
+              <StatRow stats={stats} />
+              <Section title="Revenue" subtitle="Credits less debits on each revenue account">
+                {table('Revenue', 'Revenue accounts')}
+              </Section>
+              <Section title="Expense" subtitle="Debits less credits on each expense account">
+                {table('Expense', 'Expense accounts')}
+              </Section>
+            </>
+          )}
+          {data.classes.Revenue.carriedHalalas !== 0 || data.classes.Expense.carriedHalalas !== 0 ? (
+            <NotTrackedNote title="Balances that belong to no period">
+              {t(
+                'The chart of accounts also carries revenue and expense balances that no journal line records, so they have no date and cannot fall in any period. They are in the trial balance, not in this account. Revenue and expense carried:',
+              )}{' '}
+              <HalalasCell value={data.classes.Revenue.carriedHalalas} /> ·{' '}
+              <HalalasCell value={data.classes.Expense.carriedHalalas} />
+            </NotTrackedNote>
+          ) : null}
+          {!nothingPosted && pnl.revenueHalalas === 0 && pnl.expenseHalalas === 0 ? (
+            <p className="m-0 text-[12.5px] text-muted">
+              {t('No revenue or expense was posted in this period, so the account shows no profit and no loss.')}
+            </p>
+          ) : null}
+        </>
+      ) : null}
     </div>
   )
 }

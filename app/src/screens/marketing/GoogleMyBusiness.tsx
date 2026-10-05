@@ -31,7 +31,7 @@ function StarRating({ rating }: { rating: number }) {
           key={i}
           name="Star"
           size={14}
-          className={i < rating ? 'text-salis-orange' : 'text-border'}
+          className={i < rating ? 'text-salis-orange-ink' : 'text-border'}
         />
       ))}
     </div>
@@ -43,9 +43,9 @@ export function GoogleMyBusiness() {
   const isMobile = useIsMobile()
 
   const kpis = [
-    { label: t('Average Rating'), value: '4.6', icon: 'Star', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Average Rating'), value: '4.6', icon: 'Star', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Total Reviews'), value: '234', icon: 'MessageSquare', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Profile Views'), value: '1,890', icon: 'Eye', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Profile Views'), value: '1,890', icon: 'Eye', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Direction Requests'), value: '456', icon: 'Navigation', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
 
@@ -79,7 +79,7 @@ export function GoogleMyBusiness() {
               trailing={
                 r.replied
                   ? <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Replied')}</Badge>
-                  : <Badge background="var(--tint-orange)" color="var(--salis-orange)">{t('Pending')}</Badge>
+                  : <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{t('Pending')}</Badge>
               }
             />
             <p className="mt-1 text-xs text-body">{r.text}</p>
@@ -116,7 +116,7 @@ export function GoogleMyBusiness() {
               <div className="ms-4 flex-shrink-0">
                 {r.replied
                   ? <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Replied')}</Badge>
-                  : <Badge background="var(--tint-orange)" color="var(--salis-orange)">{t('Pending')}</Badge>}
+                  : <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{t('Pending')}</Badge>}
               </div>
             </div>
           ))}

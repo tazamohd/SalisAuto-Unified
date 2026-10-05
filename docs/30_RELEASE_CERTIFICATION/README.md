@@ -18,16 +18,19 @@ Release plan, readiness, known limitations, certification against evidence.
 | Document | Title | Kind |
 | --- | --- | --- |
 | [`CERTIFICATION_REPORT_2026-10-01.md`](CERTIFICATION_REPORT_2026-10-01.md) | Certification report — 2026-10-01 | authored |
+| [`CERTIFICATION_REPORT_2026-10-03.md`](CERTIFICATION_REPORT_2026-10-03.md) | Certification report — 2026-10-03 (RS6) | authored |
 | [`DOCUMENTATION_CERTIFICATION.md`](DOCUMENTATION_CERTIFICATION.md) | Documentation certification | generated |
 | [`evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json`](evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json) | RELEASE_GATES.pre-sprint0.json | authored |
 | [`evidence/2026-10-02/SPRINT0_BASELINE.md`](evidence/2026-10-02/SPRINT0_BASELINE.md) | Sprint 0 — RBAC Activation Baseline (2026-10-02) | authored |
 | [`evidence/2026-10-03/FINAL_VALIDATION_VERDICT.md`](evidence/2026-10-03/FINAL_VALIDATION_VERDICT.md) | Final validation verdict — commit 9e4945898 (2026-10-03) | authored |
+| [`evidence/2026-10-03/RELEASE_GATES.97c952142.json`](evidence/2026-10-03/RELEASE_GATES.97c952142.json) | RELEASE_GATES.97c952142.json | authored |
 | [`evidence/2026-10-03/RELEASE_GATES.9e4945898.json`](evidence/2026-10-03/RELEASE_GATES.9e4945898.json) | RELEASE_GATES.9e4945898.json | authored |
 | [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) | Known limitations | generated |
 | [`NS8_ENDPOINT_TRACEABILITY_AUDIT.md`](NS8_ENDPOINT_TRACEABILITY_AUDIT.md) | NS8 Endpoint Traceability And Lifecycle Controls — Audit | authored |
 | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) | Production readiness | generated |
 | [`RBAC_ACTIVATION_EVIDENCE.md`](RBAC_ACTIVATION_EVIDENCE.md) | RBAC Activation — Evidence Ledger | authored |
 | [`RELEASE_GATES.md`](RELEASE_GATES.md) | Release gates | generated |
+| [`REQUIREMENTS_BASELINE_SIGNOFF.md`](REQUIREMENTS_BASELINE_SIGNOFF.md) | Requirements Baseline — Trace and Owner Sign-Off | authored |
 
 ## Canonical registers
 

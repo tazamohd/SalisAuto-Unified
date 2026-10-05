@@ -10,7 +10,7 @@ import { Icon } from '@/components/ui/Icon'
  *  as real customer data or a live transaction.
  *
  *  The border and icon carry the orange — `text-heading` carries the actual
- *  label. `text-salis-orange` on `bg-tint-orange` is exactly the brand-palette
+ *  label. `text-salis-orange-ink` on `bg-tint-orange` is exactly the brand-palette
  *  contrast pairing `e2e/a11y.spec.ts` documents as failing WCAG (the brand
  *  orange on its own tint); this badge is new on every shell it mounts in,
  *  so using that pairing here would raise the colour-contrast ratchet on
@@ -25,7 +25,7 @@ export function DemoBadge({ compact = false }: { compact?: boolean }) {
       title={t('Demo environment — no real data')}
       className="inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-salis-orange bg-tint-orange px-2.5 py-1 font-action text-[11px] font-bold uppercase tracking-wide text-heading"
     >
-      <Icon name="FlaskConical" size={12} className="text-salis-orange" />
+      <Icon name="FlaskConical" size={12} className="text-salis-orange-ink" />
       {compact ? t('Demo') : t('Demo environment — no real data')}
     </span>
   )

@@ -82,9 +82,9 @@ const STATUS_LABEL: Record<string, string> = {
 }
 
 function statusStyle(zone: ZoneUtilisation) {
-  if (zone.status === 'maintenance') return { background: 'var(--tint-orange)', color: 'var(--salis-orange)' }
+  if (zone.status === 'maintenance') return { background: 'var(--tint-orange)', color: 'var(--salis-orange-ink)' }
   if (zone.status === 'closed') return { background: 'var(--tint-neutral)', color: 'var(--text-muted)' }
-  if (zone.full) return { background: 'var(--tint-orange)', color: 'var(--salis-orange)' }
+  if (zone.full) return { background: 'var(--tint-orange)', color: 'var(--salis-orange-ink)' }
   return { background: 'var(--tint-blue)', color: 'var(--salis-blue)' }
 }
 

@@ -14,29 +14,29 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 557 |
-| In the numbered architecture | 195 |
-| In the pre-existing folders (classified, not yet migrated) | 362 |
-| Machine-generated from source | 142 |
-| Authored | 402 |
-| Substantive (> 1.2 kB) | 551 |
-| Thin — placeholder or stub | 6 |
+| Documents in `docs/` | 571 |
+| In the numbered architecture | 208 |
+| In the pre-existing folders (classified, not yet migrated) | 363 |
+| Machine-generated from source | 143 |
+| Authored | 407 |
+| Substantive (> 1.2 kB) | 562 |
+| Thin — placeholder or stub | 9 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 191 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 506 relationships |
-| API reference | the route files | 1186 endpoints |
-| RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 510 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 53 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 77 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 437 policies |
-| Test catalogue | the spec files | 430 suites |
-| Screen registry view | `project-control/MASTER_REGISTRY.json` | 431 screens |
-| Capability map, requirements, traceability | all of the above | 285 requirements |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 181 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 497 relationships |
+| API reference | the route files | 995 endpoints |
+| RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 555 cells |
+| Business rules | `packages/contract/src/rules/*.ts` | 56 rules |
+| State machines | `packages/contract/src/entities/*.ts` | 73 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 554 policies |
+| Test catalogue | the spec files | 486 suites |
+| Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
+| Capability map, requirements, traceability | all of the above | 278 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

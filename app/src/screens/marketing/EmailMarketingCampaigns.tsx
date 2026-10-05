@@ -32,7 +32,7 @@ type Campaign = RowOf<'campaigns'>
 const STATUS_COLORS: Record<string, readonly [string, string]> = {
   running: ['var(--tint-blue)', 'var(--salis-blue)'],
   completed: ['var(--tint-neutral)', 'var(--text-muted)'],
-  scheduled: ['var(--tint-orange)', 'var(--salis-orange)'],
+  scheduled: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   draft: ['var(--tint-navy)', 'var(--salis-navy)'],
 }
 
@@ -89,9 +89,9 @@ export function EmailMarketingCampaigns() {
 
   const kpis = [
     { label: t('Total Campaigns'), value: String(campaigns.length), icon: 'Mail', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Reach'), value: totals.reach.toLocaleString('en-US'), icon: 'Send', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Reach'), value: totals.reach.toLocaleString('en-US'), icon: 'Send', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Conversions'), value: totals.conversions.toLocaleString('en-US'), icon: 'MousePointerClick', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Scheduled'), value: String(totals.scheduled), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Scheduled'), value: String(totals.scheduled), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   const columns: Column<Campaign>[] = [

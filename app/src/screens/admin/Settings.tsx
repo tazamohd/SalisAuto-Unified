@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, Loading, PermissionDenied, ReadOnlyNotice } fro
 import { useToast } from '@/components/ui/Toast'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { OrganizationProfileSection } from './OrganizationProfile'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
@@ -351,6 +352,8 @@ export function Settings() {
         canEdit={writable}
         onSave={onSave}
       />
+
+      <OrganizationProfileSection />
     </>,
   )
 }
