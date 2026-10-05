@@ -190,7 +190,7 @@ export function Figure({ label, halalas, accent }: { label: string; halalas: num
   return (
     <div className="rounded-lg border border-line bg-surface px-4 py-3">
       <div className="text-[11px] uppercase tracking-wide text-muted">{t(label)}</div>
-      <div dir="ltr" className={`mt-1 font-mono text-lg font-semibold ${accent ? 'text-salis-orange' : 'text-body'}`}>
+      <div dir="ltr" className={`mt-1 font-mono text-lg font-semibold ${accent ? 'text-salis-orange-ink' : 'text-body'}`}>
         {formatSar(halalas / 100)}
       </div>
     </div>

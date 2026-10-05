@@ -94,11 +94,16 @@ export function BarcodeScanner() {
       ) : parts.error ? (
         <ErrorState description={parts.error.message} onRetry={() => void parts.refetch()} />
       ) : (parts.data ?? []).length === 0 ? (
-        <EmptyState
-          icon="PackageSearch"
-          title={t('No parts in inventory')}
-          description={t('Parts you look up by barcode appear here.')}
-        />
+        /* No part at all on record: every code would miss, so say why up
+         * front instead of answering each lookup with "no part carries this
+         * code". */
+        <Card className="p-4">
+          <EmptyState
+            icon="PackageSearch"
+            title="No parts in inventory yet"
+            description="Codes are matched against part numbers, so nothing can be found until parts are added to inventory."
+          />
+        </Card>
       ) : looked === null ? null : match ? (
         <PartMatch part={match} />
       ) : (

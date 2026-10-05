@@ -77,17 +77,25 @@ export const SYNTHETIC_ORG_ID = 'DRILLPROBE'.padEnd(26, '0')
  *  A set PG_BIN that does not hold the binary is an error, never a silent
  *  fallback to PATH: the whole reason to set it is that PATH has the wrong
  *  major version (Ubuntu's pg_wrapper, a Homebrew 17 next to a 16 server), and
- *  falling back would reintroduce exactly that skew. */
+ *  falling back would reintroduce exactly that skew.
+ *
+ *  On Windows the client ships as `pg_dump.exe`; the bare name is looked up
+ *  first so a PATH-resolved binary without an extension still wins, then the
+ *  `.exe` sibling. Both go through the same existence check — a set PG_BIN
+ *  that holds neither is still an error. */
 export function resolvePgBinary(name: 'pg_dump' | 'pg_restore', env: NodeJS.ProcessEnv = process.env): string {
   const dir = env.PG_BIN?.trim()
   if (!dir) return name
-  const path = join(dir, name)
-  try {
-    accessSync(path, fsConstants.X_OK)
-  } catch {
-    throw new Error(`PG_BIN=${dir} has no executable ${name}`)
+  const candidates = process.platform === 'win32' ? [join(dir, name), join(dir, `${name}.exe`)] : [join(dir, name)]
+  for (const path of candidates) {
+    try {
+      accessSync(path, fsConstants.X_OK)
+      return path
+    } catch {
+      /* try the next candidate */
+    }
   }
-  return path
+  throw new Error(`PG_BIN=${dir} has no executable ${name}`)
 }
 
 /** The major version out of `pg_dump --version`, e.g.

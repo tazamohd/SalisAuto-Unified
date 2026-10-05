@@ -124,7 +124,7 @@ export function InvoicePreview() {
           value: (
             <Money
               sar={fromHalalas(money.balanceHalalas)}
-              className={money.balanceHalalas > 0 ? 'text-salis-orange' : 'text-salis-blue'}
+              className={money.balanceHalalas > 0 ? 'text-salis-orange-ink' : 'text-salis-blue'}
             />
           ),
           icon: 'Scale',
@@ -312,7 +312,7 @@ export function InvoicePreview() {
                 <Money
                   sar={fromHalalas(money.balanceHalalas)}
                   className={
-                    money.balanceHalalas > 0 ? 'font-bold text-salis-orange' : 'font-bold text-salis-blue'
+                    money.balanceHalalas > 0 ? 'font-bold text-salis-orange-ink' : 'font-bold text-salis-blue'
                   }
                 />
               </div>
@@ -321,7 +321,7 @@ export function InvoicePreview() {
                   role="status"
                   className="mt-1 flex items-start gap-1.5 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-2.5 py-2 text-[11px] text-body"
                 >
-                  <Icon name="AlertTriangle" size={13} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+                  <Icon name="AlertTriangle" size={13} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
                   {t('These lines total')}{' '}
                   <Money sar={fromHalalas(lineSumHalalas)} className="font-semibold" />{' '}
                   {t('but the server holds a different subtotal; the server’s figure prints.')}

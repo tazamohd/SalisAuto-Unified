@@ -37,12 +37,22 @@ export function UserProfile() {
     ) : (
       (branchName ?? '—')
     )
-  const branchFailed =
+  /* The read answered, and no branch in it carries this account's
+   * `branchId` — removed since, or outside what this role may list. "—" would
+   * read as "not assigned to a branch", which is not what the record says. */
+  const branchMissing = Boolean(user?.branchId) && branches.isSuccess && !branchName
+  const branchNotice =
     user?.branchId && branches.isError ? (
       <ErrorState
         title={t('The branch could not be loaded')}
         description={branches.error?.message}
         onRetry={() => void branches.refetch()}
+      />
+    ) : branchMissing ? (
+      <EmptyState
+        icon="MapPin"
+        title="Your branch is not in the branch list"
+        description="Your account is assigned to a branch this list does not include. It may have been removed, or be outside what your role can list."
       />
     ) : null
   /* A demo build has a picked role and its persona, not an account: say so
@@ -76,7 +86,7 @@ export function UserProfile() {
           {details.map((d) => (
             <MobileCardRow key={d.label} label={d.label} value={<span dir="ltr">{d.value}</span>} />
           ))}
-          {branchFailed}
+          {branchNotice}
         </MobileCard>
         {noAccount ? <MobileCard>{noAccount}</MobileCard> : null}
       </div>
@@ -103,7 +113,7 @@ export function UserProfile() {
             </div>
           ))}
         </div>
-        {branchFailed}
+        {branchNotice}
       </Card>
       {noAccount ? <Card className="rounded-2xl p-6 shadow-sm">{noAccount}</Card> : null}
     </div>

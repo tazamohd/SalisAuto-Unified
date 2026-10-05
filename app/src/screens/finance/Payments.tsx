@@ -258,7 +258,7 @@ function StatCard({
         dir="ltr"
         className={
           'mt-1.5 font-display text-[28px] font-black ' +
-          (tone === 'warning' ? 'text-salis-orange' : 'text-heading')
+          (tone === 'warning' ? 'text-salis-orange-ink' : 'text-heading')
         }
       >
         {value}

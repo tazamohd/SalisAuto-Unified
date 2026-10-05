@@ -36,7 +36,7 @@ type Expense = RowOf<'expenses'>
 
 const STATUS_PALETTE: Record<string, readonly [string, string]> = {
   approved: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange)'],
+  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   rejected: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 

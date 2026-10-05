@@ -133,22 +133,38 @@ export function IncomeStatement() {
     return <ErrorState description={trialBalance.error?.message} onRetry={() => void trialBalance.refetch()} />
   }
 
-  /* No revenue or expense account carries a balance yet — every figure below
-   * is a true zero, and this says why (BLK-013 pack U). */
-  const noActivity =
-    revenue.length === 0 && expenses.length === 0 ? (
-      <EmptyState
-        icon="TrendingUp"
-        title={t('No revenue or expense postings yet')}
-        description={t('The income statement is built from the trial balance. Figures appear once invoices, payments or expenses are posted.')}
-      />
-    ) : null
+  /* The read answered, and no revenue or expense account carries a balance
+   * — including the case of no such accounts. A statement of zeros with a
+   * 0.0% margin reads like a period that broke even; say that no activity
+   * has been posted instead. Both the lines and the server's own P&L totals
+   * must be zero, so a non-zero figure is never hidden behind this. */
+  const nothingPosted =
+    pnl.revenueHalalas === 0 &&
+    pnl.expenseHalalas === 0 &&
+    [...revenue, ...expenses].every((item) => item.amountHalalas === 0)
+  if (nothingPosted) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        {isMobile ? (
+          <MobilePageHeader icon="TrendingUp" title={t('Income Statement')} subtitle={t('Accounting')} />
+        ) : (
+          <FeatureHeader icon="TrendingUp" title={t('Income Statement')} subtitle={t('Revenue, expenses and net income')} />
+        )}
+        <Card className="rounded-2xl p-6">
+          <EmptyState
+            icon="TrendingUp"
+            title="No revenue or expenses posted yet"
+            description="The income statement fills in once journal entries post to revenue or expense accounts."
+          />
+        </Card>
+      </div>
+    )
+  }
 
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         <MobilePageHeader icon="TrendingUp" title={t('Income Statement')} subtitle={t('Accounting')} />
-        {noActivity}
         <div className="grid grid-cols-2 gap-3">
           {stats.map((stat) => (
             <Card key={stat.label} className="rounded-lg p-3">
@@ -193,7 +209,6 @@ export function IncomeStatement() {
       <FeatureHeader icon="TrendingUp" title={t('Income Statement')} subtitle={t('Revenue, expenses and net income')} />
       <StatRow stats={stats} />
       <ServerTotalsNote endpoint="GET /accounting/reports/trial-balance" />
-      {noActivity}
 
       <Section title={t('Income Statement')} subtitle={t('For the current reporting period')}>
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">

@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { ErrorState, Loading, SuccessState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { isLive, repository } from '@/data/repository'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
@@ -478,7 +478,7 @@ function VehicleStep({
     return (
       <Card className="flex flex-col gap-5 p-6">
         <div className="text-center">
-          <span className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-tint-orange text-salis-orange">
+          <span className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-tint-orange text-salis-orange-ink">
             <Icon name="SearchX" size={28} aria-hidden />
           </span>
           <h2 className="font-display text-xl font-bold text-heading">
@@ -607,7 +607,7 @@ function ServiceStep({
       )}
 
       {error ? (
-        <p className="text-center font-action text-sm text-salis-orange" role="alert">
+        <p className="text-center font-action text-sm text-salis-orange-ink" role="alert">
           {error}
         </p>
       ) : null}
@@ -638,24 +638,26 @@ function DoneStep({ onRestart }: { onRestart: () => void }) {
   const { t } = usePreferences()
 
   return (
-    <Card className="flex flex-col items-center gap-5 p-8 text-center">
-      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-salis-gradient text-white shadow-[0_12px_24px_rgba(10,94,215,.3)]">
-        <Icon name="CheckCircle" size={40} aria-hidden />
-      </span>
-      <h2 className="font-display text-2xl font-bold text-heading">{t('Check-In Complete')}</h2>
-      <p className="max-w-sm text-sm text-muted">
-        {t('Your service advisor will be with you shortly. Please have a seat in the waiting area.')}
-      </p>
-      <div className="rounded-xl border border-border bg-inset p-4">
-        <p className="text-xs text-muted">{t('Estimated Wait Time')}</p>
-        <p className="mt-1 font-display text-3xl font-black text-heading" dir="ltr">
-          15 <span className="text-base font-normal text-muted">{t('min')}</span>
+    <Card>
+      <SuccessState className="flex flex-col items-center gap-5 p-8 text-center">
+        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-salis-gradient text-white shadow-[0_12px_24px_rgba(10,94,215,.3)]">
+          <Icon name="CheckCircle" size={40} aria-hidden />
+        </span>
+        <h2 className="font-display text-2xl font-bold text-heading">{t('Check-In Complete')}</h2>
+        <p className="max-w-sm text-sm text-muted">
+          {t('Your service advisor will be with you shortly. Please have a seat in the waiting area.')}
         </p>
-      </div>
-      <Button size="lg" variant="outline" className="h-14 w-full text-base" onClick={onRestart}>
-        <Icon name="RotateCcw" size={20} />
-        {t('New Check-In')}
-      </Button>
+        <div className="rounded-xl border border-border bg-inset p-4">
+          <p className="text-xs text-muted">{t('Estimated Wait Time')}</p>
+          <p className="mt-1 font-display text-3xl font-black text-heading" dir="ltr">
+            15 <span className="text-base font-normal text-muted">{t('min')}</span>
+          </p>
+        </div>
+        <Button size="lg" variant="outline" className="h-14 w-full text-base" onClick={onRestart}>
+          <Icon name="RotateCcw" size={20} />
+          {t('New Check-In')}
+        </Button>
+      </SuccessState>
     </Card>
   )
 }

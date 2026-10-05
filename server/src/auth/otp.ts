@@ -49,12 +49,32 @@ export type OtpPurpose = 'estimate_approval'
  *  approval, reset or invite row by destination. */
 const LOGIN_CHANNELS: readonly OtpChannel[] = ['email', 'sms']
 
+/** Why a code is being sent — picks the wording of the message, never the
+ *  security of the code. */
+export type OtpMessagePurpose = 'login' | 'registration' | 'approval' | 'verification'
+
+export interface OtpMessage {
+  channel: OtpChannel
+  destination: string
+  code: string
+  purpose?: OtpMessagePurpose
+  /** The language the message goes out in; the transport's default when
+   *  absent (`MESSAGING_DEFAULT_LOCALE`). */
+  locale?: 'ar' | 'en'
+}
+
 export interface OtpTransport {
   readonly name: string
   readonly configured: boolean
   /** Delivers, or throws `TransportUnavailable`. Never returns quietly having
    *  done nothing. */
-  send(message: { channel: OtpChannel; destination: string; code: string }): Promise<void>
+  send(message: OtpMessage): Promise<void>
+  /** An informational message — an approval-link reminder, a job-done note.
+   *  Optional, so a transport that only carries codes stays valid; throws
+   *  `TransportUnavailable` when no provider is configured, exactly like
+   *  `send`, so a worker never claims "reminder sent" for a message that was
+   *  never delivered. */
+  notify?(message: { channel: OtpChannel; destination: string; body: string }): Promise<void>
 }
 
 export class TransportUnavailable extends Error {
@@ -89,6 +109,12 @@ export function logTransport(log: (line: string) => void): OtpTransport {
           `code ${code} for ${channel}:${destination} was written to this log and sent nowhere else`,
       )
     },
+    async notify({ channel, destination, body }) {
+      log(
+        `[development OTP transport] no messaging provider is configured; ` +
+          `message for ${channel}:${destination} was written to this log and sent nowhere else: ${body}`,
+      )
+    },
   }
 }
 
@@ -96,28 +122,44 @@ export function logTransport(log: (line: string) => void): OtpTransport {
  *  the flow without reading a log. */
 export interface MemoryTransport extends OtpTransport {
   codeFor(destination: string): string | undefined
+  /** Every informational message (`notify`) to `destination`, oldest first. */
+  messagesFor(destination: string): string[]
   clear(): void
 }
 
 export function memoryTransport(): MemoryTransport {
   const sent = new Map<string, string>()
+  const notes = new Map<string, string[]>()
   return {
     name: 'memory',
     configured: true,
     async send({ destination, code }) {
       sent.set(destination, code)
     },
+    async notify({ destination, body }) {
+      notes.set(destination, [...(notes.get(destination) ?? []), body])
+    },
     codeFor: (destination) => sent.get(destination),
-    clear: () => sent.clear(),
+    messagesFor: (destination) => notes.get(destination) ?? [],
+    clear: () => {
+      sent.clear()
+      notes.clear()
+    },
   }
 }
 
-export function transportFor(config: AuthConfig, log: (line: string) => void): OtpTransport {
+/** `live` is assembled outside this module — from the messaging and email
+ *  providers (`integrations/otp-delivery.ts`) — and handed in, so the auth
+ *  module does not depend on any provider. Without one, `live` refuses exactly
+ *  like `unconfigured`. */
+export function transportFor(config: AuthConfig, log: (line: string) => void, live?: OtpTransport): OtpTransport {
   switch (config.OTP_TRANSPORT) {
     case 'log':
       return logTransport(log)
     case 'memory':
       return memoryTransport()
+    case 'live':
+      return live ?? unconfiguredTransport
     default:
       return unconfiguredTransport
   }

@@ -31,6 +31,8 @@ const flags = vi.hoisted(() => ({ live: false }))
 const org = vi.hoisted(() => ({
   profile: null as Record<string, unknown> | null,
   fail: false,
+  /** The server answers 404: no organization row for this account. */
+  missing: false,
 }))
 const security = vi.hoisted(() => ({
   summary: null as Record<string, unknown> | null,
@@ -45,10 +47,11 @@ vi.mock('@/data/repository', async (importOriginal) => {
       return flags.live
     },
     get organizationApi() {
-      return org.profile || org.fail
+      return org.profile || org.fail || org.missing
         ? {
             taxProfile: async () => {
               if (org.fail) throw new Error('boom')
+              if (org.missing) throw new mod.RepositoryError('not_found', 'Organization not found.', { status: 404 })
               return org.profile
             },
           }
@@ -90,6 +93,7 @@ beforeEach(() => {
   flags.live = false
   org.profile = null
   org.fail = false
+  org.missing = false
   security.summary = null
   security.fail = false
   window.localStorage.clear()
@@ -145,6 +149,17 @@ describe('SystemSettings', () => {
     const { SystemSettings } = await import('@/screens/settings/SystemSettings')
     renderScreen(SystemSettings, { role: 'owner' })
     expect(await screen.findByText('Could not read organization details')).toBeInTheDocument()
+  })
+
+  it('live: a missing organization record is an empty state, and the security card still loads', async () => {
+    flags.live = true
+    org.missing = true
+    security.summary = SUMMARY
+    const { SystemSettings } = await import('@/screens/settings/SystemSettings')
+    renderScreen(SystemSettings, { role: 'owner' })
+    expect(await screen.findByText('Organization not set up yet')).toBeInTheDocument()
+    expect(screen.queryByText('Could not read organization details')).not.toBeInTheDocument()
+    expect(await screen.findByText('12 characters')).toBeInTheDocument()
   })
 
   it('live: a failed security read is an error state, never a substituted policy', async () => {

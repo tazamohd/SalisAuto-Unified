@@ -68,7 +68,10 @@ async function databaseColumns(): Promise<DbColumn[]> {
 
 describe('schema.ts matches the migrated database', () => {
   it('declares every table the migrations create, and no table they do not', async () => {
-    const inDb = new Set((await databaseColumns()).map((c) => c.table_name))
+    /* `*_ns_retired` (drizzle/0064) are the retired NS3-NS6 tables: kept for
+     * whatever rows they hold, served by nothing, and deliberately not
+     * modelled in schema.ts. */
+    const inDb = new Set((await databaseColumns()).map((c) => c.table_name).filter((t) => !t.endsWith('_ns_retired')))
     const inSchema = new Set(tables.map((t) => getTableConfig(t).name))
     expect([...inSchema].filter((t) => !inDb.has(t)).sort()).toEqual([])
     expect([...inDb].filter((t) => !inSchema.has(t)).sort()).toEqual([])

@@ -46,9 +46,11 @@ const VARIANTS: Record<ModalVariant, { width: string; layout: ModalLayout }> = {
 
 /** Solid Action Orange, overriding the primary button's brand gradient. For
  *  deletes, deactivations and anything else that cannot be undone — the design
- *  reserves this treatment for exactly those, and never uses red. */
+ *  reserves this treatment for exactly those, and never uses red. The ink shade
+ *  of the orange, because white on the bright fill is 2.8:1; hover darkens it
+ *  further rather than lightening it back below AA. */
 export const DESTRUCTIVE_BUTTON =
-  'bg-none bg-salis-orange shadow-none hover:bg-none hover:bg-salis-orange-hover hover:shadow-none'
+  'bg-none bg-salis-orange-ink shadow-none hover:bg-none hover:bg-salis-orange-ink hover:brightness-90 hover:shadow-none'
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),' +
@@ -221,7 +223,7 @@ export function Modal({
       className={cn(
         'flex rounded-full p-3.5',
         destructive
-          ? 'bg-tint-orange text-salis-orange'
+          ? 'bg-tint-orange text-salis-orange-ink'
           : 'bg-salis-blue/[.09] text-salis-blue'
       )}
     >
@@ -281,7 +283,7 @@ export function Modal({
                 className={cn(
                   'flex flex-shrink-0 rounded-lg p-1.5',
                   destructive
-                    ? 'bg-tint-orange text-salis-orange'
+                    ? 'bg-tint-orange text-salis-orange-ink'
                     : 'bg-salis-blue/[.08] text-salis-blue'
                 )}
               >

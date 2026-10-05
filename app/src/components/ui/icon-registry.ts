@@ -137,7 +137,6 @@ import {
   Gauge,
   Gift,
   GitBranch,
-  GitCompare,
   GitCompareArrows,
   Glasses,
   Globe,
@@ -327,8 +326,8 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-/** The 329 icon names referenced by the design bundle and the app,
- *  mapped to the 323 lucide exports behind them, so data-driven
+/** The 328 icon names referenced by the design bundle and the app,
+ *  mapped to the 322 lucide exports behind them, so data-driven
  *  lookups work without importing all ~1500. Names lucide has since renamed
  *  appear under the name the data uses. */
 export const ICONS: Record<string, LucideIcon> = {
@@ -469,7 +468,6 @@ export const ICONS: Record<string, LucideIcon> = {
   Gauge,
   Gift,
   GitBranch,
-  GitCompare,
   GitCompareArrows,
   Glasses,
   Globe,

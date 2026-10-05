@@ -169,7 +169,7 @@ export function VehicleHistory() {
 
       <Card className="w-fit rounded-xl p-4 shadow-sm">
         <div className="flex items-center gap-2">
-          <span className="flex rounded-lg p-1.5 bg-tint-bright text-salis-bright" aria-hidden><Icon name="ClipboardList" size={16} /></span>
+          <span className="flex rounded-lg p-1.5 bg-tint-bright text-salis-bright-ink" aria-hidden><Icon name="ClipboardList" size={16} /></span>
           <span className="text-xs font-medium text-muted">{t('Service Records')}</span>
         </div>
         <p className="mt-2 font-display text-xl font-black text-heading">

@@ -21,20 +21,19 @@ Layout: `app/` is the React SPA (packaged for iOS and Android with Capacitor), `
 | Path | Origin | What it is |
 |---|---|---|
 | `app/`, `server/`, `packages/`, `project-control/`, `docs/`, `project/` | SlClNe `main` @ `70c922a4` (PR #170, 2026-09-20) | The SALIS AUTO product line. `app/` and `packages/` are byte-identical to SlClNe `main` as of the sync. |
-| `apps-v2/` | sicine `feat/salisauto-implementation` | Prisma-based rewrite kept beside the root app until it reaches parity. |
 | `legacy/salis-gms/` | SALIS-GMS `clean-source` @ `e3a60a40` (identical) | The Replit-era Garage Management System. Newer and older lines live on the `import/salis-gms/*` branches of this repository. |
-| `legacy/gms-design-system/`, `legacy/erp-scaffold/` | GMS, platform | Design-system rebuild scaffold; Vite ERP scaffold. |
 | `platform/super-app/` | platformgf | Automotive super-app plan, agents, skills, wallet module. |
 | `audits/` | mnus (+ CDX, gpt) | Platform audit reports, fixes package, design blueprint. |
 | `site/` | SlClNe `site/` | The bilingual saleisco.com marketing site (static). Replaced the earlier salisco-site static import. |
-| `sites/salisauto/`, `sites/salisco/` | SlClNe `ux/page-upgrade`, sicine PR #2 | Built static sites with their build scripts. |
-| `sites/salisco-next/` | salisco-site @ `eb6d31e` (2026-09-13) | The SALISCO platform site as a Next.js app (`site/`) plus its design handoff. Deployed by Vercel from the old repository; repoint before deleting it. |
-| `sites/design-studies/` | sitestest @ `b915e32` (2026-09-12) | "The Floor in 2030" design study. Deployed by Vercel project `sites`; repoint before deleting it. |
+| `sites/salisauto/` | SlClNe `ux/page-upgrade`, sicine PR #2 | The salisauto.app marketing site: a built static site with its build scripts. |
+| `sites/salisco-next/` | salisco-site @ `eb6d31e` (2026-09-13) | The SALISCO platform site as a Next.js app (`site/`) plus its design handoff. Deployed by Vercel project `saleisco-com` from this repository. |
 | `tools/agent-company-map/` | GOO @ `089b9bb` (2026-09-16) | Agent Company Map: interactive map of an AI-run company with simulated routing. |
 | `tools/opencode/` | opncode | OpenCode command bundle and ECC agent tracker. |
 | `docs/unification/` | this repository | Source inventory, decisions, ledger and the consolidation reports. |
 
 Not imported: `aistudio` (a template README only), `ss`, `platform-`, `slisco-cd`, `design` (empty), `CDX` and `gpt` (superseded copies of `mnus`). See `docs/unification/CONSOLIDATION_2026-09-20.md` for the repository-by-repository disposition and the delete list.
+
+Removed in the batch-11 hygiene pass (2026-09-26), each proven unreferenced by CI, docs links, registries and every `vercel.json` / `netlify.toml`: `apps-v2/`, `legacy/erp-scaffold/`, `legacy/gms-design-system/`, `sites/salisco/`, `sites/design-studies/`, `app/salisco/`, `app/fitness-landing/`. Their last content is recoverable from the `archive/*` tags listed in [`docs/unification/HYGIENE_RUNBOOK_2026-09-26.md`](docs/unification/HYGIENE_RUNBOOK_2026-09-26.md).
 
 ---
 
@@ -50,7 +49,7 @@ A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported t
 
 ## What you should do — IMPORTANT
 
-**Read the chat transcripts first.** There are 8 chat transcript(s) in `chats/`. The transcripts show the full back-and-forth between the user and the design assistant — they tell you **what the user actually wants** and **where they landed** after iterating. Don't skip them. The final HTML files are the output, but the chat is where the intent lives.
+**Read the chat transcripts first.** There are 8 chat transcript(s) in `chats/` (now archived at [`docs/99_ARCHIVE/design-chats/`](docs/99_ARCHIVE/design-chats/)). The transcripts show the full back-and-forth between the user and the design assistant — they tell you **what the user actually wants** and **where they landed** after iterating. Don't skip them. The final HTML files are the output, but the chat is where the intent lives.
 
 **Read `project/SALIS AUTO - Language Selection.html` in full.** The user had this file open when they triggered the handoff, so it's almost certainly the primary design they want built. Read it top to bottom — don't skim. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
 
@@ -65,5 +64,5 @@ The design medium is **HTML/CSS/JS** — these are prototypes, not production co
 ## Bundle contents
 
 - `README.md` — this file
-- `chats/` — conversation transcripts (read these!)
+- `chats/` — conversation transcripts (read these!) — now at [`docs/99_ARCHIVE/design-chats/`](docs/99_ARCHIVE/design-chats/)
 - `project/` — the `Continuing previous work` project files (HTML prototypes, assets, components)

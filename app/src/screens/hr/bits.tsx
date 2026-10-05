@@ -25,7 +25,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *  `rgba()`, never hex, so the token gate holds. */
 const TONES = {
   blue: ['var(--tint-blue)', 'var(--salis-blue)'],
-  orange: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
+  orange: ['rgba(249,115,22,.13)', 'var(--salis-orange-ink)'],
   slate: ['var(--tint-neutral)', 'var(--text-muted)'],
 } as const
 
@@ -153,7 +153,7 @@ export function ConnectApi({
 export function ProvenanceNote() {
   const { t } = usePreferences()
   return (
-    <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-faint">
+    <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted">
       <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0" />
       {t(
         'This screen has a feature-map spec but no pixel design, so its layout follows the design system rather than a prototype.',

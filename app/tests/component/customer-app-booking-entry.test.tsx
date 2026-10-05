@@ -5,10 +5,9 @@ import userEvent from '@testing-library/user-event'
 import {
   CustomerAppAppointments,
   CustomerAppGarage,
-  CustomerAppInsurance,
   CustomerAppLoans,
 } from '@/screens/customer-app/CustomerApp'
-import { repository } from '@/data/repository'
+import { CustomerAppInsurance } from '@/screens/customer-app/CustomerAppInsurance'
 import { renderWithProviders } from '../helpers/render'
 
 /** The customer-app surface's booking entry point.
@@ -103,35 +102,21 @@ describe('Customer-app controls for actions a customer cannot perform', () => {
     expect(screen.queryByRole('button', { name: /Apply for Finance/i })).not.toBeInTheDocument()
   })
 
-  it('offers no claim filing or document download, and says who files a claim', async () => {
-    /* The two rows lived in the has-policy branch, so the policy has to exist
-     * for this to assert anything — on an empty collection the screen returns
-     * its empty state and never reaches the code under test. */
-    await repository.insurancePolicies.create({
-      policyNumber: 'POL-TEST-0001',
-      insurer: 'Test Insurer',
-      type: 'comprehensive',
-      holder: 'Test Holder',
-      customerId: null,
-      vehicleId: null,
-      vehicleLabel: 'Test Vehicle',
-      premium: '1,000',
-      premiumHalalas: 100_000,
-      coverage: '50,000',
-      coverageHalalas: 5_000_000,
-      start: '2026-01-01',
-      end: '2026-12-31',
-      status: 'active',
-    } as Parameters<typeof repository.insurancePolicies.create>[0])
-
+  it('offers no claim filing or document download, and names the endpoint that would read them', async () => {
+    /* Insurance graduated out of `CustomerApp` into a live-only screen: the
+     * fixture build has no `customerInsuranceApi`, so it names the endpoint
+     * instead of inventing a policy — and it still offers neither control.
+     * The live path's "claims are filed by the workshop" notice is pinned by
+     * `customer-app-insurance.test.tsx`, which mocks that API. */
     renderWithProviders(<CustomerAppInsurance />, {
       role: 'customer',
       route: '/customer-app/insurance',
     })
 
     await waitFor(() =>
-      expect(screen.getByText(/Claims are filed by the workshop/i)).toBeInTheDocument(),
+      expect(screen.getByText(/This screen reads live data only/i)).toBeInTheDocument(),
     )
+    expect(screen.getByText('customer-app/insurance')).toBeInTheDocument()
     /* The old rows were clickable `AppListRow`s, so their absence is asserted as
      * the absence of anything carrying those labels at all. */
     expect(screen.queryByText('File a Claim')).not.toBeInTheDocument()

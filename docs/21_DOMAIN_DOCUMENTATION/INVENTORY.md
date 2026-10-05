@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 13 screens, 75 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 53 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -55,64 +55,42 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
-| GET | `/api/v1/inventory` | inventory:v | generated | — | 13 |
-| POST | `/api/v1/inventory` | inventory:c | generated | — | 10 |
+| GET | `/api/v1/inventory` | inventory:v | generated | — | 14 |
+| POST | `/api/v1/inventory` | inventory:c | generated | — | 15 |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 1 |
-| GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 3 |
+| GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 6 |
 | PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 2 |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 5 |
-| GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 1 |
-| DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 1 |
-| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 1 |
-| POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | **0** |
-| POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/inventory/export` | inventory:x | generated | — | 1 |
-| GET | `/api/v1/inventory/reorder-rules` | inventory:v | generated | — | 3 |
-| POST | `/api/v1/inventory/reorder-rules` | inventory:c | generated | — | 1 |
-| DELETE | `/api/v1/inventory/reorder-rules/:id` | inventory:d | generated | — | 1 |
-| GET | `/api/v1/inventory/reorder-rules/:id` | inventory:v | generated | — | 1 |
-| PATCH | `/api/v1/inventory/reorder-rules/:id` | inventory:e | generated | — | 1 |
-| GET | `/api/v1/inventory/reorder-rules/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/inventory/reorder-rules/bulk-delete` | inventory:d | generated | — | **0** |
-| POST | `/api/v1/inventory/reorder-rules/bulk-update` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/inventory/reorder-rules/export` | inventory:x | generated | — | **0** |
-| GET | `/api/v1/parts/availability` | inventory:v | generated | — | 1 |
-| POST | `/api/v1/parts/availability` | inventory:c | generated | — | 1 |
-| DELETE | `/api/v1/parts/availability/:id` | inventory:d | generated | — | **0** |
-| GET | `/api/v1/parts/availability/:id` | inventory:v | generated | — | **0** |
-| PATCH | `/api/v1/parts/availability/:id` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/parts/availability/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/parts/availability/bulk-delete` | inventory:d | generated | — | **0** |
-| POST | `/api/v1/parts/availability/bulk-update` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/parts/availability/export` | inventory:x | generated | — | **0** |
-| GET | `/api/v1/parts/dynamic-pricing` | inventory:v | generated | — | 1 |
-| POST | `/api/v1/parts/dynamic-pricing` | inventory:c | generated | — | 1 |
-| DELETE | `/api/v1/parts/dynamic-pricing/:id` | inventory:d | generated | — | **0** |
-| GET | `/api/v1/parts/dynamic-pricing/:id` | inventory:v | generated | — | **0** |
-| PATCH | `/api/v1/parts/dynamic-pricing/:id` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/parts/dynamic-pricing/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/parts/dynamic-pricing/bulk-delete` | inventory:d | generated | — | **0** |
-| POST | `/api/v1/parts/dynamic-pricing/bulk-update` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/parts/dynamic-pricing/export` | inventory:x | generated | — | **0** |
-| GET | `/api/v1/parts/marketplace` | inventory:v | generated | — | 1 |
-| POST | `/api/v1/parts/marketplace` | inventory:c | generated | — | 1 |
-| DELETE | `/api/v1/parts/marketplace/:id` | inventory:d | generated | — | **0** |
-| GET | `/api/v1/parts/marketplace/:id` | inventory:v | generated | — | **0** |
-| PATCH | `/api/v1/parts/marketplace/:id` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/parts/marketplace/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/parts/marketplace/bulk-delete` | inventory:d | generated | — | **0** |
-| POST | `/api/v1/parts/marketplace/bulk-update` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/parts/marketplace/export` | inventory:x | generated | — | **0** |
-| GET | `/api/v1/warehouse-zones` | inventory:v | generated | — | 2 |
-| POST | `/api/v1/warehouse-zones` | inventory:c | generated | — | 2 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 6 |
+| GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 2 |
+| DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 2 |
+| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 2 |
+| POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | 1 |
+| POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | 1 |
+| GET | `/api/v1/inventory/export` | inventory:x | generated | — | 6 |
+| GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/predictive/pricing` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | explicit | — | 1 |
+| POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/procurement/reorder/status` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/reorder-rules` | inventory:v | generated | — | 1 |
+| POST | `/api/v1/reorder-rules` | inventory:c | generated | — | 1 |
+| DELETE | `/api/v1/reorder-rules/:id` | inventory:d | generated | — | 1 |
+| GET | `/api/v1/reorder-rules/:id` | inventory:v | generated | — | 1 |
+| PATCH | `/api/v1/reorder-rules/:id` | inventory:e | generated | — | 1 |
+| GET | `/api/v1/reorder-rules/:id/history` | inventory:v | explicit | — | **0** |
+| POST | `/api/v1/reorder-rules/bulk-delete` | inventory:d | generated | — | **0** |
+| POST | `/api/v1/reorder-rules/bulk-update` | inventory:e | generated | — | **0** |
+| GET | `/api/v1/reorder-rules/export` | inventory:x | generated | — | 1 |
+| GET | `/api/v1/warehouse-zones` | inventory:v | generated | — | 3 |
+| POST | `/api/v1/warehouse-zones` | inventory:c | generated | — | 3 |
 | DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | generated | — | **0** |
-| GET | `/api/v1/warehouse-zones/:id` | inventory:v | generated | — | 1 |
+| GET | `/api/v1/warehouse-zones/:id` | inventory:v | generated | — | 2 |
 | PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | generated | — | 2 |
 | GET | `/api/v1/warehouse-zones/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | generated | — | **0** |
-| POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/warehouse-zones/export` | inventory:x | generated | — | **0** |
+| POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | generated | — | 1 |
+| POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | generated | — | 1 |
+| GET | `/api/v1/warehouse-zones/export` | inventory:x | generated | — | 1 |
 | GET | `/api/v1/workshop-tool-checkouts` | inventory:v | generated | — | 1 |
 | GET | `/api/v1/workshop-tool-checkouts/:id` | inventory:v | generated | — | **0** |
 | GET | `/api/v1/workshop-tool-checkouts/:id/history` | inventory:v | explicit | — | **0** |
@@ -141,6 +119,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-INVENTORY-movementDelta | The sign a movement type applies to on-hand quantity. For a transfer this is the sign of the *debit* row. The route writes the paired credit row (+qty against the destination branch) in the same transaction, so the org's books conserve; this function answers "what does the requested row do", which is also the feasibility question the guard below asks. | HELPER | `packages/contract/src/rules/inventory.ts` |
 
 ## Lifecycles
+
+### `REORDER_RULE_TRANSITIONS` (reorder)
+
+**Declared transition table** — 2 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> paused
+  paused --> active
+```
 
 ### `WAREHOUSE_ZONE_STATUS_TRANSITIONS` (warehouse)
 
@@ -198,20 +186,18 @@ stateDiagram-v2
 | D-Inventory | `/inventory` | app | yes | yes | yes | yes | verified | yes |
 | F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
 | F-055 | `/parts-availability` | app | yes | yes | yes | yes | verified | yes |
-| F-056 | `/parts-auto-reorder` | app | yes | yes | yes | yes | verified | yes |
 | F-059 | `/smart-inventory-forecasting` | app | yes | yes | yes | yes | verified | yes |
-| F-060 | `/automated-reordering` | app | yes | yes | yes | yes | verified | yes |
 | F-061 | `/spare-parts` | app | yes | yes | yes | yes | verified | yes |
 | F-062 | `/barcode-scanner` | app | yes | yes | yes | yes | verified | yes |
 | F-063 | `/internal-warehouse` | app | yes | yes | yes | yes | verified | yes |
 | F-064 | `/interactive-3-d-parts` | app | yes | yes | yes | yes | verified | yes |
-| F-065 | `/parts-marketplace` | app | yes | yes | yes | yes | verified | yes |
 | F-066 | `/dynamic-pricing` | app | yes | yes | yes | yes | verified | yes |
+| F-067 | `/intelligent-price-optimizer` | app | yes | yes | yes | yes | verified | yes |
 | F-232 | `/tools` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **40 of 75 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **13 of 53 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 lifecycles (`serviceBayStatus`, `vehicleChecklistStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`, `toolStatus`, `toolWritableStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 

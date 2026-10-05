@@ -19,7 +19,7 @@ const BENEFITS: readonly IconCardItem[] = [
   {
     icon: 'Lightbulb',
     title: 'Innovation',
-    description: 'Work on cutting-edge automotive technology shaping the Saudi market',
+    description: 'Work on production automotive technology shaping the Saudi market',
     tint: 'blue',
   },
   {
@@ -31,7 +31,7 @@ const BENEFITS: readonly IconCardItem[] = [
   {
     icon: 'Target',
     title: 'Impact',
-    description: 'Your work directly improves how thousands of workshops operate every day',
+    description: 'Your work directly improves how Saudi workshops operate every day',
     tint: 'orange',
   },
   {
@@ -68,7 +68,7 @@ export function PublicCareers() {
         <h3 className="m-0 text-[15px] font-bold text-heading">{t('No open positions listed right now')}</h3>
         <p className="m-0 text-[13px] leading-normal text-muted">
           {t('Think you would be a good fit anyway? ')}
-          <Link to="/public-portal/contact" className="text-salis-blue">
+          <Link to="/public-portal/contact" className="text-salis-blue underline">
             {t('Get in touch')}
           </Link>
           {t(' and tell us about yourself.')}

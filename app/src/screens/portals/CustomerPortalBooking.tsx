@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Form, FormErrorSummary, ServerValidationError, useZodForm } from '@/components/ui/Form'
-import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, ReadOnlyNotice, SuccessState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
@@ -378,7 +378,7 @@ export function CustomerPortalBooking() {
                   className={cn(
                     'h-[38px] rounded-lg border-none font-mono text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                     busy
-                      ? 'cursor-default bg-inset text-faint opacity-50'
+                      ? 'cursor-default bg-inset text-muted opacity-50'
                       : picked
                         ? 'cursor-pointer bg-salis-gradient text-white'
                         : 'cursor-pointer bg-inset text-body hover:bg-salis-blue/[.06]'
@@ -426,40 +426,42 @@ function BookingConfirmed({ row, onAgain }: { row: AppointmentRow; onAgain: () =
   const { t } = usePreferences()
   return (
     <div className="flex max-w-[720px] animate-fade-up motion-reduce:animate-none flex-col gap-4">
-      <Card role="status" className="flex flex-col items-center gap-3 p-8 text-center">
-        <span className="flex rounded-full bg-salis-blue/[.09] p-4 text-salis-blue">
-          <Icon name="CalendarCheck" size={28} />
-        </span>
-        <div>
-          <h1 className="font-display text-[17px] font-extrabold text-heading">
-            {t('Booking confirmed')}
-          </h1>
-          <p className="mt-1 text-[13px] text-muted">
-            {t('Your appointment is on the workshop calendar.')}
-          </p>
-        </div>
-        <dl className="mt-1 flex w-full max-w-[360px] flex-col gap-2 rounded-xl bg-inset p-4 text-start">
-          <ConfirmRow label={t('Vehicle')} value={t(row.veh)} />
-          <ConfirmRow label={t('Service')} value={row.svc} />
-          <ConfirmRow
-            label={t('Date & Time')}
-            value={
-              <span dir="ltr">{row.scheduledDate ? `${row.scheduledDate} · ${t(row.time)}` : row.time}</span>
-            }
-          />
-          <ConfirmRow label={t('Status')} value={t(row.status.replace(/_/g, ' '))} />
-        </dl>
-        <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
-          <Button variant="outline" size="md" onClick={onAgain}>
-            {t('Book another')}
-          </Button>
-          <Link
-            to="/customer-portal"
-            className="inline-flex h-9 items-center gap-2 rounded bg-salis-gradient px-3.5 font-action text-[13px] font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] hover:no-underline"
-          >
-            {t('Back to Home')}
-          </Link>
-        </div>
+      <Card>
+        <SuccessState className="flex flex-col items-center gap-3 p-8 text-center">
+          <span className="flex rounded-full bg-salis-blue/[.09] p-4 text-salis-blue">
+            <Icon name="CalendarCheck" size={28} />
+          </span>
+          <div>
+            <h1 className="font-display text-[17px] font-extrabold text-heading">
+              {t('Booking confirmed')}
+            </h1>
+            <p className="mt-1 text-[13px] text-muted">
+              {t('Your appointment is on the workshop calendar.')}
+            </p>
+          </div>
+          <dl className="mt-1 flex w-full max-w-[360px] flex-col gap-2 rounded-xl bg-inset p-4 text-start">
+            <ConfirmRow label={t('Vehicle')} value={t(row.veh)} />
+            <ConfirmRow label={t('Service')} value={row.svc} />
+            <ConfirmRow
+              label={t('Date & Time')}
+              value={
+                <span dir="ltr">{row.scheduledDate ? `${row.scheduledDate} · ${t(row.time)}` : row.time}</span>
+              }
+            />
+            <ConfirmRow label={t('Status')} value={t(row.status.replace(/_/g, ' '))} />
+          </dl>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
+            <Button variant="outline" size="md" onClick={onAgain}>
+              {t('Book another')}
+            </Button>
+            <Link
+              to="/customer-portal"
+              className="inline-flex h-9 items-center gap-2 rounded bg-salis-gradient px-3.5 font-action text-[13px] font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] hover:no-underline"
+            >
+              {t('Back to Home')}
+            </Link>
+          </div>
+        </SuccessState>
       </Card>
     </div>
   )
@@ -495,7 +497,7 @@ function FieldMessage({
   const error = form.errors[name]
   if (!error || (!form.touched[name] && !form.submitted)) return null
   return (
-    <p role="alert" className="flex items-center gap-1.5 text-xs font-medium text-salis-orange">
+    <p role="alert" className="flex items-center gap-1.5 text-xs font-medium text-salis-orange-ink">
       <Icon name="AlertTriangle" size={12} />
       {t(error)}
     </p>
