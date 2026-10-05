@@ -58,25 +58,25 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
    * something to review. */
   const customerToken = await apiToken(page, CUSTOMER)
   const me = await apiGet<{ customer: { id: string } }>(page, customerToken, '/portal/customer/profile')
+  const manager = await apiToken(page, 'manager@salisauto.sa')
   const owner = await apiToken(page, 'owner@salisauto.sa')
   /* S3-T3 (88548c350) enforces the lifecycle: a job card opens at check-in,
    * and its stage moves only through POST /jobs/:id/transition — setting
    * `stage`/`status` on create is a 422 now. Walk the machine to delivery,
    * which projects the board status to completed (STATUS_FOR_STAGE,
-   * routes/workshop.ts). */
-  const job = (await send(page, 'POST', owner, '/jobs', {
+   * routes/workshop.ts). Segregation of duties forbids whoever moved the job
+   * into repair from also passing its quality check, so the manager moves
+   * the work and the owner — someone else — passes QC. */
+  const job = (await send(page, 'POST', manager, '/jobs', {
     customerId: me.customer.id,
     customerName: 'Ahmed Al-Rashid',
     vehicleLabel: 'Toyota Camry 2022',
     service: 'oil_change',
   })) as { _id: string; id: string }
   for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
-    await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
+    await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to })
   }
-  /* Segregation of duties: whoever performed the repair may not also pass
-   * its quality check, so the QC inspector signs it off. */
-  const inspector = await apiToken(page, 'qc@salisauto.sa')
-  await send(page, 'POST', inspector, `/jobs/${job._id}/transition`, { to: 'delivery' })
+  await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to: 'delivery' })
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')

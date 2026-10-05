@@ -204,9 +204,9 @@ export function DashboardWidgets() {
         {!showWidgets
           ? null
           : widgets.map((widget) => (
-              <Card key={widget.key} className={`rounded-2xl p-5 shadow-sm ${!widget.enabled ? 'opacity-60' : ''}`}>
+              <Card key={widget.key} className={`rounded-2xl p-5 shadow-sm ${!widget.enabled ? 'border-dashed' : ''}`}>
                 <div className="flex items-start justify-between">
-                  <span className="flex rounded-xl p-2.5 bg-tint-blue text-salis-blue" aria-hidden>
+                  <span className={`flex rounded-xl p-2.5 bg-tint-blue text-salis-blue ${!widget.enabled ? 'opacity-60' : ''}`} aria-hidden>
                     <Icon name={widget.icon} size={20} />
                   </span>
                   <div className="flex items-center gap-2">
