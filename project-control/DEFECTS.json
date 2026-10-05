@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-01",
+  "updatedAt": "2026-10-05",
   "policy": {
     "ratifiedAt": "2026-09-25",
     "ratifiedBy": "repository owner (instruction of 2026-09-25 to adopt standard practice for the release-gate severity mapping)",
@@ -136,6 +136,24 @@
       "closedAt": "2026-09-26",
       "closedBy": "Track A6 (a6-defects)",
       "resolution": "Fixed in 27151819 and 6a4aa6a1. Writes: writeAudit files a platform actor's row under the org that owns the record (server/src/audit/target.ts: orgId/branchId from the row, else a lookup of the entity by id, id first, then business code), never the home org unless the record is the home org's; tenant actors are unchanged and pay no extra query. Reads: server/src/audit/platform-reads.ts, an onSend hook for platform GET/HEAD on /api/v1 tenant paths (not /auth, /public), writes one 'read' row per org whose rows were returned, under that org, carrying only that org's ids and the query parameter names (never values); record sub-resources are attributed by lookup (a code several tenants share is filed with each, ambiguous_code); aggregates go to the actor's org with route and parameter names only. It runs before the response is sent, so an unauditable read fails. A platform CSV export writes one export row per org with its own count. createStaffUser and grantCustomerPortalAccess pin the branch/customer to the caller's org. Proof: server/tests/platform-audit.test.ts (17 tests) — on the base commit 9 of the first 13 fail, e.g. \"expected '01JAAAAAAAAAAAAAAAAAAAAAA1' to be '01JBBBBBBBBBBBBBBBBBBBBBB2'\" and a cross-tenant branch staff create answering 201; the 4 review-fix tests fail on 27151819. The remaining 4 pin unchanged tenant behaviour. Against the closeWhen above: the owner chose the target-org option (A6 instruction, confirmed by the owner on 2026-09-26 over pack Q's NULL-org alternative) (writes 'audited under the TARGET org without leaking into the home org's audit log'), so tenant-route platform acts are filed with the tenant whose data they touched rather than as NULL-org rows; the home tenant's /audit-log shows none of them (asserted through the endpoint in platform-audit.test.ts). /platform/* keeps pack Q's writePlatformAudit and is excluded from the read hook. Known limit: custom aggregate/list GETs outside the generic collection router are filed under the actor's org rather than per tenant."
+    },
+    {
+      "id": "DEF-011",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-10-05",
+      "title": "The web app's Content-Security-Policy allows style-src 'unsafe-inline' (ZAP 10055, Medium), so an HTML-injection bug anywhere would also allow CSS injection",
+      "evidence": "RC1 DAST baseline scan of the built app (zap-baseline.py against vite preview, 2026-10-05): alert 10055 on /, /cookie-policy, /privacy-policy, /public-portal/, /terms-conditions. The policy is set in app/vercel.json and the root vercel.json. script-src carries no 'unsafe-inline', so script injection is still refused; the gap is defence in depth against CSS-based exfiltration and UI redress. 138 inline style={{...}} attributes in app/src/**/*.tsx depend on the allowance today.",
+      "closeWhen": "style-src no longer carries 'unsafe-inline' for elements (at most style-src-attr 'unsafe-inline' while inline style attributes remain, or none once they are gone), the app renders unchanged in the Playwright suites under the new policy, and the DAST_TRIAGE.json entry for 10055 is removed so the scan fails if it returns."
+    },
+    {
+      "id": "DEF-012",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-10-05",
+      "title": "At production-like volume the main list and summary endpoints scan whole tables: one user waits 0.5–1.7 s per page, and twenty concurrent users wait 8–38 s (customers, vehicles, estimates, invoices, invoices/summary, appointments)",
+      "evidence": "RC3 load test against salis_drill_scale (scale-drill-dataset.ts --factor 1: 50k customers, 75k vehicles, 150k estimates/invoices/appointments, 1.6 GB): project-control/LOAD_TEST.json (concurrency 20: p95 customers 8.2 s, vehicles 14.2 s, estimates 30.8 s, invoices 30.3 s, invoices/summary 31.2 s, appointments 38.1 s) and docs/30_RELEASE_CERTIFICATION/evidence/2026-10-05/LOAD_TEST.scaled.c1.json (concurrency 1: p95 0.5–1.7 s). The same endpoints on seed volume answer in under 60 ms at p95 (LOAD_TEST.seed-volume.c20.json). EXPLAIN ANALYZE of the customers list as salis_app: Parallel Seq Scan + top-N sort, ~195 ms per query, because no index covers (org_id, <default sort column>) — the registry lists default to createdAt asc (startMinute for appointments) — so every page reads the tenant's whole table, and the RLS predicates are evaluated per row. jobs and inventory stayed fast only because the scaler did not grow those tables. Grading: Graded P2 because the system stays correct and a single user is served in under 2 s; the modelled tenant (a 10-branch group, about three years) is a [D] sizing proposal. If the owner's first go-live tenant is that size, the RC3 recommendation is to treat this as release-blocking and fix it before cutover.",
+      "closeWhen": "Each listed endpoint's query uses an index on the tenant key plus its default sort (or its summary is computed incrementally), each change backed by an EXPLAIN in the PR (Batch 13 V14), and a re-run of server/scripts/load-test.ts against a database built by scale-drill-dataset.ts meets the LOAD_TEST.json thresholds for all ten endpoints."
     },
     {
       "id": "DEF-090",
