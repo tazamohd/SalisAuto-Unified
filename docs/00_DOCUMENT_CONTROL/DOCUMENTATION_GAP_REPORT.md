@@ -22,16 +22,16 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 181 of 181 |
 | Relationships documented | 497 (190 FK-backed, 307 convention only) |
-| Endpoints documented | 995 of 995 |
-| Endpoints with a linked test | 764 of 995 |
+| Endpoints documented | 898 of 898 |
+| Endpoints with a linked test | 898 of 898 |
 | Business rules documented | 56, each naming its enforcing function |
 | Lifecycles with a declared transition table | 47 of 73 |
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 302 of 435 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 4 of 435 |
-| Test suites catalogued | 488 containing 4944 cases |
+| Test suites catalogued | 505 containing 5108 cases |
 | Capabilities with no linked test suite | 3 |
-| Canonical registers at least 3 days behind the newest | 5 of 9 |
+| Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -89,7 +89,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, the customer-app helpers, `refuseNonStaff`) are recognised and excluded, so each row above states no gate this parser can find in the handler. An endpoint may still guard through a `preHandler` the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 231 endpoints have no test matched to them
+### 4. 0 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
@@ -130,7 +130,7 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-05; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-05; 4 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
@@ -138,7 +138,6 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/DEPENDENCIES.json` | 2026-09-25 | 10 |
 | `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 9 |
 | `project-control/BASELINE.json` | 2026-09-26 | 9 |
-| `project-control/RISK_REGISTER.json` | 2026-10-01 | 4 |
 
 _No cross-register contradictions detected._
 
@@ -181,7 +180,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 26 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 30 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 231 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 0 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 4 product screens to the API** (4 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

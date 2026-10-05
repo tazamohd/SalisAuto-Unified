@@ -31,9 +31,9 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 407 of 435 | `STATUS.json` |
 | Tablet verified | 435 of 435 | `STATUS.json` |
-| API endpoints | 995 | the route files |
-| Test cases | 4944 | the spec files |
-| Open risks | 8 of 11 | `RISK_REGISTER.json` |
+| API endpoints | 898 | the route files |
+| Test cases | 5108 | the spec files |
+| Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 14 of 14 | `RELEASE_GATES.json` |
@@ -71,6 +71,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | R-09 | Twelve capabilities depend on hardware or paid services we do not have | certain | low | accepted | 02 |
 | R-10 | Mock-to-API swap could silently change behaviour | possible | high | open | 05 |
 | R-11 | Agents claiming completion without evidence | likely | high | open | 03 |
+| R-13 | Release certification blocked on human sign-offs | likely | high | open | owner |
 
 ## Release gates
 

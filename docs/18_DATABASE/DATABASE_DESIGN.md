@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-05
 
-PostgreSQL, accessed through Drizzle ORM. 181 tables, 3250 columns, 78 migrations.
+PostgreSQL, accessed through Drizzle ORM. 181 tables, 3250 columns, 79 migrations.
 
 ## Migrations
 
@@ -94,6 +94,7 @@ PostgreSQL, accessed through Drizzle ORM. 181 tables, 3250 columns, 78 migration
 | `server/drizzle/0075_approval_link_review_fixes.sql` | — |
 | `server/drizzle/0076_insurance_claim_not_null.sql` | — |
 | `server/drizzle/0077_push_user_fk_restrict.sql` | — |
+| `server/drizzle/0078_rls_initplan_list_indexes.sql` | — |
 
 ## Structural guarantees
 

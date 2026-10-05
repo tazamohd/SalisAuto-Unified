@@ -1,6 +1,6 @@
 {
   "note": "Risks to delivery, with an owner and a mitigation. A risk with no owner is a wish. Reviewed at each wave boundary.",
-  "updatedAt": "2026-10-01",
+  "updatedAt": "2026-10-05",
   "risks": [
     {
       "id": "R-01",
@@ -111,6 +111,26 @@
       "status": "open",
       "detail": "A subagent reporting 'done' is a claim, not a verification — and at ten concurrent agents the claims arrive faster than they can be read.",
       "mitigation": "Agent 03 re-runs the Definition of Done rather than trusting the report, and the registry's evidence[] must name a screenshot or test artefact before status rises above IMPLEMENTED."
+    },
+    {
+      "id": "R-12",
+      "title": "List and summary reads degrade at a large tenant's data volume",
+      "likelihood": "possible",
+      "impact": "high",
+      "owner": "03",
+      "status": "mitigated",
+      "detail": "RC3 measured 8–38 s p95 at 20 concurrent users on a 1.6 GB rehearsal database (DEF-012): every RLS predicate called the app_*() context per row and no index matched the lists' default sort.",
+      "mitigation": "Batch 13: migration 0078 (InitPlan RLS predicates, list indexes) and a single-pass invoice summary; the same run now passes nine of ten endpoints at concurrency 20 (p95 ≤ 395 ms) and all ten at concurrency 1. Residual: /invoices/summary 603 ms p95 at concurrency 20 (DEF-012, P3). tests/rls-initplan.test.ts stops a new policy reintroducing the per-row form; the quarterly scaled drill and server/scripts/load-test.ts re-measure."
+    },
+    {
+      "id": "R-13",
+      "title": "Release certification blocked on human sign-offs",
+      "likelihood": "likely",
+      "impact": "high",
+      "owner": "owner",
+      "status": "open",
+      "detail": "Gates hold 14/14, but the external pentest, UAT with a pilot workshop, the requirements-baseline countersignature and the go/no-go meeting are unrecorded (CERTIFICATION_REPORT_2026-10-05).",
+      "mitigation": "Kits are ready: docs/19_SECURITY/PENTEST_SCOPE.md, docs/27_TESTING_VALIDATION/UAT/, docs/29_OPERATIONS_DEVOPS/GO_LIVE_RUNBOOK.md. Agents do not mark these done."
     }
   ]
 }

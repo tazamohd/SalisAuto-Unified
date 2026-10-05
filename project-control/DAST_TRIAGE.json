@@ -1,16 +1,6 @@
 {
   "$comment": "Triaged ZAP alerts (RC1, Batch 12 S14-T2). Read by tools/security/zap-triage.mjs in the CI job `Security / DAST`. An entry excuses one High or Medium alert (by ZAP plugin id, optionally only on URLs containing `urlContains`) and must say why (false positive, or an accepted risk with an owner) and who decided, with a date. Entries that match nothing in a run are reported as stale. Low and Informational alerts are reported, never failed, and need no entry.",
   "updatedAt": "2026-10-05",
-  "status": "First run 2026-10-05 (local, ZAP stable via Docker against the live-lane API and vite preview): API scan 113 rules PASS, 2 Low; app baseline 58 PASS, 1 Medium (10055, triaged below as a tracked accepted risk), 2 Informational.",
-  "entries": [
-    {
-      "pluginId": "10055",
-      "name": "CSP: style-src unsafe-inline",
-      "disposition": "accepted risk, tracked",
-      "reason": "Inline style attributes in the React app need the allowance today; script-src has no 'unsafe-inline', so script injection stays refused. Removal is tracked as DEF-011 (P2), whose closeWhen requires deleting this entry so the scan fails again if the allowance survives.",
-      "defect": "DEF-011",
-      "decidedBy": "PROPOSED by the RC1 pack — owner to ratify the accepted risk [D]",
-      "decidedAt": "2026-10-05"
-    }
-  ]
+  "status": "2026-10-05 (Batch 13): app baseline re-scanned after DEF-011's fix (style-src-elem 'self', style-src-attr 'unsafe-inline'): 59 rules PASS, 0 Medium, 2 Informational. The 10055 entry was removed as DEF-011's closeWhen requires, so the scan fails again if the allowance returns. Earlier: API scan 113 PASS, 2 Low.",
+  "entries": []
 }
