@@ -589,6 +589,11 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           .update(purchaseOrderLines)
           .set({ receivedQty: line.receivedQty + receipt.qty, updatedBy: principal.userId })
           .where(eq(purchaseOrderLines.id, line.id))
+        /* Keep the locked snapshot current. A body may name the same line more
+         * than once; each entry must be checked against — and added to — what
+         * the entries before it received, or 6 + 6 against 10 ordered passes
+         * the over-receipt check twice, stocks 12 and records 6. */
+        byId.set(line.id, { ...line, receivedQty: line.receivedQty + receipt.qty })
 
         const lineValue = receipt.qty * line.unitPriceHalalas
 
@@ -673,8 +678,13 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       /* Backstop against the table; the entry check above already admitted
        * the order, so legal data cannot trip it. */
       assertTransition('purchaseOrder', order.status, nextStatus)
+      /* `receivedAt` (BLK-013 wave 2) is the moment the order finished
+       * arriving — derived from this transition, never posted — so the
+       * lead-time report can read order → receipt. Set once: a later approved
+       * over-receipt on a received order does not move it. */
       const updated = await updateRow(tx, purchaseOrders, order, {
         status: nextStatus,
+        ...(complete && !order.receivedAt ? { receivedAt: sql`now()` } : {}),
         updatedBy: principal.userId,
       })
 

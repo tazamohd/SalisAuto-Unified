@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 import { Avatar } from '@/components/ui/Avatar'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -201,7 +202,7 @@ export function Profile() {
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 aria-invalid={Boolean(pwErrors.current)}
               />
-              {pwErrors.current ? <span className="text-[11px] text-salis-orange">{pwErrors.current}</span> : null}
+              {pwErrors.current ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.current}</span> : null}
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="m-new-pw" className="font-action text-xs font-medium text-body">{t('New Password')}</label>
@@ -213,7 +214,7 @@ export function Profile() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 aria-invalid={Boolean(pwErrors.next)}
               />
-              {pwErrors.next ? <span className="text-[11px] text-salis-orange">{pwErrors.next}</span> : null}
+              {pwErrors.next ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.next}</span> : null}
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="m-confirm-pw" className="font-action text-xs font-medium text-body">{t('Confirm Password')}</label>
@@ -225,7 +226,7 @@ export function Profile() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 aria-invalid={Boolean(pwErrors.confirm)}
               />
-              {pwErrors.confirm ? <span className="text-[11px] text-salis-orange">{pwErrors.confirm}</span> : null}
+              {pwErrors.confirm ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.confirm}</span> : null}
             </div>
           </div>
         </Card>
@@ -234,6 +235,8 @@ export function Profile() {
           <Icon name="Check" size={16} />
           {t('Save Changes')}
         </Button>
+
+        <DeleteAccountSection compact />
       </div>
     )
   }
@@ -286,7 +289,7 @@ export function Profile() {
               onChange={(e) => setCurrentPassword(e.target.value)}
               aria-invalid={Boolean(pwErrors.current)}
             />
-            {pwErrors.current ? <span className="text-[11px] text-salis-orange">{pwErrors.current}</span> : null}
+            {pwErrors.current ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.current}</span> : null}
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="new-pw" className="font-action text-xs font-medium text-body">{t('New Password')}</label>
@@ -298,7 +301,7 @@ export function Profile() {
               onChange={(e) => setNewPassword(e.target.value)}
               aria-invalid={Boolean(pwErrors.next)}
             />
-            {pwErrors.next ? <span className="text-[11px] text-salis-orange">{pwErrors.next}</span> : null}
+            {pwErrors.next ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.next}</span> : null}
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="confirm-pw" className="font-action text-xs font-medium text-body">{t('Confirm Password')}</label>
@@ -310,7 +313,7 @@ export function Profile() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               aria-invalid={Boolean(pwErrors.confirm)}
             />
-            {pwErrors.confirm ? <span className="text-[11px] text-salis-orange">{pwErrors.confirm}</span> : null}
+            {pwErrors.confirm ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.confirm}</span> : null}
           </div>
         </div>
       </Card>
@@ -319,6 +322,8 @@ export function Profile() {
         <Icon name="Check" size={16} />
         {t('Save Changes')}
       </Button>
+
+      <DeleteAccountSection />
     </div>
   )
 }

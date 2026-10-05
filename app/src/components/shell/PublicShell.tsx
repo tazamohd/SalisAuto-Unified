@@ -63,7 +63,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
   }, [pathname])
 
   return (
-    <div className="flex min-h-viewport flex-col bg-page font-ui">
+    <div data-shell="public" className="flex min-h-viewport flex-col bg-page font-ui">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg bg-salis-blue px-5 py-2.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-salis-blue focus:ring-offset-2"
@@ -95,6 +95,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         {!isMobile ? (
           <nav
             aria-label={t('Main navigation')}
+            data-shell-nav="inline"
             className="flex flex-1 items-center justify-center gap-6"
           >
             {NAV_LINKS.map((link) => (
@@ -200,7 +201,9 @@ export function PublicShell({ children }: { children: ReactNode }) {
         </nav>
       ) : null}
 
-      <main id="main-content" className="flex-1">
+      {/* Focusable (not tabbable) so the skip link actually moves focus here;
+          without it focus stays on <body> and the next Tab restarts the header. */}
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
 

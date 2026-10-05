@@ -1,0 +1,19 @@
+SALIS AUTO runs an automotive workshop from the phone in your pocket — in Arabic or English, with the whole layout mirrored for Arabic.
+
+FOR THE WORKSHOP TEAM
+• Job cards: open a job, assign a technician, and follow it from the bay to delivery.
+• Appointments: see the day's bookings and who is working on what.
+• Estimates and invoices: build an estimate, send it for the customer's approval, and issue a VAT invoice from the finished job.
+• Parts and inventory: stock levels, movements and purchase orders.
+• Customers and vehicles: every visit and every vehicle in one history.
+• Inspections: attach photos and video of what the technician found.
+• Notifications: alerts about jobs, appointments, invoices and stock, once you allow them. The alert says what kind of update it is, never its details — those open inside the app after you sign in.
+
+FOR CUSTOMERS
+• Book a service, follow your car's progress and see your workshop history.
+
+BUILT FOR SAUDI WORKSHOPS
+• Arabic first, English throughout.
+• Each person sees only what their role allows, and every change is recorded in an audit trail.
+
+SALIS AUTO is used with a workshop account. Sign in with the account your workshop gave you.

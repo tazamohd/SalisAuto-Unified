@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { EmptyState, ErrorState, ReadOnlyNotice } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type {
   TechnicianProfileInput,
@@ -121,7 +121,7 @@ export function ContactForm({
   return (
     <Card className="rounded-2xl p-6 shadow-sm">
       <div className="mb-4 flex items-center gap-2">
-        <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange" aria-hidden>
+        <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange-ink" aria-hidden>
           <Icon name="Phone" size={16} />
         </span>
         <h2 className="text-sm font-semibold text-heading">{t('Contact & emergency contact')}</h2>
@@ -150,7 +150,7 @@ export function ContactForm({
           />
         </Row>
         {failure && !['phone', 'emergencyContactName', 'emergencyContactPhone'].includes(failure.field ?? '') ? (
-          <p role="alert" className="text-[13px] font-medium text-salis-orange">{failure.message}</p>
+          <p role="alert" className="text-[13px] font-medium text-salis-orange-ink">{failure.message}</p>
         ) : null}
         {saved && !failure ? (
           <p role="status" className="text-[13px] font-medium text-salis-blue">{t('Saved')}</p>
@@ -171,26 +171,29 @@ function Row({ id, label, error, children }: { id: string; label: string; error:
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-[12.5px] font-semibold text-heading">{label}</label>
       {children}
-      {error ? <p role="alert" className="text-[12.5px] font-medium text-salis-orange">{error}</p> : null}
+      {error ? <p role="alert" className="text-[12.5px] font-medium text-salis-orange-ink">{error}</p> : null}
     </div>
   )
 }
 
 /** The last few punches — the technician's own, by RLS — as a small strip.
- *  Worked minutes only for closed shifts; an open one says so. */
+ *  Worked minutes only for closed shifts; an open one says so.
+ *
+ *  The read has its own states: a failed read is not "no time entries" (that
+ *  would tell a technician their shifts are missing), so it shows an error with
+ *  a retry, and the screen supplies what an answered, empty read says. */
 export function AttendanceStrip({
   rows,
   loading,
-  error = null,
+  error,
   onRetry,
+  empty,
 }: {
   rows: readonly TimeClockEntryRow[]
   loading: boolean
-  /** A failed read. Without this branch the strip said "No time entries
-   *  recorded" — a claim about the technician's attendance the screen could
-   *  not make, since it never got an answer (A6 minor). */
-  error?: Error | null
-  onRetry?: () => void
+  error: boolean
+  onRetry: () => void
+  empty: ReactNode
 }) {
   const { t } = usePreferences()
   const counted = rows.filter((r) => r.status !== 'voided')
@@ -202,14 +205,12 @@ export function AttendanceStrip({
         </span>
         <h2 className="text-sm font-semibold text-heading">{t('Recent attendance')}</h2>
       </div>
-      {loading ? null : error ? (
-        <ErrorState
-          title={t('Attendance could not be loaded')}
-          description={error.message}
-          onRetry={() => onRetry?.()}
-        />
+      {loading ? (
+        <Loading inline label="Loading attendance..." />
+      ) : error ? (
+        <ErrorState title={t('Attendance could not be loaded')} onRetry={onRetry} />
       ) : counted.length === 0 ? (
-        <p className="text-[13px] text-muted">{t('No time entries recorded')}</p>
+        empty
       ) : (
         <ul className="flex flex-col gap-1.5">
           {counted.map((r) => (

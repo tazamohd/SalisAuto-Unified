@@ -46,8 +46,8 @@ const PRIORITY_LABEL: Record<string, string> = {
 const PRIORITY_STYLES: Record<string, { bg: string; fg: string }> = {
   low: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   medium: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  high: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-  urgent: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  high: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+  urgent: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
 }
 
 export function TaskManagement() {

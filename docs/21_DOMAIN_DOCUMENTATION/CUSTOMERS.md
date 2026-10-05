@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 29 API endpoints and 2 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 20 API endpoints and 2 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -58,32 +58,23 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customer/ltv` | customers:v | generated | — | 1 |
-| POST | `/api/v1/customer/ltv` | customers:c | generated | — | 1 |
-| DELETE | `/api/v1/customer/ltv/:id` | customers:d | generated | — | **0** |
-| GET | `/api/v1/customer/ltv/:id` | customers:v | generated | — | **0** |
-| PATCH | `/api/v1/customer/ltv/:id` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customer/ltv/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/customer/ltv/bulk-delete` | customers:d | generated | — | **0** |
-| POST | `/api/v1/customer/ltv/bulk-update` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customer/ltv/export` | customers:x | generated | — | **0** |
-| GET | `/api/v1/customers` | customers:v | generated | — | 19 |
-| POST | `/api/v1/customers` | customers:c | generated | — | 18 |
+| GET | `/api/v1/customers` | customers:v | generated | — | 21 |
+| POST | `/api/v1/customers` | customers:c | generated | — | 20 |
 | DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 6 |
-| GET | `/api/v1/customers/:id` | customers:v | generated | — | 8 |
-| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 4 |
+| GET | `/api/v1/customers/:id` | customers:v | generated | — | 9 |
+| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 5 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 1 |
+| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 2 |
 | POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 2 |
-| POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | 1 |
-| GET | `/api/v1/customers/export` | customers:x | generated | — | 8 |
+| POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | 2 |
+| GET | `/api/v1/customers/export` | customers:x | generated | — | 9 |
 | GET | `/api/v1/fleets` | customers:v | generated | — | 3 |
-| POST | `/api/v1/fleets` | customers:c | generated | — | 2 |
+| POST | `/api/v1/fleets` | customers:c | generated | — | 4 |
 | DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | **0** |
 | GET | `/api/v1/fleets/:id` | customers:v | generated | — | **0** |
 | PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | 1 |
 | GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | **0** |
-| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 2 |
+| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 3 |
 | POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | **0** |
 | POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | **0** |
 | GET | `/api/v1/fleets/export` | customers:x | generated | — | **0** |
@@ -120,11 +111,10 @@ stateDiagram-v2
 | D-CustomerFeedback | `/customer-feedback` | app | yes | yes | yes | yes | verified | yes |
 | D-Customers | `/customers` | app | yes | yes | yes | yes | verified | yes |
 | F-004 | `/customers-list` | app | yes | yes | yes | yes | verified | yes |
-| F-011 | `/customer-ltv-analysis` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **14 of 29 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **7 of 20 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

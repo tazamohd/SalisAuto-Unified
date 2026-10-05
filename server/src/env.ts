@@ -156,6 +156,14 @@ const schema = z.object({
    *  Same rules as `MEDIA_STORAGE_DIR`: relative to the server package root,
    *  gitignored under `var/`, a persistent volume in a real deployment. */
   DOCUMENT_STORAGE_DIR: z.string().default('var/documents'),
+  /** Where approval links point. The route appends `?token=…` to this base so
+   *  a deployment behind a different origin (or a feature-flagged rewrite)
+   *  does not have to recompile. Defaults to a sensible dev-time target on the
+   *  customer-portal route. */
+  APPROVAL_LINK_URL_BASE: z
+    .string()
+    .url()
+    .default('http://localhost:5173/estimate-approval'),
 })
 
 /** `PUBLIC_LEAD_ORG_ID` is optional in the schema but always resolved by

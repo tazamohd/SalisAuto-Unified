@@ -199,17 +199,6 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
    *  the acknowledgement is coherent) and one partial draft (Ahmed). */
   performanceReviews: 2,
   /* ── end pack U ── */
-  /* ── NS3 pack V: automated reorder rules (F-056, F-060) ──
-   * No design fixture — the prototype had no reorder-rule table. Four rules
-   * against the seeded parts: two below their thresholds (`triggered`) and
-   * two above (`active`), so the screen has both sides of the comparison. */
-  automatedReordering: 4,
-  /* ── end pack V ── */
-  /** F-070 Vendor Supplier Portal — a read-only view over the same `suppliers`
-   *  table the procurement seed fills. The two seeded suppliers are exactly
-   *  what the portal serves, so they are declared here as well as under
-   *  `suppliers` above (the collections are different keys over one table). */
-  vendorSupplierPortal: 2,
 }
 
 /** Which warehouse zone each seeded part is racked in (BLK-004), by SKU.
@@ -633,7 +622,6 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     })
   })
   await tx.insert(s.parts).values(partRows)
-  const partIdBySku = new Map(partRows.map((p) => [p.sku, p.id]))
 
   await tx.insert(s.technicians).values(
     T.TECHS.map((t) =>
@@ -784,24 +772,32 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
    * `GET /reports/technician-leaderboard` — which reaches the technician
    * through `customer_feedback.job_card_id` → `job_cards.assigned_tech_id` —
    * could only ever report "no rated jobs". A customer with no job card keeps a
-   * null, rather than being attached to somebody else's work. */
+   * null, rather than being attached to somebody else's work.
+   *
+   * BLK-013 wave 2 (pack AE): each row also names its customer by id, by the
+   * same join. `r_self` shows a customer the feedback whose `customer_id` is
+   * theirs, so a review carrying only a name was invisible to its own author
+   * in the customer portal's Reviews & Chat. */
   await tx.insert(s.customerFeedback).values([
     row({
       rating: 5,
       comment: 'Excellent service, my car was ready ahead of schedule.',
       customerName: 'Ahmed Al-Rashid',
+      customerId: customerIdFor('Ahmed Al-Rashid'),
       jobCardId: jobIdByCustomer.get('Ahmed Al-Rashid') ?? null,
     }),
     row({
       rating: 4,
       comment: 'Friendly staff and clear pricing. Waiting area could be better.',
       customerName: 'Layla Al-Sulaiman',
+      customerId: customerIdFor('Layla Al-Sulaiman'),
       jobCardId: jobIdByCustomer.get('Layla Al-Sulaiman') ?? null,
     }),
     row({
       rating: 5,
       comment: 'Diagnostics were thorough and the estimate was honest.',
       customerName: 'Fahad Al-Qahtani',
+      customerId: customerIdFor('Fahad Al-Qahtani'),
       jobCardId: jobIdByCustomer.get('Fahad Al-Qahtani') ?? null,
     }),
   ])
@@ -1698,65 +1694,6 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     poLineDefs.map((line, index) => row({ purchaseOrderId: purchaseOrder.id, sort: index, ...line })),
   )
 
-  /* ── NS3 pack V: automated reorder rules (F-056, F-060) ─────────────────
-   * No design fixture — the prototype had no reorder-rule table. Four rules
-   * against the seeded parts, chosen so the screen has both sides of the
-   * threshold to show: BP-FR-220 (18 on hand, reorder at 25) and SP-SET-04
-   * (12 on hand, reorder at 20) sit below their thresholds and are marked
-   * `triggered`; OF-TY-118 and AF-UN-002 sit above and stay `active`. The
-   * suppliers are the two seeded procurement suppliers, so every
-   * `supplierId` resolves. Declared in SEED_COHERENCE_EXTRAS. */
-  const reorderRuleDefs = [
-    {
-      sku: 'BP-FR-220',
-      reorderAt: 25,
-      orderQty: 40,
-      supplier: aljazira,
-      status: 'triggered' as const,
-      notes: 'Front brake pads below reorder point; PO-0001 already receiving.',
-    },
-    {
-      sku: 'SP-SET-04',
-      reorderAt: 20,
-      orderQty: 12,
-      supplier: gulfSpare,
-      status: 'triggered' as const,
-      notes: 'Spark plug set below reorder point.',
-    },
-    {
-      sku: 'OF-TY-118',
-      reorderAt: 40,
-      orderQty: 60,
-      supplier: aljazira,
-      status: 'active' as const,
-      notes: null,
-    },
-    {
-      sku: 'AF-UN-002',
-      reorderAt: 30,
-      orderQty: 24,
-      supplier: gulfSpare,
-      status: 'active' as const,
-      notes: null,
-    },
-  ]
-  await tx.insert(s.reorderRules).values(
-    reorderRuleDefs.map((def) => {
-      const part = T.PARTS.find((p) => p.sku === def.sku)!
-      return row({
-        partId: partIdBySku.get(def.sku)!,
-        partSku: def.sku,
-        partName: part.name,
-        reorderAt: def.reorderAt,
-        orderQty: def.orderQty,
-        supplierId: def.supplier.id,
-        supplierName: def.supplier.name,
-        status: def.status,
-        notes: def.notes,
-      })
-    }),
-  )
-  /* ── end pack V ── */
 
   /* ------------------------------------------------------- equipment warranties (BLK-004)
    * Cover on the shop's own tools and fixed assets — a lift, a scanner, a
@@ -2354,6 +2291,32 @@ export async function seedAll(tx: Tx): Promise<void> {
       .set({ customerId: customer.id })
       .where(and(eq(s.users.orgId, SEED.orgId), eq(s.users.email, demo.email)))
   }
+
+  /* The two portal links 0032 added (BLK-013 wave 2, pack AE), written after
+   * `seed()` for the same reason as the customer link above: the rows they
+   * point at do not exist until it has run.
+   *
+   * - The supplier demo login *is* Al Jazira Auto Parts (SUP-0001), the vendor
+   *   the seeded purchase order is raised against and the network member that
+   *   quotes. Unlinked, `app_supplier()` is NULL and the supplier portal is
+   *   empty — which is what an unlinked supplier login should see.
+   * - The demo technician (Saeed Al-Zahrani) is also an employee in the seeded
+   *   HR roster; linking that record to his login is what lets his time clock
+   *   read and write his own timesheets through `r_own`, without `hr`. */
+  const [aljaziraSupplier] = await tx
+    .select({ id: s.suppliers.id })
+    .from(s.suppliers)
+    .where(and(eq(s.suppliers.orgId, SEED.orgId), eq(s.suppliers.code, 'SUP-0001')))
+    .limit(1)
+  if (!aljaziraSupplier) throw new Error('the seed creates no SUP-0001 for the supplier login to be')
+  await tx
+    .update(s.users)
+    .set({ supplierId: aljaziraSupplier.id })
+    .where(and(eq(s.users.orgId, SEED.orgId), eq(s.users.email, 'supplier@aljazira.sa')))
+  await tx
+    .update(s.employees)
+    .set({ userId: SEED.techUserId })
+    .where(and(eq(s.employees.orgId, SEED.orgId), eq(s.employees.name, 'Saeed Al-Zahrani')))
 
   /* A minimal neighbour: enough rows for a cross-tenant read to have something
    * real to be refused. */

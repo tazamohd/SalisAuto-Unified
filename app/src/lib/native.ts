@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { App as CapacitorApp, type BackButtonListenerEvent } from '@capacitor/app'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import { Keyboard, type KeyboardInfo } from '@capacitor/keyboard'
+import { PushNotifications } from '@capacitor/push-notifications'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import type { Theme } from '@/data/types'
@@ -173,3 +174,79 @@ export const listenKeyboardHide = (handler: () => void): Unsubscribe =>
 /** Close the app. Only ever called for a back press with nothing left to pop —
  *  which is what Android users expect from back on a root screen. */
 export const exitApp = (): void => onNative(() => CapacitorApp.exitApp())
+
+// ── Push notifications ──────────────────────────────────────────────────────
+
+/** Where the OS permission stands. `unsupported` off native, and when the
+ *  plugin cannot answer — which is treated like "not now", never like
+ *  "granted". */
+export type PushPermission = 'granted' | 'denied' | 'prompt' | 'unsupported'
+
+const toPermission = (receive: string): PushPermission =>
+  receive === 'granted' ? 'granted' : receive === 'denied' ? 'denied' : 'prompt'
+
+export async function pushPermission(): Promise<PushPermission> {
+  if (!isNative()) return 'unsupported'
+  try {
+    return toPermission((await PushNotifications.checkPermissions()).receive)
+  } catch {
+    return 'unsupported'
+  }
+}
+
+/** Shows the OS permission dialog. Only ever called from the in-app opt-in's
+ *  "allow" button — iOS shows its dialog once per install, so spending it
+ *  before the user has read what it is for would lose it for good. */
+export async function requestPushPermission(): Promise<PushPermission> {
+  if (!isNative()) return 'unsupported'
+  try {
+    return toPermission((await PushNotifications.requestPermissions()).receive)
+  } catch {
+    return 'unsupported'
+  }
+}
+
+/** Registers with APNs (iOS) or FCM (Android) and resolves the device token,
+ *  or `null` if registration failed or did not answer within `timeoutMs`.
+ *
+ *  The token arrives on a `registration` event rather than from `register()`
+ *  itself, so the listeners go on first and come off again whichever way it
+ *  ends. */
+export function registerForPush(timeoutMs = 15_000): Promise<string | null> {
+  if (!isNative()) return Promise.resolve(null)
+  return new Promise((resolve) => {
+    let done = false
+    let handles: Array<{ remove: () => Promise<void> }> = []
+    const finish = (value: string | null) => {
+      if (done) return
+      done = true
+      clearTimeout(timer)
+      for (const handle of handles) void handle.remove().catch(() => {})
+      resolve(value)
+    }
+    const timer = setTimeout(() => finish(null), timeoutMs)
+    Promise.all([
+      PushNotifications.addListener('registration', (token) => finish(token.value)),
+      PushNotifications.addListener('registrationError', () => finish(null)),
+    ])
+      .then((added) => {
+        handles = added
+        if (done) for (const handle of added) void handle.remove().catch(() => {})
+        return PushNotifications.register()
+      })
+      .catch(() => finish(null))
+  })
+}
+
+/** Stop receiving on this device. The server row is removed separately — see
+ *  `lib/push.ts`. */
+export const unregisterPushDevice = (): void => onNative(() => PushNotifications.unregister())
+
+/** A push was tapped. `data` is the payload's data map — a notification id and
+ *  a category, nothing else (`server/src/notify/templates.ts`). */
+export const listenPushTap = (handler: (data: Record<string, unknown>) => void): Unsubscribe =>
+  listen(() =>
+    PushNotifications.addListener('pushNotificationActionPerformed', (action) =>
+      handler((action.notification.data ?? {}) as Record<string, unknown>)
+    )
+  )

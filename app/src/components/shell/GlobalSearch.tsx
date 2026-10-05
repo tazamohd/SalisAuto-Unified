@@ -474,7 +474,7 @@ export function GlobalSearchPalette({
               <Icon name="X" size={16} />
             </button>
           ) : (
-            <kbd className="flex-shrink-0 rounded border border-border bg-inset px-1.5 py-0.5 font-mono text-[11px] text-faint">
+            <kbd className="flex-shrink-0 rounded border border-border bg-inset px-1.5 py-0.5 font-mono text-[11px] text-muted">
               ESC
             </kbd>
           )}
@@ -505,7 +505,7 @@ export function GlobalSearchPalette({
             <div className="flex flex-col items-center gap-2 px-5 py-12 text-center">
               <Icon name="SearchX" size={36} className="text-muted" />
               <p className="m-0 text-sm text-muted">{t('No results found')}</p>
-              <p className="m-0 text-xs text-faint">
+              <p className="m-0 text-xs text-muted">
                 {t('Try a different search term')}
               </p>
             </div>
@@ -552,7 +552,7 @@ export function GlobalSearchPalette({
                         {result.secondary}
                       </p>
                     </div>
-                    <span className="flex-shrink-0 text-[11px] text-faint">
+                    <span className="flex-shrink-0 text-[11px] text-muted">
                       {t(result.category)}
                     </span>
                   </button>
@@ -566,7 +566,7 @@ export function GlobalSearchPalette({
             <div className="flex flex-col items-center gap-2 px-5 py-12 text-center">
               <Icon name="Search" size={36} className="text-muted" />
               <p className="m-0 text-sm text-muted">{t('Search across all entities')}</p>
-              <p className="m-0 text-xs text-faint">
+              <p className="m-0 text-xs text-muted">
                 {t('Search customers, vehicles, parts...')}
               </p>
             </div>
@@ -576,19 +576,19 @@ export function GlobalSearchPalette({
         {/* ── Footer with keyboard hints ───────────────────────────────── */}
         {!isMobile ? (
           <div className="flex items-center gap-4 border-0 border-t border-solid border-border px-4 py-2">
-            <span className="flex items-center gap-1 text-[11px] text-faint">
+            <span className="flex items-center gap-1 text-[11px] text-muted">
               <kbd className="rounded border border-border bg-inset px-1.5 py-px font-mono text-[10px] text-muted">
                 &uarr;&darr;
               </kbd>
               {t('Navigate')}
             </span>
-            <span className="flex items-center gap-1 text-[11px] text-faint">
+            <span className="flex items-center gap-1 text-[11px] text-muted">
               <kbd className="rounded border border-border bg-inset px-1.5 py-px font-mono text-[10px] text-muted">
                 &crarr;
               </kbd>
               {t('Open')}
             </span>
-            <span className="flex items-center gap-1 text-[11px] text-faint">
+            <span className="flex items-center gap-1 text-[11px] text-muted">
               <kbd className="rounded border border-border bg-inset px-1.5 py-px font-mono text-[10px] text-muted">
                 ESC
               </kbd>

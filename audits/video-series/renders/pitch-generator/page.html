@@ -1,0 +1,326 @@
+<title>SALIS AUTO Pitch Animatic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --navy: #0B1F3B; --deep: #07152A; --card: #0F2747; --raised: #1E3A5F; --line: #173963;
+    --blue: #0A5ED7; --blue-hover: #0952C0; --bright: #0BB3FF; --orange: #F97316;
+    --ink: #FFFFFF; --body: #E6EAF0; --muted: #9BA4B0;
+    --f-head: Montserrat, Inter, "Segoe UI", sans-serif;
+    --f-body: Inter, "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
+    --f-ar: "Noto Sans Arabic", "Segoe UI", sans-serif;
+    --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  }
+  html, body { background: var(--deep); }
+  body { color: var(--body); font: 15px/1.55 var(--f-body); padding: 0 20px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding-block: 36px 64px; display: grid; gap: 28px; }
+  header { display: grid; gap: 10px; }
+  .eyebrow { font: 600 12px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .eyebrow::before { content: ""; width: 28px; height: 4px; background: var(--orange); border-radius: 2px; }
+  h1 { margin: 0; font: 800 clamp(30px, 4.4vw, 50px)/1.05 var(--f-head); color: var(--ink); letter-spacing: -.02em; text-wrap: balance; }
+  h1 span { color: var(--bright); }
+  .lede { margin: 0; max-width: 68ch; color: var(--muted); }
+  .lede b { color: var(--body); font-weight: 600; }
+
+  .player { background: var(--navy); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 14px; box-shadow: 0 30px 80px -40px rgba(10,94,215,.55); }
+  .stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 10px; overflow: hidden; background: #000; }
+  .stage canvas { width: 100%; height: 100%; display: block; }
+  .bigplay { position: absolute; inset: 0; display: grid; place-items: center; background: transparent; border: 0; cursor: pointer; }
+  .bigplay span { width: 88px; height: 88px; border-radius: 50%; background: rgba(10,94,215,.92); display: grid; place-items: center; box-shadow: 0 0 0 10px rgba(10,94,215,.22); transition: transform .2s; }
+  .bigplay:hover span, .bigplay:focus-visible span { transform: scale(1.06); }
+  .bigplay svg { width: 34px; height: 34px; fill: #fff; margin-inline-start: 6px; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  .btn { font: 600 14px/1 var(--f-body); color: var(--ink); background: var(--raised); border: 1px solid transparent; border-radius: 10px; padding: 10px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+  .btn:hover { background: #26466f; }
+  .btn:focus-visible, .seg button:focus-visible, .chip:focus-visible, .panel:focus-visible { outline: 2px solid var(--bright); outline-offset: 2px; }
+  .btn.primary { background: var(--blue); min-width: 96px; justify-content: center; }
+  .btn.primary:hover { background: var(--blue-hover); }
+  .btn svg { width: 14px; height: 14px; fill: currentColor; }
+  .time { font: 500 14px/1 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .time b { color: var(--ink); font-weight: 700; }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { font: 600 13px/1 var(--f-body); color: var(--muted); background: transparent; border: 0; border-radius: 7px; padding: 8px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
+  .seg button:lang(ar) { font-family: var(--f-ar); }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+  .toggle input { accent-color: var(--blue); width: 16px; height: 16px; }
+
+  .timeline { position: relative; display: flex; gap: 3px; height: 40px; touch-action: none; cursor: pointer; }
+  .chip { flex: var(--d) 1 0; min-width: 0; border: 0; border-radius: 6px; background: var(--card); color: var(--muted); font: 700 12px/1 var(--f-mono); cursor: pointer; padding: 0; position: relative; overflow: hidden; }
+  .chip::after { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; background: var(--blue); transform-origin: left; transform: scaleX(var(--p, 0)); }
+  .chip.on { background: #12356A; color: var(--ink); }
+  .chip.done::after { transform: scaleX(1); background: var(--line); }
+  .chip.on::after { background: var(--orange); }
+
+  .detail { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; }
+  .detail > div { background: var(--navy); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 12px; align-content: start; }
+  .k { font: 700 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .scene-no { font: 800 26px/1.1 var(--f-head); color: var(--ink); display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .scene-no small { font: 600 13px/1 var(--f-mono); color: var(--orange); letter-spacing: .08em; }
+  .tc { font: 500 13px/1 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .detail p { margin: 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pair > div { display: grid; gap: 6px; align-content: start; }
+  .ar { font-family: var(--f-ar); direction: rtl; text-align: right; line-height: 1.8; }
+  .onscreen { font: 700 17px/1.4 var(--f-head); color: var(--ink); }
+  .onscreen.ar { font: 700 17px/1.7 var(--f-ar); }
+  .vo { color: var(--body); }
+
+  h2 { margin: 0; font: 800 24px/1.2 var(--f-head); color: var(--ink); }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .section-head p { margin: 0; color: var(--muted); font-size: 14px; }
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .panel { text-align: start; background: var(--navy); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: grid; gap: 10px; cursor: pointer; color: inherit; font: inherit; }
+  .panel:hover { border-color: #2b5a92; }
+  .panel.on { border-color: var(--orange); }
+  .panel canvas { width: 100%; aspect-ratio: 16 / 9; height: auto; border-radius: 8px; display: block; background: var(--deep); }
+  .panel .meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; padding-inline: 4px; }
+  .panel .meta b { font: 700 13px/1 var(--f-mono); color: var(--ink); letter-spacing: .04em; }
+  .panel .meta span { font: 500 12px/1 var(--f-mono); color: var(--muted); }
+  .panel .cap { padding-inline: 4px; padding-bottom: 4px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+  .films { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .film { background: var(--navy); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+  .film video { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; display: block; }
+  .film video.tall { aspect-ratio: 9 / 16; width: auto; max-width: 100%; max-height: 70vh; margin-inline: auto; }
+  .film b { font: 700 14px/1.3 var(--f-body); color: var(--ink); padding-inline: 4px; }
+  .film span { font: 500 12px/1.3 var(--f-mono); color: var(--muted); padding-inline: 4px; padding-bottom: 4px; }
+  .note { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; max-width: 90ch; }
+
+  [hidden] { display: none !important; }
+  @media (max-width: 900px) { .detail { grid-template-columns: 1fr; } .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .board, .films, .pair { grid-template-columns: 1fr; } .chip { font-size: 0; } .player { padding: 8px; } .spacer { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .bigplay span { transition: none; } }
+
+  /* capture mode: the bare 1920×1080 frame for the video renderer */
+  body.capture { padding: 0; margin: 0; background: #000; overflow: hidden; }
+  body.capture .wrap > :not(.player), body.capture .player > :not(.stage), body.capture .bigplay { display: none !important; }
+  body.capture .wrap { padding: 0; max-width: none; display: block; }
+  body.capture .player { padding: 0; border: 0; border-radius: 0; background: #000; box-shadow: none; }
+  body.capture .stage { width: 1920px; height: 1080px; max-width: none; border-radius: 0; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">SALIS AUTO · Investor pitch film · v1.1 animatic</div>
+    <h1>The pitch, <span>scene by scene</span></h1>
+    <p class="lede">Twelve scenes from the script &amp; storyboard, animated in the SALIS AUTO identity and timed to a neural read of the voiceover. Switch between the <b>command-deck</b> look and a <b>whiteboard</b> draw-on, and between <b>English</b> and <b>Arabic</b> (right-to-left layouts, Western numerals).</p>
+  </header>
+
+  <section class="player" aria-label="Animatic player">
+    <div class="stage">
+      <canvas id="cv" width="1920" height="1080" aria-label="Animatic frame"></canvas>
+      <button class="bigplay" id="bigplay" aria-label="Play animatic"><span><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></button>
+    </div>
+    <div class="bar">
+      <button class="btn primary" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="playIcon"><path d="M6 4l14 8-14 8z"/></svg><span id="playLbl">Play</span></button>
+      <button class="btn" id="restart" aria-label="Restart from the first scene"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>Restart</button>
+      <span class="time" id="time"><b>00:00.0</b> / 01:30.0</span>
+      <span class="spacer"></span>
+      <div class="seg" role="group" aria-label="Look">
+        <button id="look-brand" aria-pressed="true">Command deck</button>
+        <button id="look-wb" aria-pressed="false">Whiteboard</button>
+      </div>
+      <div class="seg" role="group" aria-label="Language">
+        <button id="lang-en" aria-pressed="true">EN</button>
+        <button id="lang-ar" aria-pressed="false" lang="ar">عربي</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="caps" checked> Captions</label>
+      <label class="toggle"><input type="checkbox" id="sound" checked> Voiceover</label>
+    </div>
+    <div class="timeline" id="timeline" role="group" aria-label="Scenes"></div>
+  </section>
+
+  <section class="detail" aria-live="polite">
+    <div>
+      <span class="k">Scene</span>
+      <div class="scene-no"><span id="d-no">01</span><small id="d-tag">HOOK · PROBLEM</small></div>
+      <span class="tc" id="d-tc">0:00.0 – 0:07.0 · 7.0 s</span>
+      <span class="k">Visual &amp; motion</span>
+      <p id="d-visual"></p>
+    </div>
+    <div>
+      <div class="pair">
+        <div><span class="k">On-screen · EN</span><p class="onscreen" id="d-os-en"></p></div>
+        <div><span class="k">On-screen · AR</span><p class="onscreen ar" id="d-os-ar" lang="ar" dir="rtl"></p></div>
+      </div>
+      <div class="pair">
+        <div><span class="k">Voiceover · EN</span><p class="vo" id="d-vo-en"></p></div>
+        <div><span class="k">Voiceover · AR</span><p class="vo ar" id="d-vo-ar" lang="ar" dir="rtl"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:grid;gap:14px">
+    <div class="section-head"><h2>Storyboard</h2><p>Key frame per scene in the current look and language. Select one to jump there.</p></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section style="display:grid;gap:14px" id="filmsSec" hidden>
+    <div class="section-head"><h2>Rendered films</h2><p>1920×1080 · 30 fps · H.264 with voiceover and music bed.</p></div>
+    <div class="films" id="films"></div>
+  </section>
+
+  <p class="note">Market figures from cited third-party research (psmarketresearch.com, arabwheels.sa, businessresearchinsights.com, zatca.gov.sa). Company financial and fund-raising figures are illustrative and subject to management confirmation. Voiceover is a neural text-to-speech guide track (en-US Andrew, ar-SA Hamed) for timing, not the final read. Confidential — for discussion purposes only.</p>
+</div>
+
+<script>
+__RENDER__
+</script>
+<script>
+(async function () {
+  const DATA = __DATA__;
+  const TIMING = __TIMING__;
+  const LOGOS = __LOGOS__;
+  const FILMS = __FILMS__;
+  const SOCIAL = __SOCIAL__;
+  const q = new URLSearchParams(location.search);
+  const capture = q.has('capture');
+  const $ = id => document.getElementById(id);
+  const cv = $('cv');
+  let lang = q.get('lang') === 'ar' ? 'ar' : 'en', style = q.get('style') === 'wb' ? 'wb' : 'brand';
+  try { if (!capture) { lang = localStorage.getItem('salis-anim-lang') || lang; style = localStorage.getItem('salis-anim-style') || style; } } catch (e) {}
+  const social = capture && q.has('social') && SOCIAL;               // the 9:16 cutdown renders from the same page
+  if (social) { cv.width = 1080; cv.height = 1920; }
+  SALIS.set({ lang, style, portrait: !!social, cut: social ? SOCIAL.cut : null });
+  await SALIS.init(cv, DATA, social ? SOCIAL.timing : TIMING, LOGOS);
+
+  if (capture) {
+    document.body.classList.add('capture');
+    window.renderAt = t => SALIS.renderFrame(t);
+    window.animTotal = SALIS.total();
+    SALIS.renderFrame(0); window.animReady = true; return;
+  }
+
+  // ---------- playback ----------
+  let t = 0, playing = false, last = 0, dragging = false;
+  const audio = new Audio(); audio.preload = 'auto';
+  let audioOk = false;
+  const setAudio = () => { audioOk = false; audio.src = `vo-${SALIS.state.lang}.mp3`; audio.load(); };
+  audio.addEventListener('canplay', () => { audioOk = true; });
+  audio.addEventListener('error', () => { audioOk = false; });
+  setAudio();
+  const useAudio = () => audioOk && $('sound').checked;
+  const fmt = s => { const m = Math.floor(s / 60), r = s - m * 60; return String(m).padStart(2, '0') + ':' + r.toFixed(1).padStart(4, '0'); };
+  const fmtShort = s => { const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + r.toFixed(1).padStart(4, '0'); };
+
+  function buildTimeline() {
+    const tl = $('timeline'); tl.innerHTML = '';
+    SALIS.durs().forEach((d, i) => {
+      const b = document.createElement('button'); b.className = 'chip'; b.style.setProperty('--d', d);
+      b.textContent = String(i + 1).padStart(2, '0'); b.setAttribute('aria-label', `Scene ${i + 1}: ${DATA.scenes[i].tag[0]}`);
+      b.addEventListener('click', e => { e.stopPropagation(); seek(TIMING[SALIS.state.lang].starts[i] + 0.01); });
+      tl.appendChild(b);
+    });
+  }
+  function seekFromPointer(e) {
+    const r = $('timeline').getBoundingClientRect(); seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * SALIS.total());
+  }
+  $('timeline').addEventListener('pointerdown', e => { dragging = true; $('timeline').setPointerCapture(e.pointerId); seekFromPointer(e); });
+  $('timeline').addEventListener('pointermove', e => { if (dragging) seekFromPointer(e); });
+  $('timeline').addEventListener('pointerup', () => { dragging = false; });
+
+  let shownScene = -1;
+  function paintUI() {
+    const tot = SALIS.total(), sc = SALIS.sceneAt(Math.min(t, tot - 0.001));
+    $('time').innerHTML = `<b>${fmt(t)}</b> / ${fmt(tot)}`;
+    [...$('timeline').children].forEach((c, i) => { c.classList.toggle('on', i === sc.i); c.classList.toggle('done', i < sc.i); c.style.setProperty('--p', i === sc.i ? (sc.t / sc.d).toFixed(3) : 0); });
+    if (sc.i !== shownScene) {
+      shownScene = sc.i; const s = DATA.scenes[sc.i];
+      $('d-no').textContent = String(sc.i + 1).padStart(2, '0'); $('d-tag').textContent = s.tag[0];
+      $('d-tc').textContent = `${fmtShort(sc.start)} – ${fmtShort(sc.start + sc.d)} · ${sc.d.toFixed(1)} s`;
+      $('d-visual').textContent = s.visual;
+      $('d-os-en').textContent = s.onscreen[0]; $('d-os-ar').textContent = s.onscreen[1];
+      $('d-vo-en').textContent = s.vo[0]; $('d-vo-ar').textContent = s.vo[1];
+      [...$('board').children].forEach((p, i) => p.classList.toggle('on', i === sc.i));
+    }
+  }
+  function draw() { SALIS.renderFrame(t); paintUI(); }
+  function seek(nt) {
+    t = Math.max(0, Math.min(nt, SALIS.total()));
+    if (useAudio()) { try { audio.currentTime = t; } catch (e) {} }
+    draw();
+  }
+  function setPlaying(p) {
+    playing = p; $('bigplay').hidden = p || t > 0;
+    $('playLbl').textContent = p ? 'Pause' : 'Play'; $('play').setAttribute('aria-label', p ? 'Pause' : 'Play');
+    $('playIcon').innerHTML = p ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M6 4l14 8-14 8z"/>';
+    if (p) {
+      if (t >= SALIS.total() - 0.05) t = 0;
+      if (useAudio()) { try { audio.currentTime = t; } catch (e) {} audio.play().catch(() => {}); }
+      last = performance.now(); requestAnimationFrame(tick);
+    } else { audio.pause(); }
+  }
+  function tick(now) {
+    if (!playing) return;
+    if (useAudio() && !audio.paused) t = audio.currentTime; else t += (now - last) / 1000;
+    last = now;
+    if (t >= SALIS.total()) { t = SALIS.total(); draw(); setPlaying(false); return; }
+    draw(); requestAnimationFrame(tick);
+  }
+  $('play').addEventListener('click', () => setPlaying(!playing));
+  $('bigplay').addEventListener('click', () => setPlaying(true));
+  $('restart').addEventListener('click', () => { seek(0); setPlaying(true); });
+  $('caps').addEventListener('change', e => { SALIS.set({ captions: e.target.checked }); draw(); renderBoard(); });
+  $('sound').addEventListener('change', e => { if (!e.target.checked) audio.pause(); else if (playing && audioOk) { audio.currentTime = t; audio.play().catch(() => {}); } });
+  document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); setPlaying(!playing); } });
+
+  function setLook(s) {
+    SALIS.set({ style: s }); try { localStorage.setItem('salis-anim-style', s); } catch (e) {}
+    $('look-brand').setAttribute('aria-pressed', s === 'brand'); $('look-wb').setAttribute('aria-pressed', s === 'wb');
+    draw(); renderBoard();
+  }
+  function setLang(l) {
+    const frac = t / SALIS.total();
+    SALIS.set({ lang: l }); try { localStorage.setItem('salis-anim-lang', l); } catch (e) {}
+    $('lang-en').setAttribute('aria-pressed', l === 'en'); $('lang-ar').setAttribute('aria-pressed', l === 'ar');
+    const wasPlaying = playing; if (playing) setPlaying(false);
+    setAudio(); buildTimeline(); shownScene = -1; t = frac * SALIS.total(); draw(); renderBoard();
+    if (wasPlaying) audio.addEventListener('canplay', () => setPlaying(true), { once: true });
+  }
+  $('look-brand').addEventListener('click', () => setLook('brand'));
+  $('look-wb').addEventListener('click', () => setLook('wb'));
+  $('lang-en').addEventListener('click', () => setLang('en'));
+  $('lang-ar').addEventListener('click', () => setLang('ar'));
+
+  // ---------- storyboard panels ----------
+  const off = document.createElement('canvas'); off.width = 1920; off.height = 1080;
+  function renderBoard() {
+    const board = $('board');
+    if (!board.children.length) {
+      DATA.scenes.forEach((s, i) => {
+        const p = document.createElement('button'); p.className = 'panel'; p.setAttribute('aria-label', `Jump to scene ${i + 1}`);
+        p.innerHTML = `<canvas width="480" height="270"></canvas><div class="meta"><b>${String(i + 1).padStart(2, '0')} · ${s.tag[0]}</b><span></span></div><div class="cap"></div>`;
+        p.addEventListener('click', () => { seek(TIMING[SALIS.state.lang].starts[i] + 0.01); document.querySelector('.player').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+        board.appendChild(p);
+      });
+    }
+    const main = SALIS.state.ctx; SALIS.set({ ctx: off.getContext('2d') });
+    const tm = TIMING[SALIS.state.lang];
+    [...board.children].forEach((p, i) => {
+      SALIS.renderFrame(tm.starts[i] + tm.durs[i] * 0.86);
+      const c = p.querySelector('canvas').getContext('2d'); c.drawImage(off, 0, 0, 480, 270);
+      p.querySelector('.meta span').textContent = tm.durs[i].toFixed(1) + ' s';
+      const os = DATA.scenes[i].onscreen[SALIS.state.lang === 'ar' ? 1 : 0];
+      const cap = p.querySelector('.cap'); cap.textContent = os; cap.dir = SALIS.state.lang === 'ar' ? 'rtl' : 'ltr'; cap.classList.toggle('ar', SALIS.state.lang === 'ar');
+    });
+    SALIS.set({ ctx: main });
+  }
+
+  // ---------- rendered films ----------
+  if (FILMS.length) {
+    $('filmsSec').hidden = false;
+    FILMS.forEach(f => { const d = document.createElement('div'); d.className = 'film'; d.innerHTML = `<video controls preload="metadata" src="${f.src}"${f.src.includes('social') ? ' class="tall"' : ''}></video><b>${f.title}</b><span>${f.meta}</span>`; $('films').appendChild(d); });
+  }
+
+  $('look-brand').setAttribute('aria-pressed', style === 'brand'); $('look-wb').setAttribute('aria-pressed', style === 'wb');
+  $('lang-en').setAttribute('aria-pressed', lang === 'en'); $('lang-ar').setAttribute('aria-pressed', lang === 'ar');
+  buildTimeline(); t = 0; SALIS.renderFrame(TIMING[lang].starts[3] + 4.5); paintUI(); renderBoard();
+  // Open on the reveal as the resting frame so the thumbnail shows the brand; playback starts from 0:00.
+  t = 0; SALIS.renderFrame(TIMING[lang].starts[3] + 4.5);
+})();
+</script>

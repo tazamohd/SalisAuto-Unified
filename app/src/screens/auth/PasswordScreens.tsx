@@ -115,7 +115,7 @@ export function ForgotPassword() {
               />
             </Field>
             {problem ? (
-              <p role="alert" className="text-xs text-salis-orange">
+              <p role="alert" className="text-xs text-salis-orange-ink">
                 {problem}
               </p>
             ) : null}
@@ -220,17 +220,17 @@ export function ResetPassword() {
             />
           </Field>
           {mismatch ? (
-            <p role="alert" className="text-xs text-salis-orange">
+            <p role="alert" className="text-xs text-salis-orange-ink">
               {t('Passwords do not match')}
             </p>
           ) : null}
           {submitted && tooShort ? (
-            <p role="alert" className="text-xs text-salis-orange">
+            <p role="alert" className="text-xs text-salis-orange-ink">
               {`${t('Must be at least')} ${MIN_PASSWORD_LENGTH} ${t('characters')}`}
             </p>
           ) : null}
           {problem ? (
-            <p role="alert" className="text-xs text-salis-orange">
+            <p role="alert" className="text-xs text-salis-orange-ink">
               {problem}
             </p>
           ) : null}

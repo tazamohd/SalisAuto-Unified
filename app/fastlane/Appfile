@@ -1,0 +1,9 @@
+# The one identifier both stores know this app by. Set in capacitor.config.ts
+# and checked against both native projects by `npm run check-native`.
+app_identifier("com.salisauto.app") # App Store
+package_name("com.salisauto.app")   # Google Play
+
+# No account, team or key here. Store credentials come from the environment at
+# release time — see docs/22_PORTALS_CHANNELS/MOBILE_RELEASE.md §5:
+#   APP_STORE_CONNECT_API_KEY_PATH  (App Store Connect API key JSON)
+#   SUPPLY_JSON_KEY                 (Google Play service-account JSON)

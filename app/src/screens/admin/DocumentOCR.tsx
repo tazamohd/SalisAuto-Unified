@@ -28,8 +28,8 @@ const DOCUMENTS: OCRDocument[] = [
 
 const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
   Processed: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  Processing: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-  Failed: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  Processing: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+  Failed: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   Queued: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
 }
 

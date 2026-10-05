@@ -10,7 +10,7 @@
 
 # API — insurance
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05 · 60 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-03 · 60 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,17 +23,17 @@
 | GET | `/api/v1/insurance-claim-supplements/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/insurance-claim-supplements/export` | insurance:x | token | `insuranceClaimSupplements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/insurance-claims` | insurance:v | token | `insuranceClaims` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/insurance-claims` | insurance:c | token | — | — | 7 | `server/src/routes/insurance-claims.ts` |
-| GET | `/api/v1/insurance-claims/:id` | insurance:v | token | `insuranceClaims` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | token | — | — | 3 | `server/src/routes/insurance-claims.ts` |
+| POST | `/api/v1/insurance-claims` | insurance:c | token | — | — | 8 | `server/src/routes/insurance-claims.ts` |
+| GET | `/api/v1/insurance-claims/:id` | insurance:v | token | `insuranceClaims` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | token | — | — | 4 | `server/src/routes/insurance-claims.ts` |
 | POST | `/api/v1/insurance-claims/:id/authorize` | insurance:a | token | — | — | 1 | `server/src/routes/insurance-incidents.ts` |
 | GET | `/api/v1/insurance-claims/:id/case` | insurance:v | token | — | — | 1 | `server/src/routes/insurance-incidents.ts` |
 | POST | `/api/v1/insurance-claims/:id/events` | insurance:c | token | — | — | — | `server/src/routes/insurance-incidents.ts` |
 | GET | `/api/v1/insurance-claims/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/insurance-claims/:id/pay` | insurance:e | token | — | — | 2 | `server/src/routes/insurance-claims.ts` |
+| POST | `/api/v1/insurance-claims/:id/pay` | insurance:e | token | — | — | 3 | `server/src/routes/insurance-claims.ts` |
 | POST | `/api/v1/insurance-claims/:id/reject` | insurance:a | token | — | — | 2 | `server/src/routes/insurance-claims.ts` |
 | POST | `/api/v1/insurance-claims/:id/supplements` | insurance:c | token | — | — | 1 | `server/src/routes/insurance-incidents.ts` |
-| GET | `/api/v1/insurance-claims/export` | insurance:x | token | `insuranceClaims` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/insurance-claims/export` | insurance:x | token | `insuranceClaims` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/insurance-incident-parties` | insurance:v | token | `insuranceIncidentParties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/insurance-incident-parties/:id` | insurance:v | token | `insuranceIncidentParties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/insurance-incident-parties/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
@@ -46,10 +46,10 @@
 | GET | `/api/v1/insurance-incidents/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/insurance-incidents/:id/parties` | insurance:c | token | — | — | 1 | `server/src/routes/insurance-incidents.ts` |
 | GET | `/api/v1/insurance-incidents/export` | insurance:x | token | `insuranceIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/insurance-policies` | insurance:v | token | `insurancePolicies` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/insurance-policies/:id` | insurance:v | token | `insurancePolicies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/insurance-policies` | insurance:v | token | `insurancePolicies` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/insurance-policies/:id` | insurance:v | token | `insurancePolicies` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/insurance-policies/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/insurance-policies/export` | insurance:x | token | `insurancePolicies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/insurance-policies/export` | insurance:x | token | `insurancePolicies` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/insurance-providers` | insurance:v | token | `insuranceProviders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/insurance-providers` | insurance:c | token | `insuranceProviders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/insurance-providers/:id` | insurance:d | token | `insuranceProviders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -65,14 +65,14 @@
 | GET | `/api/v1/insurance-repair-authorizations/export` | insurance:x | token | `insuranceRepairAuthorizations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/insurance-supplements/:id/respond` | insurance:a | token | — | — | 1 | `server/src/routes/insurance-incidents.ts` |
 | GET | `/api/v1/insurance/claims/summary` | insurance:v | token | — | — | 1 | `server/src/routes/product-reports.ts` |
-| GET | `/api/v1/loan-contracts` | insurance:v | token | `loanContracts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/loan-contracts/:id` | insurance:v | token | `loanContracts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/loan-contracts` | insurance:v | token | `loanContracts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/loan-contracts/:id` | insurance:v | token | `loanContracts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loan-contracts/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/loan-contracts/export` | insurance:x | token | `loanContracts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/loan-repayments` | insurance:v | token | `loanRepayments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/loan-repayments/:id` | insurance:v | token | `loanRepayments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/loan-contracts/export` | insurance:x | token | `loanContracts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/loan-repayments` | insurance:v | token | `loanRepayments` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/loan-repayments/:id` | insurance:v | token | `loanRepayments` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loan-repayments/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/loan-repayments/export` | insurance:x | token | `loanRepayments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/loan-repayments/export` | insurance:x | token | `loanRepayments` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loans/summary` | insurance:v | token | — | — | 1 | `server/src/routes/product-reports.ts` |
 
 ## Query contract for generated collection routes
