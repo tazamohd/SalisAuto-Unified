@@ -697,6 +697,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Culture": "الثقافة",
   "Innovation": "الابتكار",
   "Join the team building the future of automotive workshop management": "انضم إلى الفريق الذي يبني مستقبل إدارة ورش السيارات",
+  "Work on production automotive technology shaping the Saudi market": "اعمل على تقنيات سيارات تعمل فعلياً في الإنتاج وتشكّل السوق السعودي",
+  "Your work directly improves how Saudi workshops operate every day": "عملك يحسّن مباشرةً طريقة عمل الورش السعودية كل يوم",
   "An audit row for every change": "سجل تدقيق لكل تغيير",
   "Arabic and English, right to left throughout": "العربية والإنجليزية، مع دعم كامل للكتابة من اليمين إلى اليسار",
   "Fourteen roles, twenty-eight permission modules": "أربعة عشر دوراً وثمانية وعشرون وحدة صلاحيات",
