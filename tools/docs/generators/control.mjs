@@ -116,6 +116,13 @@ export function inventory() {
         substantive: content.length > 1200,
       }
     })
+    /* Deterministic order, byte-wise and locale-free: `readdirSync` hands
+     * back NTFS-sorted names on Windows and ext4 hash order on CI's Linux
+     * runners, so the registry's document array — and therefore the JSON —
+     * differed per platform, and `check.mjs` called every cross-platform
+     * regeneration stale (the second half of the flip-flop; the first was
+     * CRLF byte counts, fixed above). */
+    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
 }
 
 export function generateControl(model, requirements, trace) {
