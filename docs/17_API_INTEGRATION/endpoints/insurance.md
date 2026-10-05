@@ -10,7 +10,7 @@
 
 # API — insurance
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03 · 60 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 60 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

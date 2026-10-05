@@ -10,7 +10,7 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03 · 82 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 82 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
