@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "ranAt": "2026-10-05T05:08:47.954Z",
+  "ranAt": "2026-10-05T06:03:18.299Z",
   "source": "salis@localhost:5445/salis_drill_scale",
-  "target": "salis@localhost:5445/salis_drill_scale_drill_20261005050858_20545",
-  "durationMs": 63766,
+  "target": "salis@localhost:5445/salis_drill_scale_drill_20261005060328_8039",
+  "durationMs": 61353,
   "tableCount": 221,
   "tables": [
     {
       "table": "drizzle.__drizzle_migrations",
-      "source": 77,
-      "restored": 77,
+      "source": 78,
+      "restored": 78,
       "match": true
     },
     {
@@ -86,8 +86,8 @@
     },
     {
       "table": "public.audit_log",
-      "source": 1500000,
-      "restored": 1500000,
+      "source": 1502599,
+      "restored": 1502599,
       "match": true
     },
     {
@@ -692,8 +692,8 @@
     },
     {
       "table": "public.login_throttle",
-      "source": 0,
-      "restored": 0,
+      "source": 1,
+      "restored": 1,
       "match": true
     },
     {
@@ -1238,8 +1238,8 @@
     },
     {
       "table": "public.user_sessions",
-      "source": 0,
-      "restored": 0,
+      "source": 2599,
+      "restored": 2599,
       "match": true
     },
     {
@@ -1342,7 +1342,7 @@
   "evidence": {
     "command": "cd server && npm run ops:restore-drill",
     "dumpFormat": "custom",
-    "dumpBytes": 58480964,
+    "dumpBytes": 58821885,
     "consistentSnapshot": true,
     "toolVersions": {
       "pgDump": "pg_dump (PostgreSQL) 16.13 (Ubuntu 16.13-0ubuntu0.24.04.1)",
@@ -1367,17 +1367,17 @@
     },
     "journal": {
       "journalIntact": true,
-      "sourceEntries": 77,
-      "restoredEntries": 77,
-      "repoEntries": 77,
+      "sourceEntries": 78,
+      "restoredEntries": 78,
+      "repoEntries": 78,
       "matchesRepo": true
     },
     "timings": {
-      "dumpMs": 10540,
-      "restoreMs": 36098,
-      "verifyMs": 15272
+      "dumpMs": 10578,
+      "restoreMs": 32719,
+      "verifyMs": 16211
     },
-    "sourceDatabaseBytes": 1618598935,
-    "sourceRows": 2975436
+    "sourceDatabaseBytes": 1621859351,
+    "sourceRows": 2980636
   }
 }
