@@ -7,7 +7,7 @@
 
 # Master diagram index
 
-**Sources as of:** 2026-09-27 · 67 diagrams across 18 documents
+**Sources as of:** 2026-10-05 · 67 diagrams across 18 documents
 
 ## Format
 

@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-05
 
 ## Purpose and scope
 
