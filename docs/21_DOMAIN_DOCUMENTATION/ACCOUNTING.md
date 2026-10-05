@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-05
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 32 screens, 126 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 32 screens, 164 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -148,18 +148,56 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/finance/loss-entries/bulk-delete` | accounting:d | generated | — | **0** |
 | POST | `/api/v1/finance/loss-entries/bulk-update` | accounting:e | generated | — | **0** |
 | GET | `/api/v1/finance/loss-entries/export` | accounting:x | generated | — | **0** |
+| GET | `/api/v1/insurance-case-events` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/insurance-case-events/:id` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/insurance-case-events/:id/history` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/insurance-case-events/export` | insurance:x | generated | — | **0** |
+| GET | `/api/v1/insurance-claim-supplements` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/insurance-claim-supplements/:id` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/insurance-claim-supplements/:id/history` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/insurance-claim-supplements/export` | insurance:x | generated | — | **0** |
 | GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 2 |
-| POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 6 |
+| POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 7 |
 | GET | `/api/v1/insurance-claims/:id` | insurance:v | generated | — | 1 |
-| POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | explicit | — | 2 |
+| POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | explicit | — | 3 |
+| POST | `/api/v1/insurance-claims/:id/authorize` | insurance:a | explicit | — | 1 |
+| GET | `/api/v1/insurance-claims/:id/case` | insurance:v | explicit | — | 1 |
+| POST | `/api/v1/insurance-claims/:id/events` | insurance:c | explicit | — | **0** |
 | GET | `/api/v1/insurance-claims/:id/history` | insurance:v | explicit | — | **0** |
 | POST | `/api/v1/insurance-claims/:id/pay` | insurance:e | explicit | — | 2 |
-| POST | `/api/v1/insurance-claims/:id/reject` | insurance:a | explicit | — | 1 |
+| POST | `/api/v1/insurance-claims/:id/reject` | insurance:a | explicit | — | 2 |
+| POST | `/api/v1/insurance-claims/:id/supplements` | insurance:c | explicit | — | 1 |
 | GET | `/api/v1/insurance-claims/export` | insurance:x | generated | — | 1 |
-| GET | `/api/v1/insurance-policies` | insurance:v | generated | — | 4 |
+| GET | `/api/v1/insurance-incident-parties` | insurance:v | generated | — | 1 |
+| GET | `/api/v1/insurance-incident-parties/:id` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/insurance-incident-parties/:id/history` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/insurance-incident-parties/export` | insurance:x | generated | — | **0** |
+| GET | `/api/v1/insurance-incidents` | insurance:v | generated | — | 1 |
+| POST | `/api/v1/insurance-incidents` | insurance:c | explicit | — | 1 |
+| GET | `/api/v1/insurance-incidents/:id` | insurance:v | generated | — | **0** |
+| POST | `/api/v1/insurance-incidents/:id/claims` | insurance:c | explicit | — | 1 |
+| POST | `/api/v1/insurance-incidents/:id/events` | insurance:c | explicit | — | **0** |
+| GET | `/api/v1/insurance-incidents/:id/history` | insurance:v | explicit | — | **0** |
+| POST | `/api/v1/insurance-incidents/:id/parties` | insurance:c | explicit | — | 1 |
+| GET | `/api/v1/insurance-incidents/export` | insurance:x | generated | — | **0** |
+| GET | `/api/v1/insurance-policies` | insurance:v | generated | — | 5 |
 | GET | `/api/v1/insurance-policies/:id` | insurance:v | generated | — | 1 |
 | GET | `/api/v1/insurance-policies/:id/history` | insurance:v | explicit | — | **0** |
 | GET | `/api/v1/insurance-policies/export` | insurance:x | generated | — | 1 |
+| GET | `/api/v1/insurance-providers` | insurance:v | generated | — | 1 |
+| POST | `/api/v1/insurance-providers` | insurance:c | generated | — | 1 |
+| DELETE | `/api/v1/insurance-providers/:id` | insurance:d | generated | — | **0** |
+| GET | `/api/v1/insurance-providers/:id` | insurance:v | generated | — | **0** |
+| PATCH | `/api/v1/insurance-providers/:id` | insurance:e | generated | — | 1 |
+| GET | `/api/v1/insurance-providers/:id/history` | insurance:v | explicit | — | **0** |
+| POST | `/api/v1/insurance-providers/bulk-delete` | insurance:d | generated | — | **0** |
+| POST | `/api/v1/insurance-providers/bulk-update` | insurance:e | generated | — | **0** |
+| GET | `/api/v1/insurance-providers/export` | insurance:x | generated | — | **0** |
+| GET | `/api/v1/insurance-repair-authorizations` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/insurance-repair-authorizations/:id` | insurance:v | generated | — | **0** |
+| GET | `/api/v1/insurance-repair-authorizations/:id/history` | insurance:v | explicit | — | **0** |
+| GET | `/api/v1/insurance-repair-authorizations/export` | insurance:x | generated | — | **0** |
+| POST | `/api/v1/insurance-supplements/:id/respond` | insurance:a | explicit | — | 1 |
 | GET | `/api/v1/insurance/claims/summary` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/loan-contracts` | insurance:v | generated | — | **0** |
 | GET | `/api/v1/loan-contracts/:id` | insurance:v | generated | — | **0** |
@@ -247,6 +285,26 @@ stateDiagram-v2
   partially_paid --> paid
 ```
 
+### `insuranceFaultStatus` (insurance)
+
+**State set only** — states: `own_fault`, `no_fault`, `shared`, `disputed`, `unknown`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `insuranceLiabilityStatus` (insurance)
+
+**State set only** — states: `confirmed`, `pending`, `disputed`, `not_applicable`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `insuranceCoverageStatus` (insurance)
+
+**State set only** — states: `pending`, `covered`, `partial`, `denied`, `review_required`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `insuranceRepairAuthStatus` (insurance)
+
+**State set only** — states: `authorized`, `revoked`, `exhausted`, `expired`, `superseded`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `insuranceSupplementStatus` (insurance)
+
+**State set only** — states: `submitted`, `approved`, `rejected`, `withdrawn`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -287,7 +345,8 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **70 of 126 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **96 of 164 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
