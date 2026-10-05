@@ -54,24 +54,25 @@ test('Client Portal Profile saves the customer’s own phone and preferences', a
 })
 
 test('Reviews & Chat rates a finished job and writes on the review’s thread', async ({ page }) => {
-  /* A finished job for this customer, so there is something to review. A job
-   * card opens at check-in and its stage moves only through the transition
-   * route, so the workshop walks it there: the manager moves the work, and
-   * the owner — someone else — passes quality, which completes it. */
+  /* A finished job for this customer, opened by the workshop, so there is
+   * something to review. */
   const customerToken = await apiToken(page, CUSTOMER)
   const me = await apiGet<{ customer: { id: string } }>(page, customerToken, '/portal/customer/profile')
-  const manager = await apiToken(page, 'manager@salisauto.sa')
   const owner = await apiToken(page, 'owner@salisauto.sa')
-  const job = (await send(page, 'POST', manager, '/jobs', {
+  /* S3-T3 (88548c350) enforces the lifecycle: a job card opens at check-in,
+   * and its stage moves only through POST /jobs/:id/transition — setting
+   * `stage`/`status` on create is a 422 now. Walk the machine to delivery,
+   * which projects the board status to completed (STATUS_FOR_STAGE,
+   * routes/workshop.ts). */
+  const job = (await send(page, 'POST', owner, '/jobs', {
     customerId: me.customer.id,
     customerName: 'Ahmed Al-Rashid',
     vehicleLabel: 'Toyota Camry 2022',
     service: 'oil_change',
   })) as { _id: string; id: string }
-  for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
-    await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to })
+  for (const to of ['inspection', 'estimate', 'repair', 'qc', 'delivery']) {
+    await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
   }
-  await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to: 'delivery' })
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')
