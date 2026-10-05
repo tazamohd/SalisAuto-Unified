@@ -7,7 +7,7 @@
 
 # Release gates
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 14 gates: 7 passing, 0 failing, 7 uncheckable.
 

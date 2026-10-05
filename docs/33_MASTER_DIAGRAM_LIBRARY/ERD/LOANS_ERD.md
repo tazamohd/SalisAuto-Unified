@@ -8,7 +8,7 @@
 
 # LOANS ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 2 tables
 
 ### LOANS
 
