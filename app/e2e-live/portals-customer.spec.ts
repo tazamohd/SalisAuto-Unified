@@ -70,9 +70,15 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
     vehicleLabel: 'Toyota Camry 2022',
     service: 'oil_change',
   })) as { _id: string; id: string }
-  for (const to of ['inspection', 'estimate', 'repair', 'qc', 'delivery']) {
+  for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
     await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
   }
+  /* Segregation of duties (F-004, security/sod.ts): whoever moved the job
+   * through the repair stage may not also take qc → delivery — that edge is
+   * "Pass quality check". The seeded QC inspector takes the gate, exactly as
+   * the control demands on a real floor. */
+  const qc = await apiToken(page, 'qc@salisauto.sa')
+  await send(page, 'POST', qc, `/jobs/${job._id}/transition`, { to: 'delivery' })
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')
