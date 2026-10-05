@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-03
 
-955 endpoints under `/api/v1`, plus the two unauthenticated probes.
+995 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
-**542 of them are generated.** `server/src/registry.ts` describes each of the 93 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 93 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**565 of them are generated.** `server/src/registry.ts` describes each of the 99 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 99 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**413 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**430 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -83,14 +83,14 @@ Everything reachable without a token, in full. This list is short on purpose and
 | estimates | 39 | 17 | 22 | 39 |
 | execreports | 4 | 0 | 4 | 4 |
 | hr | 77 | 64 | 13 | 77 |
-| insurance | 22 | 12 | 10 | 22 |
+| insurance | 60 | 35 | 25 | 60 |
 | inventory | 53 | 35 | 18 | 53 |
 | invoices | 31 | 6 | 25 | 31 |
 | jobcards | 126 | 86 | 40 | 126 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 21 | 6 | 15 | 20 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 39 | 0 | 39 | 0 |
+| platform | 41 | 0 | 41 | 0 |
 | portalcustomer | 4 | 0 | 4 | 4 |
 | portaltech | 2 | 0 | 2 | 2 |
 | procurement | 31 | 14 | 17 | 31 |

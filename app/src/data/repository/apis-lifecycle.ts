@@ -5,6 +5,12 @@ import type {
   PurchaseOrderRow,
   RequisitionLineRow,
   RequisitionRow,
+  InsuranceCaseSummary,
+  InsuranceRepairAuthorizationRow,
+  InsuranceClaimSupplementRow,
+  InsuranceAuthorizationInput,
+  InsuranceSupplementInput,
+  InsuranceSupplementRespondInput,
 } from './rows'
 import { request } from './http'
 import type { TimesheetSummary } from './apis-core'
@@ -204,6 +210,15 @@ export interface InsuranceClaimSubmit {
   amountClaimedHalalas: number
   incidentDate: string
   description: string
+  /** NS7: optional join to a recorded incident. When present the server keeps
+   *  the claim's case fields consistent with that incident. */
+  incidentId?: string
+  incidentType?: string
+  faultStatus?: string
+  reportSource?: string
+  reportReference?: string
+  liabilityStatus?: string
+  coverageStatus?: string
 }
 
 export interface InsuranceClaimsApi {
@@ -214,6 +229,20 @@ export interface InsuranceClaimsApi {
   ): Promise<InsuranceClaimRow>
   reject(id: string, reason: string): Promise<InsuranceClaimRow>
   pay(id: string): Promise<InsuranceClaimRow>
+  /** NS7: the seven case answers for one claim. A read, not a transition —
+   *  still live-only, because the case panel has nothing honest to show on
+   *  fixtures and inventing case facts would be the fake this seam refuses. */
+  caseSummary(id: string): Promise<InsuranceCaseSummary>
+  /** NS7: commit a repair permit against an approved claim. Ceiling-gated
+   *  server-side; a second authorization supersedes the live one. */
+  authorize(id: string, body: InsuranceAuthorizationInput): Promise<InsuranceRepairAuthorizationRow>
+  /** NS7: request more cover against an open claim. */
+  requestSupplement(id: string, body: InsuranceSupplementInput): Promise<InsuranceClaimSupplementRow>
+  /** NS7: the insurer's decision on a pending supplement. */
+  respondToSupplement(
+    id: string,
+    body: InsuranceSupplementRespondInput,
+  ): Promise<InsuranceClaimSupplementRow>
 }
 
 export function createInsuranceClaimsApi(baseUrl: string): InsuranceClaimsApi {
@@ -241,6 +270,27 @@ export function createInsuranceClaimsApi(baseUrl: string): InsuranceClaimsApi {
     },
     async pay(id) {
       return request<InsuranceClaimRow>(`${claim(id)}/pay`, { method: 'POST', body: '{}' })
+    },
+    async caseSummary(id) {
+      return request<InsuranceCaseSummary>(`${claim(id)}/case`)
+    },
+    async authorize(id, body) {
+      return request<InsuranceRepairAuthorizationRow>(`${claim(id)}/authorize`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+    },
+    async requestSupplement(id, body) {
+      return request<InsuranceClaimSupplementRow>(`${claim(id)}/supplements`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+    },
+    async respondToSupplement(id, body) {
+      return request<InsuranceClaimSupplementRow>(
+        `${root}/insurance-supplements/${encodeURIComponent(id)}/respond`,
+        { method: 'POST', body: JSON.stringify(body) },
+      )
     },
   }
 }

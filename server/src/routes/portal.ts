@@ -9,7 +9,7 @@
  *  below selects from the table with no predicate naming the caller: which
  *  customer, employee, job card or supplier is "mine" is the `r_self` /
  *  `r_own` / `r_external` policy's answer (`drizzle/0014`, `0002`,
- *  `0065_portal_scopes.sql`). `tests/portal-*.test.ts` prove it twice — at the
+ *  `0069_portal_scopes.sql`). `tests/portal-*.test.ts` prove it twice — at the
  *  HTTP boundary, and with bare `select`s under each principal that no route
  *  wrote. Writes add the caller's own id as a second, redundant predicate: a
  *  write is where a policy mistake would do damage, so it gets both.
@@ -531,7 +531,7 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
       /* This check answers the ordinary repeat, and also refuses a review
        * where staff already captured feedback on the job. It cannot stop two
        * simultaneous submissions — both pass it before either commits — so
-       * `customer_feedback_portal_job_idx` (drizzle/0070) is the guarantee,
+       * `customer_feedback_portal_job_idx` (drizzle/0074) is the guarantee,
        * and its violation is mapped to this same 409 below. */
       const [already] = await tx
         .select({ id: customerFeedback.id })

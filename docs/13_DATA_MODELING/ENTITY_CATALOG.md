@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-03
 
-175 tables. 166 are tenant-scoped (carry `org_id`) and 168 have row-level security enabled and forced.
+181 tables. 172 are tenant-scoped (carry `org_id`) and 174 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -77,7 +77,7 @@
 | ENT-BANK-STATEMENTS | `bank_statements` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-SAVED-REPORTS | `saved_reports` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-INSURANCE-POLICIES | `insurance_policies` | 21 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-INSURANCE-CLAIMS | `insurance_claims` | 24 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-INSURANCE-CLAIMS | `insurance_claims` | 37 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-LOAN-CONTRACTS | `loan_contracts` | 18 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-LOAN-REPAYMENTS | `loan_repayments` | 17 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-EQUIPMENT-WARRANTIES | `equipment_warranties` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -199,6 +199,12 @@
 | ENT-STAFF-SCHEDULES | `staff_schedules` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PERFORMANCE-CRITERIA | `performance_criteria` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PERFORMANCE-REVIEWS | `performance_reviews` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURANCE-INCIDENTS | `insurance_incidents` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURANCE-INCIDENT-PARTIES | `insurance_incident_parties` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURANCE-CASE-EVENTS | `insurance_case_events` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INSURANCE-REPAIR-AUTHORIZATIONS | `insurance_repair_authorizations` | 22 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-INSURANCE-CLAIM-SUPPLEMENTS | `insurance_claim_supplements` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INSURANCE-PROVIDERS | `insurance_providers` | 25 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 

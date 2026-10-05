@@ -58,6 +58,103 @@ export interface MarketplaceItem {
   inStock: boolean | null
 }
 
+/** One policy on the customer's own cover, as `GET /customer-app/insurance`
+ *  serves it. Money is integer halalas; dates are `YYYY-MM-DD`. */
+export interface CustomerPolicyView {
+  id: string
+  policyNumber: string
+  insurer: string
+  type: string
+  holder: string
+  vehicleId: string | null
+  vehicleLabel: string
+  coverageHalalas: number
+  startDate: string
+  endDate: string
+  status: string
+}
+
+/** One claim the customer can reach through a stored link: the policy it sits
+ *  on, or the incident it names. Claims carry no `customerId` on the server. */
+export interface CustomerClaimView {
+  id: string
+  claimNumber: string
+  policyNumber: string
+  vehicleLabel: string
+  amountClaimedHalalas: number
+  amountApprovedHalalas: number | null
+  status: string
+  incidentDate: string
+  description: string
+  incidentType: string
+  faultStatus: string
+  coverageStatus: string
+  nextAction: string | null
+  nextUpdateDue: string | null
+}
+
+/** One incident recorded against this customer. */
+export interface CustomerIncidentView {
+  id: string
+  incidentNumber: string
+  occurredAt: string
+  location: string
+  city: string
+  description: string
+  incidentType: string
+  faultStatus: string
+  reportSource: string
+  reportReference: string | null
+}
+
+/** `GET /customer-app/insurance` — the customer's own cover, claims and
+ *  incidents. `canFileClaim` is false: the customer role holds no `insurance:c`
+ *  (F-034), so filing stays a workshop act and this surface offers no control
+ *  that would 403. */
+export interface CustomerInsuranceOverview {
+  policies: CustomerPolicyView[]
+  claims: CustomerClaimView[]
+  incidents: CustomerIncidentView[]
+  canFileClaim: false
+}
+
+/** What the customer types when recording an incident. No `customerId`: the
+ *  server stamps the session's linked customer. */
+export interface CustomerIncidentInput {
+  occurredAt: string
+  location?: string
+  city?: string
+  description: string
+  incidentType?: string
+  faultStatus?: string
+  reportSource?: string
+  reportReference?: string
+}
+
+export interface CustomerInsuranceApi {
+  overview(): Promise<CustomerInsuranceOverview>
+  recordIncident(input: CustomerIncidentInput): Promise<CustomerIncidentView>
+}
+
+export function createCustomerInsuranceApi(baseUrl: string): CustomerInsuranceApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<CustomerInsuranceOverview>(`${root}/customer-app/insurance`)
+    },
+    async recordIncident(input) {
+      return request<CustomerIncidentView>(`${root}/customer-app/insurance/incidents`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+  }
+}
+
+export const customerInsuranceApi: CustomerInsuranceApi | null = API_URL
+  ? createCustomerInsuranceApi(API_URL)
+  : null
+
 export interface BackupDrillView {
   id: string
   drilledAt: string

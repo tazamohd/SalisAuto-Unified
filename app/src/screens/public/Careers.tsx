@@ -19,7 +19,7 @@ const BENEFITS: readonly IconCardItem[] = [
   {
     icon: 'Lightbulb',
     title: 'Innovation',
-    description: 'Work on cutting-edge automotive technology shaping the Saudi market',
+    description: 'Work on production automotive technology shaping the Saudi market',
     tint: 'blue',
   },
   {
@@ -31,7 +31,7 @@ const BENEFITS: readonly IconCardItem[] = [
   {
     icon: 'Target',
     title: 'Impact',
-    description: 'Your work directly improves how thousands of workshops operate every day',
+    description: 'Your work directly improves how Saudi workshops operate every day',
     tint: 'orange',
   },
   {

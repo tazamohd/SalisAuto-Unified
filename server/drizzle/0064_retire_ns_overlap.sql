@@ -1,6 +1,6 @@
 -- Retire the NS3-NS6 tables (0055-0058).
 --
--- NS3-NS6 and BLK-013 wave 2 (0062-0066, from the #62 branch) built the same
+-- NS3-NS6 and BLK-013 wave 2 (0066-0066, from the #62 branch) built the same
 -- finance, BI, procurement, portal and compliance screens two ways: NS as
 -- hand-entered collection rows, wave 2 derived from the ledger and the
 -- operational records. Wave 2 was kept, and nothing in the code reads an NS

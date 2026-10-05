@@ -5,7 +5,7 @@
  *  the row belongs to — which customer, which employee, which supplier — is
  *  never read from a request: it comes from the principal, and the database's
  *  `r_self` / `r_own` / `r_external` policies (`drizzle/0014`, `0002`,
- *  `0065_portal_scopes.sql`) refuse any row that is not the caller's own. A
+ *  `0069_portal_scopes.sql`) refuse any row that is not the caller's own. A
  *  body that tried to name somebody else is a 400 before it reaches them. */
 import { z } from 'zod'
 import { ulid } from '../primitives'

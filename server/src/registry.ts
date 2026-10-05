@@ -1103,8 +1103,197 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       description: row.description,
       submittedBy: row.submittedBy ?? null,
       approvedBy: row.approvedBy ?? null,
+      /* ── NS7 case fields ── */
+      incidentId: row.incidentId ?? null,
+      incidentType: row.incidentType,
+      faultStatus: row.faultStatus,
+      claimantType: row.claimantType,
+      reportSource: row.reportSource,
+      reportReference: row.reportReference ?? null,
+      liabilityStatus: row.liabilityStatus,
+      coverageStatus: row.coverageStatus,
+      totalLossFlag: row.totalLossFlag,
+      customerContribution: sarString(row.customerContributionHalalas),
+      customerContributionHalalas: count(row.customerContributionHalalas),
+      nextAction: row.nextAction ?? null,
+      nextUpdateDue: row.nextUpdateDue ? new Date(row.nextUpdateDue).toISOString() : null,
     }),
   }),
+
+  /* ── NS7 insurance cases ── Read-only through the generic router; every
+   *  write is a named action on `routes/insurance-incidents.ts`. Gated on
+   *  `insurance` for the same reason as claims (F-034). */
+  define({
+    key: 'insuranceIncidents',
+    path: 'insurance-incidents',
+    table: s.insuranceIncidents,
+    module: 'insurance',
+    entity: 'insurance_incident',
+    search: ['incidentNumber', 'location', 'city', 'description', 'reportReference'],
+    sortable: ['incidentNumber', 'occurredAt', 'incidentType', 'faultStatus', 'createdAt'],
+    filterable: ['incidentType', 'faultStatus', 'reportSource', 'customerId'],
+    defaultSort: { column: 'occurredAt', dir: 'desc' },
+    codeColumn: 'incidentNumber',
+    present: (row) => ({
+      ...meta(row),
+      incidentNumber: row.incidentNumber,
+      occurredAt: new Date(row.occurredAt).toISOString(),
+      location: row.location,
+      city: row.city,
+      description: row.description,
+      incidentType: row.incidentType,
+      faultStatus: row.faultStatus,
+      reportSource: row.reportSource,
+      reportReference: row.reportReference,
+      reportDate: row.reportDate,
+      customerId: row.customerId,
+    }),
+  }),
+
+  define({
+    key: 'insuranceIncidentParties',
+    path: 'insurance-incident-parties',
+    table: s.insuranceIncidentParties,
+    module: 'insurance',
+    entity: 'insurance_incident_party',
+    search: ['vehicleLabel', 'driverName', 'claimantName', 'insurerName', 'policyNumber'],
+    sortable: ['partyRole', 'vehicleLabel', 'claimantName', 'createdAt'],
+    filterable: ['incidentId', 'partyRole', 'vehicleId', 'customerId'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      incidentId: row.incidentId,
+      partyRole: row.partyRole,
+      vehicleId: row.vehicleId,
+      vehicleLabel: row.vehicleLabel,
+      driverName: row.driverName,
+      driverLicense: row.driverLicense,
+      claimantName: row.claimantName,
+      customerId: row.customerId,
+      insurerName: row.insurerName,
+      policyNumber: row.policyNumber,
+    }),
+  }),
+
+  define({
+    key: 'insuranceCaseEvents',
+    path: 'insurance-case-events',
+    table: s.insuranceCaseEvents,
+    module: 'insurance',
+    entity: 'insurance_case_event',
+    search: ['eventType', 'summary', 'actorLabel', 'externalRef'],
+    sortable: ['createdAt', 'eventType', 'source'],
+    filterable: ['claimId', 'incidentId', 'eventType', 'source'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      claimId: row.claimId,
+      incidentId: row.incidentId,
+      eventType: row.eventType,
+      summary: row.summary,
+      actorRole: row.actorRole,
+      actorLabel: row.actorLabel,
+      source: row.source,
+      externalRef: row.externalRef,
+    }),
+  }),
+
+  define({
+    key: 'insuranceRepairAuthorizations',
+    path: 'insurance-repair-authorizations',
+    table: s.insuranceRepairAuthorizations,
+    module: 'insurance',
+    entity: 'insurance_repair_authorization',
+    search: ['authorizationNumber', 'authorizedRepairer', 'scopeSummary', 'externalRef'],
+    sortable: ['authorizationNumber', 'authorizedHalalas', 'status', 'authorizedAt', 'createdAt'],
+    filterable: ['claimId', 'jobCardId', 'status', 'source'],
+    defaultSort: { column: 'authorizedAt', dir: 'desc' },
+    codeColumn: 'authorizationNumber',
+    present: (row) => ({
+      ...meta(row),
+      authorizationNumber: row.authorizationNumber,
+      claimId: row.claimId,
+      jobCardId: row.jobCardId,
+      authorizedRepairer: row.authorizedRepairer,
+      scopeSummary: row.scopeSummary,
+      authorized: sarString(row.authorizedHalalas),
+      authorizedHalalas: count(row.authorizedHalalas),
+      customerContribution: sarString(row.customerContributionHalalas),
+      customerContributionHalalas: count(row.customerContributionHalalas),
+      status: row.status,
+      authorizedAt: new Date(row.authorizedAt).toISOString(),
+      expiresAt: row.expiresAt ? new Date(row.expiresAt).toISOString() : null,
+      source: row.source,
+      externalRef: row.externalRef,
+    }),
+  }),
+
+  define({
+    key: 'insuranceClaimSupplements',
+    path: 'insurance-claim-supplements',
+    table: s.insuranceClaimSupplements,
+    module: 'insurance',
+    entity: 'insurance_claim_supplement',
+    search: ['supplementNumber', 'description'],
+    sortable: ['supplementNumber', 'amountHalalas', 'status', 'createdAt'],
+    filterable: ['claimId', 'authorizationId', 'status', 'insurerResponse'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    codeColumn: 'supplementNumber',
+    present: (row) => ({
+      ...meta(row),
+      supplementNumber: row.supplementNumber,
+      claimId: row.claimId,
+      authorizationId: row.authorizationId,
+      description: row.description,
+      amount: sarString(row.amountHalalas),
+      amountHalalas: count(row.amountHalalas),
+      status: row.status,
+      insurerResponse: row.insurerResponse,
+      respondedAt: row.respondedAt ? new Date(row.respondedAt).toISOString() : null,
+      respondedBy: row.respondedBy,
+    }),
+  }),
+
+  define({
+    /** Provider register (NS7). A flat directory, writable through the generic
+     *  router — RBAC (`insurance:c/e/d`), tenant RLS, audit and optimistic
+     *  concurrency all come from it. `deliveryMode` is how the org meets the
+     *  provider today (`MANUAL` · `HANDOFF` · `API`); `readiness` is what has
+     *  actually been proven (`UNVERIFIED` · `BLOCKED` · `SANDBOX` · `LIVE`).
+     *  LIVE is refused by the writer without recorded evidence — see
+     *  `writers.ts`. No row claims a live integration the org does not hold. */
+    key: 'insuranceProviders',
+    path: 'insurance-providers',
+    table: s.insuranceProviders,
+    module: 'insurance',
+    entity: 'insurance_provider',
+    search: ['code', 'name', 'category', 'owner'],
+    sortable: ['code', 'name', 'category', 'deliveryMode', 'readiness', 'createdAt'],
+    filterable: ['category', 'deliveryMode', 'readiness'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      name: row.name,
+      category: row.category,
+      deliveryMode: row.deliveryMode,
+      readiness: row.readiness,
+      capabilities: parseJsonArray(row.capabilities),
+      officialUrl: row.officialUrl,
+      evidenceDate: row.evidenceDate,
+      eligibility: row.eligibility,
+      documentation: row.documentation,
+      fees: row.fees,
+      dataPermissions: row.dataPermissions,
+      sandbox: row.sandbox,
+      owner: row.owner,
+      activationBlocker: row.activationBlocker,
+    }),
+  }),
+
+  /* ── end NS7 ── */
 
   define({
     /** Auto-loan contracts (vertical A). Read-only through the generic router;
@@ -3019,6 +3208,20 @@ function isoInstant(value: unknown): string {
 function isoDay(value: unknown): string {
   if (value instanceof Date) return value.toISOString().slice(0, 10)
   return String(value).slice(0, 10)
+}
+
+/** A JSON-array text column as a real array. Unparseable or missing content
+ *  yields `[]` rather than throwing — a register row whose capabilities blob
+ *  was hand-edited in SQL must still list. */
+function parseJsonArray(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map(String)
+  if (typeof value !== 'string' || value.trim() === '') return []
+  try {
+    const parsed: unknown = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed.map(String) : []
+  } catch {
+    return []
+  }
 }
 /* ── end pack T ── */
 

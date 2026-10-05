@@ -52,6 +52,8 @@ import type {
   VehicleRow,
   WarehouseZoneRow,
   WithMeta,
+  InsuranceIncidentRow,
+  InsuranceProviderRow,
 } from './rows'
 import type {
   CallLogRow,
@@ -125,6 +127,8 @@ export interface Repository {
   savedReports: Collection<SavedReportRow>
   insurancePolicies: Collection<InsurancePolicyRow>
   insuranceClaims: Collection<InsuranceClaimRow>
+  insuranceIncidents: Collection<InsuranceIncidentRow>
+  insuranceProviders: Collection<InsuranceProviderRow>
   loanContracts: Collection<LoanContractRow>
   loanRepayments: Collection<LoanRepaymentRow>
   employees: Collection<EmployeeRow>
@@ -252,6 +256,8 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   savedReports: 'saved-reports',
   insurancePolicies: 'insurance-policies',
   insuranceClaims: 'insurance-claims',
+  insuranceIncidents: 'insurance-incidents',
+  insuranceProviders: 'insurance-providers',
   loanContracts: 'loan-contracts',
   loanRepayments: 'loan-repayments',
   employees: 'employees',

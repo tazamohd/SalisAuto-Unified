@@ -634,7 +634,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Insurance.dc.html",

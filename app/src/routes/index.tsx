@@ -201,7 +201,7 @@ const CUSTOMER_APP_SCREENS: Record<string, ComponentType> = {
   'CustomerApp.Orders': lazyNamed(() => import('@/screens/customer-app/CustomerAppOrders'), 'CustomerAppOrders'),
   'CustomerApp.Marketplace': lazyNamed(() => import('@/screens/customer-app/CustomerAppMarketplace'), 'CustomerAppMarketplace'),
   'CustomerApp.Notifications': lazyNamed(() => import('@/screens/customer-app/CustomerAppNotifications'), 'CustomerAppNotifications'),
-  'CustomerApp.Insurance': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppInsurance'),
+  'CustomerApp.Insurance': lazyNamed(() => import('@/screens/customer-app/CustomerAppInsurance'), 'CustomerAppInsurance'),
   'CustomerApp.Loans': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppLoans'),
   'CustomerApp.Profile': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppProfile'),
 }

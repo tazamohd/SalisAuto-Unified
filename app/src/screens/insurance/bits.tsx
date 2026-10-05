@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/Badge'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { insuranceEn } from './en-labels'
 
 export { StatCard, ConnectApi, ProvenanceNote } from '@/screens/hr/bits'
 
@@ -29,7 +30,7 @@ export function StatusPill({ value, label }: { value: string; label?: string }) 
   const [background, color] = TONES[STATUS_TONE[value] ?? 'slate']
   return (
     <Badge background={background} color={color}>
-      {label ?? t(value.replace(/_/g, ' '))}
+      {label ?? t(insuranceEn(value))}
     </Badge>
   )
 }

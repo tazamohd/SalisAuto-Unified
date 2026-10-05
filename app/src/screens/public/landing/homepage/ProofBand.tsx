@@ -5,7 +5,7 @@ import { SectionIntro } from '../../sections/SectionIntro'
 
 /** The homepage's credibility section — real, verifiable structural facts
  *  about the product (not fabricated metrics), the same figures already
- *  used in `SystemPage.tsx`/`About.tsx`: 13 domains, 14 roles × 28
+ *  used in `SystemPage.tsx`/`About.tsx`: 13 domains, 14 roles × 34
  *  permission modules, 6 server-enforced separation-of-duty pairs, and the
  *  ZATCA Phase 2 pipeline. Built from `StatBand`/`IconCardGrid` — the same
  *  light-palette components already used on `About.tsx`/`Pricing.tsx` —
@@ -13,7 +13,7 @@ import { SectionIntro } from '../../sections/SectionIntro'
 export function ProofBand({ t }: { t: T }) {
   const stats: readonly StatItem[] = [
     { value: '13', label: 'Functional domains, one tenancy' },
-    { value: '14 × 28', label: 'Roles and permission modules' },
+    { value: '14 × 34', label: 'Roles and permission modules' },
     { value: '6', label: 'Separation-of-duty pairs, enforced server-side' },
   ]
 

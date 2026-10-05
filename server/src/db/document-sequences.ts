@@ -103,6 +103,13 @@ export type SequencePrefix =
   | 'REQ'
   | 'PO'
   | 'INS-CLM'
+  /* ── NS7 insurance cases ── INS-INC-NNNN, INS-RAA-NNNN, INS-SUP-NNNN —
+   * incident numbers, repair authorisations and claim supplements, allocated
+   * at creation like every other generated document here. Never reset. */
+  | 'INS-INC'
+  | 'INS-RAA'
+  | 'INS-SUP'
+  /* ── end NS7 ── */
   | 'NWM'
   | 'NRQ'
   | 'NQT'
@@ -116,7 +123,7 @@ export type SequencePrefix =
    * INV and CN. A voided draft keeps its number (a gap, never a reuse). */
   | 'BILL'
   /* ── end pack S ── */
-  /* Budgets, BUD-NNNN, never reset (drizzle/0070). Was `count(*) + 1`, which
+  /* Budgets, BUD-NNNN, never reset (drizzle/0074). Was `count(*) + 1`, which
    * concurrent creates raced into budgets_org_code_idx. */
   | 'BUD'
 

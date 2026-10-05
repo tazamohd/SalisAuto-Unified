@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-03
 
-PostgreSQL, accessed through Drizzle ORM. 175 tables, 3111 columns, 72 migrations.
+PostgreSQL, accessed through Drizzle ORM. 181 tables, 3250 columns, 76 migrations.
 
 ## Migrations
 
@@ -76,36 +76,40 @@ PostgreSQL, accessed through Drizzle ORM. 175 tables, 3111 columns, 72 migration
 | `server/drizzle/0057_ns5_portals_crm.sql` | — |
 | `server/drizzle/0058_ns6_pricing_partners.sql` | — |
 | `server/drizzle/0059_client_portal_self_scope.sql` | — |
-| `server/drizzle/0060_retire_ns_overlap.sql` | — |
-| `server/drizzle/0061_integrations_h5.sql` | — |
-| `server/drizzle/0062_org_decisions.sql` | — |
-| `server/drizzle/0063_budgets.sql` | — |
-| `server/drizzle/0064_reorder_rules.sql` | — |
-| `server/drizzle/0065_portal_scopes.sql` | — |
-| `server/drizzle/0066_compliance_registers.sql` | — |
-| `server/drizzle/0067_device_tokens_push.sql` | — |
-| `server/drizzle/0068_approval_links.sql` | — |
-| `server/drizzle/0069_external_scope_reconcile.sql` | — |
-| `server/drizzle/0070_review_and_budget_races.sql` | — |
-| `server/drizzle/0071_approval_link_review_fixes.sql` | — |
+| `server/drizzle/0060_ns7_insurance_cases.sql` | — |
+| `server/drizzle/0061_ns7_document_sequences.sql` | — |
+| `server/drizzle/0062_ns7_portal_self_scope.sql` | — |
+| `server/drizzle/0063_ns7_portal_incident_filing.sql` | — |
+| `server/drizzle/0064_retire_ns_overlap.sql` | — |
+| `server/drizzle/0065_integrations_h5.sql` | — |
+| `server/drizzle/0066_org_decisions.sql` | — |
+| `server/drizzle/0067_budgets.sql` | — |
+| `server/drizzle/0068_reorder_rules.sql` | — |
+| `server/drizzle/0069_portal_scopes.sql` | — |
+| `server/drizzle/0070_compliance_registers.sql` | — |
+| `server/drizzle/0071_device_tokens_push.sql` | — |
+| `server/drizzle/0072_approval_links.sql` | — |
+| `server/drizzle/0073_external_scope_reconcile.sql` | — |
+| `server/drizzle/0074_review_and_budget_races.sql` | — |
+| `server/drizzle/0075_approval_link_review_fixes.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 204 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 204 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 210 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 210 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 23 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 204 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 210 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 161 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 55 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 167 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 57 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **181 of 477** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 296 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **190 of 497** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 307 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -205,6 +209,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `insurance_claims` | `insurance_claims_org_number_idx` | yes | orgId, claimNumber |
 | `insurance_claims` | `insurance_claims_policy_idx` | no | orgId, policyId |
 | `insurance_claims` | `insurance_claims_org_idx` | no | orgId, branchId, status |
+| `insurance_claims` | `insurance_claims_incident_idx` | no | orgId, incidentId |
 | `loan_contracts` | `loan_contracts_org_number_idx` | yes | orgId, contractNumber |
 | `loan_contracts` | `loan_contracts_org_idx` | no | orgId, branchId, status |
 | `loan_repayments` | `loan_repayments_contract_idx` | no | orgId, loanContractId, sequence |
@@ -367,3 +372,13 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `performance_reviews` | `performance_reviews_once_per_period_idx` | yes | orgId, employeeId, periodStart, periodEnd |
 | `performance_reviews` | `performance_reviews_org_idx` | no | orgId, branchId, status |
 | `performance_reviews` | `performance_reviews_subject_idx` | no | orgId, employeeUserId |
+| `insurance_incidents` | `insurance_incidents_org_number_idx` | yes | orgId, incidentNumber |
+| `insurance_incidents` | `insurance_incidents_org_idx` | no | orgId, branchId, occurredAt |
+| `insurance_incident_parties` | `insurance_incident_parties_incident_idx` | no | orgId, incidentId |
+| `insurance_case_events` | `insurance_case_events_claim_idx` | no | orgId, claimId, createdAt |
+| `insurance_case_events` | `insurance_case_events_incident_idx` | no | orgId, incidentId, createdAt |
+| `insurance_repair_authorizations` | `insurance_repair_auth_org_number_idx` | yes | orgId, authorizationNumber |
+| `insurance_repair_authorizations` | `insurance_repair_auth_claim_idx` | no | orgId, claimId |
+| `insurance_claim_supplements` | `insurance_claim_suppl_org_number_idx` | yes | orgId, supplementNumber |
+| `insurance_claim_supplements` | `insurance_claim_suppl_claim_idx` | no | orgId, claimId |
+| `insurance_providers` | `insurance_providers_org_code_idx` | yes | orgId, code |

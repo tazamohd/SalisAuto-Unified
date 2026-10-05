@@ -37,7 +37,7 @@ describe('RBAC persona lab (§50)', () => {
     // zero-UNEXPECTED assertion below would be meaningless. The floor reflects
     // S2-2: every collection's v/x (+ c/e/d where writable) plus the two
     // bespoke lists (hand-grown + generated from routes/*.ts). 504 surfaces
-    // today (659 before the NS3-NS6 collections were retired, drizzle/0060),
+    // today (659 before the NS3-NS6 collections were retired, drizzle/0064),
     // about 400 of them without the 102 generated bespoke ones — so 450 means
     // "the generated bespoke sweep actually loaded", while leaving room for a
     // collection or two to come and go.

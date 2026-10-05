@@ -436,7 +436,9 @@ export interface InsurancePolicyRow extends EntityMeta {
 /** An insurance claim, as `GET /insurance-claims` presents it (vertical A). No
  *  design fixture, so declared here. Read-only through the collection; the
  *  lifecycle (submit/approve/reject/pay) is the bespoke `insuranceClaims` API
- *  below. `amountApproved` is null until the claim is approved. */
+ *  below. `amountApproved` is null until the claim is approved. NS7 case
+ *  fields (incident type, fault, liability, coverage, next action) ride the
+ *  same row — the server presents them, the client never invents them. */
 export interface InsuranceClaimRow extends EntityMeta {
   claimNumber: string
   policyId: string | null
@@ -453,6 +455,107 @@ export interface InsuranceClaimRow extends EntityMeta {
   description: string
   submittedBy: string | null
   approvedBy: string | null
+  /* ── NS7 case fields ── */
+  incidentId?: string | null
+  incidentType?: string
+  faultStatus?: string
+  claimantType?: string
+  reportSource?: string
+  reportReference?: string | null
+  liabilityStatus?: string
+  coverageStatus?: string
+  totalLossFlag?: boolean
+  customerContribution?: string | null
+  customerContributionHalalas?: number
+  nextAction?: string | null
+  nextUpdateDue?: string | null
+}
+
+/** NS7: the seven case answers `GET /insurance-claims/:id/case` computes — what
+ *  happened, the coverage picture, who acts next, what is missing, when the
+ *  next update is due, the verified customer contribution, and what closure
+ *  needs. Every string is the server's; the client displays, never rephrases
+ *  into a decision. Nested rows (`incident`, `parties`, `timeline`,
+ *  `repairAuthorizations`, `supplements`) are the same presented shapes the
+ *  collection routers serve. */
+export interface InsuranceCaseSummary extends EntityMeta {
+  whatHappened: string
+  coverageSummary: string
+  whoActsNext: string
+  missingItems: string[]
+  nextUpdateDue: string | null
+  verifiedContributionHalalas: number
+  closureRequirements: string[]
+  incidentType?: string
+  liabilityStatus?: string
+  coverageStatus?: string
+  incident: Record<string, unknown> | null
+  parties: Record<string, unknown>[]
+  repairAuthorizations: Record<string, unknown>[]
+  supplements: Record<string, unknown>[]
+  timeline: Record<string, unknown>[]
+}
+
+/** A repair authorization, as the case layer's authorize endpoint presents it.
+ *  Money is integer halalas. Status is the server's (`authorized`,
+ *  `superseded`). */
+export interface InsuranceRepairAuthorizationRow extends EntityMeta {
+  authorizationNumber: string
+  claimId: string
+  jobCardId: string | null
+  authorizedRepairer: string | null
+  scopeSummary: string
+  authorizedHalalas: number
+  customerContributionHalalas: number
+  status: string
+  authorizedAt: string | null
+  expiresAt: string | null
+  source: string
+  externalRef: string | null
+  notes: string | null
+}
+
+/** A claim supplement, as the case layer's supplement endpoints present it. */
+export interface InsuranceClaimSupplementRow extends EntityMeta {
+  supplementNumber: string
+  claimId: string
+  authorizationId: string | null
+  description: string
+  amountHalalas: number
+  status: string
+  insurerResponse: string | null
+  respondedAt: string | null
+  respondedBy: string | null
+  responseNotes: string | null
+  evidenceRefs: string | null
+}
+
+/** The create body `POST /insurance-claims/:id/authorize` accepts. The server
+ *  requires an approved claim, `insurance:a`, and the caller's ceiling. */
+export interface InsuranceAuthorizationInput {
+  claimId: string
+  authorizedHalalas: number
+  scopeSummary: string
+  authorizedRepairer?: string
+  customerContributionHalalas?: number
+  notes?: string
+}
+
+/** The create body `POST /insurance-claims/:id/supplements` accepts. The server
+ *  refuses supplements on rejected/paid claims and requires `insurance:c`. */
+export interface InsuranceSupplementInput {
+  claimId: string
+  description: string
+  amountHalalas: number
+  authorizationId?: string
+}
+
+/** The body `POST /insurance-supplements/:id/respond` accepts. A partial
+ *  response requires an approved amount that does not exceed the supplement. */
+export interface InsuranceSupplementRespondInput {
+  insurerResponse: 'approved' | 'rejected' | 'partial'
+  responseNotes?: string
+  approvedAmountHalalas?: number
 }
 
 /** An auto-loan contract, as `GET /loan-contracts` presents it (vertical A). No
@@ -473,8 +576,8 @@ export interface LoanContractRow extends EntityMeta {
 }
 
 /** A loan repayment, as `GET /loan-repayments` presents it (vertical A). No
- *  design fixture, so declared here. Read-only; the schedule's amounts sum to
- *  principal + interest across the contract. */
+ *  design fixture, so declared here. Read-only; the monthly instalment is the
+ *  amortised figure the server computes at origination. */
 export interface LoanRepaymentRow extends EntityMeta {
   contractId: string | null
   contractNumber: string
@@ -486,6 +589,41 @@ export interface LoanRepaymentRow extends EntityMeta {
   amountPaidHalalas: number
   paidDate: string | null
   status: 'due' | 'paid' | 'overdue'
+}
+
+/** An insurance incident, as `GET /insurance-incidents` presents it (NS7).
+ *  No design fixture, so declared here. Writable through the collection,
+ *  gated on `insurance:c`. */
+export interface InsuranceIncidentRow extends EntityMeta {
+  incidentNumber: string
+  occurredAt: string
+  location: string | null
+  city: string | null
+  description: string
+  incidentType: string
+  faultStatus: string
+  reportSource: string
+  reportReference: string | null
+  reportDate: string | null
+  customerId: string | null
+}
+
+/** An insurance ecosystem provider, as `GET /insurance-providers` presents it
+ *  (NS7 register). No design fixture, so declared here. `deliveryMode` is how
+ *  work is handed over (MANUAL/HANDOFF/API); `readiness` is how verified the
+ *  connection is (UNVERIFIED/BLOCKED/SANDBOX/LIVE) — the two are separate on
+ *  purpose, and LIVE is refused by the writer without an official URL and an
+ *  evidence date. */
+export interface InsuranceProviderRow extends EntityMeta {
+  code: string
+  name: string
+  category: string
+  deliveryMode: string
+  readiness: string
+  capabilities: string[]
+  officialUrl: string | null
+  evidenceDate: string | null
+  activationBlocker: string | null
 }
 
 /** An employee, as `GET /employees` presents it (vertical B). No design fixture,

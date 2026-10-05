@@ -68,6 +68,17 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   insuranceClaims: [],
   loanContracts: [],
   loanRepayments: [],
+  /** ── NS7 insurance cases ── no design fixture; every row is a seed
+   *  coherence extra or born from a bespoke route in
+   *  `routes/insurance-incidents.ts`. The provider register is seeded with
+   *  UNVERIFIED/BLOCKED entries only — no live integration is claimed. */
+  insuranceIncidents: [],
+  insuranceIncidentParties: [],
+  insuranceCaseEvents: [],
+  insuranceRepairAuthorizations: [],
+  insuranceClaimSupplements: [],
+  insuranceProviders: [],
+  /* ── end NS7 ── */
   /** No design fixture for any HR table (vertical B). The collections serve the
    *  seeded coherence rows (SEED_COHERENCE_EXTRAS). */
   employees: [],
@@ -393,6 +404,10 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * is born from a clock-in punch. Exercised in tests/time-clock.test.ts. */
       if (def.key === 'timeClockEntries') continue
       /* ── end pack T ── */
+      /* ── NS7: these two start empty — an adjuster or a test creates the
+       * first permit/supplement. `_id`/`_version` are exercised against
+       * real rows in tests/insurance-case.test.ts. */
+      if (['insuranceRepairAuthorizations', 'insuranceClaimSupplements'].includes(def.key)) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,
