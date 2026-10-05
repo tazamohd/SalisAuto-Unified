@@ -51,8 +51,9 @@ export function canApprove(
   role: string,
   amountHalalas?: number,
   module: ModuleId | string = 'approvals',
+  matrix?: Readonly<Record<string, Readonly<Record<string, string>>>>,
 ): boolean {
-  if (!granted(module, 'a', role)) return false
+  if (!granted(module, 'a', role, matrix)) return false
   const ceiling = ceilingHalalas(role)
   /* Authority without a money ceiling, e.g. QC on job cards: it may decide,
    * but not about an amount. */
@@ -66,9 +67,10 @@ export function approvalDecision(
   role: string,
   amountHalalas: number | undefined,
   module: ModuleId | string = 'approvals',
+  matrix?: Readonly<Record<string, Readonly<Record<string, string>>>>,
 ): ApprovalDecision {
   const ceiling = ceilingHalalas(role)
-  if (!granted(module, 'a', role)) {
+  if (!granted(module, 'a', role, matrix)) {
     return {
       allowed: false,
       ceilingHalalas: ceiling,

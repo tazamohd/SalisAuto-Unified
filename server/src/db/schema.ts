@@ -4857,3 +4857,38 @@ export const insuranceProviders = pgTable(
 )
 
 /* ── end NS7 ── */
+
+/* ── RBAC matrix (admin) ──
+ *
+ *  Editable PERMS cells: one row per (org, module, role). Authorization reads
+ *  the effective matrix — static `PERMS` with this org's active rows overlaid —
+ *  resolved once per request by the auth hook (`security/permission-matrix.ts`).
+ *  Empty table ⇒ pure static `PERMS`. Soft-deleted rows do not authorize.
+ *
+ *  Written by `routes/rbac-matrix.ts` (static-gated editor; every write
+ *  invalidates that org's matrix cache).
+ *
+ *  One cell per (org, module, role) is enforced by a partial unique index
+ *  rather than a composite primary key: `...tenant` already supplies the `id`
+ *  primary key that every other table here uses, and a second PRIMARY KEY on
+ *  the same table is invalid in PostgreSQL. Partial on `deleted_at is null`
+ *  so a soft-deleted cell does not block re-creating it — the same shape as
+ *  `users_org_email_idx` and the other tenant-scoped uniques above. */
+export const rbacMatrix = pgTable(
+  'rbac_matrix',
+  {
+    ...tenant,
+    module: varchar('module', { length: 32 }).notNull(),
+    role: varchar('role', { length: 32 }).notNull(),
+    actions: varchar('actions', { length: 6 }).notNull().default(''),
+    /** Who last edited this cell, for audit. */
+    updatedBy: varchar('updated_by', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    cellPerOrg: uniqueIndex('rbac_matrix_org_module_role_idx')
+      .on(t.orgId, t.module, t.role)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/* ── end RBAC matrix ── */

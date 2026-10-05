@@ -72,6 +72,10 @@ export interface CollectionDef {
    *  invoices and payments are not here: they carry line items, derived money
    *  and idempotency, and have their own routers. */
   writable?: boolean
+  /** A dedicated router owns this path end-to-end (list shape, guards, writes).
+   *  The generic collection router stays out so the two cannot collide on the
+   *  same URL — `rbac-matrix` serves the merged matrix, not raw rows. */
+  bespoke?: boolean
   /** `false` keeps `DELETE /:id` and `bulk-delete` off a writable collection
    *  whose rows are edited but never removed this way. The generated delete
    *  checks `d` on the module, and for `dashboard` nearly every operating role
@@ -3193,6 +3197,30 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   /* ── end pack U ── */
+
+  /* RBAC matrix — the editable PERMS matrix. Each row is one module→role
+   *  cell: which actions (v/c/e/d/a/x) that role has on that module. The
+   *  static PERMS constant is the fallback when no rows exist. Gated on
+   *  `admin` through the bespoke router (static gate + cache invalidate). */
+  define({
+    key: 'rbacMatrix',
+    path: 'admin/rbac-matrix',
+    table: s.rbacMatrix,
+    module: 'admin',
+    entity: 'rbac_matrix',
+    search: ['module', 'role'],
+    sortable: ['module', 'role', 'actions'],
+    filterable: ['module', 'role'],
+    defaultSort: { column: 'module', dir: 'asc' },
+    writable: true,
+    bespoke: true,
+    present: (row) => ({
+      ...meta(row),
+      module: row.module,
+      role: row.role,
+      actions: row.actions,
+    }),
+  }),
 
 ]
 

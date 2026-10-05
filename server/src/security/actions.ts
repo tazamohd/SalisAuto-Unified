@@ -53,9 +53,22 @@ export function isGrantAction(value: string): value is GrantAction {
  *  Reads the live `PERMS` rather than a server-side copy of it: a copy is a
  *  thing that drifts, and the drift is silent because both halves keep passing
  *  their own tests. Unknown module, unknown role and absent grant all fail
- *  closed. */
-export function granted(module: string, action: GrantAction, role: string): boolean {
-  const row = (PERMS as Record<string, Record<string, string> | undefined>)[module]
+ *  closed.
+ *
+ *  `matrix` is the tenant's effective table — static `PERMS` with that org's
+ *  own `rbac_matrix` cells overlaid, resolved per request and carried on the
+ *  principal (`db/tenant.ts`). Omitting it authorizes against static `PERMS`,
+ *  which is the fallback the whole feature is built around: a caller with no
+ *  request context behaves exactly as it did before the matrix existed. The
+ *  default is deliberately the shipped table and not an empty one — failing
+ *  *closed* here would mean every seed and migration path lost its grants. */
+export function granted(
+  module: string,
+  action: GrantAction,
+  role: string,
+  matrix: Readonly<Record<string, Readonly<Record<string, string>>>> = PERMS,
+): boolean {
+  const row = (matrix as Record<string, Record<string, string> | undefined>)[module]
   if (!row) return false
   return (row[role] ?? '').includes(action)
 }

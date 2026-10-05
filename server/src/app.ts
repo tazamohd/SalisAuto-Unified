@@ -91,6 +91,8 @@ import { loadAiConfig, type AiConfig } from './ai/config'
 import { anthropicModelClient, type ModelClient } from './ai/model-client'
 import type { AutomationEvent } from '@salis/contract'
 import { bearerToken, createVerifier } from './security/principal'
+import { loadPermissionMatrix } from './security/permission-matrix'
+import type { Principal } from './db/tenant'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
 /* ── end pack U ── */
@@ -148,6 +150,7 @@ import { registerFranchiseRoutes } from './routes/franchise'
 import { registerWorkshopToolRoutes } from './routes/workshop-tools'
 /* ── BLK-013 pack R: call center ── */
 import { registerCallCenterRoutes } from './routes/call-center'
+import { registerRbacMatrixRoutes } from './routes/rbac-matrix'
 /* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
@@ -461,6 +464,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const zatca = new ZatcaService(integrationConfig, deps.db, app.log, deps.fatooraClient)
   app.addHook('onClose', async () => zatca.close())
 
+  /** Resolves this tenant's effective permission matrix onto the principal.
+   *
+   *  One cached, RLS-scoped read per org (see
+   *  `security/permission-matrix.ts`), done here so that every
+   *  `requirePermission(principal, …)` in the codebase enforces the tenant's
+   *  edited matrix without any route knowing this feature exists. If the read
+   *  fails the loader returns static `PERMS`, so authorization degrades to the
+   *  shipped table rather than to deny-all or allow-all. */
+  const withPermissionMatrix = async (principal: Principal): Promise<Principal> => ({
+    ...principal,
+    permissionMatrix: await loadPermissionMatrix(deps.db, principal),
+  })
+
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
     if (PUBLIC_PATHS.has(path)) return
@@ -472,10 +488,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
        * simply no principal — never a failure of a public route. */
       if (request.headers.authorization) {
         request.principal = await verifier.verify(bearerToken(request.headers.authorization)).catch(() => undefined)
+        if (request.principal) request.principal = await withPermissionMatrix(request.principal)
       }
       return
     }
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
+    request.principal = await withPermissionMatrix(request.principal)
   })
 
   const aiConfig = deps.aiConfig ?? loadAiConfig()
@@ -832,6 +850,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })
       /* ── end pack U ── */
+      /* ── RBAC matrix (admin) ── */
+      registerRbacMatrixRoutes(api, { db: deps.db })
+      /* ── end RBAC matrix ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
