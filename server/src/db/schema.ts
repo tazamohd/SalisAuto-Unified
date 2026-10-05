@@ -1414,11 +1414,33 @@ export const insuranceClaims = pgTable(
     approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
     approvedAt: timestamp('approved_at', { withTimezone: true }),
     paidAt: timestamp('paid_at', { withTimezone: true }),
+    /* ── NS7 case fields ── */
+    incidentId: varchar('incident_id', { length: ULID_LENGTH }),
+    /** `collision` · `theft` · `vandalism` · `fire` · `flood` · `glass` ·
+     *  `animal` · `debris` · `breakdown` · `property_damage` · `other`. */
+    incidentType: varchar('incident_type', { length: 32 }).notNull().default('collision'),
+    /** `own_fault` · `no_fault` · `shared` · `disputed` · `unknown`. */
+    faultStatus: varchar('fault_status', { length: 24 }).notNull().default('unknown'),
+    /** `policyholder` · `third_party` · `representative` · `beneficiary`. */
+    claimantType: varchar('claimant_type', { length: 24 }).notNull().default('policyholder'),
+    /** `manual` · `najm` · `moroor` · `insurer` · `garage`. */
+    reportSource: varchar('report_source', { length: 24 }).notNull().default('manual'),
+    reportReference: varchar('report_reference', { length: 80 }),
+    /** `confirmed` · `pending` · `disputed` · `not_applicable`. */
+    liabilityStatus: varchar('liability_status', { length: 24 }).notNull().default('unknown'),
+    /** `pending` · `covered` · `partial` · `denied` · `review_required`. */
+    coverageStatus: varchar('coverage_status', { length: 24 }).notNull().default('pending'),
+    totalLossFlag: boolean('total_loss_flag').notNull().default(false),
+    customerContributionHalalas: money('customer_contribution_halalas').notNull().default(0),
+    nextAction: varchar('next_action', { length: 240 }),
+    nextUpdateDue: timestamp('next_update_due', { withTimezone: true }),
+    closureNotes: text('closure_notes'),
   },
   (t) => ({
     numberPerOrg: uniqueIndex('insurance_claims_org_number_idx').on(t.orgId, t.claimNumber),
     byPolicy: index('insurance_claims_policy_idx').on(t.orgId, t.policyId),
     byOrg: index('insurance_claims_org_idx').on(t.orgId, t.branchId, t.status),
+    byIncident: index('insurance_claims_incident_idx').on(t.orgId, t.incidentId),
   }),
 )
 
@@ -2707,6 +2729,13 @@ export const TENANT_TABLES = [
   'automation_rules',
   'automation_runs',
   'damage_assessments',
+  /* ── NS7 insurance cases ── */
+  'insurance_incidents',
+  'insurance_incident_parties',
+  'insurance_case_events',
+  'insurance_repair_authorizations',
+  'insurance_claim_supplements',
+  'insurance_providers',
 ] as const
 
 /** Tables whose rows narrow further under the `own` / `assigned` / `self`
@@ -4622,3 +4651,169 @@ export const partsAvailability = pgTable(
 )
 
 /* ── end NS6 ── */
+
+/* ── NS7 insurance cases ── */
+
+export const insuranceIncidents = pgTable(
+  'insurance_incidents',
+  {
+    ...tenant,
+    incidentNumber: varchar('incident_number', { length: 40 }).notNull(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    location: varchar('location', { length: 300 }),
+    city: varchar('city', { length: 120 }),
+    description: text('description').notNull(),
+    /** `collision` · `theft` · `vandalism` · `fire` · `flood` · `glass` ·
+     *  `animal` · `debris` · `breakdown` · `property_damage` · `other`. */
+    incidentType: varchar('incident_type', { length: 32 }).notNull().default('collision'),
+    /** `own_fault` · `no_fault` · `shared` · `disputed` · `unknown`. */
+    faultStatus: varchar('fault_status', { length: 24 }).notNull().default('unknown'),
+    /** `manual` · `najm` · `moroor` · `insurer` · `garage`. */
+    reportSource: varchar('report_source', { length: 24 }).notNull().default('manual'),
+    reportReference: varchar('report_reference', { length: 80 }),
+    reportDate: varchar('report_date', { length: 40 }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('insurance_incidents_org_number_idx').on(t.orgId, t.incidentNumber),
+    byOrg: index('insurance_incidents_org_idx').on(t.orgId, t.branchId, t.occurredAt),
+  }),
+)
+
+export const insuranceIncidentParties = pgTable(
+  'insurance_incident_parties',
+  {
+    ...tenant,
+    incidentId: varchar('incident_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insuranceIncidents.id, { onDelete: 'restrict' }),
+    /** `insured_vehicle` · `other_vehicle` · `claimant` · `driver` ·
+     *  `witness` · `beneficiary`. */
+    partyRole: varchar('party_role', { length: 24 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }),
+    driverName: varchar('driver_name', { length: 200 }),
+    driverLicense: varchar('driver_license', { length: 40 }),
+    claimantName: varchar('claimant_name', { length: 200 }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    insurerName: varchar('insurer_name', { length: 160 }),
+    policyNumber: varchar('policy_number', { length: 40 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byIncident: index('insurance_incident_parties_incident_idx').on(t.orgId, t.incidentId),
+  }),
+)
+
+export const insuranceCaseEvents = pgTable(
+  'insurance_case_events',
+  {
+    ...tenant,
+    claimId: varchar('claim_id', { length: ULID_LENGTH }),
+    incidentId: varchar('incident_id', { length: ULID_LENGTH }),
+    eventType: varchar('event_type', { length: 40 }).notNull(),
+    summary: text('summary').notNull(),
+    actorRole: varchar('actor_role', { length: 40 }),
+    actorLabel: varchar('actor_label', { length: 120 }),
+    /** `system` · `staff` · `customer` · `insurer` · `external`. */
+    source: varchar('source', { length: 24 }).notNull().default('system'),
+    externalRef: varchar('external_ref', { length: 120 }),
+    /** JSON payload for structured evidence; null when the summary suffices. */
+    data: text('data'),
+  },
+  (t) => ({
+    byClaim: index('insurance_case_events_claim_idx').on(t.orgId, t.claimId, t.createdAt),
+    byIncident: index('insurance_case_events_incident_idx').on(t.orgId, t.incidentId, t.createdAt),
+  }),
+)
+
+export const insuranceRepairAuthorizations = pgTable(
+  'insurance_repair_authorizations',
+  {
+    ...tenant,
+    authorizationNumber: varchar('authorization_number', { length: 40 }).notNull(),
+    claimId: varchar('claim_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insuranceClaims.id, { onDelete: 'restrict' }),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    authorizedRepairer: varchar('authorized_repairer', { length: 200 }),
+    scopeSummary: text('scope_summary').notNull(),
+    authorizedHalalas: money('authorized_halalas').notNull().default(0),
+    customerContributionHalalas: money('customer_contribution_halalas').notNull().default(0),
+    /** `authorized` · `revoked` · `exhausted` · `expired` · `superseded`. */
+    status: varchar('status', { length: 24 }).notNull().default('authorized'),
+    authorizedAt: timestamp('authorized_at', { withTimezone: true }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    /** `insurer` · `manual` · `partner_api`. */
+    source: varchar('source', { length: 24 }).notNull().default('insurer'),
+    externalRef: varchar('external_ref', { length: 120 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('insurance_repair_auth_org_number_idx').on(t.orgId, t.authorizationNumber),
+    byClaim: index('insurance_repair_auth_claim_idx').on(t.orgId, t.claimId),
+  }),
+)
+
+export const insuranceClaimSupplements = pgTable(
+  'insurance_claim_supplements',
+  {
+    ...tenant,
+    supplementNumber: varchar('supplement_number', { length: 40 }).notNull(),
+    claimId: varchar('claim_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insuranceClaims.id, { onDelete: 'restrict' }),
+    authorizationId: varchar('authorization_id', { length: ULID_LENGTH }),
+    description: text('description').notNull(),
+    amountHalalas: money('amount_halalas').notNull().default(0),
+    /** `submitted` · `approved` · `rejected` · `withdrawn`. */
+    status: varchar('status', { length: 24 }).notNull().default('submitted'),
+    /** `approved` · `rejected` · `partial` · null while pending. */
+    insurerResponse: varchar('insurer_response', { length: 24 }),
+    respondedAt: timestamp('responded_at', { withTimezone: true }),
+    respondedBy: varchar('responded_by', { length: ULID_LENGTH }),
+    responseNotes: text('response_notes'),
+    /** JSON array of evidence references (upload ids, report numbers). */
+    evidenceRefs: text('evidence_refs'),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('insurance_claim_suppl_org_number_idx').on(t.orgId, t.supplementNumber),
+    byClaim: index('insurance_claim_suppl_claim_idx').on(t.orgId, t.claimId),
+  }),
+)
+
+export const insuranceProviders = pgTable(
+  'insurance_providers',
+  {
+    ...tenant,
+    code: varchar('code', { length: 60 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    /** `insurer` · `broker` · `najm` · `taqdeer` · `moroor` · `elm_ertah` ·
+     *  `mojaz` · `payment` · `parts` · `towing` · `rental` · `financier` ·
+     *  `dispute_committee` · `other`. */
+    category: varchar('category', { length: 40 }).notNull(),
+    /** `MANUAL` · `HANDOFF` · `API`. */
+    deliveryMode: varchar('delivery_mode', { length: 16 }).notNull().default('MANUAL'),
+    /** `UNVERIFIED` · `BLOCKED` · `SANDBOX` · `LIVE`. LIVE requires
+     *  successful authorised evidence. */
+    readiness: varchar('readiness', { length: 16 }).notNull().default('UNVERIFIED'),
+    /** JSON array of capability strings the provider is contracted for. */
+    capabilities: text('capabilities').notNull(),
+    officialUrl: varchar('official_url', { length: 400 }),
+    evidenceDate: varchar('evidence_date', { length: 40 }),
+    eligibility: text('eligibility'),
+    documentation: text('documentation'),
+    fees: text('fees'),
+    dataPermissions: text('data_permissions'),
+    sandbox: text('sandbox'),
+    owner: varchar('owner', { length: 120 }),
+    activationBlocker: text('activation_blocker'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('insurance_providers_org_code_idx').on(t.orgId, t.code),
+  }),
+)
+
+/* ── end NS7 ── */

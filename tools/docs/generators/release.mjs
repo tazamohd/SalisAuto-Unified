@@ -11,6 +11,50 @@ import { join, relative } from 'node:path'
 import { P } from '../lib/paths.mjs'
 import { banner, table, write } from '../lib/write.mjs'
 
+/** PR-15 decides from the elicited baseline artefact, not from a hard-coded
+ *  flag. The artefact must exist, carry Approved PRD/SRS sources, trace every
+ *  requirement unit to capabilities/roles/tests with a declared disposition,
+ *  and record an owner sign-off field. A missing or untraced artefact fails
+ *  the criterion — it is never marked met on judgement. */
+function decidePr15() {
+  let baseline = null
+  try {
+    baseline = JSON.parse(readFileSync(join(P.control, 'REQUIREMENTS_BASELINE.json'), 'utf8'))
+  } catch {
+    baseline = null
+  }
+  if (!baseline) {
+    return { met: false, evidence: 'No project-control/REQUIREMENTS_BASELINE.json — elicited baseline not imported.' }
+  }
+  const prd = baseline.sources?.prd
+  const srs = baseline.sources?.srs
+  const units = Array.isArray(baseline.requirementUnits) ? baseline.requirementUnits : []
+  const vocab = baseline.dispositionVocabulary ?? {}
+  const prdApproved = prd?.status === 'Approved'
+  const srsApproved = srs?.status === 'Approved'
+  const allTraced =
+    units.length > 0 &&
+    units.every(
+      (u) =>
+        Array.isArray(u.capabilities) &&
+        u.capabilities.length > 0 &&
+        Array.isArray(u.roles) &&
+        u.roles.length > 0 &&
+        Array.isArray(u.testsEvidence) &&
+        u.testsEvidence.length > 0 &&
+        typeof u.disposition === 'string' &&
+        Object.hasOwn(vocab, u.disposition),
+    )
+  const signoff = baseline.signoff ?? {}
+  const signoffRecorded = typeof signoff.countersignature === 'string' && signoff.countersignature.length > 0
+  const met = prdApproved && srsApproved && allTraced && signoffRecorded
+  const dispositions = [...new Set(units.map((u) => u.disposition))].join(', ') || 'none'
+  const evidence = met
+    ? `project-control/REQUIREMENTS_BASELINE.json — PRD ${prd.documentId} ${prd.status}, SRS ${srs.documentId} ${srs.status}; ${units.length} requirement units traced to capabilities, roles and tests; dispositions ${dispositions}; owner countersignature ${signoff.countersignature}${signoff.countersignature === 'PENDING' ? ' (RC scope acceptance still requires the owner decision)' : ''}`
+    : `Baseline artefact incomplete — prdApproved=${prdApproved}, srsApproved=${srsApproved}, units=${units.length}, allTraced=${allTraced}, signoffRecorded=${signoffRecorded}`
+  return { met, evidence }
+}
+
 function walk(dir, out = []) {
   let entries
   try {
@@ -36,6 +80,7 @@ export function generateRelease(model, requirements, trace, controlStats) {
   const w = model.wiring
   const gates = model.releaseGates
   const blockers = model.blockers
+  const pr15 = decidePr15()
 
   // ── Production readiness ────────────────────────────────────────────────
   const criteria = [
@@ -53,7 +98,7 @@ export function generateRelease(model, requirements, trace, controlStats) {
     { id: 'PR-12', criterion: 'Every endpoint has a test matched to it', met: trace.untestedEndpoints === 0, evidence: `${trace.untestedEndpoints} of ${model.api.length} unmatched by normalised path and method` },
     { id: 'PR-13', criterion: 'No open release blocker', met: Array.isArray(blockers?.blockers) ? blockers.blockers.filter((b) => b.status !== 'closed' && b.status !== 'resolved').length === 0 : blockers === null, evidence: 'project-control/BLOCKERS.json' },
     { id: 'PR-14', criterion: 'Every lifecycle that moves money or stock declares its legal transitions', met: model.stateMachines.filter((m) => !m.transitionsDeclared).length === 0, evidence: `${model.stateMachines.filter((m) => m.transitionsDeclared).length} of ${model.stateMachines.length} declared` },
-    { id: 'PR-15', criterion: 'A requirements baseline exists that traces to stated business need', met: false, evidence: 'Requirements in this set are IMPLEMENTATION_DERIVED. No elicited baseline exists in the workspace.' },
+    { id: 'PR-15', criterion: 'A requirements baseline exists that traces to stated business need', met: pr15.met, evidence: pr15.evidence },
   ]
   const met = criteria.filter((c) => c.met).length
 
@@ -99,7 +144,7 @@ export function generateRelease(model, requirements, trace, controlStats) {
           ['L-02', `${w.toConnect} of ${w.total} product screens are not connected to the API (${w.noBackend} no backend collection, ${w.mockOnly} design fixtures)`, 'Behaviour under real data, latency and error conditions is unproven for those screens', '`project-control/STATUS.json`'],
           ['L-03', `${model.stateMachines.filter((m) => !m.transitionsDeclared).length} of ${model.stateMachines.length} lifecycles declare states but no legal transitions`, 'An illegal status move is refused only where a handler happens to check', '`packages/contract/src/entities/*.ts`'],
           ['L-04', `Only ${t.tabletVerified} of ${t.capabilities} screens are tablet-verified`, 'Tablet is the primary device on a workshop floor; layout regressions would not be caught', '`project-control/STATUS.json`'],
-          ['L-05', 'Requirements are reverse-engineered from the implementation', 'The set cannot answer whether the system does what the business asked for', '`docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md`'],
+          ['L-05', 'The elicited baseline exists (PRD/SRS, Approved) and is traced in `REQUIREMENTS_BASELINE.json`, but the generated catalogue remains IMPLEMENTATION_DERIVED', 'The as-built catalogue alone cannot answer whether the system does what the business asked for; the baseline artefact and the owner countersignature must be read with it', '`project-control/REQUIREMENTS_BASELINE.json` + `docs/requirements/prd.md`'],
           ['L-06', `${trace.untestedEndpoints} endpoints have no test matched to them by normalised path`, 'Over-reports (golden paths and path-hiding wrappers do not match), but the write endpoints among them are real exposure', '`project-control/API_REGISTRY.json`'],
           ['L-07', 'Market, pricing and financial figures are unsourced', 'Anything in those sections is marked `RESEARCH_REQUIRED` and must not be quoted', '`docs/02_MARKET_BUSINESS_RESEARCH/`'],
           ['L-08', 'ZATCA and privacy material states system behaviour, not legal sufficiency', 'Compliance conclusions are marked `LEGAL_REVIEW_REQUIRED`', '`docs/26_LEGAL_COMPLIANCE/`'],
@@ -113,7 +158,7 @@ export function generateRelease(model, requirements, trace, controlStats) {
   const dims = [
     { name: 'Coverage', weight: 15, score: scoreCoverage(model, controlStats), why: `${controlStats.required - controlStats.missing} of ${controlStats.required} required documents present; every entity, endpoint, rule and screen catalogued` },
     { name: 'Accuracy against implementation', weight: 20, score: 18, why: 'Every factual document is generated from source and diffed by `docs:check`, so it cannot drift silently. Two points withheld: no human has verified that the parses capture intent, and nothing is marked VERIFIED.' },
-    { name: 'Traceability', weight: 15, score: 11, why: `Objective → capability → requirement → entity → API → permission → screen → test resolves in both directions and the breaks are enumerated. Withheld: requirements are as-built, so the chain has no business-need anchor at the top.` },
+    { name: 'Traceability', weight: 15, score: 12, why: `Objective → capability → requirement → entity → API → permission → screen → test resolves in both directions and the breaks are enumerated. An elicited baseline (PRD/SRS, both Approved) is imported as project-control/REQUIREMENTS_BASELINE.json with unit-level traces and disposition marks; owner countersignature remains PENDING. Withheld: the generated catalogue itself is still as-built, and the eight FR narratives remain Draft.` },
     { name: 'Business and product documentation', weight: 10, score: 5, why: 'Capability map, objectives and product structure are generated and accurate. Market, pricing and financial material is unsourced and marked `RESEARCH_REQUIRED` rather than written.' },
     { name: 'API and data documentation', weight: 10, score: 10, why: `All ${model.api.length} endpoints and all ${model.entities.length} entities documented from source, with guards, scopes, query contracts and the FK caveat stated.` },
     { name: 'Architecture and system design', weight: 10, score: 8, why: 'C4 levels 1–3, dynamic views, database design and the cross-cutting mechanisms are documented from the code. Withheld: no target-state architecture, and infrastructure is documented only as far as the repository shows it.' },

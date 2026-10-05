@@ -421,6 +421,34 @@
       "when": 1793195800000,
       "tag": "0059_client_portal_self_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1793282200000,
+      "tag": "0060_ns7_insurance_cases",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1793368800000,
+      "tag": "0061_ns7_document_sequences",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1793455200000,
+      "tag": "0062_ns7_portal_self_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1793541600000,
+      "tag": "0063_ns7_portal_incident_filing",
+      "breakpoints": true
     }
   ]
 }

@@ -164,7 +164,7 @@ export function PublicPlatformArchitecture() {
         items={[
           { value: '13', label: t('Functional domains') },
           { value: '14', label: t('Operational roles') },
-          { value: '28', label: t('Permission modules') },
+          { value: '34', label: t('Permission modules') },
           { value: '6', label: t('Separated duty pairs') },
         ]}
       />

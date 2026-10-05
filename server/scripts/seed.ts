@@ -114,6 +114,18 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
    *  24-month schedules make 36 repayments. */
   insurancePolicies: 3,
   insuranceClaims: 2,
+  /* ── NS7 insurance cases ── one coherent incident on the first claim,
+   *  two parties (insured vehicle + third party), one timeline entry, and
+   *  four register rows — every provider UNVERIFIED or BLOCKED, because no
+   *  live external integration has been proven. Authorisations and
+   *  supplements stay empty: a test or an adjuster creates them. */
+  insuranceIncidents: 1,
+  insuranceIncidentParties: 2,
+  insuranceCaseEvents: 2,
+  insuranceRepairAuthorizations: 0,
+  insuranceClaimSupplements: 0,
+  insuranceProviders: 4,
+  /* ── end NS7 ── */
   loanContracts: 2,
   loanRepayments: 36,
   /** HR (vertical B) — no design fixture; each row is coherent. Five employees
@@ -948,39 +960,176 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
 
   const p1 = policyByNumber.get('INS-POL-0001')!
   const p2 = policyByNumber.get('INS-POL-0002')!
-  await tx.insert(s.insuranceClaims).values([
+
+  /* ── NS7: one incident behind the first claim, two parties, one timeline
+   *  entry, and a provider register that claims no live integration. ── */
+  const incident1 = row({
+    incidentNumber: 'INS-INC-0001',
+    occurredAt: new Date('2026-07-10T08:30:00Z'),
+    location: 'Car park, Al Olaya',
+    city: 'Riyadh',
+    description: 'Front bumper and headlamp damage from a car-park collision.',
+    incidentType: 'collision',
+    faultStatus: 'own_fault',
+    reportSource: 'najm',
+    reportReference: 'NJM-2026-77412',
+    reportDate: '2026-07-10',
+    customerId: customerIdByName.get('Ahmed Al-Rashid') ?? null,
+  })
+  await tx.insert(s.insuranceIncidents).values(incident1)
+
+  const vehicleAhmed = vehicleByPlate.get('RUH 4821')
+  await tx.insert(s.insuranceIncidentParties).values([
     row({
-      claimNumber: 'INS-CLM-0001',
-      policyId: p1.id,
-      policyNumber: p1.policyNumber,
-      vehicleId: p1.vehicleId,
-      vehicleLabel: p1.vehicleLabel,
-      /* A claim may relate to a repair: Ahmed's job on the board (A3F8B2C1). */
-      jobCardId: jobIdByCustomer.get('Ahmed Al-Rashid') ?? null,
-      amountClaimedHalalas: 500000,
-      amountApprovedHalalas: null,
-      status: 'submitted',
-      incidentDate: '2026-07-10',
-      description: 'Front bumper and headlamp damage from a car-park collision.',
-      submittedBy: SEED.systemUserId,
+      incidentId: incident1.id,
+      partyRole: 'insured_vehicle',
+      vehicleId: vehicleAhmed?.id ?? null,
+      vehicleLabel: vehicleAhmed?.makeModel ?? 'RUH 4821',
+      driverName: 'Ahmed Al-Rashid',
+      customerId: customerIdByName.get('Ahmed Al-Rashid') ?? null,
+      insurerName: 'Tawuniya',
+      policyNumber: 'INS-POL-0001',
     }),
     row({
-      claimNumber: 'INS-CLM-0002',
-      policyId: p2.id,
-      policyNumber: p2.policyNumber,
-      vehicleId: p2.vehicleId,
-      vehicleLabel: p2.vehicleLabel,
-      jobCardId: null,
-      amountClaimedHalalas: 1200000,
-      amountApprovedHalalas: 1000000,
-      status: 'approved',
-      incidentDate: '2026-06-15',
-      description: 'Windscreen replacement and door panel respray after hail damage.',
-      submittedBy: SEED.systemUserId,
-      approvedBy: SEED.systemUserId,
-      approvedAt: new Date('2026-06-20T10:00:00Z'),
+      incidentId: incident1.id,
+      partyRole: 'other_vehicle',
+      vehicleLabel: 'Unknown sedan (plate not recorded at the scene)',
+      claimantName: 'Unidentified third party',
+      notes: 'Third-party details to be confirmed from the Najm report.',
     }),
   ])
+
+  await tx.insert(s.insuranceCaseEvents).values([
+    row({
+      incidentId: incident1.id,
+      eventType: 'incident_recorded',
+      summary: 'Incident INS-INC-0001 recorded (collision, own_fault).',
+      actorRole: 'system',
+      actorLabel: SEED.systemUserId,
+      source: 'system',
+    }),
+  ])
+
+  await tx.insert(s.insuranceProviders).values([
+    row({
+      code: 'najm',
+      name: 'Najm (Saudi Insurance Fraud & Accident Bureau)',
+      category: 'najm',
+      deliveryMode: 'HANDOFF',
+      readiness: 'UNVERIFIED',
+      capabilities: JSON.stringify(['accident_report_lookup']),
+      officialUrl: 'https://najm.sa',
+      activationBlocker: 'No sandbox credentials or contract on file.',
+      owner: 'Compliance',
+    }),
+    row({
+      code: 'tawuniya',
+      name: 'Tawuniya',
+      category: 'insurer',
+      deliveryMode: 'MANUAL',
+      readiness: 'BLOCKED',
+      capabilities: JSON.stringify(['claim_submit', 'claim_status', 'claim_decision']),
+      activationBlocker: 'Claims are filed by email/portal; no API agreement.',
+      owner: 'Finance',
+    }),
+    row({
+      code: 'alrajhi-takaful',
+      name: 'Al Rajhi Takaful',
+      category: 'insurer',
+      deliveryMode: 'MANUAL',
+      readiness: 'BLOCKED',
+      capabilities: JSON.stringify(['claim_submit', 'claim_status']),
+      activationBlocker: 'No integration agreement on file.',
+      owner: 'Finance',
+    }),
+    row({
+      code: 'elm-ertah',
+      name: 'Elm Ertah',
+      category: 'elm_ertah',
+      deliveryMode: 'HANDOFF',
+      readiness: 'UNVERIFIED',
+      capabilities: JSON.stringify(['vehicle_status_lookup']),
+      activationBlocker: 'Sandbox not requested.',
+      owner: 'IT',
+    }),
+  ])
+
+  /* The claim row itself carries the NS7 fields, presented. */
+  const seededClaims = await tx
+    .insert(s.insuranceClaims)
+    .values([
+      row({
+        claimNumber: 'INS-CLM-0001',
+        policyId: p1.id,
+        policyNumber: p1.policyNumber,
+        vehicleId: p1.vehicleId,
+        vehicleLabel: p1.vehicleLabel,
+        /* A claim may relate to a repair: Ahmed's job on the board (A3F8B2C1). */
+        jobCardId: jobIdByCustomer.get('Ahmed Al-Rashid') ?? null,
+        amountClaimedHalalas: 500000,
+        amountApprovedHalalas: null,
+        status: 'submitted',
+        incidentDate: '2026-07-10',
+        description: 'Front bumper and headlamp damage from a car-park collision.',
+        submittedBy: SEED.systemUserId,
+        incidentId: incident1.id,
+        incidentType: 'collision',
+        faultStatus: 'own_fault',
+        claimantType: 'policyholder',
+        reportSource: 'najm',
+        reportReference: 'NJM-2026-77412',
+        liabilityStatus: 'confirmed',
+        coverageStatus: 'pending',
+        totalLossFlag: false,
+        customerContributionHalalas: 0,
+        nextAction: 'Insurer — coverage and liability review.',
+      }),
+      row({
+        claimNumber: 'INS-CLM-0002',
+        policyId: p2.id,
+        policyNumber: p2.policyNumber,
+        vehicleId: p2.vehicleId,
+        vehicleLabel: p2.vehicleLabel,
+        jobCardId: null,
+        amountClaimedHalalas: 1200000,
+        amountApprovedHalalas: 1000000,
+        status: 'approved',
+        incidentDate: '2026-06-15',
+        description: 'Windscreen replacement and door panel respray after hail damage.',
+        submittedBy: SEED.systemUserId,
+        approvedBy: SEED.systemUserId,
+        approvedAt: new Date('2026-06-20T10:00:00Z'),
+        incidentType: 'glass',
+        faultStatus: 'no_fault',
+        claimantType: 'policyholder',
+        reportSource: 'insurer',
+        liabilityStatus: 'confirmed',
+        coverageStatus: 'covered',
+        totalLossFlag: false,
+        customerContributionHalalas: 0,
+        nextAction: 'Workshop — obtain the repair authorization and proceed.',
+      }),
+    ])
+    .returning({ id: s.insuranceClaims.id, claimNumber: s.insuranceClaims.claimNumber })
+  const claim1Id = seededClaims.find((c) => c.claimNumber === 'INS-CLM-0001')?.id
+
+  /* A timeline entry the claim itself can see: the case summary filters by
+   * claim_id, so an incident-only event leaves the seeded claim with an empty
+   * timeline and the seven-question summary has nothing to show for "what
+   * happened next". The route writes the same shape on every claim create. */
+  if (claim1Id) {
+    await tx.insert(s.insuranceCaseEvents).values([
+      row({
+        incidentId: incident1.id,
+        claimId: claim1Id,
+        eventType: 'claim_submitted',
+        summary: 'Claim INS-CLM-0001 submitted for the recorded collision.',
+        actorRole: 'system',
+        actorLabel: SEED.systemUserId,
+        source: 'system',
+      }),
+    ])
+  }
 
   /* Loans. The monthly instalment is the real amortised figure the server
    * computes at origination (rules/loans.ts), and each contract's repayments are
