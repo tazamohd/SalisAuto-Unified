@@ -75,7 +75,7 @@ export function ProfileCompletion() {
               invalid={!!errors.name}
               aria-describedby={errors.name ? 'pc-name-error' : undefined}
             />
-            {errors.name && <p id="pc-name-error" className="text-xs text-salis-orange">{t(errors.name)}</p>}
+            {errors.name && <p id="pc-name-error" className="text-xs text-salis-orange-ink">{t(errors.name)}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -98,7 +98,7 @@ export function ProfileCompletion() {
               invalid={!!errors.phone}
               aria-describedby={errors.phone ? 'pc-phone-error' : undefined}
             />
-            {errors.phone && <p id="pc-phone-error" className="text-xs text-salis-orange">{t(errors.phone)}</p>}
+            {errors.phone && <p id="pc-phone-error" className="text-xs text-salis-orange-ink">{t(errors.phone)}</p>}
           </div>
 
           <Button type="submit" size="lg" className="w-full">

@@ -22,6 +22,7 @@ import type { Action, NavGroup, Role, RoleId } from '@/data/types'
 import { isOrganizationKind, type OrganizationKind } from '@/data/organization-kinds'
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
+import { disablePush } from '@/lib/push'
 import { withRefreshLock } from './refresh-lock'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 import {
@@ -146,6 +147,13 @@ export type SwitchRoleResult = { ok: true; role: RoleId } | { ok: false; message
 
 export type UpdateProfileResult = { ok: true } | { ok: false; message: string }
 
+/** `POST /auth/delete-account`. `reason` names the two refusals the screen
+ *  words itself (so they are translated): a wrong password, and being the
+ *  organization's last owner. Anything else carries the server's message. */
+export type DeleteAccountResult =
+  | { ok: true }
+  | { ok: false; message: string; reason?: 'password' | 'last_owner' }
+
 export type ChangePasswordResult =
   | { ok: true }
   | { ok: false; message: string; field?: 'current' | 'next' }
@@ -197,6 +205,10 @@ interface SessionValue {
    *  as `revokeAllDevices` ending its own session when the current device is
    *  among those revoked. */
   changePassword: (currentPassword: string, newPassword: string) => Promise<ChangePasswordResult>
+  /** Delete the signed-in account, confirmed with its password. On success
+   *  the server has already revoked every session, so this signs out locally
+   *  too. Demo builds have no account to delete and say so. */
+  deleteAccount: (password: string) => Promise<DeleteAccountResult>
   /** Create an account from scratch and sign in as it. */
   register: (input: RegisterInput) => Promise<RegisterResult>
   /** Live mode. The role in the success case comes from the server's response,
@@ -457,6 +469,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     if (LIVE) {
+      /* Take this phone off the push registry while the access token that
+       * authorises it still exists — a shared workshop device must stop
+       * receiving the previous user's alerts. Fire and forget, like logout. */
+      void disablePush({ apiUrl: API_URL, accessToken: accessTokenRef.current })
       const refreshToken = readStored(REFRESH_KEY)
       const cookieSession = readStored(REFRESH_MODE_KEY) === 'cookie'
       if (refreshToken || cookieSession) {
@@ -585,6 +601,37 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [clearSession],
   )
 
+  const deleteAccount = useCallback(
+    async (password: string): Promise<DeleteAccountResult> => {
+      if (!LIVE) return { ok: false, message: 'This demo has no account to delete.' }
+      if (!accessTokenRef.current) return { ok: false, message: 'You are not signed in.' }
+      const result = await authFetch('/delete-account', {
+        method: 'POST',
+        body: JSON.stringify({ password }),
+        token: accessTokenRef.current,
+      })
+      if (!result.ok) {
+        const body = result.body as { error?: { field?: string } } | null
+        return {
+          ok: false,
+          message:
+            result.status === 0
+              ? 'The server could not be reached.'
+              : errorMessage(result.body, 'Your account could not be deleted.'),
+          reason:
+            body?.error?.field === 'password' ? 'password' : result.status === 409 ? 'last_owner' : undefined,
+        }
+      }
+      /* The server removed this device's push registration with the account;
+       * this stops the platform delivering to it and forgets the token. No
+       * access token is passed — there is no server row left to delete. */
+      void disablePush({ apiUrl: API_URL, accessToken: null })
+      clearSession('anonymous')
+      return { ok: true }
+    },
+    [clearSession],
+  )
+
   const register = useCallback(
     async (input: RegisterInput): Promise<RegisterResult> => {
       if (!LIVE) {
@@ -706,6 +753,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       switchRole,
       updateProfile,
       changePassword,
+      deleteAccount,
       register,
       signInWithPassword,
       signOut,
@@ -726,6 +774,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     switchRole,
     updateProfile,
     changePassword,
+    deleteAccount,
     register,
     rtl,
     signedIn,

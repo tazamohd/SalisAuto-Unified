@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { ScrollRegion } from '@/components/ui/ScrollRegion'
 import { minuteOf, durationOf, labelOfMinute, serviceTint, type Appointment } from './schedule'
 
 /** A day / week time grid over appointments — the reusable calendar the design
@@ -61,7 +62,7 @@ function Block({
   const body = (
     <>
       <span className="block truncate text-[11px] font-semibold">{appt.cust}</span>
-      <span className="block truncate text-[10px] opacity-80">{t(appt.svc)}</span>
+      <span className="block truncate text-[10px]">{t(appt.svc)}</span>
     </>
   )
   const style = {
@@ -157,7 +158,7 @@ export function CalendarGrid({ appointments, date, view, onSelect }: CalendarGri
     : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card">
+    <ScrollRegion label="Calendar" className="rounded-xl border border-border bg-card">
       <div className="min-w-[720px]">
         <div className="grid grid-cols-[56px_repeat(7,1fr)] border-0 border-b border-solid border-border">
           <div />
@@ -215,6 +216,6 @@ export function CalendarGrid({ appointments, date, view, onSelect }: CalendarGri
           })}
         </div>
       </div>
-    </div>
+    </ScrollRegion>
   )
 }

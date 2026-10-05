@@ -160,7 +160,7 @@ export function WorkshopQC() {
 
       {sodConflict ? (
         <Card className="flex items-start gap-3 border-salis-orange/40 p-4">
-          <span className="flex flex-shrink-0 rounded bg-salis-orange/[.12] p-2 text-salis-orange">
+          <span className="flex flex-shrink-0 rounded bg-salis-orange/[.12] p-2 text-salis-orange-ink">
             <Icon name="AlertTriangle" size={18} />
           </span>
           <div>
@@ -206,9 +206,9 @@ export function WorkshopQC() {
                   role="note"
                   className="flex items-start gap-2.5 border-0 border-b border-solid border-border bg-salis-orange/[.07] p-3.5"
                 >
-                  <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+                  <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
                   <div className="min-w-0">
-                    <p className="text-[12.5px] font-bold text-salis-orange">
+                    <p className="text-[12.5px] font-bold text-salis-orange-ink">
                       {t('Segregation-of-duties conflict')}
                     </p>
                     {trail.data?.sodConflicts.map((c) => (
@@ -235,7 +235,7 @@ export function WorkshopQC() {
                         <Icon
                           name={conflicted ? 'AlertTriangle' : 'CircleDot'}
                           size={14}
-                          className={'mt-0.5 flex-shrink-0 ' + (conflicted ? 'text-salis-orange' : 'text-muted')}
+                          className={'mt-0.5 flex-shrink-0 ' + (conflicted ? 'text-salis-orange-ink' : 'text-muted')}
                         />
                         <div className="min-w-0 flex-1">
                           <p className="text-[12.5px] font-semibold text-heading">
@@ -347,7 +347,7 @@ export function WorkshopQC() {
           <Button
             variant="outline"
             size="lg"
-            className="border-salis-orange text-salis-orange hover:bg-salis-orange hover:text-white"
+            className="border-salis-orange text-salis-orange-ink hover:bg-salis-orange-ink hover:text-white"
             onClick={() => void stage.advance('repair', { reason: 'returned to repair by qc' })}
             disabled={stageBusy(stage)}
           >

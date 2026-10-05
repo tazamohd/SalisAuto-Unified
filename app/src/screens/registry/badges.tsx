@@ -16,8 +16,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 
 const TINT = {
   blue: { background: 'var(--tint-blue)', color: 'var(--salis-blue)' },
-  bright: { background: 'var(--tint-bright)', color: 'var(--salis-blue-bright)' },
-  orange: { background: 'var(--tint-orange)', color: 'var(--salis-orange)' },
+  bright: { background: 'var(--tint-bright)', color: 'var(--salis-bright-ink)' },
+  orange: { background: 'var(--tint-orange)', color: 'var(--salis-orange-ink)' },
   slate: { background: 'var(--tint-neutral)', color: 'var(--text-muted)' },
 } as const
 

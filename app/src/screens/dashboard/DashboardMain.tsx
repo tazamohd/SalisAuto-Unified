@@ -9,12 +9,12 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
 
 const STATUS_TONE: Record<string, readonly [string, string]> = {
-  checked_in: ['rgba(11,179,255,.12)', 'var(--salis-blue-bright)'],
+  checked_in: ['rgba(11,179,255,.12)', 'var(--salis-bright-ink)'],
   inspection: ['var(--tint-blue)', 'var(--salis-blue)'],
-  in_progress: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  in_progress: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   completed: ['var(--tint-navy)', 'var(--salis-navy)'],
   delivered: ['var(--tint-neutral)', 'var(--text-muted)'],
-  pending_approval: ['var(--tint-orange)', 'var(--salis-orange)'],
+  pending_approval: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 const BAR_COLORS = [

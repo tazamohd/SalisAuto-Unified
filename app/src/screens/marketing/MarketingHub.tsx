@@ -34,8 +34,8 @@ const CHANNEL_ICONS: Record<string, string> = {
 
 const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
   running: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  scheduled: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-  paused: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  scheduled: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+  paused: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   completed: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   draft: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
 }
@@ -57,9 +57,9 @@ export function MarketingHub() {
 
   const kpis = [
     { label: t('Active Campaigns'), value: String(activeCount), icon: 'Megaphone', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Total Reach'), value: totalReach.toLocaleString('en-US'), icon: 'Eye', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Total Reach'), value: totalReach.toLocaleString('en-US'), icon: 'Eye', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Conversion Rate'), value: conversionRate, icon: 'TrendingUp', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Total Budget'), value: formatSar(totalBudget), icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Total Budget'), value: formatSar(totalBudget), icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   ]
 
   const columns: Column<Campaign>[] = [

@@ -299,7 +299,7 @@ export function ApprovalInbox() {
         role="note"
         className="flex items-start gap-3 rounded-xl border border-salis-orange/[.28] bg-salis-orange/[.07] p-3.5"
       >
-        <span className="mt-0.5 flex flex-shrink-0 rounded-lg bg-salis-orange/[.14] p-1.5 text-salis-orange">
+        <span className="mt-0.5 flex flex-shrink-0 rounded-lg bg-salis-orange/[.14] p-1.5 text-salis-orange-ink">
           <Icon name="AlertTriangle" size={15} />
         </span>
         <div className="min-w-0">
@@ -365,13 +365,13 @@ export function ApprovalInbox() {
                       </Badge>
                       <StatusBadge value={item.status} label={t(item.status)} />
                       {blocked ? (
-                        <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">
+                        <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
                           <Icon name="ArrowUp" size={9} />
                           {t('Above limit')}
                         </Badge>
                       ) : null}
                       {item.isSubmitter ? (
-                        <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">
+                        <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
                           <Icon name="User" size={9} />
                           {t('You raised this')}
                         </Badge>
@@ -401,7 +401,7 @@ export function ApprovalInbox() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="border-salis-orange/[.4] text-salis-orange hover:bg-salis-orange/[.07]"
+                        className="border-salis-orange/[.4] text-salis-orange-ink hover:bg-salis-orange/[.07]"
                         onClick={() => void decide(item, 'reject')}
                         disabled={isBusy}
                       >

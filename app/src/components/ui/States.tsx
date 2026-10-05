@@ -5,8 +5,8 @@ import { Button } from './Button'
 import { Icon } from './Icon'
 
 /** The states every list and detail screen owes the user, per the Definition of
- *  Done: loading, empty, error with a way back, permission denied, and the
- *  read-only case where the role's grant is view-only.
+ *  Done: loading, empty, error with a way back, success, permission denied, and
+ *  the read-only case where the role's grant is view-only.
  *
  *  All presentational — they take copy and callbacks and render. Screens pass
  *  them as props (`<ListPage empty={…} error={…}>`) rather than branching on
@@ -146,6 +146,30 @@ export function EmptyState({
   )
 }
 
+/** A write that went through, confirmed in place.
+ *
+ *  The toast is the confirmation for a save that leaves the user where they
+ *  were. A flow that *ends* on its confirmation — a booking, a kiosk check-in,
+ *  a submitted rating — replaces the form with a panel instead, and that panel
+ *  is this: a polite live region, so a screen reader announces the outcome the
+ *  moment the form it was focused in disappears, rather than leaving the user
+ *  on silence. The screen owns the panel's content and chrome; this owns the
+ *  announcement, and `build-registry.mjs` reads it as the screen's success
+ *  state. */
+export function SuccessState({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <div role="status" aria-live="polite" className={className}>
+      {children}
+    </div>
+  )
+}
+
 /** A load that failed, with the retry the Definition of Done requires. An error
  *  the user cannot act on is a dead end, so `onRetry` is not optional. */
 export function ErrorState({
@@ -165,7 +189,7 @@ export function ErrorState({
   const { t } = usePreferences()
   return (
     <div role="alert" className="flex flex-col items-center gap-3 py-6 text-center">
-      <span className="flex rounded-full bg-tint-orange p-4 text-salis-orange">
+      <span className="flex rounded-full bg-tint-orange p-4 text-salis-orange-ink">
         <Icon name="CloudOff" size={24} />
       </span>
       <div>

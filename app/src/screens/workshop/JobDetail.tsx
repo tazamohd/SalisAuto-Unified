@@ -234,7 +234,7 @@ export function JobDetail() {
                     <span className="min-w-0 truncate text-body">{part.desc}</span>
                     {/* Part prices follow the same redaction rule as the totals. */}
                     {hideCosts ? (
-                      <span className="text-faint">—</span>
+                      <span className="text-muted">—</span>
                     ) : (
                       <Money sar={part.unit} className="flex-shrink-0 text-muted" />
                     )}

@@ -195,7 +195,7 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
   const timeCell = (shift: Shift) => (
     <span className="font-mono text-heading" dir="ltr">
       {shift.startTime}–{shift.endTime}
-      {shift.overnight ? <span className="ms-1.5 text-[11px] text-salis-orange">{t('+1 day')}</span> : null}
+      {shift.overnight ? <span className="ms-1.5 text-[11px] text-salis-orange-ink">{t('+1 day')}</span> : null}
     </span>
   )
 
@@ -203,7 +203,7 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
     shift.published ? (
       <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Published')}</Badge>
     ) : (
-      <Badge background="var(--tint-orange)" color="var(--salis-orange)">{t('Draft')}</Badge>
+      <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{t('Draft')}</Badge>
     )
 
   const actionCell = (shift: Shift) => {
@@ -416,10 +416,10 @@ function AddShiftForm({ day }: { day: string }) {
         </div>
       )}
       {overnight ? (
-        <p className="text-xs text-salis-orange">{t('The end is before the start, so this shift ends the next day.')}</p>
+        <p className="text-xs text-salis-orange-ink">{t('The end is before the start, so this shift ends the next day.')}</p>
       ) : null}
       {fieldError ? (
-        <p role="alert" className="text-xs text-salis-orange">
+        <p role="alert" className="text-xs text-salis-orange-ink">
           {fieldError.message}
         </p>
       ) : null}

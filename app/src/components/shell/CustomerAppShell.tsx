@@ -27,8 +27,8 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
 
   return (
-    <div className="flex min-h-viewport justify-center bg-page-alt font-ui">
-      <div className="flex h-viewport w-full max-w-[430px] flex-col border-x border-border bg-page">
+    <div data-shell="customer-app" className="flex min-h-viewport justify-center bg-page-alt font-ui">
+      <div data-shell-frame className="flex h-viewport w-full max-w-[430px] flex-col border-x border-border bg-page">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg bg-salis-blue px-5 py-2.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-salis-blue focus:ring-offset-2"
@@ -61,7 +61,10 @@ export function CustomerAppShell({ children }: { children: ReactNode }) {
           </NavLink>
         </header>
 
-        <main id="main-content" className="flex-1 overflow-y-auto">
+        {/* In the tab order: this is the app's scroll container, and a screen
+         * with nothing focusable inside it could not otherwise be scrolled
+         * from the keyboard. */}
+        <main id="main-content" tabIndex={0} className="flex-1 overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue">
           <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-3.5 py-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
             {children}
           </div>

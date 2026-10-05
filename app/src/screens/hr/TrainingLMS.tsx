@@ -74,9 +74,9 @@ const CATEGORY_LABEL: Record<string, string> = {
 }
 
 const CATEGORY_COLORS: Record<string, { bg: string; fg: string }> = {
-  safety: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  safety: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   technical: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  customer_service: { bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+  customer_service: { bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   compliance: { bg: 'var(--tint-navy)', fg: 'var(--salis-navy)' },
 }
 
@@ -88,7 +88,7 @@ const COURSE_STATUS_LABEL: Record<string, string> = {
 
 const COURSE_STATUS_COLORS: Record<string, { bg: string; fg: string }> = {
   active: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  draft: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  draft: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   archived: { bg: 'var(--tint-navy)', fg: 'var(--salis-navy)' },
 }
 
@@ -101,8 +101,8 @@ const ENROLMENT_STATUS_LABEL: Record<string, string> = {
 
 const ENROLMENT_STATUS_COLORS: Record<string, { bg: string; fg: string }> = {
   enrolled: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  in_progress: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-  completed: { bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+  in_progress: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+  completed: { bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   withdrawn: { bg: 'var(--tint-navy)', fg: 'var(--salis-navy)' },
 }
 
@@ -268,8 +268,8 @@ export function TrainingLMS() {
 
   const kpis = [
     { label: t('Total Courses'), value: String(totals.courses), icon: 'BookOpen', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Active'), value: String(totals.active), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-    { label: t('Avg Completion'), value: totals.completion === null ? '—' : `${totals.completion}%`, icon: 'TrendingUp', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Active'), value: String(totals.active), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Avg Completion'), value: totals.completion === null ? '—' : `${totals.completion}%`, icon: 'TrendingUp', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Total Enrolled'), value: String(totals.enrolled), icon: 'Users', bg: 'var(--tint-navy)', fg: 'var(--salis-navy)' },
   ]
 

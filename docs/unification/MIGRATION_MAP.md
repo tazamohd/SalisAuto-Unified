@@ -19,7 +19,7 @@ the root's control plane**, never the reverse.
 | `audits/` | `mnus` (+ `CDX`, `gpt`) | Audit reports and design blueprint. Evidence, not code. |
 | `site/`, `sites/` | `salisco-site`, `SlClNe` | Marketing sites. Dependency-free static builds; deployed separately from the app. |
 | `tools/opencode/` | `opncode` | Agent tooling. **Must not enter the product dependency graph.** |
-| `chats/`, `obsidian-starter-kit/` | design handoff | Design intent and transcripts. Reference material. |
+| `chats/` (archived 2026-09-26 at `docs/99_ARCHIVE/design-chats/`), `obsidian-starter-kit/` | design handoff | Design intent and transcripts. Reference material. |
 
 ---
 

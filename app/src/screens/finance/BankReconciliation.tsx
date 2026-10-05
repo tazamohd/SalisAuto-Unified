@@ -47,7 +47,7 @@ type Receipt = RowOf<'receipts'>
  * brand blue, pending is warning orange, bounced is neutral. No green or red. */
 const RECEIPT_STATUS: Record<string, readonly [string, string]> = {
   cleared: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange)'],
+  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   bounced: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -317,7 +317,7 @@ function StatementSection({
       cell: (l) => (
         <Money
           sar={fromHalalas(l.amountHalalas)}
-          className={l.direction === 'debit' ? 'font-semibold text-salis-orange' : 'font-semibold text-salis-blue'}
+          className={l.direction === 'debit' ? 'font-semibold text-salis-orange-ink' : 'font-semibold text-salis-blue'}
         />
       ),
     },
@@ -329,7 +329,7 @@ function StatementSection({
             {t('Matched')}
           </Badge>
         ) : (
-          <Badge background="var(--tint-orange)" color="var(--salis-orange)">
+          <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
             {t('Unreconciled')}
           </Badge>
         ),
@@ -401,7 +401,7 @@ function StatementSection({
                       {t('Matched')}
                     </Badge>
                   ) : (
-                    <Badge background="var(--tint-orange)" color="var(--salis-orange)">
+                    <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
                       {t('Unreconciled')}
                     </Badge>
                   )

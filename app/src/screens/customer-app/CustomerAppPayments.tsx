@@ -98,8 +98,8 @@ export function CustomerAppPayments() {
       bg: 'var(--tint-blue)',
       fg: 'var(--salis-blue)',
     },
-    { label: t('Invoices'), value: total === undefined ? UNKNOWN : String(total), icon: 'Receipt', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-    { label: t('Outstanding'), value: String(outstanding.length), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Invoices'), value: total === undefined ? UNKNOWN : String(total), icon: 'Receipt', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Outstanding'), value: String(outstanding.length), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Settled'), value: String(settled.length), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
 
@@ -119,7 +119,7 @@ export function CustomerAppPayments() {
     const money = invoiceMoney(invoice)
     if (!money.fromServer) return <span className="text-muted">{UNKNOWN}</span>
     return (
-      <span className={money.balanceHalalas > 0 ? 'font-semibold text-salis-orange' : 'font-semibold text-salis-blue'}>
+      <span className={money.balanceHalalas > 0 ? 'font-semibold text-salis-orange-ink' : 'font-semibold text-salis-blue'}>
         <Money sar={fromHalalas(money.balanceHalalas)} />
       </span>
     )

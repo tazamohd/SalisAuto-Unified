@@ -34,8 +34,8 @@ type Notification = RowOf<'notifications'>
 const CATEGORY_PALETTE: Record<string, readonly [string, string]> = {
   job: ['var(--tint-blue)', 'var(--salis-blue)'],
   appointment: ['var(--tint-navy)', 'var(--salis-navy)'],
-  invoice: ['var(--tint-orange)', 'var(--salis-orange)'],
-  stock: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  invoice: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
+  stock: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   system: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -51,7 +51,7 @@ const CATEGORY_LABEL: Record<string, string> = {
  *  tint (navy) so it still reads as more urgent than a plain warning. */
 const SEVERITY_PALETTE: Record<string, readonly [string, string]> = {
   info: ['var(--tint-blue)', 'var(--salis-blue)'],
-  warning: ['var(--tint-orange)', 'var(--salis-orange)'],
+  warning: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   critical: ['var(--tint-navy)', 'var(--salis-navy)'],
 }
 

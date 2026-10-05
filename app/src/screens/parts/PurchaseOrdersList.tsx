@@ -29,7 +29,7 @@ const STATUS_STYLES: Record<PurchaseOrder['status'], { bg: string; fg: string }>
   draft: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   approved: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   sent: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue)' },
-  receiving: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  receiving: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   received: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   closed: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
 }

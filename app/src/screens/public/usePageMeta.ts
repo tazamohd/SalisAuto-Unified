@@ -24,9 +24,10 @@ export interface PageMeta {
 }
 
 const LD_ID = 'salis-ld-json'
-/** Matches the provisional origin already used by `public/sitemap.xml` and
- *  `public/robots.txt` — one canonical origin, not invented fresh here. */
-const SITE_ORIGIN = 'https://salisauto.sa'
+/** The production origin (the Vercel project serving app/), shared with
+ *  `public/sitemap.xml` and `public/robots.txt` — one canonical origin, not
+ *  invented fresh here. */
+const SITE_ORIGIN = 'https://salisauto.app'
 
 function setMeta(selector: string, build: () => HTMLElement, set: (el: Element) => void): void {
   let tag = document.head.querySelector(selector)

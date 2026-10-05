@@ -90,7 +90,7 @@ export function TechnicianPortalGuides() {
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[13px] font-bold text-heading">{rtl ? p.ar || p.title : p.title}</p>
                 {p.tsb ? (
-                  <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">TSB</Badge>
+                  <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">TSB</Badge>
                 ) : null}
               </div>
               <p className="text-[11px] text-muted">{t(p.make)}</p>
@@ -113,9 +113,9 @@ export function TechnicianPortalGuides() {
         {open ? (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-1.5">
-              <Badge background="rgba(11,179,255,.12)" color="var(--salis-blue-bright)">{t(open.cat)}</Badge>
+              <Badge background="rgba(11,179,255,.12)" color="var(--salis-bright-ink)">{t(open.cat)}</Badge>
               {open.tsb ? (
-                <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">TSB</Badge>
+                <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">TSB</Badge>
               ) : null}
               <span className="text-[12px] text-muted">{t(open.make)}</span>
             </div>

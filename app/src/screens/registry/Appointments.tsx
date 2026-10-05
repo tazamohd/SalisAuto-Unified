@@ -19,8 +19,8 @@ type Appointment = RowOf<'appointments'>
  *  the warning orange; confirmed and awaiting sit on the blue scale. */
 const STATUS: Record<string, readonly [string, string]> = {
   confirmed: ['var(--tint-blue)', 'var(--salis-blue)'],
-  awaiting: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
-  'no-show': ['var(--tint-orange)', 'var(--salis-orange)'],
+  awaiting: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
+  'no-show': ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 const FILTERS = ['all', 'confirmed', 'awaiting', 'no-show'] as const
