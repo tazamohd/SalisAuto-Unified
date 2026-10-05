@@ -9,8 +9,11 @@
 name: CI
 
 on:
+  # Cost guard (2026-10-05): push runs on main only. Every feature branch is
+  # covered by its pull_request run; '**' made each PR branch push bill the
+  # full 12-job pipeline twice. See the Actions billing incident of Sep-Oct.
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

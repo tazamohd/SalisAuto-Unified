@@ -10,7 +10,7 @@
 
 # API — payments
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03 · 21 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 21 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
