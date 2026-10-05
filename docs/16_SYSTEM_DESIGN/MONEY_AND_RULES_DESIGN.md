@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 ## Money is an integer count of halalas
 
