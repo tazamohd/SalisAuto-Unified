@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03 · 41 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 41 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,8 +51,8 @@
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 3 | `server/src/routes/public.ts` |
 | GET | `/api/v1/security/summary` | — | token | — | — | 2 | `server/src/routes/security.ts` |
-| POST | `/api/v1/webhooks/messaging/unifonic` | — | token | — | — | 1 | `server/src/routes/messaging.ts` |
-| POST | `/api/v1/webhooks/payments/moyasar` | — | token | — | — | 1 | `server/src/routes/payments.ts` |
+| POST | `/api/v1/webhooks/messaging/unifonic` | — | token | — | — | 2 | `server/src/routes/messaging.ts` |
+| POST | `/api/v1/webhooks/payments/moyasar` | — | token | — | — | 2 | `server/src/routes/payments.ts` |
 | GET | `/health` | — | public | — | — | 3 | `server/src/routes/health.ts` |
 | GET | `/ready` | — | public | — | — | 1 | `server/src/routes/health.ts` |
 

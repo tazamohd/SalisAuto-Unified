@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-05
 
 ## Purpose and scope
 
@@ -234,8 +234,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
 | PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
-| POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 1 |
-| POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 1 |
+| POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
+| POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 2 |
 | POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 1 |

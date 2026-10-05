@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-05
 
 ## Purpose and scope
 
@@ -55,12 +55,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | 1 |
 | GET | `/api/v1/ai/agents/:id/history` | ai:v | explicit | — | **0** |
 | GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 1 |
-| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | 1 |
+| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 1 |
-| POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 2 |
-| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 2 |
-| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | — | 2 |
+| POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 3 |
+| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 3 |
+| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | — | 3 |
 | GET | `/api/v1/ai/automation/rules` | aiadmin:v | explicit | — | 1 |
 | POST | `/api/v1/ai/automation/rules` | aiadmin:c | explicit | — | 1 |
 | DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | explicit | — | 1 |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-03",
+  "generatedAt": "2026-10-05",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 484,
-    "cases": 4900,
+    "suites": 488,
+    "cases": 4944,
     "byKind": {
       "INVENTORY_INTEGRITY": 279,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 310,
       "SECURITY": 276,
-      "UNIT_OR_API": 3431,
+      "UNIT_OR_API": 3475,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -10525,6 +10525,163 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
+      "file": "server/tests/adversarial-sweep.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "forged access tokens",
+        "switch-role cannot reach a platform role",
+        "cross-tenant reads and writes",
+        "one-time codes",
+        "Idempotency-Key replay",
+        "the refresh cookie and cross-site requests",
+        "/metrics",
+        "provider webhooks",
+        "the AI assistant"
+      ],
+      "cases": [
+        "refuses a token with no signature (alg: none)",
+        "refuses a token signed with any other secret",
+        "refuses an expired token",
+        "ignores a claimed platform scope: a tenant role still cannot read another tenant",
+        "refuses superadmin for the switchable test account, and the token it keeps is tenant-scoped",
+        "refuses the switch for an ordinary account entirely",
+        "answers another tenant 404 on a record by id, and does not change it on PATCH",
+        "answers another tenant 404 on this tenant's invoice by its code",
+        "cannot plant a row in another tenant by naming its org in the body",
+        "accepts a code once and refuses the same code a second time",
+        "stops guessing after the attempt cap, even when the right code is then sent",
+        "refuses the same key with a different body, and moves no money for it",
+        "refuses a cookie refresh without the CSRF header — what a forged form post looks like",
+        "does not grant a preflight to an origin outside CORS_ORIGINS",
+        "looks like any unknown path without the exact bearer token",
+        "refuses a payment webhook that is unsigned, wrongly signed or signed over other bytes",
+        "refuses a delivery-report webhook that is unsigned or wrongly signed",
+        "refuses to run on the defaults — no provider, AI off — and drafts nothing",
+        "does not show one tenant's conversation to another, or let it confirm an action it does not own"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": null,
+          "path": "/metrics",
+          "norm": "metrics"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "GET",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/${foreign}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/switch-role",
+          "norm": "auth/switch-role"
+        },
+        {
+          "method": "PATCH",
+          "path": "/customers/${target}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${SEED.invoiceWithDetail}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/refresh",
+          "norm": "auth/refresh"
+        },
+        {
+          "method": "OPTIONS",
+          "path": "/api/v1/auth/refresh",
+          "norm": "auth/refresh"
+        },
+        {
+          "method": "GET",
+          "path": "/metrics",
+          "norm": "metrics"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhooks/payments/moyasar",
+          "norm": "webhooks/payments/moyasar"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhooks/messaging/unifonic",
+          "norm": "webhooks/messaging/unifonic"
+        },
+        {
+          "method": "POST",
+          "path": "/ai/assistant/threads",
+          "norm": "ai/assistant/threads"
+        },
+        {
+          "method": "POST",
+          "path": "/ai/assistant/threads/${id}/messages",
+          "norm": "ai/assistant/threads/*/messages"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/assistant/threads/${id}",
+          "norm": "ai/assistant/threads/*"
+        },
+        {
+          "method": "POST",
+          "path": "/ai/assistant/actions/${ulid()}/confirm",
+          "norm": "ai/assistant/actions/*/confirm"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "superadmin",
+        "manager",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-AI-ALGORITHMS-TEST-TS",
       "file": "server/tests/ai-algorithms.test.ts",
       "kind": "UNIT_OR_API",
@@ -17929,6 +18086,23 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-LOAD-TEST-TEST-TS",
+      "file": "server/tests/load-test.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "percentile",
+        "the ten targets"
+      ],
+      "cases": [
+        "is nearest-rank over an ascending array",
+        "are ten distinct routes that exist in the API registry"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-LOGIN-LOCKOUT-TEST-TS",
       "file": "server/tests/login-lockout.test.ts",
       "kind": "UNIT_OR_API",
@@ -21279,6 +21453,29 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-SCALE-DRILL-DATASET-TEST-TS",
+      "file": "server/tests/scale-drill-dataset.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "assertScaleTarget",
+        "copyExpression"
+      ],
+      "cases": [
+        "accepts only a *_drill_scale database outside production",
+        "gives every copy a fresh primary key of the column length",
+        "suffixes unique text within its length and keeps NULL as NULL",
+        "drops a unique foreign key rather than inventing a parent",
+        "keeps an ordinary foreign key pointing at the original parent",
+        "mints a new UUID and the next free integer for unique non-text columns"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "test"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-SCHEMA-PARITY-TEST-TS",
       "file": "server/tests/schema-parity.test.ts",
       "kind": "UNIT_OR_API",
@@ -22355,6 +22552,68 @@
       "touches": [],
       "touchesRoles": [
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-UAT-TENANT-TEST-TS",
+      "file": "server/tests/uat-tenant.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the tenant it creates",
+        "its logins",
+        "what it refuses",
+        "determinism"
+      ],
+      "cases": [
+        "is exactly one new organization, under the requested slug",
+        "carries the new org_id on every row it wrote, and on nothing else",
+        "wrote nothing into the demo tenants",
+        "stores only synthetic people: fake-range phones, UAT plates, fictitious family names",
+        "reports the records the scripts start from, with the default seed’s document codes",
+        "never stores the password, only an argon2id hash",
+        "sign in for every role, with and without the org slug",
+        "use the documented address shape",
+        "read their own tenant and nothing of the demo tenant",
+        "give the technician its own assigned jobs and the portal customer its own record",
+        "refuses without UAT_PASSWORD, and writes nothing",
+        "refuses a password the app’s own policy would refuse",
+        "refuses an existing slug — its own, or a demo tenant’s — and deletes nothing",
+        "refuses a --replace flag outright rather than deleting a tenant",
+        "refuses NODE_ENV=production unless both switches are on",
+        "plans the same names, phones, plates and job codes for the same seed",
+        "writes the same row counts and the same people for the same seed, in a second tenant"
+      ],
+      "caseCount": 17,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "qc",
+        "owner",
+        "technician",
+        "customer",
+        "test"
       ]
     },
     {

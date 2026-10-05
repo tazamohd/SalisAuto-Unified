@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-10-05
 
 ## Purpose and scope
 
@@ -86,8 +86,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | **0** |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | 1 |
 | GET | `/api/v1/invoices` | invoices:v | generated | — | 10 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 26 |
-| GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 13 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 27 |
+| GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 14 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 5 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | — | 1 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
@@ -96,12 +96,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 3 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | **0** |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | **0** |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 17 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 18 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 4 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 11 |
-| GET | `/api/v1/invoices/export` | invoices:x | generated | — | 9 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 12 |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 12 |
+| GET | `/api/v1/invoices/export` | invoices:x | generated | — | 10 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 13 |
 | GET | `/api/v1/payments` | payments:v | generated | — | 3 |
 | GET | `/api/v1/payments/:id` | payments:v | generated | — | 2 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | **0** |

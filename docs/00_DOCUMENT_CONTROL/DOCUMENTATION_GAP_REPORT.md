@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-10-03
+**Sources as of:** 2026-10-05
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 143 |
-| Documents authored by hand | 407 |
+| Documents authored by hand | 440 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 181 of 181 |
 | Relationships documented | 497 (190 FK-backed, 307 convention only) |
@@ -29,10 +29,10 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 302 of 435 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 4 of 435 |
-| Test suites catalogued | 484 containing 4900 cases |
+| Test suites catalogued | 488 containing 4944 cases |
 | Capabilities with no linked test suite | 3 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
-| Direct contradictions between registers | 2 |
+| Direct contradictions between registers | 0 |
 
 ## What is not verified
 
@@ -130,24 +130,17 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-04; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-05; 5 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
 | `project-control/FINDINGS.json` | 2026-09-22 | 13 |
 | `project-control/DEPENDENCIES.json` | 2026-09-25 | 10 |
+| `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 9 |
 | `project-control/BASELINE.json` | 2026-09-26 | 9 |
-| `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 8 |
 | `project-control/RISK_REGISTER.json` | 2026-10-01 | 4 |
 
-Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
-
-| Claim | Current reality |
-| --- | --- |
-| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 1 |
-| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 1 |
-
-A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
+_No cross-register contradictions detected._
 
 ## Gaps in the documentation itself
 

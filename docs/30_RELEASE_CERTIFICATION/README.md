@@ -9,7 +9,7 @@
 
 # Release and certification
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 Release plan, readiness, known limitations, certification against evidence.
 
@@ -19,12 +19,16 @@ Release plan, readiness, known limitations, certification against evidence.
 | --- | --- | --- |
 | [`CERTIFICATION_REPORT_2026-10-01.md`](CERTIFICATION_REPORT_2026-10-01.md) | Certification report — 2026-10-01 | authored |
 | [`CERTIFICATION_REPORT_2026-10-03.md`](CERTIFICATION_REPORT_2026-10-03.md) | Certification report — 2026-10-03 (RS6) | authored |
+| [`CERTIFICATION_REPORT_2026-10-05.md`](CERTIFICATION_REPORT_2026-10-05.md) | Certification report — 2026-10-05 (Batch 12, RC4) | authored |
 | [`DOCUMENTATION_CERTIFICATION.md`](DOCUMENTATION_CERTIFICATION.md) | Documentation certification | generated |
 | [`evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json`](evidence/2026-10-02/RELEASE_GATES.pre-sprint0.json) | RELEASE_GATES.pre-sprint0.json | authored |
 | [`evidence/2026-10-02/SPRINT0_BASELINE.md`](evidence/2026-10-02/SPRINT0_BASELINE.md) | Sprint 0 — RBAC Activation Baseline (2026-10-02) | authored |
 | [`evidence/2026-10-03/FINAL_VALIDATION_VERDICT.md`](evidence/2026-10-03/FINAL_VALIDATION_VERDICT.md) | Final validation verdict — commit 9e4945898 (2026-10-03) | authored |
 | [`evidence/2026-10-03/RELEASE_GATES.97c952142.json`](evidence/2026-10-03/RELEASE_GATES.97c952142.json) | RELEASE_GATES.97c952142.json | authored |
 | [`evidence/2026-10-03/RELEASE_GATES.9e4945898.json`](evidence/2026-10-03/RELEASE_GATES.9e4945898.json) | RELEASE_GATES.9e4945898.json | authored |
+| [`evidence/2026-10-05/LOAD_TEST.scaled.c1.json`](evidence/2026-10-05/LOAD_TEST.scaled.c1.json) | LOAD_TEST.scaled.c1.json | authored |
+| [`evidence/2026-10-05/LOAD_TEST.seed-volume.c20.json`](evidence/2026-10-05/LOAD_TEST.seed-volume.c20.json) | LOAD_TEST.seed-volume.c20.json | authored |
+| [`evidence/2026-10-05/RELEASE_GATES.80d8917c3.json`](evidence/2026-10-05/RELEASE_GATES.80d8917c3.json) | RELEASE_GATES.80d8917c3.json | authored |
 | [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) | Known limitations | generated |
 | [`NS8_ENDPOINT_TRACEABILITY_AUDIT.md`](NS8_ENDPOINT_TRACEABILITY_AUDIT.md) | NS8 Endpoint Traceability And Lifecycle Controls — Audit | authored |
 | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) | Production readiness | generated |
