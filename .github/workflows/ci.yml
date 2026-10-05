@@ -1027,36 +1027,34 @@ jobs:
       # of three lockfiles reports the same colour as one that covers all
       # three, which is the failure mode worth designing against.
       #
-      # The high threshold `app` already used is kept so the three are judged
-      # alike, and every finding is still printed — the audit is not filtered,
-      # only the verdict is — so moderates stay visible in the log rather than
-      # being silenced.
+      # High is the threshold `app` already used, kept so the three are judged
+      # alike. Moderate findings are still printed by every run — the audit is
+      # not filtered, only the exit code is decided — so they stay visible in
+      # the log rather than being silenced.
       #
-      # The gate runs through tools/ci/audit-gate.mjs rather than
-      # `npm audit --audit-level=high` because of braces (GHSA-vfj7-8cjw-p6xm):
-      # a high-severity advisory covering every published release of the
-      # package, reachable only through tailwindcss@3's build-time chain. With
-      # no patched version to move to, a bare threshold leaves two bad
-      # options — stay red on something nobody can fix today, or lower the
-      # threshold and go blind to every future high. The script fails on any
-      # high or critical advisory that is not individually accepted inside it,
-      # where each acceptance carries its reason and the condition for
-      # removing it. Accepting an advisory is a reviewed code change, not a
-      # CI knob.
+      # tools/ci/npm-audit.mjs wraps `npm audit --json` because npm offers no
+      # way to accept one advisory: when a high lands against a package with
+      # no patched release (braces, reachable only through Tailwind 3's build-
+      # time glob expansion), the choices npm leaves are a breaking major
+      # upgrade or dropping the threshold for everything. The wrapper fails on
+      # any advisory at high or above unless tools/ci/npm-audit-allowlist.json
+      # lists it for that workspace with a reason and an expiry; an expired
+      # entry blocks again so it is re-read, and one npm no longer reports is
+      # warned about so it is removed.
       #
       # Each workspace is its own step so a failure names which lockfile it
       # came from, and `npm audit` reads the lockfile directly, so no install
       # is needed here.
       - name: Audit dependencies (app)
-        run: node tools/ci/audit-gate.mjs app
+        run: node tools/ci/npm-audit.mjs app
 
       - name: Audit dependencies (server)
         if: always()
-        run: node tools/ci/audit-gate.mjs server
+        run: node tools/ci/npm-audit.mjs server
 
       - name: Audit dependencies (packages/contract)
         if: always()
-        run: node tools/ci/audit-gate.mjs packages/contract
+        run: node tools/ci/npm-audit.mjs packages/contract
 
       # A pg_dump of a live database — real user rows, real password hashes —
       # was committed to this tree (audits/slsdb.sql) and nothing flagged it: no
