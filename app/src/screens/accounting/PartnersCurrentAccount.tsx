@@ -1,112 +1,148 @@
-import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
-import { Card } from '@/components/ui/Card'
+import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { formatSar } from '@/components/ui/Money'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { financeStatements, type AccountActivityLine } from '@/data/repository'
+import { fromHalalas } from '@/screens/finance/money'
+import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from './PeriodControls'
+import { ReportGap, ServerTotalsNote } from './ReportControls'
+import { HalalasCell } from './StatementViews'
+import { useAccountActivity } from './useFinanceStatements'
 
-type Row = RowOf<'partnersCurrentAccount'>
-
-const TYPE_TONE: Record<string, [string, string]> = {
-  debit: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-  credit: ['var(--tint-blue)', 'var(--salis-blue)'],
-}
-
-function TypeBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = TYPE_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
-}
-
-function Money({ halalas }: { halalas: number }) {
-  return <>{(halalas / 100).toLocaleString('en-SA', { minimumFractionDigits: 2 })}</>
-}
-
+/** Partners' Current Account (BLK-013 wave 2, pack AA).
+ *
+ *  A partners' current account is a running statement of what each owner put
+ *  in and took out. What this system can say is narrower, and the screen says
+ *  exactly that: the chart of accounts records one `type` per account and
+ *  nothing that marks an equity account as a particular partner's current or
+ *  drawing account (the seeded chart has a single `3000 Owner's Equity`). So
+ *  this is the statement of the equity accounts the chart does have — opening
+ *  balance, every posted line in the period with a running balance, closing
+ *  balance — from `GET /accounting/reports/account-activity?type=Equity`. A
+ *  credit is capital put in, a debit a withdrawal. No per-partner split is
+ *  shown, because none is recorded. */
 export function PartnersCurrentAccount() {
   const { t } = usePreferences()
+  const { choice, setChoice, query } = usePeriodChoice()
+  const report = useAccountActivity('Equity', query)
+  const data = report.data
 
-  if (!isLive) {
+  const header = (
+    <FeatureHeader
+      icon="Users"
+      title="Partners' Current Account"
+      subtitle="Statement of the owners' equity accounts"
+      actions={
+        financeStatements ? (
+          <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
+        ) : null
+      }
+    />
+  )
+
+  if (financeStatements === null) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="Users" title={t('Partners Current Account')} subtitle={t('Partner transactions and balances')} />
-        <Card className="p-4">
-          <EmptyState icon="Users" title={t('No transactions')} description={t('Partner account records are read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">partnersCurrentAccount</span>
-          </p>
-        </Card>
+        {header}
+        <ReportGap
+          icon="Users"
+          title="Partners' Current Account"
+          collection="GET /accounting/reports/account-activity?type=Equity"
+          detail="The equity statement is read by the server from the posted ledger. This build has no API configured, so no figure is shown."
+        />
       </div>
     )
   }
 
-  return <Live />
-}
+  const stats: Stat[] = data
+    ? [
+        {
+          label: 'Closing Balance',
+          value: formatSar(fromHalalas(data.totals.closingHalalas)),
+          caption: 'Equity accounts',
+          highlight: true,
+        },
+        { label: 'Opening Balance', value: formatSar(fromHalalas(data.totals.openingHalalas)), caption: 'Start of period' },
+        {
+          label: 'Put In',
+          value: formatSar(fromHalalas(data.totals.creditHalalas)),
+          caption: 'Credits in period',
+          tone: 'info',
+        },
+        {
+          label: 'Taken Out',
+          value: formatSar(fromHalalas(data.totals.debitHalalas)),
+          caption: 'Debits in period',
+          tone: 'warning',
+        },
+      ]
+    : []
 
-function Live() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
-
-  const q = usePagedCollection('partnersCurrentAccount', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
-
-  const columns: Column<Row>[] = [
-    { header: t('Partner'), cell: (r) => r.partnerName },
-    { header: t('Type'), cell: (r) => t(r.partnerType) },
-    { header: t('Transaction'), cell: (r) => <TypeBadge value={r.transactionType} /> },
-    { header: t('Amount (SAR)'), cell: (r) => <Money halalas={r.amountHalalas} /> },
-    { header: t('Balance (SAR)'), cell: (r) => <Money halalas={r.balanceHalalas} /> },
-    { header: t('Date'), cell: (r) => r.transactionDate },
+  const columns: Column<AccountActivityLine>[] = [
+    { header: 'Date', cell: (l) => l.entryDate, code: true },
+    { header: 'Entry', cell: (l) => l.entryCode, code: true },
+    { header: 'Account', cell: (l) => l.accountCode, code: true },
+    { header: 'Narration', cell: (l) => l.narration ?? l.ref ?? '—' },
+    { header: 'Put In', cell: (l) => <HalalasCell value={l.creditHalalas} />, className: 'text-end' },
+    { header: 'Taken Out', cell: (l) => <HalalasCell value={l.debitHalalas} />, className: 'text-end' },
+    { header: 'Balance', cell: (l) => <HalalasCell value={l.balanceHalalas} strong />, className: 'text-end' },
   ]
 
-  const header = isMobile
-    ? <MobilePageHeader icon="Users" title={t('Partners Account')} subtitle={t('Transactions and balances')} />
-    : <PageHeader icon="Users" title={t('Partners Current Account')} subtitle={t('Partner transactions and balances')} />
-
-  if (q.error) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        {header}
-        <ErrorState title={t('Failed to load transactions')} onRetry={() => q.refetch()} />
-      </div>
-    )
-  }
-
   return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search partners…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="Users" title={t('No transactions')} description={t('No partner account records found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={r.partnerName} trailing={<TypeBadge value={r.transactionType} />} />
-            <MobileCardRow label={t('Type')} value={t(r.partnerType)} />
-            <MobileCardRow label={t('Amount (SAR)')} value={(r.amountHalalas / 100).toLocaleString('en-SA', { minimumFractionDigits: 2 })} />
-            <MobileCardRow label={t('Balance (SAR)')} value={(r.balanceHalalas / 100).toLocaleString('en-SA', { minimumFractionDigits: 2 })} />
-            <MobileCardRow label={t('Date')} value={r.transactionDate} />
-          </Card>
-        )}
+      <ReportState
+        isLoading={report.isLoading}
+        error={report.error}
+        onRetry={() => void report.refetch()}
+        label="Loading the equity statement..."
       />
+      {data ? (
+        <>
+          <PeriodNote period={data.period} />
+          <ServerTotalsNote endpoint="GET /accounting/reports/account-activity?type=Equity" />
+          {!data.partnerAccountsTracked ? (
+            <NotTrackedNote title="No per-partner accounts in the chart">
+              {t(
+                'The chart of accounts has no partner current or drawing accounts — it records one type per account and nothing that ties an equity account to a partner. The statement below is of the equity accounts the chart has; balances per partner cannot be derived.',
+              )}
+            </NotTrackedNote>
+          ) : null}
+          <StatRow stats={stats} />
+          {data.accounts.length === 0 ? (
+            <p className="m-0 text-[12.5px] text-muted">{t('The chart of accounts has no equity accounts.')}</p>
+          ) : null}
+          <DataTable
+            caption="Equity statement"
+            columns={columns}
+            rows={data.lines}
+            rowKey={(l, i) => `${l.entryCode}-${l.accountCode}-${i}`}
+            empty={
+              <p className="m-0 p-4 text-center text-[13px] text-muted">
+                {t('No journal line was posted to an equity account in this period.')}
+              </p>
+            }
+            mobileCard={(l) => (
+              <>
+                <MobileCardHeader title={l.narration ?? l.entryCode} trailing={<HalalasCell value={l.balanceHalalas} strong />} />
+                <MobileCardRow label={t('Date')} value={l.entryDate} />
+                <MobileCardRow label={t('Put In')}>
+                  <HalalasCell value={l.creditHalalas} />
+                </MobileCardRow>
+                <MobileCardRow label={t('Taken Out')}>
+                  <HalalasCell value={l.debitHalalas} />
+                </MobileCardRow>
+              </>
+            )}
+          />
+          {data.truncated ? (
+            <p className="m-0 text-[12.5px] text-salis-orange">
+              {t('Only the first lines of this period are listed; narrow the period to see the rest. The balances above cover every line.')}
+            </p>
+          ) : null}
+        </>
+      ) : null}
     </div>
   )
 }

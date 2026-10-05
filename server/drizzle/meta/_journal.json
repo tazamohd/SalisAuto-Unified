@@ -449,6 +449,97 @@
       "when": 1793541600000,
       "tag": "0063_ns7_portal_incident_filing",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1793628000000,
+      "tag": "0064_retire_ns_overlap",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1793714400000,
+      "tag": "0065_integrations_h5",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1793800800000,
+      "tag": "0066_org_decisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1793887200000,
+      "tag": "0067_budgets",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1793973600000,
+      "tag": "0068_reorder_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1794060000000,
+      "tag": "0069_portal_scopes",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1794146400000,
+      "tag": "0070_compliance_registers",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1794232800000,
+      "tag": "0071_device_tokens_push",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1794319200000,
+      "tag": "0072_approval_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1794405600000,
+      "tag": "0073_external_scope_reconcile",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1794492000000,
+      "tag": "0074_review_and_budget_races",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1794578400000,
+      "tag": "0075_approval_link_review_fixes",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1794664800000,
+      "tag": "0076_insurance_claim_not_null",
+      "breakpoints": true
     }
   ]
 }

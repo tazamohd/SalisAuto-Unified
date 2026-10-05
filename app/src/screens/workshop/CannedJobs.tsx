@@ -419,7 +419,7 @@ function CannedJobForm({
             ))}
           </div>
           {form.errors.lines && (form.submitted || form.touched.lines) ? (
-            <p role="alert" className="text-[13px] text-salis-orange">
+            <p role="alert" className="text-[13px] text-salis-orange-ink">
               {t(form.errors.lines)}
             </p>
           ) : null}

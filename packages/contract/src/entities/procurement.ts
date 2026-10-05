@@ -254,6 +254,10 @@ export const purchaseOrderRow = appRow({
   /** Who raised the order and who approved it — the SOD row check pair. */
   submittedBy: ulid.nullable(),
   approvedBy: ulid.nullable(),
+  /** When it was approved and when its last outstanding line arrived — both
+   *  derived from the transition, never accepted as input. */
+  approvedAt: z.string().nullable(),
+  receivedAt: z.string().nullable(),
 })
 export type PurchaseOrderRow = z.infer<typeof purchaseOrderRow>
 

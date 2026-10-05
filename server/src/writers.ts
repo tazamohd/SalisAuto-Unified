@@ -7,6 +7,7 @@
  *  the write cannot be separated by another writer.
  */
 import { randomBytes } from 'node:crypto'
+import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from './db/document-sequences'
@@ -79,6 +80,10 @@ import {
   partsNetworkQuotationUpdate,
   partsNetworkRequestCreate,
   partsNetworkRequestUpdate,
+  canTransitionReorderRule,
+  reorderRuleCreate,
+  reorderRuleUpdate,
+  type ReorderRuleStatus,
   // ── BLK-013 wave 2 · pack AD ──
   TOW_TRANSITIONS,
   canTransitionTow,
@@ -103,8 +108,11 @@ import {
   equipmentWarranties,
   partsNetworkMembers,
   partsNetworkRequests,
+  parts,
   payrollRuns,
+  reorderRules,
   suppliers,
+  technicians,
   trainingCourses,
   trainingEnrolments,
   warehouseZones,
@@ -112,104 +120,14 @@ import {
   towProviders,
   towTrucks,
 } from './db/schema'
-import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { AH2_WRITERS } from './writers-admin'
-  /* ── NS3: reorder rules, shipments, quotes, purchase tasks ── */
-import {
-  reorderRuleCreate,
-  reorderRuleUpdate,
-  shipmentCreate,
-  shipmentUpdate,
-  partsNetworkQuoteCreate,
-  partsNetworkQuoteUpdate,
-  purchaseTaskCreate,
-  purchaseTaskUpdate,
-} from '@salis/contract'
 /* ── NS7: insurance provider register ── */
 import { insuranceProviderCreate, insuranceProviderUpdate } from '@salis/contract'
-import { shipments as shipmentsTable } from './db/schema'
-/* ── NS4: finance, reporting, BI ── */
-import {
-  budgetCreate,
-  budgetUpdate,
-  capitalAssetCreate,
-  capitalAssetUpdate,
-  cashFlowEntryCreate,
-  cashFlowEntryUpdate,
-  lossEntryCreate,
-  lossEntryUpdate,
-  profitReportCreate,
-  profitReportUpdate,
-  heatmapCellCreate,
-  heatmapCellUpdate,
-  biInsightCreate,
-  biInsightUpdate,
-  biDashboardWidgetCreate,
-  biDashboardWidgetUpdate,
-  kpiSnapshotCreate,
-  kpiSnapshotUpdate,
-  portalActivityCreate,
-  portalActivityUpdate,
-  procurementReportCreate,
-  procurementReportUpdate,
-} from '@salis/contract'
-/* ── NS5: customer, portal, CRM, quality, compliance ── */
-import {
-  clientProfileCreate,
-  clientProfileUpdate,
-  clientReminderCreate,
-  clientReminderUpdate,
-  clientReviewChatCreate,
-  clientReviewChatUpdate,
-  customerLtvCreate,
-  customerLtvUpdate,
-  isoQualityCreate,
-  isoQualityUpdate,
-  qualityControlCreate,
-  qualityControlUpdate,
-  technicianPerformanceCreate,
-  technicianPerformanceUpdate,
-  technicianDocCreate,
-  technicianDocUpdate,
-  technicianPartCreate,
-  technicianPartUpdate,
-  technicianSoftwareCreate,
-  technicianSoftwareUpdate,
-  complianceManagementCreate,
-  complianceManagementUpdate,
-  environmentalComplianceCreate,
-  environmentalComplianceUpdate,
-} from '@salis/contract'
-/* ── NS6: advanced pricing, partners, workflow, integrations ── */
-import {
-  contractManagementCreate,
-  contractManagementUpdate,
-  dynamicPricingCreate,
-  dynamicPricingUpdate,
-  emergingTechnologiesCreate,
-  emergingTechnologiesUpdate,
-  equipmentCalibrationCreate,
-  equipmentCalibrationUpdate,
-  intelligentPriceOptimizerCreate,
-  intelligentPriceOptimizerUpdate,
-  nextGenTechnologiesCreate,
-  nextGenTechnologiesUpdate,
-  partnersCurrentAccountCreate,
-  partnersCurrentAccountUpdate,
-  partsMarketplaceCreate,
-  partsMarketplaceUpdate,
-  portalCommunicationsCreate,
-  portalCommunicationsUpdate,
-  safetyIncidentsCreate,
-  safetyIncidentsUpdate,
-  workflowBuilderCreate,
-  workflowBuilderUpdate,
-  partsAvailabilityCreate,
-  partsAvailabilityUpdate,
-} from '@salis/contract'
 /* ── BLK-013 pack R: call center ── */
 import { callLogCreate, callLogUpdate } from '@salis/contract'
 import { customers, jobCards, vehicles } from './db/schema'
@@ -246,6 +164,11 @@ export interface Writer {
     ctx: WriteContext,
     existing: Record<string, unknown> | null,
   ): Promise<Record<string, unknown>>
+  /** Refuses a delete the collection's invariants forbid. The generic DELETE
+   *  and bulk-delete routes soft-delete without calling `toColumns`, so a rule
+   *  enforced only there (a posted payroll run is frozen) is bypassed by
+   *  deleting instead of editing unless it is restated here. */
+  beforeDelete?(ctx: WriteContext, existing: Record<string, unknown>): Promise<void>
   /** The status column moves only along this lifecycle's declared table
    *  (`rules/transitions.ts`). Checked before `toColumns` on every update, so
    *  the generic PATCH and bulk-update are both covered without either handler
@@ -294,8 +217,12 @@ const RAW_WRITERS: Record<string, Writer> = {
   customers: {
     create: customerCreate,
     update: customerUpdate,
-    async toColumns(input) {
+    async toColumns(input, _ctx, existing) {
       const { fleetId, ...rest } = input as Record<string, unknown>
+      /* On create an absent fleet is "no fleet". On an update, absent means
+       * "not being changed": writing `null` there detached a fleet customer
+       * from its fleet on every rename or bulk note. */
+      if (existing && !('fleetId' in input)) return rest
       return { ...rest, fleetId: fleetId ?? null }
     },
   },
@@ -323,7 +250,7 @@ const RAW_WRITERS: Record<string, Writer> = {
     /* `jobCardUpdate` omits `status` and `stage`, so over HTTP zod strips
      * them; the board-status guard is the backstop should that ever change. */
     lifecycle: 'jobStatus',
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing) {
         /* A job card opens at the start of the stage machine, always. The
@@ -344,6 +271,19 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.code = jobCode()
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* The same check `POST /jobs/:id/assign` makes: `assigned_tech_id` has
+       * no foreign key, so without this a create or PATCH could store any id,
+       * including another organization's technician. Looked up under the
+       * caller's RLS context, so a technician outside the tenant reads as
+       * absent. */
+      if (typeof value.assignedTechId === 'string') {
+        const [tech] = await ctx.tx
+          .select({ id: technicians.id })
+          .from(technicians)
+          .where(and(eq(technicians.id, value.assignedTechId), isNull(technicians.deletedAt)))
+          .limit(1)
+        if (!tech) throw badRequest('No such technician in this organization.', 'assignedTechId')
+      }
       return value
     },
   },
@@ -565,6 +505,13 @@ const RAW_WRITERS: Record<string, Writer> = {
       }
       return { ...input, status: 'draft' }
     },
+    /* Terminal means terminal (STATE_MACHINES.md): deleting a posted run is
+     * reopening it by other means — its period becomes free for a new run. */
+    async beforeDelete(_ctx, existing) {
+      if (existing.status === 'posted') {
+        throw conflict('A posted payroll run cannot be deleted.')
+      }
+    },
   },
 
   /* A payroll line's net is computed on the server as gross + allowances −
@@ -599,6 +546,20 @@ const RAW_WRITERS: Record<string, Writer> = {
       const deductions = Number(value.deductionsHalalas ?? existing.deductionsHalalas ?? 0)
       value.netHalalas = payrollLineNetHalalas(gross, allowances, deductions)
       return value
+    },
+    /* A posted run's totals are the sums of its lines, frozen at posting;
+     * deleting a line would leave the run's net disagreeing with its detail.
+     * The run is read whether or not it is itself soft-deleted, so an orphaned
+     * draft line stays deletable. */
+    async beforeDelete(ctx, existing) {
+      const [run] = await ctx.tx
+        .select({ status: payrollRuns.status })
+        .from(payrollRuns)
+        .where(eq(payrollRuns.id, String(existing.payrollRunId)))
+        .limit(1)
+      if (run?.status === 'posted') {
+        throw conflict('A posted payroll run cannot have its lines changed.')
+      }
     },
   },
 
@@ -757,6 +718,67 @@ const RAW_WRITERS: Record<string, Writer> = {
     },
   },
 
+  /* Auto-reorder rules (BLK-013 wave 2, pack AB). Three rules live here
+   * because each reads another row inside the request's transaction:
+   *
+   *   1. the part must be one of this tenant's live parts — RLS makes another
+   *      organization's part invisible, so a foreign id is a 404, never a 403;
+   *   2. a preferred supplier, when named, must likewise be this tenant's;
+   *   3. one live rule per part (also a partial unique index in 0031, so a
+   *      race cannot slip two past this check).
+   *
+   * The lifecycle is `REORDER_RULE_TRANSITIONS` (`active` ⇄ `paused`), enforced
+   * here; `pausedAt` is derived from the move and never accepted as input. The
+   * evaluation's own columns (`lastTriggeredAt`,
+   * `lastRequisitionId`) are absent from the contract, so no body can set them. */
+  reorderRules: {
+    create: reorderRuleCreate,
+    update: reorderRuleUpdate,
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+
+      if (!existing) {
+        const partId = String(value.partId)
+        const [part] = await ctx.tx
+          .select({ id: parts.id })
+          .from(parts)
+          .where(and(eq(parts.id, partId), isNull(parts.deletedAt)))
+          .limit(1)
+        if (!part) throw notFound('Part')
+        const [duplicate] = await ctx.tx
+          .select({ id: reorderRules.id })
+          .from(reorderRules)
+          .where(and(eq(reorderRules.partId, partId), isNull(reorderRules.deletedAt)))
+          .limit(1)
+        if (duplicate) throw conflict('That part already has a reorder rule; edit it instead.')
+      }
+
+      if (typeof value.preferredSupplierId === 'string') {
+        const [supplier] = await ctx.tx
+          .select({ id: suppliers.id })
+          .from(suppliers)
+          .where(and(eq(suppliers.id, value.preferredSupplierId), isNull(suppliers.deletedAt)))
+          .limit(1)
+        if (!supplier) throw notFound('Supplier')
+      }
+
+      if ('status' in value && value.status !== undefined) {
+        const to = value.status as ReorderRuleStatus
+        const from = (existing?.status as ReorderRuleStatus | undefined) ?? 'active'
+        if (existing && !canTransitionReorderRule(from, to)) {
+          throw ruleViolated(`A ${from} reorder rule cannot move to ${to}.`, 'status')
+        }
+        if (to === 'paused') {
+          /* Pausing an already-paused rule keeps the date it was first paused. */
+          value.pausedAt = from === 'paused' && existing?.pausedAt ? existing.pausedAt : new Date()
+        } else {
+          value.pausedAt = null
+        }
+      }
+      return value
+    },
+  },
+
   /* Equipment warranties (BLK-004). A tenant-owned directory, writable
    * through the generic router — RBAC (`accounting:c/e/d`), tenant RLS,
    * audit and optimistic concurrency all come from it. The server assigns
@@ -874,8 +896,30 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'partsNetworkQuotation',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!existing) {
+      if (!existing && ctx.principal.scope === 'external') {
+        /* A supplier quoting from its own portal (0032). Two things differ
+         * from a quotation the workshop records:
+         *
+         * - It is filed as the supplier's own directory entry, whatever the
+         *   body says. `r_external` would refuse the row otherwise; resolving
+         *   the member here turns that into a clear refusal for an unlinked
+         *   login rather than a policy violation.
+         * - Its code cannot be "count + 1". The supplier sees only its own
+         *   quotations, so a count taken under its RLS would collide with the
+         *   workshop's numbering. It gets a code of its own shape instead —
+         *   unique by construction, and never mistaken for a workshop one. */
+        const [own] = await ctx.tx
+          .select({ id: partsNetworkMembers.id, name: partsNetworkMembers.name })
+          .from(partsNetworkMembers)
+          .where(isNull(partsNetworkMembers.deletedAt))
+          .limit(1)
+        if (!own) throw forbidden('This supplier login is not linked to a member of the parts network.')
+        value.memberId = own.id
+        value.code = `NQT-EXT-${ulid().slice(-12)}`
+      } else if (!existing) {
         value.code = await nextPartsNetworkCode(ctx.tx, 'quotation')
+      }
+      if (!existing) {
         const request = await loadNetworkRequest(ctx.tx, value.requestId as string)
         if (request.status === 'closed' || request.status === 'cancelled') {
           throw ruleViolated(`Request ${request.code} is ${request.status} and takes no more quotations.`)
@@ -993,6 +1037,12 @@ const RAW_WRITERS: Record<string, Writer> = {
       return { ...input }
     },
   },
+
+  /* The compliance registers (BLK-013 wave 2, pack AF) — obligations,
+   * nonconformities, waste disposals, safety incidents, calibration equipment
+   * and records, and contracts. Each enforces its explicit transition table;
+   * see `compliance-writers.ts`. */
+  ...COMPLIANCE_WRITERS,
 
   // ── BLK-013 wave 2 · pack AD ──
   /* Towing (BLK-013). RBAC (`jobcards:c/e/d`), tenant RLS, audit and
@@ -1356,216 +1406,6 @@ const RAW_WRITERS: Record<string, Writer> = {
   ...STAFF_WRITERS,
   /* ── end pack U ── */
 
-  /* ── NS3: reorder rules, shipments, quotes, purchase tasks ────────────── */
-  automatedReordering: {
-    create: reorderRuleCreate,
-    update: reorderRuleUpdate,
-    toColumns: passthrough,
-  },
-  shipments: {
-    create: shipmentCreate,
-    update: shipmentUpdate,
-    async toColumns(input, ctx, existing) {
-      const value = { ...input } as Record<string, unknown>
-      if (!existing && !value.code) {
-        value.code = await nextShipmentCode(ctx.tx)
-      }
-      return value
-    },
-  },
-  partsNetworkQuotes: {
-    create: partsNetworkQuoteCreate,
-    update: partsNetworkQuoteUpdate,
-    toColumns: passthrough,
-  },
-  purchaseTasks: {
-    create: purchaseTaskCreate,
-    update: purchaseTaskUpdate,
-    toColumns: passthrough,
-  },
-  /* ── end NS3 ── */
-  /* ── NS4: finance, reporting, BI ── */
-  budgetManagement: {
-    create: budgetCreate,
-    update: budgetUpdate,
-    toColumns: passthrough,
-  },
-  capitalManagement: {
-    create: capitalAssetCreate,
-    update: capitalAssetUpdate,
-    toColumns: passthrough,
-  },
-  cashFlowStatement: {
-    create: cashFlowEntryCreate,
-    update: cashFlowEntryUpdate,
-    toColumns: passthrough,
-  },
-  lossAccount: {
-    create: lossEntryCreate,
-    update: lossEntryUpdate,
-    toColumns: passthrough,
-  },
-  profitAnalysis: {
-    create: profitReportCreate,
-    update: profitReportUpdate,
-    toColumns: passthrough,
-  },
-  businessHeatmaps: {
-    create: heatmapCellCreate,
-    update: heatmapCellUpdate,
-    toColumns: passthrough,
-  },
-  businessIntelligence: {
-    create: biInsightCreate,
-    update: biInsightUpdate,
-    toColumns: passthrough,
-  },
-  businessIntelligenceDashboard: {
-    create: biDashboardWidgetCreate,
-    update: biDashboardWidgetUpdate,
-    toColumns: passthrough,
-  },
-  kPIDashboard: {
-    create: kpiSnapshotCreate,
-    update: kpiSnapshotUpdate,
-    toColumns: passthrough,
-  },
-  portalActivity: {
-    create: portalActivityCreate,
-    update: portalActivityUpdate,
-    toColumns: passthrough,
-  },
-  procurementReports: {
-    create: procurementReportCreate,
-    update: procurementReportUpdate,
-    toColumns: passthrough,
-  },
-  /* ── end NS4 ── */
-  /* ── NS5: customer, portal, CRM, quality, compliance ── */
-  clientProfiles: {
-    create: clientProfileCreate,
-    update: clientProfileUpdate,
-    toColumns: passthrough,
-  },
-  clientReminders: {
-    create: clientReminderCreate,
-    update: clientReminderUpdate,
-    toColumns: passthrough,
-  },
-  clientReviewChat: {
-    create: clientReviewChatCreate,
-    update: clientReviewChatUpdate,
-    toColumns: passthrough,
-  },
-  customerLtv: {
-    create: customerLtvCreate,
-    update: customerLtvUpdate,
-    toColumns: passthrough,
-  },
-  isoQuality: {
-    create: isoQualityCreate,
-    update: isoQualityUpdate,
-    toColumns: passthrough,
-  },
-  qualityControl: {
-    create: qualityControlCreate,
-    update: qualityControlUpdate,
-    toColumns: passthrough,
-  },
-  technicianPerformance: {
-    create: technicianPerformanceCreate,
-    update: technicianPerformanceUpdate,
-    toColumns: passthrough,
-  },
-  technicianDocs: {
-    create: technicianDocCreate,
-    update: technicianDocUpdate,
-    toColumns: passthrough,
-  },
-  technicianParts: {
-    create: technicianPartCreate,
-    update: technicianPartUpdate,
-    toColumns: passthrough,
-  },
-  technicianSoftware: {
-    create: technicianSoftwareCreate,
-    update: technicianSoftwareUpdate,
-    toColumns: passthrough,
-  },
-  complianceManagement: {
-    create: complianceManagementCreate,
-    update: complianceManagementUpdate,
-    toColumns: passthrough,
-  },
-  environmentalCompliance: {
-    create: environmentalComplianceCreate,
-    update: environmentalComplianceUpdate,
-    toColumns: passthrough,
-  },
-  /* ── end NS5 ── */
-
-  /* ── NS6: advanced pricing, partners, workflow, integrations ── */
-  contractManagement: {
-    create: contractManagementCreate,
-    update: contractManagementUpdate,
-    toColumns: passthrough,
-  },
-  dynamicPricing: {
-    create: dynamicPricingCreate,
-    update: dynamicPricingUpdate,
-    toColumns: passthrough,
-  },
-  emergingTechnologies: {
-    create: emergingTechnologiesCreate,
-    update: emergingTechnologiesUpdate,
-    toColumns: passthrough,
-  },
-  equipmentCalibration: {
-    create: equipmentCalibrationCreate,
-    update: equipmentCalibrationUpdate,
-    toColumns: passthrough,
-  },
-  intelligentPriceOptimizer: {
-    create: intelligentPriceOptimizerCreate,
-    update: intelligentPriceOptimizerUpdate,
-    toColumns: passthrough,
-  },
-  nextGenTechnologies: {
-    create: nextGenTechnologiesCreate,
-    update: nextGenTechnologiesUpdate,
-    toColumns: passthrough,
-  },
-  partnersCurrentAccount: {
-    create: partnersCurrentAccountCreate,
-    update: partnersCurrentAccountUpdate,
-    toColumns: passthrough,
-  },
-  partsMarketplace: {
-    create: partsMarketplaceCreate,
-    update: partsMarketplaceUpdate,
-    toColumns: passthrough,
-  },
-  portalCommunications: {
-    create: portalCommunicationsCreate,
-    update: portalCommunicationsUpdate,
-    toColumns: passthrough,
-  },
-  safetyIncidents: {
-    create: safetyIncidentsCreate,
-    update: safetyIncidentsUpdate,
-    toColumns: passthrough,
-  },
-  workflowBuilder: {
-    create: workflowBuilderCreate,
-    update: workflowBuilderUpdate,
-    toColumns: passthrough,
-  },
-  partsAvailability: {
-    create: partsAvailabilityCreate,
-    update: partsAvailabilityUpdate,
-    toColumns: passthrough,
-  },
-  /* ── end NS6 ── */
 
   /* ── NS7 insurance providers ── A tenant-owned register, writable through
    *  the generic router — RBAC (`insurance:c/e/d`), tenant RLS, audit and
@@ -1673,11 +1513,6 @@ const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_d
 async function nextSupplierCode(tx: Tx): Promise<string> {
   const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(suppliers)
   return `SUP-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
-}
-
-async function nextShipmentCode(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(shipmentsTable)
-  return `SHP-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
 }
 
 /** The next parts-network code in the organization (`NWM-0001`, `NRQ-0001`,

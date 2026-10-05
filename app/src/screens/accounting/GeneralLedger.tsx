@@ -41,9 +41,9 @@ interface LedgerAccount {
 
 const TYPE_PALETTE: Record<string, readonly [string, string]> = {
   Assets: ['var(--tint-blue)', 'var(--salis-blue)'],
-  Liabilities: ['var(--tint-orange)', 'var(--salis-orange)'],
+  Liabilities: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   Equity: ['var(--tint-navy)', 'var(--salis-navy)'],
-  Revenue: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  Revenue: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   Expense: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 

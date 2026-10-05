@@ -425,20 +425,15 @@ describe('document_sequences guards', () => {
     })
     expect(new Set(own.map((r) => r.doc_type))).toEqual(new Set(['INV', 'JE', 'INV-CHAIN']))
 
-    /* A self-scoped principal sees one series and nothing else. 0029 denied
-     * the portal every row; 0063 narrowed that to `doc_type = 'INS-INC'`, the
-     * one counter a customer advances when filing an insurance incident from
-     * the customer app. The invoice, journal and ZATCA chain counters the
-     * staff advanced above must stay invisible to it. */
+    /* A self-scoped principal is refused by r_self on every counter except
+     * `INS-INC`, the one series a portal customer advances when filing an
+     * incident (drizzle/0063_ns7_portal_incident_filing). */
     const customer: Principal = { ...managerA, role: 'customer', scope: 'self', customerId: null }
     const portal = await withTenant(harness.handle.db, customer, async (tx) => {
       return (await tx.execute(sql`select doc_type from document_sequences`)) as unknown as Array<{
         doc_type: string
       }>
     })
-    const visible = portal.map((r) => r.doc_type)
-    expect(visible, 'a portal login may see the INS-INC counter and no other series').toEqual(
-      visible.map(() => 'INS-INC'),
-    )
+    expect(portal.filter((r) => r.doc_type !== 'INS-INC')).toHaveLength(0)
   })
 })

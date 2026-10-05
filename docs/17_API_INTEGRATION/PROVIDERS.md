@@ -1,0 +1,267 @@
+**Status:** NORMATIVE · **Owner:** Integration architect
+
+# External providers
+
+Every external dependency the API can call: what each one does, the environment keys that configure it, how its webhooks are verified, and the steps to take it live. The code is authoritative. This document names `server/src/integrations/config.ts`, `server/src/auth/config.ts` and the adapters beside them, and it names secrets **by key only**. No value belongs here.
+
+`GET /api/v1/diagnostics/integrations` and `GET /api/v1/auth/providers` report the live state of each provider in a running deployment. Read them after every configuration change; they are the answer to "is this actually on?".
+
+---
+
+## 1. The rule every provider follows
+
+| State | How it is selected | What a caller gets |
+| --- | --- | --- |
+| `unconfigured` (default) | nothing set | **503** `external_dependency_unavailable`, naming the missing keys. Nothing is sent, charged or stored. |
+| `mock` | `…=mock` | Deterministic behaviour, every response flagged `mock: true`, no provider called. Development and tests only. |
+| live | `…=moyasar` / `unifonic` / `smtp` / `s3`, or the auth keys set | The real provider, reached **only with every credential present in the environment**. |
+
+A live value with a credential missing does **not** fall back to the mock or to local disk. It stays unconfigured, and the 503 and the status endpoints name exactly the keys that are still missing. Credentials come from the environment only. There is no settings screen that stores a provider secret in the database, with one exception: per-organization OIDC client secrets (§6.3), which are sealed with `AUTH_ENCRYPTION_KEY`.
+
+A provider that fails at runtime (timeout, refusal, bad credentials) also answers 503 with our request id. The provider's own error body goes to the server log, never to the client.
+
+## 2. Summary
+
+| Pack | Provider | Selector | Required keys (live) | Webhook |
+| --- | --- | --- | --- | --- |
+| V | Moyasar card payments | `PAYMENT_GATEWAY=moyasar` | `MOYASAR_SECRET_KEY`, `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_WEBHOOK_SECRET`, `PAYMENT_CALLBACK_URL` | `POST /api/v1/webhooks/payments/moyasar` |
+| W | Unifonic SMS | `MESSAGING_TRANSPORT=unifonic` | `MESSAGING_PROVIDER_URL`, `MESSAGING_PROVIDER_TOKEN`, `MESSAGING_SENDER_ID`, `MESSAGING_WEBHOOK_SECRET` | `POST /api/v1/webhooks/messaging/unifonic` |
+| W | Unifonic WhatsApp (optional, on top of SMS) | as above | `WHATSAPP_PROVIDER_URL`, `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET` | same |
+| W | One-time codes | `OTP_TRANSPORT=live` | the messaging keys (phone) and/or the SMTP keys (email) | — |
+| X | SMTP email | `EMAIL_TRANSPORT=smtp` | `SMTP_HOST`, `EMAIL_FROM`, `APP_PUBLIC_URL` (+ `SMTP_USER`/`SMTP_PASSWORD` if the relay authenticates) | — |
+| X | S3-compatible storage | `STORAGE_DRIVER=s3` | `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (+ `S3_ENDPOINT` for non-AWS) | — |
+| Y | TOTP 2FA | `AUTH_ENCRYPTION_KEY` set | `AUTH_ENCRYPTION_KEY` | — |
+| Y | WebAuthn / passkeys | `WEBAUTHN_*` set | `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN` | — |
+| Y | OIDC SSO | IdP configured | `SSO_REDIRECT_URIS`, plus either `SSO_ISSUER_URL`/`SSO_CLIENT_ID`/`SSO_CLIENT_SECRET`/`SSO_ORG_SLUG`, or `AUTH_ENCRYPTION_KEY` for per-organization IdPs | — |
+
+**Deferred, not built:** a live OBD bridge (`OBD_TRANSPORT` has no live value; device commands keep refusing) and BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only.
+
+---
+
+## 3. V — Card payments (Moyasar)
+
+Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/payments.ts` (checkout, capture, card refunds). Payments and refunds are recorded by `settleInvoice` and `recordCreditNoteRefund` in `server/src/routes/invoices.ts`, the same functions the counter routes use.
+
+### 3.1 How it works
+
+- **Gateway-neutral.** Routes talk to `PaymentGateway`. Moyasar is one implementation, and adding a gateway means one more adapter.
+- **No card number reaches the API.** `POST /invoices/:id/checkout` supports two modes:
+  - `mode: "hosted"` opens a Moyasar invoice and returns its payment page URL.
+  - `mode: "token"` charges a token that the browser created with Moyasar.js and the **publishable** key. It returns the 3-D Secure URL.
+- **Row first, then gateway.** A `gateway_payments` row (`initiated`) is written before Moyasar is called, so every webhook and callback has something to reconcile against.
+- **Capture happens once and is re-verified.** The webhook and `POST /gateway-payments/:id/confirm` (called by the app when the browser returns to `PAYMENT_CALLBACK_URL`) both:
+  1. re-read the payment from Moyasar with the secret key;
+  2. check amount and currency;
+  3. move the **locked** row `initiated → paid` once.
+
+  Redelivered webhooks are recognised by event id (`webhook_events`).
+- **Ledger.** A capture records the payment through the same function as a counter payment. It creates a `payments` row and a receipt, and posts `Dr cash 1000 / Cr receivables 1100`. Money the gateway took that the invoice cannot accept is marked `unapplied` and posted nowhere, so a person can refund it. This happens when the invoice was settled meanwhile or the amount does not match.
+- **Refunds to the card.** Credit notes come from `routes/invoices.ts` (`POST /invoices/:id/credit-notes`, then `/credit-notes/:id/issue`; migration 0032). An issued note's refundable amount can be paid at the counter (`POST /credit-notes/:id/refund`) or back to the card with `POST /credit-notes/:id/card-refund` (`gatewayPaymentId`, optional `amountHalalas`; `Idempotency-Key` required):
+  - the counter refund's own rules (remaining refundable, collected, the approval ceiling) are checked first, as a rolled-back dry run, together with what is left of the card payment;
+  - a `gateway_refunds` row is written `processing` before Moyasar is called;
+  - on success it becomes `refunded`, and the credit-note refund is recorded and posts `Dr Customer Refunds Payable 2300 · Cr cash 1000`, exactly as a counter refund;
+  - if Moyasar refuses, the row becomes `failed`, nothing is posted, and the same key retries it. A replayed key never reaches Moyasar twice. A row stuck in `processing` is not retried automatically, because Moyasar may already have paid it.
+
+### 3.2 Keys
+
+| Key | Meaning |
+| --- | --- |
+| `PAYMENT_GATEWAY` | `unconfigured` \| `mock` \| `moyasar` |
+| `MOYASAR_SECRET_KEY` | API secret (`sk_live_…`). Server only. |
+| `MOYASAR_PUBLISHABLE_KEY` | `pk_live_…`, served to the browser by `GET /payments/gateway` for Moyasar.js |
+| `MOYASAR_WEBHOOK_SECRET` | Shared secret the webhook is verified with |
+| `MOYASAR_WEBHOOK_VERIFY` | `hmac` (default): HMAC-SHA256 of the raw body in `x-moyasar-signature` (`sha256=<hex>` or bare hex). `secret_token`: Moyasar's dashboard scheme, where the secret is echoed in the body |
+| `PAYMENT_CALLBACK_URL` | Where the customer lands after paying, e.g. `https://app.example.sa/pay/return` |
+| `PAYMENT_CURRENCY` | Default `SAR` |
+| `MOYASAR_API_BASE` | Default `https://api.moyasar.com/v1` |
+
+### 3.3 Go-live
+
+1. Complete Moyasar merchant onboarding and activate live mode. Copy the live secret and publishable keys into the deployment's secret store.
+2. Choose a long random webhook secret (`openssl rand -hex 32`) and set `MOYASAR_WEBHOOK_SECRET`.
+3. In the Moyasar dashboard, add the webhook URL `https://<api-host>/api/v1/webhooks/payments/moyasar` for the `payment_paid` and `payment_failed` events, with the same secret.
+4. **Confirm the signing scheme with Moyasar before launch.** If the account delivers an HMAC header, leave `MOYASAR_WEBHOOK_VERIFY=hmac`. If it only echoes `secret_token` in the body, set `secret_token`. That scheme is weaker because it does not bind the body. It is still safe here, because every capture re-reads the payment from the API before recording money, but prefer `hmac` where it is offered.
+5. Set `PAYMENT_CALLBACK_URL` to the app's payment-return screen. That screen must call `POST /gateway-payments/:id/confirm`.
+6. Set `PAYMENT_GATEWAY=moyasar` and restart. `GET /diagnostics/integrations` must show `payments` configured.
+7. Run a small live payment and a refund end to end. Reconcile `gateway_payments`, the journal entries (`source = 'payment'`, `'credit_note'`, `'credit_note_refund'`), `gateway_refunds` and the Moyasar dashboard.
+
+---
+
+## 4. W — SMS and WhatsApp (Unifonic)
+
+Code: `server/src/integrations/messaging.ts` (Unifonic client, message ledger, campaign transport, OTP sender), `server/src/integrations/templates.ts` (Arabic/English copy), `server/src/integrations/otp-delivery.ts` (`OTP_TRANSPORT=live`), `server/src/routes/messaging.ts` (delivery webhook, campaign delivery counts).
+
+### 4.1 How it works
+
+- **One-time codes.** With `OTP_TRANSPORT=live`, these go out through Unifonic, by SMS or by WhatsApp template (`OTP_SMS_CHANNEL`):
+  - `POST /auth/request-otp`;
+  - customer self-registration codes;
+  - estimate-approval codes (`POST /estimates/:id/request-approval-otp`).
+
+  The wording depends on the purpose (sign-in, activation, approval), and messages are Arabic by default (`MESSAGING_DEFAULT_LOCALE`). `request-otp` accepts `locale: "en"`.
+- **Campaigns.** `POST /crm/campaigns/:id/send` takes `{ recipients: [...], message, locale }` (at most 100 recipients per call).
+  - The response reports `dispatch.accepted` and `dispatch.refused`. `reach` is never inflated; accepted is not delivered.
+  - A WhatsApp campaign uses the `WHATSAPP_CAMPAIGN_TEMPLATE` template with the message as its single variable.
+- **Per-number rate limit.** Every send (OTP, campaign and email) goes through `message_deliveries`. No number may receive more than `MESSAGING_PER_NUMBER_PER_HOUR` messages in a rolling hour. The limit is enforced under a per-number advisory lock. OTP routes answer 429 with `retry-after`, and campaigns count the number as refused. Only a SHA-256 of each number and a masked form are stored.
+- **Delivery reports.** They arrive at `POST /api/v1/webhooks/messaging/unifonic`, which:
+  - requires an HMAC-SHA256 of the raw body under `MESSAGING_WEBHOOK_SECRET` in `x-unifonic-signature`;
+  - moves only rows this API created, and a late `sent` never overwrites `delivered`.
+
+  `GET /crm/campaigns/:id/deliveries` returns the counts.
+
+### 4.2 Keys
+
+| Key | Meaning |
+| --- | --- |
+| `MESSAGING_TRANSPORT` | `unconfigured` \| `mock` \| `unifonic` |
+| `MESSAGING_PROVIDER_URL` | Unifonic REST root, e.g. `https://el.cloud.unifonic.com` |
+| `MESSAGING_PROVIDER_TOKEN` | Unifonic `AppSid` |
+| `MESSAGING_SENDER_ID` | The sender name approved by the CST |
+| `MESSAGING_WEBHOOK_SECRET` | Delivery-report HMAC secret |
+| `WHATSAPP_PROVIDER_URL`, `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET` | Unifonic WhatsApp Business API root and credentials |
+| `WHATSAPP_OTP_TEMPLATE`, `WHATSAPP_CAMPAIGN_TEMPLATE` | Approved template names (defaults `salis_otp`, `salis_campaign`) |
+| `OTP_SMS_CHANNEL` | `sms` (default) \| `whatsapp` |
+| `MESSAGING_PER_NUMBER_PER_HOUR` | Default 5 |
+| `MESSAGING_DEFAULT_LOCALE` | `ar` (default) \| `en` |
+| `OTP_TRANSPORT` | Set `live` to deliver codes through the providers |
+
+### 4.3 Go-live
+
+1. Open a Unifonic account, create an SMS application and copy its `AppSid`.
+2. Register the sender name with Unifonic and wait for CST approval. Unapproved senders are refused (`success: false`), and the API reports that as a 503.
+3. For WhatsApp: onboard the WhatsApp Business number through Unifonic. Get approval for two templates in **both Arabic and English**:
+   - an OTP template with one body variable (the code);
+   - a campaign template with one body variable.
+
+   Set their names and the WhatsApp credentials.
+4. Configure the delivery-report callback to `https://<api-host>/api/v1/webhooks/messaging/unifonic`, signed with `MESSAGING_WEBHOOK_SECRET`. If the Unifonic account cannot sign callbacks, route them through a relay that signs. Do not open the endpoint unsigned.
+5. Set `MESSAGING_TRANSPORT=unifonic` and `OTP_TRANSPORT=live`, then restart. Check `messaging` and `otp_sms` in diagnostics.
+6. Send a test OTP to a staff phone in Arabic and in English. Confirm the delivery report moves the row to `delivered`.
+7. Campaigns are subject to the recipient's marketing consent under the PDPL and CST rules. The API sends only to numbers the caller supplies, and it does not manage consent.
+
+---
+
+## 5. X — Email and file storage
+
+### 5.1 SMTP transactional email
+
+Code: `server/src/integrations/email.ts`, `server/src/integrations/templates.ts`.
+
+- **What it sends:** email one-time codes, password-reset links (`/reset-password?token=…`), staff invite links (`/invite-acceptance?token=…`), and payment receipts (`POST /receipts/:id/email`, `{ to?, locale? }`, defaulting to the invoice customer's email).
+- **Language and format:** each message is Arabic or English, with a text part and an HTML part. The HTML carries `dir="rtl" lang="ar"` for Arabic.
+- **TLS:** required by default (`SMTP_REQUIRE_TLS=true`, or `SMTP_SECURE=true` for port 465). A relay that will not upgrade the connection is refused, because a reset or invite link is a credential.
+- **Rate limit:** email counts against the same per-recipient hourly budget as SMS.
+
+| Key | Meaning |
+| --- | --- |
+| `EMAIL_TRANSPORT` | `unconfigured` \| `mock` \| `smtp` |
+| `SMTP_HOST`, `SMTP_PORT` | Relay host and port (587 STARTTLS or 465 implicit TLS) |
+| `SMTP_SECURE`, `SMTP_REQUIRE_TLS` | TLS mode, see above |
+| `SMTP_USER`, `SMTP_PASSWORD` | Relay credentials, if it authenticates |
+| `EMAIL_FROM` | e.g. `"SALIS AUTO" <no-reply@example.sa>` |
+| `APP_PUBLIC_URL` | The web app's public origin plus base path. Links are built from it. |
+
+Go-live:
+
+1. Provision a transactional relay (for example Amazon SES, Postmark or Mailgun) for the sending domain.
+2. Publish SPF, DKIM and DMARC records for that domain. Without them, reset links land in spam.
+3. Set the keys and `EMAIL_TRANSPORT=smtp`, then restart. Check `email` in diagnostics.
+4. Trigger a password reset and a staff invite to a test mailbox in each language, and follow both links.
+
+### 5.2 S3-compatible storage
+
+Code: `server/src/storage/media.ts`.
+
+- **What it stores:** inspection photos and videos, and delivery signatures. The `local` driver (default) writes to `MEDIA_STORAGE_DIR`. The `s3` driver writes to any S3-compatible store: AWS S3, MinIO, Cloudflare R2, Wasabi.
+- **Keys and tenancy:** objects are stored at `<S3_KEY_PREFIX><orgId>/<ulid>.<ext>`. Every read, delete and signed URL checks that the key belongs to the caller's organization before contacting the store.
+- **Allow-list:** JPEG, PNG and WebP photos up to 15 MB, and MP4, QuickTime and WebM videos up to 150 MB (`INSPECTION_MEDIA_*` in the contract). Both the route and the store enforce it.
+- **Access:** `GET /inspection-media/:id/url` returns a presigned GET for that one object, valid for `S3_SIGNED_URL_TTL_SECONDS`. On local disk it returns the gated `/file` path. `/file` itself keeps streaming the bytes through the API under the same permission check.
+- **No silent fallback:** `STORAGE_DRIVER=s3` with a credential missing refuses uploads with 503. It never writes to local disk.
+
+| Key | Meaning |
+| --- | --- |
+| `STORAGE_DRIVER` | `local` \| `s3` |
+| `S3_ENDPOINT` | Empty for AWS; the store's URL otherwise |
+| `S3_REGION`, `S3_BUCKET` | Region and bucket |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Credentials scoped to that bucket only |
+| `S3_FORCE_PATH_STYLE` | `true` for MinIO and most compatible stores |
+| `S3_KEY_PREFIX` | Default `media/` |
+| `S3_SERVER_SIDE_ENCRYPTION` | `''` \| `AES256` \| `aws:kms` |
+| `S3_SIGNED_URL_TTL_SECONDS` | Default 300 |
+
+Go-live:
+
+1. Create a **private** bucket with public access blocked, versioning on and default encryption on.
+2. Create credentials limited to `s3:PutObject`, `s3:GetObject` and `s3:DeleteObject` on `arn:…:<bucket>/<prefix>*`.
+3. If browsers fetch signed URLs directly, add a CORS rule on the bucket for the app origin (GET only).
+4. Copy any existing files from `MEDIA_STORAGE_DIR` to `<prefix><orgId>/…` with the same file names; the stored keys do not change. Then set `STORAGE_DRIVER=s3` and restart.
+
+---
+
+## 6. Y — Second factors and single sign-on
+
+### 6.1 TOTP two-factor authentication
+
+Code: `server/src/auth/totp.ts`, `server/src/auth/mfa.ts`.
+
+- **Standard:** RFC 6238 (SHA-1, 6 digits, 30 s, ±1 step), compatible with every common authenticator app.
+- **Storage:** secrets are sealed with AES-256-GCM under `AUTH_ENCRYPTION_KEY`. Ten single-use recovery codes are stored hashed and shown once.
+- **Enrolment** (routes under `/auth/2fa`):
+  1. `POST /enrol` (signed in) returns an `otpauth://` URI.
+  2. `POST /confirm { code }` switches 2FA on and returns the recovery codes.
+
+  Also available: `GET /` (status), `POST /disable { code }` and `POST /recovery-codes { code }`.
+- **Sign-in:** for an enrolled user, `POST /auth/login` returns `{ mfaRequired: true, mfaToken }` with no tokens. `POST /auth/2fa/verify { mfaToken, code }` completes it with a TOTP code or a recovery code.
+- **Replay and brute force:** a code's step is recorded, so no code works twice. Attempts are throttled per user.
+
+Go-live: generate the key with `openssl rand -hex 32` and set `AUTH_ENCRYPTION_KEY` from the secret store. **Back it up.** Losing it disables every enrolled authenticator, so every enrolled user would have to use a recovery code and enrol again. The web app must add the code-entry step to its sign-in screen and an enrolment screen before users can turn 2FA on.
+
+### 6.2 WebAuthn / passkeys
+
+Code: `server/src/auth/webauthn.ts`, using `@simplewebauthn/server`.
+
+- **Register** (signed in): `POST /auth/biometric/enrol` returns creation options, then `POST /auth/biometric/enrol/verify` saves the credential.
+- **Sign in** (username-less): `POST /auth/biometric/challenge` returns request options, then `POST /auth/biometric/verify` returns tokens.
+- **Checks:** user verification is required at sign-in. The origin, relying-party id, challenge (single-use, 5 min), signature and a non-regressing counter are all checked.
+- **Manage:** `GET /auth/biometric/credentials` and `DELETE /auth/biometric/credentials/:id`.
+
+Go-live: set `WEBAUTHN_RP_ID` to the app's registrable domain (e.g. `app.example.sa`) and `WEBAUTHN_ORIGIN` to its exact HTTPS origin, then restart. Passkeys are bound to the relying-party id, so changing the domain later orphans every registered passkey.
+
+### 6.3 Generic OIDC SSO
+
+Code: `server/src/auth/sso.ts`.
+
+- **Flow:** authorization code with PKCE S256, `state` and `nonce`.
+  1. `POST /auth/sso/start { orgSlug, redirectUri }` returns the IdP URL.
+  2. The app's callback screen posts `{ code, state }` to `POST /auth/sso/callback` and receives tokens.
+- **ID token checks:** signature against the IdP's JWKS, plus `iss`, `aud`, expiry and `nonce`.
+- **Per-organization IdP:** `PUT /admin/sso` (admin edit) stores `{ issuer, clientId, clientSecret, allowedDomains, enabled }`. The client secret is sealed and never returned, and the issuer's discovery document is checked before saving. Alternatively, one deployment IdP can come from the `SSO_*` keys, bound to `SSO_ORG_SLUG`.
+- **No cross-tenant auto-provisioning:**
+  - the organization is fixed server-side at `start`;
+  - a verified identity signs into an **existing** account in that organization only;
+  - it matches a linked `(issuer, sub)`, or on first use a verified email, which is then linked;
+  - anything else is refused, and no account is ever created.
+- **Redirect URIs:** must be listed exactly in `SSO_REDIRECT_URIS`.
+
+Go-live:
+
+1. At the IdP (Entra ID, Google Workspace, Okta, Keycloak and others), register a confidential web client. Use the app's callback URL as the redirect URI and grant the scopes `openid email profile`.
+2. Set `SSO_REDIRECT_URIS` to that same URL.
+3. Either set `AUTH_ENCRYPTION_KEY` and have each organization's owner save its IdP under `PUT /admin/sso`, or set the four `SSO_*` keys for a single deployment IdP.
+4. Invite users first. SSO signs in only people who already have an account.
+5. Test with one user, then check `GET /auth/providers` shows `sso` configured.
+
+---
+
+## 7. Testing
+
+Contract tests run each live adapter against a local HTTP (or SMTP) mock of the real provider API, with no test-only code path in the adapters:
+
+| Suite | Covers |
+| --- | --- |
+| `server/tests/payments-gateway.test.ts` | Moyasar: hosted and token checkout, webhook HMAC (missing, wrong, tampered), dedup, capture-once under racing confirms, forged-status re-read, GL postings, credit-note refunds, failed-refund retry, idempotent replay, unconfigured 503 |
+| `server/tests/messaging-email.test.ts` | Unifonic SMS/WhatsApp OTP and campaigns, per-number limit and 429, delivery-report HMAC, SMTP reset/invite/receipt in both languages, unconfigured 503 |
+| `server/tests/storage-s3.test.ts` | SigV4-signed puts, tenant prefix, cross-tenant key refusal, allow-list, presigned URLs, route upload/stream/url, unconfigured 503 |
+| `server/tests/mfa-sso.test.ts` | RFC 6238 vectors, TOTP enrol/confirm/verify/replay/recovery/disable, software-authenticator passkeys (origin, clone, forged key), OIDC with PKCE, linking, cross-tenant and unverified-email refusal, nonce, redirect allow-list |
+
+The pre-existing suites still assert the unconfigured 503 for every provider.

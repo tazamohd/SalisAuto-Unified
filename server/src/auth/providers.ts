@@ -68,7 +68,7 @@ export interface SocialAdapter {
   exchange(input: { provider: string; idToken: string }): Promise<{ email: string }>
 }
 
-const SSO_KEYS = ['SSO_ISSUER_URL', 'SSO_CLIENT_ID', 'SSO_CLIENT_SECRET'] as const
+const SSO_KEYS = ['SSO_ISSUER_URL', 'SSO_CLIENT_ID', 'SSO_CLIENT_SECRET', 'SSO_ORG_SLUG', 'SSO_REDIRECT_URIS'] as const
 const WEBAUTHN_KEYS = ['WEBAUTHN_RP_ID', 'WEBAUTHN_ORIGIN'] as const
 const SOCIAL_KEYS = ['SSO_CLIENT_ID', 'SSO_CLIENT_SECRET'] as const
 
@@ -121,19 +121,20 @@ export function providerStatus(config: AuthConfig): ProviderStatus[] {
   return [
     {
       id: 'sso',
-      configured: false,
+      configured: config.ssoConfigured,
       requires: SSO_KEYS,
       state: config.ssoConfigured
-        ? 'credentials are present but no SSO adapter is wired; the routes refuse'
-        : 'no credentials and no adapter; the routes refuse with 503',
+        ? `live: generic OIDC with PKCE; ${config.ssoEnvConfigured ? `deployment IdP for "${config.SSO_ORG_SLUG}"` : 'no deployment IdP'}` +
+          `${config.encryptionConfigured ? '; per-organization IdPs enabled' : ''}; no auto-provisioning`
+        : 'unconfigured: needs an IdP (SSO_* keys, or AUTH_ENCRYPTION_KEY for per-organization IdPs) and SSO_REDIRECT_URIS; the routes refuse with 503',
     },
     {
       id: 'webauthn',
-      configured: false,
+      configured: config.webauthnConfigured,
       requires: WEBAUTHN_KEYS,
       state: config.webauthnConfigured
-        ? 'a relying party is configured but no WebAuthn adapter is wired; the routes refuse'
-        : 'no relying party and no adapter; the routes refuse with 503',
+        ? `live: passkeys for relying party ${config.WEBAUTHN_RP_ID}; username-less sign-in with user verification`
+        : 'no relying party configured; the routes refuse with 503',
     },
     {
       id: 'social',
@@ -143,11 +144,11 @@ export function providerStatus(config: AuthConfig): ProviderStatus[] {
     },
     {
       id: 'totp',
-      configured: false,
-      requires: [],
-      state:
-        'TOTP needs no external credential, but no enrolment store exists on the user record ' +
-        'and no adapter is wired in this build; the routes refuse with 503',
+      configured: config.totpConfigured,
+      requires: ['AUTH_ENCRYPTION_KEY'],
+      state: config.totpConfigured
+        ? 'live: RFC 6238 authenticator apps, sealed secrets, single-use recovery codes'
+        : 'unconfigured: TOTP secrets need AUTH_ENCRYPTION_KEY to be stored sealed; the routes refuse with 503',
     },
   ]
 }

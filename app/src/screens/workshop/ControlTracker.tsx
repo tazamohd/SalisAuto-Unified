@@ -277,7 +277,7 @@ function BayMapView() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className={cn('flex h-10 w-10 items-center justify-center rounded-lg font-display text-sm font-black', bay.status === 'active' ? 'bg-salis-gradient text-white shadow-[0_4px_12px_rgba(10,94,215,.25)]' : bay.status === 'waiting' ? 'bg-salis-orange text-white' : 'bg-border text-muted')}>
+                  <span className={cn('flex h-10 w-10 items-center justify-center rounded-lg font-display text-sm font-black', bay.status === 'active' ? 'bg-salis-gradient text-white shadow-[0_4px_12px_rgba(10,94,215,.25)]' : bay.status === 'waiting' ? 'bg-salis-orange-ink text-white' : 'bg-border text-muted')}>
                     {bay.id.replace('Bay ', '')}
                   </span>
                   <div>
@@ -302,7 +302,7 @@ function BayMapView() {
                       {bay.tech}
                     </span>
                     {bay.elapsed && (
-                      <span className={cn('font-mono text-[11px] font-semibold', bay.elapsed.includes('h') && parseInt(bay.elapsed) >= 3 ? 'text-salis-orange' : 'text-muted')}>
+                      <span className={cn('font-mono text-[11px] font-semibold', bay.elapsed.includes('h') && parseInt(bay.elapsed) >= 3 ? 'text-salis-orange-ink' : 'text-muted')}>
                         {bay.elapsed}
                       </span>
                     )}
@@ -312,7 +312,7 @@ function BayMapView() {
 
               {bay.status === 'maintenance' && bay.stage && (
                 <div className="flex items-center gap-2 border-t border-border pt-3 text-[12px] text-muted">
-                  <Icon name="AlertTriangle" size={14} className="text-salis-orange" />
+                  <Icon name="AlertTriangle" size={14} className="text-salis-orange-ink" />
                   {t(bay.stage)}
                 </div>
               )}
@@ -366,7 +366,7 @@ function TeamView({
               <div className="flex-1">
                 <div className="flex items-center justify-between pb-1">
                   <span className="text-[11px] text-muted">{t('Workload')}</span>
-                  <span className={cn('font-mono text-[11px] font-semibold', utilization >= 80 ? 'text-salis-orange' : 'text-salis-blue')}>
+                  <span className={cn('font-mono text-[11px] font-semibold', utilization >= 80 ? 'text-salis-orange-ink' : 'text-salis-blue')}>
                     {utilization}%
                   </span>
                 </div>
@@ -378,7 +378,7 @@ function TeamView({
                 </div>
               </div>
               <div className="flex items-center gap-1 text-[11px] text-muted">
-                <Icon name="Star" size={12} className="text-salis-orange" />
+                <Icon name="Star" size={12} className="text-salis-orange-ink" />
                 {tech.rating}
               </div>
             </div>
@@ -415,7 +415,7 @@ function PartsView({
     <div className="flex flex-col gap-4">
       {lowStock.length > 0 && (
         <Card className="flex items-start gap-3 border-salis-orange/40 p-4">
-          <span className="flex flex-shrink-0 rounded bg-salis-orange/[.12] p-2 text-salis-orange">
+          <span className="flex flex-shrink-0 rounded bg-salis-orange/[.12] p-2 text-salis-orange-ink">
             <Icon name="AlertTriangle" size={18} />
           </span>
           <div>
@@ -442,7 +442,7 @@ function PartsView({
                   <p className="font-mono text-[11px] text-muted">{part.sku}</p>
                 </div>
                 {low && (
-                  <span className="flex rounded bg-salis-orange/[.12] p-1 text-salis-orange">
+                  <span className="flex rounded bg-salis-orange/[.12] p-1 text-salis-orange-ink">
                     <Icon name="AlertTriangle" size={14} />
                   </span>
                 )}
@@ -451,7 +451,7 @@ function PartsView({
               <div>
                 <div className="flex items-center justify-between pb-1">
                   <span className="text-[11px] text-muted">{t('Stock Level')}</span>
-                  <span className={cn('font-mono text-[13px] font-bold', low ? 'text-salis-orange' : 'text-heading')}>
+                  <span className={cn('font-mono text-[13px] font-bold', low ? 'text-salis-orange-ink' : 'text-heading')}>
                     {part.stock}
                     <span className="text-[11px] font-normal text-muted"> / {part.reorder * 4}</span>
                   </span>

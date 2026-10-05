@@ -4,6 +4,10 @@
     {
       "origin": "http://localhost:4173",
       "localStorage": [{ "name": "salis-lang", "value": "en" }]
+    },
+    {
+      "origin": "http://localhost:4174",
+      "localStorage": [{ "name": "salis-lang", "value": "en" }]
     }
   ]
 }

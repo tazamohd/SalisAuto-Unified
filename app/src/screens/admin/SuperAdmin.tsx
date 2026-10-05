@@ -21,7 +21,7 @@ import {
  * green/red are forbidden brand-wide (README §7). */
 const STATUS_STYLE: Record<string, readonly [string, string]> = {
   active: ['var(--tint-blue)', 'var(--salis-blue)'],
-  suspended: ['var(--tint-orange)', 'var(--salis-orange)'],
+  suspended: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 /** The platform console (BLK-013 pack Q).

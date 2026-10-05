@@ -17,7 +17,7 @@
 | GET | `/api/v1/ai/recommend/schedule` | appointments:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/appointment-reminders` | appointments:v | token | — | — | 1 | `server/src/routes/appointment-reminders.ts` |
 | POST | `/api/v1/appointment-reminders/:id/send` | appointments:e | token | — | — | 1 | `server/src/routes/appointment-reminders.ts` |
-| GET | `/api/v1/appointments` | appointments:v | token | `appointments` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/appointments` | appointments:v | token | `appointments` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/appointments` | appointments:c | token | `appointments` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/appointments/:id` | appointments:d | token | `appointments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/:id` | appointments:v | token | `appointments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

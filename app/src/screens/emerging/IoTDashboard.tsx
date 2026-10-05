@@ -20,7 +20,7 @@ const MOCK_DEVICES = [
 
 const STATUS_COLORS: Record<string, readonly [string, string]> = {
   Online: ['var(--tint-blue)', 'var(--salis-blue)'],
-  Warning: ['var(--tint-orange)', 'var(--salis-orange)'],
+  Warning: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   Offline: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -37,7 +37,7 @@ export function IoTDashboard() {
   const kpis = [
     { label: t('Total Devices'), value: String(MOCK_DEVICES.length), icon: 'Radio', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Online'), value: String(online), icon: 'Activity', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Warnings'), value: String(warnings), icon: 'CircleDot', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Warnings'), value: String(warnings), icon: 'CircleDot', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Avg Battery'), value: `${Math.round(MOCK_DEVICES.filter(d => d.battery > 0).reduce((a, d) => a + d.battery, 0) / MOCK_DEVICES.filter(d => d.battery > 0).length)}%`, icon: 'Battery', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
 

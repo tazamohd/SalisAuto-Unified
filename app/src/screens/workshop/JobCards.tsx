@@ -187,7 +187,7 @@ export function JobCards() {
         search={{ value: query, onChange: setQuery, placeholder: t('Search job cards...') }}
         actions={
           <>
-            <Button variant="outline" size="md" onClick={() => setShowFilters(!showFilters)}>
+            <Button variant="outline" size="md" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}>
               <Icon name="SlidersHorizontal" size={16} />
               {t('Filters')}
               {activeFilters.length > 0 ? ` (${activeFilters.length})` : null}

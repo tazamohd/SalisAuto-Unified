@@ -26,7 +26,7 @@ type OemTool = RowOf<'oemTools'>
 
 const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
   connected: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  pending: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  pending: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   available: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
 }
 

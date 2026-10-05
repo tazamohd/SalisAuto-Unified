@@ -27,7 +27,7 @@ const SUBSCRIPTION_KEY = ['subscription'] as const
  * forbidden brand-wide (README §7). The same palette `ExpensesManagement.tsx`
  * uses for its own pending/approved/rejected trio. */
 const STATUS_STYLE: Record<string, readonly [string, string]> = {
-  pending: ['var(--tint-orange)', 'var(--salis-orange)'],
+  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   approved: ['var(--tint-blue)', 'var(--salis-blue)'],
   rejected: ['var(--tint-neutral)', 'var(--text-muted)'],
 }

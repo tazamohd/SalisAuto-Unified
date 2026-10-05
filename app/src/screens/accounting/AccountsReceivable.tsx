@@ -85,9 +85,9 @@ export function AccountsReceivable() {
   const s = summary.data
   const kpis = [
     { label: t('Total Outstanding'), value: s ? formatSar(fromHalalas(s.outstandingHalalas)) : '—', icon: 'DollarSign', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Total Invoiced'), value: s ? formatSar(fromHalalas(s.invoicedHalalas)) : '—', icon: 'FileText', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Total Invoiced'), value: s ? formatSar(fromHalalas(s.invoicedHalalas)) : '—', icon: 'FileText', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Collected'), value: s ? formatSar(fromHalalas(s.paidHalalas)) : '—', icon: 'CheckCircle', bg: 'var(--tint-navy)', fg: 'var(--text-heading)' },
-    { label: t('Open Invoices'), value: String(rows.length), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Open Invoices'), value: String(rows.length), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   const columns: Column<(typeof rows)[number]>[] = [

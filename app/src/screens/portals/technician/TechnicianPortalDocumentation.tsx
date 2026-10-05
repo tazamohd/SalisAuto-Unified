@@ -1,105 +1,85 @@
-import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import type { ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
-import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { StatusBadge } from '@/components/ui/Badge'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { portalApi, type TechnicianDocumentation } from '@/data/repository'
+import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
 
-type Row = RowOf<'technicianDocs'>
-
-const STATUS_TONE: Record<string, [string, string]> = {
-  current: ['var(--tint-blue)', 'var(--salis-blue)'],
-  archived: ['var(--tint-neutral)', 'var(--text-muted)'],
-  draft: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-}
-
-function StatusBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = STATUS_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
-}
-
+/* Technician Portal — Documentation (BLK-013 wave 2, pack AE).
+ *
+ * The knowledge base Repair Guides reads (`kbProcedures`, wired in fa1612f7),
+ * filtered to the technician's own open jobs by `GET
+ * /portal/technician/documentation`. A procedure applies to a job when the
+ * job's vehicle starts with the procedure's make and model and, where both
+ * carry one, its year falls in the procedure's range ("Toyota Camry 2018-2024"
+ * covers a "Toyota Camry 2022"). The jobs come through `r_own`, so only the
+ * technician's own work is matched. The full library stays on Repair Guides. */
 export function TechnicianPortalDocumentation() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
+  const docs = useQuery<TechnicianDocumentation>({
+    queryKey: ['portal', 'technician', 'documentation'],
+    queryFn: () => portalApi!.technicianDocumentation(),
+    enabled: portalApi !== null,
+  })
 
-  if (!isLive) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="BookOpen" title={t('Documentation')} subtitle={t('Service manuals and technical guides')} />
-        <Card className="p-4">
-          <EmptyState icon="BookOpen" title={t('No documents')} description={t('Documentation is read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">technicianDocs</span>
-          </p>
+  const frame = (body: ReactNode) => (
+    <PortalPage icon="BookOpen" title={t('Documentation')} subtitle={t('Procedures for the vehicles on your jobs')}>
+      {body}
+    </PortalPage>
+  )
+
+  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/technician/documentation" />)
+  if (docs.isError) return frame(<PortalLoadError error={docs.error} onRetry={() => void docs.refetch()} />)
+  if (docs.isLoading || !docs.data) return frame(<Loading />)
+
+  if (docs.data.jobs.length === 0) {
+    return frame(
+      <Card className="p-6">
+        <EmptyState icon="BookOpen" title={t('No open jobs assigned to you')} description={t('Procedures for the vehicles on your jobs appear here once a job is assigned to you.')} />
+      </Card>,
+    )
+  }
+
+  return frame(
+    <div className="grid gap-4">
+      {docs.data.jobs.map((job) => (
+        <Card key={job.id} className="rounded-2xl p-5 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="m-0 text-sm font-semibold text-heading">{job.vehicle}</p>
+              <p className="m-0 font-mono text-[12px] text-muted" dir="ltr">{job.code}</p>
+            </div>
+            <StatusBadge value={job.status} label={t(job.status)} />
+          </div>
+          {job.procedures.length === 0 ? (
+            <p className="m-0 text-[13px] text-muted">{t('No procedure in the knowledge base is written for this vehicle.')}</p>
+          ) : (
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {job.procedures.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3">
+                  <div className="min-w-0">
+                    <p className="m-0 text-[13px] font-semibold text-heading">{rtl && p.titleAr ? p.titleAr : p.title}</p>
+                    <p className="m-0 text-[12px] text-muted">
+                      <span dir="ltr" className="font-mono">{p.code}</span>
+                      {p.category ? <> · {t(p.category)}</> : null}
+                      {p.mins !== null ? <> · <span dir="ltr">{p.mins}</span> {t('min')}</> : null}
+                    </p>
+                  </div>
+                  {p.tsb ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-tint-orange px-2 py-0.5 text-[11px] font-semibold text-salis-orange">
+                      <Icon name="AlertTriangle" size={12} />
+                      {t('Service bulletin')}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
-      </div>
-    )
-  }
-
-  return <DocsLive />
-}
-
-function DocsLive() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
-
-  const q = usePagedCollection('technicianDocs', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
-
-  const columns: Column<Row>[] = [
-    { header: t('Title'), cell: (r) => r.title },
-    { header: t('Category'), cell: (r) => r.category },
-    { header: t('Version'), cell: (r) => r.versionLabel },
-    { header: t('Status'), cell: (r) => <StatusBadge value={r.status} /> },
-  ]
-
-  const header = isMobile
-    ? <MobilePageHeader icon="BookOpen" title={t('Docs')} subtitle={t('Technical documentation')} />
-    : <PageHeader icon="BookOpen" title={t('Documentation')} subtitle={t('Service manuals and technical guides')} />
-
-  if (q.error) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        {header}
-        <ErrorState title={t('Failed to load documents')} onRetry={() => q.refetch()} />
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search documents…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="BookOpen" title={t('No documents')} description={t('No documentation found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={r.title} trailing={<StatusBadge value={r.status} />} />
-            <MobileCardRow label={t('Category')} value={r.category} />
-            <MobileCardRow label={t('Version')} value={r.versionLabel} />
-          </Card>
-        )}
-      />
-    </div>
+      ))}
+    </div>,
   )
 }

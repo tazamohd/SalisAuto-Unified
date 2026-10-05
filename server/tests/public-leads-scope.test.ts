@@ -48,13 +48,21 @@ describe('S2-4: public lead intake under the external scope', () => {
     expect(response.statusCode, response.body).toBe(202)
     expect(response.json()).toEqual({ status: 'accepted' })
 
-    const actor = publicIntakeActor(harness.env.PUBLIC_LEAD_ORG_ID)
-    const rows = await withTenant(harness.handle.db, actor, (tx) =>
+    const orgId = harness.env.PUBLIC_LEAD_ORG_ID
+    const landed = await withTenant(
+      harness.handle.db,
+      { userId: 'probe-owner', orgId, branchId: null, role: 'owner', scope: 'all', name: 'probe' },
+      (tx) => tx.select().from(publicLeads),
+    )
+    expect(landed.some((r) => r.name === 'Scope Narrowing Probe')).toBe(true)
+
+    // `external` is also the supplier scope (drizzle/0069), denied by default
+    // everywhere. drizzle/0073 lets this principal insert a lead and nothing
+    // more: it cannot read back even the lead it wrote.
+    const ownView = await withTenant(harness.handle.db, publicIntakeActor(orgId), (tx) =>
       tx.select().from(publicLeads),
     )
-    // The principal that wrote the lead can read it back (branch_id is null,
-    // so r_branch passes), proving external is sufficient for the intake.
-    expect(rows.some((r) => r.name === 'Scope Narrowing Probe')).toBe(true)
+    expect(ownView).toEqual([])
   })
 
   it('cannot see branch-scoped tenant rows an org member sees', async () => {

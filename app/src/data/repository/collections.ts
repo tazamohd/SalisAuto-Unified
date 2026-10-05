@@ -1,0 +1,343 @@
+import * as T from '../generated/tables'
+import type {
+  CalibrationEquipmentRow,
+  CalibrationRecordRow,
+  ComplianceObligationRow,
+  ContractRow,
+  NonconformityRow,
+  SafetyIncidentRow,
+  WasteDisposalRow,
+} from '../compliance-types'
+import type { Collection } from './types'
+import type {
+  AppointmentRow,
+  BankStatementRow,
+  BranchRow,
+  CannedJobRow,
+  CustomerRow,
+  DashboardWidgetPrefRow,
+  DeclinedJobRow,
+  DeliverySignoffRow,
+  EmployeeRow,
+  EquipmentWarrantyRow,
+  EstimateRow,
+  FeedbackRow,
+  InspectionFindingRow,
+  InspectionMediaRow,
+  InsuranceClaimRow,
+  InsurancePolicyRow,
+  InvoiceRow,
+  LeaveRequestRow,
+  LoanContractRow,
+  LoanRepaymentRow,
+  NotificationRow,
+  ObdReadingRow,
+  PartRow,
+  PartsNetworkMemberRow,
+  PartsNetworkOrderRow,
+  PartsNetworkQuotationRow,
+  PartsNetworkRequestRow,
+  PayrollLineRow,
+  PayrollRunRow,
+  PurchaseOrderRow,
+  ReorderRuleRow,
+  RequisitionRow,
+  SavedReportRow,
+  SupplierRow,
+  SupportTicketRow,
+  TimeClockEntryRow,
+  TimesheetRow,
+  TrainingCourseRow,
+  TrainingEnrolmentRow,
+  VehicleRow,
+  WarehouseZoneRow,
+  WithMeta,
+  InsuranceIncidentRow,
+  InsuranceProviderRow,
+} from './rows'
+import type {
+  CallLogRow,
+  ChecklistTemplateRow,
+  LoanerAgreementRow,
+  LoanerVehicleRow,
+  ServiceBayRow,
+  StorageSlotRow,
+  StoredItemRow,
+  TyreMeasurementRow,
+  TyreRow,
+  TyreSetRow,
+  VehicleChecklistRow,
+  VehicleWalkaroundRow,
+  WorkshopPhotoRow,
+} from './rows-blk013'
+import type {
+  DocumentRow,
+  DocumentTemplateRow,
+  EstimateVideoRow,
+  FranchiseUnitRow,
+  OemToolRow,
+  SalesPlaybookEntryRow,
+  TowProviderRow,
+  TowRequestRow,
+  TowTruckRow,
+  VinDecodeRow,
+  WorkshopToolCheckoutRow,
+  WorkshopToolRow,
+} from './apis-vehicle'
+import type {
+  PerformanceCriterionRow,
+  PerformanceReviewRow,
+  StaffScheduleRow,
+  SupplierBillRow,
+} from './apis-blk013'
+
+/* One slice of `../repository.ts`, the module every importer uses. The
+ * `Repository` contract, `CollectionKey` and `ENDPOINTS`. */
+
+export interface Repository {
+  branches: Collection<BranchRow>
+  vehicles: Collection<VehicleRow>
+  invoices: Collection<InvoiceRow>
+  invoiceLines: Collection<WithMeta<(typeof T.INVOICE_LINES)[number]>>
+  invoicePayments: Collection<WithMeta<(typeof T.INVOICE_PAYMENTS)[number]>>
+  jobs: Collection<WithMeta<(typeof T.JOBS)[number]>>
+  appointments: Collection<AppointmentRow>
+  estimates: Collection<EstimateRow>
+  declinedJobs: Collection<DeclinedJobRow>
+  inspectionFindings: Collection<InspectionFindingRow>
+  inspectionMedia: Collection<InspectionMediaRow>
+  deliverySignoffs: Collection<DeliverySignoffRow>
+  cannedJobs: Collection<CannedJobRow>
+  customers: Collection<CustomerRow>
+  fleets: Collection<WithMeta<(typeof T.FLEETS)[number]>>
+  parts: Collection<PartRow>
+  warehouseZones: Collection<WarehouseZoneRow>
+  technicians: Collection<WithMeta<(typeof T.TECHS)[number]>>
+  services: Collection<WithMeta<(typeof T.SERVICES)[number]>>
+  leads: Collection<WithMeta<(typeof T.LEADS)[number]>>
+  opportunities: Collection<WithMeta<(typeof T.OPPORTUNITIES)[number]>>
+  campaigns: Collection<WithMeta<(typeof T.CAMPAIGNS)[number]>>
+  segments: Collection<WithMeta<(typeof T.SEGMENTS)[number]>>
+  crmTasks: Collection<WithMeta<(typeof T.CRM_TASKS)[number]>>
+  feedback: Collection<FeedbackRow>
+  chartOfAccounts: Collection<WithMeta<(typeof T.ACCOUNTS_COA)[number]>>
+  journalEntries: Collection<WithMeta<(typeof T.JOURNAL_ENTRIES)[number]>>
+  expenses: Collection<WithMeta<(typeof T.EXPENSES_DATA)[number]>>
+  bankStatements: Collection<BankStatementRow>
+  savedReports: Collection<SavedReportRow>
+  insurancePolicies: Collection<InsurancePolicyRow>
+  insuranceClaims: Collection<InsuranceClaimRow>
+  insuranceIncidents: Collection<InsuranceIncidentRow>
+  insuranceProviders: Collection<InsuranceProviderRow>
+  loanContracts: Collection<LoanContractRow>
+  loanRepayments: Collection<LoanRepaymentRow>
+  employees: Collection<EmployeeRow>
+  payrollRuns: Collection<PayrollRunRow>
+  payrollLines: Collection<PayrollLineRow>
+  timesheets: Collection<TimesheetRow>
+  leaveRequests: Collection<LeaveRequestRow>
+  trainingCourses: Collection<TrainingCourseRow>
+  trainingEnrolments: Collection<TrainingEnrolmentRow>
+  suppliers: Collection<SupplierRow>
+  requisitions: Collection<RequisitionRow>
+  purchaseOrders: Collection<PurchaseOrderRow>
+  reorderRules: Collection<ReorderRuleRow>
+  equipmentWarranties: Collection<EquipmentWarrantyRow>
+  notifications: Collection<NotificationRow>
+  dashboardWidgets: Collection<DashboardWidgetPrefRow>
+  partsNetworkMembers: Collection<PartsNetworkMemberRow>
+  partsNetworkRequests: Collection<PartsNetworkRequestRow>
+  partsNetworkQuotations: Collection<PartsNetworkQuotationRow>
+  partsNetworkOrders: Collection<PartsNetworkOrderRow>
+  receipts: Collection<WithMeta<(typeof T.RECEIPTS)[number]>>
+  departments: Collection<WithMeta<(typeof T.DEPARTMENTS)[number]>>
+  aiAgents: Collection<WithMeta<(typeof T.AI_AGENTS)[number]>>
+  conversations: Collection<WithMeta<(typeof T.CONVERSATIONS)[number]>>
+  obdDevices: Collection<WithMeta<(typeof T.OBD_DEVICES)[number]>>
+  supportTickets: Collection<SupportTicketRow>
+  obdReadings: Collection<ObdReadingRow>
+  dtcCodes: Collection<WithMeta<(typeof T.DTC_CODES)[number]>>
+  oemTools: Collection<OemToolRow>
+  integrations: Collection<WithMeta<(typeof T.SYS_INTEGRATIONS)[number]>>
+  kbProcedures: Collection<WithMeta<(typeof T.KB_PROCEDURES)[number]>>
+  approvalLines: Collection<WithMeta<(typeof T.APPROVAL_LINES)[number]>>
+  diagStages: Collection<WithMeta<(typeof T.DIAG_STAGES)[number]>>
+  diagFindings: Collection<WithMeta<(typeof T.DIAG_FINDINGS)[number]>>
+  diagParts: Collection<WithMeta<(typeof T.DIAG_PARTS)[number]>>
+  diagLabour: Collection<WithMeta<(typeof T.DIAG_LABOUR)[number]>>
+  diagCopies: Collection<WithMeta<(typeof T.DIAG_COPIES)[number]>>
+  /* Compliance registers (BLK-013 wave 2, pack AF) — `./compliance-types`. */
+  complianceObligations: Collection<ComplianceObligationRow>
+  qualityNonconformities: Collection<NonconformityRow>
+  wasteDisposals: Collection<WasteDisposalRow>
+  safetyIncidents: Collection<SafetyIncidentRow>
+  calibrationEquipment: Collection<CalibrationEquipmentRow>
+  calibrationRecords: Collection<CalibrationRecordRow>
+  contracts: Collection<ContractRow>
+  // ── BLK-013 wave 2 · pack AD ──
+  vinDecodes: Collection<VinDecodeRow>
+  towProviders: Collection<TowProviderRow>
+  towTrucks: Collection<TowTruckRow>
+  towRequests: Collection<TowRequestRow>
+  estimateVideos: Collection<EstimateVideoRow>
+  // ── BLK-013 wave 2 · pack AH2 ──
+  documentTemplates: Collection<DocumentTemplateRow>
+  documents: Collection<DocumentRow>
+  franchiseUnits: Collection<FranchiseUnitRow>
+  workshopTools: Collection<WorkshopToolRow>
+  workshopToolCheckouts: Collection<WorkshopToolCheckoutRow>
+  salesPlaybookEntries: Collection<SalesPlaybookEntryRow>
+  // ── BLK-013 wave 2 · pack AC ──
+  serviceBays: Collection<ServiceBayRow>
+  workshopPhotos: Collection<WorkshopPhotoRow>
+  checklistTemplates: Collection<ChecklistTemplateRow>
+  vehicleChecklists: Collection<VehicleChecklistRow>
+  vehicleWalkarounds: Collection<VehicleWalkaroundRow>
+  tyreSets: Collection<TyreSetRow>
+  tyres: Collection<TyreRow>
+  tyreMeasurements: Collection<TyreMeasurementRow>
+  storageSlots: Collection<StorageSlotRow>
+  storedItems: Collection<StoredItemRow>
+  loanerVehicles: Collection<LoanerVehicleRow>
+  loanerAgreements: Collection<LoanerAgreementRow>
+  /* ── BLK-013 pack R: call center ── */
+  callLogs: Collection<CallLogRow>
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  supplierBills: Collection<SupplierBillRow>
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  timeClockEntries: Collection<TimeClockEntryRow>
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  staffSchedules: Collection<StaffScheduleRow>
+  performanceCriteria: Collection<PerformanceCriterionRow>
+  performanceReviews: Collection<PerformanceReviewRow>
+  /* ── end pack U ── */
+}
+
+export type CollectionKey = keyof Repository
+
+/** Where each collection lives on the API. Mirrors `server/src/registry.ts`;
+ *  the seed-fidelity suite fetches every one of these paths, so a name that
+ *  drifts fails a test rather than a screen. */
+export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
+  branches: 'branches',
+  customers: 'customers',
+  vehicles: 'vehicles',
+  fleets: 'fleets',
+  services: 'services',
+  jobs: 'jobs',
+  appointments: 'appointments',
+  estimates: 'estimates',
+  declinedJobs: 'declined-jobs',
+  inspectionFindings: 'inspection-findings',
+  inspectionMedia: 'inspection-media',
+  deliverySignoffs: 'delivery-signoffs',
+  cannedJobs: 'canned-jobs',
+  invoices: 'invoices',
+  invoiceLines: 'invoice-lines',
+  invoicePayments: 'payments',
+  receipts: 'receipts',
+  parts: 'inventory',
+  warehouseZones: 'warehouse-zones',
+  technicians: 'technicians',
+  departments: 'admin/departments',
+  leads: 'crm/leads',
+  opportunities: 'crm/opportunities',
+  campaigns: 'crm/campaigns',
+  segments: 'crm/segments',
+  crmTasks: 'crm/tasks',
+  feedback: 'customer-feedback',
+  chartOfAccounts: 'accounting/coa',
+  journalEntries: 'accounting/journal-entries',
+  expenses: 'accounting/expenses',
+  bankStatements: 'bank-statements',
+  savedReports: 'saved-reports',
+  insurancePolicies: 'insurance-policies',
+  insuranceClaims: 'insurance-claims',
+  insuranceIncidents: 'insurance-incidents',
+  insuranceProviders: 'insurance-providers',
+  loanContracts: 'loan-contracts',
+  loanRepayments: 'loan-repayments',
+  employees: 'employees',
+  payrollRuns: 'payroll/runs',
+  payrollLines: 'payroll/lines',
+  timesheets: 'timesheets',
+  leaveRequests: 'leave-requests',
+  trainingCourses: 'training/courses',
+  trainingEnrolments: 'training/enrolments',
+  suppliers: 'procurement/suppliers',
+  requisitions: 'procurement/requisitions',
+  purchaseOrders: 'procurement/purchase-orders',
+  reorderRules: 'reorder-rules',
+  equipmentWarranties: 'equipment-warranties',
+  notifications: 'notifications',
+  dashboardWidgets: 'dashboard-widgets',
+  partsNetworkMembers: 'parts-network/members',
+  partsNetworkRequests: 'parts-network/requests',
+  partsNetworkQuotations: 'parts-network/quotations',
+  partsNetworkOrders: 'parts-network/orders',
+  aiAgents: 'ai/agents',
+  conversations: 'ai/conversations',
+  supportTickets: 'support-tickets',
+  obdDevices: 'diagnostics/devices',
+  obdReadings: 'diagnostics/readings',
+  dtcCodes: 'kb/dtc',
+  oemTools: 'integrations/oem-tools',
+  integrations: 'integrations',
+  kbProcedures: 'kb/procedures',
+  approvalLines: 'approvals/lines',
+  diagStages: 'diagnostics/stages',
+  diagFindings: 'diagnostics/findings',
+  diagParts: 'diagnostics/parts',
+  diagLabour: 'diagnostics/labour',
+  diagCopies: 'diagnostics/copies',
+  complianceObligations: 'compliance/obligations',
+  qualityNonconformities: 'quality/nonconformities',
+  wasteDisposals: 'environment/waste-disposals',
+  safetyIncidents: 'safety/incidents',
+  calibrationEquipment: 'quality/calibration/equipment',
+  calibrationRecords: 'quality/calibration/records',
+  contracts: 'contracts',
+  // ── BLK-013 wave 2 · pack AD ──
+  vinDecodes: 'vin/decodes',
+  towProviders: 'towing/providers',
+  towTrucks: 'towing/trucks',
+  towRequests: 'towing/requests',
+  estimateVideos: 'estimate-videos',
+  // ── BLK-013 wave 2 · pack AH2 ──
+  documentTemplates: 'document-templates',
+  documents: 'documents',
+  franchiseUnits: 'franchise/units',
+  workshopTools: 'workshop-tools',
+  workshopToolCheckouts: 'workshop-tool-checkouts',
+  salesPlaybookEntries: 'sales-playbook',
+  // ── BLK-013 wave 2 · pack AC ──
+  serviceBays: 'service-bays',
+  workshopPhotos: 'workshop-photos',
+  checklistTemplates: 'checklist-templates',
+  vehicleChecklists: 'vehicle-checklists',
+  vehicleWalkarounds: 'vehicle-walkarounds',
+  tyreSets: 'tyre-sets',
+  tyres: 'tyres',
+  tyreMeasurements: 'tyre-measurements',
+  storageSlots: 'storage-slots',
+  storedItems: 'stored-items',
+  loanerVehicles: 'loaner-vehicles',
+  loanerAgreements: 'loaner-agreements',
+  /* ── BLK-013 pack R: call center ── */
+  callLogs: 'call-logs',
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  supplierBills: 'accounting/supplier-bills',
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  timeClockEntries: 'time-clock/entries',
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  staffSchedules: 'staff-schedules',
+  performanceCriteria: 'performance/criteria',
+  performanceReviews: 'performance-reviews',
+  /* ── end pack U ── */
+}

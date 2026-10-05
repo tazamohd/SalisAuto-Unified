@@ -52,4 +52,17 @@ describe('RoleManagement — live', () => {
     expect(technicianRow!.textContent).toContain('2')
     expect(technicianRow!.textContent).not.toContain('8')
   })
+
+  it('says the staff counts are loading while the list is pending, and keeps the roles visible', async () => {
+    let resolve: (rows: unknown[]) => void = () => undefined
+    listStaff.mockReturnValue(new Promise((r) => { resolve = r }))
+    renderScreen(RoleManagement, { role: 'owner' })
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Loading staff counts...')
+    // The roles are the static matrix and never wait on the read.
+    expect(screen.getByText('Owner / CEO')).toBeInTheDocument()
+
+    resolve([])
+    await waitFor(() => expect(screen.queryByText('Loading staff counts...')).toBeNull())
+  })
 })

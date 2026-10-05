@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/DataTable'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobileList } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { ScrollRegion } from '@/components/ui/ScrollRegion'
 import type { FeatureDef, FeatureSection } from './types'
 
 /** Renders a `FeatureDef` through the feature-screen kit, in both layouts. */
@@ -82,7 +83,7 @@ function FeatureSectionView({ section }: { section: FeatureSection }) {
       ))}
     </MobileList>
   ) : (
-    <div className="overflow-x-auto">
+    <ScrollRegion label={section.title}>
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr>
@@ -115,7 +116,7 @@ function FeatureSectionView({ section }: { section: FeatureSection }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   )
 
   return (

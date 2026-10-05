@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -121,6 +121,23 @@ export function TechnicianPortalTimeClock() {
   const nowMs = useServerClock(current.data?.serverNow)
   const maxShift = current.data?.policy.maxShiftMinutes ?? 960
   const rows = entries.data ?? []
+  /* A manager's answered read with no entries says whose are missing — the
+   * technician filtered to, or the whole branch. A technician's own empty list
+   * keeps the table's default wording. */
+  const noEntries =
+    canCorrect && technicianId ? (
+      <EmptyState
+        icon="Clock"
+        title="No time entries for this technician"
+        description="Choose another technician, or all technicians, to see their punches."
+      />
+    ) : canCorrect ? (
+      <EmptyState
+        icon="Clock"
+        title="No time entries recorded"
+        description="Entries appear here as technicians clock in and out."
+      />
+    ) : undefined
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
@@ -163,6 +180,7 @@ export function TechnicianPortalTimeClock() {
         </div>
         <EntriesTable
           caption="Time Entries"
+          empty={noEntries}
           rows={rows}
           loading={entries.isLoading}
           error={entries.isError}

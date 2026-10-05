@@ -49,7 +49,7 @@ export function RecordedValue({ value }: { value: string | null }) {
   const { t } = usePreferences()
   if (!value) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-salis-orange">
+      <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-salis-orange-ink">
         <Icon name="AlertCircle" size={14} />
         {t('Not recorded')}
       </span>
@@ -84,7 +84,7 @@ export function NoteLine({ children, tone = 'info' }: { children: ReactNode; ton
       <Icon
         name={tone === 'warn' ? 'AlertTriangle' : 'Info'}
         size={12}
-        className={`mt-0.5 flex-shrink-0 ${tone === 'warn' ? 'text-salis-orange' : 'text-salis-blue'}`}
+        className={`mt-0.5 flex-shrink-0 ${tone === 'warn' ? 'text-salis-orange-ink' : 'text-salis-blue'}`}
       />
       <span className="min-w-0">{children}</span>
     </p>

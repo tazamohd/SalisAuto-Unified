@@ -81,6 +81,7 @@ const PUBLIC_AUTH_PATHS = [
   '/auth/2fa/verify',
   '/auth/biometric/enrol',
   '/auth/biometric/challenge',
+  '/auth/biometric/verify',
   '/auth/sso/start',
   '/auth/sso/callback',
   '/auth/providers',
@@ -153,11 +154,15 @@ const resetBody = z.object({
 const requestOtpBody = z.object({
   channel: z.enum(['email', 'sms']),
   destination: z.string().trim().min(3).max(254),
+  locale: z.enum(['ar', 'en']).optional(),
 })
 const verifyOtpBody = z.object({
   destination: z.string().trim().min(3).max(254),
   otp: z.string().trim().regex(/^\d{6}$/, 'A one-time code is six digits.'),
 })
+/** Re-authentication for account deletion: the password, and nothing that
+ *  could be replayed from a request log to mean anything else. */
+const deleteAccountBody = z.object({ password: z.string().min(1).max(200) })
 const revokeAllBody = z.object({ keepCurrent: z.boolean().optional(), sessionId: z.string().optional() })
 
 const updateProfileBody = z.object({
@@ -180,7 +185,7 @@ const inviteAcceptBody = z.object({
   password: z.string().min(1).max(200),
 })
 
-function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
+export function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
   const parsed = schema.safeParse(body ?? {})
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
@@ -189,7 +194,7 @@ function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
   return parsed.data
 }
 
-function facts(request: FastifyRequest): RequestFacts {
+export function facts(request: FastifyRequest): RequestFacts {
   const meta = metaOf(request)
   return { ip: meta.ip, userAgent: meta.userAgent, requestId: meta.requestId }
 }
@@ -200,7 +205,7 @@ function facts(request: FastifyRequest): RequestFacts {
  *  and would work, the dependency behind it does not. The body keeps the
  *  `{error:{code,message}}` envelope every other route uses so a client parses
  *  it the same way. */
-function unavailable(reply: FastifyReply, request: FastifyRequest, message: string) {
+export function unavailable(reply: FastifyReply, request: FastifyRequest, message: string) {
   request.log.warn({ path: request.url }, message)
   return reply.code(503).send({
     error: {
@@ -304,8 +309,14 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/auth/login', veryStrictLimit, async (request, reply) => {
     const body = parse(loginBody, request.body)
     try {
-      const { tokens, user } = await service.login(body, facts(request))
-      return sendTokens(request, reply, 200, tokens, user)
+      const result = await service.login(body, facts(request))
+      if ('mfaRequired' in result) {
+        /* 200 with no tokens: the password was right, the sign-in is not
+         * finished. The client shows the code prompt and posts the ticket to
+         * `/auth/2fa/verify`. */
+        return reply.code(200).send(result)
+      }
+      return sendTokens(request, reply, 200, result.tokens, result.user)
     } catch (error) {
       return authFailureReply(reply, request, error)
     }
@@ -603,40 +614,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     }
 
   app.post(
-    '/auth/sso/start',
-    refuse(() => providers.sso.start({ orgSlug: '', redirectUri: '' })),
-  )
-  app.post(
-    '/auth/sso/callback',
-    refuse(() => providers.sso.callback({ code: '', state: '' })),
-  )
-  app.post(
-    '/auth/biometric/enrol',
-    refuse(() => providers.webauthn.enrolOptions({ userId: '', userName: '' })),
-  )
-  app.post(
-    '/auth/biometric/challenge',
-    refuse(() => providers.webauthn.challengeOptions({ userId: '' })),
-  )
-  app.post(
     '/auth/social/:provider',
     refuse(() => providers.social.exchange({ provider: '', idToken: '' })),
   )
-  app.post('/auth/2fa/enrol', async (request, reply) =>
-    unavailable(
-      reply,
-      request,
-      'TOTP enrolment has no adapter in this build: the user record carries no enrolment store. ' +
-        'No secret was generated.',
-    ),
-  )
-  app.post('/auth/2fa/verify', async (request, reply) =>
-    unavailable(
-      reply,
-      request,
-      'TOTP verification has no adapter in this build: nothing has been enrolled, so nothing can be verified.',
-    ),
-  )
+  /* SSO, WebAuthn and TOTP are registered by `factor-routes.ts`. */
 
   /* ------------------------------------------------------- authenticated */
 
@@ -682,6 +663,28 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       })
     }
     return { ok: true }
+  })
+
+  /** Deletes the caller's own account. Like `change-password`, every session
+   *  dies on success, this one included, so the client signs itself out
+   *  after a 200. 409 for the last owner of an organization — a state the
+   *  caller can fix — rather than 403, which would read as "not allowed". */
+  app.post('/auth/delete-account', veryStrictLimit, async (request, reply) => {
+    const principal = principalOf(request)
+    const body = parse(deleteAccountBody, request.body)
+    const result = await service.deleteAccount(principal, { password: body.password }, facts(request))
+    if (!result.ok) {
+      const status = result.code === 'last_owner' ? 409 : result.code === 'gone' ? 404 : 400
+      return reply.code(status).send({
+        error: {
+          code: result.code === 'last_owner' ? 'conflict' : result.code === 'gone' ? 'not_found' : 'invalid_credentials',
+          message: result.reason,
+          field: result.code === 'invalid_credentials' ? 'password' : undefined,
+          requestId: request.id,
+        },
+      })
+    }
+    return { deleted: true, sessionsRevoked: result.sessionsRevoked, devicesRemoved: result.devicesRemoved }
   })
 
   app.post('/auth/switch-role', async (request, reply) => {
@@ -814,7 +817,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   })
 }
 
-function presentUser(user: {
+export function presentUser(user: {
   id: string
   email: string
   name: string
@@ -867,7 +870,7 @@ function entitlementsFor(role: string) {
   }
 }
 
-function authFailureReply(reply: FastifyReply, request: FastifyRequest, error: unknown) {
+export function authFailureReply(reply: FastifyReply, request: FastifyRequest, error: unknown) {
   if (error instanceof LockedOut) {
     reply.header('retry-after', String(error.retryAfterSeconds))
     return reply.code(429).send({

@@ -80,7 +80,7 @@ export function CustomerHealthCheckReport() {
 const SEVERITY_TONE: Record<InspectionSeverity, { bg: string; fg: string; label: string }> = {
   ok: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)', label: 'Everything checked out' },
   monitor: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)', label: 'Monitor' },
-  attention: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange)', label: 'Attention' },
+  attention: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange-ink)', label: 'Attention' },
   urgent: { bg: 'rgba(249,115,22,.22)', fg: 'var(--salis-orange-hover)', label: 'Urgent' },
   unsafe: { bg: 'var(--warning)', fg: 'var(--warning-fg)', label: 'Unsafe' },
 }

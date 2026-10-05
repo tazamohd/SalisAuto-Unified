@@ -19,12 +19,12 @@ const STATUS_LABEL: Record<StatusKind, string> = {
 
 const STATUS_CLASS: Record<StatusKind, string> = {
   live: 'border-salis-blue/60 text-salis-blue bg-salis-blue/[.06]',
-  testing: 'border-salis-bright/60 text-salis-bright bg-salis-bright/[.08]',
+  testing: 'border-salis-bright/60 text-salis-bright-ink bg-salis-bright/[.08]',
   planned: 'border-default text-muted bg-surface',
-  custom: 'border-salis-orange/60 text-salis-orange bg-salis-orange/[.06]',
+  custom: 'border-salis-orange/60 text-salis-orange-ink bg-salis-orange/[.06]',
   relationship:
     'border-salis-navy/50 text-salis-navy bg-salis-navy/[.05] dark:border-salis-bright/40 dark:text-salis-bright',
-  enterprise: 'border-salis-orange/60 text-salis-orange bg-salis-orange/[.06]',
+  enterprise: 'border-salis-orange/60 text-salis-orange-ink bg-salis-orange/[.06]',
 }
 
 export function StatusBadge({ status }: { status: StatusKind }) {

@@ -1,0 +1,1 @@
+First release: job cards, appointments, estimates, invoices, inventory and the customer app — in Arabic and English — with push notifications for jobs, appointments, invoices and stock.

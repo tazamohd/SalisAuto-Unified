@@ -154,7 +154,7 @@ export function TechnicianKB() {
                       {p.id}
                     </span>
                     {p.tsb ? (
-                      <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">
+                      <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
                         TSB
                       </Badge>
                     ) : null}
@@ -166,7 +166,7 @@ export function TechnicianKB() {
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                <Badge background="rgba(11,179,255,.12)" color="var(--salis-blue-bright)">
+                <Badge background="rgba(11,179,255,.12)" color="var(--salis-bright-ink)">
                   {t(p.cat)}
                 </Badge>
                 <span className="inline-flex items-center gap-1 rounded-full bg-inset px-2 py-0.5 font-action text-[10px] font-semibold text-body">
@@ -204,11 +204,11 @@ export function TechnicianKB() {
         {open ? (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-1.5">
-              <Badge background="rgba(11,179,255,.12)" color="var(--salis-blue-bright)">
+              <Badge background="rgba(11,179,255,.12)" color="var(--salis-bright-ink)">
                 {t(open.cat)}
               </Badge>
               {open.tsb ? (
-                <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">
+                <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
                   TSB
                 </Badge>
               ) : null}

@@ -1,109 +1,216 @@
 import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
-import { Card } from '@/components/ui/Card'
+import { useQuery } from '@tanstack/react-query'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { formatSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { procurementInsights, type ProcurementSummary } from '@/data/repository'
+import { Halalas, LiveOnlyNotice, SourceNote, daysFromMinutes } from './insights'
 
-type Row = RowOf<'procurementReports'>
-
-const TYPE_TONE: Record<string, [string, string]> = {
-  spend: ['var(--tint-blue)', 'var(--salis-blue)'],
-  supplier: ['var(--tint-neutral)', 'var(--text-muted)'],
-  compliance: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-  performance: ['var(--tint-blue)', 'var(--salis-blue)'],
-}
-
-function TypeBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = TYPE_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
-}
-
+/** Procurement Reports (BLK-013 wave 2). Was an honest gap: every report and
+ *  KPI ("Monthly Spend Summary: 284,500 SAR") was a fixture.
+ *
+ *  `GET /procurement/reports/summary` aggregates the recorded orders on the
+ *  server (§A10) — never a sum of the page this screen happens to hold:
+ *
+ *   - committed spend: VAT-inclusive totals of purchase orders from `approved`
+ *     onwards, by supplier and by UTC calendar month of approval; drafts are
+ *     counted apart and never added in;
+ *   - lead time: `ordered → received` on orders that have fully arrived, per
+ *     supplier; an order received without a recorded order date is counted,
+ *     not guessed at;
+ *   - parts-network spend by member, for roles that can see the network.
+ *
+ *  No savings figure and no supplier score: the server says
+ *  `savingsTracked: false`, because a saving needs a reference price nobody
+ *  records and a score would be a weighting this code would have to invent. */
 export function PurchaseAgentReports() {
   const { t } = usePreferences()
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const summary = useQuery({
+    queryKey: ['procurement', 'summary', from, to],
+    queryFn: () => procurementInsights!.summary({ from: from || undefined, to: to || undefined }),
+    enabled: procurementInsights !== null,
+  })
 
-  if (!isLive) {
+  const header = (
+    <PageHeader icon="BarChart3" title={t('Procurement Reports')} subtitle={t('Committed spend and supplier lead time')} />
+  )
+
+  if (procurementInsights === null) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="BarChart3" title={t('Procurement Reports')} subtitle={t('Spend analysis, supplier performance, and savings')} />
-        <Card className="p-4">
-          <EmptyState icon="BarChart3" title={t('No reports')} description={t('Procurement reports are read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">procurementReports</span>
-          </p>
-        </Card>
+        {header}
+        <LiveOnlyNotice endpoint="procurement/reports/summary" />
       </div>
     )
   }
 
-  return <ReportsLive />
-}
+  const data = summary.data
+  const kpis = data
+    ? [
+        { label: t('Committed spend'), value: formatSar(data.committed.totalHalalas / 100), icon: 'Coins', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)', mono: true },
+        { label: t('Committed orders'), value: String(data.committed.orders), icon: 'ShoppingCart', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+        {
+          label: t('Average lead time (days)'),
+          value: daysFromMinutes(data.leadTime.avgMinutes),
+          icon: 'Timer',
+          bg: 'var(--tint-orange)',
+          fg: 'var(--salis-orange)',
+          mono: true,
+        },
+        { label: t('Drafts not counted'), value: String(data.draftsExcluded.orders), icon: 'FilePen', bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
+      ]
+    : []
 
-function ReportsLive() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  type Supplier = ProcurementSummary['bySupplier'][number]
+  type Month = ProcurementSummary['byMonth'][number]
+  type Lead = ProcurementSummary['leadTime']['bySupplier'][number]
+  type Member = NonNullable<ProcurementSummary['network']>['byMember'][number]
 
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
-
-  const q = usePagedCollection('procurementReports', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
-
-  const columns: Column<Row>[] = [
-    { header: t('Type'), cell: (r) => <TypeBadge value={r.reportType} /> },
-    { header: t('Period'), cell: (r) => r.period },
-    { header: t('Metric'), cell: (r) => r.metricName },
-    { header: t('Value'), cell: (r) => <span className="font-mono tabular-nums">{r.metricValue}</span> },
-    { header: t('Unit'), cell: (r) => r.metricUnit ?? '—' },
-    { header: t('Comparison'), cell: (r) => r.comparisonValue != null ? <span className="font-mono tabular-nums">{r.comparisonValue}</span> : '—' },
+  const supplierColumns: Column<Supplier>[] = [
+    { header: t('Supplier'), cell: (s) => s.supplierName },
+    { header: t('Orders'), cell: (s) => s.orders },
+    { header: t('Committed'), cell: (s) => <Halalas value={s.totalHalalas} /> },
+  ]
+  const monthColumns: Column<Month>[] = [
+    { header: t('Month'), cell: (m) => m.month, code: true },
+    { header: t('Orders'), cell: (m) => m.orders },
+    { header: t('Committed'), cell: (m) => <Halalas value={m.totalHalalas} /> },
+  ]
+  const leadColumns: Column<Lead>[] = [
+    { header: t('Supplier'), cell: (l) => l.supplierName },
+    { header: t('Orders received'), cell: (l) => l.samples },
+    { header: t('Average (days)'), cell: (l) => <span dir="ltr" className="font-mono">{daysFromMinutes(l.avgMinutes)}</span> },
+    { header: t('Fastest (days)'), cell: (l) => <span dir="ltr" className="font-mono">{daysFromMinutes(l.minMinutes)}</span> },
+    { header: t('Slowest (days)'), cell: (l) => <span dir="ltr" className="font-mono">{daysFromMinutes(l.maxMinutes)}</span> },
+  ]
+  const memberColumns: Column<Member>[] = [
+    { header: t('Member'), cell: (m) => m.memberName },
+    { header: t('Orders'), cell: (m) => m.orders },
+    { header: t('Total'), cell: (m) => <Halalas value={m.totalHalalas} /> },
   ]
 
-  const header = isMobile
-    ? <MobilePageHeader icon="BarChart3" title={t('Reports')} subtitle={t('Procurement reports')} />
-    : <PageHeader icon="BarChart3" title={t('Procurement Reports')} subtitle={t('Spend analysis, supplier performance, and savings')} />
-
-  if (q.error) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        {header}
-        <ErrorState title={t('Failed to load reports')} onRetry={() => q.refetch()} />
-      </div>
-    )
-  }
-
   return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search reports…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="BarChart3" title={t('No reports')} description={t('No procurement reports found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={r.metricName} trailing={<TypeBadge value={r.reportType} />} />
-            <MobileCardRow label={t('Period')} value={r.period} />
-            <MobileCardRow label={t('Value')} value={`${r.metricValue} ${r.metricUnit ?? ''}`} />
-            {r.comparisonValue != null && <MobileCardRow label={t('Comparison')} value={String(r.comparisonValue)} />}
-          </Card>
-        )}
-      />
+
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-[12.5px] text-muted">
+          {t('From')}
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t('Report from date')} className="w-44" />
+        </label>
+        <label className="flex flex-col gap-1 text-[12.5px] text-muted">
+          {t('To')}
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label={t('Report to date')} className="w-44" />
+        </label>
+      </div>
+
+      <SourceNote>
+        {t('Totals are summed by the server over every recorded order in the range, VAT included, dated by approval. Months are calendar months in UTC. No savings figure is shown: nothing records the price that would otherwise have been paid.')}
+      </SourceNote>
+
+      {summary.isError ? (
+        <ErrorState description={summary.error?.message} onRetry={() => void summary.refetch()} />
+      ) : summary.isLoading || !data ? (
+        <Loading label={t('Loading reports...')} />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {kpis.map((k) => (
+              <KpiCard key={k.label} {...k} />
+            ))}
+          </div>
+
+          <section className="flex flex-col gap-2" aria-label={t('Committed spend by supplier')}>
+            <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Committed spend by supplier')}</h2>
+            <DataTable
+              caption="Committed spend by supplier"
+              columns={supplierColumns}
+              rows={data.bySupplier}
+              rowKey={(s) => `${s.supplierId ?? ''}:${s.supplierName}`}
+              empty={<EmptyState icon="Coins" title={t('No committed orders in this range')} />}
+              mobileCard={(s) => (
+                <>
+                  <MobileCardHeader title={s.supplierName} trailing={<Halalas value={s.totalHalalas} />} />
+                  <MobileCardRow label={t('Orders')}>{s.orders}</MobileCardRow>
+                </>
+              )}
+            />
+          </section>
+
+          <section className="flex flex-col gap-2" aria-label={t('Committed spend by month')}>
+            <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Committed spend by month')}</h2>
+            <DataTable
+              caption="Committed spend by month"
+              columns={monthColumns}
+              rows={data.byMonth}
+              rowKey={(m) => m.month}
+              empty={<EmptyState icon="CalendarClock" title={t('No committed orders in this range')} />}
+              mobileCard={(m) => (
+                <>
+                  <MobileCardHeader title={m.month} code trailing={<Halalas value={m.totalHalalas} />} />
+                  <MobileCardRow label={t('Orders')}>{m.orders}</MobileCardRow>
+                </>
+              )}
+            />
+          </section>
+
+          <section className="flex flex-col gap-2" aria-label={t('Lead time from order to receipt')}>
+            <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Lead time from order to receipt')}</h2>
+            <DataTable
+              caption="Lead time from order to receipt"
+              columns={leadColumns}
+              rows={data.leadTime.bySupplier}
+              rowKey={(l) => `${l.supplierId ?? ''}:${l.supplierName}`}
+              empty={
+                <EmptyState
+                  icon="Timer"
+                  title={t('No fully received orders in this range')}
+                  description={t('Lead time is measured once an order with a recorded order date has fully arrived.')}
+                />
+              }
+              mobileCard={(l) => (
+                <>
+                  <MobileCardHeader title={l.supplierName} />
+                  <MobileCardRow label={t('Average (days)')}>{daysFromMinutes(l.avgMinutes)}</MobileCardRow>
+                  <MobileCardRow label={t('Orders received')}>{l.samples}</MobileCardRow>
+                </>
+              )}
+            />
+            {data.leadTime.receivedWithoutOrderDate > 0 ? (
+              <p className="m-0 text-[12.5px] text-muted">
+                {t('Received orders with no recorded order date, left out of the lead time:')}{' '}
+                <span dir="ltr" className="font-mono">{data.leadTime.receivedWithoutOrderDate}</span>
+              </p>
+            ) : null}
+          </section>
+
+          {data.network ? (
+            <section className="flex flex-col gap-2" aria-label={t('Parts-network spend by member')}>
+              <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Parts-network spend by member')}</h2>
+              <DataTable
+                caption="Parts-network spend by member"
+                columns={memberColumns}
+                rows={data.network.byMember}
+                rowKey={(m) => `${m.memberId ?? ''}:${m.memberName}`}
+                empty={<EmptyState icon="Route" title={t('No parts-network orders in this range')} />}
+                mobileCard={(m) => (
+                  <>
+                    <MobileCardHeader title={m.memberName} trailing={<Halalas value={m.totalHalalas} />} />
+                    <MobileCardRow label={t('Orders')}>{m.orders}</MobileCardRow>
+                  </>
+                )}
+              />
+            </section>
+          ) : null}
+        </>
+      )}
     </div>
   )
 }
