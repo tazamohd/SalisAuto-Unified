@@ -1024,27 +1024,36 @@ jobs:
       # of three lockfiles reports the same colour as one that covers all
       # three, which is the failure mode worth designing against.
       #
-      # `--audit-level=high` is the threshold `app` already used, kept so the
-      # three are judged alike. Moderate findings are still printed by every
-      # run — the audit is not filtered, only the exit code is thresholded —
-      # so they stay visible in the log rather than being silenced.
+      # The high threshold `app` already used is kept so the three are judged
+      # alike, and every finding is still printed — the audit is not filtered,
+      # only the verdict is — so moderates stay visible in the log rather than
+      # being silenced.
+      #
+      # The gate runs through tools/ci/audit-gate.mjs rather than
+      # `npm audit --audit-level=high` because of braces (GHSA-vfj7-8cjw-p6xm):
+      # a high-severity advisory covering every published release of the
+      # package, reachable only through tailwindcss@3's build-time chain. With
+      # no patched version to move to, a bare threshold leaves two bad
+      # options — stay red on something nobody can fix today, or lower the
+      # threshold and go blind to every future high. The script fails on any
+      # high or critical advisory that is not individually accepted inside it,
+      # where each acceptance carries its reason and the condition for
+      # removing it. Accepting an advisory is a reviewed code change, not a
+      # CI knob.
       #
       # Each workspace is its own step so a failure names which lockfile it
       # came from, and `npm audit` reads the lockfile directly, so no install
       # is needed here.
       - name: Audit dependencies (app)
-        working-directory: app
-        run: npm audit --audit-level=high
+        run: node tools/ci/audit-gate.mjs app
 
       - name: Audit dependencies (server)
         if: always()
-        working-directory: server
-        run: npm audit --audit-level=high
+        run: node tools/ci/audit-gate.mjs server
 
       - name: Audit dependencies (packages/contract)
         if: always()
-        working-directory: packages/contract
-        run: npm audit --audit-level=high
+        run: node tools/ci/audit-gate.mjs packages/contract
 
       # A pg_dump of a live database — real user rows, real password hashes —
       # was committed to this tree (audits/slsdb.sql) and nothing flagged it: no
