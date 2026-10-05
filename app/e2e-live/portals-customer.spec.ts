@@ -70,17 +70,19 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
     vehicleLabel: 'Toyota Camry 2022',
     service: 'oil_change',
   })) as { _id: string; id: string }
-  /* Segregation of duties: whoever moved the card into `repair` "performed
-   * the repair" and may not also pass `qc` (contract SOD pair; the server
-   * refused the single-actor chain with 403). The manager passes quality and
-   * hands over. */
+  /* Segregation of duties, enforced over the audit trail (security/sod.ts):
+   * "Perform repair" attaches to any transition with `repair` on either side
+   * — so whoever drives `estimate → repair` OR `repair → qc` has performed
+   * the repair, and the quality gate (`qc → delivery`,
+   * routes/workshop.ts) refuses them. One actor owns the whole repair
+   * (owner, through qc); a second actor who never touched `repair` signs the
+   * quality handover (manager, who holds the `jobcards:a` that step
+   * requires). */
   const manager = await apiToken(page, 'manager@salisauto.sa')
-  for (const to of ['inspection', 'estimate', 'repair']) {
+  for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
     await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
   }
-  for (const to of ['qc', 'delivery']) {
-    await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to })
-  }
+  await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to: 'delivery' })
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')
