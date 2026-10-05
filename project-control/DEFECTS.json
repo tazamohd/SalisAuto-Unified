@@ -156,6 +156,15 @@
       "closeWhen": "Each listed endpoint's query uses an index on the tenant key plus its default sort (or its summary is computed incrementally), each change backed by an EXPLAIN in the PR (Batch 13 V14), and a re-run of server/scripts/load-test.ts against a database built by scale-drill-dataset.ts meets the LOAD_TEST.json thresholds for all ten endpoints."
     },
     {
+      "id": "DEF-013",
+      "severity": "P3",
+      "status": "open",
+      "opened": "2026-10-05",
+      "title": "Wrong Arabic translations on user-facing labels: \"Welcome\" → «ماذا حدث» (\"what happened\"), \"Decline\" → «انخفاض» (\"decrease\"), \"Title\" (job title) → «العنوان» (\"address/heading\"), \"Auto Financing\" → «التمويل التلقائي للسيارات» (\"automatic financing\")",
+      "evidence": "Found while writing the RC2 UAT scripts (docs/27_TESTING_VALIDATION/UAT/README.md, observations). Verified in source: app/src/data/ar-overrides.ts:4336 (\"Welcome\"), :4048 (\"Title\"), :758 (\"Auto Financing\"); app/src/data/generated/ar.ts:282 (\"Decline\", no override). The i18n gates check that a key is translated, not that the translation is right, so all pass. The UAT scripts state the correct expected Arabic, so a tester fails those steps until fixed. Labels reached through a variable in t() (e.g. Mark Repair Complete, Pass Quality Check, Receive Stock, Consume) may also render in English in Arabic mode; the UAT pack marks them \"(AR label: see screen)\".",
+      "closeWhen": "The four entries carry correct Arabic (Welcome → «مرحبًا», Decline → «رفض», job Title → «المسمى الوظيفي» where it labels a role, Auto Financing → «تمويل السيارات»), reviewed by an Arabic-speaking owner representative, and a test pins them."
+    },
+    {
       "id": "DEF-090",
       "severity": "P2",
       "status": "closed",
