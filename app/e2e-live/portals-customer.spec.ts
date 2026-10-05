@@ -70,9 +70,14 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
     vehicleLabel: 'Toyota Camry 2022',
     service: 'oil_change',
   })) as { _id: string; id: string }
-  for (const to of ['inspection', 'estimate', 'repair', 'qc', 'delivery']) {
+  for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
     await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
   }
+  /* Passing QC is the approval the repair's author may not give (F-004,
+   * security/sod.ts): the owner moved the job through repair, so the seeded
+   * QC inspector signs it off. */
+  const inspector = await apiToken(page, 'qc@salisauto.sa')
+  await send(page, 'POST', inspector, `/jobs/${job._id}/transition`, { to: 'delivery' })
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')
