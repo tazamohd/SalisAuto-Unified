@@ -114,8 +114,8 @@ export function WorkshopCheckIn() {
             {job && !customer ? (
               <EmptyState
                 icon="UserSearch"
-                title={t('No customer record matches this job')}
-                description={t('No customer on file has exactly this name, so no contact details are shown.')}
+                title={t('Customer not in the register')}
+                description={t('No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead.')}
               />
             ) : null}
           </Panel>
@@ -134,8 +134,8 @@ export function WorkshopCheckIn() {
             {job && !vehicle ? (
               <EmptyState
                 icon="Car"
-                title={t('No vehicle record matches this job')}
-                description={t("No vehicle on file matches this job's make, model and owner, so no plate or VIN is shown.")}
+                title={t('Vehicle not in the register')}
+                description={t('No vehicle record matches this job card, so plate, status and VIN cannot be shown. Check-in can still go ahead.')}
               />
             ) : null}
           </Panel>

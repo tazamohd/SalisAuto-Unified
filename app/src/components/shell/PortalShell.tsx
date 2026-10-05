@@ -186,7 +186,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
   const tabbed = nav.length > 1
 
   return (
-    <div className="flex min-h-viewport flex-col bg-page-alt font-ui">
+    <div data-shell="portal" className="flex min-h-viewport flex-col bg-page-alt font-ui">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg bg-salis-blue px-5 py-2.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-salis-blue focus:ring-offset-2"
@@ -222,6 +222,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           {tabbed ? (
             <nav
               aria-label={t(config.title)}
+              data-shell-nav="inline"
               className="ms-4 hidden min-w-0 items-center gap-1 desktop:flex"
             >
               {nav.map((item) => (
@@ -293,7 +294,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           <NavLink
             to="/logout-confirmation"
             aria-label={t('Logout')}
-            className="flex h-8 items-center gap-1.5 rounded-md px-2 font-action text-xs font-medium text-salis-orange no-underline transition-colors hover:bg-salis-orange hover:text-white hover:no-underline"
+            className="flex h-8 items-center gap-1.5 rounded-md px-2 font-action text-xs font-medium text-salis-orange-ink no-underline transition-colors hover:bg-salis-orange-ink hover:text-white hover:no-underline"
           >
             <Icon name="LogOut" size={15} />
             <span className="hidden sm:inline">{t('Logout')}</span>
@@ -304,10 +305,14 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
       {/* The bottom bar is `fixed`, so the page has to reserve its height
           itself — and that reservation has to include the home-indicator inset
           the bar now pads itself by, or the last row still ends up under it. */}
+      {/* `tabIndex={-1}`: the skip link's target has to be able to take
+          focus, or following the link scrolls the page and leaves focus on
+          <body>, and the next Tab starts back at the top of the chrome. */}
       <main
         id="main-content"
+        tabIndex={-1}
         className={cn(
-          'mx-auto w-full max-w-[960px] flex-1 p-4 md:p-6',
+          'mx-auto w-full max-w-[960px] flex-1 p-4 outline-none md:p-6',
           tabbed && 'pb-[calc(6rem+var(--safe-bottom))] desktop:pb-6'
         )}
       >
@@ -320,6 +325,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
       {tabbed ? (
         <nav
           aria-label={t(config.title)}
+          data-shell-nav="tabs"
           data-hide-on-keyboard
           className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-sidebar pb-safe-bottom ps-safe-start pe-safe-end desktop:hidden"
         >

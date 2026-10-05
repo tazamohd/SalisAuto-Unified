@@ -1,0 +1,52 @@
+# SALIS AUTO store lanes (MB4).
+#
+# These upload the listing — text, screenshots, privacy label — and nothing
+# else. None of them uploads a binary or submits for review: submitting is a
+# human decision ([H]) taken in App Store Connect / Play Console after the
+# checklist in docs/22_PORTALS_CHANNELS/MOBILE_RELEASE.md.
+#
+# Before any lane: from app/, `npm run check-store` (limits, both languages,
+# privacy label vs code) and `npm run store:screenshots`.
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Upload the App Store listing (ar-SA, en-US) and screenshots — no binary, no submission"
+  lane :metadata do
+    deliver(
+      api_key_path: ENV.fetch("APP_STORE_CONNECT_API_KEY_PATH"),
+      metadata_path: "./fastlane/metadata/ios",
+      screenshots_path: "./fastlane/screenshots/ios",
+      skip_binary_upload: true,
+      submit_for_review: false,
+      automatic_release: false,
+      overwrite_screenshots: true,
+      force: true, # no HTML preview in CI; the listing was checked by check-store
+      precheck_include_in_app_purchases: false
+    )
+  end
+
+  desc "Upload the App Privacy label derived in fastlane/privacy/data-inventory.json"
+  lane :privacy do
+    upload_app_privacy_details_to_app_store(
+      username: ENV.fetch("FASTLANE_USER"),
+      team_name: ENV["FASTLANE_TEAM_NAME"],
+      json_path: "./fastlane/app_privacy_details.json"
+    )
+  end
+end
+
+platform :android do
+  desc "Upload the Google Play listing (ar, en-US) and screenshots — no bundle, no rollout"
+  lane :metadata do
+    supply(
+      json_key: ENV.fetch("SUPPLY_JSON_KEY"),
+      metadata_path: "./fastlane/metadata/android",
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: false,
+      skip_upload_images: true,
+      skip_upload_screenshots: false
+    )
+  end
+end

@@ -167,7 +167,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
     { header: 'Employee', cell: (line) => line.employeeName },
     { header: 'Gross', cell: (line) => <Pay halalas={line.grossPayHalalas} bare />, code: true },
     { header: 'Allowances', cell: (line) => <span className="text-salis-blue"><Pay halalas={line.allowancesHalalas} bare /></span>, code: true },
-    { header: 'Deductions', cell: (line) => <span className="text-salis-orange"><Pay halalas={line.deductionsHalalas} bare /></span>, code: true },
+    { header: 'Deductions', cell: (line) => <span className="text-salis-orange-ink"><Pay halalas={line.deductionsHalalas} bare /></span>, code: true },
     { header: 'Net', cell: (line) => <span className="font-bold"><Pay halalas={line.netPayHalalas} bare /></span>, code: true },
   ]
 
@@ -244,7 +244,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
                 />
                 <MobileCardRow
                   label={t('Deductions')}
-                  value={<span className="font-mono text-salis-orange"><Pay halalas={line.deductionsHalalas} bare /></span>}
+                  value={<span className="font-mono text-salis-orange-ink"><Pay halalas={line.deductionsHalalas} bare /></span>}
                 />
               </>
             )}
@@ -482,7 +482,7 @@ function CreateRun({ onClose }: { onClose: () => void }) {
           placeholder="2026-08"
         />
         {period.length > 0 && !valid ? (
-          <span className="text-[11px] text-salis-orange">{t('Use the calendar-month form YYYY-MM.')}</span>
+          <span className="text-[11px] text-salis-orange-ink">{t('Use the calendar-month form YYYY-MM.')}</span>
         ) : null}
       </div>
     </Modal>

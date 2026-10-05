@@ -26,7 +26,7 @@ import { useCollection, type RowOf } from '@/data/useCollection'
 type Supplier = RowOf<'suppliers'>
 
 function statusColor(status: string) {
-  if (status === 'inactive') return { background: 'var(--tint-orange)', color: 'var(--salis-orange)' }
+  if (status === 'inactive') return { background: 'var(--tint-orange)', color: 'var(--salis-orange-ink)' }
   return { background: 'var(--tint-blue)', color: 'var(--salis-blue)' }
 }
 

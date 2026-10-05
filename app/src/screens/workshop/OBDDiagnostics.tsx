@@ -32,13 +32,13 @@ type CommandState =
 
 const STATUS_TINT: Record<string, { bg: string; fg: string; label: string }> = {
   live: { bg: 'rgba(10,94,215,.12)', fg: 'var(--salis-blue)', label: 'Live' },
-  idle: { bg: 'rgba(11,179,255,.12)', fg: 'var(--salis-blue-bright)', label: 'Idle' },
+  idle: { bg: 'rgba(11,179,255,.12)', fg: 'var(--salis-bright-ink)', label: 'Idle' },
   offline: { bg: 'rgba(100,116,139,.13)', fg: 'var(--text-muted)', label: 'Offline' },
 }
 
 const SEVERITY_TINT: Record<string, { bg: string; fg: string; icon: string; label: string }> = {
-  high: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange)', icon: 'AlertTriangle', label: 'High severity' },
-  medium: { bg: 'rgba(11,179,255,.13)', fg: 'var(--salis-blue-bright)', icon: 'AlertCircle', label: 'Medium severity' },
+  high: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange-ink)', icon: 'AlertTriangle', label: 'High severity' },
+  medium: { bg: 'rgba(11,179,255,.13)', fg: 'var(--salis-bright-ink)', icon: 'AlertCircle', label: 'Medium severity' },
   low: { bg: 'rgba(100,116,139,.13)', fg: 'var(--text-muted)', icon: 'Info', label: 'Low severity' },
 }
 
@@ -209,7 +209,7 @@ export function OBDDiagnostics() {
                     </p>
                   </div>
                   {device.dtc > 0 ? (
-                    <span className="flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-salis-orange/[.15] px-1.5 text-[10.5px] font-bold text-salis-orange">
+                    <span className="flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-salis-orange/[.15] px-1.5 text-[10.5px] font-bold text-salis-orange-ink">
                       {device.dtc}
                     </span>
                   ) : null}
@@ -255,7 +255,7 @@ export function OBDDiagnostics() {
                       {pid.label}
                     </p>
                     <p
-                      className={`mt-1 font-display text-lg font-black leading-tight ${pid.warn ? 'text-salis-orange' : 'text-salis-blue'}`}
+                      className={`mt-1 font-display text-lg font-black leading-tight ${pid.warn ? 'text-salis-orange-ink' : 'text-salis-blue'}`}
                     >
                       {pid.value}
                     </p>
@@ -300,9 +300,9 @@ export function OBDDiagnostics() {
                       role="note"
                       className="flex items-start gap-2.5 rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-2.5"
                     >
-                      <Icon name="Plug" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+                      <Icon name="Plug" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
                       <div className="min-w-0">
-                        <p className="text-[12px] font-bold text-salis-orange">
+                        <p className="text-[12px] font-bold text-salis-orange-ink">
                           {t('OBD bridge not connected')}
                         </p>
                         <p className="mt-0.5 text-[11.5px] text-body">{command.message}</p>
@@ -323,7 +323,7 @@ export function OBDDiagnostics() {
                     <div className="rounded-lg bg-salis-blue/[.06] p-2.5 text-[11.5px] text-body">
                       {t('Command completed')}: {command.result.command}
                       {command.result.mock ? (
-                        <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">
+                        <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
                           {t('Mock bridge — not a live scan')}
                         </Badge>
                       ) : null}
@@ -389,7 +389,7 @@ export function OBDDiagnostics() {
                               </Badge>
                             ) : null}
                             {reading.mock ? (
-                              <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">
+                              <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
                                 {t('Mock')}
                               </Badge>
                             ) : null}
@@ -439,7 +439,7 @@ export function OBDDiagnostics() {
                               {t(code.system)}
                             </span>
                             {code.freeze ? (
-                              <Badge background="rgba(11,179,255,.12)" color="var(--salis-blue-bright)">
+                              <Badge background="rgba(11,179,255,.12)" color="var(--salis-bright-ink)">
                                 <Icon name="Camera" size={9} />
                                 {t('Freeze frame')}
                               </Badge>

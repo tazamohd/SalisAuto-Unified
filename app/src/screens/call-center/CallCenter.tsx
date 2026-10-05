@@ -252,7 +252,7 @@ export function CallCenter() {
 
   const errorFor = (field: string) =>
     fieldError?.field === field ? (
-      <p role="alert" className="mt-1 text-xs text-salis-orange">
+      <p role="alert" className="mt-1 text-xs text-salis-orange-ink">
         {fieldError.message}
       </p>
     ) : null
@@ -530,7 +530,7 @@ export function CallCenter() {
     queueBody = (
       <div className="grid gap-2">
         {data.truncated ? (
-          <p className="rounded-lg bg-tint-orange px-3 py-2 text-xs text-salis-orange">
+          <p className="rounded-lg bg-tint-orange px-3 py-2 text-xs text-salis-orange-ink">
             {t('The oldest follow-ups are listed first and more are due than fit here. The counts above include them all.')}
           </p>
         ) : null}
@@ -706,7 +706,7 @@ function FollowUpItem({
         </div>
         <div className="flex items-center gap-1.5">
           {overdue ? (
-            <Badge background="var(--tint-orange)" color="var(--salis-orange)" strong>
+            <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)" strong>
               {t('Overdue')}
             </Badge>
           ) : null}

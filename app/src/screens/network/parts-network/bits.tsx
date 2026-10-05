@@ -43,8 +43,8 @@ export type NetworkOrder = RowOf<'partsNetworkOrders'>
 
 const TINT = {
   blue: ['var(--tint-blue)', 'var(--salis-blue)'],
-  bright: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
-  orange: ['var(--tint-orange)', 'var(--salis-orange)'],
+  bright: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
+  orange: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   navy: ['var(--tint-navy)', 'var(--salis-navy)'],
   neutral: ['var(--tint-neutral)', 'var(--text-muted)'],
 } as const satisfies Record<string, readonly [string, string]>
@@ -136,7 +136,7 @@ export function MemberRating({ rating }: { rating: number | null }) {
   if (rating == null) return <span className="text-muted">—</span>
   return (
     <span className="inline-flex items-center gap-1 text-body" dir="ltr">
-      <Icon name="Star" size={13} className="text-salis-orange" />
+      <Icon name="Star" size={13} className="text-salis-orange-ink" />
       {rating.toFixed(1)}
     </span>
   )

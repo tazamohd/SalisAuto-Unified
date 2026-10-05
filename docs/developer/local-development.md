@@ -313,8 +313,14 @@ Migrations live in `server/drizzle/` as numbered SQL files. Key migrations inclu
 
 ### 7.3 Migration Best Practices
 
-- Always use `drizzle-kit generate` to produce migration files for reviewable changes.
-- Use `drizzle-kit push` only in local development for rapid iteration.
+- Most migrations here are written by hand, because RLS policies, triggers and `CHECK` constraints are SQL that `drizzle-kit` does not model. The workflow:
+  1. Change `server/src/db/schema.ts`.
+  2. Write `server/drizzle/NNNN_name.sql`, numbered after the last one, and add its entry to `drizzle/meta/_journal.json`. `npx drizzle-kit generate` can draft the table DDL for you to edit.
+  3. Run `npm run db:snapshot` to record `meta/NNNN_snapshot.json` from `schema.ts`.
+  4. Run `npm run check-migrations`. It fails on a journal gap, a `.sql` file without a journal entry, a missing tip snapshot, two snapshots with the same parent, or a `generate` that would still write something.
+- `tests/schema-parity.test.ts` migrates a fresh database and checks that every table and column (name, type and nullability) matches `schema.ts`.
+- Two branches that each add migration `NNNN` collide. The second to merge renumbers its file, journal entry and snapshot, and re-runs `db:snapshot`.
+- `drizzle-kit push` skips the migration files, and with them every RLS policy. Never use it against a database you care about.
 - Migrations run automatically before the application starts in deployment, using `DATABASE_ADMIN_URL` when available.
 
 ---

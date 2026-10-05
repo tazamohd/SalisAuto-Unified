@@ -81,10 +81,10 @@ export function GlobalSearch() {
       out.push({ id: `v-${v.plate}`, group: 'Vehicles', groupKey: 'vehicles', icon: 'Car', title: v.make, subtitle: `${v.plate} · ${v.owner}`, badge: t(v.status), badgeBg: 'var(--tint-blue)', badgeColor: 'var(--salis-blue)' })
     }
     for (const j of jobs.data ?? []) {
-      out.push({ id: `j-${j.id}`, group: 'Job Cards', groupKey: 'jobs', icon: 'ClipboardList', title: j.id, subtitle: `${j.cust} · ${j.veh}`, badge: t((j.st ?? '').replace(/_/g, ' ')), badgeBg: 'var(--tint-bright)', badgeColor: 'var(--salis-blue-bright)' })
+      out.push({ id: `j-${j.id}`, group: 'Job Cards', groupKey: 'jobs', icon: 'ClipboardList', title: j.id, subtitle: `${j.cust} · ${j.veh}`, badge: t((j.st ?? '').replace(/_/g, ' ')), badgeBg: 'var(--tint-bright)', badgeColor: 'var(--salis-bright-ink)' })
     }
     for (const i of invoices.data ?? []) {
-      out.push({ id: `i-${i.id}`, group: 'Invoices', groupKey: 'invoices', icon: 'Receipt', title: i.id, subtitle: `${i.cust} · ${i.amount}`, badge: t(i.status), badgeBg: 'var(--tint-orange)', badgeColor: 'var(--salis-orange)' })
+      out.push({ id: `i-${i.id}`, group: 'Invoices', groupKey: 'invoices', icon: 'Receipt', title: i.id, subtitle: `${i.cust} · ${i.amount}`, badge: t(i.status), badgeBg: 'var(--tint-orange)', badgeColor: 'var(--salis-orange-ink)' })
     }
     for (const p of parts.data ?? []) {
       out.push({ id: `p-${p.sku}`, group: 'Parts', groupKey: 'parts', icon: 'Package', title: p.name, subtitle: `${p.sku} · ${t('Stock')} ${p.stock}` })
@@ -215,7 +215,11 @@ export function GlobalSearch() {
                 </div>
               ))
             )
-          ) : failed.length === sources.length ? null : (
+          ) : failed.length > 0 ? (
+            /* No match among the sources that answered is not "No results" while
+             * another source failed: the banner above says which, and retry. */
+            null
+          ) : (
             <EmptyState
               icon="SearchX"
               title={t('No results found')}

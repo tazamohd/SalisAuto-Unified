@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-77 lifecycles exist in the contract. **39 declares a machine-readable transition table**; the other 38 declare a set of states with no table of legal moves.
+73 lifecycles exist in the contract. **47 declares a machine-readable transition table**; the other 26 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -52,6 +52,31 @@ stateDiagram-v2
 
 Terminal states: `cancelled`, `no-show`, `completed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
+## budget — `BUDGET_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/budget.ts` · 4 states, 5 legal transitions
+
+The budget state machine. A transition not listed here is refused with 422.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  submitted --> approved
+  submitted --> draft
+  approved --> closed
+  closed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `submitted` |
+| `submitted` | `approved` |
+| `submitted` | `draft` |
+| `approved` | `closed` |
+| `closed` | _terminal_ |
+
+Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
 ## call-log — `CALL_LOG_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/call-log.ts` · 3 states, 4 legal transitions
@@ -74,6 +99,166 @@ stateDiagram-v2
 | `resolved` | _terminal_ |
 
 Terminal states: `resolved`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## compliance — `COMPLIANCE_OBLIGATION_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/compliance.ts` · 4 states, 8 legal transitions
+
+Work starts, and the duty is met or formally waived. A met or waived obligation can be reopened — a renewed licence that was refused, a waiver withdrawn — but it cannot jump from met to waived or back without passing through `open` again, so the history shows the reopening.
+
+```mermaid
+stateDiagram-v2
+  open --> in_progress
+  open --> met
+  open --> waived
+  in_progress --> open
+  in_progress --> met
+  in_progress --> waived
+  met --> open
+  waived --> open
+```
+
+| From | To |
+| --- | --- |
+| `open` | `in_progress` |
+| `open` | `met` |
+| `open` | `waived` |
+| `in_progress` | `open` |
+| `in_progress` | `met` |
+| `in_progress` | `waived` |
+| `met` | `open` |
+| `waived` | `open` |
+
+Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## compliance — `NONCONFORMITY_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/compliance.ts` · 5 states, 7 legal transitions
+
+The CAPA loop. An action that proves ineffective sends the record back to investigation; verification that fails sends it back to action. Closing is only possible from `verified` — an unverified corrective action is exactly what an ISO 9001 auditor looks for — and a closed record stays closed: a recurrence is a new nonconformity, so the register keeps both.
+
+```mermaid
+stateDiagram-v2
+  raised --> investigating
+  investigating --> action
+  action --> verified
+  action --> investigating
+  verified --> closed
+  verified --> action
+  closed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `raised` | `investigating` |
+| `investigating` | `action` |
+| `action` | `verified` |
+| `action` | `investigating` |
+| `verified` | `closed` |
+| `verified` | `action` |
+| `closed` | _terminal_ |
+
+Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## compliance — `WASTE_DISPOSAL_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/compliance.ts` · 4 states, 5 legal transitions
+
+Arranged, collected by the licensed carrier, and confirmed when the carrier's signed manifest (the disposal certificate) comes back. The server also requires a collection date to enter `collected` and a manifest reference to enter `confirmed` — a disposal "confirmed" with no manifest is exactly the undocumented disposal this register exists to expose.
+
+```mermaid
+stateDiagram-v2
+  pending_collection --> collected
+  pending_collection --> cancelled
+  collected --> confirmed
+  cancelled --> [*]
+  confirmed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending_collection` | `collected` |
+| `pending_collection` | `cancelled` |
+| `collected` | `confirmed` |
+| `confirmed` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`, `confirmed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## compliance — `SAFETY_INCIDENT_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/compliance.ts` · 4 states, 5 legal transitions
+
+Reported, investigated, corrective actions taken, closed. Actions that turn out not to address the cause return it to investigation. Closed is final: a recurrence is a new incident.
+
+```mermaid
+stateDiagram-v2
+  reported --> investigating
+  investigating --> actions
+  actions --> closed
+  actions --> investigating
+  closed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `reported` | `investigating` |
+| `investigating` | `actions` |
+| `actions` | `closed` |
+| `actions` | `investigating` |
+| `closed` | _terminal_ |
+
+Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## compliance — `CALIBRATION_EQUIPMENT_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/compliance.ts` · 3 states, 5 legal transitions
+
+Taken out of service and returned; retired for good.
+
+```mermaid
+stateDiagram-v2
+  active --> out_of_service
+  active --> retired
+  out_of_service --> active
+  out_of_service --> retired
+  retired --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `active` | `out_of_service` |
+| `active` | `retired` |
+| `out_of_service` | `active` |
+| `out_of_service` | `retired` |
+| `retired` | _terminal_ |
+
+Terminal states: `retired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## compliance — `CONTRACT_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/compliance.ts` · 4 states, 5 legal transitions
+
+Drafted, signed (active), and ended — by running its term (expired) or by one side ending it early (terminated). Both ends are final: a renewal is a new contract, so the register keeps each term's value and dates. A draft that is never signed is deleted, not terminated.
+
+```mermaid
+stateDiagram-v2
+  draft --> active
+  active --> expired
+  active --> terminated
+  expired --> [*]
+  terminated --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `active` |
+| `active` | `expired` |
+| `active` | `terminated` |
+| `expired` | _terminal_ |
+| `terminated` | _terminal_ |
+
+Terminal states: `expired`, `terminated`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## creditNote — `CREDIT_NOTE_STATUS_TRANSITIONS`
 
@@ -854,6 +1039,25 @@ stateDiagram-v2
 
 Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
+## reorder — `REORDER_RULE_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/reorder.ts` · 2 states, 2 legal transitions
+
+Every allowed move. Anything absent is refused server-side (`writers.ts`); staying in the same status is not a transition and is always allowed.
+
+```mermaid
+stateDiagram-v2
+  active --> paused
+  paused --> active
+```
+
+| From | To |
+| --- | --- |
+| `active` | `paused` |
+| `paused` | `active` |
+
+Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
 ## staff — `PERFORMANCE_REVIEW_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/staff.ts` · 3 states, 3 legal transitions
@@ -1136,7 +1340,7 @@ Terminal states: `expired`. Enforced by `canTransition` via `checkStageTransitio
 
 States: `pending` · `confirmed` · `rejected` · `failed`
 
-Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `checkTransition` (packages/contract/src/rules/transitions.ts).
+Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `checkTransition` (packages/contract/src/rules/transitions.ts).
 
 ### crm-loyalty — `referralStatus`
 
@@ -1186,139 +1390,43 @@ States: `prospect` · `active` · `suspended` · `terminated`
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
-### ns3-procurement — `reorderRuleStatus`
+### insurance — `insuranceFaultStatus`
 
-**STATE SET ONLY** · `packages/contract/src/entities/ns3-procurement.ts`
+**STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
 
-States: `active` · `paused` · `triggered`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns3-procurement — `shipmentStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns3-procurement.ts`
-
-States: `pending` · `in_transit` · `delivered` · `cancelled`
+States: `own_fault` · `no_fault` · `shared` · `disputed` · `unknown`
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
-### ns3-procurement — `partsNetworkQuoteStatus`
+### insurance — `insuranceLiabilityStatus`
 
-**STATE SET ONLY** · `packages/contract/src/entities/ns3-procurement.ts`
+**STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
 
-States: `requested` · `quoted` · `accepted` · `declined` · `expired`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns3-procurement — `purchaseTaskStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns3-procurement.ts`
-
-States: `open` · `in_progress` · `done` · `cancelled`
+States: `confirmed` · `pending` · `disputed` · `not_applicable`
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
-### ns4-finance-bi — `budgetStatus`
+### insurance — `insuranceCoverageStatus`
 
-**STATE SET ONLY** · `packages/contract/src/entities/ns4-finance-bi.ts`
+**STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
 
-States: `draft` · `approved` · `closed`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns4-finance-bi — `capitalAssetStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns4-finance-bi.ts`
-
-States: `active` · `disposed` · `under_review`
+States: `pending` · `covered` · `partial` · `denied` · `review_required`
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
-### ns4-finance-bi — `lossEntryStatus`
+### insurance — `insuranceRepairAuthStatus`
 
-**STATE SET ONLY** · `packages/contract/src/entities/ns4-finance-bi.ts`
+**STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
 
-States: `pending` · `confirmed` · `reversed`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns4-finance-bi — `kpiStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns4-finance-bi.ts`
-
-States: `on_track` · `at_risk` · `behind` · `exceeded`
+States: `authorized` · `revoked` · `exhausted` · `expired` · `superseded`
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
-### ns5-customer-compliance — `clientReminderStatus`
+### insurance — `insuranceSupplementStatus`
 
-**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
+**STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
 
-States: `pending` · `sent` · `cancelled`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns5-customer-compliance — `clientReviewStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
-
-States: `open` · `resolved` · `flagged`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns5-customer-compliance — `isoQualityStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
-
-States: `compliant` · `non_compliant` · `in_progress` · `pending_audit`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns5-customer-compliance — `qualityControlStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
-
-States: `passed` · `failed` · `pending` · `rework`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns5-customer-compliance — `technicianDocStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
-
-States: `current` · `archived` · `draft`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns5-customer-compliance — `technicianPartStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
-
-States: `requested` · `issued` · `returned` · `consumed`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns5-customer-compliance — `technicianSoftwareLicenseStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
-
-States: `active` · `expired` · `trial`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns5-customer-compliance — `complianceStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
-
-States: `compliant` · `non_compliant` · `in_progress` · `not_applicable`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### ns5-customer-compliance — `environmentalStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/ns5-customer-compliance.ts`
-
-States: `compliant` · `non_compliant` · `monitoring`
+States: `submitted` · `approved` · `rejected` · `withdrawn`
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 

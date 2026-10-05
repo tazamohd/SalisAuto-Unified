@@ -36,8 +36,10 @@ interface Catalogue {
   footnote?: string
 }
 
+/** These sit on the navy catalogue panel, where the brand blue is 2.4:1 — the
+ *  bright blue carries the "blue" tone there instead (7:1). */
 const TONE_TEXT: Record<Tone, string> = {
-  blue: 'text-salis-blue',
+  blue: 'text-salis-bright',
   bright: 'text-salis-bright',
   orange: 'text-salis-orange',
 }

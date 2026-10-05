@@ -25,7 +25,7 @@ const MOCK_METRICS = [
 
 const STATUS_COLORS: Record<string, readonly [string, string]> = {
   Active: ['var(--tint-blue)', 'var(--salis-blue)'],
-  Warning: ['var(--tint-orange)', 'var(--salis-orange)'],
+  Warning: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   Offline: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -42,7 +42,7 @@ export function DigitalTwinViewer() {
   const kpis = [
     { label: t('Digital Twins'), value: String(MOCK_TWINS.length), icon: 'Layers', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Sensors'), value: String(totalSensors), icon: 'Radio', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Alerts'), value: String(totalAlerts), icon: 'Bell', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Alerts'), value: String(totalAlerts), icon: 'Bell', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Sync Rate'), value: '99.2%', icon: 'RefreshCw', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
 

@@ -36,10 +36,12 @@ describe('RBAC persona lab (§50)', () => {
     // Guards against a vacuous pass: if enumeration broke and nothing ran, the
     // zero-UNEXPECTED assertion below would be meaningless. The floor reflects
     // S2-2: every collection's v/x (+ c/e/d where writable) plus the two
-    // bespoke lists (hand-grown + generated from routes/*.ts), 659 surfaces
-    // today — 600 means "the generated bespoke sweep actually loaded", while
-    // leaving room for a collection or two to come and go.
-    expect(report.surfaces.length).toBeGreaterThan(600)
+    // bespoke lists (hand-grown + generated from routes/*.ts). 504 surfaces
+    // today (659 before the NS3-NS6 collections were retired, drizzle/0064),
+    // about 400 of them without the 102 generated bespoke ones — so 450 means
+    // "the generated bespoke sweep actually loaded", while leaving room for a
+    // collection or two to come and go.
+    expect(report.surfaces.length).toBeGreaterThan(450)
     expect(report.cells.length).toBe(report.surfaces.length * ROLE_IDS.length)
     expect(report.counts.allowed).toBeGreaterThan(0)
     expect(report.counts.denied).toBeGreaterThan(0)

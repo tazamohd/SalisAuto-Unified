@@ -47,7 +47,7 @@ type Notification = RowOf<'notifications'>
  * The palette has no red (README §7), so critical rides navy. */
 const SEVERITY_STYLES: Record<string, { bg: string; fg: string; icon: string }> = {
   info: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)', icon: 'Info' },
-  warning: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)', icon: 'AlertTriangle' },
+  warning: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)', icon: 'AlertTriangle' },
   critical: { bg: 'var(--tint-navy)', fg: 'var(--salis-navy)', icon: 'ShieldAlert' },
 }
 

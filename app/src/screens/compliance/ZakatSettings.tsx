@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { organizationApi, type OrgTaxProfile } from '@/data/repository'
+import { isNotFound, organizationApi, type OrgTaxProfile } from '@/data/repository'
 import { NoteLine, ORG_TAX_PROFILE_KEY, RecordedValue, TaxRow } from './taxIdentity'
 
 /** Zakat — the recorded registration this organization would file under, and an
@@ -59,6 +59,14 @@ export function ZakatSettings() {
       </NoteLine>
     ) : profile.isLoading ? (
       <Loading label={t('Reading the organization record…')} />
+    ) : isNotFound(profile.error) ? (
+      /* `GET /organization` answered 404: no organization row for this
+       * account. A retry returns the same answer, so name the absence. */
+      <EmptyState
+        icon="Building2"
+        title="Organization not set up yet"
+        description="This account has no organization record, so there is nothing to read here yet."
+      />
     ) : profile.error || !profile.data ? (
       <ErrorState
         title={t('Could not read the organization record')}
@@ -76,6 +84,15 @@ export function ZakatSettings() {
         <TaxRow label={t('VAT registration number')}>
           <RecordedValue value={profile.data.vatNumber} />
         </TaxRow>
+        {/* The row answered with neither number on it: there is no
+          * registration to file under yet. The rows above still name each. */}
+        {!profile.data.crNumber && !profile.data.vatNumber ? (
+          <EmptyState
+            icon="FileQuestion"
+            title="No registration numbers recorded yet"
+            description="Neither a VAT registration number nor a commercial registration is recorded on this organization."
+          />
+        ) : null}
       </div>
     )
 

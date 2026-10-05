@@ -123,7 +123,7 @@ export function RetainedEarnings() {
       cell: (y) => (
         <Money
           sar={fromHalalas(y.netIncomeHalalas)}
-          className={y.netIncomeHalalas < 0 ? 'font-semibold text-salis-orange' : 'font-semibold text-salis-blue'}
+          className={y.netIncomeHalalas < 0 ? 'font-semibold text-salis-orange-ink' : 'font-semibold text-salis-blue'}
         />
       ),
       className: 'text-end',
@@ -193,7 +193,7 @@ export function RetainedEarnings() {
             <MobileCardRow label={t('Net Income')}>
               <Money
                 sar={fromHalalas(y.netIncomeHalalas)}
-                className={y.netIncomeHalalas < 0 ? 'font-semibold text-salis-orange' : 'font-semibold text-salis-blue'}
+                className={y.netIncomeHalalas < 0 ? 'font-semibold text-salis-orange-ink' : 'font-semibold text-salis-blue'}
               />
             </MobileCardRow>
           </>
