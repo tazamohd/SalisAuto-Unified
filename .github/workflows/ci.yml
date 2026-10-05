@@ -1027,27 +1027,34 @@ jobs:
       # of three lockfiles reports the same colour as one that covers all
       # three, which is the failure mode worth designing against.
       #
-      # `--audit-level=high` is the threshold `app` already used, kept so the
-      # three are judged alike. Moderate findings are still printed by every
-      # run — the audit is not filtered, only the exit code is thresholded —
-      # so they stay visible in the log rather than being silenced.
+      # High is the threshold `app` already used, kept so the three are judged
+      # alike. Moderate findings are still printed by every run — the audit is
+      # not filtered, only the exit code is decided — so they stay visible in
+      # the log rather than being silenced.
+      #
+      # tools/ci/npm-audit.mjs wraps `npm audit --json` because npm offers no
+      # way to accept one advisory: when a high lands against a package with
+      # no patched release (braces, reachable only through Tailwind 3's build-
+      # time glob expansion), the choices npm leaves are a breaking major
+      # upgrade or dropping the threshold for everything. The wrapper fails on
+      # any advisory at high or above unless tools/ci/npm-audit-allowlist.json
+      # lists it for that workspace with a reason and an expiry; an expired
+      # entry blocks again so it is re-read, and one npm no longer reports is
+      # warned about so it is removed.
       #
       # Each workspace is its own step so a failure names which lockfile it
       # came from, and `npm audit` reads the lockfile directly, so no install
       # is needed here.
       - name: Audit dependencies (app)
-        working-directory: app
-        run: npm audit --audit-level=high
+        run: node tools/ci/npm-audit.mjs app
 
       - name: Audit dependencies (server)
         if: always()
-        working-directory: server
-        run: npm audit --audit-level=high
+        run: node tools/ci/npm-audit.mjs server
 
       - name: Audit dependencies (packages/contract)
         if: always()
-        working-directory: packages/contract
-        run: npm audit --audit-level=high
+        run: node tools/ci/npm-audit.mjs packages/contract
 
       # A pg_dump of a live database — real user rows, real password hashes —
       # was committed to this tree (audits/slsdb.sql) and nothing flagged it: no
