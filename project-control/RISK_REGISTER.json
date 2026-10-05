@@ -120,7 +120,7 @@
       "owner": "03",
       "status": "mitigated",
       "detail": "RC3 measured 8–38 s p95 at 20 concurrent users on a 1.6 GB rehearsal database (DEF-012): every RLS predicate called the app_*() context per row and no index matched the lists' default sort.",
-      "mitigation": "Batch 13: migration 0078 (InitPlan RLS predicates, list indexes) and a single-pass invoice summary; the same run now passes nine of ten endpoints at concurrency 20 (p95 ≤ 395 ms) and all ten at concurrency 1. Residual: /invoices/summary 603 ms p95 at concurrency 20 (DEF-012, P3). tests/rls-initplan.test.ts stops a new policy reintroducing the per-row form; the quarterly scaled drill and server/scripts/load-test.ts re-measure."
+      "mitigation": "Batch 13: migration 0078 (InitPlan RLS predicates, list indexes) and a single-pass invoice summary; the same run now passes nine of ten endpoints at concurrency 20 (p95 ≤ 384 ms) and all ten at concurrency 1. Residual: /invoices/summary 589 ms p95 at concurrency 20 (DEF-012, P3). tests/rls-initplan.test.ts stops a new policy reintroducing the per-row form; the quarterly scaled drill and server/scripts/load-test.ts re-measure."
     },
     {
       "id": "R-13",

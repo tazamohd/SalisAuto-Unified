@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "ranAt": "2026-10-05T06:03:18.299Z",
+  "ranAt": "2026-10-05T14:25:47.447Z",
   "source": "salis@localhost:5445/salis_drill_scale",
-  "target": "salis@localhost:5445/salis_drill_scale_drill_20261005060328_8039",
-  "durationMs": 61353,
+  "target": "salis@localhost:5445/salis_drill_scale_drill_20261005142555_23975",
+  "durationMs": 35692,
   "tableCount": 221,
   "tables": [
     {
       "table": "drizzle.__drizzle_migrations",
-      "source": 78,
-      "restored": 78,
+      "source": 79,
+      "restored": 79,
       "match": true
     },
     {
@@ -86,8 +86,8 @@
     },
     {
       "table": "public.audit_log",
-      "source": 1502599,
-      "restored": 1502599,
+      "source": 1507939,
+      "restored": 1507939,
       "match": true
     },
     {
@@ -1238,8 +1238,8 @@
     },
     {
       "table": "public.user_sessions",
-      "source": 2599,
-      "restored": 2599,
+      "source": 7939,
+      "restored": 7939,
       "match": true
     },
     {
@@ -1342,7 +1342,7 @@
   "evidence": {
     "command": "cd server && npm run ops:restore-drill",
     "dumpFormat": "custom",
-    "dumpBytes": 58821885,
+    "dumpBytes": 59576136,
     "consistentSnapshot": true,
     "toolVersions": {
       "pgDump": "pg_dump (PostgreSQL) 16.13 (Ubuntu 16.13-0ubuntu0.24.04.1)",
@@ -1367,17 +1367,17 @@
     },
     "journal": {
       "journalIntact": true,
-      "sourceEntries": 78,
-      "restoredEntries": 78,
-      "repoEntries": 78,
+      "sourceEntries": 79,
+      "restoredEntries": 79,
+      "repoEntries": 79,
       "matchesRepo": true
     },
     "timings": {
-      "dumpMs": 10578,
-      "restoreMs": 32719,
-      "verifyMs": 16211
+      "dumpMs": 8167,
+      "restoreMs": 24369,
+      "verifyMs": 1960
     },
-    "sourceDatabaseBytes": 1621859351,
-    "sourceRows": 2980636
+    "sourceDatabaseBytes": 1721728023,
+    "sourceRows": 2991317
   }
 }

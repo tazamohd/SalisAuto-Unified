@@ -36,6 +36,7 @@ Release plan, readiness, known limitations, certification against evidence.
 | [`RBAC_ACTIVATION_EVIDENCE.md`](RBAC_ACTIVATION_EVIDENCE.md) | RBAC Activation — Evidence Ledger | authored |
 | [`RELEASE_GATES.md`](RELEASE_GATES.md) | Release gates | generated |
 | [`REQUIREMENTS_BASELINE_SIGNOFF.md`](REQUIREMENTS_BASELINE_SIGNOFF.md) | Requirements Baseline — Trace and Owner Sign-Off | authored |
+| [`V1_1_REPORT_2026-10-05.md`](V1_1_REPORT_2026-10-05.md) | v1.1 report — 2026-10-05 (Batch 13) | authored |
 
 ## Canonical registers
 
