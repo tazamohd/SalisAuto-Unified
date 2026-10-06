@@ -599,18 +599,57 @@ function migrationAudit() {
   if (!existsSync(dir)) return { ran: false, reason: 'server/drizzle does not exist' }
   const files = readdirSync(dir).filter((name) => name.endsWith('.sql')).sort()
   let foreignKeys = 0
-  const cascades = []
   const destructive = []
   let softDeleteColumns = 0
+  /** Named-constraint FK state, replayed across the migration chain in order.
+   *  A later `DROP CONSTRAINT "name"` and `ADD CONSTRAINT "name" … ON DELETE X`
+   *  supersede the earlier declaration, so a FK that started life as cascade
+   *  and was replaced with restrict reads as restrict here. Without this a
+   *  forward migration can never close a cascade finding — the earlier
+   *  statement is still in the file and the flat scan trips on it. */
+  const fkByName = new Map()
   for (const name of files) {
     const text = readFileSync(join(dir, name), 'utf8')
+    const stripped = text
+      .split('\n')
+      .map((raw) => (raw.trim().startsWith('--') ? '' : raw))
+      .join('\n')
+    /* ADD CONSTRAINT "<name>" … FOREIGN KEY … ON DELETE <action> — the full
+     * statement, possibly across several lines. `restrict` and `no action`
+     * and `set null` are all accepted; only `cascade` is a data-loss path. */
+    const addRe =
+      /ADD\s+CONSTRAINT\s+"([^"]+)"\s+FOREIGN\s+KEY[\s\S]*?ON\s+DELETE\s+(cascade|restrict|no\s+action|set\s+null|set\s+default)/gi
+    let m
+    while ((m = addRe.exec(stripped))) {
+      fkByName.set(m[1], { file: name, onDelete: m[2].toLowerCase().replace(/\s+/g, ' '), form: 'add' })
+    }
+    /* Inline FKs inside a CREATE TABLE: `CONSTRAINT "<name>" FOREIGN KEY … ON DELETE <action>`. */
+    const inlineRe =
+      /CONSTRAINT\s+"([^"]+)"\s+FOREIGN\s+KEY[\s\S]*?ON\s+DELETE\s+(cascade|restrict|no\s+action|set\s+null|set\s+default)/gi
+    while ((m = inlineRe.exec(stripped))) {
+      if (!fkByName.has(m[1])) {
+        fkByName.set(m[1], { file: name, onDelete: m[2].toLowerCase().replace(/\s+/g, ' '), form: 'inline' })
+      }
+    }
+    /* DROP CONSTRAINT "<name>" — removes the FK state entirely unless an ADD
+     * on the same name follows later in this or a later file. The ADD scan
+     * above already overwrites the entry, so DROP without a following ADD
+     * drops the entry. */
+    const dropRe = /DROP\s+CONSTRAINT\s+(?:IF\s+EXISTS\s+)?"([^"]+)"/gi
+    while ((m = dropRe.exec(stripped))) {
+      const current = fkByName.get(m[1])
+      /* The ALTER…DROP…ADD pattern in one migration file: addRe already ran
+       * for this file; the ADD's `file === name` and `form === 'add'`, which
+       * is how we know the DROP is this file's own, not a stale earlier
+       * declaration being retired. */
+      if (!current || current.file !== name || current.form !== 'add') {
+        fkByName.delete(m[1])
+      }
+    }
     for (const raw of text.split('\n')) {
       const line = raw.trim()
       if (line.startsWith('--')) continue
-      if (/FOREIGN KEY/i.test(line)) {
-        foreignKeys += 1
-        if (/ON DELETE\s+cascade/i.test(line)) cascades.push(`${name}: ${line.slice(0, 90)}`)
-      }
+      if (/FOREIGN KEY/i.test(line)) foreignKeys += 1
       /* Statement-initial only. `CREATE TRIGGER … BEFORE TRUNCATE ON audit_log`
        * is the migration that *prevents* a truncation, and a scanner that reads
        * it as a data-loss path is a scanner nobody will trust twice. */
@@ -620,6 +659,9 @@ function migrationAudit() {
       if (/deleted_at/i.test(line)) softDeleteColumns += 1
     }
   }
+  const cascades = Array.from(fkByName.entries())
+    .filter(([, state]) => state.onDelete === 'cascade')
+    .map(([name, state]) => `${state.file}: ${name} (effective ON DELETE cascade)`)
   return { ran: true, migrations: files.length, foreignKeys, cascades, destructive, softDeleteColumns }
 }
 
