@@ -251,6 +251,28 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   performanceCriteria: [],
   performanceReviews: [],
   /* ── end pack U ── */
+  // ── BLK-013 wave 2 · pack AH1 (Sprint 3, PR-04): the registers that closed
+  // BLK-013. No design fixture and nothing seeded for any of the four: a
+  // technology entry, an inspection and a workflow definition are each a
+  // record a person curates, and a seeded one would be an invented module, an
+  // invented inspection, or an invented workflow. Each collection serves an
+  // empty set until a test or a future administration flow records something.
+  // Exercised with real rows, inserted directly, in
+  // tests/registers-ah1.test.ts.
+  emergingTechnologies: [],
+  nextGenTechnologies: [],
+  qualityControl: [],
+  workflowBuilder: [],
+  /* ── RBAC matrix (BLK-013 pack Q): bespoke shape ──
+   * No design fixture and nothing seeded: the matrix is static `PERMS` until
+   * an owner overrides a cell, and a seeded override would change
+   * authorization for every test after it. `GET /admin/rbac-matrix` serves
+   * the merged matrix object, not a row list, so the per-collection shape
+   * test below skips it; behavior is exercised in
+   * tests/rbac-matrix-enforcement.test.ts. The empty entry keeps the
+   * coverage test (every app collection has a fixture entry) honest. */
+  rbacMatrix: [],
+  /* ── end pack Q ── */
 }
 
 /** The compliance registers (pack AF): new, unseeded, and filled only by
@@ -296,6 +318,10 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
   })
 
   for (const def of COLLECTIONS) {
+    /* The bespoke matrix read serves the merged matrix object, not a row
+     * list — there is no `rows` to compare. Covered by the entry above and
+     * exercised in tests/rbac-matrix-enforcement.test.ts. */
+    if (def.key === 'rbacMatrix') continue
     it(`${def.key} matches app/src/data/generated/tables.ts`, async () => {
       const token = await harness.token('owner')
       const response = await harness.app.inject({
@@ -408,6 +434,18 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * first permit/supplement. `_id`/`_version` are exercised against
        * real rows in tests/insurance-case.test.ts. */
       if (['insuranceRepairAuthorizations', 'insuranceClaimSupplements'].includes(def.key)) continue
+      // ── BLK-013 wave 2 · pack AH1 (Sprint 3, PR-04) ──
+      /* The four registers start genuinely empty, for the reason their
+       * FIXTURES entries give: a curated row is the only thing that fills
+       * them, and there is no administration flow yet to curate one. `_id`
+       * and `_version` are exercised against real inserted rows in
+       * tests/registers-ah1.test.ts. */
+      if (['emergingTechnologies', 'nextGenTechnologies', 'qualityControl', 'workflowBuilder'].includes(def.key)) continue
+      /* ── RBAC matrix (BLK-013 pack Q) ── bespoke shape, no row list: the
+       * merged matrix it serves carries no `_id`/`_version`. The editor
+       * routes that write cells are exercised in
+       * tests/rbac-matrix-enforcement.test.ts. */
+      if (def.key === 'rbacMatrix') continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

@@ -134,6 +134,45 @@ export function generateArchitecture(model) {
   const declared = model.stateMachines.filter((m) => m.transitionsDeclared)
   const setOnly = model.stateMachines.filter((m) => !m.transitionsDeclared)
 
+  /** Whether a state-set-only lifecycle moves money or stock — the PR-14
+   *  question. Reviewed classification, not parsed: the extractor cannot tell
+   *  a custody flag (`storedItemStatus: stored | released`) from a money
+   *  mover, and guessing would be the fabrication this set refuses. Every
+   *  lifecycle that moves money or stock is in the declared table above
+   *  (estimate, invoice + ZATCA, credit/debit notes, requisition, purchase
+   *  order, payroll run, supplier bill, loan contract + repayment, insurance
+   *  policy + claim, parts-network member/request/quotation/order, warehouse
+   *  zone); what remains below moves neither, with the reason beside each.
+   *  Keyed `${entity}.${name}` as the extractor ids them. */
+  const NO_MONEY_OR_STOCK = {
+    'ai.pendingActionStatus': 'an automation action\u2019s outcome (pending/confirmed/rejected/failed) — no money or stock changes with it',
+    'crm-loyalty.referralStatus': 'a referral\u2019s progress (pending/rewarded/cancelled) — the reward is recorded, paying it out is outside the system',
+    'crm-loyalty.automationRunStatus': 'an automation run\u2019s outcome, including mock/audience states — no money or stock changes with it',
+    'crm-loyalty.reminderStatus': 'a reminder\u2019s delivery state — no money or stock changes with it',
+    'crm-loyalty.chatThreadStatus': 'a support thread being open or closed — no money or stock changes with it',
+    'document-template.templateStatus': 'a template catalogue state (draft/active/archived) — no money or stock changes with it',
+    'franchise.franchiseStatus': 'a franchise directory state — no money or stock changes with it',
+    'insurance.insuranceFaultStatus': 'a fault assessment on a claim, not the claim lifecycle (declared above) — no money moves with the assessment itself',
+    'insurance.insuranceLiabilityStatus': 'a liability assessment on a claim — see above',
+    'insurance.insuranceCoverageStatus': 'a coverage assessment on a claim — see above',
+    'insurance.insuranceRepairAuthStatus': 'a repair authorisation\u2019s standing (authorized/revoked/exhausted/expired/superseded) — an incorporates-once flag, not a money mover',
+    'insurance.insuranceSupplementStatus': 'a supplement\u2019s review state — see above',
+    'oem-subscription.oemSubscriptionStatus': 'a diagnostic subscription\u2019s standing — no money or stock changes with it',
+    'payment-token.paymentTokenStatus': 'a token\u2019s validity (active/removed) — a credential flag; payments move the money, under their own routes',
+    'towing.towProviderStatus': 'a provider directory flag (active/inactive) — the tow-request lifecycle is declared separately',
+    'towing.towTruckStatus': 'a truck availability flag — see above',
+    'vin.vinCheckDigitStatus': 'a computed validation result (valid/invalid/not_applicable) — nothing transitions; it is recalculated',
+    'workshop-ops.serviceBayStatus': 'a bay availability flag (active/blocked) — capacity, not stock',
+    'workshop-ops.vehicleChecklistStatus': 'a checklist\u2019s task state (in_progress/completed) — no money or stock changes with it',
+    'workshop-ops.tyreSetStatus': 'a tyre set\u2019s location state (fitted/stored/disposed) — a flag, not a quantity movement',
+    'workshop-ops.storageSlotStatus': 'a storage slot\u2019s state (active/closed) — capacity, not stock',
+    'workshop-ops.storedItemStatus': 'a stored item\u2019s custody flag (stored/released) — custody, not a stock quantity movement',
+    'workshop-ops.loanerStatus': 'a loaner car\u2019s fleet state — a car is an asset, not stock',
+    'workshop-ops.loanerAgreementStatus': 'a loan-out agreement\u2019s custody state (out/returned/cancelled) — custody of one car, not a stock movement',
+    'workshop-tool.toolStatus': 'a tool availability flag — no money or stock changes with it',
+    'workshop-tool.toolWritableStatus': 'the writable subset of the above — see above',
+  }
+
   const smDoc = [
     banner('architecture.mjs', ['packages/contract/src/entities/*.ts', 'packages/contract/src/rules/*.ts']),
     '# State machines',
@@ -169,14 +208,23 @@ export function generateArchitecture(model) {
   }
 
   smDoc.push('## Lifecycles with states but no declared transition table', '')
+  smDoc.push(
+    'None of the lifecycles below moves money or stock — every lifecycle that does declares its table in the section above. Each entry names its states, what guards them, and why no transition table is owed. PR-14 stays red on the count either way; this list is the exact remaining gap it names.',
+    '',
+  )
   for (const machine of setOnly) {
     const guards = model.rules.filter((r) => r.domain === machine.entity || (r.statement ?? '').toLowerCase().includes(machine.entity.toLowerCase()))
+    const verdict = NO_MONEY_OR_STOCK[`${machine.entity}.${machine.name}`]
     smDoc.push(
       `### ${machine.entity} — \`${machine.name}\``,
       '',
       `**STATE SET ONLY** · \`${machine.evidence}\``,
       '',
       `States: ${machine.states.map((s) => `\`${s}\``).join(' · ')}`,
+      '',
+      verdict
+        ? `Money or stock: no — ${verdict}.`
+        : 'Money or stock: UNASSESSED — this lifecycle is new since the last review; classify it before claiming PR-14 progress on it.',
       '',
       guards.length
         ? `Guarded by: ${guards.map((g) => `\`${g.name}\` (${g.enforcedIn})`).join(', ')}.`

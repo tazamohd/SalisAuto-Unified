@@ -10,7 +10,7 @@
 
 # API — safety
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05 · 10 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 9 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,6 @@
 | DELETE | `/api/v1/safety/incidents/:id` | safety:d | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/safety/incidents/:id` | safety:v | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/safety/incidents/:id` | safety:e | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/safety/incidents/:id/history` | safety:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/safety/incidents/bulk-delete` | safety:d | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/safety/incidents/bulk-update` | safety:e | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/safety/incidents/export` | safety:x | token | `safetyIncidents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

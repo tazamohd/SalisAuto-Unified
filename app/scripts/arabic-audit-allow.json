@@ -23,7 +23,8 @@
     "Hyundai Sonata 2019-2023", "Kia Sportage 2021", "GMC Yukon 2023", "Ford Explorer 2022", "Ford F-150 2020",
     "Ford F-150 2018-2023", "Camry", "Patrol", "Hilux", "Explorer", "Lexus LX",
     "Toyota / Lexus", "Nissan / Infiniti", "Hyundai / Kia", "Mercedes-Benz", "Volkswagen Group", "Ford", "GM / Chevrolet",
-    "J2534", "DoIP"
+    "J2534", "DoIP",
+    "Hyundai Tucson", "Toyota", "Honda", "Kia", "BMW", "BMW X5", "Ford Explorer", "Honda Accord"
   ],
 
   "$people": "Demo customers, staff, leads and reviewers. A live deployment shows whatever name was entered.",
@@ -33,7 +34,8 @@
     "Bandar Al-Qahtani", "Tariq Al-Dosari", "Huda Al-Rashid", "Abdulaziz Al-Otaibi", "Mansour Al-Fahad", "Reem Al-Sultan",
     "Layla Al-Harbi", "Noura Al-Saud", "Saeed Al-Zahrani", "Majed Al-Otaibi", "Yousef Al-Ghamdi",
     "Khalid Mohammed", "Nora Al-Fahad", "Yusuf Ibrahim", "Omar Hassan",
-    "Mohammed A.", "Sara K.", "Ali R.", "Layla M.", "Faisal H.", "Khalid M.", "Nora S."
+    "Mohammed A.", "Sara K.", "Ali R.", "Layla M.", "Faisal H.", "Khalid M.", "Nora S.",
+    "Abdullah Al-Salis", "Hessa Al-Mutairi", "Noura Al-Qahtani"
   ],
 
   "$organizations": "Demo companies, suppliers, fleets and branch names: record data.",
@@ -41,7 +43,9 @@
     "Gulf Transport Co.", "Najd Fleet Services", "Al-Rajhi Real Estate", "Digital Agency Co.", "Jarir Bookstore",
     "Al-Faisal Trading Est.", "Najd Transport LLC", "Riyadh Logistics Co.", "Al-Mamlaka Logistics", "AutoFleet Solutions",
     "Riyadh Motors Group", "Saudi Express Delivery", "Eastern Province Cars", "Royal Auto Services", "Auto Review SA",
-    "Riyadh Main", "Riyadh North", "Jeddah Branch", "Dammam Branch"
+    "Riyadh Main", "Riyadh North", "Jeddah Branch", "Dammam Branch",
+    "Jeddah Parts Center", "Main Warehouse", "North Branch", "North Branch Store",
+    "Prince Sultan St, Riyadh", "King Fahd Road, Riyadh", "Tahlia Street, Jeddah"
   ],
 
   "$parts": "Catalogue part names, as the supplier lists them.",
@@ -57,12 +61,25 @@
     "@ahmed_cars", "@riyadh_driver", "@car_lover_sa", "@daily_commute", "@mech_enthusiast",
     "Great service at Salis Auto today!", "Quick oil change, reasonable price", "Waiting area could use some improvement",
     "Best detailing service in the city", "Had to wait longer than expected", "Friendly staff, clean facility",
-    "Salis Auto expanding to new locations", "Parts quality could be better"
+    "Salis Auto expanding to new locations", "Parts quality could be better",
+    "Great, I will come to pick it up then. Thank you!",
+    "We are finishing the brake work now. Should be ready by 5 PM today.",
+    "When will my car be ready?",
+    "Noted. Starting on brake pads now. ETA 2 hours.",
+    "Updated the estimate with revised parts cost.",
+    "Customer approved the additional brake work. Please proceed."
   ],
 
   "$identifiers": "Values a person types or copies exactly: the demo password, the app id, input-format examples.",
   "identifiers": [
     "Salis-Demo-2026", "com.salisauto.app", "company.com",
     "+966 5X XXX XXXX", "+966 5XX XXX XXXX", "+966 5x xxx xxxx"
+  ],
+
+  "$galleryIdentifiers": "Reference-gallery component names, kept Latin the way the pattern library names its own patterns (the NS7 supplement block maps them to themselves). They name the pattern on display; translating one would hide which component the gallery demonstrates.",
+  "galleryIdentifiers": [
+    "ActivityFeed", "AdvancedFilters", "CalendarView", "CardView", "EmptyStates",
+    "ExportCenter", "FormValidation", "ImportCenter", "KanbanView", "ListView",
+    "LoadingStates", "MapView", "MediaGallery", "TableView", "TimelineView"
   ]
 }

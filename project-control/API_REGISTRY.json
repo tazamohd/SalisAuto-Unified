@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 995,
-    "generated": 565,
-    "explicit": 430,
+    "endpoints": 917,
+    "generated": 577,
+    "explicit": 340,
     "unauthenticated": 23,
-    "withPermissionGuard": 927,
+    "withPermissionGuard": 842,
     "withOtherNamedGuard": 15,
     "idempotent": 15,
-    "withTests": 764
+    "withTests": 783
   },
   "collections": [
     {
@@ -44,6 +44,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": false
     },
     {
@@ -74,6 +75,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -105,6 +107,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -134,6 +137,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -156,6 +160,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -189,6 +194,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -223,6 +229,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -253,6 +260,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -280,6 +288,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -313,6 +322,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -340,6 +350,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -364,6 +375,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -385,6 +397,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -416,6 +429,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -442,6 +456,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -469,6 +484,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -498,6 +514,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -526,6 +543,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -556,6 +574,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -581,6 +600,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -606,6 +626,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -636,6 +657,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -665,6 +687,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -692,6 +715,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -716,6 +740,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -746,6 +771,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -773,6 +799,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -800,6 +827,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -828,6 +856,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -857,6 +886,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -884,6 +914,7 @@
         "dir": "desc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -909,6 +940,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -943,6 +975,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -976,6 +1009,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1010,6 +1044,7 @@
         "dir": "desc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1043,6 +1078,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1074,6 +1110,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1107,6 +1144,7 @@
         "dir": "desc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1137,6 +1175,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1170,6 +1209,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1199,6 +1239,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1227,6 +1268,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1257,6 +1299,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1285,6 +1328,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1309,6 +1353,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1342,6 +1387,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1378,6 +1424,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1410,6 +1457,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1445,6 +1493,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1476,6 +1525,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1504,6 +1554,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1530,6 +1581,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1557,6 +1609,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1586,6 +1639,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1617,6 +1671,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1647,6 +1702,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1680,6 +1736,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1713,6 +1770,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1746,6 +1804,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1778,6 +1837,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1810,6 +1870,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1839,6 +1900,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1873,6 +1935,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1900,6 +1963,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1924,6 +1988,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1952,6 +2017,7 @@
         "dir": "desc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -1981,6 +2047,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2010,6 +2077,7 @@
         "dir": "desc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2036,6 +2104,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2063,6 +2132,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2089,6 +2159,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2119,6 +2190,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2143,6 +2215,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2167,6 +2240,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2193,6 +2267,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2217,6 +2292,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2238,6 +2314,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2261,6 +2338,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2290,6 +2368,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2321,6 +2400,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2352,6 +2432,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2380,6 +2461,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2408,6 +2490,7 @@
         "dir": "desc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2434,6 +2517,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2462,6 +2546,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2496,6 +2581,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2519,6 +2605,7 @@
         "dir": "desc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2550,6 +2637,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2580,6 +2668,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2609,6 +2698,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2643,6 +2733,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2670,6 +2761,7 @@
         "dir": "desc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2699,6 +2791,112 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
+      "deletable": true
+    },
+    {
+      "key": "emergingTechnologies",
+      "path": "emerging-technologies",
+      "table": "emergingTechnologies",
+      "module": "ai",
+      "entity": "emerging_technology",
+      "search": [
+        "name",
+        "category"
+      ],
+      "sortable": [
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "integrationStatus"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "writable": false,
+      "bespoke": false,
+      "deletable": true
+    },
+    {
+      "key": "nextGenTechnologies",
+      "path": "next-gen-technologies",
+      "table": "nextGenTechnologies",
+      "module": "ai",
+      "entity": "next_gen_technology",
+      "search": [
+        "name",
+        "category"
+      ],
+      "sortable": [
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "integrationStatus"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "writable": false,
+      "bespoke": false,
+      "deletable": true
+    },
+    {
+      "key": "qualityControl",
+      "path": "quality-control",
+      "table": "qualityControl",
+      "module": "jobcards",
+      "entity": "quality_control",
+      "search": [
+        "status",
+        "notes"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "writable": false,
+      "bespoke": false,
+      "deletable": true
+    },
+    {
+      "key": "workflowBuilder",
+      "path": "workflow-builder",
+      "table": "workflowBuilder",
+      "module": "aiadmin",
+      "entity": "workflow_builder",
+      "search": [
+        "title"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2743,6 +2941,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2776,6 +2975,7 @@
         "dir": "asc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2806,6 +3006,7 @@
         "dir": "desc"
       },
       "writable": false,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2836,6 +3037,7 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2863,6 +3065,7 @@
         "dir": "asc"
       },
       "writable": true,
+      "bespoke": false,
       "deletable": true
     },
     {
@@ -2892,6 +3095,35 @@
         "dir": "desc"
       },
       "writable": true,
+      "bespoke": false,
+      "deletable": true
+    },
+    {
+      "key": "rbacMatrix",
+      "path": "admin/rbac-matrix",
+      "table": "rbacMatrix",
+      "module": "admin",
+      "entity": "rbac_matrix",
+      "search": [
+        "module",
+        "role"
+      ],
+      "sortable": [
+        "module",
+        "role",
+        "actions"
+      ],
+      "filterable": [
+        "module",
+        "role"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "module",
+        "dir": "asc"
+      },
+      "writable": true,
+      "bespoke": true,
       "deletable": true
     }
   ],
@@ -2976,34 +3208,6 @@
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-ACCOUNTING-COA-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/accounting/coa/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "accounting",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
     },
     {
       "id": "API-CHARTOFACCOUNTS-GETEXPORT",
@@ -3168,34 +3372,6 @@
       ]
     },
     {
-      "id": "API-GET-ACCOUNTING-EXPENSES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/accounting/expenses/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "accounting",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-POST-ACCOUNTING-EXPENSES-ID-PAY",
       "method": "POST",
       "path": "/api/v1/accounting/expenses/:id/pay",
@@ -3346,34 +3522,6 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-ACCOUNTING-JOURNAL-ENTRIES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/accounting/journal-entries/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "accounting",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
     },
     {
       "id": "API-JOURNALENTRIES-GETEXPORT",
@@ -3754,34 +3902,6 @@
       "tests": [
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/accounting/supplier-bills/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "accounting",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
     },
     {
       "id": "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
@@ -4192,34 +4312,6 @@
       ]
     },
     {
-      "id": "API-GET-ADMIN-DEPARTMENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/admin/departments/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "departments",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "departments",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
-    },
-    {
       "id": "API-DEPARTMENTS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/admin/departments/bulk-delete",
@@ -4329,6 +4421,168 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
       ]
+    },
+    {
+      "id": "API-GET-ADMIN-RBAC-MATRIX",
+      "method": "GET",
+      "path": "/api/v1/admin/rbac-matrix",
+      "source": "server/src/routes/rbac-matrix.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ADMIN-RBAC-MATRIX",
+      "method": "POST",
+      "path": "/api/v1/admin/rbac-matrix",
+      "source": "server/src/routes/rbac-matrix.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ADMIN-RBAC-MATRIX-MODULE",
+      "method": "GET",
+      "path": "/api/v1/admin/rbac-matrix/:module",
+      "source": "server/src/routes/rbac-matrix.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": []
+    },
+    {
+      "id": "API-DELETE-ADMIN-RBAC-MATRIX-MODULE-ROLE",
+      "method": "DELETE",
+      "path": "/api/v1/admin/rbac-matrix/:module/:role",
+      "source": "server/src/routes/rbac-matrix.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ADMIN-RBAC-MATRIX-MODULE-ROLE",
+      "method": "GET",
+      "path": "/api/v1/admin/rbac-matrix/:module/:role",
+      "source": "server/src/routes/rbac-matrix.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": []
+    },
+    {
+      "id": "API-PATCH-ADMIN-RBAC-MATRIX-MODULE-ROLE",
+      "method": "PATCH",
+      "path": "/api/v1/admin/rbac-matrix/:module/:role",
+      "source": "server/src/routes/rbac-matrix.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ADMIN-RBAC-MATRIX-BULK",
+      "method": "POST",
+      "path": "/api/v1/admin/rbac-matrix/bulk",
+      "source": "server/src/routes/rbac-matrix.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": []
     },
     {
       "id": "API-GET-ADMIN-STAFF",
@@ -4471,34 +4725,6 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-AI-AGENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/ai/agents/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "ai",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "ai",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-AI",
-      "tests": []
     },
     {
       "id": "API-AIAGENTS-GETEXPORT",
@@ -4974,34 +5200,6 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-AI-CONVERSATIONS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/ai/conversations/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "ai",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "ai",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-AI",
-      "tests": []
     },
     {
       "id": "API-CONVERSATIONS-GETEXPORT",
@@ -5633,6 +5831,7 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
       ]
@@ -5686,6 +5885,7 @@
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
@@ -5827,34 +6027,6 @@
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-APPOINTMENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/appointments/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "appointments",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "appointments",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
     },
     {
       "id": "API-POST-APPOINTMENTS-ID-JOB-CARD",
@@ -6156,34 +6328,6 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-APPROVALS-LINES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/approvals/lines/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "approvals",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "approvals",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-GOVERNANCE",
-      "tests": []
     },
     {
       "id": "API-APPROVALLINES-GETEXPORT",
@@ -6923,34 +7067,6 @@
       ]
     },
     {
-      "id": "API-GET-BANK-STATEMENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/bank-statements/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "accounting",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-POST-BANK-STATEMENTS-ID-MATCH",
       "method": "POST",
       "path": "/api/v1/bank-statements/:id/match",
@@ -7305,34 +7421,6 @@
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-BRANCHES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/branches/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "dashboard",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "dashboard",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
     },
     {
       "id": "API-BRANCHES-POSTBULK-UPDATE",
@@ -7855,34 +7943,6 @@
       ]
     },
     {
-      "id": "API-GET-CALL-LOGS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/call-logs/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "callcenter",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "callcenter",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-CRM",
-      "tests": []
-    },
-    {
       "id": "API-CALLLOGS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/call-logs/bulk-delete",
@@ -8192,34 +8252,6 @@
       ]
     },
     {
-      "id": "API-GET-CANNED-JOBS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/canned-jobs/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "estimates",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "estimates",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-GET-CANNED-JOBS-ID-LINES",
       "method": "GET",
       "path": "/api/v1/canned-jobs/:id/lines",
@@ -8421,7 +8453,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS"
+      ]
     },
     {
       "id": "API-COMPLIANCEOBLIGATIONS-GETID",
@@ -8464,7 +8498,9 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS"
+      ]
     },
     {
       "id": "API-COMPLIANCEOBLIGATIONS-PATCHID",
@@ -8507,35 +8543,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-GOVERNANCE",
-      "tests": []
-    },
-    {
-      "id": "API-GET-COMPLIANCE-OBLIGATIONS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/compliance/obligations/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "compliance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "compliance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS"
+      ]
     },
     {
       "id": "API-COMPLIANCEOBLIGATIONS-POSTBULK-DELETE",
@@ -8578,7 +8588,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS"
+      ]
     },
     {
       "id": "API-COMPLIANCEOBLIGATIONS-POSTBULK-UPDATE",
@@ -8621,7 +8633,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS"
+      ]
     },
     {
       "id": "API-COMPLIANCEOBLIGATIONS-GETEXPORT",
@@ -8664,7 +8678,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-GOVERNANCE",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-COMPLIANCE-REGISTERS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-COMPLIANCE-SUMMARY",
@@ -8919,34 +8935,6 @@
       },
       "idempotent": false,
       "audited": true,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
-      "id": "API-GET-CONTRACTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/contracts/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "accounting",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
       "capability": "CAP-ACCOUNTING",
       "tests": []
     },
@@ -9697,34 +9685,6 @@
       ]
     },
     {
-      "id": "API-GET-CRM-CAMPAIGNS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/crm/campaigns/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "crm",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "crm",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-CRM",
-      "tests": []
-    },
-    {
       "id": "API-POST-CRM-CAMPAIGNS-ID-SEND",
       "method": "POST",
       "path": "/api/v1/crm/campaigns/:id/send",
@@ -10123,34 +10083,6 @@
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-CRM-LEADS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/crm/leads/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "crm",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "crm",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-CRM",
-      "tests": []
     },
     {
       "id": "API-LEADS-POSTBULK-DELETE",
@@ -10700,34 +10632,6 @@
       ]
     },
     {
-      "id": "API-GET-CRM-OPPORTUNITIES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/crm/opportunities/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "crm",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "crm",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-CRM",
-      "tests": []
-    },
-    {
       "id": "API-OPPORTUNITIES-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/crm/opportunities/bulk-delete",
@@ -11164,34 +11068,6 @@
       ]
     },
     {
-      "id": "API-GET-CRM-SEGMENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/crm/segments/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "crm",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "crm",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-CRM",
-      "tests": []
-    },
-    {
       "id": "API-SEGMENTS-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/crm/segments/export",
@@ -11442,34 +11318,6 @@
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-CRM-TASKS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/crm/tasks/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "crm",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "crm",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-CRM",
-      "tests": []
     },
     {
       "id": "API-CRMTASKS-POSTBULK-DELETE",
@@ -12094,34 +11942,6 @@
       ]
     },
     {
-      "id": "API-GET-CUSTOMER-FEEDBACK-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/customer-feedback/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "crm",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "crm",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-CRM",
-      "tests": []
-    },
-    {
       "id": "API-FEEDBACK-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/customer-feedback/bulk-delete",
@@ -12297,6 +12117,7 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -12503,34 +12324,6 @@
         "TS-SERVER-TESTS-METRICS-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-CUSTOMERS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/customers/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "customers",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "customers",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-CUSTOMERS",
-      "tests": []
     },
     {
       "id": "API-POST-CUSTOMERS-ID-PORTAL-ACCESS",
@@ -12766,34 +12559,6 @@
       },
       "idempotent": false,
       "audited": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
-    },
-    {
-      "id": "API-GET-DASHBOARD-WIDGETS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/dashboard-widgets/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "dashboard",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "dashboard",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": []
     },
@@ -13315,34 +13080,6 @@
       ]
     },
     {
-      "id": "API-GET-DECLINED-JOBS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/declined-jobs/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "estimates",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "estimates",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-DECLINEDJOBS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/declined-jobs/bulk-delete",
@@ -13644,34 +13381,6 @@
       ]
     },
     {
-      "id": "API-GET-DELIVERY-SIGNOFFS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/delivery-signoffs/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-GET-DELIVERY-SIGNOFFS-ID-SIGNATURE",
       "method": "GET",
       "path": "/api/v1/delivery-signoffs/:id/signature",
@@ -13946,34 +13655,6 @@
       ]
     },
     {
-      "id": "API-GET-DIAGNOSTICS-COPIES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/diagnostics/copies/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-DIAGCOPIES-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/diagnostics/copies/export",
@@ -14122,34 +13803,6 @@
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-DIAGNOSTICS-DEVICES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/diagnostics/devices/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
     },
     {
       "id": "API-GET-DIAGNOSTICS-DEVICES-ID-READINGS",
@@ -14334,34 +13987,6 @@
       ]
     },
     {
-      "id": "API-GET-DIAGNOSTICS-FINDINGS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/diagnostics/findings/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-DIAGFINDINGS-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/diagnostics/findings/export",
@@ -14531,34 +14156,6 @@
       ]
     },
     {
-      "id": "API-GET-DIAGNOSTICS-LABOUR-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/diagnostics/labour/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-DIAGLABOUR-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/diagnostics/labour/export",
@@ -14662,34 +14259,6 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-DIAGNOSTICS-PARTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/diagnostics/parts/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
     },
     {
       "id": "API-DIAGPARTS-GETEXPORT",
@@ -14810,34 +14379,6 @@
       ]
     },
     {
-      "id": "API-GET-DIAGNOSTICS-READINGS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/diagnostics/readings/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-OBDREADINGS-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/diagnostics/readings/export",
@@ -14949,34 +14490,6 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-DIAGNOSTICS-STAGES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/diagnostics/stages/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
     },
     {
       "id": "API-DIAGSTAGES-GETEXPORT",
@@ -15226,34 +14739,6 @@
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-DOCUMENT-TEMPLATES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/document-templates/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "admin",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "admin",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
     },
     {
       "id": "API-DOCUMENTTEMPLATES-POSTBULK-DELETE",
@@ -15651,34 +15136,6 @@
       ]
     },
     {
-      "id": "API-GET-DOCUMENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/documents/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "admin",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "admin",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
-    },
-    {
       "id": "API-DOCUMENTS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/documents/bulk-delete",
@@ -15828,6 +15285,120 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-EMERGINGTECHNOLOGIES-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/emerging-technologies",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "purpose": "List the collection with search, sort, filter and pagination — emerging_technology.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "emerging_technology",
+      "table": "emergingTechnologies",
+      "search": [
+        "name",
+        "category"
+      ],
+      "sortable": [
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "integrationStatus"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-EMERGINGTECHNOLOGIES-GETID",
+      "method": "GET",
+      "path": "/api/v1/emerging-technologies/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "purpose": "Read one row by ULID or business code — emerging_technology.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "emerging_technology",
+      "table": "emergingTechnologies",
+      "search": [
+        "name",
+        "category"
+      ],
+      "sortable": [
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "integrationStatus"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-EMERGINGTECHNOLOGIES-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/emerging-technologies/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "purpose": "Export the filtered collection as a file — emerging_technology.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "emerging_technology",
+      "table": "emergingTechnologies",
+      "search": [
+        "name",
+        "category"
+      ],
+      "sortable": [
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "integrationStatus"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
       ]
     },
     {
@@ -16056,34 +15627,6 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-EMPLOYEES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/employees/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "hr",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "hr",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
     },
     {
       "id": "API-EMPLOYEES-POSTBULK-DELETE",
@@ -16434,34 +15977,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-ENVIRONMENT-WASTE-DISPOSALS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/environment/waste-disposals/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "compliance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "compliance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-GOVERNANCE",
-      "tests": []
-    },
-    {
       "id": "API-WASTEDISPOSALS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/environment/waste-disposals/bulk-delete",
@@ -16803,34 +16318,6 @@
       ]
     },
     {
-      "id": "API-GET-EQUIPMENT-WARRANTIES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/equipment-warranties/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "accounting",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-EQUIPMENTWARRANTIES-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/equipment-warranties/bulk-delete",
@@ -17051,34 +16538,6 @@
       "tests": [
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-ESTIMATE-VIDEOS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/estimate-videos/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "estimates",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "estimates",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
     },
     {
       "id": "API-ESTIMATEVIDEOS-GETEXPORT",
@@ -17915,34 +17374,6 @@
       ]
     },
     {
-      "id": "API-GET-FLEETS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/fleets/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "customers",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "customers",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-CUSTOMERS",
-      "tests": []
-    },
-    {
       "id": "API-POST-FLEETS-ID-RENEW",
       "method": "POST",
       "path": "/api/v1/fleets/:id/renew",
@@ -18323,34 +17754,6 @@
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-FRANCHISE-UNITS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/franchise/units/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "admin",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "admin",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
     },
     {
       "id": "API-FRANCHISEUNITS-POSTBULK-DELETE",
@@ -18757,34 +18160,6 @@
       ]
     },
     {
-      "id": "API-GET-INSPECTION-FINDINGS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/inspection-findings/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-POST-INSPECTION-FINDINGS-ID-MEDIA",
       "method": "POST",
       "path": "/api/v1/inspection-findings/:id/media",
@@ -19145,34 +18520,6 @@
       ]
     },
     {
-      "id": "API-GET-INSPECTION-MEDIA-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/inspection-media/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-GET-INSPECTION-MEDIA-ID-URL",
       "method": "GET",
       "path": "/api/v1/inspection-media/:id/url",
@@ -19393,34 +18740,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-INSURANCE-CASE-EVENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/insurance-case-events/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "insurance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-INSURANCECASEEVENTS-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/insurance-case-events/export",
@@ -19538,34 +18857,6 @@
       },
       "idempotent": false,
       "audited": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
-      "id": "API-GET-INSURANCE-CLAIM-SUPPLEMENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/insurance-claim-supplements/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "insurance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
       "capability": "CAP-ACCOUNTING",
       "tests": []
     },
@@ -19872,34 +19163,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-INSURANCE-CLAIMS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/insurance-claims/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "insurance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-POST-INSURANCE-CLAIMS-ID-PAY",
       "method": "POST",
       "path": "/api/v1/insurance-claims/:id/pay",
@@ -20127,34 +19390,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-INSURANCE-INCIDENT-PARTIES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/insurance-incident-parties/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "insurance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-INSURANCEINCIDENTPARTIES-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/insurance-incident-parties/export",
@@ -20376,34 +19611,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-INSURANCE-INCIDENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/insurance-incidents/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "insurance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-POST-INSURANCE-INCIDENTS-ID-PARTIES",
       "method": "POST",
       "path": "/api/v1/insurance-incidents/:id/parties",
@@ -20574,34 +19781,6 @@
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-INSURANCE-POLICIES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/insurance-policies/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "insurance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
     },
     {
       "id": "API-INSURANCEPOLICIES-GETEXPORT",
@@ -20872,34 +20051,6 @@
       ]
     },
     {
-      "id": "API-GET-INSURANCE-PROVIDERS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/insurance-providers/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "insurance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-INSURANCEPROVIDERS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/insurance-providers/bulk-delete",
@@ -21115,34 +20266,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-INSURANCE-REPAIR-AUTHORIZATIONS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/insurance-repair-authorizations/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "insurance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-INSURANCEREPAIRAUTHORIZATIONS-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/insurance-repair-authorizations/export",
@@ -21320,36 +20443,6 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-GET-INTEGRATIONS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/integrations/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "settings",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "settings",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
       ]
     },
     {
@@ -21559,34 +20652,6 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-INTEGRATIONS-OEM-TOOLS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/integrations/oem-tools/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "settings",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "settings",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
     },
     {
       "id": "API-OEMTOOLS-GETEXPORT",
@@ -21858,34 +20923,6 @@
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-INVENTORY-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/inventory/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "inventory",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "inventory",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-INVENTORY",
-      "tests": []
     },
     {
       "id": "API-POST-INVENTORY-ID-MOVEMENT",
@@ -22248,34 +21285,6 @@
       "tests": [
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-INVOICE-LINES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/invoice-lines/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "invoices",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "invoices",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-BILLING",
-      "tests": []
     },
     {
       "id": "API-INVOICELINES-GETEXPORT",
@@ -22695,34 +21704,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-INVOICES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/invoices/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "invoices",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "invoices",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-BILLING",
-      "tests": []
-    },
-    {
       "id": "API-POST-INVOICES-ID-ISSUE",
       "method": "POST",
       "path": "/api/v1/invoices/:id/issue",
@@ -22832,7 +21813,8 @@
       "validates": false,
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
       ]
     },
     {
@@ -22871,6 +21853,7 @@
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
@@ -23625,34 +22608,6 @@
       ]
     },
     {
-      "id": "API-GET-KB-DTC-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/kb/dtc/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-DTCCODES-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/kb/dtc/export",
@@ -23775,34 +22730,6 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-KB-PROCEDURES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/kb/procedures/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
     },
     {
       "id": "API-KBPROCEDURES-GETEXPORT",
@@ -24092,34 +23019,6 @@
       ]
     },
     {
-      "id": "API-GET-LEAVE-REQUESTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/leave-requests/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "hr",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "hr",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
-    },
-    {
       "id": "API-POST-LEAVE-REQUESTS-ID-REJECT",
       "method": "POST",
       "path": "/api/v1/leave-requests/:id/reject",
@@ -24356,34 +23255,6 @@
       ]
     },
     {
-      "id": "API-GET-LOAN-CONTRACTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/loan-contracts/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "insurance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-LOANCONTRACTS-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/loan-contracts/export",
@@ -24505,34 +23376,6 @@
       ]
     },
     {
-      "id": "API-GET-LOAN-REPAYMENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/loan-repayments/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "insurance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "insurance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-LOANREPAYMENTS-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/loan-repayments/export",
@@ -24600,6 +23443,120 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-NEXTGENTECHNOLOGIES-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/next-gen-technologies",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "purpose": "List the collection with search, sort, filter and pagination — next_gen_technology.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "next_gen_technology",
+      "table": "nextGenTechnologies",
+      "search": [
+        "name",
+        "category"
+      ],
+      "sortable": [
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "integrationStatus"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-NEXTGENTECHNOLOGIES-GETID",
+      "method": "GET",
+      "path": "/api/v1/next-gen-technologies/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "purpose": "Read one row by ULID or business code — next_gen_technology.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "next_gen_technology",
+      "table": "nextGenTechnologies",
+      "search": [
+        "name",
+        "category"
+      ],
+      "sortable": [
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "integrationStatus"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-NEXTGENTECHNOLOGIES-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/next-gen-technologies/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "ai",
+      "purpose": "Export the filtered collection as a file — next_gen_technology.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "ai",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "next_gen_technology",
+      "table": "nextGenTechnologies",
+      "search": [
+        "name",
+        "category"
+      ],
+      "sortable": [
+        "name",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "integrationStatus"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
       ]
     },
     {
@@ -24854,34 +23811,6 @@
       "tests": [
         "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-NOTIFICATIONS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/notifications/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "dashboard",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "dashboard",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
     },
     {
       "id": "API-NOTIFICATIONS-POSTBULK-DELETE",
@@ -25498,34 +24427,6 @@
       ]
     },
     {
-      "id": "API-GET-PARTS-NETWORK-MEMBERS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/parts-network/members/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "network",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "network",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
-    },
-    {
       "id": "API-PARTSNETWORKMEMBERS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/parts-network/members/bulk-delete",
@@ -25908,34 +24809,6 @@
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-PARTS-NETWORK-ORDERS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/parts-network/orders/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "network",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "network",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
     },
     {
       "id": "API-PARTSNETWORKORDERS-POSTBULK-DELETE",
@@ -26349,34 +25222,6 @@
       ]
     },
     {
-      "id": "API-GET-PARTS-NETWORK-QUOTATIONS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/parts-network/quotations/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "network",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "network",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
-    },
-    {
       "id": "API-PARTSNETWORKQUOTATIONS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/parts-network/quotations/bulk-delete",
@@ -26766,34 +25611,6 @@
       ]
     },
     {
-      "id": "API-GET-PARTS-NETWORK-REQUESTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/parts-network/requests/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "network",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "network",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": []
-    },
-    {
       "id": "API-PARTSNETWORKREQUESTS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/parts-network/requests/bulk-delete",
@@ -27018,34 +25835,6 @@
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-PAYMENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/payments/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "payments",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "payments",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-BILLING",
-      "tests": []
     },
     {
       "id": "API-INVOICEPAYMENTS-GETEXPORT",
@@ -27306,34 +26095,6 @@
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-PAYROLL-LINES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/payroll/lines/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "hr",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "hr",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
     },
     {
       "id": "API-PAYROLLLINES-POSTBULK-DELETE",
@@ -27656,34 +26417,6 @@
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-PAYROLL-RUNS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/payroll/runs/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "hr",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "hr",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
     },
     {
       "id": "API-POST-PAYROLL-RUNS-ID-POST",
@@ -28074,34 +26807,6 @@
       ]
     },
     {
-      "id": "API-GET-PERFORMANCE-REVIEWS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/performance-reviews/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "performance",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "performance",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
-    },
-    {
       "id": "API-POST-PERFORMANCE-REVIEWS-ID-SUBMIT",
       "method": "POST",
       "path": "/api/v1/performance-reviews/:id/submit",
@@ -28462,34 +27167,6 @@
       },
       "idempotent": false,
       "audited": true,
-      "capability": "CAP-HR",
-      "tests": []
-    },
-    {
-      "id": "API-GET-PERFORMANCE-CRITERIA-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/performance/criteria/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "hr",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "hr",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
       "capability": "CAP-HR",
       "tests": []
     },
@@ -29265,6 +27942,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -29299,6 +27977,7 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
     },
@@ -29344,7 +28023,8 @@
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {
@@ -29375,7 +28055,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {
@@ -29415,36 +28096,9 @@
       "tests": [
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-PROCUREMENT-PURCHASE-ORDERS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/procurement/purchase-orders/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "procurement",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "procurement",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PROCUREMENT",
-      "tests": []
     },
     {
       "id": "API-GET-PROCUREMENT-PURCHASE-ORDERS-ID-LINES",
@@ -29475,6 +28129,7 @@
       "tests": [
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
@@ -29509,6 +28164,8 @@
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
     },
@@ -29554,7 +28211,8 @@
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {
@@ -29718,6 +28376,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -29750,7 +28409,8 @@
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {
@@ -29795,6 +28455,7 @@
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -29826,7 +28487,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {
@@ -29864,36 +28526,9 @@
       "validates": true,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-PROCUREMENT-REQUISITIONS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/procurement/requisitions/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "procurement",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "procurement",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PROCUREMENT",
-      "tests": []
     },
     {
       "id": "API-GET-PROCUREMENT-REQUISITIONS-ID-LINES",
@@ -29984,7 +28619,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {
@@ -30029,6 +28665,7 @@
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -30071,7 +28708,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {
@@ -30115,6 +28753,7 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
@@ -30242,34 +28881,6 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-PROCUREMENT-SUPPLIERS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/procurement/suppliers/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "procurement",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "procurement",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PROCUREMENT",
-      "tests": []
     },
     {
       "id": "API-SUPPLIERS-POSTBULK-DELETE",
@@ -30645,6 +29256,117 @@
       ]
     },
     {
+      "id": "API-QUALITYCONTROL-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/quality-control",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "jobcards",
+      "purpose": "List the collection with search, sort, filter and pagination — quality_control.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "quality_control",
+      "table": "qualityControl",
+      "search": [
+        "status",
+        "notes"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-QUALITYCONTROL-GETID",
+      "method": "GET",
+      "path": "/api/v1/quality-control/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "jobcards",
+      "purpose": "Read one row by ULID or business code — quality_control.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "quality_control",
+      "table": "qualityControl",
+      "search": [
+        "status",
+        "notes"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-QUALITYCONTROL-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/quality-control/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "jobcards",
+      "purpose": "Export the filtered collection as a file — quality_control.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "jobcards",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "quality_control",
+      "table": "qualityControl",
+      "search": [
+        "status",
+        "notes"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
+      ]
+    },
+    {
       "id": "API-CALIBRATIONEQUIPMENT-GET-LIST",
       "method": "GET",
       "path": "/api/v1/quality/calibration/equipment",
@@ -30855,34 +29577,6 @@
       },
       "idempotent": false,
       "audited": true,
-      "capability": "CAP-GOVERNANCE",
-      "tests": []
-    },
-    {
-      "id": "API-GET-QUALITY-CALIBRATION-EQUIPMENT-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/quality/calibration/equipment/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "quality",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "quality",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
       "capability": "CAP-GOVERNANCE",
       "tests": []
     },
@@ -31208,34 +29902,6 @@
       },
       "idempotent": false,
       "audited": true,
-      "capability": "CAP-GOVERNANCE",
-      "tests": []
-    },
-    {
-      "id": "API-GET-QUALITY-CALIBRATION-RECORDS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/quality/calibration/records/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "quality",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "quality",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
       "capability": "CAP-GOVERNANCE",
       "tests": []
     },
@@ -31606,34 +30272,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-QUALITY-NONCONFORMITIES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/quality/nonconformities/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "quality",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "quality",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-GOVERNANCE",
-      "tests": []
-    },
-    {
       "id": "API-QUALITYNONCONFORMITIES-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/quality/nonconformities/bulk-delete",
@@ -31943,34 +30581,6 @@
       ]
     },
     {
-      "id": "API-GET-RECEIPTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/receipts/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "payments",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "payments",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-BILLING",
-      "tests": []
-    },
-    {
       "id": "API-RECEIPTS-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/receipts/export",
@@ -32210,34 +30820,6 @@
       "tests": [
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-REORDER-RULES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/reorder-rules/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "inventory",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "inventory",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-INVENTORY",
-      "tests": []
     },
     {
       "id": "API-REORDERRULES-POSTBULK-DELETE",
@@ -32660,34 +31242,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-SAFETY-INCIDENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/safety/incidents/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "safety",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "safety",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-GOVERNANCE",
-      "tests": []
-    },
-    {
       "id": "API-SAFETYINCIDENTS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/safety/incidents/bulk-delete",
@@ -33047,34 +31601,6 @@
       ]
     },
     {
-      "id": "API-GET-SALES-PLAYBOOK-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/sales-playbook/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "crm",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "crm",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-CRM",
-      "tests": []
-    },
-    {
       "id": "API-SALESPLAYBOOKENTRIES-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/sales-playbook/bulk-delete",
@@ -33377,34 +31903,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-SAVED-REPORTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/saved-reports/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "accounting",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "accounting",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-ACCOUNTING",
-      "tests": []
-    },
-    {
       "id": "API-SAVEDREPORTS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/saved-reports/bulk-delete",
@@ -33605,34 +32103,6 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-SERVICES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/services/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
     },
     {
       "id": "API-SERVICES-GETEXPORT",
@@ -33877,34 +32347,6 @@
       "tests": [
         "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-STAFF-SCHEDULES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/staff-schedules/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "technicians",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "technicians",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
     },
     {
       "id": "API-STAFFSCHEDULES-POSTBULK-DELETE",
@@ -34164,34 +32606,6 @@
       },
       "idempotent": false,
       "audited": false,
-      "capability": "CAP-CRM",
-      "tests": []
-    },
-    {
-      "id": "API-GET-SUPPORT-TICKETS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/support-tickets/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "callcenter",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "callcenter",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
       "capability": "CAP-CRM",
       "tests": []
     },
@@ -34556,34 +32970,6 @@
       ]
     },
     {
-      "id": "API-GET-TECHNICIANS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/technicians/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "technicians",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "technicians",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
-    },
-    {
       "id": "API-TECHNICIANS-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/technicians/export",
@@ -34883,34 +33269,6 @@
       "tests": [
         "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-TIME-CLOCK-ENTRIES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/time-clock/entries/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "timeclock",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "timeclock",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
     },
     {
       "id": "API-POST-TIME-CLOCK-ENTRIES-ID-VOID",
@@ -35276,34 +33634,6 @@
       ]
     },
     {
-      "id": "API-GET-TIMESHEETS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/timesheets/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "hr",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "hr",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
-    },
-    {
       "id": "API-TIMESHEETS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/timesheets/bulk-delete",
@@ -35601,34 +33931,6 @@
       },
       "idempotent": false,
       "audited": true,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
-      "id": "API-GET-TOWING-PROVIDERS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/towing/providers/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
       "capability": "CAP-WORKSHOP",
       "tests": []
     },
@@ -35969,34 +34271,6 @@
       "tests": [
         "TS-SERVER-TESTS-TOWING-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-TOWING-REQUESTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/towing/requests/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
     },
     {
       "id": "API-TOWREQUESTS-POSTBULK-DELETE",
@@ -36385,34 +34659,6 @@
       "tests": []
     },
     {
-      "id": "API-GET-TOWING-TRUCKS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/towing/trucks/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": []
-    },
-    {
       "id": "API-TOWTRUCKS-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/towing/trucks/bulk-delete",
@@ -36747,34 +34993,6 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-TRAINING-COURSES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/training/courses/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "hr",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "hr",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
     },
     {
       "id": "API-TRAININGCOURSES-POSTBULK-DELETE",
@@ -37122,34 +35340,6 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-TRAINING-ENROLMENTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/training/enrolments/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "hr",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "hr",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
     },
     {
       "id": "API-TRAININGENROLMENTS-POSTBULK-DELETE",
@@ -37552,34 +35742,6 @@
       ]
     },
     {
-      "id": "API-GET-VEHICLES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/vehicles/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "vehicles",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "vehicles",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-VEHICLES",
-      "tests": []
-    },
-    {
       "id": "API-VEHICLES-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/vehicles/bulk-delete",
@@ -37851,34 +36013,6 @@
       "tests": [
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-VIN-DECODES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/vin/decodes/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "vehicles",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "vehicles",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-VEHICLES",
-      "tests": []
     },
     {
       "id": "API-POST-VIN-DECODES-ID-SAVE-TO-VEHICLE",
@@ -38195,34 +36329,6 @@
       ]
     },
     {
-      "id": "API-GET-WAREHOUSE-ZONES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/warehouse-zones/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "inventory",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "inventory",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-INVENTORY",
-      "tests": []
-    },
-    {
       "id": "API-WAREHOUSEZONES-POSTBULK-DELETE",
       "method": "POST",
       "path": "/api/v1/warehouse-zones/bulk-delete",
@@ -38397,6 +36503,110 @@
       ]
     },
     {
+      "id": "API-WORKFLOWBUILDER-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/workflow-builder",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "aiadmin",
+      "purpose": "List the collection with search, sort, filter and pagination — workflow_builder.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "aiadmin",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_builder",
+      "table": "workflowBuilder",
+      "search": [
+        "title"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWBUILDER-GETID",
+      "method": "GET",
+      "path": "/api/v1/workflow-builder/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "aiadmin",
+      "purpose": "Read one row by ULID or business code — workflow_builder.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "aiadmin",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_builder",
+      "table": "workflowBuilder",
+      "search": [
+        "title"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-WORKFLOWBUILDER-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/workflow-builder/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "aiadmin",
+      "purpose": "Export the filtered collection as a file — workflow_builder.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "aiadmin",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_builder",
+      "table": "workflowBuilder",
+      "search": [
+        "title"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
       "id": "API-WORKSHOPTOOLCHECKOUTS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/workshop-tool-checkouts",
@@ -38469,34 +36679,6 @@
       },
       "idempotent": false,
       "audited": false,
-      "capability": "CAP-INVENTORY",
-      "tests": []
-    },
-    {
-      "id": "API-GET-WORKSHOP-TOOL-CHECKOUTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/workshop-tool-checkouts/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "inventory",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "inventory",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
       "capability": "CAP-INVENTORY",
       "tests": []
     },
@@ -38794,34 +36976,6 @@
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS"
       ]
-    },
-    {
-      "id": "API-GET-WORKSHOP-TOOLS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/workshop-tools/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "inventory",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "inventory",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-INVENTORY",
-      "tests": []
     },
     {
       "id": "API-POST-WORKSHOP-TOOLS-ID-RETURN",

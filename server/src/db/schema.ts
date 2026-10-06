@@ -4892,3 +4892,55 @@ export const rbacMatrix = pgTable(
 )
 
 /* ── end RBAC matrix ── */
+
+// ── BLK-013 wave 2 · pack AH1: no-backend screens ──
+
+/** Emerging Technologies — blockchain history, drone inspection, quantum pricing,
+ *  and other innovation modules tracked from concept to fully integrated. */
+export const emergingTechnologies = pgTable('emerging_technologies', {
+  ...tenant,
+  name: varchar('name', { length: 200 }).notNull(),
+  nameAr: varchar('name_ar', { length: 200 }),
+  category: varchar('category', { length: 64 }),
+  status: varchar('status', { length: 32 }).notNull().default('concept'),
+  recordCount: integer('record_count').notNull().default(0),
+  integrationStatus: varchar('integration_status', { length: 32 }).notNull().default('planning'),
+}, (t) => ({ byOrg: index('emerging_technologies_org_idx').on(t.orgId, t.branchId) }))
+
+/** NextGen Technologies — neural diagnostics, metaverse showroom, drone fleet,
+ *  quantum encryption, and other pipeline innovations. */
+export const nextGenTechnologies = pgTable('next_gen_technologies', {
+  ...tenant,
+  name: varchar('name', { length: 200 }).notNull(),
+  nameAr: varchar('name_ar', { length: 200 }),
+  category: varchar('category', { length: 64 }),
+  status: varchar('status', { length: 32 }).notNull().default('concept'),
+  recordCount: integer('record_count').notNull().default(0),
+  integrationStatus: varchar('integration_status', { length: 32 }).notNull().default('planning'),
+}, (t) => ({ byOrg: index('next_gen_technologies_org_idx').on(t.orgId, t.branchId) }))
+
+/** Quality Control — final inspection process before vehicle delivery.
+ *  One row per job card at QC stage, recording pass/fail and inspector. */
+export const qualityControl = pgTable('quality_control', {
+  ...tenant,
+  jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+  status: varchar('status', { length: 32 }).notNull().default('pending'),
+  passed: boolean('passed').notNull().default(false),
+  inspectedBy: varchar('inspected_by', { length: ULID_LENGTH }),
+  inspectedAt: timestamp('inspected_at', { withTimezone: true }),
+  notes: text('notes'),
+}, (t) => ({ byOrg: index('quality_control_org_idx').on(t.orgId, t.branchId) }))
+
+/** Workflow Builder — visual workflow designer definitions.
+ *  One row per workflow (Job Card Lifecycle, Invoice Approval, etc.). */
+export const workflowBuilder = pgTable('workflow_builder', {
+  ...tenant,
+  title: varchar('title', { length: 200 }).notNull(),
+  nameAr: varchar('name_ar', { length: 200 }),
+  description: text('description'),
+  steps: jsonb('steps').notNull().default(sql`'[]'::jsonb`),
+  status: varchar('status', { length: 32 }).notNull().default('draft'),
+  runCount: integer('run_count').notNull().default(0),
+}, (t) => ({ byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId) }))
+
+/* ── end pack AH1 ── */

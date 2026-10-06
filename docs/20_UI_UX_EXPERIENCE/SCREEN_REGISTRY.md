@@ -20,29 +20,29 @@
 | Reference-only | 28 | 435 |
 | Rendered | 435 | 435 |
 | Placeholder | 0 | 435 |
-| Data-backed (live API) | 302 | 435 |
+| Data-backed (live API) | 306 | 435 |
 | Mock-only (design fixtures) | 0 | 435 |
-| No backend collection yet | 4 | 435 |
+| No backend collection yet | 0 | 435 |
 | End-to-end covered | 435 | 435 |
 | Content-asserted (not just routed) | 435 | 435 |
-| Has a loading state | 306 | 435 |
-| Has an error state | 300 | 435 |
-| Has an empty state | 310 | 435 |
-| Arabic verified | 407 | 435 |
+| Has a loading state | 310 | 435 |
+| Has an error state | 304 | 435 |
+| Has an empty state | 311 | 435 |
+| Arabic verified | 435 | 435 |
 | RTL hazards | 0 | — |
 | Tablet verified | 435 | 435 |
 | Golden paths passing | 23 of 23 | — |
 
 ## The gap this table is really showing
 
-Every screen renders and every screen has an end-to-end assertion on its content. But **4 of 435 product screens are not yet connected to the API** (4 with no backend collection, 0 on design fixtures), and only 435 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
+Every screen renders and every screen has an end-to-end assertion on its content. But **0 of 435 product screens are not yet connected to the API** (0 with no backend collection, 0 on design fixtures), and only 435 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
 
 ## By surface
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 30 | 2 | 0 |
-| app | 312 | 277 | 85 |
+| app | 312 | 281 | 85 |
 | call-center | 2 | 2 | 2 |
 | customer-app | 11 | 10 | 0 |
 | portal | 9 | 9 | 4 |
@@ -55,7 +55,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Capability | Screens | Data-backed | Loading | Error | Empty | Arabic verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | 46 | 44 | 44 | 44 | 44 | 46 |
+| CAP-WORKSHOP | 46 | 45 | 45 | 45 | 45 | 46 |
 | CAP-CUSTOMERS | 4 | 4 | 4 | 4 | 4 | 4 |
 | CAP-VEHICLES | 17 | 12 | 12 | 12 | 12 | 17 |
 | CAP-INVENTORY | 11 | 11 | 11 | 11 | 11 | 11 |
@@ -67,8 +67,8 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-REPORTING | 17 | 17 | 17 | 17 | 17 | 17 |
 | CAP-GOVERNANCE | 7 | 7 | 7 | 7 | 7 | 7 |
 | CAP-PORTALS | 49 | 46 | 47 | 47 | 47 | 49 |
-| CAP-AI | 22 | 10 | 10 | 10 | 15 | 22 |
-| CAP-PLATFORM | 151 | 49 | 55 | 49 | 56 | 123 |
+| CAP-AI | 22 | 13 | 13 | 13 | 15 | 22 |
+| CAP-PLATFORM | 151 | 49 | 55 | 49 | 56 | 151 |
 | CAP-IDENTITY | 0 | 0 | 0 | 0 | 0 | 0 |
 | CAP-WEBSITE | 0 | 0 | 0 | 0 | 0 | 0 |
 | CAP-CUSTOMERAPP | 0 | 0 | 0 | 0 | 0 | 0 |

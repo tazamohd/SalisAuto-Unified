@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 484,
-    "cases": 4900,
+    "suites": 488,
+    "cases": 4952,
     "byKind": {
       "INVENTORY_INTEGRITY": 279,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 310,
-      "SECURITY": 276,
-      "UNIT_OR_API": 3431,
+      "SECURITY": 301,
+      "UNIT_OR_API": 3458,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -5212,6 +5212,23 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-REFERENCE-ARABIC-TEST-TSX",
+      "file": "app/tests/component/reference-arabic.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "reference gallery arabic verification"
+      ],
+      "cases": [
+        "${name}: no untranslated t() key and no English left in Arabic mode"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-REFERRAL-PROGRAM-TEST-TSX",
       "file": "app/tests/component/referral-program.test.tsx",
       "kind": "UNIT_OR_API",
@@ -5252,6 +5269,36 @@
       "touches": [],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-REGISTERS-AH1-TEST-TSX",
+      "file": "app/tests/component/registers-ah1.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EmergingTechnologies",
+        "NextGenTechnologies",
+        "QualityControl",
+        "WorkflowBuilder",
+        "AH1 registers in arabic"
+      ],
+      "cases": [
+        "empty register: the honest empty state, never the retired gap copy",
+        "lists the served rows with their status and record count",
+        "empty register: the honest empty state, never the retired gap copy",
+        "lists the served rows",
+        "empty register: the honest empty state, never the retired gap copy",
+        "lists inspections with their outcome",
+        "empty register: the honest empty state, never the retired gap copy",
+        "lists the defined workflows with their status and run count",
+        "arabic: the empty states render translated, with no English left",
+        "arabic: served rows keep their translated chrome in Arabic mode"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -13654,6 +13701,31 @@
           "method": "GET",
           "path": "/contracts/summary",
           "norm": "contracts/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/compliance/obligations?pageSize=200",
+          "norm": "compliance/obligations"
+        },
+        {
+          "method": "POST",
+          "path": "/compliance/obligations",
+          "norm": "compliance/obligations"
+        },
+        {
+          "method": "POST",
+          "path": "/quality/calibration/records",
+          "norm": "quality/calibration/records"
+        },
+        {
+          "method": "GET",
+          "path": "/quality/calibration/equipment",
+          "norm": "quality/calibration/equipment"
+        },
+        {
+          "method": null,
+          "path": "/compliance/obligations/${id}",
+          "norm": "compliance/obligations/*"
         }
       ],
       "touchesRoles": [
@@ -15177,6 +15249,11 @@
           "method": "GET",
           "path": "/appointments/${appointment._id}",
           "norm": "appointments/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
         }
       ],
       "touchesRoles": [
@@ -18595,6 +18672,11 @@
           "method": null,
           "path": "/insurance-claims/${c._id}",
           "norm": "insurance-claims/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/invoices/${id}/payments",
+          "norm": "invoices/*/payments"
         }
       ],
       "touchesRoles": [
@@ -20545,7 +20627,58 @@
         "refuses a role without procurement access and serves one with it"
       ],
       "caseCount": 11,
-      "touches": [],
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/requisitions/REQ-0001",
+          "norm": "procurement/requisitions/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/PO-0001",
+          "norm": "procurement/purchase-orders/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/PO-0001/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/requisitions",
+          "norm": "procurement/requisitions"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/requisitions/${id}/submit",
+          "norm": "procurement/requisitions/*/submit"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/requisitions/${id}/approve",
+          "norm": "procurement/requisitions/*/approve"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/${id}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/${id}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/suppliers?pageSize=50",
+          "norm": "procurement/suppliers"
+        }
+      ],
       "touchesRoles": [
         "owner",
         "procurement",
@@ -20713,6 +20846,98 @@
       "caseCount": 4,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS",
+      "file": "server/tests/rbac-matrix-enforcement.test.ts",
+      "kind": "SECURITY",
+      "surface": "server",
+      "describes": [
+        "static PERMS remains the canonical fallback",
+        "DB cells override static PERMS in both directions",
+        "cache invalidation and soft-delete",
+        "cross-tenant isolation",
+        "the matrix editor stays on static PERMS",
+        "matrix writes are validated and audited",
+        "requirePermission and approvals read the effective matrix"
+      ],
+      "cases": [
+        "aliases DEFAULT_PERMS to PERMS rather than copying the table",
+        "falls back to static PERMS when the org has no matrix rows",
+        "authorizes a principal with no resolved matrix exactly as static PERMS",
+        "denies over HTTP an action static PERMS would have allowed",
+        "grants over HTTP an action static PERMS would have denied",
+        "applies a cell only to the module/role it names",
+        "applies a create on the next request (cache invalidated)",
+        "applies an update on the next request",
+        "does not authorize a soft-deleted cell",
+        "ignores soft-deleted rows at the provider, not just in the UI",
+        "does not apply another org\\'s matrix cells",
+        "keeps a grant written for org B out of org A",
+        "lets a read-only manager view the matrix but not write it",
+        "refuses a role with no static admin grant",
+        "cannot be widened into the editor by a matrix override",
+        "cannot lock the owner out of the editor by denying admin in the DB",
+        "requireStaticPermission ignores a principal.permissionMatrix override",
+        "rejects an unknown module",
+        "rejects an unknown role",
+        "rejects actions outside the vcedax alphabet",
+        "rejects a duplicate active cell",
+        "writes an audit row for every matrix mutation",
+        "denies via an overlay the static table would have allowed",
+        "allows via an overlay the static table would have denied",
+        "refuses approval when the overlay drops the `a` grant"
+      ],
+      "caseCount": 25,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/rbac-matrix",
+          "norm": "admin/rbac-matrix"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/rbac-matrix/customers/supplier",
+          "norm": "admin/rbac-matrix/customers/supplier"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/rbac-matrix/customers/accountant",
+          "norm": "admin/rbac-matrix/customers/accountant"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/rbac-matrix",
+          "norm": "admin/rbac-matrix"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/rbac-matrix/admin/owner",
+          "norm": "admin/rbac-matrix/admin/owner"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/rbac-matrix/vehicles/supplier",
+          "norm": "admin/rbac-matrix/vehicles/supplier"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/rbac-matrix/vehicles/supplier",
+          "norm": "admin/rbac-matrix/vehicles/supplier"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "supplier",
+        "manager",
+        "technician"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-RBAC-PARITY-TEST-TS",
@@ -20909,6 +21134,132 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
+      "file": "server/tests/registers-ah1.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "emerging technologies (F-202)",
+        "next-gen technologies (F-203)",
+        "quality control (F-045)",
+        "workflow builder (D-WorkflowBuilder)"
+      ],
+      "cases": [
+        "lists the rows the register holds, and nothing from another org",
+        "resolves one row by ULID",
+        "answers 404 for another organization’s id, never its row",
+        "refuses roles with no ai grant, and takes no writes",
+        "serves search, filter and export over the register",
+        "lists the rows the register holds",
+        "resolves one row by ULID",
+        "refuses roles with no ai grant, and takes no writes",
+        "lists inspections with their outcome, served by the API",
+        "is visible to the workshop roles that hold jobcards view, and to no customer",
+        "keeps another organization’s inspections out of the list and the detail read",
+        "takes no writes through the generic router",
+        "lists the defined workflows",
+        "serves /workflow-builder to the aiadmin roles and refuses the rest",
+        "takes no writes through the generic router"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": null,
+          "path": "/emerging-technologies",
+          "norm": "emerging-technologies"
+        },
+        {
+          "method": null,
+          "path": "/next-gen-technologies",
+          "norm": "next-gen-technologies"
+        },
+        {
+          "method": null,
+          "path": "/quality-control",
+          "norm": "quality-control"
+        },
+        {
+          "method": null,
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "GET",
+          "path": "/emerging-technologies",
+          "norm": "emerging-technologies"
+        },
+        {
+          "method": "GET",
+          "path": "/emerging-technologies/${row!._id}",
+          "norm": "emerging-technologies/*"
+        },
+        {
+          "method": "POST",
+          "path": "/emerging-technologies",
+          "norm": "emerging-technologies"
+        },
+        {
+          "method": "GET",
+          "path": "/emerging-technologies/export",
+          "norm": "emerging-technologies/export"
+        },
+        {
+          "method": "GET",
+          "path": "/next-gen-technologies",
+          "norm": "next-gen-technologies"
+        },
+        {
+          "method": "GET",
+          "path": "/next-gen-technologies/${list.rows[0]!._id}",
+          "norm": "next-gen-technologies/*"
+        },
+        {
+          "method": "POST",
+          "path": "/next-gen-technologies",
+          "norm": "next-gen-technologies"
+        },
+        {
+          "method": "GET",
+          "path": "/quality-control",
+          "norm": "quality-control"
+        },
+        {
+          "method": "GET",
+          "path": "/quality-control/${foreignId}",
+          "norm": "quality-control/*"
+        },
+        {
+          "method": "POST",
+          "path": "/quality-control",
+          "norm": "quality-control"
+        },
+        {
+          "method": "GET",
+          "path": "/workflows",
+          "norm": "workflows"
+        },
+        {
+          "method": "GET",
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "POST",
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer",
+        "technician",
+        "qc",
+        "hr",
+        "manager",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-REGISTRY-SEARCH-PAGING-TEST-TS",
       "file": "server/tests/registry-search-paging.test.ts",
       "kind": "UNIT_OR_API",
@@ -21096,6 +21447,11 @@
           "method": "GET",
           "path": "/procurement/purchase-orders/PO-0001/lines",
           "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/PO-0001/receive",
+          "norm": "procurement/purchase-orders/*/receive"
         }
       ],
       "touchesRoles": [
@@ -23186,12 +23542,13 @@
         "WRITERS covers exactly the writable collections"
       ],
       "cases": [
-        "every writable collection has a writer",
+        "every writable collection the generic router serves has a writer",
+        "every bespoke writable collection has a route module of its own",
         "every writer has usable create and update schemas and a toColumns",
         "no writer is orphaned from the registry",
         "a writer on a read-only collection is one of the known bespoke consumers"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": []
     },

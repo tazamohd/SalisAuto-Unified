@@ -276,6 +276,9 @@ export const SCREEN_ENTRIES = composeScreens({
     'Tire-Management',
     'Vehicle-Storage',
     'Live-Service-Tracking',
+    // ── BLK-013 wave 2 · pack AH1 ──
+    // Quality-Control graduated from the feature kit to its real screen.
+    'Quality-Control',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',

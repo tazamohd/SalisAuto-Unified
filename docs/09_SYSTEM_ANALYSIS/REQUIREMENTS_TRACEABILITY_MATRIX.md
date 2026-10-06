@@ -26,20 +26,20 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 22 | 178 | 12 | 46 | 0 | 59 |
-| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 20 | 9 | 4 | 0 | 27 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 2 | 18 | 11 | 17 | 0 | 19 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 5 | 53 | 9 | 11 | 5 | 23 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 31 | 8 | 15 | 4 | 11 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 52 | 9 | 10 | 0 | 43 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 18 | 127 | 5 | 34 | 0 | 27 |
-| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 115 | 10 | 22 | 3 | 23 |
-| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 102 | 7 | 30 | 0 | 24 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 23 | 161 | 12 | 46 | 0 | 60 |
+| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 18 | 9 | 4 | 0 | 28 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 2 | 16 | 11 | 17 | 0 | 19 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 5 | 48 | 9 | 11 | 5 | 23 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 28 | 8 | 15 | 4 | 12 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 48 | 9 | 10 | 0 | 43 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 18 | 109 | 5 | 34 | 0 | 27 |
+| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 103 | 10 | 22 | 3 | 23 |
+| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 93 | 7 | 30 | 0 | 24 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 4 | 10 | 17 | 0 | 1 |
-| OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 65 | 10 | 7 | 4 | 7 |
+| OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 58 | 10 | 7 | 4 | 7 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 6 | 14 | 49 | 0 | 5 |
-| OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 2 | 27 | 6 | 22 | 0 | 6 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 173 | 14 | 151 | 0 | 56 |
+| OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 34 | 6 | 22 | 0 | 7 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 167 | 14 | 151 | 0 | 57 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 24 | 0 | 0 | 0 | 21 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 0 | 0 | **0** |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 0 | 0 | 0 | 0 | **0** |
@@ -72,74 +72,74 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (231 of 995)
+### Endpoints with no linked test (134 of 917)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/v1/accounting/coa/:id/history` | accounting:v |
-| GET | `/api/v1/accounting/expenses/:id/history` | accounting:v |
-| GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v |
-| GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v |
-| GET | `/api/v1/admin/departments/:id/history` | departments:v |
-| GET | `/api/v1/ai/agents/:id/history` | ai:v |
-| GET | `/api/v1/ai/conversations/:id/history` | ai:v |
+| GET | `/api/v1/admin/rbac-matrix/:module` | — |
+| GET | `/api/v1/admin/rbac-matrix/:module/:role` | — |
+| POST | `/api/v1/admin/rbac-matrix/bulk` | — |
 | DELETE | `/api/v1/appointments/:id` | appointments:d |
-| GET | `/api/v1/appointments/:id/history` | appointments:v |
 | POST | `/api/v1/appointments/bulk-delete` | appointments:d |
 | POST | `/api/v1/appointments/bulk-update` | appointments:e |
-| GET | `/api/v1/approvals/lines/:id/history` | approvals:v |
-| GET | `/api/v1/bank-statements/:id/history` | accounting:v |
-| GET | `/api/v1/branches/:id/history` | dashboard:v |
-| GET | `/api/v1/call-logs/:id/history` | callcenter:v |
 | POST | `/api/v1/call-logs/bulk-delete` | callcenter:d |
-| GET | `/api/v1/canned-jobs/:id/history` | estimates:v |
-| DELETE | `/api/v1/compliance/obligations/:id` | compliance:d |
-| GET | `/api/v1/compliance/obligations/:id` | compliance:v |
-| PATCH | `/api/v1/compliance/obligations/:id` | compliance:e |
-| GET | `/api/v1/compliance/obligations/:id/history` | compliance:v |
-| POST | `/api/v1/compliance/obligations/bulk-delete` | compliance:d |
-| POST | `/api/v1/compliance/obligations/bulk-update` | compliance:e |
-| GET | `/api/v1/compliance/obligations/export` | compliance:x |
 | DELETE | `/api/v1/contracts/:id` | accounting:d |
 | PATCH | `/api/v1/contracts/:id` | accounting:e |
-| GET | `/api/v1/contracts/:id/history` | accounting:v |
 | POST | `/api/v1/contracts/bulk-delete` | accounting:d |
 | POST | `/api/v1/contracts/bulk-update` | accounting:e |
 | GET | `/api/v1/contracts/export` | accounting:x |
-| GET | `/api/v1/crm/campaigns/:id/history` | crm:v |
-| GET | `/api/v1/crm/leads/:id/history` | crm:v |
-| GET | `/api/v1/crm/opportunities/:id/history` | crm:v |
-| GET | `/api/v1/crm/segments/:id/history` | crm:v |
-| GET | `/api/v1/crm/tasks/:id/history` | crm:v |
-| GET | `/api/v1/customer-feedback/:id/history` | crm:v |
-| GET | `/api/v1/customers/:id/history` | customers:v |
 | GET | `/api/v1/dashboard-widgets/:id` | dashboard:v |
-| GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:x |
-| GET | `/api/v1/declined-jobs/:id/history` | estimates:v |
 | GET | `/api/v1/delivery-signoffs` | jobcards:v |
-| GET | `/api/v1/delivery-signoffs/:id/history` | jobcards:v |
-| GET | `/api/v1/diagnostics/copies/:id/history` | jobcards:v |
-| GET | `/api/v1/diagnostics/devices/:id/history` | jobcards:v |
-| GET | `/api/v1/diagnostics/findings/:id/history` | jobcards:v |
-| GET | `/api/v1/diagnostics/labour/:id/history` | jobcards:v |
-| GET | `/api/v1/diagnostics/parts/:id/history` | jobcards:v |
-| GET | `/api/v1/diagnostics/readings/:id/history` | jobcards:v |
-| GET | `/api/v1/diagnostics/stages/:id/history` | jobcards:v |
 | DELETE | `/api/v1/document-templates/:id` | admin:d |
-| GET | `/api/v1/document-templates/:id/history` | admin:v |
 | POST | `/api/v1/document-templates/bulk-delete` | admin:d |
 | POST | `/api/v1/document-templates/bulk-update` | admin:e |
-| GET | `/api/v1/documents/:id/history` | admin:v |
 | POST | `/api/v1/documents/bulk-delete` | admin:d |
 | POST | `/api/v1/documents/bulk-update` | admin:e |
-| GET | `/api/v1/employees/:id/history` | hr:v |
 | DELETE | `/api/v1/environment/waste-disposals/:id` | compliance:d |
 | GET | `/api/v1/environment/waste-disposals/:id` | compliance:v |
+| PATCH | `/api/v1/environment/waste-disposals/:id` | compliance:e |
+| POST | `/api/v1/environment/waste-disposals/bulk-delete` | compliance:d |
+| POST | `/api/v1/environment/waste-disposals/bulk-update` | compliance:e |
+| GET | `/api/v1/environment/waste-disposals/export` | compliance:x |
+| POST | `/api/v1/equipment-warranties/bulk-delete` | accounting:d |
+| POST | `/api/v1/equipment-warranties/bulk-update` | accounting:e |
+| DELETE | `/api/v1/fleets/:id` | customers:d |
+| GET | `/api/v1/fleets/:id` | customers:v |
+| POST | `/api/v1/fleets/bulk-delete` | customers:d |
+| POST | `/api/v1/fleets/bulk-update` | customers:e |
+| GET | `/api/v1/fleets/export` | customers:x |
+| DELETE | `/api/v1/franchise/units/:id` | admin:d |
+| POST | `/api/v1/franchise/units/bulk-delete` | admin:d |
+| POST | `/api/v1/franchise/units/bulk-update` | admin:e |
+| GET | `/api/v1/gateway-payments/:id/refunds` | payments:v |
+| POST | `/api/v1/inspection-media` | jobcards:c |
+| GET | `/api/v1/insurance-case-events` | insurance:v |
+| GET | `/api/v1/insurance-case-events/:id` | insurance:v |
+| GET | `/api/v1/insurance-case-events/export` | insurance:x |
+| GET | `/api/v1/insurance-claim-supplements` | insurance:v |
+| GET | `/api/v1/insurance-claim-supplements/:id` | insurance:v |
+| GET | `/api/v1/insurance-claim-supplements/export` | insurance:x |
+| POST | `/api/v1/insurance-claims/:id/events` | insurance:c |
+| GET | `/api/v1/insurance-incident-parties/:id` | insurance:v |
+| GET | `/api/v1/insurance-incident-parties/export` | insurance:x |
+| GET | `/api/v1/insurance-incidents/:id` | insurance:v |
+| POST | `/api/v1/insurance-incidents/:id/events` | insurance:c |
+| GET | `/api/v1/insurance-incidents/export` | insurance:x |
+| DELETE | `/api/v1/insurance-providers/:id` | insurance:d |
+| GET | `/api/v1/insurance-providers/:id` | insurance:v |
+| POST | `/api/v1/insurance-providers/bulk-delete` | insurance:d |
+| POST | `/api/v1/insurance-providers/bulk-update` | insurance:e |
+| GET | `/api/v1/insurance-providers/export` | insurance:x |
+| GET | `/api/v1/insurance-repair-authorizations` | insurance:v |
+| GET | `/api/v1/insurance-repair-authorizations/:id` | insurance:v |
+| GET | `/api/v1/insurance-repair-authorizations/export` | insurance:x |
+| GET | `/api/v1/invoices/:id/gateway-payments` | payments:v |
+| DELETE | `/api/v1/jobs/:id` | jobcards:d |
 
-_…and 171 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 74 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (3 of 23)
 

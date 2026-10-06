@@ -10,7 +10,7 @@
 
 # API — quality
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05 · 29 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 26 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,6 @@
 | DELETE | `/api/v1/quality/calibration/equipment/:id` | quality:d | token | `calibrationEquipment` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/calibration/equipment/:id` | quality:v | token | `calibrationEquipment` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/quality/calibration/equipment/:id` | quality:e | token | `calibrationEquipment` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/quality/calibration/equipment/:id/history` | quality:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/quality/calibration/equipment/bulk-delete` | quality:d | token | `calibrationEquipment` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/quality/calibration/equipment/bulk-update` | quality:e | token | `calibrationEquipment` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/calibration/equipment/export` | quality:x | token | `calibrationEquipment` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -28,7 +27,6 @@
 | DELETE | `/api/v1/quality/calibration/records/:id` | quality:d | token | `calibrationRecords` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/calibration/records/:id` | quality:v | token | `calibrationRecords` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/quality/calibration/records/:id` | quality:e | token | `calibrationRecords` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/quality/calibration/records/:id/history` | quality:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/quality/calibration/records/bulk-delete` | quality:d | token | `calibrationRecords` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/quality/calibration/records/bulk-update` | quality:e | token | `calibrationRecords` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/calibration/records/export` | quality:x | token | `calibrationRecords` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -38,7 +36,6 @@
 | DELETE | `/api/v1/quality/nonconformities/:id` | quality:d | token | `qualityNonconformities` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/nonconformities/:id` | quality:v | token | `qualityNonconformities` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/quality/nonconformities/:id` | quality:e | token | `qualityNonconformities` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/quality/nonconformities/:id/history` | quality:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/quality/nonconformities/bulk-delete` | quality:d | token | `qualityNonconformities` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/quality/nonconformities/bulk-update` | quality:e | token | `qualityNonconformities` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/quality/nonconformities/export` | quality:x | token | `qualityNonconformities` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

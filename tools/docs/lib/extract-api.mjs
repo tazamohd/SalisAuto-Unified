@@ -160,6 +160,10 @@ export function extractCollections() {
       codeColumn: str('codeColumn'),
       defaultSort: defaultSort ? { column: defaultSort[1], dir: defaultSort[2] } : null,
       writable: /writable:\s*true/.test(body),
+      /* `bespoke: true` keeps the uniform routes off a collection whose path a
+       * dedicated router owns end-to-end (`routes/collections.ts` skips it for
+       * the same reason: generating both would double-register the URL). */
+      bespoke: /bespoke:\s*true/.test(body),
       /* `deletable: false` keeps the two delete routes off a writable
        * collection (`registerOne` returns before registering them). */
       deletable: !/deletable:\s*false/.test(body),
@@ -231,6 +235,12 @@ export function extractApi(collections) {
   // 1 — generated collection routes.
   const shapes = genericRouteShapes()
   for (const collection of collections) {
+    // A bespoke router owns its path end-to-end (see `CollectionDef.bespoke`
+    // and `registerCollectionRoutes`): emitting the uniform shapes beside it
+    // catalogues endpoints that can never run — `GET /admin/rbac-matrix`
+    // resolves to the bespoke matrix read, never to a generated list — so
+    // they read as untested whatever the suite does.
+    if (collection.bespoke) continue
     for (const shape of shapes) {
       const isWrite = ['POST', 'PATCH', 'DELETE'].includes(shape.method)
       if (isWrite && !collection.writable) continue
@@ -271,12 +281,25 @@ export function extractApi(collections) {
     const constants = moduleConstants(source)
     for (const h of handlerBodies(source)) {
       if (h.rawPath.includes('${')) {
-        // `routes/history.ts` generates `/<collection>/:id/history` per
-        // collection; expand it rather than emitting a template string.
+        // `routes/history.ts` serves `/:id/history` only for the collections
+        // its `registerOne` calls name (estimates and jobs) — not one per
+        // registry collection. Expanding the template over every collection
+        // catalogued ~95 endpoints that no test can ever reach because no
+        // route serves them. Read the call sites, the way the runtime does.
         if (file.endsWith('history.ts')) {
-          for (const collection of collections) {
+          const registered = [...source.matchAll(/registerOne\(\s*app\s*,\s*deps\s*,\s*'([^']+)'\s*,\s*'([^']+)'/g)]
+          if (!registered.length && /\/:id\/history/.test(source)) {
+            throw new Error(
+              'extract-api: routes/history.ts still serves /:id/history but no registerOne(app, deps, key, module) ' +
+                'call was found. The history registration moved or changed shape; fix the history expansion below ' +
+                'before regenerating, or the documentation will catalogue endpoints that do not exist.',
+            )
+          }
+          for (const [, key, module] of registered) {
+            const collection = collections.find((c) => c.key === key)
+            if (!collection) continue
             endpoints.push(
-              explicitEndpoint(h, `/${collection.path}/:id/history`, file, collection.module, collections, constants, publicSurface),
+              explicitEndpoint(h, `/${collection.path}/:id/history`, file, module, collections, constants, publicSurface),
             )
           }
         }

@@ -46,6 +46,7 @@ import { ServiceTemplates } from '../workshop-ops/ServiceTemplates'
 import { TireManagement } from '../workshop-ops/TireManagement'
 import { VehicleStorage } from '../workshop-ops/VehicleStorage'
 import { LiveServiceTracking } from '../workshop-ops/LiveServiceTracking'
+import { QualityControl } from '../quality-control/QualityControl'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -90,4 +91,8 @@ export const SCREENS: DomainScreens = {
   'Tire-Management': TireManagement,
   'Vehicle-Storage': VehicleStorage,
   'Live-Service-Tracking': LiveServiceTracking,
+  // ── BLK-013 wave 2 · pack AH1 ──
+  // Quality-Control graduated from the feature kit to a real screen reading
+  // the quality_control register (jobcards module).
+  'Quality-Control': QualityControl,
 }

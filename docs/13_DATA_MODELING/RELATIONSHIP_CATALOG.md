@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 497 relationships in the model, **190 are backed by a database foreign key** and **307 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 508 relationships in the model, **195 are backed by a database foreign key** and **313 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -517,6 +517,17 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-INSURANCE-CLAIM-SUPPLEMENTS-CLAIM-ID | `insurance_claim_supplements` | `claim_id` | `insurance_claims` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INSURANCE-PROVIDERS-ORG-ID | `insurance_providers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INSURANCE-PROVIDERS-BRANCH-ID | `insurance_providers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-RBAC-MATRIX-ORG-ID | `rbac_matrix` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-RBAC-MATRIX-BRANCH-ID | `rbac_matrix` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-EMERGING-TECHNOLOGIES-ORG-ID | `emerging_technologies` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-EMERGING-TECHNOLOGIES-BRANCH-ID | `emerging_technologies` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-NEXT-GEN-TECHNOLOGIES-ORG-ID | `next_gen_technologies` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-NEXT-GEN-TECHNOLOGIES-BRANCH-ID | `next_gen_technologies` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-QUALITY-CONTROL-ORG-ID | `quality_control` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-QUALITY-CONTROL-BRANCH-ID | `quality_control` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-QUALITY-CONTROL-JOB-CARD-ID | `quality_control` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | no |
+| REL-WORKFLOW-BUILDER-ORG-ID | `workflow_builder` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-WORKFLOW-BUILDER-BRANCH-ID | `workflow_builder` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 
 ## Reference columns with no resolvable target
 

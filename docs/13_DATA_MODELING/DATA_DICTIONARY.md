@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-05
 
-Every column of every table, 3250 in total.
+Every column of every table, 3323 in total.
 
 ## `organizations`
 
@@ -5123,3 +5123,129 @@ One review of one employee for one period. `ratings` is `{criterionCode: 1..5}`;
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `insurance_providers_org_code_idx` | yes | orgId, code |
+
+## `rbac_matrix`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `module` | varchar(32) | NOT NULL | — | — | — |
+| `role` | varchar(32) | NOT NULL | — | — | — |
+| `actions` | varchar(6) | NOT NULL | — | '' | — |
+| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `rbac_matrix_org_module_role_idx` | yes | orgId, module, role |
+
+## `emerging_technologies`
+
+Emerging Technologies — blockchain history, drone inspection, quantum pricing, and other innovation modules tracked from concept to fully integrated.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `category` | varchar(64) | nullable | — | — | — |
+| `status` | varchar(32) | NOT NULL | — | 'concept' | — |
+| `record_count` | integer | NOT NULL | — | 0 | — |
+| `integration_status` | varchar(32) | NOT NULL | — | 'planning' | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `emerging_technologies_org_idx` | no | orgId, branchId |
+
+## `next_gen_technologies`
+
+NextGen Technologies — neural diagnostics, metaverse showroom, drone fleet, quantum encryption, and other pipeline innovations.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `category` | varchar(64) | nullable | — | — | — |
+| `status` | varchar(32) | NOT NULL | — | 'concept' | — |
+| `record_count` | integer | NOT NULL | — | 0 | — |
+| `integration_status` | varchar(32) | NOT NULL | — | 'planning' | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `next_gen_technologies_org_idx` | no | orgId, branchId |
+
+## `quality_control`
+
+Quality Control — final inspection process before vehicle delivery. One row per job card at QC stage, recording pass/fail and inspector.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `status` | varchar(32) | NOT NULL | — | 'pending' | — |
+| `passed` | boolean | NOT NULL | — | false | — |
+| `inspected_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `inspected_at` | timestamptz | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `quality_control_org_idx` | no | orgId, branchId |
+
+## `workflow_builder`
+
+Workflow Builder — visual workflow designer definitions. One row per workflow (Job Card Lifecycle, Invoice Approval, etc.).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `title` | varchar(200) | NOT NULL | — | — | — |
+| `name_ar` | varchar(200) | nullable | — | — | — |
+| `description` | text | nullable | — | — | — |
+| `steps` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
+| `status` | varchar(32) | NOT NULL | — | 'draft' | — |
+| `run_count` | integer | NOT NULL | — | 0 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `workflow_builder_org_idx` | no | orgId, branchId |

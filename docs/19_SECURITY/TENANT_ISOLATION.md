@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**210 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 172 tenant-scoped tables, **0 lack a policy**.
+**211 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 177 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -589,6 +589,26 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_external` | `public_leads` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
 | `r_external` | `approval_links` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() IN ('public-approval', 'public-approval-lookup', 'approval-reminder-job')` |
 | `r_external` | `declined_jobs` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR app_user() = 'public-approval'` |
+| `p_tenant` | `rbac_matrix` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `rbac_matrix` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `p_tenant` | `emerging_technologies` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `emerging_technologies` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `emerging_technologies` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `next_gen_technologies` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `next_gen_technologies` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `next_gen_technologies` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `quality_control` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `quality_control` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `quality_control` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `workflow_builder` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `workflow_builder` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `workflow_builder` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_self` | `rbac_matrix` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_external` | `rbac_matrix` | RESTRICTIVE | ALL | `true` |
+| `r_external` | `emerging_technologies` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `next_gen_technologies` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `quality_control` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `workflow_builder` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
 
 ## Triggers
 
@@ -794,6 +814,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `approval_evidence_no_update` | `approval_evidence` | `audit_log_is_immutable` | `server/drizzle/0072_approval_links.sql` |
 | `approval_evidence_no_delete` | `approval_evidence` | `audit_log_is_immutable` | `server/drizzle/0072_approval_links.sql` |
 | `approval_evidence_no_truncate` | `approval_evidence` | `audit_log_is_immutable` | `server/drizzle/0072_approval_links.sql` |
+| `emerging_technologies_bump_version` | `emerging_technologies` | `bump_version` | `server/drizzle/0078_emerging_technologies.sql` |
+| `next_gen_technologies_bump_version` | `next_gen_technologies` | `bump_version` | `server/drizzle/0079_next_gen_technologies.sql` |
+| `quality_control_bump_version` | `quality_control` | `bump_version` | `server/drizzle/0080_quality_control.sql` |
+| `workflow_builder_bump_version` | `workflow_builder` | `bump_version` | `server/drizzle/0081_workflow_builder.sql` |
 
 ## Sequence: a request that reads tenant data
 
