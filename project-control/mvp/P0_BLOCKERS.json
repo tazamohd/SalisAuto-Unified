@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-10-06",
+  "source": [
+    "project-control/RELEASE_GATES.json",
+    "project-control/mvp/MVP_GAPS.json",
+    "project-control/mvp/server-test-run.log",
+    "project-control/mvp/release-gates-run.log"
+  ],
+  "certifiable": false,
+  "blockers": [
+    {
+      "id": "B-P0-01",
+      "title": "Dependency security gate is red",
+      "gate": "RB-09",
+      "status": "OPEN",
+      "severity": "P0",
+      "acceptance": "RB-09 PASS after dependency remediation and release-gate rerun"
+    },
+    {
+      "id": "B-P0-02",
+      "title": "Data-loss gate is red on ON DELETE CASCADE foreign keys",
+      "gate": "RB-11",
+      "status": "OPEN",
+      "severity": "P0",
+      "acceptance": "RB-11 PASS after removing or explicitly policy-accepting cascades with migration evidence"
+    },
+    {
+      "id": "B-P0-03",
+      "title": "Server-suite release gates are uncheckable locally",
+      "gate": "RB-04/RB-05/RB-06/RB-07/RB-08/RB-14",
+      "status": "OPEN",
+      "severity": "P0",
+      "acceptance": "Server suite completes under non-superuser app role and all mapped release gates PASS"
+    },
+    {
+      "id": "B-P0-04",
+      "title": "Golden-path truth is inconsistent",
+      "gate": "RB-03/RB-13 and MVP evidence",
+      "status": "OPEN",
+      "severity": "P0",
+      "acceptance": "Fresh golden-path run and regenerated artifacts agree on pass/fail counts"
+    }
+  ]
+}

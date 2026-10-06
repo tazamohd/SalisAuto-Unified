@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-10-05",
+  "generatedBy": "MVP Phase 0 session at HEAD accebabd987090caed5400a704a18554c7d31a36 (feat/rbac-matrix)",
+  "note": "Blockers established by command output in this session. See project-control/mvp/BASELINE_EVIDENCE.md for the evidence behind each. These are MVP-programme blockers and are tracked separately from project-control/BLOCKERS.json, which the generator owns and which currently reads 0 open.",
+  "open": 2,
+  "closed": 1,
+  "blockers": [
+    {
+      "id": "BLK-M01",
+      "title": "The golden-paths gate could not start Playwright at all on Windows, so no end-to-end journey could be measured",
+      "severity": "P0",
+      "class": "TOOLCHAIN",
+      "scope": "MVP_REQUIRED",
+      "status": "CLOSED",
+      "originalEvidence": "npm run golden -> 'golden-paths: the Playwright suite produced no report (exit signal null).'",
+      "misdiagnosis": "This was initially read as the SIGILL Chromium crash recorded in docs/90_SESSION_CONCLUSIONS/2026-10-05-chromium-crash-pr75.md, because browsers were installed and the message named no cause. It was not a crash. A single spec run directly passed 6/6, which ruled the browser out.",
+      "rootCause": "scripts/golden-paths.mjs spawned the local binary as node_modules/.bin/playwright with no shell. npm writes three shims there: an extensionless POSIX shell script, a .cmd and a .ps1. On Windows spawnSync cannot execute the extensionless one (ENOENT) and will not execute the .cmd without a shell (EINVAL), both verified directly. The suite was therefore never started, and because the script reported only run.status and run.signal - both null for a failed spawn - it printed 'signal null', which reads exactly like a crashed browser. app/scripts/check-migrations.mjs documents the same trap for npx.",
+      "fix": "Resolve the .cmd shim on win32 and pass shell: true there; additionally report run.error, so a spawn failure can never again be mistaken for a crash.",
+      "verification": "npm run golden now completes: 306 tests over the desktop and mobile projects, 301 passed, and the gate wrote project-control/GOLDEN_PATHS.json. Result: 19 passing, 4 failing, 0 unwritten of 23.",
+      "consequence": "Unblocks the brief's Phases 4-13. It also produced the finding recorded as GAP-008: the real measurement is 19/23, not the 23/23 the registry carried."
+    },
+    {
+      "id": "BLK-M02",
+      "title": "main and feat/rbac-matrix have diverged in both directions; integration is an unmade human decision",
+      "severity": "P1",
+      "class": "INTEGRATION",
+      "scope": "MVP_SUPPORTING",
+      "evidence": "git rev-list --left-right --count main...HEAD -> '2 144'. git merge-base --is-ancestor accebabd9 main fails; neither branch contains the other.",
+      "impact": "146 divergent commits. Which tree is the MVP baseline is not derivable from repository evidence, and merging 144 commits into main is not a decision this session should take unilaterally.",
+      "owner": "human",
+      "status": "OPEN",
+      "recommendation": "Resolve together with EXT-001 — the merge should be decided against the real origin/main, not a stale local ref."
+    },
+    {
+      "id": "BLK-M03",
+      "title": "A second writer was active in this worktree and stashed the whole tree mid-session",
+      "severity": "P1",
+      "class": "PROCESS",
+      "scope": "MVP_SUPPORTING",
+      "evidence": "stash@{0} dated 2026-10-05 16:32:59, message 'BLK-013 AH1 stream (emerging/next-gen/QC/workflow-builder, AH1 registers, docs+i18n regen, 0078-0082) - moved out of shared worktree 2026-10-05'. All 12 untracked files vanished from disk at that moment; tracked modifications were untouched.",
+      "impact": "Breaches the repository's own first concurrency rule in CLAUDE.md ('Never allow two writers in one worktree'). Recovered file-by-file in this session (28 of 30 entries restored; 2 skipped were this session's own shell accidents, not project files), after which check-migrations returned to OK. Any further work in this checkout can be swept again while a second writer runs.",
+      "owner": "human",
+      "status": "MITIGATED_NOT_CLOSED",
+      "recommendation": "Keep stash@{0} until the AH1 stream (migrations 0078-0082 and its screens/tests/docs) is committed. Give each writing agent its own worktree. Inspect server/d.key - an untracked file with a key-shaped name, origin unknown to this session - before committing anything near it."
+    }
+  ]
+}

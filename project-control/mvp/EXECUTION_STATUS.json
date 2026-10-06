@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-10-05",
+  "baseline": {
+    "head": "accebabd987090caed5400a704a18554c7d31a36",
+    "branch": "feat/rbac-matrix",
+    "workingTreeClean": false,
+    "committed": false,
+    "note": "All changes from this session are in the working tree only, on top of a tree already dirty with 185 modified files at session start."
+  },
+  "sequencing": "depth-first on P0 code, in order; documentation deliverables last and only for what passed",
+  "totals": {
+    "passed": 4,
+    "inProgress": 1,
+    "pending": 11,
+    "blockedExternal": 6,
+    "rejected": 0,
+    "p0Open": 3,
+    "p1Open": 4
+  },
+  "criticalPath": [
+    "BLK-M01 Playwright runner produces no report",
+    "Phase 4 GP-MVP-01 / GP-MVP-02 / GP-MVP-03",
+    "Phases 5-13 (evidence is an end-to-end run)",
+    "FINAL RELEASE GATE"
+  ],
+  "phases": [
+    { "phase": 0, "name": "Establish current truth", "state": "MOSTLY_DONE", "note": "Gates run and recorded. Step 1 impossible (EXT-001). Screen-level classification of 435 still pending." },
+    { "phase": 1, "name": "Freeze MVP", "state": "IN_PROGRESS", "note": "Matrix done at 18-capability granularity; freeze document pending behind GAP-005/006/007." },
+    { "phase": 2, "name": "Domain ownership convergence", "state": "PENDING" },
+    { "phase": 3, "name": "Minimum platform primitives", "state": "PENDING", "note": "OrganizationVerification depends on EXT-006; the provider interface does not." },
+    { "phase": 4, "name": "Core product certification", "state": "BLOCKED", "blocker": "BLK-M01" },
+    { "phase": 5, "name": "External integrations", "state": "BLOCKED", "blocker": "EXT-003..EXT-006", "note": "No provider implementation audited; register unwritten rather than empty." },
+    { "phase": 6, "name": "Security", "state": "PARTIAL", "note": "GAP-001 and GAP-002 closed; GAP-003 and GAP-004 open; red-team suites not run." },
+    { "phase": 7, "name": "Production operations", "state": "PENDING" },
+    { "phase": 8, "name": "Backup / restore / failure", "state": "BLOCKED", "blocker": "EXT-002", "note": "Code verified sound and CI-covered; cannot execute on this host." },
+    { "phase": 9, "name": "Privacy / compliance", "state": "PENDING" },
+    { "phase": 10, "name": "Business onboarding", "state": "PENDING" },
+    { "phase": 11, "name": "Training and support", "state": "PENDING" },
+    { "phase": 12, "name": "Sales / marketing readiness", "state": "PENDING" },
+    { "phase": 13, "name": "Pilot readiness", "state": "PENDING" }
+  ],
+  "gates": [
+    { "gate": "typecheck-app", "result": "PASS" },
+    { "gate": "typecheck-server", "result": "PASS" },
+    { "gate": "app-test", "result": "PASS", "detail": "257 files, 5462/5462 tests" },
+    { "gate": "server-test", "result": "FAIL_ENVIRONMENT", "detail": "2923/2931; the 8 failures are EXT-002 and are not scored as passing" },
+    { "gate": "check-migrations", "result": "PASS", "detail": "84 migrations, tip snapshot present, generate reports no schema changes" },
+    { "gate": "registry", "result": "PASS", "detail": "435 capabilities, 0 placeholder, 0 blockers; idempotent on re-run" },
+    { "gate": "check-no-fake", "result": "PASS" },
+    { "gate": "check-tokens", "result": "PASS" },
+    { "gate": "check-i18n", "result": "PASS", "detail": "5311/5311 literals covered" },
+    { "gate": "check-a11y", "result": "PASS" },
+    { "gate": "check-ux", "result": "PASS" },
+    { "gate": "check-headers", "result": "PASS" },
+    { "gate": "check-icons", "result": "PASS" },
+    { "gate": "check-native", "result": "PASS" },
+    { "gate": "check-store", "result": "PASS", "detail": "was FAIL at session start; fixed by FIX-003" },
+    { "gate": "golden-paths", "result": "NOT_MEASURABLE", "blocker": "BLK-M01" },
+    { "gate": "build", "result": "NOT_RUN" },
+    { "gate": "smoke", "result": "NOT_RUN" },
+    { "gate": "e2e-live", "result": "NOT_RUN" },
+    { "gate": "rbac-lab", "result": "NOT_RUN" },
+    { "gate": "schema-parity", "result": "NOT_RUN" },
+    { "gate": "audit-arabic", "result": "NOT_RUN" }
+  ],
+  "integrations": [
+    { "provider": "ZATCA", "codeStatus": "NOT_ASSESSED", "credentials": "ABSENT", "live": false, "dependency": "EXT-003" },
+    { "provider": "Moyasar", "codeStatus": "NOT_ASSESSED", "credentials": "ABSENT", "live": false, "dependency": "EXT-004" },
+    { "provider": "Unifonic", "codeStatus": "NOT_ASSESSED", "credentials": "ABSENT", "live": false, "dependency": "EXT-005" },
+    { "provider": "Email (SMTP/SES)", "codeStatus": "NOT_ASSESSED", "credentials": "UNKNOWN", "live": false },
+    { "provider": "Storage (S3-compatible)", "codeStatus": "NOT_ASSESSED", "credentials": "UNKNOWN", "live": false },
+    { "provider": "Wathq", "codeStatus": "DOES_NOT_EXIST", "credentials": "ABSENT", "live": false, "dependency": "EXT-006" }
+  ],
+  "goldenPaths": [
+    { "id": "GP-MVP-01", "journey": "Individual to Garage", "state": "NOT_WRITTEN", "blocker": "BLK-M01" },
+    { "id": "GP-MVP-02", "journey": "Full garage cycle", "state": "NOT_WRITTEN", "blocker": "BLK-M01" },
+    { "id": "GP-MVP-03", "journey": "Garage to Supplier", "state": "NOT_WRITTEN", "blocker": "BLK-M01" }
+  ],
+  "closedThisSession": [
+    { "id": "FIX-001", "gap": "GAP-001", "what": "r_external added to 5 RLS tables; rbac_matrix given read-permitted/write-denied shape", "verifiedBy": "portal-supplier 15/15, rbac-matrix-enforcement 25/25, check-migrations OK" },
+    { "id": "FIX-002", "gap": "GAP-002", "what": "document upload containment check made platform-correct", "verifiedBy": "admin-remainder 32/32, was 28/32" },
+    { "id": "FIX-003", "what": "check-store CRLF false positive", "verifiedBy": "gate exits 0" },
+    { "id": "FIX-004", "what": "writers-coverage assertion narrowed to its invariant, plus a new non-vacuous assertion", "verifiedBy": "writers-coverage 5/5" }
+  ],
+  "nextTasks": [
+    { "order": 1, "id": "BLK-M01", "priority": "P0", "task": "Make the Playwright runner produce a report", "unblocks": "Phases 4-13" },
+    { "order": 2, "id": "GAP-006,GAP-007,GAP-005", "priority": "P1", "task": "Draw the three scope splits, then write the Phase 1 freeze document" },
+    { "order": 3, "id": "GP-MVP-01..03", "priority": "P0", "task": "Author the three journeys once the runner reports" },
+    { "order": 4, "id": "PHASE-5-REGISTER", "priority": "P1", "task": "Read the six provider implementations and record real code status", "note": "needs no credentials" },
+    { "order": 5, "id": "GAP-003,GAP-004", "priority": "P2", "task": "Close the two open security-class findings" }
+  ],
+  "standingRisks": [
+    "BLK-M03: a second writer stashed this worktree mid-session; work here can be swept again until that process is confirmed stopped. Keep stash@{0} until the AH1 stream is committed.",
+    "Nothing from this session is committed.",
+    "server/d.key is untracked with a key-shaped name and unknown origin; inspect before committing anything near it.",
+    "Windows-developed, Linux-gated: 3 of the 4 defects fixed here were invisible on Linux and would never have surfaced in CI."
+  ]
+}
