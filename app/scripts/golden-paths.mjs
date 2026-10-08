@@ -179,6 +179,15 @@ if (supplied) {
     '--reporter=json',
     ...goldenFiles.map((f) => `e2e/${f}`),
   ]
+  /* Golden paths are resource-sensitive and contend with the server suite when
+   * both run locally; the project's parallel default races the preview build and
+   * produces flaky timeouts. One worker is quieter and faster here. Override with
+   * GOLDEN_WORKERS=n for a genuine parallel measurement. */
+  if (process.env.GOLDEN_WORKERS) {
+    args.push('--workers', process.env.GOLDEN_WORKERS)
+  } else {
+    args.push('--workers=1')
+  }
 
   console.log(`golden-paths: running the Playwright suite (${cli} ${args.join(' ')})\n`)
   const run = spawnSync(cli, args, {

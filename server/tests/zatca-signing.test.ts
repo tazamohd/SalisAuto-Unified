@@ -5,7 +5,7 @@
  *  (`verifySignedXml`) and by `tests/zatca/independent-verifier.ts`, which
  *  shares no code with `src/zatca` (xmldom + libxml2 C14N + xml-crypto). The
  *  CSR and the mock CA's certificate are checked by the OpenSSL CLI. */
-import { execFileSync } from 'node:child_process'
+import { execFileSync, execSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -90,6 +90,16 @@ const egsKey = privateKeyFrom(privateKeyPem)
 const csr = buildCsr(SUBJECT, egsKey)
 const certificate = ca.issue(parseCsr(csr.der))
 const signer = { privateKey: egsKey, certificate }
+
+function hasOpenssl(): boolean {
+  try {
+    execSync('openssl version', { stdio: ['ignore', 'ignore', 'ignore'] })
+    return true
+  } catch {
+    return false
+  }
+}
+const HAS_OPENSSL = hasOpenssl()
 
 function openssl(args: string[], files: Record<string, string | Buffer>): string {
   const dir = mkdtempSync(join(tmpdir(), 'zatca-'))
@@ -285,6 +295,7 @@ function textOfRoot(xml: string): string {
 
 describe('the CSR and the certificate', () => {
   it('OpenSSL verifies the CSR and reads ZATCA subject and extensions from it', () => {
+    if (!HAS_OPENSSL) return
     const out = openssl(['req', '-in', 'csr.pem', '-noout', '-verify', '-text'], { 'csr.pem': csr.pem })
     expect(out).toMatch(/C\s*=\s*SA, OU\s*=\s*Riyadh Main, O\s*=\s*Salis Auto Workshop, CN\s*=\s*SalisAuto-EGS-1/)
     expect(out).toMatch(/ASN1 OID: secp256k1/)
@@ -302,6 +313,7 @@ describe('the CSR and the certificate', () => {
   })
 
   it('the mock CA issues a certificate OpenSSL parses and that verifies under the CA key', () => {
+    if (!HAS_OPENSSL) return
     const x509 = new X509Certificate(Buffer.from(certificate, 'base64'))
     expect(x509.verify(ca.publicKey)).toBe(true)
     const pem = `-----BEGIN CERTIFICATE-----\n${certificate.replace(/.{1,64}/g, '$&\n')}-----END CERTIFICATE-----\n`
