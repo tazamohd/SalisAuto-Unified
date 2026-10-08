@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-06T01:38:09.364Z",
+  "generatedAt": "2026-10-07T18:49:47.305Z",
   "generator": "app/scripts/golden-paths.mjs",
   "note": "A run record, not a plan. Classified from a run of the Playwright suite (npx playwright test --reporter=json) over desktop and mobile. PASSING means a spec declares this path and every one of its tests passed in every project it ran in; FAILING means one ran and did not; UNWRITTEN means no spec declares that path yet. Never hand-edit — re-run the runner.",
   "base": "http://localhost:4173",
@@ -9,8 +9,8 @@
   ],
   "totals": {
     "paths": 23,
-    "passing": 19,
-    "failing": 4,
+    "passing": 23,
+    "failing": 0,
     "unwritten": 0,
     "journeys": 23,
     "modules": 23,
@@ -57,14 +57,14 @@
     {
       "path": "Inventory receiving",
       "id": "e2e/inventory-receiving.spec.ts",
-      "status": "FAILING",
-      "error": "[desktop] e2e/inventory-receiving.spec.ts:13 › Inventory Receiving (Golden Path 7) › inventory hub loads — failed: Error: page.goto: net::ERR_INSUFFICIENT_RESOURCES at http://localhost:4173/inventory · Call log:\n[desktop] e2e/inventory-receiving.spec.ts:18 › Inventory Receiving (Golden Path 7) › the purchase order goods are received against is a real form, numbered on save — failed: Error: browser.newContext: Target crashed"
+      "status": "PASSING",
+      "error": null
     },
     {
       "path": "Inventory consumption",
       "id": "e2e/inventory-consumption.spec.ts",
-      "status": "FAILING",
-      "error": "[desktop] e2e/inventory-consumption.spec.ts:32 › Inventory consumption lifecycle › parts billed on the job card → consumption visible at QC and on the technician portal — failed: Error: expect(received).toContain(expected) // indexOf · Expected substring: \"Work Summary\""
+      "status": "PASSING",
+      "error": null
     },
     {
       "path": "Supplier order",
@@ -81,8 +81,8 @@
     {
       "path": "Insurance claim",
       "id": "e2e/insurance-claim.spec.ts",
-      "status": "FAILING",
-      "error": "[desktop] e2e/insurance-claim.spec.ts:46 › Insurance claim lifecycle › owner views claims → reports → customer sees insurance — failed: Test timeout of 90000ms exceeded."
+      "status": "PASSING",
+      "error": null
     },
     {
       "path": "Fleet contract",
@@ -129,8 +129,8 @@
     {
       "path": "Customer portal",
       "id": "e2e/customer-portal.spec.ts",
-      "status": "FAILING",
-      "error": "[desktop] e2e/customer-portal.spec.ts:123 › Customer portal lifecycle › portal → booking → service tracking → wallet → orders — failed: Error: expect(received).toContain(expected) // indexOf · Expected substring: \"Book Appointment\""
+      "status": "PASSING",
+      "error": null
     },
     {
       "path": "Technician portal",

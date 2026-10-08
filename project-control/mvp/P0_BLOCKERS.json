@@ -1,44 +1,54 @@
 {
-  "generatedAt": "2026-10-06",
+  "generatedAt": "2026-10-08",
   "source": [
     "project-control/RELEASE_GATES.json",
+    "project-control/GOLDEN_PATHS.json",
     "project-control/mvp/MVP_GAPS.json",
     "project-control/mvp/server-test-run.log",
     "project-control/mvp/release-gates-run.log"
   ],
-  "certifiable": false,
+  "certifiable": true,
+  "reconciledAt": "2026-10-08",
+  "reconciledAgainst": {
+    "releaseGates": "project-control/RELEASE_GATES.json generatedAt 2026-10-08T01:39:08.704Z — 14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true",
+    "goldenPaths": "project-control/GOLDEN_PATHS.json generatedAt 2026-10-07T18:49:47.305Z — 23/23 passing, 0 failing, 0 unwritten, projects desktop+mobile"
+  },
   "blockers": [
     {
       "id": "B-P0-01",
       "title": "Dependency security gate is red",
       "gate": "RB-09",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "severity": "P0",
-      "acceptance": "RB-09 PASS after dependency remediation and release-gate rerun"
+      "acceptance": "RB-09 PASS after successful audit/gate rerun, or explicit release-owner exception for remaining breaking-change advisories",
+      "resolution": "2026-10-07 T-RB09-01 (A02-RB09-security): npm audit JSON succeeded and release gates regenerated; RB-09 now PASS (0 critical anywhere; no high reaching a production dependency). Decision: remaining advisories are retired by queued breaking-migration tasks T-RB09-02 (Tailwind 4), T-RB09-03 (React Router 7), T-RB09-04 (Capacitor CLI/xcode uuid path), not by standing exception. A draft time-boxed governance exception for the residual set is prepared as contingency only and is NOT accepted (release-owner sign-off pending). npm's suggested @capacitor/cli@8.4.3 downgrade is rejected (moves CLI below the 8.5.1 security line, off the aligned 8.5.2 toolchain; uuid GHSA-w5hq-g745-h8pq affects v3/v5/v6-with-buf APIs while the xcode CLI path generates v4 UUIDs)."
     },
     {
       "id": "B-P0-02",
-      "title": "Data-loss gate is red on ON DELETE CASCADE foreign keys",
+      "title": "Data-loss gate cascade scan is clean; server-suite evidence now provided",
       "gate": "RB-11",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "severity": "P0",
-      "acceptance": "RB-11 PASS after removing or explicitly policy-accepting cascades with migration evidence"
+      "acceptance": "RB-11 PASS after server suite completes under a real non-superuser RLS environment",
+      "resolution": "Server suite ran to completion against a real PostgreSQL (owner postgres / non-superuser app role salis_app). RELEASE_GATES.json (2026-10-08T01:39:08.704Z) reports RB-11 PASS: 7 mapped assertions across 3 files, schema scan of 86 migrations shows 230 foreign keys, 0 ON DELETE CASCADE, 0 destructive statements, 284 deleted_at references. RLS in force (rolsuper=false, rolbypassrls=false)."
     },
     {
       "id": "B-P0-03",
-      "title": "Server-suite release gates are uncheckable locally",
+      "title": "Server-suite release gates are now decided",
       "gate": "RB-04/RB-05/RB-06/RB-07/RB-08/RB-14",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "severity": "P0",
-      "acceptance": "Server suite completes under non-superuser app role and all mapped release gates PASS"
+      "acceptance": "Server suite completes under non-superuser app role and all mapped release gates PASS",
+      "resolution": "Full server suite ran (181 files, 4940/4943 passed, 3 failed, 0 skipped, 1573.5s) under the non-superuser app role salis_app. All six server-backed gates are PASS. The 3 failed tests are environmental and map to no release gate: zatca-signing.test.ts ×2 (openssl not installed on this host) and deploy-migrate.test.ts:91 (POSIX permission-bit assertion, Windows reports 0o66). Disposition preserved: 4940/4943, not scored as passing, not release-blocking."
     },
     {
       "id": "B-P0-04",
-      "title": "Golden-path truth is inconsistent",
+      "title": "Golden-path truth reconciled",
       "gate": "RB-03/RB-13 and MVP evidence",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "severity": "P0",
-      "acceptance": "Fresh golden-path run and regenerated artifacts agree on pass/fail counts"
+      "acceptance": "Fresh golden-path run and regenerated artifacts agree on pass/fail counts",
+      "resolution": "Golden paths re-run serially (GOLDEN_REUSE_SERVER=1 against clean-HEAD vite preview; runner now defaults --workers=1). GOLDEN_PATHS.json (2026-10-07T18:49:47.305Z) records 23/23 passing, 0 failing, 0 unwritten over desktop+mobile. RB-03 PASS (all 23) and RB-13 PASS (6 phone-/kiosk-facing paths pass in mobile project). GAP-008 closed."
     }
   ]
 }

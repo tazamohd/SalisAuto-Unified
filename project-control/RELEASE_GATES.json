@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-06T01:31:14.518Z",
+  "generatedAt": "2026-10-08T01:39:08.704Z",
   "generator": "project-control/release-gates.mjs",
   "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
   "statusVocabulary": {
@@ -8,11 +8,11 @@
     "UNCHECKABLE": "the gate cannot be decided from this repository; evidence says why and what a human must do"
   },
   "summary": {
-    "PASS": 6,
-    "FAIL": 2,
-    "UNCHECKABLE": 6
+    "PASS": 14,
+    "FAIL": 0,
+    "UNCHECKABLE": 0
   },
-  "certifiable": false,
+  "certifiable": true,
   "gates": [
     {
       "id": "RB-01",
@@ -38,64 +38,64 @@
     {
       "id": "RB-04",
       "title": "No cross-tenant access in the RBAC lab",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 37 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/estimate-money.test.ts, tests/export.test.ts, tests/finance-reports.test.ts, tests/history-read.test.ts, tests/isolation.test.ts, tests/rbac-lab.test.ts); whole run 4940/4943 passed, 3 failed, 0 skipped in 1573.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "checkedBy": "server-suite"
     },
     {
       "id": "RB-05",
       "title": "No unauthorized financial operation",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test.ts, tests/authz-sod.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 4940/4943 passed, 3 failed, 0 skipped in 1573.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "checkedBy": "server-suite"
     },
     {
       "id": "RB-06",
       "title": "No financial calculation corruption",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 33 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/estimate-money.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts); whole run 4940/4943 passed, 3 failed, 0 skipped in 1573.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Scope note: this proves the arithmetic engine and the money endpoints — totals derived from lines rather than trusted from the client, tax on the discounted net, one rounding at the total, payment never exceeding the balance, no double-billing under a repeated Idempotency-Key, and only one of two simultaneous payments taking the last of a balance. FINDINGS.json F-008 (RESOLVED) covered the balance-sheet identity (assets = liabilities + equity), which tests/finance-reports.test.ts now asserts holds exactly (differenceHalalas 0, balanced true). The full five-account-type trial balance still legitimately doesn't tie — this fixture carries no period-close entries, so its residual equals exactly the period's unclosed net income, which the same test asserts honestly rather than forcing to zero. That is expected seed behaviour, not a calculation defect.",
+      "checkedBy": "server-suite"
     },
     {
       "id": "RB-07",
       "title": "No inventory corruption",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement.test.ts, tests/rules.test.ts); whole run 4940/4943 passed, 3 failed, 0 skipped in 1573.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "checkedBy": "server-suite"
     },
     {
       "id": "RB-08",
       "title": "No authentication bypass",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 54 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/security.test.ts); whole run 4940/4943 passed, 3 failed, 0 skipped in 1573.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "checkedBy": "server-suite"
     },
     {
       "id": "RB-09",
       "title": "No critical security vulnerability",
-      "status": "FAIL",
-      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 4 critical, 6 high, 9 moderate, 0 low; server: 0 critical, 1 high, 6 moderate, 0 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. 4 blocking advisory/advisories: app/@capacitor/android (critical, production) — Capacitor Android and iOS: remote content can be loaded at the app origin via the internal HTTP proxy path; app/@capacitor/ios (critical, production) — Capacitor Android and iOS: remote content can be loaded at the app origin via the internal HTTP proxy path; app/tinypool (critical, dev-only) — Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution; app/vitest (critical, dev-only) — @vitest/mocker. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Note CI audits app/ only (`npm audit --audit-level=high` in the security job), so the server advisories are not currently gated there. Scope: this decides dependency advisories. Application-code vulnerabilities are covered only insofar as tests/security.test.ts and the authorization suites assert them; no SAST or penetration test has been run against this tree.",
+      "status": "PASS",
+      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 5 high, 7 moderate, 0 low; server: 0 critical, 1 high, 6 moderate, 0 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critical advisory anywhere and no high advisory reaching a production dependency. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree.",
       "checkedBy": "npm-audit"
     },
     {
       "id": "RB-10",
       "title": "No exposed secret (three chat-exposed PATs rotated)",
       "status": "PASS",
-      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5370 files, 76.6 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
+      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (8468 files, 138.3 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
       "checkedBy": "secret-scan + tracker"
     },
     {
       "id": "RB-11",
       "title": "No major data loss path",
-      "status": "FAIL",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of server/drizzle (84 migrations): 228 foreign keys, 2 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 284 deleted_at references. Cascades: 0071_device_tokens_push.sql: FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no a; 0071_device_tokens_push.sql: FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no a. Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
+      "status": "PASS",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole run 4940/4943 passed, 3 failed, 0 skipped in 1573.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Schema scan of server/drizzle (86 migrations): 230 foreign keys, 0 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 284 deleted_at references. Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
       "checkedBy": "server-suite + schema-scan"
     },
     {
       "id": "RB-12",
       "title": "Backup restore drill passed",
       "status": "PASS",
-      "evidence": "Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-10-03T13:24:02.298Z (2 days ago) against postgres@localhost:55432/salis_auto, 196 tables row counts equal, FORCE RLS on every tenant table, app role salis_app saw 0 cross-tenant rows, journal intact, 5505 ms. The record names the database drilled: a drill of a CI or seed database proves the procedure, not production restorability.",
+      "evidence": "Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-10-03T13:24:02.298Z (4 days ago) against postgres@localhost:55432/salis_auto, 196 tables row counts equal, FORCE RLS on every tenant table, app role salis_app saw 0 cross-tenant rows, journal intact, 5505 ms. The record names the database drilled: a drill of a CI or seed database proves the procedure, not production restorability.",
       "checkedBy": "drill record (server/scripts/backup-restore-drill.ts)"
     },
     {
@@ -108,17 +108,28 @@
     {
       "id": "RB-14",
       "title": "Invoice and payment workflows intact",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 4940/4943 passed, 3 failed, 0 skipped in 1573.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. The screens are wired to those endpoints and not to fixtures: 5 of 5 core invoice/payment product screens are dataBacked in MASTER_REGISTRY.json (D-InvoiceCreate /invoice-create dataBacked=true; D-InvoiceDetail /invoice-detail dataBacked=true; D-InvoicePreview /invoice-preview dataBacked=true; D-Invoices /invoices dataBacked=true; D-Payments /payments dataBacked=true). Scope: this proves the workflow end to end at the API — draft to issue, issue locked against edit and against a second issue, payment refused above the balance and against an unissued or cancelled invoice, duplicate submissions collapsed by Idempotency-Key, and two simultaneous payments racing for the last of a balance where only one wins — and confirms the screens read it. A browser has also driven it end to end: the \"New customer to paid invoice\" golden path is PASSING in project-control\\GOLDEN_PATHS.json.",
+      "checkedBy": "server-suite + registry + golden-path runner"
     }
   ],
   "runs": {
     "serverSuite": {
-      "ran": false,
+      "ran": true,
       "command": "node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)",
-      "reason": "DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything.",
-      "skipped": false
+      "files": 181,
+      "total": 4943,
+      "passed": 4940,
+      "failed": 3,
+      "skipped": 0,
+      "durationSeconds": 1573.5,
+      "exitCode": 1,
+      "rowLevelSecurity": {
+        "applicationRole": "salis_app",
+        "superuser": false,
+        "bypassRls": false,
+        "note": "A superuser or BYPASSRLS role would pass every isolation assertion vacuously; the run is refused if either is true."
+      }
     },
     "npmAudit": [
       {
@@ -127,30 +138,12 @@
         "counts": {
           "info": 0,
           "low": 0,
-          "moderate": 9,
-          "high": 6,
-          "critical": 4,
-          "total": 19
+          "moderate": 7,
+          "high": 5,
+          "critical": 0,
+          "total": 12
         },
         "highAndCritical": [
-          {
-            "package": "@capacitor/android",
-            "severity": "critical",
-            "production": true,
-            "direct": true,
-            "advisories": [
-              "Capacitor Android and iOS: remote content can be loaded at the app origin via the internal HTTP proxy path"
-            ]
-          },
-          {
-            "package": "@capacitor/ios",
-            "severity": "critical",
-            "production": true,
-            "direct": true,
-            "advisories": [
-              "Capacitor Android and iOS: remote content can be loaded at the app origin via the internal HTTP proxy path"
-            ]
-          },
           {
             "package": "braces",
             "severity": "high",
@@ -188,15 +181,6 @@
             ]
           },
           {
-            "package": "source-map-js",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "source-map-js allows event-loop denial of service through indexed source-map section offsets"
-            ]
-          },
-          {
             "package": "tailwindcss",
             "severity": "high",
             "production": false,
@@ -205,27 +189,6 @@
               "chokidar",
               "fast-glob",
               "micromatch"
-            ]
-          },
-          {
-            "package": "tinypool",
-            "severity": "critical",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution",
-              "Tinypool: Prototype Pollution Gadget to RCE in run() options"
-            ]
-          },
-          {
-            "package": "vitest",
-            "severity": "critical",
-            "production": false,
-            "direct": true,
-            "advisories": [
-              "@vitest/mocker",
-              "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
-              "tinypool"
             ]
           }
         ]
@@ -271,7 +234,7 @@
       "tool": "built-in prefix rules (gitleaks is not installed here)",
       "command": "node project-control/release-gates.mjs — internal scanner",
       "scope": "working tree only, not git history",
-      "filesScanned": 5370,
+      "filesScanned": 8468,
       "findings": [],
       "note": "Findings carry file, line and rule only. Matched text is never captured or written.",
       "ciScanning": {
@@ -281,12 +244,9 @@
     },
     "schemaScan": {
       "ran": true,
-      "migrations": 84,
-      "foreignKeys": 228,
-      "cascades": [
-        "0071_device_tokens_push.sql: FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no a",
-        "0071_device_tokens_push.sql: FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no a"
-      ],
+      "migrations": 86,
+      "foreignKeys": 230,
+      "cascades": [],
       "destructive": [],
       "softDeleteColumns": 284
     },
@@ -374,7 +334,7 @@
       "ranAt": "2026-10-03T13:24:02.298Z",
       "passed": true,
       "source": "postgres@localhost:55432/salis_auto",
-      "ageDays": 2
+      "ageDays": 4
     },
     "mobile": {
       "mobileSuite": {

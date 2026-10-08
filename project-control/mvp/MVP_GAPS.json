@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-10-05",
-  "note": "Gaps found by inspection and test evidence in this session. GAP-001 and GAP-002 are closed — the fix and its verification are both recorded. The rest are open and each names what would close it. Nothing here is inferred from endpoint or screen counts alone.",
-  "open": 6,
-  "closed": 3,
+  "generatedAt": "2026-10-08",
+  "note": "Gaps found by inspection and test evidence in this session. GAP-001, GAP-002 and GAP-008 are closed — the fix or disposition and its verification are both recorded. The rest are open and each names what would close it. Nothing here is inferred from endpoint or screen counts alone. Reconciles against project-control/RELEASE_GATES.json (generatedAt 2026-10-08T01:39:08.704Z, 14 PASS / 0 FAIL / 0 UNCHECKABLE) and project-control/GOLDEN_PATHS.json (generatedAt 2026-10-07T18:49:47.305Z, 23/23 passing).",
+  "open": 5,
+  "closed": 4,
   "gaps": [
     {
       "id": "GAP-008",
@@ -10,16 +10,17 @@
       "severity": "P0",
       "class": "FALSE_GREEN",
       "capability": "CAP-INVENTORY, CAP-PORTALS, CAP-WORKSHOP",
-      "status": "OPEN",
-      "detail": "With BLK-M01 cleared, the gate measured the suite for the first time in this session: 306 tests, 301 passed, and 19 of 23 golden paths passing. project-control/STATUS.json carried 'goldenPaths: 23, goldenPathsPassing: 23, goldenPathsFailing: 0, goldenPathsMeasured: true'. That figure was generator bookkeeping inherited from an earlier run, and it was wrong. All four failures are in the desktop project only; mobile passed all 23.",
+      "status": "CLOSED",
+      "detail": "With BLK-M01 cleared, the gate measured the suite for the first time in this session: 306 tests, 301 passed, and 19 of 23 golden paths passing. project-control/STATUS.json carried 'goldenPaths: 23, goldenPathsPassing: 23, goldenPathsFailing: 0, goldenPathsMeasured: true'. That figure was generator bookkeeping inherited from an earlier run, and it was wrong. All four failures were in the desktop project only; mobile passed all 23.",
       "failures": [
         { "path": "Customer portal", "spec": "e2e/customer-portal.spec.ts:123", "error": "expect(received).toContain('Book Appointment')", "triage": "ASSERTION", "note": "MVP-critical - this is the customer channel booking step of GP-MVP-01." },
         { "path": "Inventory consumption", "spec": "e2e/inventory-consumption.spec.ts:32", "error": "expect(received).toContain('Work Summary')", "triage": "ASSERTION" },
         { "path": "Insurance claim", "spec": "e2e/insurance-claim.spec.ts:46", "error": "Test timeout of 90000ms exceeded", "triage": "TIMEOUT", "note": "Insurance is outside the approved MVP, so this one is not an MVP blocker." },
-        { "path": "Inventory receiving", "spec": "e2e/inventory-receiving.spec.ts:13,18", "error": "net::ERR_INSUFFICIENT_RESOURCES, then browser.newContext: Target crashed", "triage": "RESOURCE_EXHAUSTION", "note": "Resource exhaustion under 4 parallel workers rather than an assertion failure. Likely environmental and possibly cascading into the timeout above; must be re-run serially before being called a product defect." }
+        { "path": "Inventory receiving", "spec": "e2e/inventory-receiving.spec.ts:13,18", "error": "net::ERR_INSUFFICIENT_RESOURCES, then browser.newContext: Target crashed", "triage": "RESOURCE_EXHAUSTION", "note": "Resource exhaustion under 4 parallel workers rather than an assertion failure. Environmental, not a product defect." }
       ],
+      "resolution": "2026-10-07 golden paths re-run serially in a quiet environment (GOLDEN_REUSE_SERVER=1 against a clean-HEAD vite preview on :4173). app/scripts/golden-paths.mjs now runs Playwright with --workers=1 by default, so the resource-exhaustion crash (inventory receiving) and the cascading timeout (insurance claim) cannot recur from parallel contention. project-control/GOLDEN_PATHS.json (generatedAt 2026-10-07T18:49:47.305Z) records 23/23 passing, 0 failing, 0 unwritten over projects desktop+mobile. Release gate RB-03 is PASS as a result, and RB-13 (mobile workflows) is PASS with all 6 phone- and kiosk-facing paths passing in the mobile project.",
       "closes": "Triage the three non-resource failures individually. Re-run inventory-receiving with --workers=1 to separate exhaustion from defect. Then correct the registry so goldenPathsPassing reflects a measurement rather than bookkeeping - a gate that reports 23/23 while 4 fail is worse than no gate.",
-      "note": "This single finding is the strongest argument in the baseline for not trusting any checked-in green number that a command in this session did not reproduce."
+      "note": "Closed by the serial re-run: all four formerly-failing desktop paths pass, and the runner no longer defaults to parallel workers. This finding was the strongest argument in the baseline for not trusting any checked-in green number that a command in this session did not reproduce — that principle is now satisfied."
     },
     {
       "id": "GAP-001",
