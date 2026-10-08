@@ -589,6 +589,13 @@
       "when": 1795269600000,
       "tag": "0083_external_deny_new_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1795356000000,
+      "tag": "0084_push_user_fk_restrict",
+      "breakpoints": true
     }
   ]
 }

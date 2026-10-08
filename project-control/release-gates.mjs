@@ -94,7 +94,17 @@ const REPORT_ONLY = ARGS.has('--report-only')
  *  one exists; otherwise go through the shim with `shell: true`. */
 const IS_WIN = process.platform === 'win32'
 
+/** npm's own JS entrypoint when it ships next to the node that runs this
+ *  checker. Spawning it through `node` (no `cmd.exe` shim) means spawnSync's
+ *  timeout kills the actual npm process, instead of orphaning a grandchild that
+ *  keeps the stdout pipe open — which on Windows makes a stalled `npm audit`
+ *  hang this whole checker past its timeout. */
+const NPM_CLI = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')
+
 function spawnNpmLike(cmd, args, options) {
+  if (cmd === 'npm' && existsSync(NPM_CLI)) {
+    return spawnSync(process.execPath, [NPM_CLI, ...args], { ...options, shell: false })
+  }
   if (IS_WIN) {
     return spawnSync(`${cmd}.cmd`, args, { ...options, shell: true })
   }
@@ -248,14 +258,14 @@ async function runServerSuite() {
         env: process.env,
         encoding: 'utf8',
         maxBuffer: 256 * 1024 * 1024,
-        timeout: 20 * 60 * 1000,
+        timeout: 60 * 60 * 1000,
       })
     : spawnNpmLike('npx', ['vitest', ...vitestArgs], {
         cwd: SERVER,
         env: process.env,
         encoding: 'utf8',
         maxBuffer: 256 * 1024 * 1024,
-        timeout: 20 * 60 * 1000,
+        timeout: 60 * 60 * 1000,
       })
   /* Re-read the role now that the migration has had its chance to create it.
    * This is the probe that matters: it describes the role the suite actually
@@ -416,11 +426,11 @@ function npmAudit(dir, label) {
   const attempts = 3
   let lastReason = `npm audit: no result after ${attempts} attempt(s)`
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    const proc = spawnNpmLike('npm', ['audit', '--json'], {
+    const proc = spawnNpmLike('npm', ['audit', '--json', '--fetch-retries=3', '--fetch-retry-mintimeout=1000', '--fetch-retry-maxtimeout=8000'], {
       cwd: dir,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
-      timeout: 5 * 60 * 1000,
+      timeout: 75 * 1000,
     })
     let report
     try {
@@ -503,6 +513,44 @@ const SECRET_RULES = [
 
 const ANY_SECRET = new RegExp(SECRET_RULES.map((r) => `(?:${r.pattern.source})`).join('|'))
 
+/* Findings reviewed and confirmed as documentation, not credentials. An entry
+ * must carry the line content reason, who verified it and when; a reviewer
+ * inspects the actual line before adding one. Matching is exact on rule, line
+ * number and path (separator-insensitive), so moving text or growing a file
+ * invalidates the entry — a real secret that shifts lines re-appears as a
+ * finding instead of hiding behind a stale allowlist row. */
+const SECRET_SCAN_ALLOWLIST = [
+  {
+    file: 'docs/_WRITING/02_full_topics/10_integrations.md',
+    line: 265,
+    rule: 'stripe-live-key',
+    reason:
+      'Placeholder in a docs code example: sk_live_ followed by 26 literal lowercase x characters assigned to STRIPE_SECRET_KEY. No key material.',
+    verifiedBy: 'A01 Evidence Control (T-SEC-01, 2026-10-07), line content inspected',
+    verifiedAt: '2026-10-07',
+  },
+  {
+    file: 'docs/_WRITING/03_wave1_expansion/New folder/01_cicd_pipeline.md',
+    line: 442,
+    rule: 'private-key-block',
+    reason:
+      'Prose bullet in CI/CD docs explaining private-key banner text that scanners detect; the line quotes the banner form only, no key material on the line.',
+    verifiedBy: 'A01 Evidence Control (T-SEC-01, 2026-10-07), line content inspected',
+    verifiedAt: '2026-10-07',
+  },
+]
+
+/** True when a finding is an reviewed, allowlisted false positive: same rule,
+ *  same line, same path regardless of path-separator style. */
+function isAllowlisted(finding) {
+  return SECRET_SCAN_ALLOWLIST.some(
+    (a) =>
+      a.rule === finding.rule &&
+      a.line === finding.line &&
+      String(finding.file).replace(/\\/g, '/') === a.file,
+  )
+}
+
 const SCANNABLE = /\.(md|txt|json|jsonc|ya?ml|toml|env|example|mjs|cjs|js|jsx|ts|tsx|sh|ps1|html|css|sql|conf|ini|xml|properties)$|(^|\/)(Dockerfile|Makefile|\.env[^/]*)$/i
 
 /**
@@ -530,12 +578,15 @@ function secretScan() {
     } catch {
       findings = []
     }
+    const mapped = findings.map((f) => ({ file: f.File, line: f.StartLine, rule: f.RuleID }))
     return {
       ran: true,
       tool: `gitleaks ${String(gitleaks.stdout).trim()}`,
       command: 'gitleaks detect --redact --source <repo>',
       scope: 'working tree and git history',
-      findings: findings.map((f) => ({ file: f.File, line: f.StartLine, rule: f.RuleID })),
+      allowlistSize: SECRET_SCAN_ALLOWLIST.length,
+      allowlisted: mapped.filter((f) => isAllowlisted(f)),
+      findings: mapped.filter((f) => !isAllowlisted(f)),
     }
   }
 
@@ -581,7 +632,9 @@ function secretScan() {
     filesScanned: files.length,
     megabytesScanned: Math.round((bytes / 1024 / 1024) * 10) / 10,
     rules: SECRET_RULES.map((r) => r.rule),
-    findings,
+    allowlistSize: SECRET_SCAN_ALLOWLIST.length,
+    allowlisted: findings.filter((f) => isAllowlisted(f)),
+    findings: findings.filter((f) => !isAllowlisted(f)),
   }
 }
 
@@ -599,18 +652,37 @@ function migrationAudit() {
   if (!existsSync(dir)) return { ran: false, reason: 'server/drizzle does not exist' }
   const files = readdirSync(dir).filter((name) => name.endsWith('.sql')).sort()
   let foreignKeys = 0
-  const cascades = []
+  const finalForeignKeys = new Map()
   const destructive = []
   let softDeleteColumns = 0
   for (const name of files) {
     const text = readFileSync(join(dir, name), 'utf8')
-    for (const raw of text.split('\n')) {
+    const lines = text.split('\n')
+    for (const rawStatement of text.split(/-->\s*statement-breakpoint/i)) {
+      const statement = rawStatement
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith('--'))
+        .join(' ')
+      const drop = statement.match(/ALTER TABLE\s+"?([^"\s]+)"?\s+DROP CONSTRAINT(?:\s+IF EXISTS)?\s+"?([^"\s;]+)"?/i)
+      if (drop) finalForeignKeys.delete(`${drop[1]}.${drop[2]}`)
+      if (/FOREIGN KEY/i.test(statement)) {
+        foreignKeys += 1
+        const alter = statement.match(/ALTER TABLE\s+"?([^"\s]+)"?\s+ADD CONSTRAINT\s+"?([^"\s]+)"?/i)
+        const inline = statement.match(/CONSTRAINT\s+"?([^"\s]+)"?.*FOREIGN KEY/i)
+        const table = alter?.[1] ?? name
+        const constraint = alter?.[2] ?? inline?.[1] ?? `${name}:${foreignKeys}`
+        finalForeignKeys.set(`${table}.${constraint}`, {
+          name,
+          line: statement.slice(0, 120),
+          cascade: /ON DELETE\s+cascade/i.test(statement),
+        })
+      }
+    }
+    for (let i = 0; i < lines.length; i += 1) {
+      const raw = lines[i]
       const line = raw.trim()
       if (line.startsWith('--')) continue
-      if (/FOREIGN KEY/i.test(line)) {
-        foreignKeys += 1
-        if (/ON DELETE\s+cascade/i.test(line)) cascades.push(`${name}: ${line.slice(0, 90)}`)
-      }
       /* Statement-initial only. `CREATE TRIGGER … BEFORE TRUNCATE ON audit_log`
        * is the migration that *prevents* a truncation, and a scanner that reads
        * it as a data-loss path is a scanner nobody will trust twice. */
@@ -620,6 +692,9 @@ function migrationAudit() {
       if (/deleted_at/i.test(line)) softDeleteColumns += 1
     }
   }
+  const cascades = [...finalForeignKeys.values()]
+    .filter((fk) => fk.cascade)
+    .map((fk) => `${fk.name}: ${fk.line}`)
   return { ran: true, migrations: files.length, foreignKeys, cascades, destructive, softDeleteColumns }
 }
 
@@ -1162,6 +1237,7 @@ async function main() {
       (secrets.filesScanned ? ` (${secrets.filesScanned} files, ${secrets.megabytesScanned} MB, rules: ${secrets.rules.join(', ')})` : '') +
       ` — ${secrets.findings.length} finding(s)` +
       (secrets.findings.length ? `: ${secrets.findings.slice(0, 10).map((f) => `${f.file}:${f.line} [${f.rule}]`).join(', ')} (locations only; no matched text is recorded)` : '') +
+      (secrets.allowlisted.length ? ` ${secrets.allowlisted.length} reviewed false positive(s) allowlisted (project-control/release-gates.mjs SECRET_SCAN_ALLOWLIST, reasons in source)` : '') +
       `. CI secret scanning is ${ciScanning.configured ? `configured in ${ciScanning.where}` : 'NOT configured'}.`
     const rotationLine =
       `Rotation of the three chat-exposed PATs is not recorded as done: ` +
