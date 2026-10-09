@@ -134,6 +134,24 @@ async function cmdReady() {
 }
 
 async function cmdAssign() {
+  // Manual pin: `fleet assign --task <id> --agent <id>` forces one task onto one
+  // agent (and its device), bypassing the auto-scheduler. Handy for testing a
+  // single lane, or overriding the picker.
+  if (args.task && args.agent) {
+    const ag = cfg.agentsById[args.agent]
+    if (!ag) die(`no agent "${args.agent}" in config/agents.json`)
+    const dev = cfg.devices.find((d) => (d.agents || []).includes(args.agent))
+    if (!dev) die(`agent "${args.agent}" is not on any device in config/devices.json`)
+    await store.transaction((l) => {
+      const t = l.tasks.find((x) => x.id === args.task)
+      if (!t) die(`no task "${args.task}"`)
+      touch(t, 'assigned', { status: STATUS.ASSIGNED, device: dev.id, agent: ag.id })
+      l.events.push(event('assigned', { taskId: t.id, device: dev.id, agent: ag.id, manual: true }))
+      console.log(`${t.id} → ${ag.id}@${dev.id} (manual)`)
+    }, { message: `fleet: assign ${args.task}→${args.agent}` })
+    await cmdDashboard(true)
+    return
+  }
   await store.transaction((l) => {
     const made = assign(cfg, l)
     console.log(made.length ? made.map((m) => `${m.taskId} → ${m.agent}@${m.device}`).join('\n') : 'no assignments possible right now')
