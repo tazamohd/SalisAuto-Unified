@@ -1,0 +1,150 @@
+{
+  "_comment": "The AI subscriptions in the fleet. WORKERS do tasks; REVIEWERS (claude, codex) review, approve, and push. Fields marked FILL_ME need the exact value for your CLI — the orchestrator runs without them but a worker can only actually execute once its cli.command + cli.argsTemplate are real. Everything else has a working default.",
+
+  "placeholders": {
+    "{PROMPT_FILE}": "absolute path to the task prompt file the runner writes",
+    "{PROMPT}": "the prompt text inline (use argsTemplate OR stdin, not both)",
+    "{CWD}": "the task worktree directory",
+    "{MODEL}": "value of the agent's 'model' field"
+  },
+
+  "agents": [
+    {
+      "id": "opencode",
+      "label": "OpenCode Go",
+      "kind": "worker",
+      "model": "FILL_ME",
+      "cli": {
+        "command": "opencode",
+        "argsTemplate": ["run", "--non-interactive", "--cwd", "{CWD}", "--prompt-file", "{PROMPT_FILE}"],
+        "promptDelivery": "file",
+        "nonInteractiveNote": "FILL_ME — confirm the real flag that makes opencode run without asking to apply edits."
+      },
+      "auth": { "env": "OPENCODE_API_KEY" },
+      "limits": { "window": "5h", "tokenBudget": 2000000, "requestBudget": 400, "resetAnchor": "rolling" },
+      "capabilities": ["frontend", "backend", "tests", "refactor"],
+      "costTier": 2,
+      "strengths": "general coding, large context"
+    },
+    {
+      "id": "commandcode",
+      "label": "CommandCode Goat",
+      "kind": "worker",
+      "model": "FILL_ME",
+      "cli": {
+        "command": "FILL_ME",
+        "argsTemplate": ["FILL_ME", "{PROMPT_FILE}"],
+        "promptDelivery": "file",
+        "nonInteractiveNote": "FILL_ME"
+      },
+      "auth": { "env": "COMMANDCODE_API_KEY" },
+      "limits": { "window": "daily", "tokenBudget": 3000000, "requestBudget": 500, "resetAnchor": "00:00" },
+      "capabilities": ["backend", "db", "tests", "refactor"],
+      "costTier": 1,
+      "strengths": "high daily budget, strong on backend"
+    },
+    {
+      "id": "minimaxcode",
+      "label": "MiniMaxCode Go",
+      "kind": "worker",
+      "model": "FILL_ME",
+      "cli": {
+        "command": "FILL_ME",
+        "argsTemplate": ["FILL_ME", "{PROMPT_FILE}"],
+        "promptDelivery": "file",
+        "nonInteractiveNote": "FILL_ME"
+      },
+      "auth": { "env": "MINIMAX_API_KEY" },
+      "limits": { "window": "daily", "tokenBudget": 1500000, "requestBudget": 300, "resetAnchor": "00:00" },
+      "capabilities": ["frontend", "docs", "i18n"],
+      "costTier": 2,
+      "strengths": "fast, good for scoped UI work and translations"
+    },
+    {
+      "id": "glm",
+      "label": "GLM (coding plan A)",
+      "kind": "worker",
+      "model": "FILL_ME",
+      "cli": {
+        "command": "FILL_ME",
+        "argsTemplate": ["FILL_ME", "{PROMPT_FILE}"],
+        "promptDelivery": "file",
+        "nonInteractiveNote": "FILL_ME"
+      },
+      "auth": { "env": "GLM_API_KEY" },
+      "limits": { "window": "5h", "tokenBudget": 1000000, "requestBudget": 200, "resetAnchor": "rolling" },
+      "capabilities": ["frontend", "backend", "docs"],
+      "costTier": 1,
+      "strengths": "cheap, good throughput for routine tasks"
+    },
+    {
+      "id": "glm2",
+      "label": "GLM (coding plan B)",
+      "kind": "worker",
+      "model": "FILL_ME",
+      "cli": {
+        "command": "FILL_ME",
+        "argsTemplate": ["FILL_ME", "{PROMPT_FILE}"],
+        "promptDelivery": "file",
+        "nonInteractiveNote": "FILL_ME — a second GLM subscription/key so the two devices never share one GLM limit. Delete this agent if you only have one GLM plan."
+      },
+      "auth": { "env": "GLM2_API_KEY" },
+      "limits": { "window": "5h", "tokenBudget": 1000000, "requestBudget": 200, "resetAnchor": "rolling" },
+      "capabilities": ["frontend", "backend", "docs"],
+      "costTier": 1,
+      "strengths": "cheap, second GLM lane on the other device"
+    },
+    {
+      "id": "generic",
+      "label": "Spare / 6th subscription",
+      "kind": "worker",
+      "model": "FILL_ME",
+      "cli": {
+        "command": "FILL_ME",
+        "argsTemplate": ["FILL_ME", "{PROMPT_FILE}"],
+        "promptDelivery": "file",
+        "nonInteractiveNote": "FILL_ME — rename this agent to your 6th subscription."
+      },
+      "auth": { "env": "SPARE_API_KEY" },
+      "limits": { "window": "daily", "tokenBudget": 1000000, "requestBudget": 200, "resetAnchor": "00:00" },
+      "capabilities": ["frontend", "backend", "docs", "tests"],
+      "costTier": 3,
+      "strengths": "fallback lane"
+    },
+
+    {
+      "id": "claude",
+      "label": "Claude (reviewer + gatekeeper)",
+      "kind": "reviewer",
+      "model": "claude-opus-4-8",
+      "cli": {
+        "command": "claude",
+        "argsTemplate": ["-p", "{PROMPT_FILE}", "--permission-mode", "plan"],
+        "promptDelivery": "file",
+        "nonInteractiveNote": "Uses `claude -p` (print mode) for a one-shot review. Reviewer never edits; it reports a verdict JSON the gate parses."
+      },
+      "auth": { "env": "ANTHROPIC_API_KEY" },
+      "limits": { "window": "5h", "tokenBudget": 3000000, "requestBudget": 400, "resetAnchor": "rolling" },
+      "capabilities": ["review", "frontend", "db", "security"],
+      "costTier": 4,
+      "strengths": "deep review, security, DB-guard, static-gate reasoning"
+    },
+    {
+      "id": "codex",
+      "label": "Codex (reviewer + gatekeeper)",
+      "kind": "reviewer",
+      "model": "gpt-5.4",
+      "cli": {
+        "command": "codex",
+        "argsTemplate": ["exec", "--sandbox", "read-only", "-"],
+        "promptDelivery": "stdin",
+        "nonInteractiveNote": "Uses `codex exec` read-only for a one-shot review (matches .codex/agents/reviewer.toml). Reports a verdict JSON."
+      },
+      "auth": { "env": "OPENAI_API_KEY" },
+      "limits": { "window": "5h", "tokenBudget": 2000000, "requestBudget": 300, "resetAnchor": "rolling" },
+      "capabilities": ["review", "backend", "correctness", "tests"],
+      "costTier": 4,
+      "strengths": "correctness, missing tests, behavioral regressions"
+    }
+  ]
+}

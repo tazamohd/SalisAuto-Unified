@@ -1,0 +1,213 @@
+#!/usr/bin/env node
+// salis-fleet — the fleet orchestrator CLI.
+//
+//   fleet status                 overview: tasks, lanes, budgets, human queue
+//   fleet plan <file.json>       load tasks from a sprint file into the backlog
+//   fleet add --title "..." ...  add a single task
+//   fleet ready <taskId|all>     move backlog -> ready (assignable)
+//   fleet assign                 run the scheduler (assign ready tasks to lanes)
+//   fleet run [--once|--loop]    THIS device: claim + execute assigned tasks
+//   fleet review [--once|--loop] run the review gate (approve/push)
+//   fleet tick                   assign, then run this device's lane, once
+//   fleet ask                    list open human-queue items
+//   fleet answer <askId> "..."   answer a human-queue item (unblocks its task)
+//   fleet dashboard              regenerate dashboard.html
+//
+// Flags: --dry-run (no real CLI calls / no push), --device HP|DELL (overrides env)
+import { loadConfig, thisDevice } from '../src/config.mjs'
+import { makeStore } from '../src/store/index.mjs'
+import { STATUS, makeTask, touch, event, OPEN_STATUSES } from '../src/ledger.mjs'
+import { assign, diagnose } from '../src/scheduler.mjs'
+import { claimOne, executeTask, applyOutcome } from '../src/runner.mjs'
+import { claimReview, executeReview, applyReview } from '../src/review.mjs'
+import { summary as usageSummary } from '../src/usage.mjs'
+import { buildDashboard } from '../dashboard/build.mjs'
+import { parseArgs, readJson, log, die, nowIso } from '../src/util.mjs'
+
+const args = parseArgs(process.argv.slice(2))
+const cmd = args._[0] || 'status'
+const cfg = loadConfig()
+const store = makeStore(cfg)
+const dryRun = !!args['dry-run']
+if (args.device) process.env.FLEET_DEVICE = args.device
+
+main().catch((e) => die(e.stack || e.message))
+
+async function main() {
+  switch (cmd) {
+    case 'status': return cmdStatus()
+    case 'plan': return cmdPlan()
+    case 'add': return cmdAdd()
+    case 'ready': return cmdReady()
+    case 'assign': return cmdAssign()
+    case 'run': return cmdRun()
+    case 'review': return cmdReview()
+    case 'tick': return cmdTick()
+    case 'ask': return cmdAsk()
+    case 'answer': return cmdAnswer()
+    case 'dashboard': return cmdDashboard()
+    case 'help': default: return help()
+  }
+}
+
+function help() {
+  console.log(`salis-fleet — SALIS AUTO multi-device / multi-subscription orchestrator
+active store: ${cfg.store.active}   permissions: ${cfg.permissions.mode}
+
+  status | plan <file> | add --title .. | ready <id|all> | assign
+  run [--once|--loop] | review [--once|--loop] | tick | ask | answer <id> ".." | dashboard
+  flags: --dry-run  --device HP|DELL`)
+}
+
+async function cmdStatus() {
+  const l = await store.read()
+  const counts = {}
+  for (const t of l.tasks) counts[t.status] = (counts[t.status] || 0) + 1
+  console.log(`\n=== SALIS FLEET (${cfg.store.active} / ${cfg.permissions.mode}) ===`)
+  console.log('tasks:', l.tasks.length, counts)
+
+  console.log('\nlanes:')
+  for (const d of cfg.devices) {
+    const active = l.tasks.filter((t) => t.device === d.id && [STATUS.ASSIGNED, STATUS.IN_PROGRESS].includes(t.status))
+    console.log(`  ${d.id} (${d.agents.join(', ')}): ${active.length}/${d.maxConcurrent} ${active.map((t) => t.id + '→' + t.agent).join(' ') || '(idle)'}`)
+  }
+
+  console.log('\nsubscription budgets:')
+  for (const a of cfg.agents) {
+    const s = usageSummary(l.usage, a)
+    const blocked = s.blockedUntil && new Date(s.blockedUntil) > new Date() ? ` BLOCKED→${s.blockedUntil}` : ''
+    console.log(`  ${a.id.padEnd(12)} ${String(s.pct).padStart(3)}% tok (${s.tokens}/${s.tokenBudget})  req ${s.requests}/${s.requestBudget}  resets ${s.resetsAt}${blocked}`)
+  }
+
+  const open = l.humanQueue.filter((q) => q.status === 'open')
+  console.log(`\nhuman queue: ${open.length} open`)
+  for (const q of open.slice(0, 10)) console.log(`  ${q.id} [${q.kind}] ${q.taskId || '-'}: ${q.text.slice(0, 90)}`)
+
+  const stuck = l.tasks.filter((t) => [STATUS.READY, STATUS.CHANGES_REQUESTED].includes(t.status))
+  if (stuck.length) {
+    console.log('\nwaiting to schedule:')
+    for (const t of stuck.slice(0, 10)) console.log(`  ${t.id} (${t.title.slice(0, 50)}): ${diagnose(cfg, l, t)}`)
+  }
+  console.log()
+}
+
+async function cmdPlan() {
+  const file = args._[1]
+  if (!file) die('usage: fleet plan <file.json>')
+  const spec = readJson(file)
+  const tasks = (spec.tasks || spec).map((t) => makeTask({ ...t, status: t.status || STATUS.BACKLOG, sprint: t.sprint || spec.sprint }))
+  await store.transaction((l) => {
+    const have = new Set(l.tasks.map((t) => t.id))
+    let added = 0
+    for (const t of tasks) if (!have.has(t.id)) { l.tasks.push(t); added++ }
+    l.events.push(event('planned', { count: added, sprint: spec.sprint || null }))
+    console.log(`added ${added} task(s) to the backlog`)
+  }, { message: `fleet: plan ${spec.sprint || file}` })
+}
+
+async function cmdAdd() {
+  const t = makeTask({
+    title: args.title || 'untitled',
+    description: args.desc || '',
+    capabilities: args.caps ? String(args.caps).split(',') : [],
+    files: args.files ? String(args.files).split(',') : [],
+    priority: args.priority ? Number(args.priority) : 3,
+    estimatedTokens: args.tokens ? Number(args.tokens) : undefined,
+    status: STATUS.BACKLOG,
+  })
+  await store.transaction((l) => { l.tasks.push(t); l.events.push(event('added', { taskId: t.id })) }, { message: `fleet: add ${t.id}` })
+  console.log('added', t.id)
+}
+
+async function cmdReady() {
+  const id = args._[1]
+  if (!id) die('usage: fleet ready <taskId|all>')
+  await store.transaction((l) => {
+    const targets = id === 'all' ? l.tasks.filter((t) => t.status === STATUS.BACKLOG) : l.tasks.filter((t) => t.id === id)
+    for (const t of targets) touch(t, 'ready', { status: STATUS.READY })
+    console.log(`marked ${targets.length} task(s) ready`)
+  }, { message: 'fleet: ready' })
+}
+
+async function cmdAssign() {
+  await store.transaction((l) => {
+    const made = assign(cfg, l)
+    console.log(made.length ? made.map((m) => `${m.taskId} → ${m.agent}@${m.device}`).join('\n') : 'no assignments possible right now')
+  }, { message: 'fleet: assign' })
+  await cmdDashboard(true)
+}
+
+async function cmdRun() {
+  const device = thisDevice(cfg)
+  const loop = !!args.loop
+  do {
+    // Phase 1 (locked): claim.
+    let claimed = null
+    await store.transaction((l) => { claimed = claimOne(cfg, l, device) }, { message: 'fleet: claim' })
+    if (!claimed) { log('INFO', `no assigned task for ${device.id}`); if (!loop) break; await sleep(15000); continue }
+    // Phase 2 (unlocked): execute.
+    const out = executeTask(cfg, claimed, device, { dryRun })
+    // Phase 3 (locked): apply.
+    await store.transaction((l) => {
+      const t = l.tasks.find((x) => x.id === claimed.id)
+      if (t) { const r = applyOutcome(cfg, l, t, out, device); log('INFO', `${t.id}: ${r}`) }
+    }, { message: `fleet: result ${claimed.id}` })
+    await cmdDashboard(true)
+  } while (loop)
+}
+
+async function cmdReview() {
+  const device = (() => { try { return thisDevice(cfg) } catch { return null } })()
+  const loop = !!args.loop
+  do {
+    let task = null
+    await store.transaction((l) => { task = claimReview(cfg, l) }, { message: 'fleet: claim-review' })
+    if (!task) { log('INFO', 'nothing to review'); if (!loop) break; await sleep(15000); continue }
+    const snap = await store.read()
+    const res = executeReview(cfg, task, { device, ledgerUsageSnapshot: snap.usage, dryRun })
+    await store.transaction((l) => {
+      const t = l.tasks.find((x) => x.id === task.id)
+      if (t) { const r = applyReview(cfg, l, t, res); log('INFO', `${t.id}: ${r}`) }
+    }, { message: `fleet: review ${task.id}` })
+    await cmdDashboard(true)
+  } while (loop)
+}
+
+async function cmdTick() {
+  await cmdAssign()
+  await cmdRun()
+}
+
+async function cmdAsk() {
+  const l = await store.read()
+  const open = l.humanQueue.filter((q) => q.status === 'open')
+  if (!open.length) return console.log('human queue empty')
+  for (const q of open) console.log(`${q.id} [${q.kind}] task=${q.taskId} agent=${q.agent}\n   ${q.text}\n`)
+}
+
+async function cmdAnswer() {
+  const id = args._[1]
+  const text = args._.slice(2).join(' ')
+  if (!id || !text) die('usage: fleet answer <askId> "your answer"')
+  await store.transaction((l) => {
+    const q = l.humanQueue.find((x) => x.id === id)
+    if (!q) die(`no such ask ${id}`)
+    q.status = 'answered'; q.answer = text; q.answeredAt = nowIso()
+    // Unblock its task: send it back to ready so a lane can pick it up with the answer.
+    const t = l.tasks.find((x) => x.id === q.taskId)
+    if (t && [STATUS.NEEDS_HUMAN, STATUS.BLOCKED].includes(t.status)) {
+      t.description += `\n\n[human answer to "${q.text.slice(0, 80)}"]: ${text}`
+      touch(t, 'human-answered', { status: STATUS.READY, device: null, agent: null })
+    }
+    l.events.push(event('answered', { askId: id, taskId: q.taskId }))
+    console.log(`answered ${id}${t ? `, ${t.id} back to ready` : ''}`)
+  }, { message: `fleet: answer ${id}` })
+}
+
+async function cmdDashboard(quiet = false) {
+  const l = await store.read()
+  const file = buildDashboard(cfg, l)
+  if (!quiet) console.log('dashboard →', file)
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

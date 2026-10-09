@@ -1,0 +1,5 @@
+# Generated / runtime artifacts — never commit these.
+dashboard/dashboard.html
+server/ledger.json
+server/ledger.json.tmp
+ledger/*.tmp-*

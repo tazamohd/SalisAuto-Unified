@@ -1,0 +1,153 @@
+// The review gate. Three phases, same lock discipline as the runner:
+//
+//   claimReview(cfg, ledger)              [LOCKED]   take a NEEDS_REVIEW task,
+//                                                    mark IN_REVIEW.
+//   executeReview(cfg, task, device)      [UNLOCKED] static gates (free) + model
+//                                                    reviewer; on approve commit,
+//                                                    push, open draft PR.
+//   applyReview(cfg, ledger, task, res)   [LOCKED]   record usage, set status.
+//
+// This gate is the ONLY component that commits or pushes, and only after approval.
+import path from 'node:path'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { REPO, log } from './util.mjs'
+import { STATUS, touch, event } from './ledger.mjs'
+import { buildReviewerPrompt, parseResult } from './prompt.mjs'
+import { invokeCli, isConfigured, detectRateLimit, parseTokens } from './invoke.mjs'
+import { record, canAfford } from './usage.mjs'
+
+function git(args, cwd) { return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim() }
+function gitTry(args, cwd) {
+  try { return { ok: true, out: git(args, cwd) } } catch (e) { return { ok: false, out: (e.stderr || e.message).toString() } }
+}
+
+function worktreeDir(cfg, task) {
+  return task.worktree ? path.join(REPO, task.worktree) : path.join(REPO, cfg.paths.worktreeBase, task.id)
+}
+
+// [LOCKED] Claim a task needing review.
+export function claimReview(cfg, ledger) {
+  const task = ledger.tasks.find((t) => t.status === STATUS.NEEDS_REVIEW)
+  if (!task) return null
+  touch(task, 'review-started', { status: STATUS.IN_REVIEW })
+  ledger.events.push(event('in_review', { taskId: task.id }))
+  return task
+}
+
+function diffAgainstBase(cfg, dir) {
+  const base = cfg.review?.baseBranch || 'main'
+  const remote = cfg.store.git?.remote || 'origin'
+  const baseRef = gitTry(['rev-parse', '--verify', `${remote}/${base}`], dir).ok ? `${remote}/${base}` : base
+  gitTry(['add', '-A'], dir)
+  return { base, baseRef, diff: gitTry(['diff', '--cached', baseRef], dir).out || '' }
+}
+
+function runStaticGates(cfg, dir) {
+  return (cfg.review.staticGates || []).map((cmd) => {
+    const res = spawnSync(cmd, { cwd: dir, shell: true, encoding: 'utf8', timeout: 10 * 60_000, maxBuffer: 32 * 1024 * 1024 })
+    return { cmd, ok: res.status === 0, out: (res.stdout || '') + (res.stderr || '') }
+  })
+}
+
+function pickReviewer(cfg, ledger, device) {
+  const prefer = (device?.reviewers || cfg.review.reviewers || []).map((id) => cfg.agentsById[id]).filter(Boolean)
+  const all = [...prefer, ...cfg.reviewers.filter((r) => !prefer.includes(r))]
+  return all.find((r) => isConfigured(r) && canAfford(ledger.usage, r, 200000, cfg.scheduler.reserveBudgetPct)) || all[0] || null
+}
+
+// [UNLOCKED] Review the task. Does the git push on approve. Returns a plain result.
+export function executeReview(cfg, task, { device, ledgerUsageSnapshot, dryRun = false } = {}) {
+  const dir = worktreeDir(cfg, task)
+  const { baseRef, diff } = diffAgainstBase(cfg, dir)
+
+  if (!diff.trim()) {
+    return { decision: 'changes_requested', by: 'gate', notes: ['no diff vs base — the agent produced no change'] }
+  }
+
+  // Stage 1: static gates (free).
+  if (cfg.review.requireStaticGates) {
+    const failed = runStaticGates(cfg, dir).filter((g) => !g.ok)
+    if (failed.length) {
+      return {
+        decision: 'changes_requested', by: 'static-gates',
+        notes: failed.map((g) => `static gate failed: ${g.cmd} — ${g.out.split('\n').filter(Boolean).slice(-2).join(' ').slice(0, 160)}`),
+      }
+    }
+  }
+
+  // Stage 2: model reviewer.
+  const reviewer = pickReviewer(cfg, { usage: ledgerUsageSnapshot || {} }, device)
+  if (!reviewer) return { decision: 'no-reviewer', notes: ['no reviewer configured'] }
+
+  let verdict = { verdict: 'approve', notes: ['static gates passed'], severity: 'none' }
+  let tokens = 0, rateLimited = false
+  if (!dryRun && isConfigured(reviewer)) {
+    const run = invokeCli(reviewer, buildReviewerPrompt(task, diff.slice(0, 120_000)), dir)
+    const out = `${run.stdout}\n${run.stderr}`
+    tokens = parseTokens(out) ?? 150000
+    rateLimited = detectRateLimit(out)
+    const parsed = parseResult(run.stdout)
+    verdict = parsed || { verdict: 'changes_requested', notes: ['reviewer produced no parseable verdict'], severity: 'low' }
+  } else if (!isConfigured(reviewer)) {
+    verdict = { verdict: 'approve', notes: [`reviewer ${reviewer.id} not configured — approved on static gates only`], severity: 'none' }
+  }
+
+  if (verdict.verdict !== 'approve') {
+    return { decision: 'changes_requested', by: reviewer.id, reviewerId: reviewer.id, tokens, rateLimited, notes: verdict.notes || [], severity: verdict.severity }
+  }
+
+  // Approved → commit, push, PR (unless dry-run).
+  const branch = task.branch || `fleet/${task.id}`
+  const remote = cfg.store.git?.remote || 'origin'
+  let pr = null, pushed = false
+  if (cfg.review.autoCommitOnApprove) {
+    gitTry(['add', '-A'], dir)
+    if (!gitTry(['diff', '--cached', '--quiet'], dir).ok) git(['commit', '-m', commitMessage(task, reviewer)], dir)
+    if (cfg.review.autoPushOnApprove && !dryRun) {
+      const p = gitTry(['push', '-u', remote, `HEAD:${branch}`], dir)
+      if (!p.ok) return { decision: 'push-failed', by: reviewer.id, reviewerId: reviewer.id, tokens, rateLimited, notes: [p.out.slice(0, 160)] }
+      pushed = true
+      if (cfg.review.openDraftPr) pr = openDraftPr(dir, cfg, task)
+    }
+  }
+  return { decision: pushed ? 'pushed' : 'approved', by: reviewer.id, reviewerId: reviewer.id, tokens, rateLimited, notes: verdict.notes || [], severity: verdict.severity, branch, pr }
+}
+
+// [LOCKED] Fold the review result into the ledger.
+export function applyReview(cfg, ledger, task, res) {
+  if (res.reviewerId) {
+    const reviewer = cfg.agentsById[res.reviewerId]
+    if (reviewer) record(ledger.usage, reviewer, { tokens: res.tokens || 0, requests: 1, blockedUntil: res.rateLimited ? new Date(Date.now() + 3600_000).toISOString() : null })
+  }
+  const review = { verdict: res.decision === 'pushed' || res.decision === 'approved' ? 'approve' : 'changes_requested', by: res.by, at: new Date().toISOString(), notes: res.notes || [], severity: res.severity || 'none' }
+
+  if (res.decision === 'no-reviewer') { touch(task, 'review-stalled', { status: STATUS.NEEDS_REVIEW }); return 'no-reviewer' }
+  if (res.decision === 'push-failed') { touch(task, 'push-failed', { status: STATUS.APPROVED, review }); ledger.events.push(event('push_failed', { taskId: task.id, notes: res.notes })); return 'push-failed' }
+  if (review.verdict !== 'approve') {
+    task.attempts = (task.attempts || 0) + 1
+    touch(task, 'changes-requested', { status: STATUS.CHANGES_REQUESTED, review, device: null, agent: null })
+    ledger.events.push(event('changes_requested', { taskId: task.id, by: res.by, notes: review.notes }))
+    return 'changes_requested'
+  }
+  if (res.decision === 'pushed') {
+    touch(task, 'pushed', { status: STATUS.PUSHED, review, pr: res.pr || null })
+    ledger.events.push(event('pushed', { taskId: task.id, branch: res.branch, pr: res.pr || null, by: res.by }))
+    return 'pushed'
+  }
+  touch(task, 'approved', { status: STATUS.APPROVED, review })
+  ledger.events.push(event('approved', { taskId: task.id, by: res.by }))
+  return 'approved'
+}
+
+function commitMessage(task, reviewer) {
+  return `${task.title}\n\nFleet task ${task.id}. Reviewed and approved by ${reviewer.id}.`
+}
+
+function openDraftPr(dir, cfg, task) {
+  const base = cfg.review?.baseBranch || 'main'
+  const branch = task.branch || `fleet/${task.id}`
+  const res = spawnSync('gh', ['pr', 'create', '--draft', '--base', base, '--head', branch, '--title', task.title, '--body', `Fleet task ${task.id}.`], { cwd: dir, encoding: 'utf8' })
+  if (res.status === 0) return (res.stdout || '').trim().split('\n').pop()
+  log('INFO', `gh unavailable or PR exists; branch ${branch} pushed — open the PR manually.`)
+  return null
+}

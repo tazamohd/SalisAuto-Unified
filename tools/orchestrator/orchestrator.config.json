@@ -1,0 +1,73 @@
+{
+  "$schema": "./src/config.schema.json",
+  "version": 1,
+  "name": "SALIS Fleet",
+
+  "store": {
+    "active": "git",
+    "_comment": "Which coordination backbone is live. One of: git | server | supabase. All three adapters exist; switching this value is the only change needed. 'git' needs no extra infra; 'server' needs coord-server.mjs running on one device; 'supabase' needs SUPABASE_URL + SUPABASE_SERVICE_KEY in the environment.",
+    "git": {
+      "controlBranch": "fleet/control",
+      "ledgerDir": "tools/orchestrator/ledger",
+      "pullBeforeRead": true,
+      "pushAfterWrite": true,
+      "remote": "origin"
+    },
+    "server": {
+      "url": "http://192.168.1.50:7420",
+      "_comment": "Set url to the LAN address of the device running coord-server.mjs (e.g. the Dell). Token read from FLEET_SERVER_TOKEN."
+    },
+    "supabase": {
+      "urlEnv": "SUPABASE_URL",
+      "serviceKeyEnv": "SUPABASE_SERVICE_KEY",
+      "schema": "public",
+      "tablePrefix": "fleet_"
+    }
+  },
+
+  "permissions": {
+    "mode": "auto-with-queue",
+    "_comment": "How running agents handle prompts. One of: auto-with-queue | attended. 'auto-with-queue' runs each CLI non-interactively (auto-approve inside the sandbox) and routes anything it cannot decide to the human queue. 'attended' never auto-approves; every task waits for a human answer before the agent proceeds.",
+    "autoApprove": {
+      "allowFileWrite": true,
+      "allowShellRead": true,
+      "allowShellWrite": true,
+      "allowNetwork": false,
+      "denyGitPush": true,
+      "_comment": "Agents never push. Only the review gate pushes, after approval. This is the single most important safety rule for a multi-device fleet (see risk R-01)."
+    },
+    "escalateOn": ["git-push", "secret-access", "schema-migration", "destructive-sql", "dependency-add", "ambiguous-scope"]
+  },
+
+  "scheduler": {
+    "maxTasksPerDevice": 2,
+    "reserveBudgetPct": 10,
+    "_comment": "Never assign a task whose estimatedTokens would push a subscription past (limit - reserveBudgetPct). Leaves headroom so a subscription is never stranded mid-task.",
+    "preferCheapestCapableAgent": true,
+    "roundRobinWithinTier": true
+  },
+
+  "review": {
+    "baseBranch": "main",
+    "_baseComment": "Task feature branches (fleet/<taskId>) are cut from this branch, and PRs target it.",
+    "requireStaticGates": true,
+    "_comment": "A task cannot be approved until the repo's own CI gates pass locally. These are objective and free (no model tokens).",
+    "staticGates": [
+      "node app/scripts/check-brand.mjs",
+      "node app/scripts/check-rtl.mjs",
+      "node app/scripts/check-aria.mjs",
+      "node app/scripts/check-placeholders.mjs"
+    ],
+    "reviewers": ["claude", "codex"],
+    "approvalsNeeded": 1,
+    "autoCommitOnApprove": true,
+    "autoPushOnApprove": true,
+    "openDraftPr": true
+  },
+
+  "paths": {
+    "repoRoot": "..",
+    "worktreeBase": ".fleet-worktrees",
+    "_comment": "Each task runs in its own git worktree under worktreeBase so two agents on one device never collide in the working tree."
+  }
+}
