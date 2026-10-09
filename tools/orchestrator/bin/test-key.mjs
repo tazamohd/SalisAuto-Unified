@@ -8,14 +8,15 @@
 import { loadConfig } from '../src/config.mjs'
 
 const id = process.argv[2]
-if (!id) { console.error('usage: node tools/orchestrator/bin/test-key.mjs <agentId>'); process.exit(1) }
+const overrideBase = process.argv[3] // optional: test the key against this URL instead
+if (!id) { console.error('usage: node tools/orchestrator/bin/test-key.mjs <agentId> [baseUrlOverride]'); process.exit(1) }
 const cfg = loadConfig()
 const agent = cfg.agentsById[id]
 if (!agent) { console.error(`no agent "${id}"`); process.exit(1) }
 
 const keyVar = agent.auth?.env
 const key = process.env[keyVar]
-const base = (agent.env?.ANTHROPIC_BASE_URL || agent.api?.baseUrl || '').replace(/\$\{\w+\}/g, '').replace(/\/$/, '')
+const base = (overrideBase || agent.env?.ANTHROPIC_BASE_URL || agent.api?.baseUrl || '').replace(/\$\{\w+\}/g, '').replace(/\/$/, '')
 const model = agent.env?.ANTHROPIC_MODEL || agent.model
 
 console.log(`\n=== key check for "${id}" ===`)
@@ -25,16 +26,12 @@ console.log(`model: ${model}`)
 if (!key) { console.log('\n❌ No key loaded from .env.fleet. Fill it in and retry.'); process.exit(1) }
 if (!base) { console.log('\n❌ No endpoint. This agent is not an HTTP/Anthropic-lane agent.'); process.exit(1) }
 
-const url = `${base}/v1/messages`
-const body = JSON.stringify({ model, max_tokens: 16, messages: [{ role: 'user', content: 'Reply with the single word OK.' }] })
-
-async function tryAuth(label, headers) {
+async function probe(label, url, headers, body) {
   try {
-    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01', ...headers }, body })
+    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body })
     const text = await res.text()
-    const short = text.slice(0, 300).replace(/\s+/g, ' ')
     console.log(`\n[${label}] HTTP ${res.status} ${res.statusText}`)
-    console.log(`  → ${short}`)
+    console.log(`  → ${text.slice(0, 260).replace(/\s+/g, ' ')}`)
     return res.ok
   } catch (e) {
     console.log(`\n[${label}] request failed: ${e.message}`)
@@ -42,16 +39,25 @@ async function tryAuth(label, headers) {
   }
 }
 
-console.log(`\ntesting ${url} ...`)
-const a = await tryAuth('x-api-key', { 'x-api-key': key })
-const b = await tryAuth('Authorization: Bearer', { authorization: `Bearer ${key}` })
+const anthropicBody = JSON.stringify({ model, max_tokens: 16, messages: [{ role: 'user', content: 'Reply with the single word OK.' }] })
+const openaiBody = JSON.stringify({ model, max_tokens: 16, messages: [{ role: 'user', content: 'Reply with the single word OK.' }] })
+
+console.log(`\ntesting against ${base} (both API shapes, both header styles) ...`)
+const results = {
+  'anthropic /v1/messages + x-api-key': await probe('anthropic + x-api-key', `${base}/v1/messages`, { 'x-api-key': key, 'anthropic-version': '2023-06-01' }, anthropicBody),
+  'anthropic /v1/messages + Bearer': await probe('anthropic + Bearer', `${base}/v1/messages`, { authorization: `Bearer ${key}`, 'anthropic-version': '2023-06-01' }, anthropicBody),
+  'openai /chat/completions + Bearer': await probe('openai + Bearer', `${base}/chat/completions`, { authorization: `Bearer ${key}` }, openaiBody),
+}
 
 console.log(`\n=== VERDICT ===`)
-if (a || b) {
-  console.log(`✅ KEY WORKS via ${a ? 'x-api-key' : 'Authorization: Bearer'} header. The endpoint + key are good.`)
-  console.log(`If the fleet still 401s, the harness is sending the wrong header — tell me which one worked here.`)
+const winner = Object.entries(results).find(([, ok]) => ok)
+if (winner) {
+  console.log(`✅ KEY WORKS via: ${winner[0]}`)
+  console.log(`So the key + this endpoint are good. Tell me which line won and I'll wire GLM to match it.`)
 } else {
-  console.log(`❌ Key rejected both ways. Most likely: wrong key for this endpoint, or the plan uses a`)
-  console.log(`different base URL. Check the exact "Base URL" shown on the provider's coding-plan page,`)
-  console.log(`and that this key was generated there. Paste the HTTP status lines above.`)
+  console.log(`❌ Key rejected on every shape at ${base}.`)
+  console.log(`401 = wrong/incomplete key for this endpoint. 404 = wrong path. Try the OTHER z.ai URL:`)
+  console.log(`  node tools\\orchestrator\\bin\\test-key.mjs glm https://api.z.ai/api/anthropic`)
+  console.log(`  node tools\\orchestrator\\bin\\test-key.mjs glm https://api.z.ai/api/paas/v4`)
+  console.log(`and paste which one returns HTTP 200.`)
 }
