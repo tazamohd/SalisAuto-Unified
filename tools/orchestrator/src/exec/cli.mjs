@@ -18,10 +18,15 @@ function expandEnv(map = {}) {
 
 export function runCli(agent, promptText, cwd) {
   if (!isConfigured(agent)) return { kind: 'unconfigured', reason: `${agent.id}: cli.command is FILL_ME` }
-  // Merge per-agent env overrides for this run only.
+  // Merge per-agent env overrides for this run only. A value of null UNSETS the
+  // variable for the run (e.g. clear ANTHROPIC_API_KEY so `claude` uses its login).
   const saved = {}
   const overrides = expandEnv(agent.env)
-  for (const [k, v] of Object.entries(overrides)) { saved[k] = process.env[k]; process.env[k] = v }
+  for (const [k, v] of Object.entries(overrides)) {
+    saved[k] = process.env[k]
+    if (v === null) delete process.env[k]
+    else process.env[k] = v
+  }
   try {
     const run = invokeCli(agent, promptText, cwd)
     const out = `${run.stdout}\n${run.stderr}`
