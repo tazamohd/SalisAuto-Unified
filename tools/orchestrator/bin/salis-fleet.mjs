@@ -46,6 +46,7 @@ async function main() {
     case 'review': return cmdReview()
     case 'submit': return cmdSubmit()
     case 'tick': return cmdTick()
+    case 'why': return cmdWhy()
     case 'ask': return cmdAsk()
     case 'answer': return cmdAnswer()
     case 'dashboard': return cmdDashboard()
@@ -225,6 +226,25 @@ async function cmdSubmit() {
 async function cmdTick() {
   await cmdAssign()
   await cmdRun()
+}
+
+async function cmdWhy() {
+  const id = args._[1]
+  if (!id) die('usage: fleet why <taskId>')
+  const l = await store.read()
+  const t = l.tasks.find((x) => x.id === id)
+  if (!t) die(`no task "${id}"`)
+  console.log(`\n${t.id} — ${t.title}`)
+  console.log(`status: ${t.status}   agent: ${t.agent || '-'}   device: ${t.device || '-'}   attempts: ${t.attempts}`)
+  if (t.review) {
+    console.log(`\nreview by ${t.review.by} (${t.review.verdict}, severity ${t.review.severity || 'n/a'}):`)
+    for (const n of t.review.notes || []) console.log(`  - ${n}`)
+  }
+  console.log(`\nrecent activity:`)
+  for (const e of l.events.filter((e) => e.taskId === id).slice(-10)) {
+    console.log(`  ${new Date(e.at).toLocaleTimeString()} ${e.kind} ${e.by || e.agent || ''} ${(e.notes || []).join(' | ') || e.reason || e.summary || ''}`)
+  }
+  console.log()
 }
 
 async function cmdAsk() {
