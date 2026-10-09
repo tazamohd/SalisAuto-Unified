@@ -47,6 +47,7 @@ async function main() {
     case 'submit': return cmdSubmit()
     case 'tick': return cmdTick()
     case 'why': return cmdWhy()
+    case 'recheck': return cmdRecheck()
     case 'ask': return cmdAsk()
     case 'answer': return cmdAnswer()
     case 'dashboard': return cmdDashboard()
@@ -226,6 +227,20 @@ async function cmdSubmit() {
 async function cmdTick() {
   await cmdAssign()
   await cmdRun()
+}
+
+// Send a task back for review WITHOUT re-running the agent (its edits are still
+// in the worktree). Use after a false-alarm changes_requested.
+async function cmdRecheck() {
+  const id = args._[1]
+  if (!id) die('usage: fleet recheck <taskId>')
+  await store.transaction((l) => {
+    const t = l.tasks.find((x) => x.id === id)
+    if (!t) die(`no task "${id}"`)
+    touch(t, 'recheck', { status: STATUS.NEEDS_REVIEW })
+    l.events.push(event('recheck', { taskId: id }))
+    console.log(`${id} → needs_review (re-review without re-running the agent)`)
+  }, { message: `fleet: recheck ${id}` })
 }
 
 async function cmdWhy() {

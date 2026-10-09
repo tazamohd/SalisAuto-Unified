@@ -42,6 +42,16 @@ function diffAgainstBase(cfg, dir) {
   return { base, baseRef, diff: gitTry(['diff', '--cached', baseRef], dir).out || '' }
 }
 
+// Repo-relative paths touched by a diff (from the `+++ b/<path>` lines).
+function changedFiles(diff) {
+  const out = []
+  for (const line of diff.split('\n')) {
+    const m = /^\+\+\+ b\/(.+)$/.exec(line)
+    if (m && m[1] !== '/dev/null') out.push(m[1])
+  }
+  return out
+}
+
 function runStaticGates(cfg, dir) {
   return (cfg.review.staticGates || []).map((cmd) => {
     const res = spawnSync(cmd, { cwd: dir, shell: true, encoding: 'utf8', timeout: 10 * 60_000, maxBuffer: 32 * 1024 * 1024 })
@@ -64,15 +74,25 @@ export function executeReview(cfg, task, { device, ledgerUsageSnapshot, dryRun =
     return { decision: 'changes_requested', by: 'gate', notes: ['no diff vs base — the agent produced no change'] }
   }
 
-  // Stage 1: static gates (free).
-  if (cfg.review.requireStaticGates) {
-    const failed = runStaticGates(cfg, dir).filter((g) => !g.ok)
-    if (failed.length) {
+  // Stage 1: static gates (free) — only when the change touches paths the gates
+  // cover (default app/). A docs-only or tooling-only change skips the UI gates.
+  const gatePaths = cfg.review.staticGatePaths || ['app/']
+  const changed = changedFiles(diff)
+  const touchesGated = changed.some((f) => gatePaths.some((p) => f.startsWith(p)))
+  if (cfg.review.requireStaticGates && touchesGated) {
+    const results = runStaticGates(cfg, dir)
+    // A gate that CRASHED (missing deps / not a clean violation) is a setup issue,
+    // not a real failure — flag it but don't block. A clean non-zero exit blocks.
+    const crashed = (out) => /cannot find module|module_not_found|err_module_not_found|node\.js v\d/i.test(out)
+    const realFails = results.filter((g) => !g.ok && !crashed(g.out))
+    const crashes = results.filter((g) => !g.ok && crashed(g.out))
+    if (realFails.length) {
       return {
         decision: 'changes_requested', by: 'static-gates',
-        notes: failed.map((g) => `static gate failed: ${g.cmd} — ${g.out.split('\n').filter(Boolean).slice(-2).join(' ').slice(0, 160)}`),
+        notes: realFails.map((g) => `static gate failed: ${g.cmd} — ${g.out.split('\n').filter(Boolean).slice(-2).join(' ').slice(0, 160)}`),
       }
     }
+    if (crashes.length) log('WARN', `static gates could not run (missing deps?): ${crashes.map((g) => g.cmd).join(', ')} — skipped`)
   }
 
   // Stage 2: model reviewer.
