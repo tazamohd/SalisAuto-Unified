@@ -118,9 +118,9 @@
       "env": {},
       "auth": { "env": "MANUS_API_KEY" },
       "limits": { "window": "monthly", "tokenBudget": 4000000, "requestBudget": 4000, "resetAnchor": "00:00" },
-      "capabilities": ["docs", "frontend"],
+      "capabilities": ["research", "docs", "planning", "marketing"],
       "costTier": 3,
-      "strengths": "autonomous web agent; best for research/doc tasks via the queue"
+      "strengths": "autonomous multi-step web agent — best at research, data gathering, docs/marketing drafts and end-to-end planning, NOT file-editing code. Scoped to those via the queue lane."
     },
 
     {
