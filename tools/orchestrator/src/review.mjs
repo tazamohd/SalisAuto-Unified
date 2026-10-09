@@ -97,6 +97,13 @@ export function executeReview(cfg, task, { device, ledgerUsageSnapshot, dryRun =
 
   // Stage 2: model reviewer.
   const reviewer = pickReviewer(cfg, { usage: ledgerUsageSnapshot || {} }, device)
+
+  // FLEET_SKIP_REVIEWER bypasses the model reviewer and approves on static gates
+  // alone. For trusted/low-risk changes or bring-up testing — not for normal use.
+  if (process.env.FLEET_SKIP_REVIEWER) {
+    return finalizeApprove(cfg, task, { by: 'gates-only (reviewer skipped)', notes: ['FLEET_SKIP_REVIEWER set: approved on static gates'], severity: 'none', reviewerId: null, tokens: 0, rateLimited: false, dryRun })
+  }
+
   if (!reviewer) return { decision: 'no-reviewer', notes: ['no reviewer configured'] }
 
   let verdict = { verdict: 'approve', notes: ['static gates passed'], severity: 'none' }
@@ -115,22 +122,27 @@ export function executeReview(cfg, task, { device, ledgerUsageSnapshot, dryRun =
   if (verdict.verdict !== 'approve') {
     return { decision: 'changes_requested', by: reviewer.id, reviewerId: reviewer.id, tokens, rateLimited, notes: verdict.notes || [], severity: verdict.severity }
   }
+  return finalizeApprove(cfg, task, { by: reviewer.id, reviewerId: reviewer.id, tokens, rateLimited, notes: verdict.notes || [], severity: verdict.severity, dryRun })
+}
 
-  // Approved → commit, push, PR (unless dry-run).
+// Commit the agent's work, push its branch, open a draft PR. Shared by the normal
+// approve path and the reviewer-skip path.
+function finalizeApprove(cfg, task, { by, reviewerId, tokens = 0, rateLimited = false, notes = [], severity = 'none', dryRun = false }) {
+  const dir = worktreeDir(cfg, task)
   const branch = task.branch || `fleet/${task.id}`
   const remote = cfg.store.git?.remote || 'origin'
   let pr = null, pushed = false
   if (cfg.review.autoCommitOnApprove) {
     gitTry(['add', '-A'], dir)
-    if (!gitTry(['diff', '--cached', '--quiet'], dir).ok) git(['commit', '-m', commitMessage(task, reviewer)], dir)
+    if (!gitTry(['diff', '--cached', '--quiet'], dir).ok) git(['commit', '-m', commitMessage(task, by)], dir)
     if (cfg.review.autoPushOnApprove && !dryRun) {
       const p = gitTry(['push', '-u', remote, `HEAD:${branch}`], dir)
-      if (!p.ok) return { decision: 'push-failed', by: reviewer.id, reviewerId: reviewer.id, tokens, rateLimited, notes: [p.out.slice(0, 160)] }
+      if (!p.ok) return { decision: 'push-failed', by, reviewerId, tokens, rateLimited, notes: [p.out.slice(0, 160)] }
       pushed = true
       if (cfg.review.openDraftPr) pr = openDraftPr(dir, cfg, task)
     }
   }
-  return { decision: pushed ? 'pushed' : 'approved', by: reviewer.id, reviewerId: reviewer.id, tokens, rateLimited, notes: verdict.notes || [], severity: verdict.severity, branch, pr }
+  return { decision: pushed ? 'pushed' : 'approved', by, reviewerId, tokens, rateLimited, notes, severity, branch, pr }
 }
 
 // [LOCKED] Fold the review result into the ledger.
@@ -159,8 +171,8 @@ export function applyReview(cfg, ledger, task, res) {
   return 'approved'
 }
 
-function commitMessage(task, reviewer) {
-  return `${task.title}\n\nFleet task ${task.id}. Reviewed and approved by ${reviewer.id}.`
+function commitMessage(task, by) {
+  return `${task.title}\n\nFleet task ${task.id}. Approved by ${by}.`
 }
 
 function openDraftPr(dir, cfg, task) {
