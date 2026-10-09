@@ -32,7 +32,9 @@ async function probe(label, url, headers, body) {
     const text = await res.text()
     console.log(`\n[${label}] HTTP ${res.status} ${res.statusText}`)
     console.log(`  → ${text.slice(0, 260).replace(/\s+/g, ' ')}`)
-    return res.ok
+    // A real success is a 2xx whose body is NOT an error/not-found wrapper.
+    const bodyLooksBad = /not[_ ]?found|authentication failed|"error"|401|403|404|"success"\s*:\s*false/i.test(text)
+    return res.ok && !bodyLooksBad
   } catch (e) {
     console.log(`\n[${label}] request failed: ${e.message}`)
     return false
