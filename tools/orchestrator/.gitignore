@@ -3,3 +3,4 @@ dashboard/dashboard.html
 server/ledger.json
 server/ledger.json.tmp
 ledger/*.tmp-*
+config/agents.detected.json

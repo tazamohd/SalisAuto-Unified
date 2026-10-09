@@ -79,11 +79,28 @@ first.
 
 ---
 
-## What you must fill in
+## Auto-detect the installed CLIs (run on the real device)
 
-The orchestrator runs out of the box in dry-run. To do real work it needs your
-actual subscription CLIs. Edit **`config/agents.json`** — every `FILL_ME` is a
-value only you know:
+The orchestrator runs out of the box in dry-run. To wire your actual
+subscriptions, **on the HP (and again on the Dell)** — not in a cloud session —
+run the detector. It probes PATH for every known CLI and patches
+`config/agents.json` for you:
+
+```powershell
+node tools\orchestrator\bin\detect-agents.mjs            # detect + patch
+node tools\orchestrator\bin\detect-agents.mjs --report   # detect only, no write
+```
+
+It fills `cli.command` for every CLI it finds, applies a known run pattern where
+it knows one (claude, codex, opencode), and saves each tool's `--help` to
+`config/agents.detected.json` so you can finish the ones it marks `FILL_ME`.
+Edit `CANDIDATES` in `detect-agents.mjs` if a CLI is installed under a name it
+doesn't guess.
+
+## What you must still fill in
+
+For any agent the detector left as `FILL_ME`, edit **`config/agents.json`** —
+these are values only you know:
 
 | field | what to put |
 |---|---|
