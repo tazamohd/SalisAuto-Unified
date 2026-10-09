@@ -39,3 +39,6 @@ SlClNe-plan/
 
 # SALIS Fleet orchestrator worktrees (tools/orchestrator)
 .fleet-worktrees/
+
+# SALIS Fleet secrets
+.env.fleet

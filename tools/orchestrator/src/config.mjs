@@ -1,11 +1,32 @@
 // Loads and validates the fleet configuration (the three JSON config files).
+import fs from 'node:fs'
 import path from 'node:path'
-import { ROOT, readJson, die } from './util.mjs'
+import { ROOT, REPO, readJson, die } from './util.mjs'
 
 let _cfg = null
 
+// Load secrets from a gitignored .env.fleet (repo root or tools/orchestrator),
+// without overriding anything already set in the real environment. This is how
+// provider API keys reach the fleet — they live here, never in the committed JSON.
+function loadEnvFile() {
+  for (const p of [path.join(REPO, '.env.fleet'), path.join(ROOT, '.env.fleet')]) {
+    if (!fs.existsSync(p)) continue
+    for (const raw of fs.readFileSync(p, 'utf8').split(/\r?\n/)) {
+      const line = raw.trim()
+      if (!line || line.startsWith('#')) continue
+      const eq = line.indexOf('=')
+      if (eq < 0) continue
+      const key = line.slice(0, eq).trim()
+      let val = line.slice(eq + 1).trim()
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1)
+      if (process.env[key] === undefined) process.env[key] = val
+    }
+  }
+}
+
 export function loadConfig() {
   if (_cfg) return _cfg
+  loadEnvFile()
   const main = readJson(path.join(ROOT, 'orchestrator.config.json'))
   const devices = readJson(path.join(ROOT, 'config', 'devices.json')).devices
   const agents = readJson(path.join(ROOT, 'config', 'agents.json')).agents

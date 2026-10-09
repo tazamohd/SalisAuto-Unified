@@ -1,12 +1,12 @@
 {
-  "_comment": "The physical machines in the fleet. 'id' must match FLEET_DEVICE on that machine (set by run.ps1). 'agents' lists which subscription ids (from agents.json) are allowed to run on this device. Splitting subscriptions across devices avoids two machines burning the same subscription's rate limit at once.",
+  "_comment": "The physical machines. 'agents' lists which subscription ids (from agents.json) run on this device — each subscription on ONE device so two machines never drain one plan's limit at once. 'id' must match FLEET_DEVICE on that machine (run.ps1 sets it).",
   "devices": [
     {
       "id": "HP",
       "label": "HP laptop",
       "os": "windows",
       "maxConcurrent": 2,
-      "agents": ["opencode", "minimaxcode", "glm"],
+      "agents": ["glm", "opencode", "byteplus", "gemini"],
       "reviewers": ["claude"]
     },
     {
@@ -14,7 +14,7 @@
       "label": "Dell laptop",
       "os": "windows",
       "maxConcurrent": 2,
-      "agents": ["commandcode", "glm2", "generic"],
+      "agents": ["minimax", "commandcode", "manus"],
       "reviewers": ["codex"]
     }
   ]

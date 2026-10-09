@@ -97,6 +97,37 @@ it knows one (claude, codex, opencode), and saves each tool's `--help` to
 Edit `CANDIDATES` in `detect-agents.mjs` if a CLI is installed under a name it
 doesn't guess.
 
+## Secrets (keys live in .env.fleet, never in git)
+
+Keys are read from a gitignored `.env.fleet`. On each device:
+
+```powershell
+copy tools\orchestrator\.env.fleet.example tools\orchestrator\.env.fleet
+# edit .env.fleet and paste your keys (only the ones that run on THIS device)
+```
+
+The fleet loads it automatically. **Rotate any key you've pasted into chat or a
+shared file.** `.env.fleet` is in `.gitignore` — keep it that way.
+
+## Wired subscriptions (as of 2026-10-09)
+
+| id | provider | lane | needs on device |
+|---|---|---|---|
+| `glm` | Zhipu GLM Coding Plan → `api.z.ai/api/anthropic` | claude harness | `GLM_API_KEY` + claude CLI |
+| `minimax` | MiniMax M → `api.minimax.io/anthropic` | claude harness | `MINIMAX_API_KEY` + claude CLI |
+| `byteplus` | BytePlus Coding Lite → `ark…/api/coding` | claude harness | `BYTEPLUS_API_KEY` + claude CLI |
+| `opencode` | OpenCode Zen | `opencode run` | `OPENCODE_API_KEY` + opencode CLI |
+| `gemini` | Google Gemini | `gemini` CLI | `GEMINI_API_KEY` + gemini CLI |
+| `commandcode` | CommandCode | `command-code` CLI / OpenAI API | `COMMANDCODE_API_KEY` |
+| `manus` | Manus Pro (web agent) | **queue** (you paste) | `MANUS_API_KEY` (optional) |
+| `claude` / `codex` | reviewers | CLI | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` |
+
+Lines marked VERIFY in `config/agents.json` are my best reading of each
+provider's docs — confirm the model id / flag once per provider. The three
+Anthropic-lane plans run through the `claude` CLI pointed at their own endpoint,
+so they never touch your real Anthropic quota (`ANTHROPIC_API_KEY` is blanked for
+those runs).
+
 ## What you must still fill in
 
 For any agent the detector left as `FILL_ME`, edit **`config/agents.json`** —

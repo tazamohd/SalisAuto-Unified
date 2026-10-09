@@ -23,11 +23,14 @@ const isWin = process.platform === 'win32'
 // Candidate binary names per subscription id in agents.json. Add aliases freely.
 const CANDIDATES = {
   opencode: ['opencode', 'open-code', 'oc'],
-  commandcode: ['commandcode', 'command-code', 'goat', 'ccgoat', 'cc'],
-  minimaxcode: ['minimaxcode', 'minimax-code', 'minimax', 'mmc', 'mm'],
-  glm: ['glm', 'glm-code', 'glmcode', 'zhipu', 'z-code', 'zai'],
-  glm2: ['glm', 'glm-code', 'glmcode', 'zhipu', 'zai'],
-  generic: [],
+  // glm / minimax / byteplus are Anthropic-compatible plans driven THROUGH the
+  // claude harness, so the binary to confirm is `claude` itself.
+  glm: ['claude'],
+  minimax: ['claude'],
+  byteplus: ['claude'],
+  gemini: ['gemini'],
+  commandcode: ['command-code', 'cmd', 'commandcode'],
+  manus: [], // web/app agent — queue lane, nothing to detect
   claude: ['claude'],
   codex: ['codex'],
 }
