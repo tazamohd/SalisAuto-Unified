@@ -38,6 +38,19 @@ export function invokeCli(agent, promptText, cwd, { timeoutMin } = {}) {
     maxBuffer: 64 * 1024 * 1024,
   })
   if (promptFile) { try { fs.unlinkSync(promptFile) } catch {} }
+  // Always save a log of what the agent did, so a blocked/failed run is diagnosable.
+  // This never contains API keys (only the agent's own stdout/stderr).
+  try {
+    const log = [
+      `# fleet agent run log`,
+      `agent: ${agent.id}  command: ${cli.command} ${args.join(' ')}`,
+      `exit code: ${res.status}`,
+      res.error ? `spawn error: ${res.error.message}` : '',
+      `\n===== STDOUT =====\n${res.stdout || '(empty)'}`,
+      `\n===== STDERR =====\n${res.stderr || '(empty)'}`,
+    ].join('\n')
+    fs.writeFileSync(path.join(cwd, '.fleet-last-output.log'), log)
+  } catch {}
   return {
     configured: true,
     code: res.status,
