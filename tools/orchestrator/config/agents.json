@@ -32,8 +32,8 @@
       "env": {
         "ANTHROPIC_BASE_URL": "https://api.z.ai/api/anthropic",
         "ANTHROPIC_AUTH_TOKEN": "${GLM_API_KEY}",
-        "ANTHROPIC_MODEL": "glm-4.6",
-        "ANTHROPIC_API_KEY": ""
+        "ANTHROPIC_API_KEY": "${GLM_API_KEY}",
+        "ANTHROPIC_MODEL": "glm-4.6"
       },
       "auth": { "env": "GLM_API_KEY" },
       "limits": { "window": "5h", "tokenBudget": 1500000, "requestBudget": 300, "resetAnchor": "rolling" },
@@ -51,8 +51,8 @@
       "env": {
         "ANTHROPIC_BASE_URL": "https://api.minimax.io/anthropic",
         "ANTHROPIC_AUTH_TOKEN": "${MINIMAX_API_KEY}",
-        "ANTHROPIC_MODEL": "MiniMax-M2",
-        "ANTHROPIC_API_KEY": ""
+        "ANTHROPIC_API_KEY": "${MINIMAX_API_KEY}",
+        "ANTHROPIC_MODEL": "MiniMax-M2"
       },
       "auth": { "env": "MINIMAX_API_KEY" },
       "limits": { "window": "daily", "tokenBudget": 3000000, "requestBudget": 500, "resetAnchor": "00:00" },
@@ -70,8 +70,8 @@
       "env": {
         "ANTHROPIC_BASE_URL": "https://ark.ap-southeast.bytepluses.com/api/coding",
         "ANTHROPIC_AUTH_TOKEN": "${BYTEPLUS_API_KEY}",
-        "ANTHROPIC_MODEL": "ark-code-latest",
-        "ANTHROPIC_API_KEY": ""
+        "ANTHROPIC_API_KEY": "${BYTEPLUS_API_KEY}",
+        "ANTHROPIC_MODEL": "ark-code-latest"
       },
       "auth": { "env": "BYTEPLUS_API_KEY" },
       "limits": { "window": "daily", "tokenBudget": 1500000, "requestBudget": 300, "resetAnchor": "00:00" },
