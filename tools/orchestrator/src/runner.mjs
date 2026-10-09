@@ -16,7 +16,7 @@ import { REPO, log } from './util.mjs'
 import { STATUS, touch, event, humanAsk } from './ledger.mjs'
 import { buildWorkerPrompt, parseResult } from './prompt.mjs'
 import { record } from './usage.mjs'
-import { invokeCli, detectRateLimit, parseTokens } from './invoke.mjs'
+import { runExec } from './exec/index.mjs'
 
 function git(args, cwd = REPO) { return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim() }
 function gitTry(args, cwd = REPO) {
@@ -46,8 +46,9 @@ function ensureTaskWorktree(cfg, task) {
   return { dir, branch }
 }
 
-// [UNLOCKED] Execute the task. Returns a plain outcome; mutates no ledger.
-export function executeTask(cfg, task, device, { dryRun = false } = {}) {
+// [UNLOCKED] Execute the task through the agent's execution adapter
+// (cli / api / queue / gui). Returns a plain outcome; mutates no ledger.
+export async function executeTask(cfg, task, device, { dryRun = false } = {}) {
   const agent = cfg.agentsById[task.agent]
   if (!agent) return { outcome: 'blocked', reason: `unknown agent ${task.agent}` }
 
@@ -57,19 +58,21 @@ export function executeTask(cfg, task, device, { dryRun = false } = {}) {
 
   if (dryRun) return { outcome: 'dry-run', worktree, branch, tokens: 0 }
 
-  log('INFO', `running ${task.id} with ${agent.id} on ${device.id}`)
-  const run = invokeCli(agent, prompt, dir)
-  if (!run.configured) return { outcome: 'unconfigured', worktree, branch, agentId: agent.id }
+  log('INFO', `running ${task.id} with ${agent.id} (${agent.exec?.kind || cfg.execution?.defaultKind || 'cli'}) on ${device.id}`)
+  const ex = await runExec(cfg, agent, prompt, dir, task)
 
-  const out = `${run.stdout}\n${run.stderr}`
-  const result = parseResult(run.stdout)
+  if (ex.kind === 'unconfigured') return { outcome: 'unconfigured', worktree, branch, agentId: agent.id, reason: ex.reason }
+  if (ex.kind === 'pending') return { outcome: 'pending', worktree, branch, note: ex.note }
+
+  const out = `${ex.stdout}\n${ex.error || ''}`
+  const result = parseResult(ex.stdout)
   return {
-    outcome: result?.outcome || (run.code === 0 ? 'done' : 'blocked'),
+    outcome: result?.outcome || (ex.code === 0 ? 'done' : 'blocked'),
     worktree, branch,
-    tokens: parseTokens(out) ?? task.estimatedTokens,
-    rateLimited: detectRateLimit(out),
-    code: run.code,
-    summary: result?.summary || run.error || `exit ${run.code}`,
+    tokens: ex.tokens ?? task.estimatedTokens,
+    rateLimited: ex.rateLimited,
+    code: ex.code,
+    summary: result?.summary || ex.error || `exit ${ex.code}`,
     files: result?.files || [],
     questions: result?.questions || [],
   }
@@ -91,11 +94,22 @@ export function applyOutcome(cfg, ledger, task, out, device) {
   if (out.outcome === 'unconfigured') {
     ledger.humanQueue.push(humanAsk({
       taskId: task.id, agent: out.agentId, device: device.id, kind: 'blocker',
-      text: `Agent "${out.agentId}" has no real CLI yet (config/agents.json has FILL_ME). Fill cli.command + cli.argsTemplate, then re-run.`,
+      text: out.reason || `Agent "${out.agentId}" is not configured yet (config/agents.json). Fill it in, then re-run.`,
     }))
     touch(task, 'needs-config', { status: STATUS.NEEDS_HUMAN })
     ledger.events.push(event('needs_human', { taskId: task.id, reason: 'agent-unconfigured' }))
     return 'needs_human'
+  }
+
+  if (out.outcome === 'pending') {
+    // Human-assisted (queue) or GUI lane: parked until a person submits the result.
+    ledger.humanQueue.push(humanAsk({
+      taskId: task.id, agent: task.agent, device: device.id, kind: 'exec',
+      text: out.note || `Run this task in ${agent?.label || task.agent} and submit with: fleet submit ${task.id}`,
+    }))
+    touch(task, 'awaiting-exec', { status: STATUS.AWAITING_EXEC })
+    ledger.events.push(event('awaiting_exec', { taskId: task.id, agent: task.agent, device: device.id }))
+    return 'awaiting_exec'
   }
 
   record(ledger.usage, agent, {

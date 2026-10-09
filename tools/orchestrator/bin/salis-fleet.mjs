@@ -22,7 +22,9 @@ import { claimOne, executeTask, applyOutcome } from '../src/runner.mjs'
 import { claimReview, executeReview, applyReview } from '../src/review.mjs'
 import { summary as usageSummary } from '../src/usage.mjs'
 import { buildDashboard } from '../dashboard/build.mjs'
-import { parseArgs, readJson, log, die, nowIso } from '../src/util.mjs'
+import { parseArgs, readJson, log, die, nowIso, REPO } from '../src/util.mjs'
+import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 
 const args = parseArgs(process.argv.slice(2))
 const cmd = args._[0] || 'status'
@@ -42,6 +44,7 @@ async function main() {
     case 'assign': return cmdAssign()
     case 'run': return cmdRun()
     case 'review': return cmdReview()
+    case 'submit': return cmdSubmit()
     case 'tick': return cmdTick()
     case 'ask': return cmdAsk()
     case 'answer': return cmdAnswer()
@@ -55,7 +58,8 @@ function help() {
 active store: ${cfg.store.active}   permissions: ${cfg.permissions.mode}
 
   status | plan <file> | add --title .. | ready <id|all> | assign
-  run [--once|--loop] | review [--once|--loop] | tick | ask | answer <id> ".." | dashboard
+  run [--once|--loop] | review [--once|--loop] | submit <id> [--patch f] | tick
+  ask | answer <id> ".." | dashboard
   flags: --dry-run  --device HP|DELL`)
 }
 
@@ -146,7 +150,7 @@ async function cmdRun() {
     await store.transaction((l) => { claimed = claimOne(cfg, l, device) }, { message: 'fleet: claim' })
     if (!claimed) { log('INFO', `no assigned task for ${device.id}`); if (!loop) break; await sleep(15000); continue }
     // Phase 2 (unlocked): execute.
-    const out = executeTask(cfg, claimed, device, { dryRun })
+    const out = await executeTask(cfg, claimed, device, { dryRun })
     // Phase 3 (locked): apply.
     await store.transaction((l) => {
       const t = l.tasks.find((x) => x.id === claimed.id)
@@ -171,6 +175,31 @@ async function cmdReview() {
     }, { message: `fleet: review ${task.id}` })
     await cmdDashboard(true)
   } while (loop)
+}
+
+// Ingest the result of a human-assisted (queue) or GUI task: the person edited
+// the task worktree (or hands us a patch), and we move it on to review.
+async function cmdSubmit() {
+  const id = args._[1]
+  if (!id) die('usage: fleet submit <taskId> [--patch file.diff]')
+  const snap = await store.read()
+  const task = snap.tasks.find((t) => t.id === id)
+  if (!task) die(`no such task ${id}`)
+  const dir = path.join(REPO, task.worktree || `${cfg.paths.worktreeBase}/${id}`)
+  if (args.patch) {
+    try { execFileSync('git', ['apply', '--whitespace=nowarn', path.resolve(args.patch)], { cwd: dir, stdio: 'inherit' }) }
+    catch { die(`failed to apply patch ${args.patch} in ${dir}`) }
+  }
+  await store.transaction((l) => {
+    const t = l.tasks.find((x) => x.id === id)
+    if (!t) die(`no such task ${id}`)
+    if (t.status !== STATUS.AWAITING_EXEC) log('WARN', `${id} was ${t.status}, expected awaiting_exec`)
+    touch(t, 'submitted', { status: STATUS.NEEDS_REVIEW })
+    for (const q of l.humanQueue) if (q.taskId === id && q.kind === 'exec' && q.status === 'open') { q.status = 'answered'; q.answeredAt = nowIso() }
+    l.events.push(event('submitted', { taskId: id }))
+    console.log(`${id} → needs_review`)
+  }, { message: `fleet: submit ${id}` })
+  await cmdDashboard(true)
 }
 
 async function cmdTick() {

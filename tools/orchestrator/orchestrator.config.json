@@ -39,6 +39,11 @@
     "escalateOn": ["git-push", "secret-access", "schema-migration", "destructive-sql", "dependency-add", "ambiguous-scope"]
   },
 
+  "execution": {
+    "defaultKind": "cli",
+    "_comment": "How agents run when they don't set their own agent.exec.kind. One of: cli (spawn a terminal harness; also the way to run an API lane via env base-url overrides), api (direct HTTP, text-only — reviewers/planners), queue (human pastes into a desktop/web app, then `fleet submit`), gui (drive an app via your automation hook, falls back to queue). Set per agent in config/agents.json."
+  },
+
   "scheduler": {
     "maxTasksPerDevice": 2,
     "reserveBudgetPct": 10,

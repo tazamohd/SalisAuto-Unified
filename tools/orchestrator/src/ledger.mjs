@@ -15,6 +15,7 @@ export const STATUS = {
   READY: 'ready', // assignable: dependencies met, scope clear
   ASSIGNED: 'assigned', // scheduler picked a (device, agent); not started
   IN_PROGRESS: 'in_progress', // an agent is running it in a worktree
+  AWAITING_EXEC: 'awaiting_exec', // handed to a human (queue) or GUI lane; waiting for the result to be submitted
   NEEDS_REVIEW: 'needs_review', // agent finished; waiting on a reviewer
   IN_REVIEW: 'in_review', // a reviewer claimed it (transient, prevents double pickup)
   CHANGES_REQUESTED: 'changes_requested', // reviewer bounced it back
@@ -27,7 +28,7 @@ export const STATUS = {
 
 export const ACTIVE_STATUSES = [STATUS.ASSIGNED, STATUS.IN_PROGRESS]
 export const OPEN_STATUSES = [
-  STATUS.READY, STATUS.ASSIGNED, STATUS.IN_PROGRESS,
+  STATUS.READY, STATUS.ASSIGNED, STATUS.IN_PROGRESS, STATUS.AWAITING_EXEC,
   STATUS.NEEDS_REVIEW, STATUS.IN_REVIEW, STATUS.CHANGES_REQUESTED, STATUS.APPROVED,
   STATUS.BLOCKED, STATUS.NEEDS_HUMAN,
 ]

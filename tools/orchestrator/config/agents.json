@@ -1,11 +1,18 @@
 {
-  "_comment": "The AI subscriptions in the fleet. WORKERS do tasks; REVIEWERS (claude, codex) review, approve, and push. Fields marked FILL_ME need the exact value for your CLI — the orchestrator runs without them but a worker can only actually execute once its cli.command + cli.argsTemplate are real. Everything else has a working default.",
+  "_comment": "The AI subscriptions. WORKERS do tasks; REVIEWERS (claude, codex) review/approve/push. Each agent has an `exec.kind` picking how it runs: cli | api | queue | gui (see orchestrator.config.json execution). Run tools/orchestrator/bin/detect-agents.mjs on the real device to auto-fill cli.command. FILL_ME = a value only you know.",
+
+  "_execModes": {
+    "cli": "Spawn a terminal harness. Set `env` to route a generic harness (claude/opencode) at a provider API = an 'API lane'. e.g. env.ANTHROPIC_BASE_URL + env.ANTHROPIC_AUTH_TOKEN=${GLM_API_KEY}.",
+    "api": "Direct HTTP to a provider. TEXT ONLY — good for reviewers/planners, not file-editing. Needs `api.baseUrl`, `api.format` (openai|anthropic), `api.model`, and auth.env.",
+    "queue": "Human-assisted: the fleet writes a prompt file and parks the task; you paste it into the desktop/web app and run `fleet submit <taskId>`. Use this for app/website-only subscriptions.",
+    "gui": "Drive an app via your own automation hook (`gui.hook`, reads prompt on stdin, prints answer). Falls back to queue if no hook. Fragile — last resort."
+  },
 
   "placeholders": {
-    "{PROMPT_FILE}": "absolute path to the task prompt file the runner writes",
-    "{PROMPT}": "the prompt text inline (use argsTemplate OR stdin, not both)",
+    "{PROMPT_FILE}": "absolute path to the prompt file the runner writes",
+    "{PROMPT}": "the prompt text inline",
     "{CWD}": "the task worktree directory",
-    "{MODEL}": "value of the agent's 'model' field"
+    "{MODEL}": "the agent's model field"
   },
 
   "agents": [
@@ -13,13 +20,10 @@
       "id": "opencode",
       "label": "OpenCode Go",
       "kind": "worker",
+      "exec": { "kind": "cli" },
       "model": "FILL_ME",
-      "cli": {
-        "command": "opencode",
-        "argsTemplate": ["run", "--non-interactive", "--cwd", "{CWD}", "--prompt-file", "{PROMPT_FILE}"],
-        "promptDelivery": "file",
-        "nonInteractiveNote": "FILL_ME — confirm the real flag that makes opencode run without asking to apply edits."
-      },
+      "cli": { "command": "opencode", "argsTemplate": ["run", "-"], "promptDelivery": "stdin", "nonInteractiveNote": "OpenCode is a real terminal CLI — detect-agents should find it. Confirm the run subcommand + that it applies edits non-interactively." },
+      "env": {},
       "auth": { "env": "OPENCODE_API_KEY" },
       "limits": { "window": "5h", "tokenBudget": 2000000, "requestBudget": 400, "resetAnchor": "rolling" },
       "capabilities": ["frontend", "backend", "tests", "refactor"],
@@ -30,13 +34,11 @@
       "id": "commandcode",
       "label": "CommandCode Goat",
       "kind": "worker",
+      "exec": { "kind": "queue" },
       "model": "FILL_ME",
-      "cli": {
-        "command": "FILL_ME",
-        "argsTemplate": ["FILL_ME", "{PROMPT_FILE}"],
-        "promptDelivery": "file",
-        "nonInteractiveNote": "FILL_ME"
-      },
+      "cli": { "command": "FILL_ME", "argsTemplate": ["FILL_ME"], "promptDelivery": "file" },
+      "env": {},
+      "api": { "format": "openai", "baseUrl": "FILL_ME", "model": "FILL_ME" },
       "auth": { "env": "COMMANDCODE_API_KEY" },
       "limits": { "window": "daily", "tokenBudget": 3000000, "requestBudget": 500, "resetAnchor": "00:00" },
       "capabilities": ["backend", "db", "tests", "refactor"],
@@ -47,13 +49,11 @@
       "id": "minimaxcode",
       "label": "MiniMaxCode Go",
       "kind": "worker",
+      "exec": { "kind": "queue" },
       "model": "FILL_ME",
-      "cli": {
-        "command": "FILL_ME",
-        "argsTemplate": ["FILL_ME", "{PROMPT_FILE}"],
-        "promptDelivery": "file",
-        "nonInteractiveNote": "FILL_ME"
-      },
+      "cli": { "command": "FILL_ME", "argsTemplate": ["FILL_ME"], "promptDelivery": "file" },
+      "env": {},
+      "api": { "format": "openai", "baseUrl": "FILL_ME", "model": "FILL_ME" },
       "auth": { "env": "MINIMAX_API_KEY" },
       "limits": { "window": "daily", "tokenBudget": 1500000, "requestBudget": 300, "resetAnchor": "00:00" },
       "capabilities": ["frontend", "docs", "i18n"],
@@ -64,65 +64,55 @@
       "id": "glm",
       "label": "GLM (coding plan A)",
       "kind": "worker",
+      "exec": { "kind": "cli" },
       "model": "FILL_ME",
-      "cli": {
-        "command": "FILL_ME",
-        "argsTemplate": ["FILL_ME", "{PROMPT_FILE}"],
-        "promptDelivery": "file",
-        "nonInteractiveNote": "FILL_ME"
-      },
+      "cli": { "command": "claude", "argsTemplate": ["-p"], "promptDelivery": "stdin", "nonInteractiveNote": "API-lane example: run a harness (here claude) pointed at GLM's Anthropic-compatible endpoint via env below. Verify GLM's real base URL." },
+      "env": { "ANTHROPIC_BASE_URL": "FILL_ME (GLM anthropic-compatible endpoint)", "ANTHROPIC_AUTH_TOKEN": "${GLM_API_KEY}" },
       "auth": { "env": "GLM_API_KEY" },
       "limits": { "window": "5h", "tokenBudget": 1000000, "requestBudget": 200, "resetAnchor": "rolling" },
       "capabilities": ["frontend", "backend", "docs"],
       "costTier": 1,
-      "strengths": "cheap, good throughput for routine tasks"
+      "strengths": "cheap, good throughput; GLM coding plans run well inside CLI harnesses"
     },
     {
       "id": "glm2",
       "label": "GLM (coding plan B)",
       "kind": "worker",
+      "exec": { "kind": "cli" },
       "model": "FILL_ME",
-      "cli": {
-        "command": "FILL_ME",
-        "argsTemplate": ["FILL_ME", "{PROMPT_FILE}"],
-        "promptDelivery": "file",
-        "nonInteractiveNote": "FILL_ME — a second GLM subscription/key so the two devices never share one GLM limit. Delete this agent if you only have one GLM plan."
-      },
+      "cli": { "command": "claude", "argsTemplate": ["-p"], "promptDelivery": "stdin" },
+      "env": { "ANTHROPIC_BASE_URL": "FILL_ME", "ANTHROPIC_AUTH_TOKEN": "${GLM2_API_KEY}" },
       "auth": { "env": "GLM2_API_KEY" },
       "limits": { "window": "5h", "tokenBudget": 1000000, "requestBudget": 200, "resetAnchor": "rolling" },
       "capabilities": ["frontend", "backend", "docs"],
       "costTier": 1,
-      "strengths": "cheap, second GLM lane on the other device"
+      "strengths": "second GLM lane on the other device; delete if you have only one GLM plan"
     },
     {
       "id": "generic",
       "label": "Spare / 6th subscription",
       "kind": "worker",
+      "exec": { "kind": "queue" },
       "model": "FILL_ME",
-      "cli": {
-        "command": "FILL_ME",
-        "argsTemplate": ["FILL_ME", "{PROMPT_FILE}"],
-        "promptDelivery": "file",
-        "nonInteractiveNote": "FILL_ME — rename this agent to your 6th subscription."
-      },
+      "cli": { "command": "FILL_ME", "argsTemplate": ["FILL_ME"], "promptDelivery": "file" },
+      "env": {},
+      "api": { "format": "openai", "baseUrl": "FILL_ME", "model": "FILL_ME" },
+      "gui": { "hook": "FILL_ME (optional: a script that automates the app)", "shell": true, "timeoutMin": 20 },
       "auth": { "env": "SPARE_API_KEY" },
       "limits": { "window": "daily", "tokenBudget": 1000000, "requestBudget": 200, "resetAnchor": "00:00" },
       "capabilities": ["frontend", "backend", "docs", "tests"],
       "costTier": 3,
-      "strengths": "fallback lane"
+      "strengths": "fallback lane — rename to your 6th subscription"
     },
 
     {
       "id": "claude",
       "label": "Claude (reviewer + gatekeeper)",
       "kind": "reviewer",
+      "exec": { "kind": "cli" },
       "model": "claude-opus-4-8",
-      "cli": {
-        "command": "claude",
-        "argsTemplate": ["-p", "{PROMPT_FILE}", "--permission-mode", "plan"],
-        "promptDelivery": "file",
-        "nonInteractiveNote": "Uses `claude -p` (print mode) for a one-shot review. Reviewer never edits; it reports a verdict JSON the gate parses."
-      },
+      "cli": { "command": "claude", "argsTemplate": ["-p", "--permission-mode", "plan"], "promptDelivery": "stdin", "nonInteractiveNote": "`claude -p` print mode for a one-shot review; reports a verdict JSON." },
+      "env": {},
       "auth": { "env": "ANTHROPIC_API_KEY" },
       "limits": { "window": "5h", "tokenBudget": 3000000, "requestBudget": 400, "resetAnchor": "rolling" },
       "capabilities": ["review", "frontend", "db", "security"],
@@ -133,13 +123,10 @@
       "id": "codex",
       "label": "Codex (reviewer + gatekeeper)",
       "kind": "reviewer",
+      "exec": { "kind": "cli" },
       "model": "gpt-5.4",
-      "cli": {
-        "command": "codex",
-        "argsTemplate": ["exec", "--sandbox", "read-only", "-"],
-        "promptDelivery": "stdin",
-        "nonInteractiveNote": "Uses `codex exec` read-only for a one-shot review (matches .codex/agents/reviewer.toml). Reports a verdict JSON."
-      },
+      "cli": { "command": "codex", "argsTemplate": ["exec", "--sandbox", "read-only", "-"], "promptDelivery": "stdin", "nonInteractiveNote": "`codex exec` read-only for a one-shot review (matches .codex/agents/reviewer.toml)." },
+      "env": {},
       "auth": { "env": "OPENAI_API_KEY" },
       "limits": { "window": "5h", "tokenBudget": 2000000, "requestBudget": 300, "resetAnchor": "rolling" },
       "capabilities": ["review", "backend", "correctness", "tests"],

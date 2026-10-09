@@ -71,6 +71,23 @@ Keeping each subscription on one device means two machines never burn one plan's
 limit at once. When a CLI reports a rate-limit, the runner parks that subscription
 until its window resets and bounces the task back to `ready` for another lane.
 
+## 5b. Pluggable execution adapters (how an agent actually runs)
+
+Not every subscription is a terminal CLI — some are desktop apps or websites. So
+how an agent runs is itself pluggable, chosen by `agent.exec.kind` (default
+`execution.defaultKind`):
+
+| kind | what it does | good for |
+|---|---|---|
+| `cli` | spawns a terminal harness; `agent.env` can point a generic harness (claude/opencode) at a provider's API endpoint — this is the **"API lane"** | real CLIs, and API-backed plans (GLM, MiniMax) run through a harness |
+| `api` | direct HTTP to a provider (OpenAI- or Anthropic-format); returns **text only**, so it can't edit files on its own | reviewers, planners |
+| `queue` | writes a ready-to-paste prompt, parks the task `awaiting_exec`; a human runs it in the app and `fleet submit <id>` moves it on | desktop-app / website-only subscriptions |
+| `gui` | runs your automation hook (prompt on stdin → answer on stdout); falls back to `queue` if no hook | last resort; fragile, single-stream |
+
+`cli`/`api` return a result synchronously; `queue`/`gui` park the task until a
+human submits. Secrets live in env and are referenced as `${VAR}` in `agent.env`,
+never written into the committed config.
+
 ## 6. Token thrift
 
 Assignment prompts pass **file paths, not file contents** (`contextRefs`), tell
