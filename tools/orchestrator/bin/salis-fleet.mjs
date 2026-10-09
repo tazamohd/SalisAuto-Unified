@@ -179,7 +179,9 @@ async function cmdRun() {
 }
 
 async function cmdReview() {
-  const device = (() => { try { return thisDevice(cfg) } catch { return null } })()
+  // A reviewer can run on any machine; don't require FLEET_DEVICE. If it's set,
+  // use it to prefer that device's reviewer, otherwise fall back to any reviewer.
+  const device = cfg.devicesById[process.env.FLEET_DEVICE] || null
   const loop = !!args.loop
   do {
     let task = null
