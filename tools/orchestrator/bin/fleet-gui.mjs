@@ -18,8 +18,32 @@ import { summary as usageSummary } from '../src/usage.mjs'
 import { diagnose } from '../src/scheduler.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
+const REPO = path.resolve(HERE, '..', '..', '..')
 const CLI = path.join(HERE, 'salis-fleet.mjs')
 const PORT = Number(process.env.FLEET_GUI_PORT || 7799)
+
+// Background loops the panel can start/stop (worker run-loops per device, review loop).
+const loops = {} // key -> { proc, running, out, startedAt }
+function startLoop(key, args) {
+  if (loops[key] && loops[key].running) return loops[key]
+  const proc = spawn(process.execPath, [CLI, ...args], { cwd: REPO, env: { ...process.env } })
+  const rec = { proc, running: true, out: '', startedAt: new Date().toISOString() }
+  const cap = (d) => { rec.out = (rec.out + d).slice(-4000) }
+  proc.stdout.on('data', cap); proc.stderr.on('data', cap)
+  proc.on('close', () => { rec.running = false })
+  proc.on('error', (e) => { rec.out += '\n' + e.message; rec.running = false })
+  loops[key] = rec
+  return rec
+}
+function stopLoop(key) {
+  const rec = loops[key]
+  if (rec && rec.running) { try { rec.proc.kill() } catch {} ; rec.running = false }
+}
+function loopStatus() {
+  const s = {}
+  for (const [k, v] of Object.entries(loops)) s[k] = !!v.running
+  return s
+}
 
 function send(res, code, type, body) { res.writeHead(code, { 'content-type': type }); res.end(body) }
 function json(res, code, obj) { send(res, code, 'application/json', JSON.stringify(obj)) }
@@ -54,6 +78,7 @@ async function getState() {
     waiting: l.tasks.filter((t) => [STATUS.READY, STATUS.CHANGES_REQUESTED].includes(t.status)).map((t) => ({ id: t.id, title: t.title, reason: diagnose(cfg, l, t, now) })),
     events: l.events.slice(-25).reverse(),
     workerIds: cfg.workers.map((a) => a.id),
+    loops: loopStatus(),
   }
 }
 
@@ -83,6 +108,16 @@ const server = http.createServer(async (req, res) => {
       if (!allowed.includes(args[0])) return json(res, 400, { error: `command "${args[0]}" not allowed` })
       const r = await runCli(args)
       return json(res, 200, r)
+    }
+    if (req.method === 'POST' && url === '/api/loop') {
+      const { action, key, args } = await readBody(req)
+      if (action === 'start') {
+        if (!Array.isArray(args) || !['run', 'review'].includes(args[0])) return json(res, 400, { error: 'bad loop args' })
+        startLoop(key, args)
+      } else if (action === 'stop') {
+        stopLoop(key)
+      }
+      return json(res, 200, { loops: loopStatus() })
     }
     send(res, 404, 'text/plain', 'not found')
   } catch (e) { json(res, 500, { error: e.message }) }
@@ -139,6 +174,10 @@ small.err{color:var(--bad)}
      <button class="sec" onclick="addTask()">Add task</button>
    </div>
  </div>
+ <div class="panel"><h2>Autopilot — run on their own</h2>
+   <div class="row" id="loops"></div>
+   <div class="muted" style="font-size:11.5px;margin-top:6px">Start a device loop and it keeps claiming &amp; doing that device's tasks on its own. The review loop keeps landing finished work. Toggles stay on until you stop them (or close this window).</div>
+ </div>
  <pre id="out"></pre>
  <div class="grid">
    <div class="panel"><h2>Device lanes</h2><div id="lanes"></div></div>
@@ -159,6 +198,8 @@ function render(d){
  $('store').textContent=d.store;$('perm').textContent=d.permissions;$('when').textContent=new Date().toLocaleTimeString()
  $('kpis').innerHTML=Object.entries(d.counts).map(([k,v])=>'<span class=kpi><b>'+v+'</b><span>'+esc(k)+'</span></span>').join('')||'<span class=muted>no tasks yet — click “Load sprint-0”.</span>'
  $('dev').innerHTML=d.devices.map(x=>'<option>'+esc(x.id)+'</option>').join('')
+ const lp=d.loops||{};window._loops=lp;const btn=(key,label,args)=>{const on=lp[key];return '<button class="'+(on?'':'sec')+'" onclick=\\'toggleLoop("'+key+'",'+JSON.stringify(args)+')\\'>'+(on?'■ Stop ':'▶ Start ')+esc(label)+(on?' <span class=sp></span>':'')+'</button>'}
+ $('loops').innerHTML=d.devices.map(x=>btn('run:'+x.id,x.id+' worker',['run','--loop','--device',x.id])).join('')+btn('review','review gate',['review','--loop'])
  $('lanes').innerHTML=d.lanes.map(l=>'<div style="margin-bottom:8px"><b>'+esc(l.id)+'</b> <span class=muted>'+l.active.length+'/'+l.max+'</span><br>'+(l.active.map(t=>'<span class=st>'+esc(t.agent)+' · '+esc(t.id)+'</span>').join(' ')||'<span class=muted>idle</span>')+'</div>').join('')
  $('buds').innerHTML=d.budgets.map(b=>{const c=b.pct>=90?'b':b.pct>=70?'w':'';return '<div style="margin-bottom:9px"><div class=row style="justify-content:space-between"><span>'+esc(b.label)+'</span><span>'+b.pct+'%</span></div><div class="bar '+c+'"><i style="width:'+Math.min(100,b.pct)+'%"></i></div><div class="muted" style="font-size:11px">'+b.tokens.toLocaleString()+'/'+b.tokenBudget.toLocaleString()+' tok · resets '+new Date(b.resetsAt).toLocaleTimeString()+'</div></div>'}).join('')
  $('queue').innerHTML=d.humanQueue.length?d.humanQueue.map(q=>'<div class=q><div class=muted style="font-size:11px">'+esc(q.kind)+' · '+esc(q.taskId||'')+'</div><div>'+esc(q.text)+'</div><div class=row style="margin-top:6px"><input id="ans_'+q.id+'" placeholder="your answer" style="flex:1"><button class=sec onclick="answer(\\''+q.id+'\\')">Answer</button></div></div>').join(''):'<span class=muted>nothing waiting 🎉</span>'
@@ -175,6 +216,7 @@ async function act(args){
  busy=false;$('busy').innerHTML='';load()
 }
 function runDev(){act(['run','--once','--device',$('dev').value])}
+async function toggleLoop(key,args){const on=(window._loops||{})[key];await fetch('/api/loop',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:on?'stop':'start',key,args})});load()}
 function answer(id){const v=$('ans_'+id).value;if(v)act(['answer',id,v])}
 function pin(id){act(['assign','--task',id,'--agent',$('ag_'+id).value])}
 function addTask(){const t=$('atitle').value;if(!t)return;const c=$('acaps').value;const a=['add','--title',t];if(c)a.push('--caps',c);$('atitle').value='';act(a)}
