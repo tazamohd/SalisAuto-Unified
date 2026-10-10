@@ -56,12 +56,12 @@
     "baseBranch": "main",
     "_baseComment": "Task feature branches (fleet/<taskId>) are cut from this branch, and PRs target it.",
     "requireStaticGates": true,
-    "_comment": "A task cannot be approved until the repo's own CI gates pass locally. These are objective and free (no model tokens).",
+    "_comment": "A task cannot be approved until the repo's own CI gates pass locally. These are objective and free (no model tokens). Commands mirror the exact CI invocations (.github/workflows/ci.yml, working-directory: app) so the local gate and CI agree. They run in the task worktree; if app/node_modules is absent a gate that needs deps crash-skips (see review.mjs crashed-gate handling) rather than false-failing.",
     "staticGates": [
-      "node app/scripts/check-brand.mjs",
-      "node app/scripts/check-rtl.mjs",
-      "node app/scripts/check-aria.mjs",
-      "node app/scripts/check-placeholders.mjs"
+      "cd app && npm run check-tokens",
+      "cd app && npm run lint:css",
+      "cd app && npm run lint:a11y",
+      "cd app && npm run check-no-fake"
     ],
     "reviewers": ["claude", "codex"],
     "approvalsNeeded": 1,
