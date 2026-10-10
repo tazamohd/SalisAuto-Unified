@@ -56,9 +56,9 @@
       },
       "auth": { "env": "MINIMAX_API_KEY" },
       "limits": { "window": "daily", "tokenBudget": 3000000, "requestBudget": 500, "resetAnchor": "00:00" },
-      "capabilities": ["backend", "frontend", "tests", "i18n"],
+      "capabilities": ["backend", "frontend", "tests", "i18n", "db"],
       "costTier": 1,
-      "strengths": "high monthly budget; good all-rounder. VERIFY base URL matches your account region (.io vs .minimaxi.com)"
+      "strengths": "high monthly budget; good all-rounder; proven on Dell. Carries db so the Dell has a working DB-capable worker even when the commandcode lane is down."
     },
     {
       "id": "byteplus",
