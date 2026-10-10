@@ -8,6 +8,7 @@
 //   applyReview(cfg, ledger, task, res)   [LOCKED]   record usage, set status.
 //
 // This gate is the ONLY component that commits or pushes, and only after approval.
+import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { REPO, log } from './util.mjs'
@@ -68,6 +69,9 @@ function pickReviewer(cfg, ledger, device) {
 // [UNLOCKED] Review the task. Does the git push on approve. Returns a plain result.
 export function executeReview(cfg, task, { device, ledgerUsageSnapshot, dryRun = false } = {}) {
   const dir = worktreeDir(cfg, task)
+  if (!fs.existsSync(path.join(dir, '.git'))) {
+    return { decision: 'changes_requested', by: 'gate', notes: [`no workspace for this task on this machine (${path.relative(REPO, dir)}). Run the task here first: ready -> assign -> run.`] }
+  }
   const { baseRef, diff } = diffAgainstBase(cfg, dir)
 
   if (!diff.trim()) {
