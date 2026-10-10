@@ -48,6 +48,7 @@ async function main() {
     case 'tick': return cmdTick()
     case 'why': return cmdWhy()
     case 'recheck': return cmdRecheck()
+    case 'cancel': return cmdCancel()
     case 'ask': return cmdAsk()
     case 'answer': return cmdAnswer()
     case 'dashboard': return cmdDashboard()
@@ -232,6 +233,19 @@ async function cmdTick() {
 
 // Send a task back for review WITHOUT re-running the agent (its edits are still
 // in the worktree). Use after a false-alarm changes_requested.
+async function cmdCancel() {
+  const id = args._[1]
+  if (!id) die('usage: fleet cancel <taskId|id1,id2,...>')
+  const ids = new Set(String(id).split(',').map((s) => s.trim()).filter(Boolean))
+  await store.transaction((l) => {
+    const before = l.tasks.length
+    const removed = l.tasks.filter((t) => ids.has(t.id)).map((t) => t.id)
+    l.tasks = l.tasks.filter((t) => !ids.has(t.id))
+    for (const rid of removed) l.events.push(event('cancelled', { taskId: rid }))
+    console.log(removed.length ? `cancelled: ${removed.join(', ')} (removed ${before - l.tasks.length} task(s))` : `no matching task for: ${[...ids].join(', ')}`)
+  }, { message: `fleet: cancel ${[...ids].join(',')}` })
+}
+
 async function cmdRecheck() {
   const id = args._[1]
   if (!id) die('usage: fleet recheck <taskId>')
