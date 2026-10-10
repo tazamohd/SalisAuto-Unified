@@ -98,19 +98,19 @@
       "label": "CommandCode",
       "kind": "worker",
       "exec": { "kind": "cli" },
-      "model": "claude-sonnet-4-5",
-      "cli": { "command": "claude", "argsTemplate": ["-p", "--permission-mode", "acceptEdits"], "promptDelivery": "stdin", "nonInteractiveNote": "Anthropic lane via the claude harness, pointed at CommandCode's Anthropic-compatible Provider API (https://api.commandcode.ai/provider -> /v1/messages). Requires GOAT/Pro/Max/Team plan (not Go). Drives the installed `claude` CLI so it can actually edit files — a raw api-kind lane only returns text." },
+      "model": "claude-sonnet-5-5",
+      "cli": { "command": "claude", "argsTemplate": ["-p", "--permission-mode", "acceptEdits"], "promptDelivery": "stdin", "nonInteractiveNote": "Anthropic lane via the claude harness, pointed at CommandCode's Anthropic-compatible Provider API (https://api.commandcode.ai/provider -> /v1/messages). Model MUST support the /messages endpoint, so a claude-* id only (GPT/DeepSeek/GLM/Qwen on this provider are /chat/completions and will NOT work via this harness). Drives the installed `claude` CLI so it can actually edit files." },
       "env": {
         "ANTHROPIC_BASE_URL": "https://api.commandcode.ai/provider",
         "ANTHROPIC_AUTH_TOKEN": "${COMMANDCODE_API_KEY}",
         "ANTHROPIC_API_KEY": "${COMMANDCODE_API_KEY}",
-        "ANTHROPIC_MODEL": "claude-sonnet-4-5"
+        "ANTHROPIC_MODEL": "claude-sonnet-5-5"
       },
       "auth": { "env": "COMMANDCODE_API_KEY" },
       "limits": { "window": "daily", "tokenBudget": 2000000, "requestBudget": 400, "resetAnchor": "00:00" },
       "capabilities": ["backend", "db", "tests"],
       "costTier": 2,
-      "strengths": "Anthropic-compatible provider via claude harness; high budget. VERIFY ANTHROPIC_MODEL against GET /provider/v1/models for your plan."
+      "strengths": "Anthropic-compatible provider via claude harness; 1M context on Sonnet 5.5. Other claude ids available: claude-opus-5-5 (stronger, pricier), claude-haiku-5-5 (cheapest)."
     },
     {
       "id": "manus",
