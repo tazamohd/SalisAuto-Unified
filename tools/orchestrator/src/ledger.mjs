@@ -46,6 +46,7 @@ export function makeTask(fields) {
     files: fields.files || [], // files the task is expected to touch
     acceptance: fields.acceptance || [], // bullet list the reviewer checks against
     capabilities: fields.capabilities || [], // tags matched against agent.capabilities
+    preferredAgent: fields.preferredAgent || null, // soft routing hint: try this agent first, fall back to any capable+affordable lane
     estimatedTokens: fields.estimatedTokens ?? 150000,
     priority: fields.priority ?? 3, // 1 highest .. 5 lowest
     dependsOn: fields.dependsOn || [], // task ids that must be DONE/PUSHED first

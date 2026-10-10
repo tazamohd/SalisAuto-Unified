@@ -13,6 +13,13 @@ function candidateAgents(cfg, ledger, device, task, now) {
     .filter((a) => capMatch(a, task))
     .filter((a) => canAfford(ledger.usage, a, task.estimatedTokens, cfg.scheduler.reserveBudgetPct, now))
     .sort((a, b) => {
+      // Soft routing hint: a task's preferredAgent wins when it's a candidate here
+      // (allowed on this device, capable, in budget). If it isn't, we fall through
+      // to the normal cost/LRU order so work still flows — max subscription use.
+      if (task.preferredAgent) {
+        if (a.id === task.preferredAgent && b.id !== task.preferredAgent) return -1
+        if (b.id === task.preferredAgent && a.id !== task.preferredAgent) return 1
+      }
       if (cfg.scheduler.preferCheapestCapableAgent && a.costTier !== b.costTier) return a.costTier - b.costTier
       // tie-break: least-recently-used by request count keeps lanes balanced
       const au = ledger.usage[a.id]?.requests || 0
