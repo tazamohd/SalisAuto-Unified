@@ -14,7 +14,8 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { REPO, log } from './util.mjs'
 import { STATUS, touch, event } from './ledger.mjs'
 import { buildReviewerPrompt, parseResult } from './prompt.mjs'
-import { invokeCli, isConfigured, detectRateLimit, parseTokens } from './invoke.mjs'
+import { isConfigured } from './invoke.mjs'
+import { runCli } from './exec/cli.mjs'
 import { record, canAfford } from './usage.mjs'
 
 function git(args, cwd) { return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim() }
@@ -113,11 +114,15 @@ export function executeReview(cfg, task, { device, ledgerUsageSnapshot, dryRun =
   let verdict = { verdict: 'approve', notes: ['static gates passed'], severity: 'none' }
   let tokens = 0, rateLimited = false
   if (!dryRun && isConfigured(reviewer)) {
-    const run = invokeCli(reviewer, buildReviewerPrompt(task, diff.slice(0, 120_000)), dir)
-    const out = `${run.stdout}\n${run.stderr}`
-    tokens = parseTokens(out) ?? 150000
-    rateLimited = detectRateLimit(out)
-    const parsed = parseResult(run.stdout)
+    // Route through runCli (the exec layer) so the reviewer's env overrides apply —
+    // notably ANTHROPIC_* = null, which makes `claude` use the claude.ai login
+    // instead of an org API key (that key 400s with "not scoped to a workspace").
+    // invokeCli alone ignores agent.env, so the reviewer was always using the wrong
+    // credential. runCli is synchronous for cli-kind agents (both reviewers are).
+    const run = runCli(reviewer, buildReviewerPrompt(task, diff.slice(0, 120_000)), dir)
+    tokens = run.tokens ?? 150000
+    rateLimited = !!run.rateLimited
+    const parsed = parseResult(run.stdout || '')
     verdict = parsed || { verdict: 'changes_requested', notes: ['reviewer produced no parseable verdict'], severity: 'low' }
   } else if (!isConfigured(reviewer)) {
     verdict = { verdict: 'approve', notes: [`reviewer ${reviewer.id} not configured — approved on static gates only`], severity: 'none' }
