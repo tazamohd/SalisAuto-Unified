@@ -51,6 +51,7 @@ async function main() {
     case 'ask': return cmdAsk()
     case 'answer': return cmdAnswer()
     case 'dashboard': return cmdDashboard()
+    case 'gui': return import('./fleet-gui.mjs') // starts the local control panel
     case 'help': default: return help()
   }
 }
@@ -61,7 +62,7 @@ active store: ${cfg.store.active}   permissions: ${cfg.permissions.mode}
 
   status | plan <file> | add --title .. | ready <id|all> | assign
   run [--once|--loop] | review [--once|--loop] | submit <id> [--patch f] | tick
-  ask | answer <id> ".." | dashboard
+  ask | answer <id> ".." | dashboard | gui (browser control panel)
   flags: --dry-run  --device HP|DELL`)
 }
 
