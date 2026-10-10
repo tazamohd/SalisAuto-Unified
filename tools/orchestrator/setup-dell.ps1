@@ -1,20 +1,18 @@
 # ============================================================================
-#  SALIS ARMY — one-time Dell setup
+#  SALIS ARMY - one-time Dell setup
 #  Gets the Dell laptop ready as the second machine (minimax + commandcode +
 #  manus lanes, codex reviewer). The two laptops coordinate through the git
 #  fleet/control branch on GitHub, so there is NO network wiring to do.
 # ============================================================================
 #  HOW TO USE (on the DELL laptop, in PowerShell):
-#     1) Install the prerequisites first (see the checklist printed at the end
-#        if anything is missing): Node 22, Git, and Claude Code.
+#     1) Install prerequisites first: Node 22, Git, and Claude Code.
 #     2) Run this script:
 #          powershell -ExecutionPolicy Bypass -File setup-dell.ps1
-#        (download it anywhere and run it — it clones to C:\dev for you)
-#     3) Copy your .env.fleet from the HP laptop into
+#        (it clones to C:\dev for you)
+#     3) Copy your .env.fleet from the HP laptop to
 #          C:\dev\SalisAuto-Unified\tools\orchestrator\.env.fleet
-#        (it holds your keys and is NOT in git — bring it by USB / OneDrive /
-#         secure transfer).
-#     4) Re-run this script — it will verify the keys and the lanes.
+#        (it holds your keys and is NOT in git - bring it by USB / OneDrive)
+#     4) Re-run this script - it verifies the keys and tests the lanes.
 # ============================================================================
 
 $ErrorActionPreference = "Continue"
@@ -28,7 +26,7 @@ function Check($name, $cmd) {
   Write-Host ("  [MISSING] {0}" -f $name) -ForegroundColor Red; return $false
 }
 
-Write-Host "`n=== SALIS ARMY — Dell setup ===`n" -ForegroundColor Cyan
+Write-Host "`n=== SALIS ARMY - Dell setup ===`n" -ForegroundColor Cyan
 
 Write-Host "[1/5] Checking prerequisites..." -ForegroundColor Yellow
 $okNode   = Check "Node.js (need v22)" { node --version }
@@ -36,16 +34,17 @@ $okGit    = Check "Git"                { git --version }
 $okClaude = Check "Claude Code (runs minimax + commandcode)" { claude --version }
 if (-not ($okNode -and $okGit -and $okClaude)) {
   Write-Host "`nInstall the MISSING items above, then re-run this script:" -ForegroundColor Red
-  Write-Host "  Node 22 : https://nodejs.org (LTS)   Git: https://git-scm.com/download/win" -ForegroundColor Red
-  Write-Host "  Claude Code : same install you used on HP (then 'claude' and log in with claude.ai)" -ForegroundColor Red
-  Write-Host "  (Codex CLI is optional — only the Dell-side reviewer uses it.)" -ForegroundColor DarkGray
+  Write-Host "  Node 22: https://nodejs.org (LTS)" -ForegroundColor Red
+  Write-Host "  Git: https://git-scm.com/download/win" -ForegroundColor Red
+  Write-Host "  Claude Code: same install you used on HP, then run 'claude' and log in with claude.ai" -ForegroundColor Red
+  Write-Host "  (Codex CLI is optional - only the Dell-side reviewer uses it.)" -ForegroundColor DarkGray
   return
 }
 
 Write-Host "`n[2/5] Cloning the repo to C:\dev (off OneDrive, to avoid file-lock errors)..." -ForegroundColor Yellow
 if (-not (Test-Path "C:\dev")) { New-Item -ItemType Directory -Path "C:\dev" | Out-Null }
 if (Test-Path $repo) {
-  Write-Host "  repo already exists — pulling latest" -ForegroundColor DarkGray
+  Write-Host "  repo already exists - pulling latest" -ForegroundColor DarkGray
   Push-Location $repo; git fetch origin; git checkout $branch; git pull origin $branch; Pop-Location
 } else {
   git clone https://github.com/tazamohd/SalisAuto-Unified.git $repo
@@ -55,9 +54,9 @@ if (Test-Path $repo) {
 Write-Host "`n[3/5] Checking for your keys file (.env.fleet)..." -ForegroundColor Yellow
 if (-not (Test-Path $envf)) {
   Write-Host "  [ACTION NEEDED] .env.fleet is not here yet." -ForegroundColor Red
-  Write-Host "  Copy it from the HP laptop to:" -ForegroundColor Red
+  Write-Host "  Copy it from the HP laptop to this exact path:" -ForegroundColor Red
   Write-Host "    $envf" -ForegroundColor Red
-  Write-Host "  (It's on HP at the same path. Bring it by USB / OneDrive / secure transfer.)" -ForegroundColor Red
+  Write-Host "  (On HP it is at the same path. Bring it by USB / OneDrive.)" -ForegroundColor Red
   Write-Host "  Then re-run this script.`n" -ForegroundColor Red
   return
 }
