@@ -85,7 +85,7 @@
       "kind": "worker",
       "exec": { "kind": "cli" },
       "model": "gemini-2.5-pro",
-      "cli": { "command": "gemini", "argsTemplate": ["-y", "-p", "{PROMPT}"], "promptDelivery": "arg", "nonInteractiveNote": "VERIFY: Gemini CLI `-p` prompt, `-y`/--yolo auto-approves edits. Install: npm i -g @google/gemini-cli." },
+      "cli": { "command": "gemini", "argsTemplate": ["-y"], "promptDelivery": "stdin", "nonInteractiveNote": "Prompt piped via stdin (non-interactive runs once and exits). `-y`/--yolo auto-approves file edits. `-p` dropped: deprecated in newer versions and unnecessary when stdin is piped. Install: npm i -g @google/gemini-cli." },
       "env": { "GEMINI_API_KEY": "${GEMINI_API_KEY}" },
       "auth": { "env": "GEMINI_API_KEY" },
       "limits": { "window": "daily", "tokenBudget": 1000000, "requestBudget": 200, "resetAnchor": "00:00" },

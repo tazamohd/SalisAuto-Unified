@@ -29,11 +29,17 @@ export function invokeCli(agent, promptText, cwd, { timeoutMin } = {}) {
     .replaceAll('{PROMPT_FILE}', promptFile || '')
   const args = (cli.argsTemplate || []).map(subst)
 
+  // On Windows, npm-installed CLIs are `.cmd`/`.ps1` shims, not `.exe`. Node's
+  // spawnSync refuses to launch those without shell mode (it only resolves real
+  // executables on PATH otherwise → ENOENT). shell:true makes cmd.exe resolve the
+  // shim. Safe here because every agent delivers its prompt via stdin or a file —
+  // args are only short flags, so there's no untrusted text on the command line.
   const res = spawnSync(cli.command, args, {
     cwd,
     input,
     encoding: 'utf8',
     env: { ...process.env },
+    shell: process.platform === 'win32',
     timeout: (timeoutMin ?? Number(process.env.FLEET_TASK_TIMEOUT_MIN || 30)) * 60_000,
     maxBuffer: 64 * 1024 * 1024,
   })
