@@ -89,10 +89,10 @@ const server = http.createServer(async (req, res) => {
 })
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`\n  SALIS Fleet control panel → http://localhost:${PORT}\n  (leave this window open; press Ctrl+C to stop)\n`)
+  console.log(`\n  🪖  SALIS ARMY control panel → http://localhost:${PORT}\n  (leave this window open; press Ctrl+C to stop)\n`)
 })
 
-const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SALIS Fleet</title>
+const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SALIS ARMY</title>
 <style>
 :root{--bg:#0e1116;--panel:#171c24;--p2:#1e252f;--bd:#2a333f;--tx:#e6edf3;--mut:#8b98a9;--ac:#4f9cf9;--good:#3fb950;--warn:#d29922;--bad:#f85149;--chip:#263040}
 @media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f6f8fa;--panel:#fff;--p2:#f0f3f6;--bd:#d8dee4;--tx:#1f2328;--mut:#636c76;--ac:#0969da;--good:#1a7f37;--warn:#9a6700;--bad:#cf222e;--chip:#eaeef2}}
@@ -120,7 +120,7 @@ th{color:var(--mut);font-size:11px;text-transform:uppercase}
 .muted{color:var(--mut)}.sp{display:inline-block;width:12px;height:12px;border:2px solid var(--mut);border-top-color:var(--ac);border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}@keyframes s{to{transform:rotate(360deg)}}
 small.err{color:var(--bad)}
 </style></head><body>
-<header><h1>🚗 SALIS Fleet</h1><span class="meta">store <b id="store">…</b> · perms <b id="perm">…</b> · <span id="when"></span></span><span id="busy"></span></header>
+<header><h1>🪖 SALIS ARMY</h1><span class="meta">store <b id="store">…</b> · perms <b id="perm">…</b> · <span id="when"></span></span><span id="busy"></span></header>
 <div class="wrap">
  <div class="panel"><div class="kpis" id="kpis"></div></div>
  <div class="panel"><h2>Do</h2>
