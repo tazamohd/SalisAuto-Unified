@@ -1,0 +1,25 @@
+{
+  "version": "delegate-fleet.v1",
+  "lanes": {
+    "feature": {
+      "implementer": "claude",
+      "model": "opus",
+      "effort": "high"
+    },
+    "ui": {
+      "implementer": "claude",
+      "model": "sonnet",
+      "effort": "medium"
+    },
+    "tests": {
+      "implementer": "claude",
+      "model": "sonnet",
+      "effort": "medium"
+    },
+    "db": {
+      "implementer": "claude",
+      "model": "opus",
+      "effort": "high"
+    }
+  }
+}
