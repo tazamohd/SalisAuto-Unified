@@ -26,6 +26,7 @@ import { samplePerf, recommend } from '../src/perf.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SPRINTS = path.join(HERE, '..', 'sprints')
+const REPORT_FILE = path.join(HERE, '..', 'config', 'report.json')
 const REPO = path.join(HERE, '..', '..', '..')         // bin -> orchestrator -> tools -> repo
 const START_ALL = path.join(HERE, '..', 'start-all.ps1')
 const cfg = loadConfig()
@@ -59,6 +60,26 @@ function pickLane(c, def) {
   if (dev) return { device: dev.id, agent: want }
   dev = c.devices.find((d) => (d.agents || []).length)
   return dev ? { device: dev.id, agent: dev.agents[0] } : null
+}
+function loadReport() {
+  try { return JSON.parse(fs.readFileSync(REPORT_FILE, 'utf8')) } catch { return {} }
+}
+// Which section(s) a task belongs to. A task can touch several — it is counted in
+// each. UI = the visual layer (i18n / mobile / brand / Arabic / screens); Frontend
+// = app logic that is not purely visual; plus Backend, DB, and an Other catch-all.
+const AREA_KEYS = ['Frontend', 'UI', 'Backend', 'DB', 'Other']
+function areasOf(caps, id, title) {
+  const c = new Set((caps || '').split(/[,\s]+/).filter(Boolean))
+  const idt = ((id || '') + ' ' + (title || '')).toLowerCase()
+  const isUI = c.has('i18n') || /mobile|brand|arabic|respons|theme|a11y|portal|screen|featuremap/.test(idt)
+  const out = []
+  if (c.has('frontend') && isUI) out.push('UI')
+  else if (c.has('frontend')) out.push('Frontend')
+  else if (isUI) out.push('UI')
+  if (c.has('backend')) out.push('Backend')
+  if (c.has('db')) out.push('DB')
+  if (!out.length) out.push('Other')
+  return out
 }
 
 async function readAll() {
@@ -138,10 +159,39 @@ async function readAll() {
   const modelMix = {}; for (const t of remaining) modelMix[t.model] = (modelMix[t.model] || 0) + 1
   const summary = { total: all.length, done: all.length - remaining.length, remaining: remaining.length, estTokens, estSizeL: remaining.filter((t) => t.size === 'L').length, runnableNow: all.filter((t) => t.runnable).length, modelMix }
 
+  // ---- report (roadmap by section + analysis + editorial) ----
+  const editorial = loadReport()
+  for (const t of all) t._areas = areasOf(t.caps, t.id, t.title)
+  const slim = (t) => ({ id: t.id, title: t.title, status: t.status, stage: t.stage, runnable: t.runnable, size: t.size })
+  const areas = AREA_KEYS.map((key) => {
+    const list = all.filter((t) => t._areas.includes(key))
+    const done = list.filter((t) => DONE.includes(t.status))
+    const rem = list.filter((t) => !DONE.includes(t.status))
+    const next = rem.find((t) => t.runnable) || rem[0] || null
+    return { key, note: (editorial.areaNotes || {})[key] || '', total: list.length, done: done.length, remaining: rem.length, next: next ? slim(next) : null, remainingList: rem.slice(0, 8).map(slim) }
+  }).filter((a) => a.total)
+  const nextSteps = all.filter((t) => t.runnable).slice(0, 6).map(slim)
+  // data-driven analysis signals
+  const analysis = []
+  const blocked = tasks.filter((t) => t.status === 'blocked').length
+  if (blocked) analysis.push({ k: 'risk', t: `${blocked} task(s) blocked — resolve before they stall dependents.` })
+  analysis.push({ k: 'go', t: `${summary.runnableNow} task(s) are runnable right now; ${summary.remaining} of ${summary.total} remain (${summary.total ? Math.round(100 * summary.done / summary.total) : 0}% shipped).` })
+  const hot = budgets.filter((b) => b.pct >= 80)
+  if (hot.length) analysis.push({ k: 'risk', t: `Budget pressure: ${hot.map((b) => b.id + ' ' + b.pct + '%').join(', ')} — work may stall at reset.` })
+  const parked = cfg.devices.flatMap((d) => d._agentsParked || [])
+  if (parked.length) analysis.push({ k: 'idea', t: `${parked.length} lane(s) parked (${parked.join(', ')}) — reviving them adds throughput.` })
+  const noHb = cfg.devices.filter((d) => !perfFor(d.id)).map((d) => d.id)
+  if (noHb.length) analysis.push({ k: 'info', t: `No heartbeat from ${noHb.join(', ')} — run start-all.ps1 there to report CPU/RAM.` })
+  if (queue.length) analysis.push({ k: 'risk', t: `${queue.length} question(s) in the human queue need an answer.` })
+  const report = {
+    vision: editorial.vision || '', areas, nextSteps, analysis,
+    recommendations: editorial.recommendations || [], suggestions: editorial.suggestions || [], ideas: editorial.ideas || [], risks: editorial.risks || [],
+  }
+
   return {
     now: new Date().toISOString(), total: tasks.length, counts, lanes, budgets, queue, events, board,
     perf: p, mode, modes, platform: process.platform,
-    devicesDetail, roadmap: { sprints, summary },
+    devicesDetail, roadmap: { sprints, summary }, report,
   }
 }
 
@@ -295,6 +345,24 @@ td .tid{font-weight:700;color:var(--heading);font-family:var(--font-mono)}
 .row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}.row:last-child{border-bottom:0}
 .row .tid{font-family:var(--font-mono);font-weight:700;color:var(--heading)}
 .local{font-size:10px;font-weight:700;color:#fff;background:var(--bright);border-radius:999px;padding:2px 8px}
+/* report */
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.hero{background:var(--grad);color:#fff;border:0;box-shadow:var(--shadow)}
+.hero .vl{font-size:11px;text-transform:uppercase;letter-spacing:.6px;opacity:.85;margin-bottom:7px}
+.hero .v{font-family:var(--font-display);font-weight:600;font-size:19px;line-height:1.45}
+.area .ah{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.area .an{font-family:var(--font-action);font-weight:600;color:var(--heading);font-size:14px}
+.area .pct{font-family:var(--font-display);font-weight:700;color:var(--blue);font-size:19px}
+.nx{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}.nx:last-child{border-bottom:0}
+.nx .tid{font-family:var(--font-mono);font-weight:700;color:var(--heading)}
+.imp{font-size:9px;font-weight:700;border-radius:999px;padding:1px 7px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+.imp.high{background:var(--tint-orange);color:var(--orange-ink);border:1px solid var(--orange)}
+.imp.med{background:var(--tint-amber);color:var(--orange-ink);border:1px solid var(--amber)}
+.imp.low{background:var(--tint-neutral);color:var(--muted);border:1px solid var(--border-strong)}
+.item{border-bottom:1px solid var(--border);padding:11px 0}.item:last-child{border-bottom:0}
+.item .ih{display:flex;justify-content:space-between;align-items:center;gap:8px}.item b{color:var(--heading);font-family:var(--font-action);font-weight:600;font-size:13px}.item p{margin:5px 0 0;color:var(--body);font-size:12px;line-height:1.5}
+.anl{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:13px;border-bottom:1px solid var(--border)}.anl:last-child{border-bottom:0}.anl .ic{width:18px;text-align:center;flex:none}
+.colhdr{font-family:var(--font-display);font-weight:600;color:var(--heading);font-size:13px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
 .hide{display:none}
 @media(max-width:860px){.dev2{grid-template-columns:1fr}.ev{grid-template-columns:64px 1fr}}
 </style></head><body>
@@ -305,6 +373,7 @@ td .tid{font-weight:700;color:var(--heading);font-family:var(--font-mono)}
   <div class="tab" data-t="live" onclick="go('live')">Live Board</div>
   <div class="tab" data-t="road" onclick="go('road')">Roadmap</div>
   <div class="tab" data-t="dev" onclick="go('dev')">Devices</div>
+  <div class="tab" data-t="report" onclick="go('report')">Report</div>
  </div>
  <div class="hright"><span class="modechip" id="modechip" onclick="go('auto')">mode…</span><span><span class="dot"></span><span id="when">connecting…</span></span></div>
 </div></header>
@@ -331,6 +400,15 @@ td .tid{font-weight:700;color:var(--heading);font-family:var(--font-mono)}
  <div id="dev" class="hide">
   <div class="sec"><h2>Devices — each machine's working process</h2><div class="dev2" id="devices"></div></div>
  </div>
+ <div id="report" class="hide">
+  <div class="card hero" id="rvision"></div>
+  <div class="kpi" id="repkpi" style="margin-top:14px"></div>
+  <div class="sec"><h2>Where we are → where we're going</h2><div class="track" id="reptrack"></div></div>
+  <div class="sec"><h2>Next steps</h2><div class="card" id="repnext"></div></div>
+  <div class="sec"><h2>By section — Frontend · UI · Backend · DB</h2><div class="cards" id="repareas"></div></div>
+  <div class="sec"><h2>Analysis</h2><div class="card" id="repanalysis"></div></div>
+  <div class="sec"><h2>Recommendations · Suggestions · Ideas for the future</h2><div class="cols3" id="repideas"></div></div>
+ </div>
 </div>
 <script>
 const SHOW=['ready','assigned','in_progress','needs_review','in_review','changes_requested','approved','pushed','blocked'];
@@ -341,7 +419,7 @@ const barc=v=>v==null?'var(--blue)':v>85?'var(--orange)':v>65?'var(--amber)':'va
 const recTxt=r=>!r?'':r.v==='ok'?'● can run':r.v==='tight'?'◐ tight':r.v==='no'?'✕ not rec':'… checking';
 let LAST=null;
 function go(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t===t));
- ['auto','live','road','dev'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==t));}
+ ['auto','live','road','dev','report'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==t));}
 async function setMode(m){
  try{const r=await fetch('/api/mode?set='+encodeURIComponent(m),{method:'POST'});const j=await r.json();
   if(!j.ok)alert('Could not set mode: '+(j.error||'unknown'));tick();}catch(e){alert('mode failed: '+e.message)}
@@ -440,7 +518,36 @@ async function tick(){
     '<div class=muted style="font-size:11px;margin-top:10px">shipped by '+esc(d.id)+': <b style="color:var(--blue)">'+d.shipped+'</b></div>'+
     '</div></div>';
   }).join('');
+  // ---- report ----
+  renderReport(s);
  }catch(e){document.getElementById('when').textContent='error: '+e.message}
+}
+function nxRow(t){return '<div class="nx"><span class="badge '+t.status+'">'+esc(t.stage)+'</span><span class="tid">'+esc(t.id)+'</span><span class=muted style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc((t.title||'').slice(0,60))+'</span>'+(t.runnable?'<span class="rec ok" style="margin-inline-start:auto">ready</span>':'')+'</div>';}
+function itemCard(x){return '<div class="item"><div class="ih"><b>'+esc(x.title||'')+'</b>'+(x.impact?('<span class="imp '+x.impact+'">'+esc(x.impact)+'</span>'):'')+'</div><p>'+esc(x.detail||'')+'</p></div>';}
+function renderReport(s){
+ const r=s.report,sm=s.roadmap.summary;if(!r)return;
+ document.getElementById('rvision').innerHTML='<div class="vl">Vision · where we are going</div><div class="v">'+esc(r.vision||'—')+'</div>';
+ const pctAll=sm.total?Math.round(100*sm.done/sm.total):0;
+ document.getElementById('repkpi').innerHTML=
+  '<div class="pill accent"><b>'+pctAll+'%</b><span>complete</span></div>'+
+  '<div class="pill"><b>'+sm.done+'/'+sm.total+'</b><span>tasks shipped</span></div>'+
+  '<div class="pill"><b>'+sm.remaining+'</b><span>remaining</span></div>'+
+  '<div class="pill"><b>'+(sm.runnableNow||0)+'</b><span>next up now</span></div>'+
+  '<div class="pill"><b>'+kfmt(sm.estTokens)+'</b><span>est tokens left</span></div>';
+ document.getElementById('reptrack').innerHTML=s.roadmap.sprints.map(sp=>{const pct=sp.total?Math.round(100*sp.done/sp.total):0;
+  return '<div class="ms'+(pct===100?' doneall':'')+'"><h4>'+esc(sp.name)+'</h4><div class="g">'+esc(sp.goal||'')+'</div><div class="pct">'+pct+'%</div><div class=muted style="font-size:11px">'+sp.done+'/'+sp.total+' tasks</div><div class="bar"><i style="width:'+pct+'%"></i></div></div>';}).join('');
+ document.getElementById('repnext').innerHTML=(r.nextSteps&&r.nextSteps.length)?r.nextSteps.map(nxRow).join(''):'<span class=muted>Nothing is runnable right now — everything is in flight or waiting on dependencies.</span>';
+ document.getElementById('repareas').innerHTML=(r.areas||[]).map(a=>{const pct=a.total?Math.round(100*a.done/a.total):0;
+  return '<div class="card area"><div class="ah"><span class="an">'+esc(a.key)+'</span><span class="pct">'+pct+'%</span></div>'+
+   (a.note?'<div class=muted style="font-size:11px;margin:2px 0 6px">'+esc(a.note)+'</div>':'')+
+   '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+   '<div class="b"><span class=muted>done <b style="color:var(--blue)">'+a.done+'</b></span><span class=muted>remaining <b style="color:var(--heading)">'+a.remaining+'</b></span><span class=muted>total '+a.total+'</span></div>'+
+   '<h5 style="margin:12px 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)">Next</h5>'+
+   (a.next?nxRow(a.next):'<span class=muted style="font-size:12px">✓ section complete</span>')+'</div>';}).join('');
+ const ic={risk:'⚠',go:'▲',idea:'💡',info:'ℹ'};
+ document.getElementById('repanalysis').innerHTML=(r.analysis||[]).map(a=>'<div class="anl"><span class="ic">'+(ic[a.k]||'•')+'</span><span>'+esc(a.t)+'</span></div>').join('')||'<span class=muted>no signals</span>';
+ const col=(title,arr)=>'<div class="card"><div class="colhdr">'+title+'</div>'+((arr&&arr.length)?arr.map(itemCard).join(''):'<span class=muted style="font-size:12px">none</span>')+'</div>';
+ document.getElementById('repideas').innerHTML=col('✅ Recommendations',r.recommendations)+col('🛠 Suggestions',r.suggestions)+col('💡 Ideas',r.ideas)+(r.risks&&r.risks.length?col('⚠ Risks',r.risks):'');
 }
 tick();setInterval(tick,5000);
 </script></body></html>`
