@@ -14,7 +14,7 @@
 //   fleet dashboard              regenerate dashboard.html
 //
 // Flags: --dry-run (no real CLI calls / no push), --device HP|DELL (overrides env)
-import { loadConfig, thisDevice } from '../src/config.mjs'
+import { loadConfig, thisDevice, resolveMode, writeMode, readModes } from '../src/config.mjs'
 import { makeStore } from '../src/store/index.mjs'
 import { STATUS, makeTask, touch, event, OPEN_STATUSES } from '../src/ledger.mjs'
 import { assign, diagnose } from '../src/scheduler.mjs'
@@ -28,6 +28,7 @@ import { execFileSync } from 'node:child_process'
 
 const args = parseArgs(process.argv.slice(2))
 const cmd = args._[0] || 'status'
+if (args.mode) process.env.FLEET_MODE = args.mode // ad-hoc override, e.g. `fleet assign --mode max`
 const cfg = loadConfig()
 const store = makeStore(cfg)
 const dryRun = !!args['dry-run']
@@ -52,6 +53,7 @@ async function main() {
     case 'ask': return cmdAsk()
     case 'answer': return cmdAnswer()
     case 'dashboard': return cmdDashboard()
+    case 'mode': return cmdMode()
     case 'gui': return import('./fleet-gui.mjs') // starts the local control panel
     case 'help': default: return help()
   }
@@ -229,6 +231,16 @@ async function cmdSubmit() {
 async function cmdTick() {
   await cmdAssign()
   await cmdRun()
+}
+
+// Read or set the fleet run mode (normal | high | max). With no argument it prints
+// just the active mode name (machine-readable, used by start-all.ps1).
+async function cmdMode() {
+  const m = args._[1]
+  if (!m) { console.log(resolveMode()); return }
+  writeMode(m)
+  const p = readModes()[m]
+  console.log(`run mode set to "${m}"${p ? ` — ${p.label}: ${p.desc}` : ''}`)
 }
 
 // Send a task back for review WITHOUT re-running the agent (its edits are still

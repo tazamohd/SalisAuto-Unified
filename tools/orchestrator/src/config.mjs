@@ -42,6 +42,19 @@ export function loadConfig() {
     die(`orchestrator.config.json: permissions.mode must be auto-with-queue|attended`)
   }
 
+  // Run mode (normal | high | max): a throughput profile that overrides scheduler
+  // concurrency and per-device caps. Selected by FLEET_MODE or config/fleet-mode.json
+  // (written by `fleet mode <name>` or the Autopilot dashboard). Applied before the
+  // config object is frozen so the scheduler — a fresh process each tick — picks up
+  // a mode change on its next run without a restart.
+  const modeName = resolveMode()
+  const profile = readModes()[modeName]
+  if (profile) {
+    if (profile.maxPerAgent != null) main.scheduler.maxPerAgent = profile.maxPerAgent
+    if (profile.maxTasksPerDevice != null) main.scheduler.maxTasksPerDevice = profile.maxTasksPerDevice
+    for (const d of devices) { const c = profile.deviceCaps && profile.deviceCaps[d.id]; if (c != null) d.maxConcurrent = c }
+  }
+
   const byId = (arr) => Object.fromEntries(arr.map((x) => [x.id, x]))
   _cfg = {
     ...main,
@@ -51,8 +64,35 @@ export function loadConfig() {
     agentsById: byId(agents),
     workers: agents.filter((a) => a.kind === 'worker'),
     reviewers: agents.filter((a) => a.kind === 'reviewer'),
+    mode: modeName,
+    modeProfile: profile || null,
   }
   return _cfg
+}
+
+// ---- run modes ----
+const MODES_FILE = path.join(ROOT, 'config', 'modes.json')
+const MODE_STATE = path.join(ROOT, 'config', 'fleet-mode.json')
+
+export function readModes() {
+  try { return readJson(MODES_FILE).modes || {} } catch { return {} }
+}
+
+// Active mode: FLEET_MODE env wins, else the saved state file, else 'high'.
+export function resolveMode() {
+  const modes = readModes()
+  const env = (process.env.FLEET_MODE || '').toLowerCase()
+  if (modes[env]) return env
+  try { const s = readJson(MODE_STATE); if (s && modes[s.mode]) return s.mode } catch {}
+  return modes.high ? 'high' : (Object.keys(modes)[0] || 'high')
+}
+
+// Persist the chosen mode (per machine). The scheduler re-reads it each tick.
+export function writeMode(mode) {
+  const modes = readModes()
+  if (!modes[mode]) throw new Error(`unknown mode "${mode}" (have: ${Object.keys(modes).join(', ') || 'none'})`)
+  fs.writeFileSync(MODE_STATE, JSON.stringify({ mode, at: new Date().toISOString() }, null, 2))
+  return mode
 }
 
 // Which device is this process? From FLEET_DEVICE env, must match a device id.
