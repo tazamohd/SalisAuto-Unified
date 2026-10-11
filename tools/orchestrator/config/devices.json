@@ -5,20 +5,20 @@
       "id": "HP",
       "label": "HP laptop",
       "os": "windows",
-      "maxConcurrent": 4,
-      "agents": ["glm", "opencode", "gemini"],
+      "maxConcurrent": 6,
+      "agents": ["glm", "minimax", "opencode", "gemini"],
       "_agentsParked": ["byteplus"],
-      "_parkNote": "byteplus model 'ark-code-latest' is rejected (UnsupportedModel) - parked until the real coding-plan model id is set in agents.json, so it doesn't take a slot and fail. maxConcurrent 4 runs glm + opencode + gemini in parallel (per maxPerAgent cap).",
+      "_parkNote": "byteplus model 'ark-code-latest' rejected (UnsupportedModel) - parked until the real coding-plan model id is set. glm+minimax run via the claude harness (on both laptops); opencode+gemini via their native CLIs (HP only unless installed on Dell). maxConcurrent 6 + maxPerAgent 2 = up to 4 distinct lanes in parallel here.",
       "reviewers": ["claude"]
     },
     {
       "id": "DELL",
       "label": "Dell laptop",
       "os": "windows",
-      "maxConcurrent": 2,
-      "agents": ["minimax", "manus"],
+      "maxConcurrent": 4,
+      "agents": ["minimax", "glm", "manus"],
       "_agentsParked": ["commandcode"],
-      "_parkNote": "commandcode returns 400 'Invalid input at messages.1.role' through the claude harness (provider-specific role validation). Parked so the scheduler won't assign to a broken lane; minimax carries db in the meantime. Re-add 'commandcode' to agents once the message-format issue is resolved.",
+      "_parkNote": "commandcode returns 400 'Invalid input at messages.1.role' via the claude harness. Parked. glm+minimax both run here via the claude harness (keys in .env.fleet). To add opencode/gemini here too, install their CLIs on the Dell. maxConcurrent 4.",
       "reviewers": ["codex"]
     }
   ]
