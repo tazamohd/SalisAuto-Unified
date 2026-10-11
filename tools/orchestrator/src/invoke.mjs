@@ -3,7 +3,7 @@
 // place so runner.mjs and review.mjs behave identically.
 import fs from 'node:fs'
 import path from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { spawnSync, execFileSync } from 'node:child_process'
 
 export function isConfigured(agent) {
   const cli = agent.cli || {}
@@ -29,17 +29,29 @@ export function invokeCli(agent, promptText, cwd, { timeoutMin } = {}) {
     .replaceAll('{PROMPT_FILE}', promptFile || '')
   const args = (cli.argsTemplate || []).map(subst)
 
-  // On Windows, npm-installed CLIs are `.cmd`/`.ps1` shims, not `.exe`. Node's
-  // spawnSync refuses to launch those without shell mode (it only resolves real
-  // executables on PATH otherwise → ENOENT). shell:true makes cmd.exe resolve the
-  // shim. Safe here because every agent delivers its prompt via stdin or a file —
-  // args are only short flags, so there's no untrusted text on the command line.
-  const res = spawnSync(cli.command, args, {
+  // Windows command resolution. A real `.exe` (claude, opencode, hermes) is run
+  // DIRECTLY (shell:false) so its args pass verbatim — critical for arg-delivered
+  // multi-line prompts, which shell mode would mangle. A `.cmd`/`.ps1` shim
+  // (npm global bins like gemini) can't be spawned without shell, so for those we
+  // enable shell — safe because shim-based agents deliver their prompt via stdin,
+  // keeping multi-line text off the command line.
+  let command = cli.command
+  let useShell = false
+  if (process.platform === 'win32') {
+    try {
+      const found = execFileSync('where', [cli.command], { encoding: 'utf8' })
+        .split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
+      const exe = found.find((p) => /\.exe$/i.test(p))
+      if (exe) { command = exe; useShell = false }
+      else if (found.length) { useShell = true } // .cmd/.ps1 shim needs a shell
+    } catch { useShell = true } // `where` failed — fall back to shell
+  }
+  const res = spawnSync(command, args, {
     cwd,
     input,
     encoding: 'utf8',
     env: { ...process.env },
-    shell: process.platform === 'win32',
+    shell: useShell,
     timeout: (timeoutMin ?? Number(process.env.FLEET_TASK_TIMEOUT_MIN || 30)) * 60_000,
     maxBuffer: 64 * 1024 * 1024,
   })
