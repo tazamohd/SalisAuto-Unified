@@ -6,7 +6,7 @@
       "label": "HP laptop",
       "os": "windows",
       "maxConcurrent": 6,
-      "agents": ["glm", "minimax", "opencode", "gemini"],
+      "agents": ["glm", "minimax", "opencode", "gemini", "hermes"],
       "_agentsParked": ["byteplus"],
       "_parkNote": "byteplus model 'ark-code-latest' rejected (UnsupportedModel) - parked until the real coding-plan model id is set. glm+minimax run via the claude harness (on both laptops); opencode+gemini via their native CLIs (HP only unless installed on Dell). maxConcurrent 6 + maxPerAgent 2 = up to 4 distinct lanes in parallel here.",
       "reviewers": ["claude"]

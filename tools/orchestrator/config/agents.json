@@ -113,6 +113,20 @@
       "strengths": "Anthropic-compatible provider via claude harness; 1M context on Sonnet 5.5. Other claude ids available: claude-opus-5-5 (stronger, pricier), claude-haiku-5-5 (cheapest)."
     },
     {
+      "id": "hermes",
+      "label": "Hermes Agent (Nous)",
+      "kind": "worker",
+      "exec": { "kind": "cli" },
+      "model": "hermes-default",
+      "cli": { "command": "hermes", "argsTemplate": ["-z", "{PROMPT}", "--yolo"], "promptDelivery": "arg", "nonInteractiveNote": "One-shot scripting mode: `hermes -z \"<prompt>\" --yolo` prints ONLY the final response, loads tools/AGENTS.md/memory, auto-bypasses approvals. No API key (Hermes uses its own pooled/portal auth). Default model set via `hermes model` / config.yaml. If multi-line prompts misbehave on Windows arg-passing, switch promptDelivery to file." },
+      "env": {},
+      "auth": { "env": "HERMES_NO_KEY_NEEDED" },
+      "limits": { "window": "daily", "tokenBudget": 2000000, "requestBudget": 400, "resetAnchor": "00:00" },
+      "capabilities": ["frontend", "backend", "tests", "refactor", "docs"],
+      "costTier": 1,
+      "strengths": "local tool-calling agent CLI; no API key; broad coding ability"
+    },
+    {
       "id": "manus",
       "label": "Manus Pro",
       "kind": "worker",
