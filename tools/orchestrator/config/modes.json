@@ -1,0 +1,29 @@
+{
+  "_comment": "Run-mode profiles. FLEET_MODE env (or config/fleet-mode.json, written by `fleet mode <name>` / the Autopilot dashboard) selects one; config.mjs applies it over scheduler concurrency + per-device caps at load time. start-all.ps1 also reads 'workers' to decide how many worker WINDOWS to open per device — real parallelism comes from one window per concurrent lane, since `run --loop` runs tasks one at a time.",
+  "modes": {
+    "normal": {
+      "label": "Normal",
+      "desc": "Gentle. One task at a time per machine — lowest CPU/RAM, good while you are using the laptop.",
+      "maxPerAgent": 1,
+      "maxTasksPerDevice": 2,
+      "deviceCaps": { "HP": 2, "DELL": 2 },
+      "workers": { "HP": 1, "DELL": 1 }
+    },
+    "high": {
+      "label": "High",
+      "desc": "Balanced. A few lanes per machine in parallel — the way the fleet runs now.",
+      "maxPerAgent": 2,
+      "maxTasksPerDevice": 4,
+      "deviceCaps": { "HP": 6, "DELL": 4 },
+      "workers": { "HP": 3, "DELL": 2 }
+    },
+    "max": {
+      "label": "Max",
+      "desc": "Flat out. Every lane on both machines at once — maximum throughput, heaviest load.",
+      "maxPerAgent": 2,
+      "maxTasksPerDevice": 12,
+      "deviceCaps": { "HP": 12, "DELL": 6 },
+      "workers": { "HP": 6, "DELL": 3 }
+    }
+  }
+}
