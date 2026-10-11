@@ -14,7 +14,7 @@
 //   fleet dashboard              regenerate dashboard.html
 //
 // Flags: --dry-run (no real CLI calls / no push), --device HP|DELL (overrides env)
-import { loadConfig, thisDevice, resolveMode, writeMode, readModes } from '../src/config.mjs'
+import { loadConfig, thisDevice, resolveMode, writeMode, readModes, resolveDevice, writeDevice } from '../src/config.mjs'
 import { makeStore } from '../src/store/index.mjs'
 import { STATUS, makeTask, touch, event, OPEN_STATUSES } from '../src/ledger.mjs'
 import { assign, diagnose } from '../src/scheduler.mjs'
@@ -55,6 +55,7 @@ async function main() {
     case 'answer': return cmdAnswer()
     case 'dashboard': return cmdDashboard()
     case 'mode': return cmdMode()
+    case 'device': return cmdDevice()
     case 'heartbeat': return cmdHeartbeat()
     case 'gui': return import('./fleet-gui.mjs') // starts the local control panel
     case 'help': default: return help()
@@ -243,6 +244,16 @@ async function cmdMode() {
   writeMode(m)
   const p = readModes()[m]
   console.log(`run mode set to "${m}"${p ? ` — ${p.label}: ${p.desc}` : ''}`)
+}
+
+// Read or set which machine this is (normal | high etc. is mode; this is HP|DELL).
+// With no argument it prints just the active device id (machine-readable, used by
+// start-all.ps1); with one it saves it to config/fleet-device.json.
+async function cmdDevice() {
+  const d = args._[1]
+  if (!d) { console.log(resolveDevice() || '') ; return }
+  writeDevice(cfg, d)
+  console.log(`device set to "${d}" (${cfg.devicesById[d].label || d})`)
 }
 
 // Publish THIS machine's live CPU / memory into the shared ledger so the Autopilot
