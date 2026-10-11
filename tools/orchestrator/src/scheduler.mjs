@@ -5,12 +5,23 @@
 import { STATUS, isSchedulable, touch, event } from './ledger.mjs'
 import { canAfford, resetAt } from './usage.mjs'
 
-// Agents allowed to run on a device, that still have budget and match the task.
-function candidateAgents(cfg, ledger, device, task, now) {
+// Per-agent concurrency cap: how many tasks one subscription may run at once.
+// Keeping this low (default 2) makes the scheduler SPREAD a device's slots across
+// different lanes (glm + opencode + gemini all at once) instead of stacking them
+// on the single cheapest lane — real parallelism = faster throughput.
+function agentCap(cfg, agent) {
+  return agent.maxConcurrent ?? cfg.scheduler.maxPerAgent ?? 2
+}
+
+// Agents allowed to run on a device, that still have budget, match the task, and
+// are under their per-agent concurrency cap. `load` is the live count of tasks
+// already assigned/running per agent (including ones placed earlier this pass).
+function candidateAgents(cfg, ledger, device, task, now, load = {}) {
   const allowed = device.agents || []
   return cfg.workers
     .filter((a) => allowed.includes(a.id))
     .filter((a) => capMatch(a, task))
+    .filter((a) => (load[a.id] || 0) < agentCap(cfg, a))
     .filter((a) => canAfford(ledger.usage, a, task.estimatedTokens, cfg.scheduler.reserveBudgetPct, now))
     .sort((a, b) => {
       // Soft routing hint: a task's preferredAgent wins when it's a candidate here
@@ -37,6 +48,15 @@ function activeCountForDevice(ledger, deviceId) {
   return ledger.tasks.filter((t) => t.device === deviceId && [STATUS.ASSIGNED, STATUS.IN_PROGRESS].includes(t.status)).length
 }
 
+// Live per-agent load: tasks already assigned or running, keyed by agent id.
+function agentLoadMap(ledger) {
+  const m = {}
+  for (const t of ledger.tasks) {
+    if (t.agent && [STATUS.ASSIGNED, STATUS.IN_PROGRESS].includes(t.status)) m[t.agent] = (m[t.agent] || 0) + 1
+  }
+  return m
+}
+
 // Assign as many schedulable tasks as capacity and budgets allow. Two passes:
 //   Pass 1 honors each task's preferredAgent on that agent's home device, so a
 //   task pinned to a DELL lane is never stolen by an HP lane just because HP is
@@ -51,6 +71,7 @@ export function assign(cfg, ledger, { now = new Date() } = {}) {
 
   const assignments = []
   const free = Object.fromEntries(cfg.devices.map((d) => [d.id, (d.maxConcurrent ?? cfg.scheduler.maxTasksPerDevice) - activeCountForDevice(ledger, d.id)]))
+  const load = agentLoadMap(ledger) // per-agent concurrency, updated as we place
   const deviceOf = (agentId) => cfg.devices.find((d) => (d.agents || []).includes(agentId))
   const pending = (t) => t.status !== STATUS.ASSIGNED && t.status !== STATUS.IN_PROGRESS
   const place = (task, agent, device) => {
@@ -58,25 +79,27 @@ export function assign(cfg, ledger, { now = new Date() } = {}) {
     ledger.events.push(event('assigned', { taskId: task.id, device: device.id, agent: agent.id }))
     assignments.push({ taskId: task.id, device: device.id, agent: agent.id })
     free[device.id]--
+    load[agent.id] = (load[agent.id] || 0) + 1
   }
 
-  // Pass 1 — preferredAgent on its home device.
+  // Pass 1 — preferredAgent on its home device (respecting its per-agent cap).
   for (const task of queue) {
     if (!pending(task) || !task.preferredAgent) continue
     const agent = cfg.agentsById[task.preferredAgent]
     const device = deviceOf(task.preferredAgent)
     if (!agent || !device || free[device.id] <= 0) continue
     if (!capMatch(agent, task)) continue
+    if ((load[agent.id] || 0) >= agentCap(cfg, agent)) continue
     if (!canAfford(ledger.usage, agent, task.estimatedTokens, cfg.scheduler.reserveBudgetPct, now)) continue
     place(task, agent, device)
   }
 
-  // Pass 2 — fill remaining capacity with cheapest-capable routing.
+  // Pass 2 — fill remaining capacity, spreading across lanes (per-agent cap).
   for (const device of cfg.devices) {
     for (const task of queue) {
       if (free[device.id] <= 0) break
       if (!pending(task)) continue
-      const cands = candidateAgents(cfg, ledger, device, task, now)
+      const cands = candidateAgents(cfg, ledger, device, task, now, load)
       if (!cands.length) continue
       place(task, cands[0], device)
     }

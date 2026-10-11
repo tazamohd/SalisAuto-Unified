@@ -45,9 +45,10 @@
   },
 
   "scheduler": {
-    "maxTasksPerDevice": 2,
+    "maxTasksPerDevice": 4,
+    "maxPerAgent": 2,
     "reserveBudgetPct": 10,
-    "_comment": "Never assign a task whose estimatedTokens would push a subscription past (limit - reserveBudgetPct). Leaves headroom so a subscription is never stranded mid-task.",
+    "_comment": "maxTasksPerDevice = how many tasks run at once on a device (can override per device in devices.json). maxPerAgent = how many one subscription runs at once; keeping it at 2 makes the scheduler SPREAD a device's slots across different lanes (real parallelism = faster) instead of stacking the cheapest. Never assign a task whose estimatedTokens would push a subscription past (limit - reserveBudgetPct).",
     "preferCheapestCapableAgent": true,
     "roundRobinWithinTier": true
   },

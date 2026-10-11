@@ -5,8 +5,10 @@
       "id": "HP",
       "label": "HP laptop",
       "os": "windows",
-      "maxConcurrent": 2,
-      "agents": ["glm", "opencode", "byteplus", "gemini"],
+      "maxConcurrent": 4,
+      "agents": ["glm", "opencode", "gemini"],
+      "_agentsParked": ["byteplus"],
+      "_parkNote": "byteplus model 'ark-code-latest' is rejected (UnsupportedModel) - parked until the real coding-plan model id is set in agents.json, so it doesn't take a slot and fail. maxConcurrent 4 runs glm + opencode + gemini in parallel (per maxPerAgent cap).",
       "reviewers": ["claude"]
     },
     {
