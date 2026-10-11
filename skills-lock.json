@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "skills": {
+    "agy-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/agy-delegate/SKILL.md",
+      "computedHash": "bc909c5f22c67ca4a8045ed559904df32bdb8b4f754be2a7a0e05be66159daa1"
+    },
+    "aider-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/aider-delegate/SKILL.md",
+      "computedHash": "667786e3e69b413abd125b061bd8e6c6c9d01eb91907d717a6d2dbc34ac3624e"
+    },
+    "claude-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/claude-delegate/SKILL.md",
+      "computedHash": "fdb9dc61ed9d280d10ee9f0f267a0bd044a758b843bce63a8f905f469861410d"
+    },
+    "cline-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/cline-delegate/SKILL.md",
+      "computedHash": "a6353f2a46d3f536c646ea56a3f2aa5ba632690cd84ab83977b7389af4fe095a"
+    },
+    "codex-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/codex-delegate/SKILL.md",
+      "computedHash": "e7559e469686997605808ffb648a7c3003d0e2ba45bc2be684c719b40c0ffe84"
+    },
+    "commandcode-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/commandcode-delegate/SKILL.md",
+      "computedHash": "6e30a149f91fc08a56e98fba2fed202560ed98ed3fd24e16971db0cc0f6f59c8"
+    },
+    "copilot-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/copilot-delegate/SKILL.md",
+      "computedHash": "8ed897bd3a3efe04ddc8e6d5ef7adaeee08b998fd42ac0c54b4f38dab7f59315"
+    },
+    "cursor-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/cursor-delegate/SKILL.md",
+      "computedHash": "343dea419c18091bb81e2d79dafccea97f0b042ed9e472f67f1757a054e52fac"
+    },
+    "delegate-setup": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/delegate-setup/SKILL.md",
+      "computedHash": "cc0e45870afb9cce84ac7123fc8b0b3aabd626808e2cc5ca1c28a01a4cdd057a"
+    },
+    "grok-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/grok-delegate/SKILL.md",
+      "computedHash": "e55f61b247951f3fb1c8d1098bcc82ff619e3470ef145275dd50084a60e6e71e"
+    },
+    "kimi-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/kimi-delegate/SKILL.md",
+      "computedHash": "28547af6a1d63f8346b857c1f4b725e68961622f12d74039cd591a2885a93710"
+    },
+    "omp-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/omp-delegate/SKILL.md",
+      "computedHash": "04901acadc571a2046fa8d621c414bbad6e0fb8681f32328b9a67e6b90ab51d5"
+    },
+    "opencode-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/opencode-delegate/SKILL.md",
+      "computedHash": "029bc90958155d147530328b8915908e99f69dafe1aab9756f29693d72296a5c"
+    },
+    "pi-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/pi-delegate/SKILL.md",
+      "computedHash": "52bbbe36819254a272cb11e80b8ec44e51fccbe6d2373956c6b2d6f427c68b38"
+    },
+    "qoder-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/qoder-delegate/SKILL.md",
+      "computedHash": "103682917c310f786b9294a0504f47d4dd3235eb2260de542a739a38d300067b"
+    },
+    "vibe-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/vibe-delegate/SKILL.md",
+      "computedHash": "ef492882d5ca774092593b89bf3a9c47eba9dea546737a932efc7b24d27f738d"
+    },
+    "warp-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/warp-delegate/SKILL.md",
+      "computedHash": "f0ae23467a5fb117b05ff642961842e68ce0f89f15126765000a34cd6ef281a0"
+    },
+    "zcode-delegate": {
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "skillPath": "skills/zcode-delegate/SKILL.md",
+      "computedHash": "607ab8b12bfef5650dbd3f6824de835431918487e428b268cd4e71f7dce587d8"
+    }
+  }
+}
