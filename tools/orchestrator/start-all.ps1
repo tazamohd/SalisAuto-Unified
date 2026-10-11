@@ -45,14 +45,19 @@ $cli       = Join-Path $here "bin\salis-fleet.mjs"
 $board     = Join-Path $here "bin\live-board.mjs"
 $modesFile = Join-Path $here "config\modes.json"
 
-# --- resolve which machine this is ---
-if (-not $Device) { $Device = $env:FLEET_DEVICE }
+# --- resolve which machine this is (remembered across runs) ---
+Push-Location $repo
+try {
+  if ($Device) { node $cli device $Device | Out-Null }   # persist the chosen device
+  if (-not $Device) { $Device = $env:FLEET_DEVICE }
+  if (-not $Device) { $Device = (node $cli device).Trim() }  # read the saved device
+} finally { Pop-Location }
 if (-not $Device) {
   if     ($env:COMPUTERNAME -match "HP")   { $Device = "HP" }
   elseif ($env:COMPUTERNAME -match "DELL") { $Device = "DELL" }
 }
 if (-not $Device) {
-  Write-Host "Could not detect this device. Pass -Device HP or -Device DELL." -ForegroundColor Red
+  Write-Host "Could not detect this device. Run once with -Device HP or -Device DELL (it will be remembered)." -ForegroundColor Red
   exit 1
 }
 

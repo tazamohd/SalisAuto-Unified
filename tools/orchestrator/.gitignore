@@ -5,6 +5,7 @@ server/ledger.json.tmp
 ledger/*.tmp-*
 config/agents.detected.json
 config/fleet-mode.json
+config/fleet-device.json
 .env.fleet
 .env.fleet.local
 !.env.fleet.example

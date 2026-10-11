@@ -95,11 +95,30 @@ export function writeMode(mode) {
   return mode
 }
 
-// Which device is this process? From FLEET_DEVICE env, must match a device id.
+// ---- device identity (persisted per machine) ----
+const DEVICE_STATE = path.join(ROOT, 'config', 'fleet-device.json')
+
+// Active device id: FLEET_DEVICE env wins, else the saved state file. Returns null
+// if neither is set (callers decide whether that's fatal).
+export function resolveDevice() {
+  const env = process.env.FLEET_DEVICE
+  if (env) return env
+  try { const s = readJson(DEVICE_STATE); if (s && s.device) return s.device } catch {}
+  return null
+}
+
+// Remember which machine this is, so later commands need no -Device / FLEET_DEVICE.
+export function writeDevice(cfg, id) {
+  if (!cfg.devicesById[id]) throw new Error(`unknown device "${id}" (have: ${Object.keys(cfg.devicesById).join(', ')})`)
+  fs.writeFileSync(DEVICE_STATE, JSON.stringify({ device: id, at: new Date().toISOString() }, null, 2))
+  return id
+}
+
+// Which device is this process? FLEET_DEVICE env, else the saved state file.
 export function thisDevice(cfg) {
-  const id = process.env.FLEET_DEVICE
-  if (!id) die('FLEET_DEVICE is not set. Run via run.ps1, or set it to HP or DELL.')
+  const id = resolveDevice()
+  if (!id) die('No device set. Run `fleet device HP|DELL` once, pass --device, or set FLEET_DEVICE.')
   const dev = cfg.devicesById[id]
-  if (!dev) die(`FLEET_DEVICE="${id}" is not in config/devices.json`)
+  if (!dev) die(`device "${id}" is not in config/devices.json`)
   return dev
 }
