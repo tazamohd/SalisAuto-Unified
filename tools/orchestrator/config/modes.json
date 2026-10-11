@@ -11,11 +11,11 @@
     },
     "high": {
       "label": "High",
-      "desc": "Balanced. A few lanes per machine in parallel — the way the fleet runs now.",
+      "desc": "Balanced on HP, Dell flat out — HP runs a few lanes, Dell runs every lane it has.",
       "maxPerAgent": 2,
-      "maxTasksPerDevice": 4,
-      "deviceCaps": { "HP": 6, "DELL": 4 },
-      "workers": { "HP": 3, "DELL": 2 }
+      "maxTasksPerDevice": 6,
+      "deviceCaps": { "HP": 6, "DELL": 6 },
+      "workers": { "HP": 3, "DELL": 3 }
     },
     "max": {
       "label": "Max",
