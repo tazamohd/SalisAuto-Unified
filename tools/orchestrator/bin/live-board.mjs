@@ -15,7 +15,6 @@
 //
 //   node tools/orchestrator/bin/live-board.mjs        # http://localhost:7800
 import http from 'node:http'
-import os from 'node:os'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
@@ -23,6 +22,7 @@ import { fileURLToPath } from 'node:url'
 import { loadConfig, resolveMode, writeMode, readModes } from '../src/config.mjs'
 import { makeStore } from '../src/store/index.mjs'
 import { makeTask, touch, event, STATUS } from '../src/ledger.mjs'
+import { samplePerf, recommend } from '../src/perf.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SPRINTS = path.join(HERE, '..', 'sprints')
@@ -41,42 +41,6 @@ const STAGE = { planned: 'Planned', backlog: 'Backlog', ready: 'Queued', assigne
 const NEXT = { planned: 'load into backlog', backlog: 'mark ready', ready: 'waiting for a free lane', assigned: 'worker starts it', in_progress: 'worker writing code → review', needs_review: 'Claude review → commit + push', in_review: 'reviewer deciding', changes_requested: 're-worked by a lane', approved: 'push the branch', pushed: 'open/merge the PR', blocked: 'resolve blocker', awaiting_exec: 'run in the app, then submit', done: '—' }
 const sizeOf = (t) => (t <= 150000 ? 'S' : t <= 350000 ? 'M' : 'L')
 const rank = (n) => /certify/.test(n) ? 1 : /blocker/.test(n) ? 2 : /decision/.test(n) ? 3 : /customer/.test(n) ? 4 : /polish/.test(n) ? 5 : /owner/.test(n) ? 6 : 9
-
-// ---------- device performance (the machine running this dashboard) ----------
-let prevCpu = null
-function cpuSnapshot() {
-  const agg = { idle: 0, total: 0 }
-  for (const c of os.cpus()) for (const k in c.times) { agg.total += c.times[k]; if (k === 'idle') agg.idle += c.times[k] }
-  return agg
-}
-function perf() {
-  const cur = cpuSnapshot()
-  let cpuPct = null
-  if (prevCpu) {
-    const idleD = cur.idle - prevCpu.idle, totalD = cur.total - prevCpu.total
-    cpuPct = totalD > 0 ? Math.max(0, Math.min(100, Math.round(100 * (1 - idleD / totalD)))) : null
-  }
-  prevCpu = cur
-  const total = os.totalmem(), free = os.freemem(), cores = os.cpus().length
-  const load = os.loadavg()[0]
-  const freeCores = cpuPct == null ? cores : Math.max(0, +(cores * (1 - cpuPct / 100)).toFixed(1))
-  return {
-    host: os.hostname(), device: process.env.FLEET_DEVICE || null, cores, cpuPct,
-    memUsedPct: Math.round(100 * (1 - free / total)),
-    memFreeGB: +(free / 1073741824).toFixed(1), memTotalGB: +(total / 1073741824).toFixed(1),
-    load: load ? +load.toFixed(2) : null, freeCores, uptimeMin: Math.round(os.uptime() / 60),
-  }
-}
-function recommend(p, size) {
-  const needCores = size === 'L' ? 3 : size === 'M' ? 2 : 1
-  const needGB = size === 'L' ? 4 : size === 'M' ? 2 : 1
-  if (p.cpuPct == null) return { v: 'unknown', why: 'measuring…' }
-  if (p.memFreeGB < needGB || p.cpuPct >= 90)
-    return { v: 'no', why: p.memFreeGB < needGB ? `low memory (${p.memFreeGB}GB free, ~${needGB}GB needed)` : `CPU busy ${p.cpuPct}%` }
-  if (p.cpuPct >= 70 || p.freeCores < needCores * 0.6)
-    return { v: 'tight', why: `CPU ${p.cpuPct}% · ${p.freeCores} cores free` }
-  return { v: 'ok', why: `${p.cpuPct}% CPU · ${p.memFreeGB}GB free` }
-}
 
 // ---------- sprint plan helpers ----------
 function loadSprintDefs() {
@@ -101,7 +65,11 @@ async function readAll() {
   const l = await store.read()
   const tasks = l.tasks || []
   const statusOf = Object.fromEntries(tasks.map((t) => [t.id, t.status]))
-  const p = perf()
+  const p = await samplePerf({ device: process.env.FLEET_DEVICE || null })
+  // Per-device perf: this host is measured live; others come from their heartbeat
+  // (fleet heartbeat --loop writes usage.__perf[device]).
+  const hb = (l.usage && l.usage.__perf) || {}
+  const perfFor = (id) => (id && p.device === id ? p : (id && hb[id]) || null)
   const mode = resolveMode()
   const modes = readModes()
   const profile = modes[mode] || null
@@ -132,6 +100,7 @@ async function readAll() {
       workers: (profile && profile.workers && profile.workers[d.id]) || 1,
       agents: d.agents || [], parked: d._agentsParked || [],
       isLocal: p.device === d.id,
+      perf: perfFor(d.id),
       running: dt.filter((t) => RUNNING.includes(t.status)).map(mapTask),
       review: dt.filter((t) => REVIEWING.includes(t.status)).map(mapTask),
       shipped: dt.filter((t) => DONE.includes(t.status)).length,
@@ -157,7 +126,7 @@ async function readAll() {
           id: t.id, title: t.title, status: st, stage: STAGE[st] || st, next: NEXT[st] || '',
           model: t.preferredAgent || '(auto)', tokens: tok, size, caps: (t.capabilities || []).join(', '),
           deps: deps.join(', '), indep, runnable, targetDevice: lane ? lane.device : '',
-          rec: runnable ? recommend(p, size) : null,
+          rec: runnable ? recommend(perfFor(lane ? lane.device : null), size) : null,
         }
       })
       return { file: f, name: j.sprint || f, goal: (j._comment || '').split('.')[0], rank: rank(f), done: sTasks.filter((t) => DONE.includes(t.status)).length, total: sTasks.length, tasks: sTasks }
@@ -449,12 +418,18 @@ async function tick(){
      '<td>'+runCell(t)+'</td></tr>').join('')+'</table></div>';}).join('');
   // ---- devices (HP | Dell split) ----
   document.getElementById('devices').innerHTML=s.devicesDetail.map(d=>{
-   const p=s.perf;const showPerf=d.isLocal&&p;
-   const perfHtml=showPerf?(
-    '<h5>Performance (live)</h5>'+
-    '<div class=muted style="font-size:11px;margin:2px 0">CPU '+(p.cpuPct==null?'measuring…':p.cpuPct+'%')+' · '+p.cores+' cores'+(p.load!=null?(' · load '+p.load):'')+'</div><div class="bar"><i style="width:'+(p.cpuPct||0)+'%;background:'+barc(p.cpuPct)+'"></i></div>'+
-    '<div class=muted style="font-size:11px;margin:8px 0 2px">Memory '+p.memUsedPct+'% · '+p.memFreeGB+'GB free of '+p.memTotalGB+'GB</div><div class="bar"><i style="width:'+p.memUsedPct+'%;background:'+barc(p.memUsedPct)+'"></i></div>'
-   ):'<h5>Performance</h5><div class=muted style="font-size:11px">Live CPU / memory show on the machine running this dashboard. Open it on '+esc(d.id)+' to see this device\\'s load.</div>';
+   const p=d.perf;
+   let perfHtml;
+   if(p){
+    const ageS=p.at?Math.round((Date.now()-new Date(p.at).getTime())/1000):null;
+    const stale=ageS!=null&&ageS>120;
+    const src=d.isLocal?'live':(ageS==null?'heartbeat':(stale?('stale · '+ageS+'s ago'):('updated '+ageS+'s ago')));
+    perfHtml='<h5>Performance <span class="'+(stale?'rec no':'muted')+'" style="font-weight:600;font-size:10px">'+esc(src)+'</span></h5>'+
+     '<div class=muted style="font-size:11px;margin:2px 0">CPU '+(p.cpuPct==null?'measuring…':p.cpuPct+'%')+' · '+p.cores+' cores'+(p.load!=null?(' · load '+p.load):'')+'</div><div class="bar"><i style="width:'+(p.cpuPct||0)+'%;background:'+barc(p.cpuPct)+'"></i></div>'+
+     '<div class=muted style="font-size:11px;margin:8px 0 2px">Memory '+p.memUsedPct+'% · '+p.memFreeGB+'GB free of '+p.memTotalGB+'GB</div><div class="bar"><i style="width:'+p.memUsedPct+'%;background:'+barc(p.memUsedPct)+'"></i></div>';
+   }else{
+    perfHtml='<h5>Performance <span class="muted" style="font-size:10px">no heartbeat</span></h5><div class=muted style="font-size:11px">Run <span class="mono">start-all.ps1</span> on '+esc(d.id)+' (it starts a heartbeat), or open this dashboard there, to see live CPU / memory.</div>';
+   }
    const list=(arr,empty)=>arr.length?arr.map(t=>'<div class="row"><span class="badge '+t.status+'">'+esc(t.stage)+'</span><span class="tid">'+esc(t.id)+'</span><span class=muted style="margin-inline-start:auto">'+esc(t.agent||'')+'</span></div>').join(''):'<div class=muted style="font-size:12px;padding:4px 0">'+empty+'</div>';
    return '<div class="devpanel"><div class="devhead"><div><div class="nm">'+esc(d.label)+'</div><div class="meta">'+esc(d.id)+' · '+d.workers+' lane window(s) · cap '+d.cap+' · review: '+esc((d.reviewers||[]).join(', ')||'—')+'</div></div>'+(d.isLocal?'<span class="local">this machine</span>':'')+'</div>'+
     '<div class="devbody">'+perfHtml+

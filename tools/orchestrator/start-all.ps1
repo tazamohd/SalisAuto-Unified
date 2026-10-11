@@ -113,7 +113,10 @@ for ($i = 1; $i -le $workers; $i++) {
 # 3. Review loop - reviews, commits, pushes.
 Start-Win "SALIS review ($Device)" "node '$cli' review --loop" "Magenta"
 
-# 4. Live board / Autopilot dashboard.
+# 4. Heartbeat - publishes this machine's CPU/RAM so the dashboard shows both devices.
+Start-Win "SALIS heartbeat ($Device)" "node '$cli' heartbeat --loop" "DarkGray"
+
+# 5. Live board / Autopilot dashboard.
 if (-not $NoBoard) {
   $boardCmd = "`$env:FLEET_BOARD_PORT=$BoardPort; node '$board'"
   Start-Win "SALIS Autopilot :$BoardPort" $boardCmd "Blue"

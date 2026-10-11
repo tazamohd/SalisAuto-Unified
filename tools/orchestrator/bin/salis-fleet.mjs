@@ -21,6 +21,7 @@ import { assign, diagnose } from '../src/scheduler.mjs'
 import { claimOne, executeTask, applyOutcome } from '../src/runner.mjs'
 import { claimReview, executeReview, applyReview } from '../src/review.mjs'
 import { summary as usageSummary } from '../src/usage.mjs'
+import { samplePerf } from '../src/perf.mjs'
 import { buildDashboard } from '../dashboard/build.mjs'
 import { parseArgs, readJson, log, die, nowIso, REPO } from '../src/util.mjs'
 import path from 'node:path'
@@ -54,6 +55,7 @@ async function main() {
     case 'answer': return cmdAnswer()
     case 'dashboard': return cmdDashboard()
     case 'mode': return cmdMode()
+    case 'heartbeat': return cmdHeartbeat()
     case 'gui': return import('./fleet-gui.mjs') // starts the local control panel
     case 'help': default: return help()
   }
@@ -241,6 +243,33 @@ async function cmdMode() {
   writeMode(m)
   const p = readModes()[m]
   console.log(`run mode set to "${m}"${p ? ` — ${p.label}: ${p.desc}` : ''}`)
+}
+
+// Publish THIS machine's live CPU / memory into the shared ledger so the Autopilot
+// dashboard (running on the other machine) can show this device's load. Writes to
+// usage.__perf[device]; skips the write when the reading hasn't meaningfully moved
+// (rounded CPU + memory unchanged within 5 min) so an idle machine doesn't churn
+// the control branch every tick.
+async function cmdHeartbeat() {
+  const device = thisDevice(cfg)
+  const loop = !!args.loop
+  const everySec = Math.max(15, Number(process.env.FLEET_HEARTBEAT_SEC || 45))
+  const bucket = (x) => (x == null ? -1 : Math.round(x / 10) * 10)
+  do {
+    const p = await samplePerf({ device: device.id, settleMs: 400 })
+    await store.transaction((l) => {
+      l.usage = l.usage || {}
+      const hb = (l.usage.__perf = l.usage.__perf || {})
+      const prev = hb[device.id]
+      const fresh = prev && (Date.now() - new Date(prev.at).getTime()) < 300000
+      if (fresh && bucket(prev.cpuPct) === bucket(p.cpuPct) && Math.round((prev.memUsedPct || 0) / 5) === Math.round((p.memUsedPct || 0) / 5)) {
+        return // unchanged → no file diff → no commit/push
+      }
+      hb[device.id] = p
+    }, { message: `fleet: heartbeat ${device.id}` })
+    if (!loop) { log('INFO', `heartbeat ${device.id}: cpu ${p.cpuPct}% mem ${p.memUsedPct}%`); break }
+    await sleep(everySec * 1000)
+  } while (loop)
 }
 
 // Send a task back for review WITHOUT re-running the agent (its edits are still
