@@ -113,6 +113,20 @@
       "strengths": "Anthropic-compatible provider via claude harness; 1M context on Sonnet 5.5. Other claude ids available: claude-opus-5-5 (stronger, pricier), claude-haiku-5-5 (cheapest)."
     },
     {
+      "id": "kimi",
+      "label": "Kimi Code CLI (Moonshot)",
+      "kind": "worker",
+      "exec": { "kind": "cli" },
+      "model": "kimi-for-coding",
+      "cli": { "command": "kimi", "argsTemplate": ["-m", "kimi-code/kimi-for-coding", "-p", "{PROMPT}"], "promptDelivery": "arg", "nonInteractiveNote": "Kimi Code CLI one-shot: `kimi -p \"<prompt>\"` runs non-interactively, assistant text to stdout, tool calls auto-approved under the auto permission policy (no --yolo; -p rejects it). No API key (uses kimi login). npm-installed .cmd shim -> invoke.mjs runs its node entry directly so the multi-line prompt arg survives." },
+      "env": {},
+      "auth": { "env": "KIMI_NO_KEY_NEEDED" },
+      "limits": { "window": "daily", "tokenBudget": 2000000, "requestBudget": 400, "resetAnchor": "00:00" },
+      "capabilities": ["frontend", "backend", "tests", "refactor", "docs"],
+      "costTier": 1,
+      "strengths": "strong coding model (Kimi for coding); no API key; large context"
+    },
+    {
       "id": "hermes",
       "label": "Hermes Agent (Nous)",
       "kind": "worker",

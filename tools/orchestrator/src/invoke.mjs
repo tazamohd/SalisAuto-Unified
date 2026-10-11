@@ -36,17 +36,38 @@ export function invokeCli(agent, promptText, cwd, { timeoutMin } = {}) {
   // enable shell — safe because shim-based agents deliver their prompt via stdin,
   // keeping multi-line text off the command line.
   let command = cli.command
+  let extraArgs = []
   let useShell = false
   if (process.platform === 'win32') {
     try {
       const found = execFileSync('where', [cli.command], { encoding: 'utf8' })
         .split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
       const exe = found.find((p) => /\.exe$/i.test(p))
-      if (exe) { command = exe; useShell = false }
-      else if (found.length) { useShell = true } // .cmd/.ps1 shim needs a shell
+      const shim = found.find((p) => /\.cmd$/i.test(p))
+      if (exe) {
+        command = exe // real exe: args pass verbatim (multi-line safe)
+      } else if (shim) {
+        // npm .cmd shim: find the JS entry it wraps and run it via node directly,
+        // so arg-delivered multi-line prompts pass verbatim (shell mode mangles
+        // them). Falls back to shell if the shim can't be parsed.
+        let js = null
+        try {
+          const txt = fs.readFileSync(shim, 'utf8')
+          const m = txt.match(/%[~]?dp0%?[\\/]?([^"\s]*\.js)/i) || txt.match(/"([^"]*\.js)"/i)
+          if (m) {
+            const rel = m[1].replace(/^[\\/]+/, '')
+            const cand = path.isAbsolute(rel) ? rel : path.join(path.dirname(shim), rel)
+            if (fs.existsSync(cand)) js = cand
+          }
+        } catch {}
+        if (js) { command = process.execPath; extraArgs = [js] } // node <script> ...
+        else { command = shim; useShell = true }
+      } else if (found.length) {
+        useShell = true
+      }
     } catch { useShell = true } // `where` failed — fall back to shell
   }
-  const res = spawnSync(command, args, {
+  const res = spawnSync(command, [...extraArgs, ...args], {
     cwd,
     input,
     encoding: 'utf8',
