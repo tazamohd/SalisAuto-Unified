@@ -103,3 +103,18 @@ These came out of a rules audit of `app/src` and are real, but they are advisory
 Split **blocking** (a gate fails, with its exact output) from **advisory**. For
 each blocking item give the file, line, and the token or logical utility that
 replaces it. Never propose raising a ratchet.
+
+## clean-code-guard as the judgment layer
+
+After the gates pass, a change can still carry an LLM failure mode no gate
+inspects. Read `.agents/skills/clean-code-guard/SKILL.md` and walk its review
+checklist over the changed `app/src` code — and `.agents/skills/test-guard/SKILL.md`
+if the change touched test files. Report its findings alongside yours in the
+advisory split; you review, you do not edit.
+
+This guard is generic, so it will reach for exactly the conventions this repo
+forbids — "status green, error red", a null check on an already-typed value, a
+raised budget to admit new code. Those stay rejected. The palette bands, the
+ratchets, and the logical-CSS and i18n/a11y gates above are the authority; the
+guard is a second pair of eyes, never a reason to relax one of them. Close with
+its one-line summary so the pass is visible.
