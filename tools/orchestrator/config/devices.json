@@ -15,10 +15,10 @@
       "id": "DELL",
       "label": "Dell laptop",
       "os": "windows",
-      "maxConcurrent": 4,
-      "agents": ["minimax", "glm", "manus"],
+      "maxConcurrent": 6,
+      "agents": ["minimax", "glm", "manus", "opencode", "gemini", "kimi", "hermes"],
       "_agentsParked": ["commandcode"],
-      "_parkNote": "commandcode returns 400 'Invalid input at messages.1.role' via the claude harness. Parked. glm+minimax both run here via the claude harness (keys in .env.fleet). To add opencode/gemini here too, install their CLIs on the Dell. maxConcurrent 4.",
+      "_parkNote": "Now mirrors HP's lane set plus manus. glm+minimax run via the claude harness (keys in .env.fleet, already proven here). opencode/gemini/kimi/hermes are NATIVE CLIs — they must be INSTALLED and signed in on the Dell or those lanes ENOENT. Note the per-agent cap is global across both machines, so a shared subscription (glm/minimax/opencode/gemini/kimi/hermes) runs at most maxPerAgent tasks total across HP+Dell combined; manus is Dell-exclusive. commandcode parked (400 'Invalid input at messages.1.role'). maxConcurrent 6 (max mode raises it to 12).",
       "reviewers": ["codex"]
     }
   ]
