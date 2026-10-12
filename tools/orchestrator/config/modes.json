@@ -19,11 +19,11 @@
     },
     "max": {
       "label": "Max",
-      "desc": "Flat out. Every lane on both machines at once — maximum throughput, heaviest load.",
+      "desc": "Flat out. Both machines symmetric — HP and Dell each run 6 worker windows (cap 12). Heaviest load.",
       "maxPerAgent": 2,
       "maxTasksPerDevice": 12,
-      "deviceCaps": { "HP": 12, "DELL": 6 },
-      "workers": { "HP": 6, "DELL": 3 }
+      "deviceCaps": { "HP": 12, "DELL": 12 },
+      "workers": { "HP": 6, "DELL": 6 }
     }
   }
 }
