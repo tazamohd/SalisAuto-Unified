@@ -104,7 +104,12 @@
         "ANTHROPIC_BASE_URL": "https://api.commandcode.ai/provider",
         "ANTHROPIC_AUTH_TOKEN": "${COMMANDCODE_API_KEY}",
         "ANTHROPIC_API_KEY": "${COMMANDCODE_API_KEY}",
-        "ANTHROPIC_MODEL": "claude-sonnet-5-5"
+        "ANTHROPIC_MODEL": "claude-sonnet-5-5",
+        "ANTHROPIC_SMALL_FAST_MODEL": "claude-haiku-5-5",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        "DISABLE_TELEMETRY": "1",
+        "DISABLE_ERROR_REPORTING": "1",
+        "DISABLE_AUTOUPDATER": "1"
       },
       "auth": { "env": "COMMANDCODE_API_KEY" },
       "limits": { "window": "daily", "tokenBudget": 2000000, "requestBudget": 400, "resetAnchor": "00:00" },
