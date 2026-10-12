@@ -191,35 +191,58 @@ async function readAll() {
   return {
     now: new Date().toISOString(), total: tasks.length, counts, lanes, budgets, queue, events, board,
     perf: p, mode, modes, platform: process.platform,
+    agentsList: cfg.workers.map((a) => {
+      const dev = cfg.devices.find((d) => (d.agents || []).includes(a.id))
+      return { id: a.id, label: a.label || a.id, device: dev ? dev.id : null, active: !!dev }
+    }),
+    planTasks: all.filter((t) => !DONE.includes(t.status)).map((t) => ({ id: t.id, title: t.title, runnable: t.runnable })),
     devicesDetail, roadmap: { sprints, summary }, report,
   }
 }
 
-// Manually kick a task: materialise it from the plan if needed, mark ready +
-// assign it to its lane so a running worker loop executes it.
-async function startTask(id) {
+// Manually kick a task: materialise it from the plan if needed (or create a new
+// ad-hoc task), optionally pin a chosen model (agent) and attach a custom prompt,
+// then mark ready + assign it so a running worker loop executes it.
+//   opts: { agent?, prompt?, title? }
+async function startTask(id, opts = {}) {
   const defs = loadSprintDefs()
+  const want = opts.agent || null
+  // Resolve the chosen model to an active (device, agent) lane, if one was asked for.
+  function laneForAgent(a) {
+    const dev = cfg.devices.find((d) => (d.agents || []).includes(a))
+    return dev ? { device: dev.id, agent: a } : null
+  }
+  if (want && !cfg.agentsById[want]) return { ok: false, error: `unknown model "${want}"` }
+  if (want && !laneForAgent(want)) return { ok: false, error: `model "${want}" is not active on any device (check devices.json)` }
   let result = null
   await store.transaction((l) => {
     const byId = Object.fromEntries((l.tasks || []).map((t) => [t.id, t]))
     const def = defs[id]
-    const deps = (def && def.dependsOn) || (byId[id] && byId[id].dependsOn) || []
-    if (!deps.every((d) => DONE.includes(byId[d] && byId[d].status)))
-      { result = { ok: false, error: 'dependencies not shipped yet: ' + deps.join(', ') }; return }
     let t = byId[id]
     if (!t) {
-      if (!def) { result = { ok: false, error: 'unknown task ' + id }; return }
-      t = makeTask({ ...def, status: STATUS.READY }); l.tasks.push(t)
+      // Known plan task → materialise it. Unknown id → create an ad-hoc task
+      // (needs a title and a prompt so the worker has something to do).
+      if (def) { t = makeTask({ ...def, status: STATUS.READY }) }
+      else {
+        if (!opts.title && !opts.prompt) return (result = { ok: false, error: 'unknown task "' + id + '" — give a title + prompt to create an ad-hoc task' })
+        t = makeTask({ id: id || undefined, title: opts.title || ('ad-hoc: ' + id), description: '', status: STATUS.READY, preferredAgent: want || null })
+      }
+      l.tasks.push(t)
       l.events.push(event('added', { taskId: t.id, manual: true }))
     }
-    if (DONE.includes(t.status) || INFLIGHT.includes(t.status)) { result = { ok: false, error: id + ' is already ' + t.status }; return }
-    const lane = pickLane(cfg, def || t)
-    if (!lane) { result = { ok: false, error: 'no active lane/agent in config' }; return }
+    const deps = (def && def.dependsOn) || t.dependsOn || []
+    if (!deps.every((d) => DONE.includes(byId[d] && byId[d].status)))
+      return (result = { ok: false, error: 'dependencies not shipped yet: ' + deps.join(', ') })
+    if (DONE.includes(t.status) || INFLIGHT.includes(t.status)) return (result = { ok: false, error: id + ' is already ' + t.status })
+    if (opts.prompt) t.customPrompt = String(opts.prompt)   // operator instruction, used by buildWorkerPrompt
+    const lane = (want && laneForAgent(want)) || pickLane(cfg, def || t)
+    if (!lane) return (result = { ok: false, error: 'no active lane/agent in config' })
+    if (want) t.preferredAgent = want
     touch(t, 'ready', { status: STATUS.READY })
     touch(t, 'assigned', { status: STATUS.ASSIGNED, device: lane.device, agent: lane.agent })
-    l.events.push(event('assigned', { taskId: t.id, device: lane.device, agent: lane.agent, manual: true }))
-    result = { ok: true, assigned: lane.agent + '@' + lane.device, note: 'Worker loop on ' + lane.device + ' will run it (start-all.ps1).' }
-  }, { message: 'board: start ' + id })
+    l.events.push(event('assigned', { taskId: t.id, device: lane.device, agent: lane.agent, manual: true, custom: !!opts.prompt }))
+    result = { ok: true, taskId: t.id, assigned: lane.agent + '@' + lane.device, note: 'Worker loop on ' + lane.device + ' will run it (start-all.ps1).' }
+  }, { message: 'board: run ' + id })
   return result
 }
 
@@ -345,6 +368,12 @@ td .tid{font-weight:700;color:var(--heading);font-family:var(--font-mono)}
 .row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}.row:last-child{border-bottom:0}
 .row .tid{font-family:var(--font-mono);font-weight:700;color:var(--heading)}
 .local{font-size:10px;font-weight:700;color:#fff;background:var(--bright);border-radius:999px;padding:2px 8px}
+/* run form */
+.runform{display:grid;gap:12px;max-width:760px}.runform .rrow{display:flex;gap:12px;flex-wrap:wrap}.runform .rrow label{flex:1;min-width:200px}
+.runform label{font-size:12px;color:var(--muted);font-weight:600}
+.runform select,.runform input[type=text],.runform textarea{width:100%;margin-top:4px;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:9px 11px;color:var(--ink);font:inherit;font-size:13px}
+.runform select:focus,.runform input:focus,.runform textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--ring-light,#D7E5FA)}
+.runform textarea{resize:vertical;font-family:var(--font-mono);line-height:1.5}
 /* report */
 .cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .hero{background:var(--grad);color:#fff;border:0;box-shadow:var(--shadow)}
@@ -380,8 +409,19 @@ td .tid{font-weight:700;color:var(--heading);font-family:var(--font-mono)}
 <div class="wrap">
  <div id="auto">
   <div class="kpi" id="asum"></div>
-  <div class="sec"><h2>Run mode</h2><div class="modes" id="modes"></div></div>
+  <div class="sec"><h2>Run mode — click to activate</h2><div class="modes" id="modes"></div><div class="muted" id="modenote" style="font-size:12px;margin-top:8px"></div></div>
   <div class="sec"><h2>Launch</h2><div class="card" id="launch"></div></div>
+  <div class="sec"><h2>Run a task — pick a model &amp; write the prompt</h2><div class="card">
+   <div class="runform">
+    <div class="rrow">
+     <label>Task<br><select id="runTask" onchange="onTaskChange()"></select></label>
+     <label>Model<br><select id="runModel"></select></label>
+    </div>
+    <label id="runTitleWrap" style="display:none">Title (new ad-hoc task)<br><input id="runTitle" type="text" placeholder="short title, e.g. Fix the login redirect"></label>
+    <label>Prompt / instructions<br><textarea id="runPrompt" rows="4" placeholder="What should the model do? Optional for a plan task (overrides its brief); required for a new ad-hoc task."></textarea></label>
+    <div><button class="btn primary" onclick="runTask()">▶ Run</button> <span class="muted" id="runMsg" style="font-size:12px"></span></div>
+   </div>
+  </div></div>
   <div class="sec"><h2>Running now</h2><div class="cards" id="arun"></div></div>
  </div>
  <div id="live" class="hide">
@@ -421,8 +461,30 @@ let LAST=null;
 function go(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t===t));
  ['auto','live','road','dev','report'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==t));}
 async function setMode(m){
+ const note=document.getElementById('modenote');if(note)note.textContent='activating '+m+'…';
  try{const r=await fetch('/api/mode?set='+encodeURIComponent(m),{method:'POST'});const j=await r.json();
-  if(!j.ok)alert('Could not set mode: '+(j.error||'unknown'));tick();}catch(e){alert('mode failed: '+e.message)}
+  if(!j.ok){if(note)note.textContent='⚠ '+(j.error||'could not set mode');return;}
+  if(note)note.textContent='✅ '+j.mode+' mode activated — scheduler picks it up within ~20s. For more/fewer worker windows, relaunch start-all.ps1 on each machine.';
+  tick();}catch(e){if(note)note.textContent='mode failed: '+e.message}
+}
+function onTaskChange(){const v=document.getElementById('runTask').value;document.getElementById('runTitleWrap').style.display=v?'none':'block';}
+function fillSel(el,html){if(el&&document.activeElement!==el&&el.innerHTML!==html)el.innerHTML=html;}
+function renderRunner(s){
+ const tsel=document.getElementById('runTask'),msel=document.getElementById('runModel');if(!tsel||!msel)return;
+ fillSel(tsel,'<option value="">➕ New ad-hoc task</option>'+(s.planTasks||[]).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.id)+(t.runnable?'':' (blocked)')+' — '+esc((t.title||'').slice(0,42))+'</option>').join(''));
+ fillSel(msel,'<option value="">Auto — cheapest capable lane</option>'+(s.agentsList||[]).filter(a=>a.active).map(a=>'<option value="'+esc(a.id)+'">'+esc(a.id)+' @ '+esc(a.device)+'</option>').join(''));
+}
+async function runTask(){
+ const task=document.getElementById('runTask').value, agent=document.getElementById('runModel').value;
+ const title=document.getElementById('runTitle').value.trim(), prompt=document.getElementById('runPrompt').value.trim();
+ const msg=document.getElementById('runMsg');
+ if(!task&&!title){msg.textContent='⚠ Give a title for the new task.';return;}
+ if(!task&&!prompt){msg.textContent='⚠ Give a prompt for the new task.';return;}
+ msg.textContent='starting…';
+ try{const r=await fetch('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({task:task||undefined,agent:agent||undefined,title:title||undefined,prompt:prompt||undefined})});const j=await r.json();
+  msg.textContent=j.ok?('✅ '+j.taskId+' → '+j.assigned+(prompt?' (custom prompt)':'')):('⚠ '+(j.error||'failed'));
+  if(j.ok){document.getElementById('runPrompt').value='';document.getElementById('runTitle').value='';}
+  tick();}catch(e){msg.textContent='error: '+e.message}
 }
 async function launch(){
  const m=LAST?LAST.mode:'';
@@ -467,6 +529,7 @@ async function tick(){
    '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button class="btn primary" onclick="launch()">🚀 Launch fleet on this machine ('+esc(prof.label||s.mode)+')</button>'+
    '<span class=muted style="font-size:12px">Opens the scheduler + '+((prof.workers&&prof.workers[s.perf.device])||1)+' worker window(s) + review on <b>'+esc(s.perf.device||s.perf.host||'this machine')+'</b>. '+(s.platform==='win32'?'Close a window to stop that lane.':'(auto-launch is Windows-only — on this host it returns the command to run.)')+'</span></div>';
   document.getElementById('arun').innerHTML=s.lanes.map(d=>'<div class="card lane"><h4>'+esc(d.id)+' <span class=muted style="font-weight:400">'+d.running.length+'/'+d.cap+' lanes busy</span></h4><div class="run">'+(d.running.map(x=>'<span class="chip '+(x.status==='in_progress'?'ip':'as')+'">'+esc(x.agent)+' · '+esc(x.id)+'</span>').join('')||'<span class=muted>idle</span>')+'</div></div>').join('');
+  renderRunner(s);
   // ---- live ----
   const order=['pushed','needs_review','in_progress','assigned','ready','changes_requested','blocked'];
   document.getElementById('kpi').innerHTML=order.filter(k=>s.counts[k]).map(k=>'<div class="pill"><b>'+s.counts[k]+'</b><span>'+k.replace(/_/g,' ')+'</span></div>').join('')||'<span class=muted>no tasks</span>';
@@ -553,6 +616,7 @@ tick();setInterval(tick,5000);
 </script></body></html>`
 
 function send(res, code, obj) { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)) }
+function readBody(req) { return new Promise((resolve) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 1e6) req.destroy() }); req.on('end', () => resolve(d)); req.on('error', () => resolve('')) }) }
 
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x')
@@ -570,6 +634,19 @@ http.createServer(async (req, res) => {
   if (u.pathname === '/api/start') {
     const id = u.searchParams.get('task')
     try { const r = id ? await startTask(id) : { ok: false, error: 'no task id' }; send(res, r.ok ? 200 : 409, r) }
+    catch (e) { send(res, 500, { ok: false, error: e.message }) }
+    return
+  }
+  if (u.pathname === '/api/run') {
+    // Run a task with a chosen model + custom prompt. Accepts a POST JSON body or
+    // query params: { task?, title?, agent?, prompt? }. A new ad-hoc task needs a
+    // title + prompt; an existing/plan task id reuses it.
+    let body = {}
+    if (req.method === 'POST') { try { body = JSON.parse(await readBody(req) || '{}') } catch {} }
+    const q = u.searchParams
+    const taskId = body.task || q.get('task') || ('adhoc-' + Date.now().toString(36))
+    const opts = { agent: body.agent || q.get('agent') || null, prompt: body.prompt || q.get('prompt') || null, title: body.title || q.get('title') || null }
+    try { const r = await startTask(taskId, opts); send(res, r.ok ? 200 : 409, r) }
     catch (e) { send(res, 500, { ok: false, error: e.message }) }
     return
   }
