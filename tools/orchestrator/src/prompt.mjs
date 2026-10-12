@@ -17,10 +17,12 @@ export function buildWorkerPrompt(task, { permissionMode } = {}) {
   const refs = task.contextRefs?.length ? task.contextRefs.map((f) => `  - ${f}`).join('\n') : '  (none)'
   const accept = task.acceptance?.length ? task.acceptance.map((a) => `  - ${a}`).join('\n') : '  - the change does what the title says'
 
+  const custom = (task.customPrompt || '').trim()
+
   return `You are a coding agent in the SALIS AUTO fleet. Do exactly ONE task, minimally and correctly. Be brief; spend tokens on code, not commentary.
 
 TASK ${task.id}: ${task.title}
-${task.description ? `\n${task.description}\n` : ''}
+${task.description ? `\n${task.description}\n` : ''}${custom ? `\nCUSTOM INSTRUCTIONS FROM THE OPERATOR — follow these exactly:\n${custom}\n` : ''}
 Files you will likely touch:
 ${files}
 
