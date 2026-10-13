@@ -1,0 +1,30 @@
+{
+  "_comment": "Editorial content for the dashboard Report tab. The live metrics (done/remaining/next per section, milestones, analysis signals) are computed from the ledger + sprint plan; this file holds the human judgement — vision, recommendations, suggestions, ideas, risks — so it can evolve without code changes. Each item: {title, detail, impact?: high|med|low}.",
+  "vision": "Ship a certifiable, bilingual SALIS AUTO GA — every release gate green, zero known defects, both laptops driving the backlog autonomously.",
+  "areaNotes": {
+    "Frontend": "React app logic, data wiring, state machines, approval flows.",
+    "UI": "Presentation layer — mobile responsive, Arabic / RTL coverage, brand.",
+    "Backend": "Fastify + Drizzle routes, payroll / invoice logic, providers.",
+    "DB": "Schema, migrations, tenant-safe queries, money columns.",
+    "Other": "Docs, tests, research, security, infra."
+  },
+  "recommendations": [
+    { "title": "Make the product certifiable", "detail": "7 of 14 release gates are UNCHECKABLE because the server tests cannot reach Postgres in CI. Stand up a disposable Postgres (or point at Supabase) in the gate runner so RELEASE_GA can actually be verified end to end.", "impact": "high" },
+    { "title": "Purge the PII dump from git history", "detail": "A historical commit carries a PII data dump. Run the documented history purge (docs/SECURITY-git-history-purge.md) and rotate anything exposed before any public release.", "impact": "high" },
+    { "title": "Clear BLK-013 first", "detail": "The lone open blocker gates the Emerging-Tech, Quality-Control and WorkflowBuilder screens. Sprint-2 tasks (T-BLK013-*) are scoped — run them ahead of polish.", "impact": "high" }
+  ],
+  "suggestions": [
+    { "title": "Renew the BytePlus CodingPlan", "detail": "The byteplus lane is parked (expired CodingPlan). Renew at the Volcengine console to add a 7th HP lane for more throughput.", "impact": "med" },
+    { "title": "Re-enable commandcode on the Dell", "detail": "commandcode returns 400 'Invalid input at messages.1.role'. Adapt the harness payload to its expected message shape to bring the lane back.", "impact": "med" },
+    { "title": "Consider the Supabase store", "detail": "The git control-branch store commits on every ledger change. For higher throughput and less branch churn, flip store.active to 'supabase'.", "impact": "low" }
+  ],
+  "ideas": [
+    { "title": "Wire the fleet into CI", "detail": "Have the review gate's PRs trigger real CI and auto-merge on green + Claude approval, closing the loop from backlog to main." },
+    { "title": "Capability-aware auto-scaling", "detail": "Use the device heartbeats to raise run mode when a laptop is idle and drop it when someone starts using the machine." },
+    { "title": "Nightly certification run", "detail": "A scheduled sweep that runs all 14 release gates and posts a RELEASE_GA scorecard straight to this dashboard." }
+  ],
+  "risks": [
+    { "title": "Certification unverified", "detail": "Until the gate runner can reach a database, GA readiness is asserted, not proven.", "impact": "high" },
+    { "title": "Single-reviewer push gate", "detail": "Only the review gate pushes; if it stalls, approved work does not ship. Keep a review loop running on both machines.", "impact": "med" }
+  ]
+}

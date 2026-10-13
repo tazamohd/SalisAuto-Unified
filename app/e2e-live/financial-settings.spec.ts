@@ -33,6 +33,9 @@ test('the accountant sets and clears the fiscal-year start month on Financial Se
 
   await card.getByRole('button', { name: /Clear to not configured/ }).click()
   await expect(card.getByText('Not configured').first()).toBeVisible()
-  const after = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-decisions')).rows
-  expect(after.find((r) => r.key === 'finance.fiscalYearStartMonth')).toMatchObject({ configured: false, value: null })
+  /* Polled: the "Clear to not configured" button already satisfies the text
+   * match above, so only the stored row proves the clear landed. */
+  await expect
+    .poll(async () => (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-decisions')).rows.find((r) => r.key === 'finance.fiscalYearStartMonth'))
+    .toMatchObject({ configured: false, value: null })
 })

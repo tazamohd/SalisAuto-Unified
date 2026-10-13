@@ -137,17 +137,23 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
       if (status) parts.push(sql`${invoices.status} = ${status}`)
       const where = whereFrom(parts)
 
-      /* One pass for the headline totals. Each `sum` is a bigint cast so the
-       * figure is exact integer halalas, never a float. `coalesce(...,0)` turns
-       * the empty-scope null into a zero.
+      /* One pass, grouped by status; the headline totals are the sums of the
+       * status rows. It used to be two full scans of the window — one for
+       * the headline, one for the split — which on a 150k-invoice tenant was
+       * the slowest read in the RC3 load test (DEF-012). Each `sum` is a
+       * bigint cast so every figure is exact integer halalas, and the
+       * headline adds those exact integers (well inside 2^53), never floats.
        *
        * Outstanding is `total − paid − credit_applied` (S3-T4), the same
        * balance the invoice presenter shows: a credit note against an unpaid
        * portion reduces what the customer owes with no money moving, so
        * `total − paid` would keep reporting a fully credited invoice as owed.
        * `credited_halalas` is reported beside it so `invoiced` (gross, as
-       * issued) can be read net of credits without a second request. */
-      const [totals] = await rows<{
+       * issued) can be read net of credits without a second request. The
+       * split is computed in SQL for the same reason the headline is: the
+       * client must not re-derive it from rows it does not hold all of. */
+      const byStatus = await rows<{
+        status: string
         count: number
         invoiced: number
         subtotal: number
@@ -158,6 +164,7 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         outstanding: number
       }>(tx, sql`
         select
+          ${invoices.status}                                              as status,
           count(*)::int                                                   as count,
           coalesce(sum(${invoices.totalHalalas}), 0)::bigint              as invoiced,
           coalesce(sum(${invoices.subtotalHalalas}), 0)::bigint           as subtotal,
@@ -168,28 +175,21 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
           coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
         from ${invoices}
         where ${where}
-      `)
-
-      /* The same window, grouped by status, so a dashboard can show the split
-       * without a second round trip. Computed in SQL for the same reason the
-       * headline is: the client must not re-derive it from rows it does not
-       * hold all of. */
-      const byStatus = await rows<{
-        status: string
-        count: number
-        invoiced: number
-        outstanding: number
-      }>(tx, sql`
-        select
-          ${invoices.status}                                              as status,
-          count(*)::int                                                   as count,
-          coalesce(sum(${invoices.totalHalalas}), 0)::bigint              as invoiced,
-          coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
-        from ${invoices}
-        where ${where}
         group by ${invoices.status}
         order by ${invoices.status}
       `)
+      const total = (field: keyof (typeof byStatus)[number]) =>
+        byStatus.reduce((sum, row) => sum + num(row[field] as number), 0)
+      const totals = {
+        count: total('count'),
+        invoiced: total('invoiced'),
+        subtotal: total('subtotal'),
+        vat: total('vat'),
+        discount: total('discount'),
+        paid: total('paid'),
+        credited: total('credited'),
+        outstanding: total('outstanding'),
+      }
 
       return {
         range,

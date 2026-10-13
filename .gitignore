@@ -36,3 +36,9 @@ app/vite.config.d.ts
 .claude/.proven-config-version
 SlClNe-plan/
 .playwright-cli/
+
+# SALIS Fleet orchestrator worktrees (tools/orchestrator)
+.fleet-worktrees/
+
+# SALIS Fleet secrets
+.env.fleet

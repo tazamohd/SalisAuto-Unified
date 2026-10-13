@@ -239,6 +239,11 @@ async function runServerSuite() {
     return { ran: false, command, roleProbe: before, reason: vacuous(before) }
   }
 
+  /* 20 minutes covered the suite when it had ~2,500 tests; it has ~2,900 now
+   * and takes ~22 minutes on a 4-core host. A spawn killed by the timeout
+   * reports every suite-backed gate UNCHECKABLE, which is honest but decides
+   * nothing, so the limit is overridable rather than raised blindly. */
+  const suiteTimeoutMs = Number(process.env.RELEASE_GATES_SUITE_TIMEOUT_MS) || 45 * 60 * 1000
   const outFile = join(mkdtempSync(join(tmpdir(), 'release-gates-')), 'vitest.json')
   const started = Date.now()
   const vitestArgs = ['run', '--reporter=json', `--outputFile=${outFile}`]
@@ -248,14 +253,14 @@ async function runServerSuite() {
         env: process.env,
         encoding: 'utf8',
         maxBuffer: 256 * 1024 * 1024,
-        timeout: 20 * 60 * 1000,
+        timeout: suiteTimeoutMs,
       })
     : spawnNpmLike('npx', ['vitest', ...vitestArgs], {
         cwd: SERVER,
         env: process.env,
         encoding: 'utf8',
         maxBuffer: 256 * 1024 * 1024,
-        timeout: 20 * 60 * 1000,
+        timeout: suiteTimeoutMs,
       })
   /* Re-read the role now that the migration has had its chance to create it.
    * This is the probe that matters: it describes the role the suite actually
