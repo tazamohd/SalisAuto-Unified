@@ -122,6 +122,8 @@ import { pushTransportFor, type PushTransport } from './notify/push'
 import { registerPushRoutes } from './routes/push'
 // ── BLK-013 wave 2 · pack AC ──
 import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
+// ── MVP-12 · Quality Control (F-045) ──
+import { registerQualityControlRoutes } from './routes/quality-control'
 import { visionScorerFor, type VisionScorer } from './integrations/vision'
 import {
   startApprovalReminderScheduler,
@@ -816,6 +818,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         vision: deps.visionScorer ?? visionScorerFor(integrationConfig),
         config: integrationConfig,
       })
+      // ── MVP-12 · Quality Control (F-045) ──
+      registerQualityControlRoutes(api, { db: deps.db })
       /* ── BLK-013 pack P: settings ── */
       registerOrgSettingsRoutes(api, { db: deps.db })
       /* ── end pack P ── */

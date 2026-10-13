@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 46 screens, 178 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 46 screens, 179 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -199,7 +199,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 3 |
 | GET | `/api/v1/jobs/:id/health-check-report` | jobcards:v | explicit | — | 2 |
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | explicit | — | 2 |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 9 |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 10 |
 | POST | `/api/v1/jobs/bulk-delete` | jobcards:d | generated | — | **0** |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:e | generated | — | **0** |
 | GET | `/api/v1/jobs/export` | jobcards:x | generated | — | 5 |
@@ -247,6 +247,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/towing/trucks/bulk-update` | jobcards:e | generated | — | **0** |
 | GET | `/api/v1/towing/trucks/export` | jobcards:x | generated | — | **0** |
 | GET | `/api/v1/video-estimates` | estimates:v | explicit | — | 1 |
+| GET | `/api/v1/workshop/qc/summary` | jobcards:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -381,7 +382,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **2 of 46 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **43 of 178 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **43 of 179 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

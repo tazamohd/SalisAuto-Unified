@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 484,
-    "cases": 4900,
+    "suites": 485,
+    "cases": 4905,
     "byKind": {
       "INVENTORY_INTEGRITY": 279,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 310,
       "SECURITY": 276,
-      "UNIT_OR_API": 3431,
+      "UNIT_OR_API": 3436,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -20694,6 +20694,54 @@
         "owner",
         "customer",
         "test"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-QC-SUMMARY-TEST-TS",
+      "file": "server/tests/qc-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /workshop/qc/summary — the Quality Control screen",
+        "qcPercent"
+      ],
+      "cases": [
+        "counts the month’s decisions from the real QC transitions, and agrees with /workshop/qc/results",
+        "measures turnaround and the month window from the recorded clocks, on the org’s calendar",
+        "shows each caller only the decisions RLS lets them see: tenant, branch and own scope",
+        "refuses a role without jobcards:v, a portal login, and a malformed query",
+        "is a whole percent, and null with nothing to divide by"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop/qc/results",
+          "norm": "workshop/qc/results"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/qc/summary",
+          "norm": "workshop/qc/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/qc/results",
+          "norm": "workshop/qc/results"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${a.id}/transition",
+          "norm": "jobs/*/transition"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "manager",
+        "technician",
+        "owner",
+        "hr",
+        "customer"
       ]
     },
     {

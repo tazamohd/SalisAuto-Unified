@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-05
 
-484 spec files containing 4900 test cases.
+485 spec files containing 4905 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 375 | 3431 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 376 | 3436 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 21 | 310 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 20 | 279 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 178 | 2263 |
+| server | 179 | 2268 |
 | app | 255 | 2236 |
 | browser | 51 | 401 |
 
@@ -479,6 +479,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/public-leads-scope.test.ts` | UNIT_OR_API | 2 | callcenter, owner |
 | `server/tests/public-principal.test.ts` | UNIT_OR_API | 6 | — |
 | `server/tests/push-notifications.test.ts` | UNIT_OR_API | 28 | advisor, owner, customer, test |
+| `server/tests/qc-summary.test.ts` | UNIT_OR_API | 5 | qc, manager, technician, owner, hr, customer |
 | `server/tests/rbac-lab.test.ts` | SECURITY | 4 | — |
 | `server/tests/rbac-parity.test.ts` | SECURITY | 4 | — |
 | `server/tests/referrals.test.ts` | UNIT_OR_API | 8 | owner, advisor, technician |

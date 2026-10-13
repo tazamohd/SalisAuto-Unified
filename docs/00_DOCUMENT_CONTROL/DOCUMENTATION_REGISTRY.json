@@ -310,7 +310,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 20647,
+      "bytes": 20642,
       "lines": 195,
       "type": "GENERATED",
       "archived": false,
@@ -508,7 +508,7 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 7998,
+      "bytes": 8221,
       "lines": 99,
       "type": "GENERATED",
       "archived": false,
@@ -1179,8 +1179,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/jobcards.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 21811,
-      "lines": 167,
+      "bytes": 21926,
+      "lines": 168,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1707,8 +1707,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 24539,
-      "lines": 398,
+      "bytes": 24612,
+      "lines": 399,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1806,8 +1806,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 43412,
-      "lines": 530,
+      "bytes": 43515,
+      "lines": 531,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2741,8 +2741,8 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 4694,
-      "lines": 91,
+      "bytes": 4923,
+      "lines": 93,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

@@ -22,14 +22,14 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 181 of 181 |
 | Relationships documented | 497 (190 FK-backed, 307 convention only) |
-| Endpoints documented | 995 of 995 |
-| Endpoints with a linked test | 764 of 995 |
+| Endpoints documented | 996 of 996 |
+| Endpoints with a linked test | 765 of 996 |
 | Business rules documented | 56, each naming its enforcing function |
 | Lifecycles with a declared transition table | 47 of 73 |
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 302 of 435 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 4 of 435 |
-| Test suites catalogued | 484 containing 4900 cases |
+| Test suites catalogued | 485 containing 4905 cases |
 | Capabilities with no linked test suite | 3 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 2 |
@@ -130,14 +130,14 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-04; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-10-05; 5 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
 | `project-control/FINDINGS.json` | 2026-09-22 | 13 |
 | `project-control/DEPENDENCIES.json` | 2026-09-25 | 10 |
+| `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 9 |
 | `project-control/BASELINE.json` | 2026-09-26 | 9 |
-| `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 8 |
 | `project-control/RISK_REGISTER.json` | 2026-10-01 | 4 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:

@@ -31,8 +31,8 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 407 of 435 | `STATUS.json` |
 | Tablet verified | 435 of 435 | `STATUS.json` |
-| API endpoints | 995 | the route files |
-| Test cases | 4900 | the spec files |
+| API endpoints | 996 | the route files |
+| Test cases | 4905 | the spec files |
 | Open risks | 8 of 11 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
@@ -46,7 +46,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
-| BLK-013 | HIGH | 4 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
+| BLK-013 | HIGH | 3 rendered capabilities have no backend collection yet; 1 more has its backend and awaits screen wiring | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. A screen whose entry carries `backend.status: LANDED` has its endpoint served and tested; it stays listed until the screen reads it, and `backend.remaining` names that work. | 05 |
 
 ## BLK-013 — per-screen inventory
 
