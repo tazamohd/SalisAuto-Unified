@@ -387,7 +387,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 83735,
+      "bytes": 83740,
       "lines": 628,
       "type": "GENERATED",
       "archived": false,
@@ -871,8 +871,8 @@
     {
       "path": "16_SYSTEM_DESIGN/README.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 3742,
-      "lines": 60,
+      "bytes": 3857,
+      "lines": 61,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1179,8 +1179,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/jobcards.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 19974,
-      "lines": 151,
+      "bytes": 20089,
+      "lines": 152,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1718,8 +1718,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 22594,
-      "lines": 377,
+      "bytes": 22667,
+      "lines": 378,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1817,8 +1817,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 45942,
-      "lines": 554,
+      "bytes": 46045,
+      "lines": 555,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2741,8 +2741,8 @@
     {
       "path": "99_ARCHIVE/README.md",
       "section": "99_ARCHIVE",
-      "bytes": 5982,
-      "lines": 72,
+      "bytes": 5864,
+      "lines": 71,
       "type": "GENERATED",
       "archived": true,
       "substantive": true,

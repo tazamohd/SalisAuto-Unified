@@ -11,6 +11,7 @@
       "wave": "W3",
       "inventorySource": "project-control/MASTER_REGISTRY.json flags:NO_BACKEND",
       "inventoryCount": 3,
+      "backendLandedCount": 0,
       "screens": [
         {
           "screenId": "F-202",

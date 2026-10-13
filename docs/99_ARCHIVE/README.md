@@ -43,7 +43,6 @@ Superseded material, retained for history. Never current truth.
 
 | Document | Title | Disposition |
 | --- | --- | --- |
-| [`docs/orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `ARCHIVE` |
 | [`docs/orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `ARCHIVE` |
 | [`docs/orchestration/PARKED.md`](../orchestration/PARKED.md) | SALIS Fleet — parked (2026-10-12) | `ARCHIVE` |
 | [`docs/research/image-to-code-skill-research.md`](../research/image-to-code-skill-research.md) | Image-to-Code Skill Research | `ARCHIVE` |
