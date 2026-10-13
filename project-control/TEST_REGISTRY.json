@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 485,
-    "cases": 4905,
+    "suites": 508,
+    "cases": 5121,
     "byKind": {
-      "INVENTORY_INTEGRITY": 279,
+      "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
-      "FINANCIAL_INTEGRITY": 310,
+      "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 276,
-      "UNIT_OR_API": 3436,
+      "UNIT_OR_API": 3636,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -2795,6 +2795,21 @@
         "reports the outstanding gap without failing the build"
       ],
       "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-SRC-DATA-AR-DEF013-TEST-TS",
+      "file": "app/src/data/ar-def013.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DEF-013 Arabic labels"
+      ],
+      "cases": [
+        "no longer serves the wrong readings"
+      ],
+      "caseCount": 1,
       "touches": [],
       "touchesRoles": []
     },
@@ -9692,6 +9707,22 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-NOTIFICATION-EVENTS-TEST-TS",
+      "file": "app/tests/unit/notification-events.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "notification event titles"
+      ],
+      "cases": [
+        "are the titles the server files events under",
+        "each has Arabic, so an Arabic reader never sees an English title"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-PAGE-SIZE-PARITY-TEST-TS",
       "file": "app/tests/unit/page-size-parity.test.ts",
       "kind": "UNIT_OR_API",
@@ -10522,6 +10553,163 @@
         "parts",
         "technician",
         "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
+      "file": "server/tests/adversarial-sweep.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "forged access tokens",
+        "switch-role cannot reach a platform role",
+        "cross-tenant reads and writes",
+        "one-time codes",
+        "Idempotency-Key replay",
+        "the refresh cookie and cross-site requests",
+        "/metrics",
+        "provider webhooks",
+        "the AI assistant"
+      ],
+      "cases": [
+        "refuses a token with no signature (alg: none)",
+        "refuses a token signed with any other secret",
+        "refuses an expired token",
+        "ignores a claimed platform scope: a tenant role still cannot read another tenant",
+        "refuses superadmin for the switchable test account, and the token it keeps is tenant-scoped",
+        "refuses the switch for an ordinary account entirely",
+        "answers another tenant 404 on a record by id, and does not change it on PATCH",
+        "answers another tenant 404 on this tenant's invoice by its code",
+        "cannot plant a row in another tenant by naming its org in the body",
+        "accepts a code once and refuses the same code a second time",
+        "stops guessing after the attempt cap, even when the right code is then sent",
+        "refuses the same key with a different body, and moves no money for it",
+        "refuses a cookie refresh without the CSRF header — what a forged form post looks like",
+        "does not grant a preflight to an origin outside CORS_ORIGINS",
+        "looks like any unknown path without the exact bearer token",
+        "refuses a payment webhook that is unsigned, wrongly signed or signed over other bytes",
+        "refuses a delivery-report webhook that is unsigned or wrongly signed",
+        "refuses to run on the defaults — no provider, AI off — and drafts nothing",
+        "does not show one tenant's conversation to another, or let it confirm an action it does not own"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": null,
+          "path": "/metrics",
+          "norm": "metrics"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "GET",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/${foreign}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/switch-role",
+          "norm": "auth/switch-role"
+        },
+        {
+          "method": "PATCH",
+          "path": "/customers/${target}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${SEED.invoiceWithDetail}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/refresh",
+          "norm": "auth/refresh"
+        },
+        {
+          "method": "OPTIONS",
+          "path": "/api/v1/auth/refresh",
+          "norm": "auth/refresh"
+        },
+        {
+          "method": "GET",
+          "path": "/metrics",
+          "norm": "metrics"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhooks/payments/moyasar",
+          "norm": "webhooks/payments/moyasar"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhooks/messaging/unifonic",
+          "norm": "webhooks/messaging/unifonic"
+        },
+        {
+          "method": "POST",
+          "path": "/ai/assistant/threads",
+          "norm": "ai/assistant/threads"
+        },
+        {
+          "method": "POST",
+          "path": "/ai/assistant/threads/${id}/messages",
+          "norm": "ai/assistant/threads/*/messages"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/assistant/threads/${id}",
+          "norm": "ai/assistant/threads/*"
+        },
+        {
+          "method": "POST",
+          "path": "/ai/assistant/actions/${ulid()}/confirm",
+          "norm": "ai/assistant/actions/*/confirm"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "superadmin",
+        "manager",
+        "accountant"
       ]
     },
     {
@@ -13667,6 +13855,1613 @@
         "customer",
         "manager",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
+      "file": "server/tests/coverage-accounting.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "contracts",
+        "equipment-warranties bulk routes",
+        "saved-reports"
+      ],
+      "cases": [
+        "PATCH edits a draft and signs it: persisted, versioned, audited, no ledger effect",
+        "PATCH refuses: owner/advisor 403, another tenant 404, bad field 400, illegal move 422, stale version 409",
+        "DELETE soft-deletes for the accountant; owner 403; another tenant 404",
+        "bulk-update patches every named contract and leaves the rest of each row alone",
+        "bulk-delete soft-deletes the named contracts; owner 403; bad body 400; foreign 404 poisons the batch",
+        "export carries every contract in scope as CSV for the exporter, and is audited; advisor 403",
+        "bulk-update claims two active warranties: claimedAt derived server-side, versioned, audited, no ledger effect",
+        "bulk-update refuses a lifecycle move the warranty table forbids (expired is final), and moves nothing",
+        "bulk-delete soft-deletes for the accountant; owner 403; bad body 400; foreign 404",
+        "PATCH renames a report and replaces its definition: persisted, versioned, audited",
+        "PATCH refuses: owner 403, advisor 403, another tenant 404, empty name and array definition 400, stale version 409",
+        "bulk-update sets the source on several reports; owner 403; bad patch 400; foreign 404",
+        "bulk-delete removes the named reports; owner 403; bad body 400; foreign 404"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/contracts",
+          "norm": "contracts"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/contracts/:id",
+          "norm": "contracts/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/contracts/:id",
+          "norm": "contracts/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/contracts/:id",
+          "norm": "contracts/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/contracts/bulk-update",
+          "norm": "contracts/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/contracts/bulk-delete",
+          "norm": "contracts/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/contracts",
+          "norm": "contracts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/contracts/export",
+          "norm": "contracts/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/equipment-warranties",
+          "norm": "equipment-warranties"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/equipment-warranties/bulk-update",
+          "norm": "equipment-warranties/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/equipment-warranties/:id",
+          "norm": "equipment-warranties/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/equipment-warranties",
+          "norm": "equipment-warranties"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/equipment-warranties/bulk-delete",
+          "norm": "equipment-warranties/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/saved-reports",
+          "norm": "saved-reports"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/saved-reports/:id",
+          "norm": "saved-reports/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/saved-reports/:id",
+          "norm": "saved-reports/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/saved-reports",
+          "norm": "saved-reports"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/saved-reports/bulk-update",
+          "norm": "saved-reports/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/saved-reports/bulk-delete",
+          "norm": "saved-reports/bulk-delete"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "advisor",
+        "customer",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-ADMIN-TEST-TS",
+      "file": "server/tests/coverage-admin.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "document templates — delete and bulk routes",
+        "documents — bulk routes",
+        "franchise units — delete and bulk routes"
+      ],
+      "cases": [
+        "DELETE /document-templates/:id is soft for owner; manager (v) 403; cross-tenant 404",
+        "POST /document-templates/bulk-update activates every row; manager 403; 404 cross-tenant; 400 for a subject on sms or an unknown key",
+        "POST /document-templates/bulk-delete soft-deletes for owner; manager 403; 404 cross-tenant; 400 on a bad body",
+        "POST /documents/bulk-update refiles every row, never the file; manager 403; 404 cross-tenant; 400 for a file field",
+        "POST /documents/bulk-delete soft-deletes for owner; manager 403; 404 cross-tenant; 400 on a bad body",
+        "POST /franchise/units/bulk-update suspends every row, keeping the money terms; manager 403; 404 cross-tenant; 400/422 on bad terms",
+        "DELETE /franchise/units/:id is soft and frees the branch; manager 403; cross-tenant 404",
+        "POST /franchise/units/bulk-delete soft-deletes for owner; manager 403; 404 cross-tenant; 400 on a bad body"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/document-templates",
+          "norm": "document-templates"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/document-templates/:id",
+          "norm": "document-templates/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/document-templates/:id",
+          "norm": "document-templates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/document-templates/bulk-update",
+          "norm": "document-templates/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/document-templates/bulk-delete",
+          "norm": "document-templates/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/documents/upload",
+          "norm": "documents/upload"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/documents/bulk-update",
+          "norm": "documents/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/documents/:id",
+          "norm": "documents/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/documents/bulk-delete",
+          "norm": "documents/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/franchise/units",
+          "norm": "franchise/units"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/franchise/units/bulk-update",
+          "norm": "franchise/units/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/franchise/units/:id",
+          "norm": "franchise/units/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/franchise/units",
+          "norm": "franchise/units"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/franchise/units/:id",
+          "norm": "franchise/units/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/franchise/units/bulk-delete",
+          "norm": "franchise/units/bulk-delete"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
+      "file": "server/tests/coverage-appointments.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "DELETE /appointments/:id",
+        "POST /appointments/bulk-update",
+        "POST /appointments/bulk-delete"
+      ],
+      "cases": [
+        "soft-deletes a booking for frontdesk; technician (v only) 403; another tenant 404",
+        "edits each booking for the call centre and reads back the change",
+        "runs the bay check per row: moving a booking into an occupied bay is refused",
+        "400s a malformed body and an out-of-range duration; 403 without e; 404 for another tenant",
+        "soft-deletes the set for an advisor; parts (no grant) 403; another tenant 404; 400 malformed"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "DELETE",
+          "path": "/appointments/${String(appt._id)}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/appointments/${String(appt._id)}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/bulk-update",
+          "norm": "appointments/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/bulk-delete",
+          "norm": "appointments/bulk-delete"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "technician",
+        "qc",
+        "callcenter",
+        "advisor",
+        "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-CALLCENTER-SUPPORT-TEST-TS",
+      "file": "server/tests/coverage-callcenter-support.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /call-logs/bulk-delete",
+        "GET /support-tickets/:id",
+        "GET /support-tickets/export"
+      ],
+      "cases": [
+        "soft-deletes the named calls for the callcenter role, audited per record",
+        "refuses owner/manager (vx) and advisor (v) with 403, and nothing is deleted",
+        "400s a malformed body; 404s another tenant and an unknown id, deleting nothing",
+        "serves the ticket to a viewer, with the thread length counted",
+        "403s a role without callcenter:v; 404s another tenant and an unknown id",
+        "exports every ticket in scope for an exporter, and only ours",
+        "is gated on export, not view: advisor and frontdesk (v) 403, technician 403"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/call-logs",
+          "norm": "call-logs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/call-logs/bulk-delete",
+          "norm": "call-logs/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/call-logs/:id",
+          "norm": "call-logs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/call-logs",
+          "norm": "call-logs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/support-tickets/:id",
+          "norm": "support-tickets/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/support-tickets",
+          "norm": "support-tickets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/support-tickets/export",
+          "norm": "support-tickets/export"
+        }
+      ],
+      "touchesRoles": [
+        "callcenter",
+        "owner",
+        "manager",
+        "advisor",
+        "technician",
+        "customer",
+        "frontdesk",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-COMPLIANCE-TEST-TS",
+      "file": "server/tests/coverage-compliance.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "compliance obligations — record routes",
+        "waste disposals — record routes"
+      ],
+      "cases": [
+        "GET /compliance/obligations/:id serves the row by id and by code; 403 without the grant; 404 cross-tenant",
+        "PATCH /compliance/obligations/:id writes, bumps the version, derives metAt, audits; refuses 403/404/400/409",
+        "DELETE /compliance/obligations/:id is soft and owner-only; manager 403; cross-tenant 404",
+        "POST /compliance/obligations/bulk-update patches every row; 403 for hr; 404 cross-tenant poisons the batch; 400 on a bad body",
+        "POST /compliance/obligations/bulk-delete soft-deletes for owner; manager 403; 404 cross-tenant; 400 on a bad body",
+        "GET /compliance/obligations/export ships every row as CSV for owner and audits it; manager (v, no x) 403",
+        "GET /environment/waste-disposals/:id serves the row with money in halalas; 403 without the grant; 404 cross-tenant",
+        "PATCH /environment/waste-disposals/:id moves along the table with its evidence; refuses 403/404/400/422",
+        "DELETE /environment/waste-disposals/:id is soft and owner-only; manager 403; cross-tenant 404",
+        "POST /environment/waste-disposals/bulk-update patches every row; hr 403; 404 cross-tenant; 400 on a bad patch",
+        "POST /environment/waste-disposals/bulk-delete soft-deletes for owner; manager 403; 404 cross-tenant; 400 on a bad body",
+        "GET /environment/waste-disposals/export ships every row as CSV for owner and audits it; manager 403"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/audit-log",
+          "norm": "audit-log"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/compliance/obligations",
+          "norm": "compliance/obligations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/compliance/obligations/:id",
+          "norm": "compliance/obligations/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/compliance/obligations/:id",
+          "norm": "compliance/obligations/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/compliance/obligations/:id",
+          "norm": "compliance/obligations/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/compliance/obligations/bulk-update",
+          "norm": "compliance/obligations/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/compliance/obligations/bulk-delete",
+          "norm": "compliance/obligations/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/compliance/obligations",
+          "norm": "compliance/obligations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/compliance/obligations/export",
+          "norm": "compliance/obligations/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/environment/waste-disposals",
+          "norm": "environment/waste-disposals"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/environment/waste-disposals/:id",
+          "norm": "environment/waste-disposals/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/environment/waste-disposals/:id",
+          "norm": "environment/waste-disposals/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/environment/waste-disposals/:id",
+          "norm": "environment/waste-disposals/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/environment/waste-disposals/bulk-update",
+          "norm": "environment/waste-disposals/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/environment/waste-disposals/bulk-delete",
+          "norm": "environment/waste-disposals/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/environment/waste-disposals",
+          "norm": "environment/waste-disposals"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/environment/waste-disposals/export",
+          "norm": "environment/waste-disposals/export"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "hr",
+        "technician",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS",
+      "file": "server/tests/coverage-customers-crm.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "fleets",
+        "sales-playbook"
+      ],
+      "cases": [
+        "GET /fleets/:id serves the listed row; hr 403; another tenant 404; unknown 404",
+        "export is gated on x: accountant (vx) gets every fleet in scope, advisor (vce) 403",
+        "bulk-update applies a patch to every named fleet; money in halalas persists; journal untouched",
+        "bulk-update cannot set a contract back to active (only /renew may): 422, nothing moves",
+        "DELETE soft-deletes for the manager; advisor 403; another tenant 404",
+        "bulk-delete soft-deletes the named fleets; advisor 403; bad body 400; foreign 404",
+        "bulk-update publishes entries: publishedAt derived server-side, persisted, audited",
+        "DELETE soft-deletes for callcenter (vced); advisor (vce) 403; another tenant 404",
+        "bulk-delete removes the named entries for the manager; advisor 403; bad body 400; foreign 404"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/fleets",
+          "norm": "fleets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/fleets",
+          "norm": "fleets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/fleets/:id",
+          "norm": "fleets/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/fleets/export",
+          "norm": "fleets/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/fleets/bulk-update",
+          "norm": "fleets/bulk-update"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/fleets/:id",
+          "norm": "fleets/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/fleets/bulk-delete",
+          "norm": "fleets/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sales-playbook",
+          "norm": "sales-playbook"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sales-playbook/bulk-update",
+          "norm": "sales-playbook/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sales-playbook/:id",
+          "norm": "sales-playbook/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/sales-playbook/:id",
+          "norm": "sales-playbook/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sales-playbook/bulk-delete",
+          "norm": "sales-playbook/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sales-playbook",
+          "norm": "sales-playbook"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "advisor",
+        "hr",
+        "accountant",
+        "owner",
+        "callcenter"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
+      "file": "server/tests/coverage-dashboard.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "dashboard widget preferences — detail and export",
+        "notifications — bulk routes"
+      ],
+      "cases": [
+        "GET /dashboard-widgets/:id serves the stored preference; supplier 403; cross-tenant 404",
+        "GET /dashboard-widgets/export ships every preference as CSV for owner and audits it; advisor (ved, no x) 403",
+        "POST /notifications/bulk-update marks every row read with a server-stamped readAt; supplier 403; 404 cross-tenant; 400 on a bad patch",
+        "POST /notifications/bulk-delete dismisses rows for a role with dashboard:d; customer 403; 404 cross-tenant; 400 on a bad body"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/dashboard-widgets/${widgetKey}",
+          "norm": "dashboard-widgets/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/dashboard-widgets/:id",
+          "norm": "dashboard-widgets/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/dashboard-widgets",
+          "norm": "dashboard-widgets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/dashboard-widgets/export",
+          "norm": "dashboard-widgets/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/audit-log",
+          "norm": "audit-log"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/notifications",
+          "norm": "notifications"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/notifications/bulk-update",
+          "norm": "notifications/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/notifications/:id",
+          "norm": "notifications/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/notifications/bulk-delete",
+          "norm": "notifications/bulk-delete"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician",
+        "owner",
+        "supplier",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-HR-PERFORMANCE-TEST-TS",
+      "file": "server/tests/coverage-hr-performance.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /payroll/runs",
+        "performance criteria — the full record surface",
+        "performance reviews — delete and bulk routes"
+      ],
+      "cases": [
+        "lists the tenant’s runs with pay in halalas for hr and manager; technician 403; another tenant sees none of them",
+        "POST /performance/criteria creates an org-wide criterion; manager (vx) 403; 400 on a bad code or an empty label",
+        "GET /performance/criteria/:id serves by id and by code; technician 403; cross-tenant 404",
+        "PATCH /performance/criteria/:id edits the label, never the code; manager 403; cross-tenant 404; 400 on bad values",
+        "DELETE /performance/criteria/:id is soft and leaves the active list; manager 403; cross-tenant 404",
+        "POST /performance/criteria/bulk-update retires every row; manager 403; 404 cross-tenant; 400 on a bad patch",
+        "POST /performance/criteria/bulk-delete soft-deletes for hr; manager 403; 404 cross-tenant; 400 on a bad body",
+        "GET /performance/criteria/export ships every criterion as CSV for hr; technician and superadmin (v only) 403",
+        "POST /performance-reviews/bulk-update edits every draft for hr; technician 403; 404 cross-tenant; 400 bad rating; 422 on a status move",
+        "a submitted review is frozen against bulk-update too (409)",
+        "DELETE /performance-reviews/:id is soft for hr; manager (vce) 403; cross-tenant 404",
+        "POST /performance-reviews/bulk-delete soft-deletes for hr; manager 403; 404 cross-tenant; 400 on a bad body"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/performance/criteria",
+          "norm": "performance/criteria"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/performance/criteria/:id",
+          "norm": "performance/criteria/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/performance/criteria/:id",
+          "norm": "performance/criteria/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/performance/criteria/:id",
+          "norm": "performance/criteria/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/performance/criteria",
+          "norm": "performance/criteria"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/performance/criteria/bulk-update",
+          "norm": "performance/criteria/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/performance-reviews",
+          "norm": "performance-reviews"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/performance/criteria/bulk-delete",
+          "norm": "performance/criteria/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/performance/criteria/export",
+          "norm": "performance/criteria/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/performance-reviews/bulk-update",
+          "norm": "performance-reviews/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/performance-reviews",
+          "norm": "performance-reviews"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/performance-reviews/:id",
+          "norm": "performance-reviews/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/performance-reviews/:id",
+          "norm": "performance-reviews/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/performance-reviews/bulk-delete",
+          "norm": "performance-reviews/bulk-delete"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "technician",
+        "advisor",
+        "owner",
+        "accountant",
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-INSURANCE-TEST-TS",
+      "file": "server/tests/coverage-insurance.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "fixtures: the seed leaves authorizations and supplements empty, so the case routes create one of each",
+        "insurance-case-events (read-only)",
+        "insurance-claim-supplements (read-only)",
+        "insurance-repair-authorizations (read-only)",
+        "insurance-incidents and insurance-incident-parties (read-only)",
+        "POST /insurance-incidents/:id/events",
+        "POST /insurance-claims/:id/events",
+        "insurance-providers (writable register)"
+      ],
+      "cases": [
+        "authorizes a repair and submits a supplement on the approved seeded claim",
+        "lists the timeline to a viewer; 403 without the grant",
+        "reads one event; 403 without the grant; another tenant 404s",
+        "exports every event in scope as CSV, gated on export",
+        "lists the supplement with its money in halalas; 403 without the grant",
+        "reads one by id and by its code; another tenant 404s",
+        "exports as CSV for the exporter only",
+        "lists the permit; 403 without the grant",
+        "reads one; 403 without the grant; another tenant 404s",
+        "exports as CSV for the exporter only",
+        "reads one incident by id and by its number; 403 without the grant; another tenant 404s",
+        "exports incidents as CSV, gated on export",
+        "reads one party; 403 without the grant; another tenant 404s",
+        "exports parties as CSV, gated on export",
+        "appends an incident-side entry, readable back, audited, and posts nothing to the ledger",
+        "refuses a role without insurance:c (owner holds vax) with 403, and writes nothing",
+        "400s an invalid body and a claim-linked event; 404s another tenant and an unknown incident",
+        "appends a claim-side entry carrying the claim incident, and posts nothing to the ledger",
+        "refuses owner and advisor (no insurance:c) with 403",
+        "400s an invalid body and an incident-linked event; 404s another tenant",
+        "reads one by id and by code; 403 without the grant; another tenant 404s",
+        "exports the register as CSV for the exporter only",
+        "bulk-updates owner and blocker on two providers: persisted, versioned, audited",
+        "DELETE soft-deletes one provider for the deleter; owner 403; another tenant 404",
+        "bulk-delete removes the named providers for the deleter; owner 403; bad body 400; foreign id 404"
+      ],
+      "caseCount": 25,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-claims/:id/authorize",
+          "norm": "insurance-claims/*/authorize"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-claims/:id/supplements",
+          "norm": "insurance-claims/*/supplements"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-case-events",
+          "norm": "insurance-case-events"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-case-events/:id",
+          "norm": "insurance-case-events/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-case-events/export",
+          "norm": "insurance-case-events/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-claim-supplements",
+          "norm": "insurance-claim-supplements"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-claim-supplements/:id",
+          "norm": "insurance-claim-supplements/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-claim-supplements/export",
+          "norm": "insurance-claim-supplements/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-repair-authorizations",
+          "norm": "insurance-repair-authorizations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-repair-authorizations/:id",
+          "norm": "insurance-repair-authorizations/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-repair-authorizations/export",
+          "norm": "insurance-repair-authorizations/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-incidents",
+          "norm": "insurance-incidents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-incidents/:id",
+          "norm": "insurance-incidents/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-incidents/export",
+          "norm": "insurance-incidents/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-incident-parties",
+          "norm": "insurance-incident-parties"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-incident-parties/:id",
+          "norm": "insurance-incident-parties/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-incident-parties/export",
+          "norm": "insurance-incident-parties/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-incidents/:id/events",
+          "norm": "insurance-incidents/*/events"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-claims/:id/events",
+          "norm": "insurance-claims/*/events"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-claims/:id/case",
+          "norm": "insurance-claims/*/case"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-providers",
+          "norm": "insurance-providers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-providers/:id",
+          "norm": "insurance-providers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-providers/export",
+          "norm": "insurance-providers/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-providers/bulk-update",
+          "norm": "insurance-providers/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-providers",
+          "norm": "insurance-providers"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/insurance-providers/:id",
+          "norm": "insurance-providers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/insurance-providers/bulk-delete",
+          "norm": "insurance-providers/bulk-delete"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "manager",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS",
+      "file": "server/tests/coverage-inventory.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "reorder rules — the bulk pair",
+        "DELETE /warehouse-zones/:id",
+        "workshop tools — DELETE and the bulk pair",
+        "workshop tool checkouts — detail and export"
+      ],
+      "cases": [
+        "POST /reorder-rules/bulk-update patches every rule, deriving pausedAt; 400/403/404 refusals",
+        "POST /reorder-rules/bulk-delete soft-deletes for parts; procurement (no d) 403; another tenant 404",
+        "soft-deletes a zone for parts (by code); procurement 403; another tenant 404",
+        "DELETE /workshop-tools/:id soft-deletes for a manager; procurement 403; another tenant 404",
+        "POST /workshop-tools/bulk-update patches the set; strict schema 400s an unknown key; 403/404 refusals",
+        "POST /workshop-tools/bulk-delete soft-deletes the set for parts; refusals write nothing",
+        "GET /workshop-tool-checkouts/:id reads one log row; frontdesk 403; another tenant 404",
+        "GET /workshop-tool-checkouts/export serves CSV to the accountant (vx); advisor (v without x) 403",
+        "the log is read-only through the router: no write routes are served"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/reorder-rules",
+          "norm": "reorder-rules"
+        },
+        {
+          "method": "POST",
+          "path": "/reorder-rules/bulk-update",
+          "norm": "reorder-rules/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/reorder-rules/${String(row._id)}",
+          "norm": "reorder-rules/*"
+        },
+        {
+          "method": "POST",
+          "path": "/reorder-rules/bulk-delete",
+          "norm": "reorder-rules/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/warehouse-zones",
+          "norm": "warehouse-zones"
+        },
+        {
+          "method": "DELETE",
+          "path": "/warehouse-zones/${code}",
+          "norm": "warehouse-zones/*"
+        },
+        {
+          "method": "GET",
+          "path": "/warehouse-zones/${code}",
+          "norm": "warehouse-zones/*"
+        },
+        {
+          "method": "POST",
+          "path": "/workshop-tools",
+          "norm": "workshop-tools"
+        },
+        {
+          "method": "DELETE",
+          "path": "/workshop-tools/${String(t._id)}",
+          "norm": "workshop-tools/*"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop-tools/${String(t._id)}",
+          "norm": "workshop-tools/*"
+        },
+        {
+          "method": "POST",
+          "path": "/workshop-tools/bulk-update",
+          "norm": "workshop-tools/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/workshop-tools/bulk-delete",
+          "norm": "workshop-tools/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/workshop-tools/${String(t._id)}/checkout",
+          "norm": "workshop-tools/*/checkout"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop-tool-checkouts",
+          "norm": "workshop-tool-checkouts"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop-tool-checkouts/${checkoutId}",
+          "norm": "workshop-tool-checkouts/*"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop-tool-checkouts/export",
+          "norm": "workshop-tool-checkouts/export"
+        },
+        {
+          "method": "PATCH",
+          "path": "/workshop-tool-checkouts/${checkoutId}",
+          "norm": "workshop-tool-checkouts/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "procurement",
+        "technician",
+        "manager",
+        "advisor",
+        "accountant",
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+      "file": "server/tests/coverage-jobcards.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "job cards — DELETE and the bulk pair",
+        "GET /delivery-signoffs",
+        "POST /inspection-media",
+        "tow providers — list, PATCH, DELETE, bulk",
+        "tow trucks — list, detail, PATCH, DELETE, bulk, export",
+        "tow requests — DELETE and the bulk pair"
+      ],
+      "cases": [
+        "DELETE /jobs/:id soft-deletes for a manager; advisor (no d) 403; another tenant 404",
+        "POST /jobs/bulk-update edits each card but never moves its stage; 400/403/404 refusals",
+        "POST /jobs/bulk-delete soft-deletes the set for an owner; 400/403/404 refusals write nothing",
+        "lists the tenant’s sign-offs, filterable by job card, without exposing the storage key",
+        "refuses a role without jobcards:v and hides the row from another tenant",
+        "refuses any JSON body with 400 for a role that holds jobcards:c, and writes nothing",
+        "refuses a server-owned key and a role without c before parsing",
+        "GET /towing/providers lists the tenant’s providers only; hr is refused",
+        "PATCH /towing/providers/:id edits; 400 on a bad status; frontdesk (no e) 403; another tenant 404",
+        "DELETE /towing/providers/:id soft-deletes for a manager; advisor 403; another tenant 404",
+        "POST /towing/providers/bulk-update patches the set; 400/403/404 refusals",
+        "POST /towing/providers/bulk-delete soft-deletes the set for an owner; refusals write nothing",
+        "GET /towing/trucks lists the tenant’s trucks, filterable by provider; hr 403",
+        "GET /towing/trucks/:id reads one; hr 403; another tenant’s truck 404",
+        "PATCH /towing/trucks/:id edits; 400 on a bad kind; frontdesk 403; another tenant 404",
+        "DELETE /towing/trucks/:id soft-deletes for a manager; advisor 403; another tenant 404",
+        "POST /towing/trucks/bulk-update patches the set; 400/403/404 refusals",
+        "POST /towing/trucks/bulk-delete soft-deletes the set for an owner; refusals write nothing",
+        "GET /towing/trucks/export serves CSV to the accountant (vx); advisor (v without x) 403",
+        "DELETE /towing/requests/:id soft-deletes for a manager; advisor 403; another tenant 404",
+        "POST /towing/requests/bulk-update patches the set; 400 on a negative fee; 403/404 refusals",
+        "POST /towing/requests/bulk-delete soft-deletes the set for an owner; refusals write nothing"
+      ],
+      "caseCount": 22,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "DELETE",
+          "path": "/jobs/${String(job._id)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${String(job._id)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/bulk-update",
+          "norm": "jobs/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/bulk-delete",
+          "norm": "jobs/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/delivery-signoffs",
+          "norm": "delivery-signoffs"
+        },
+        {
+          "method": "GET",
+          "path": "/inspection-findings",
+          "norm": "inspection-findings"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-media",
+          "norm": "inspection-media"
+        },
+        {
+          "method": "POST",
+          "path": "/towing/providers",
+          "norm": "towing/providers"
+        },
+        {
+          "method": "GET",
+          "path": "/towing/providers",
+          "norm": "towing/providers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/towing/providers/${String(row._id)}",
+          "norm": "towing/providers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/towing/providers/${String(row._id)}",
+          "norm": "towing/providers/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/towing/providers/${String(row._id)}",
+          "norm": "towing/providers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/towing/providers/bulk-update",
+          "norm": "towing/providers/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/towing/providers/bulk-delete",
+          "norm": "towing/providers/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/towing/trucks",
+          "norm": "towing/trucks"
+        },
+        {
+          "method": "GET",
+          "path": "/towing/trucks",
+          "norm": "towing/trucks"
+        },
+        {
+          "method": "GET",
+          "path": "/towing/trucks/${String(t._id)}",
+          "norm": "towing/trucks/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/towing/trucks/${String(t._id)}",
+          "norm": "towing/trucks/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/towing/trucks/${String(t._id)}",
+          "norm": "towing/trucks/*"
+        },
+        {
+          "method": "POST",
+          "path": "/towing/trucks/bulk-update",
+          "norm": "towing/trucks/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/towing/trucks/bulk-delete",
+          "norm": "towing/trucks/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/towing/trucks/export",
+          "norm": "towing/trucks/export"
+        },
+        {
+          "method": "POST",
+          "path": "/towing/requests",
+          "norm": "towing/requests"
+        },
+        {
+          "method": "DELETE",
+          "path": "/towing/requests/${String(r._id)}",
+          "norm": "towing/requests/*"
+        },
+        {
+          "method": "POST",
+          "path": "/towing/requests/bulk-update",
+          "norm": "towing/requests/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/towing/requests/${String(row._id)}",
+          "norm": "towing/requests/*"
+        },
+        {
+          "method": "POST",
+          "path": "/towing/requests/bulk-delete",
+          "norm": "towing/requests/bulk-delete"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "technician",
+        "hr",
+        "accountant",
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",
+      "file": "server/tests/coverage-payments-gateway-reads.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "GET /invoices/:id/gateway-payments — with no gateway configured",
+        "GET /invoices/:id/gateway-payments — against the Moyasar mock",
+        "GET /gateway-payments/:id/refunds"
+      ],
+      "cases": [
+        "checkout is an honest 503, and the read-back lists nothing",
+        "lists an opened checkout as initiated, with its redirect, in halalas",
+        "after capture, lists the checkout as paid with the redirect withheld — and the books moved Dr cash / Cr receivables",
+        "403s a role without payments:v; 404s another tenant and an unknown invoice",
+        "is empty before any refund",
+        "lists a card refund once made, linked to its credit-note refund — and the books moved Dr 2300 / Cr cash",
+        "403s a role without payments:v; 404s another tenant and an unknown checkout"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/checkout",
+          "norm": "invoices/*/checkout"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/:id/gateway-payments",
+          "norm": "invoices/*/gateway-payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/gateway-payments/:id/confirm",
+          "norm": "gateway-payments/*/confirm"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/gateway-payments/:id/refunds",
+          "norm": "gateway-payments/*/refunds"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoices/:id/credit-notes",
+          "norm": "invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/credit-notes/:id/issue",
+          "norm": "credit-notes/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/credit-notes/:id/card-refund",
+          "norm": "credit-notes/*/card-refund"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "callcenter",
+        "technician",
+        "manager",
+        "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-QUALITY-TEST-TS",
+      "file": "server/tests/coverage-quality.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "quality nonconformities — detail, edit, delete, bulk, export",
+        "calibration equipment — detail, edit, delete, bulk, export",
+        "calibration records — detail, edit, delete, bulk, export"
+      ],
+      "cases": [
+        "GET /quality/nonconformities/:id reads one by id or code; refuses no-quality roles; 404s another tenant",
+        "PATCH /quality/nonconformities/:id edits the row; 400 on a bad enum; 403 without e; 404 cross-tenant",
+        "DELETE /quality/nonconformities/:id soft-deletes for the owner only; qc and manager hold no d",
+        "POST /quality/nonconformities/bulk-update patches every id; 400 on a malformed body or patch; 403/404 refusals",
+        "POST /quality/nonconformities/bulk-delete soft-deletes the set for the owner; 400/403/404 refusals write nothing",
+        "GET /quality/nonconformities/export serves CSV to the owner; qc (v without x) is refused",
+        "GET /quality/calibration/equipment/:id reads one; 403 without quality; 404 cross-tenant",
+        "PATCH /quality/calibration/equipment/:id edits; 400 on a zero interval; 403/404 refusals",
+        "DELETE /quality/calibration/equipment/:id is the owner’s alone",
+        "POST /quality/calibration/equipment/bulk-update patches the set; the lifecycle still applies per row",
+        "POST /quality/calibration/equipment/bulk-delete soft-deletes for the owner; refusals write nothing",
+        "GET /quality/calibration/equipment/export serves CSV to the owner; manager (v without x) is refused",
+        "GET /quality/calibration/records/:id reads one with the tool code; 403/404 refusals",
+        "PATCH /quality/calibration/records/:id edits; 400 on an unknown result; 422 on a future date; 403/404 refusals",
+        "DELETE /quality/calibration/records/:id is the owner’s alone",
+        "POST /quality/calibration/records/bulk-update patches the set; 400/403/404 refusals",
+        "POST /quality/calibration/records/bulk-delete soft-deletes for the owner; refusals write nothing",
+        "GET /quality/calibration/records/export serves CSV to the owner; qc is refused"
+      ],
+      "caseCount": 18,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/quality/nonconformities",
+          "norm": "quality/nonconformities"
+        },
+        {
+          "method": "GET",
+          "path": "/quality/nonconformities/${String(row._id)}",
+          "norm": "quality/nonconformities/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/quality/nonconformities/${String(row._id)}",
+          "norm": "quality/nonconformities/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/quality/nonconformities/${String(row._id)}",
+          "norm": "quality/nonconformities/*"
+        },
+        {
+          "method": "POST",
+          "path": "/quality/nonconformities/bulk-update",
+          "norm": "quality/nonconformities/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/quality/nonconformities/bulk-delete",
+          "norm": "quality/nonconformities/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/quality/nonconformities/export",
+          "norm": "quality/nonconformities/export"
+        },
+        {
+          "method": "POST",
+          "path": "/quality/calibration/equipment",
+          "norm": "quality/calibration/equipment"
+        },
+        {
+          "method": "GET",
+          "path": "/quality/calibration/equipment/${String(tool._id)}",
+          "norm": "quality/calibration/equipment/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/quality/calibration/equipment/${String(tool._id)}",
+          "norm": "quality/calibration/equipment/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/quality/calibration/equipment/${String(tool._id)}",
+          "norm": "quality/calibration/equipment/*"
+        },
+        {
+          "method": "POST",
+          "path": "/quality/calibration/equipment/bulk-update",
+          "norm": "quality/calibration/equipment/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/quality/calibration/equipment/bulk-delete",
+          "norm": "quality/calibration/equipment/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/quality/calibration/equipment/export",
+          "norm": "quality/calibration/equipment/export"
+        },
+        {
+          "method": "POST",
+          "path": "/quality/calibration/records",
+          "norm": "quality/calibration/records"
+        },
+        {
+          "method": "GET",
+          "path": "/quality/calibration/records/${String(rec._id)}",
+          "norm": "quality/calibration/records/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/quality/calibration/records/${String(rec._id)}",
+          "norm": "quality/calibration/records/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/quality/calibration/records/${String(rec._id)}",
+          "norm": "quality/calibration/records/*"
+        },
+        {
+          "method": "POST",
+          "path": "/quality/calibration/records/bulk-update",
+          "norm": "quality/calibration/records/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/quality/calibration/records/bulk-delete",
+          "norm": "quality/calibration/records/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/quality/calibration/records/export",
+          "norm": "quality/calibration/records/export"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "qc",
+        "advisor",
+        "technician",
+        "manager",
+        "parts",
+        "hr",
+        "accountant",
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-SAFETY-TEST-TS",
+      "file": "server/tests/coverage-safety.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "safety incidents — record routes"
+      ],
+      "cases": [
+        "GET /safety/incidents/:id serves the row (hr may read); technician 403; cross-tenant 404",
+        "PATCH /safety/incidents/:id walks the lifecycle with its evidence; refuses 403/404/400/422",
+        "DELETE /safety/incidents/:id is soft and owner-only; manager (vce) 403; cross-tenant 404",
+        "POST /safety/incidents/bulk-update patches every row; hr 403; 404 cross-tenant; 400 on a bad patch",
+        "POST /safety/incidents/bulk-delete soft-deletes for owner; manager 403; 404 cross-tenant; 400 on a bad body",
+        "GET /safety/incidents/export ships every row as CSV for owner; manager and hr (no x) 403"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/safety/incidents",
+          "norm": "safety/incidents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/safety/incidents/:id",
+          "norm": "safety/incidents/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/safety/incidents/:id",
+          "norm": "safety/incidents/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/safety/incidents/:id",
+          "norm": "safety/incidents/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/safety/incidents/bulk-update",
+          "norm": "safety/incidents/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/safety/incidents/bulk-delete",
+          "norm": "safety/incidents/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/safety/incidents",
+          "norm": "safety/incidents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/safety/incidents/export",
+          "norm": "safety/incidents/export"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "hr",
+        "owner",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COVERAGE-TECHNICIANS-TEST-TS",
+      "file": "server/tests/coverage-technicians.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /staff-schedules/bulk-update",
+        "POST /staff-schedules/bulk-delete"
+      ],
+      "cases": [
+        "publishes a set of shifts for hr, stamping publishedAt from the server",
+        "runs the overlap rule per row: moving one shift onto another is refused and rolls the set back",
+        "400s a malformed body and a shift that ends before it starts; 403 without e; 404 for another tenant",
+        "soft-deletes the set for hr; technician (v only) 403; another tenant 404; 400 on a malformed body"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/staff-schedules",
+          "norm": "staff-schedules"
+        },
+        {
+          "method": "POST",
+          "path": "/staff-schedules/bulk-update",
+          "norm": "staff-schedules/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/staff-schedules/${String(row._id)}",
+          "norm": "staff-schedules/*"
+        },
+        {
+          "method": "POST",
+          "path": "/staff-schedules/bulk-delete",
+          "norm": "staff-schedules/bulk-delete"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "hr",
+        "advisor",
+        "technician"
       ]
     },
     {
@@ -17929,6 +19724,23 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-LOAD-TEST-TEST-TS",
+      "file": "server/tests/load-test.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "percentile",
+        "the ten targets"
+      ],
+      "cases": [
+        "is nearest-rank over an ascending array",
+        "are ten distinct routes that exist in the API registry"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-LOGIN-LOCKOUT-TEST-TS",
       "file": "server/tests/login-lockout.test.ts",
       "kind": "UNIT_OR_API",
@@ -18707,6 +20519,69 @@
         "test",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
+      "file": "server/tests/notify-events.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "invoice paid in full",
+        "stock crossing its reorder point",
+        "the notifier itself"
+      ],
+      "cases": [
+        "files one row for the payment that settles the balance, and pushes it to the accountant",
+        "does not notify the person who took the payment",
+        "files once, on the movement that crosses, and pushes it to parts staff",
+        "crosses only on the way down through the point",
+        "files a customer-caused event as the system, which a customer principal could not",
+        "logs and swallows a fault rather than failing the caller"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/devices/push-token",
+          "norm": "devices/push-token"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory/${part.id}/movement",
+          "norm": "inventory/*/movement"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "parts",
+        "technician",
+        "manager"
       ]
     },
     {
@@ -21247,6 +23122,22 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-RLS-INITPLAN-TEST-TS",
+      "file": "server/tests/rls-initplan.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "row-level security policies"
+      ],
+      "cases": [
+        "call every app_*() context function as a scalar subquery",
+        "still reference the tenant context — the rewrite kept every predicate"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-ROUTE-OPTIMISER-TEST-TS",
       "file": "server/tests/route-optimiser.test.ts",
       "kind": "UNIT_OR_API",
@@ -21324,6 +23215,29 @@
         "supplier",
         "customer",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SCALE-DRILL-DATASET-TEST-TS",
+      "file": "server/tests/scale-drill-dataset.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "assertScaleTarget",
+        "copyExpression"
+      ],
+      "cases": [
+        "accepts only a *_drill_scale database outside production",
+        "gives every copy a fresh primary key of the column length",
+        "suffixes unique text within its length and keeps NULL as NULL",
+        "drops a unique foreign key rather than inventing a parent",
+        "keeps an ordinary foreign key pointing at the original parent",
+        "mints a new UUID and the next free integer for unique non-text columns"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "test"
       ]
     },
     {
@@ -22403,6 +24317,68 @@
       "touches": [],
       "touchesRoles": [
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-UAT-TENANT-TEST-TS",
+      "file": "server/tests/uat-tenant.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the tenant it creates",
+        "its logins",
+        "what it refuses",
+        "determinism"
+      ],
+      "cases": [
+        "is exactly one new organization, under the requested slug",
+        "carries the new org_id on every row it wrote, and on nothing else",
+        "wrote nothing into the demo tenants",
+        "stores only synthetic people: fake-range phones, UAT plates, fictitious family names",
+        "reports the records the scripts start from, with the default seed’s document codes",
+        "never stores the password, only an argon2id hash",
+        "sign in for every role, with and without the org slug",
+        "use the documented address shape",
+        "read their own tenant and nothing of the demo tenant",
+        "give the technician its own assigned jobs and the portal customer its own record",
+        "refuses without UAT_PASSWORD, and writes nothing",
+        "refuses a password the app’s own policy would refuse",
+        "refuses an existing slug — its own, or a demo tenant’s — and deletes nothing",
+        "refuses a --replace flag outright rather than deleting a tenant",
+        "refuses NODE_ENV=production unless both switches are on",
+        "plans the same names, phones, plates and job codes for the same seed",
+        "writes the same row counts and the same people for the same seed, in a second tenant"
+      ],
+      "caseCount": 17,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "qc",
+        "owner",
+        "technician",
+        "customer",
+        "test"
       ]
     },
     {
