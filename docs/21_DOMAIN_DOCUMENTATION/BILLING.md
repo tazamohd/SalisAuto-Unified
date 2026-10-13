@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 10 screens, 52 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 10 screens, 48 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -69,8 +69,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 2 |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 2 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
-| POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | explicit | yes | 1 |
-| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 6 |
+| POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | explicit | yes | 2 |
+| POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 7 |
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/debit-notes/:id` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | explicit | — | 1 |
@@ -79,39 +79,35 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 3 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 2 |
 | POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 7 |
-| POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 1 |
-| GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | **0** |
+| POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 2 |
+| GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines` | invoices:v | generated | — | 1 |
 | GET | `/api/v1/invoice-lines/:id` | invoices:v | generated | — | 1 |
-| GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | **0** |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | 1 |
 | GET | `/api/v1/invoices` | invoices:v | generated | — | 11 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 27 |
-| GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 13 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 29 |
+| GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 14 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 5 |
-| POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | — | 1 |
+| POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 4 |
+| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 5 |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 3 |
-| GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | **0** |
-| GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | **0** |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 18 |
+| GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 1 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 20 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 4 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 12 |
-| GET | `/api/v1/invoices/export` | invoices:x | generated | — | 9 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 12 |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 13 |
+| GET | `/api/v1/invoices/export` | invoices:x | generated | — | 10 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 13 |
 | GET | `/api/v1/payments` | payments:v | generated | — | 3 |
 | GET | `/api/v1/payments/:id` | payments:v | generated | — | 2 |
-| GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | **0** |
 | GET | `/api/v1/payments/export` | payments:x | generated | — | 1 |
 | GET | `/api/v1/payments/gateway` | — | explicit | — | 2 |
 | GET | `/api/v1/receipts` | payments:v | generated | — | 6 |
 | POST | `/api/v1/receipts` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/receipts/:id` | payments:v | generated | — | 1 |
 | POST | `/api/v1/receipts/:id/email` | payments:c | explicit | — | 1 |
-| GET | `/api/v1/receipts/:id/history` | payments:v | explicit | — | **0** |
 | GET | `/api/v1/receipts/export` | payments:x | generated | — | 1 |
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | 1 |
@@ -184,7 +180,6 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 10 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **6 of 52 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **8 of 11 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

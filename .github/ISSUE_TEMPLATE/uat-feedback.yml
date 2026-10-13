@@ -1,0 +1,141 @@
+# UAT feedback — Batch 12 pack RC2 (S14-T3).
+#
+# One issue per finding from a pilot-workshop UAT session. The field ids below
+# are the column names tools/uat/feedback-to-defects.mjs reads, and the English
+# half of each label (before " / ") is what it matches in an exported issue
+# body — change a label here and the importer's ISSUE_LABELS map with it.
+# Triage and import: docs/27_TESTING_VALIDATION/UAT/FEEDBACK_TRIAGE.md.
+name: "UAT feedback / ملاحظة اختبار القبول"
+description: "Report a finding from a UAT script run in the pilot workshop. / أبلغ عن ملاحظة أثناء تنفيذ سيناريو اختبار القبول في الورشة التجريبية."
+title: "[UAT] "
+labels: ["uat", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Synthetic data only.** UAT runs on the generated UAT tenant. Do **not** paste real customer names, phone numbers, email addresses, national ID or iqama numbers, plates or invoices — not in the text and not in screenshots. Reports containing anything shaped like real personal data are rejected at import.
+
+        **بيانات وهمية فقط.** يُجرى اختبار القبول على بيئة الاختبار المُولَّدة. **لا** تُدخل أسماء عملاء حقيقيين أو أرقام جوالات أو عناوين بريد إلكتروني أو أرقام هوية أو إقامة أو لوحات أو فواتير حقيقية، لا في النص ولا في لقطات الشاشة. تُرفض عند الاستيراد أي ملاحظة تحتوي على ما يشبه بيانات شخصية حقيقية.
+
+        Use the issue title for a one-line summary of what went wrong. / اكتب في العنوان ملخصًا من سطر واحد لما حدث.
+  - type: dropdown
+    id: script
+    attributes:
+      label: "UAT script / سيناريو الاختبار"
+      description: "The script you were running (docs/27_TESTING_VALIDATION/UAT/scripts/). / السيناريو الذي كنت تنفذه."
+      options:
+        - "UAT-01 — New customer to paid invoice"
+        - "UAT-02 — Existing customer service"
+        - "UAT-03 — Mobile customer booking"
+        - "UAT-04 — Technician job completion"
+        - "UAT-05 — Customer estimate approval"
+        - "UAT-06 — Parts procurement"
+        - "UAT-07 — Inventory receiving"
+        - "UAT-08 — Inventory consumption"
+        - "UAT-09 — Supplier order"
+        - "UAT-10 — CRM lead conversion"
+        - "UAT-11 — Insurance claim"
+        - "UAT-12 — Fleet contract"
+        - "UAT-13 — Loan workflow"
+        - "UAT-14 — Employee onboarding"
+        - "UAT-15 — Organization / branch setup"
+        - "UAT-16 — User invitation + RBAC"
+        - "UAT-17 — Accounting reconciliation"
+        - "UAT-18 — Report generation"
+        - "UAT-19 — Customer portal"
+        - "UAT-20 — Technician portal"
+        - "UAT-21 — Supplier portal"
+        - "UAT-22 — Call center"
+        - "UAT-23 — Kiosk"
+        - "other — outside the scripts / خارج السيناريوهات"
+    validations:
+      required: true
+  - type: input
+    id: step
+    attributes:
+      label: "Step number / رقم الخطوة"
+      description: "The # column of the step that failed. For \"other\", write n/a. / رقم الخطوة من عمود #، أو n/a إن لم تكن ضمن سيناريو."
+      placeholder: "7"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected result / النتيجة المتوقعة"
+      description: "What the script says should happen (copy it from the Expected column). / ما يذكر السيناريو أنه يجب أن يحدث."
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "Actual result / النتيجة الفعلية"
+      description: "What actually happened, including any message shown on screen, word for word. / ما حدث فعلًا، مع نص أي رسالة ظهرت كما هي."
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: "Severity (your best guess) / الخطورة (تقديرك)"
+      description: "The UAT coordinator confirms the grade at triage (DEFECTS.json policy scale). / يؤكد منسق الاختبار الدرجة عند الفرز."
+      options:
+        - "P0 — Critical: personal-data exposure, another workshop's data visible, sign-in bypass, wrong money or stock saved, data lost, or system down / حرج"
+        - "P1 — High: a core workflow is broken with no workaround, or a wrong financial or tax figure / عالٍ"
+        - "P2 — Medium: works badly but there is a workaround, or a non-core feature is broken / متوسط"
+        - "P3 — Low: cosmetic, wording, translation or minor usability / منخفض"
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: "Role used / الدور المستخدم"
+      description: "The UAT login you were signed in as. / حساب الاختبار الذي سجلت الدخول به."
+      options:
+        - "owner / المالك"
+        - "manager / مدير الفرع"
+        - "advisor / مستشار الخدمة"
+        - "technician / فني"
+        - "qc / مفتش الجودة"
+        - "parts / أمين المستودع"
+        - "accountant / محاسب"
+        - "hr / مدير الموارد البشرية"
+        - "frontdesk / موظف الاستقبال"
+        - "callcenter / موظف مركز الاتصال"
+        - "procurement / وكيل المشتريات"
+        - "supplier / مورّد"
+        - "customer / عميل"
+        - "superadmin / المشرف العام"
+        - "public (not signed in) / زائر دون تسجيل دخول"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: "Device and browser / الجهاز والمتصفح"
+      placeholder: "e.g. iPad Safari 17, Windows 11 Chrome 129, Android app"
+    validations:
+      required: false
+  - type: dropdown
+    id: language
+    attributes:
+      label: "Language / اللغة"
+      description: "The interface language when it happened. / لغة الواجهة عند حدوث المشكلة."
+      options:
+        - "AR — العربية"
+        - "EN — English"
+        - "Both — كلتاهما"
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: "Screenshots / لقطات الشاشة"
+      description: "Drag images here. Check first that no real personal data is visible. / اسحب الصور هنا، وتأكد أولًا من عدم ظهور أي بيانات شخصية حقيقية."
+    validations:
+      required: false
+  - type: checkboxes
+    id: synthetic
+    attributes:
+      label: "Data check / التحقق من البيانات"
+      options:
+        - label: "This report and its screenshots contain only synthetic UAT data. / هذه الملاحظة ولقطاتها لا تحتوي إلا على بيانات اختبار وهمية."
+          required: true

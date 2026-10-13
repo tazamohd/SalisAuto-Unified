@@ -755,7 +755,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Authorise it on the customer’s behalf": "اعتماده نيابة عن العميل",
   "Authorise the work": "اعتماد العمل",
   "Authorized Signature": "التوقيع المعتمد",
-  "Auto Financing": "التمويل التلقائي للسيارات",
+  "Auto Financing": "تمويل السيارات",
   "Auto Financing — SALIS AUTO": "تمويل السيارات — SALIS AUTO",
   "Auto-Adjust": "ضبط تلقائي",
   "Auto-Adjusted": "مضبوط تلقائيًا",
@@ -4333,7 +4333,10 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Wearable Integration": "تكامل الأجهزة القابلة للارتداء",
   "Wearer": "المرتدي",
   "Weekly Metrics": "مقاييس أسبوعية",
-  "Welcome": "ماذا حدث",
+  "Welcome": "مرحبًا",
+  /* DEF-013: the generated dictionary has «انخفاض» ("decrease") for the
+   * button that declines an estimate or an invitation. */
+  "Decline": "رفض",
   "Welcome back": "مرحبًا بعودتك",
   "Welcome back, Ahmed": "مرحباً بعودتك، أحمد",
   "Welcome to Salis Auto": "مرحبًا بك في Salis Auto",
