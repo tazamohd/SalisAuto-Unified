@@ -44,6 +44,13 @@ export interface NotificationEvent {
    *  inbox — every active staff user of the org, narrowed to the filer's
    *  branch when the filer is branch-bound. */
   recipientUserIds?: readonly string[]
+  /** Narrows the recipients — explicit or default — to staff holding one of
+   *  these roles. An event about a finished job is for the front of house,
+   *  not for every technician in the branch. */
+  recipientRoles?: readonly string[]
+  /** Never notified: the person whose own action caused the event already
+   *  knows about it. */
+  excludeUserIds?: readonly string[]
 }
 
 /** The inbox port. `write` runs inside the filer's tenant transaction. */
@@ -115,8 +122,9 @@ interface Recipient {
 async function resolveRecipients(
   tx: Tx,
   principal: Principal,
-  explicit: readonly string[] | undefined,
+  event: NotificationEvent,
 ): Promise<{ recipients: Recipient[]; unknown: number }> {
+  const explicit = event.recipientUserIds
   const conditions = [isNull(users.deletedAt), eq(users.status, 'active'), isNull(users.customerId)]
   if (explicit) {
     if (explicit.length === 0) return { recipients: [], unknown: 0 }
@@ -127,7 +135,10 @@ async function resolveRecipients(
     (u) => u.role !== 'customer' && (!principal.branchId || !u.branchId || u.branchId === principal.branchId),
   )
   const unknown = explicit ? new Set(explicit).size - visible.length : 0
-  return { recipients: visible.map(({ id, role }) => ({ id, role })), unknown }
+  const roles = event.recipientRoles ? new Set(event.recipientRoles) : null
+  const excluded = new Set(event.excludeUserIds ?? [])
+  const recipients = visible.filter((u) => (!roles || roles.has(u.role)) && !excluded.has(u.id))
+  return { recipients: recipients.map(({ id, role }) => ({ id, role })), unknown }
 }
 
 /** The principal a recipient's own rows are read under — theirs. */
@@ -145,7 +156,7 @@ export async function notify(
 
   const { notification, recipients, unknown } = await withTenant(deps.db, principal, async (tx) => {
     const row = await inbox.write(tx, principal, event, meta)
-    const resolved = await resolveRecipients(tx, principal, event.recipientUserIds)
+    const resolved = await resolveRecipients(tx, principal, event)
     return { notification: row, ...resolved }
   })
 

@@ -21,6 +21,15 @@ All six carry a document id, version 1.0, date 2026-09-02 and status Approved, a
 | SA-RUN-005 | [security-breach-response.md](../system/runbooks/security-breach-response.md) | Containment, eradication and recovery for unauthorised access, data exfiltration, credential compromise, cross-tenant access, audit-log tampering attempts and third-party breach notification; includes a post-incident section. |
 | SA-RUN-006 | [deployment-rollback.md](../system/runbooks/deployment-rollback.md) | Reverting a deployment after post-deployment errors, failed health checks, compliance or authentication breakage, data-integrity issues or a performance regression; includes post-rollback actions. |
 
+### 1.1 Release runbooks — `docs/29_OPERATIONS_DEVOPS/`
+
+Batch 12 RC3. Same caveat: written, not executed, and no production cutover has taken place.
+
+| ID | Runbook | What it covers |
+| --- | --- | --- |
+| RC3-GO-LIVE | [GO_LIVE_RUNBOOK.md](GO_LIVE_RUNBOOK.md) | Production cutover: prerequisites with OA ids, go/no-go criteria and the [H] meeting, T-minus timeline, numbered cutover with `db:migrate:deploy`, the seed and demo-password refusals, DNS for `salisauto.app`, smoke checks, rollback per component (Vercel deployment, API commit, database restore), AR/EN comms and the hyper-care week. |
+| RC3-ON-CALL | [ON_CALL.md](ON_CALL.md) | Severity from the `DEFECTS.json` policy, proposed response targets, escalation ladder, alert routes on the real `/metrics` series, first-15-minutes checklist, playbooks (database connections, migration failure, ZATCA backlog, provider 503s, login throttling, disk and backup), post-incident template and the restore-drill schedule. |
+
 ## 2. Operations references — `docs/system/operations/`
 
 These are reference documents rather than step-by-step runbooks; they describe how a subsystem works and what commands exist, not what to do when a pager fires.
