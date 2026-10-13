@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 898,
-    "endpointsTotal": 898
+    "endpointsMapped": 899,
+    "endpointsTotal": 899
   },
   "capabilities": [
     {
@@ -67,7 +67,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 158,
+      "endpointCount": 159,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -226,7 +226,8 @@
         "API-TOWTRUCKS-POSTBULK-DELETE",
         "API-TOWTRUCKS-POSTBULK-UPDATE",
         "API-TOWTRUCKS-GETEXPORT",
-        "API-GET-VIDEO-ESTIMATES"
+        "API-GET-VIDEO-ESTIMATES",
+        "API-GET-WORKSHOP-QC-SUMMARY"
       ],
       "screenCount": 46,
       "screens": [
@@ -277,7 +278,7 @@
         "F-104",
         "F-207"
       ],
-      "dataBackedScreens": 44,
+      "dataBackedScreens": 45,
       "entities": [
         "appointments",
         "cannedJobs",

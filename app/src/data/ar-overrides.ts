@@ -8246,4 +8246,14 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Parts Availability": "توفر القطع",
   "approved": "معتمد",
   "rejected": "مرفوض",
+  // ── Quality Control (F-045, MVP-15) ────────────────────────────────────────
+  "Passed and returned": "مجتازة ومُعادة",
+  "No job has had a first decision yet": "لم يُتخذ قرار أول في أي بطاقة عمل بعد",
+  "No hand-over recorded yet": "لم يُسجَّل أي تسليم بعد",
+  "Hand-over to decision": "من التسليم إلى القرار",
+  "Recent quality checks": "فحوصات الجودة الأخيرة",
+  "Quality checks are read from the server": "تُقرأ فحوصات الجودة من الخادم",
+  "This build has no API, so no check is shown or counted.": "لا تتضمن هذه النسخة واجهة برمجية، لذا لا يُعرض أي فحص ولا يُحتسب.",
+  "A check appears here when a job leaves the QC stage.": "يظهر الفحص هنا عندما تغادر بطاقة العمل مرحلة فحص الجودة.",
+  "Turnaround runs from hand-over into QC to the decision, not from the repair.": "تُحسب مدة الإنجاز من تسليم البطاقة إلى فحص الجودة حتى القرار، لا من بدء الإصلاح.",
 }

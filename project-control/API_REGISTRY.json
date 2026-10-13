@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 898,
+    "endpoints": 899,
     "generated": 565,
-    "explicit": 333,
+    "explicit": 334,
     "unauthenticated": 23,
-    "withPermissionGuard": 830,
+    "withPermissionGuard": 831,
     "withOtherNamedGuard": 15,
     "idempotent": 15,
-    "withTests": 898
+    "withTests": 899
   },
   "collections": [
     {
@@ -22074,6 +22074,7 @@
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-QC-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS",
@@ -36701,6 +36702,36 @@
       "tests": [
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-WORKSHOP-QC-SUMMARY",
+      "method": "GET",
+      "path": "/api/v1/workshop/qc/summary",
+      "source": "server/src/routes/quality-control.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "jobcards",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-QC-SUMMARY-TEST-TS"
       ]
     },
     {
