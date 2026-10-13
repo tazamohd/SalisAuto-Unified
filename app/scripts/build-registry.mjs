@@ -584,8 +584,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
@@ -611,6 +611,7 @@ const REPORT_HOOK_ENDPOINT = {
   // ── BLK-013 wave 2 · pack AC ── (hooks in screens/workshop-ops/useWorkshopOps.ts)
   BayBoard: 'workshop/bays/board',
   QcResults: 'workshop/qc/results',
+  QcSummary: 'workshop/qc/summary',
   ChecklistSummary: 'workshop/checklists/summary',
   WalkaroundSummary: 'workshop/walkarounds/summary',
   ServiceTemplateSummary: 'workshop/service-templates/summary',
@@ -2333,6 +2334,34 @@ const rotationLog = fs.existsSync(rotationLogPath)
   : []
 const patsRotationConfirmed = rotationLog.some((r) => r.id === 'BLK-003')
 
+/** NO_BACKEND screens whose backend has landed while the screen itself is not
+ *  wired to it yet. They stay in BLK-013's inventory, because NO_BACKEND is
+ *  read from the screen (what the visitor sees is still the gap state), not
+ *  from this list. What changes is the remaining work, which is named: wire
+ *  the screen. Each endpoint is checked against the server's route source, so
+ *  an entry naming a route that does not exist claims nothing. Delete an
+ *  entry once its screen reads the endpoint; the screen then leaves the
+ *  inventory by itself. */
+const BACKEND_LANDED = {}
+const serverRouteSource = (() => {
+  const dir = path.join(REPO, 'server', 'src', 'routes')
+  if (!fs.existsSync(dir)) return ''
+  return fs
+    .readdirSync(dir, { recursive: true })
+    .filter((f) => String(f).endsWith('.ts'))
+    .map((f) => read(path.join(dir, String(f))))
+    .join('\n')
+})()
+const routeDeclared = (endpoint) => {
+  const [method, route] = endpoint.split(' ')
+  return new RegExp(`app\\.${method.toLowerCase()}\\(\\s*['\`]${route.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}['\`]`).test(serverRouteSource)
+}
+const backendLandedFor = (name) => {
+  const landed = BACKEND_LANDED[name]
+  if (!landed || !landed.endpoints.every(routeDeclared)) return {}
+  return { backend: { status: 'LANDED', endpoints: landed.endpoints, remaining: landed.remaining } }
+}
+
 /** BLK-013's per-screen inventory: every registry entry that still carries
  *  NO_BACKEND. Written into BLOCKERS.json so agents, the dashboard and the
  *  release-gate evidence can list the 42 (or whatever the count is) rather
@@ -2349,8 +2378,10 @@ const noBackendScreens = entries
     domain: e.domain ?? null,
     purpose: e.purpose ?? null,
     owner: e.owner ?? null,
+    ...backendLandedFor(e.name),
   }))
   .sort((a, b) => (a.route || '').localeCompare(b.route || '') || a.screenId.localeCompare(b.screenId))
+const backendLandedCount = noBackendScreens.filter((s) => s.backend).length
 
 const blockers = [
   totals.placeholder && { id: 'BLK-001', severity: 'BLOCKER', title: `${totals.placeholder} product routes render PendingScreen`,
@@ -2361,11 +2392,18 @@ const blockers = [
     detail: 'Rotate, then add secret scanning to CI. Do not reuse the exposed credentials.', owner: '06', wave: 'W0' },
   totals.mockOnly && { id: 'BLK-004', severity: 'CRITICAL', title: `${totals.mockOnly} rendered capabilities are mock-only`,
     detail: 'They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands.', owner: '05', wave: 'W2' },
-  totals.noBackend && { id: 'BLK-013', severity: 'HIGH', title: `${totals.noBackend} rendered capabilities have no backend collection yet`,
-    detail: 'They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.',
+  totals.noBackend && { id: 'BLK-013', severity: 'HIGH',
+    title: backendLandedCount
+      ? `${totals.noBackend - backendLandedCount} rendered capabilities have no backend collection yet; ${backendLandedCount} more ${backendLandedCount === 1 ? 'has its' : 'have their'} backend and ${backendLandedCount === 1 ? 'awaits' : 'await'} screen wiring`
+      : `${totals.noBackend} rendered capabilities have no backend collection yet`,
+    detail: 'They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.' +
+      (backendLandedCount
+        ? ' A screen whose entry carries `backend.status: LANDED` has its endpoint served and tested; it stays listed until the screen reads it, and `backend.remaining` names that work.'
+        : ''),
     owner: '05', wave: 'W3',
     inventorySource: 'project-control/MASTER_REGISTRY.json flags:NO_BACKEND',
     inventoryCount: noBackendScreens.length,
+    backendLandedCount,
     screens: noBackendScreens },
   totals.untested && { id: 'BLK-005', severity: 'CRITICAL', title: `${totals.untested} product capabilities have no route check`,
     detail: 'Route coverage is generated from this registry once the test harness lands.', owner: '07', wave: 'W1' },
@@ -2543,6 +2581,14 @@ outputs.push(write(path.join(DOCS, 'MASTER_GAP_REPORT.md'),
         `| ${s.screenId} | ${s.name} | \`${s.route ?? '—'}\` | ${s.surface} | ${s.module ?? '—'} | ${s.domain ?? '—'} | ${(s.purpose ?? '—').replace(/\|/g, '\\|')} |`,
       ).join('\n')
     : '_None — every product screen has a backend collection._') +
+  (backendLandedCount
+    ? '\n\nBackend landed, screen wiring pending: ' +
+      noBackendScreens
+        .filter((s) => s.backend)
+        .map((s) => `${s.screenId} ${s.name} reads nothing yet from ${s.backend.endpoints.map((e) => `\`${e}\``).join(', ')} (${s.backend.remaining})`)
+        .join('; ') +
+      '.'
+    : '') +
   `\n\n## Flags across the inventory\n\n| Flag | Count | Meaning |\n|---|---|---|\n` +
   Object.entries(flagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([f, n]) => `| ${f} | ${n} | ${FLAG_MEANINGS[f] ?? '—'} |`).join('\n') +

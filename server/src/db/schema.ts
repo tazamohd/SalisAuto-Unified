@@ -1771,7 +1771,7 @@ export const deviceTokens = pgTable(
     ...tenant,
     userId: varchar('user_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+      .references(() => users.id, { onDelete: 'restrict' }),
     /** `ios` · `android`. */
     platform: varchar('platform', { length: 16 }).notNull(),
     /** `apns` · `fcm` — derived from the platform, never accepted. */
@@ -1798,7 +1798,7 @@ export const notificationPreferences = pgTable(
     ...tenant,
     userId: varchar('user_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+      .references(() => users.id, { onDelete: 'restrict' }),
     category: varchar('category', { length: 16 }).notNull(),
     push: boolean('push').notNull().default(true),
   },

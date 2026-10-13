@@ -23,7 +23,7 @@
 | POST | `/api/v1/customer-app/wallet/tokens` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | DELETE | `/api/v1/devices/push-token` | — | token | — | — | 1 | `server/src/routes/push.ts` |
-| POST | `/api/v1/devices/push-token` | — | token | — | — | 2 | `server/src/routes/push.ts` |
+| POST | `/api/v1/devices/push-token` | — | token | — | — | 3 | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | GET | `/api/v1/notification-preferences` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | — | token | — | — | 1 | `server/src/routes/push.ts` |
@@ -51,8 +51,8 @@
 | POST | `/api/v1/public/estimates/:token/verify-otp` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 3 | `server/src/routes/public.ts` |
 | GET | `/api/v1/security/summary` | — | token | — | — | 2 | `server/src/routes/security.ts` |
-| POST | `/api/v1/webhooks/messaging/unifonic` | — | token | — | — | 1 | `server/src/routes/messaging.ts` |
-| POST | `/api/v1/webhooks/payments/moyasar` | — | token | — | — | 1 | `server/src/routes/payments.ts` |
+| POST | `/api/v1/webhooks/messaging/unifonic` | — | token | — | — | 2 | `server/src/routes/messaging.ts` |
+| POST | `/api/v1/webhooks/payments/moyasar` | — | token | — | — | 2 | `server/src/routes/payments.ts` |
 | GET | `/health` | — | public | — | — | 3 | `server/src/routes/health.ts` |
 | GET | `/ready` | — | public | — | — | 1 | `server/src/routes/health.ts` |
 
