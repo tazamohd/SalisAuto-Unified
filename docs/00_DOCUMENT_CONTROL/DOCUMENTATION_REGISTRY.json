@@ -1718,8 +1718,8 @@
     {
       "path": "22_PORTALS_CHANNELS/MOBILE_RELEASE.md",
       "section": "22_PORTALS_CHANNELS",
-      "bytes": 19118,
-      "lines": 367,
+      "bytes": 19020,
+      "lines": 366,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1806,8 +1806,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 43412,
-      "lines": 530,
+      "bytes": 43583,
+      "lines": 532,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2818,8 +2818,8 @@
     {
       "path": "NOTIFICATIONS.md",
       "section": "(root)",
-      "bytes": 4416,
-      "lines": 118,
+      "bytes": 6966,
+      "lines": 161,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
