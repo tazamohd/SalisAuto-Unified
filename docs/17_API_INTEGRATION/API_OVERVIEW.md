@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-05
 
-898 endpoints under `/api/v1`, plus the two unauthenticated probes.
+996 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **565 of them are generated.** `server/src/registry.ts` describes each of the 99 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 99 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**333 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**431 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -66,38 +66,38 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
-| accounting | 59 | 39 | 20 | 59 |
-| admin | 38 | 24 | 14 | 38 |
-| ai | 16 | 6 | 10 | 16 |
+| accounting | 67 | 39 | 28 | 67 |
+| admin | 41 | 24 | 17 | 41 |
+| ai | 18 | 6 | 12 | 18 |
 | aiadmin | 9 | 0 | 9 | 9 |
-| appointments | 12 | 8 | 4 | 12 |
-| approvals | 4 | 3 | 1 | 4 |
+| appointments | 13 | 8 | 5 | 13 |
+| approvals | 5 | 3 | 2 | 5 |
 | audit | 2 | 0 | 2 | 2 |
 | auth | 24 | 0 | 24 | 0 |
-| callcenter | 18 | 11 | 7 | 18 |
-| compliance | 17 | 16 | 1 | 17 |
-| crm | 75 | 51 | 24 | 75 |
-| customers | 18 | 16 | 2 | 18 |
-| dashboard | 19 | 17 | 2 | 19 |
-| departments | 8 | 8 | 0 | 8 |
-| estimates | 36 | 17 | 19 | 36 |
+| callcenter | 20 | 11 | 9 | 20 |
+| compliance | 19 | 16 | 3 | 19 |
+| crm | 82 | 51 | 31 | 82 |
+| customers | 20 | 16 | 4 | 20 |
+| dashboard | 22 | 17 | 5 | 22 |
+| departments | 9 | 8 | 1 | 9 |
+| estimates | 39 | 17 | 22 | 39 |
 | execreports | 4 | 0 | 4 | 4 |
-| hr | 69 | 64 | 5 | 69 |
-| insurance | 50 | 35 | 15 | 50 |
-| inventory | 48 | 35 | 13 | 48 |
-| invoices | 29 | 6 | 23 | 29 |
-| jobcards | 110 | 86 | 24 | 110 |
-| network | 34 | 32 | 2 | 34 |
-| payments | 19 | 6 | 13 | 18 |
-| performance | 11 | 8 | 3 | 9 |
+| hr | 77 | 64 | 13 | 77 |
+| insurance | 60 | 35 | 25 | 60 |
+| inventory | 53 | 35 | 18 | 53 |
+| invoices | 31 | 6 | 25 | 31 |
+| jobcards | 127 | 86 | 41 | 127 |
+| network | 38 | 32 | 6 | 38 |
+| payments | 21 | 6 | 15 | 20 |
+| performance | 12 | 8 | 4 | 10 |
 | platform | 41 | 0 | 41 | 0 |
 | portalcustomer | 4 | 0 | 4 | 4 |
 | portaltech | 2 | 0 | 2 | 2 |
-| procurement | 28 | 14 | 14 | 28 |
-| quality | 26 | 24 | 2 | 26 |
-| safety | 9 | 8 | 1 | 9 |
-| settings | 18 | 6 | 12 | 18 |
+| procurement | 31 | 14 | 17 | 31 |
+| quality | 29 | 24 | 5 | 29 |
+| safety | 10 | 8 | 2 | 10 |
+| settings | 20 | 6 | 14 | 20 |
 | superadmin | 2 | 0 | 2 | 2 |
-| technicians | 11 | 11 | 0 | 11 |
-| timeclock | 12 | 3 | 9 | 12 |
-| vehicles | 16 | 11 | 5 | 16 |
+| technicians | 13 | 11 | 2 | 13 |
+| timeclock | 13 | 3 | 10 | 13 |
+| vehicles | 18 | 11 | 7 | 18 |
