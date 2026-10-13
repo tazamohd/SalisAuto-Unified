@@ -1,0 +1,15 @@
+/** The titles the server files product events under (`EVENT_TITLES` in
+ *  `server/src/notify/events.ts`). A notification row is stored once, in
+ *  English, so each reader sees it in their own language: the Notification
+ *  Center passes the title through `t()`, and the Arabic for each is in
+ *  `ar-supplement.ts`. The message is the record's reference — a job code, an
+ *  invoice number, a SKU — and needs no translation.
+ *
+ *  `tests/unit/notification-events.test.ts` keeps this list in step with the
+ *  server's, so a new event cannot land with an untranslated title. */
+export const NOTIFICATION_EVENT_TITLES = [
+  'Job ready for delivery',
+  'Customer approved an estimate',
+  'Invoice paid in full',
+  'Part at or below its reorder point',
+] as const

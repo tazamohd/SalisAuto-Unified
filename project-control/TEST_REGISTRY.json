@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 505,
-    "cases": 5108,
+    "suites": 507,
+    "cases": 5116,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 276,
-      "UNIT_OR_API": 3623,
+      "UNIT_OR_API": 3631,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -9703,6 +9703,22 @@
         "renders bare when the column header carries the currency"
       ],
       "caseCount": 19,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-NOTIFICATION-EVENTS-TEST-TS",
+      "file": "app/tests/unit/notification-events.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "notification event titles"
+      ],
+      "cases": [
+        "are the titles the server files events under",
+        "each has Arabic, so an Arabic reader never sees an English title"
+      ],
+      "caseCount": 2,
       "touches": [],
       "touchesRoles": []
     },
@@ -20503,6 +20519,69 @@
         "test",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
+      "file": "server/tests/notify-events.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "invoice paid in full",
+        "stock crossing its reorder point",
+        "the notifier itself"
+      ],
+      "cases": [
+        "files one row for the payment that settles the balance, and pushes it to the accountant",
+        "does not notify the person who took the payment",
+        "files once, on the movement that crosses, and pushes it to parts staff",
+        "crosses only on the way down through the point",
+        "files a customer-caused event as the system, which a customer principal could not",
+        "logs and swallows a fault rather than failing the caller"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/devices/push-token",
+          "norm": "devices/push-token"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory/${part.id}/movement",
+          "norm": "inventory/*/movement"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "parts",
+        "technician",
+        "manager"
       ]
     },
     {

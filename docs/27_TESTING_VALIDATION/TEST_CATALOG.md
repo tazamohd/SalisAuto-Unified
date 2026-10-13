@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-05
 
-505 spec files containing 5108 test cases.
+507 spec files containing 5116 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 394 | 3623 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 396 | 3631 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 22 | 317 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 198 | 2470 |
-| app | 256 | 2237 |
+| server | 199 | 2476 |
+| app | 257 | 2239 |
 | browser | 51 | 401 |
 
 ## Suites
@@ -335,6 +335,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/jsx-props.test.ts` | UNIT_OR_API | 8 | — |
 | `app/tests/unit/mobile-version.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/money.test.ts` | FINANCIAL_INTEGRITY | 19 | — |
+| `app/tests/unit/notification-events.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/page-size-parity.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/rbac.test.ts` | SECURITY | 76 | owner, superadmin, customer, technician, hr, callcenter, advisor, supplier, qc, frontdesk, parts, manager, accountant, test, procurement |
 | `app/tests/unit/repository-fixture.test.ts` | UNIT_OR_API | 27 | — |
@@ -471,6 +472,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/money-transitions.test.ts` | FINANCIAL_INTEGRITY | 29 | manager, owner, accountant, procurement, hr |
 | `server/tests/net-income-by-year.test.ts` | UNIT_OR_API | 9 | owner, accountant, test, technician, frontdesk, parts |
 | `server/tests/notifications.test.ts` | UNIT_OR_API | 12 | advisor, test, technician, customer |
+| `server/tests/notify-events.test.ts` | UNIT_OR_API | 6 | accountant, parts, technician, manager |
 | `server/tests/obd-otp.test.ts` | UNIT_OR_API | 10 | manager, parts |
 | `server/tests/oem-subscriptions.test.ts` | UNIT_OR_API | 7 | owner, manager, advisor |
 | `server/tests/org-decisions.test.ts` | UNIT_OR_API | 7 | accountant, owner, technician, customer |

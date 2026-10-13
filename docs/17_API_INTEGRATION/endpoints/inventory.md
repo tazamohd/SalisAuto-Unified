@@ -15,12 +15,12 @@
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | token | — | — | 2 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/inventory` | inventory:v | token | `parts` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inventory` | inventory:v | token | `parts` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inventory` | inventory:c | token | `parts` | — | 15 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | token | `parts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/:id` | inventory:v | token | `parts` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/inventory/:id` | inventory:e | token | `parts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | token | — | yes | 5 | `server/src/routes/inventory.ts` |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | token | — | yes | 6 | `server/src/routes/inventory.ts` |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | token | — | — | 2 | `server/src/routes/inventory.ts` |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | token | — | — | 2 | `server/src/routes/inventory.ts` |
 | POST | `/api/v1/inventory/:id/reservation` | inventory:e | token | — | — | 2 | `server/src/routes/inventory.ts` |

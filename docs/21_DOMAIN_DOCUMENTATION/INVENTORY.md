@@ -55,12 +55,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
-| GET | `/api/v1/inventory` | inventory:v | generated | — | 13 |
+| GET | `/api/v1/inventory` | inventory:v | generated | — | 14 |
 | POST | `/api/v1/inventory` | inventory:c | generated | — | 15 |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 1 |
 | GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 6 |
 | PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 2 |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 5 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 6 |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 2 |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 2 |
 | POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 2 |

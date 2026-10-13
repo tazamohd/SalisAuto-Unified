@@ -1,0 +1,97 @@
+{
+  "sprint": "S4-customer-polish",
+  "_comment": "Customer-facing polish: designed mobile + Arabic for the surfaces customers actually see, plus a tests-evidence promotion sweep. Run: node tools/orchestrator/bin/salis-fleet.mjs plan tools/orchestrator/sprints/sprint-4-customer.json",
+  "tasks": [
+    {
+      "id": "T-MOBILE-CUSTAPP",
+      "title": "Promote CustomerApp responsive screens to designed mobile",
+      "description": "10 customerapp screens are mobile:PARTIAL (Appointments, Garage, Home, Loans, Marketplace, Notifications, Orders, Profile, ServiceTracking, Wallet). Bring each to the designed mobile treatment used by sibling screens.",
+      "capabilities": [
+        "frontend"
+      ],
+      "preferredAgent": "opencode",
+      "contextRefs": [
+        "project-control/tracker/tracker-data.json",
+        "app/src"
+      ],
+      "files": [
+        "app/src"
+      ],
+      "acceptance": [
+        "targeted CustomerApp screens render designed mobile",
+        "brand + RTL + aria gates pass",
+        "no placeholders"
+      ],
+      "estimatedTokens": 350000,
+      "priority": 3
+    },
+    {
+      "id": "T-MOBILE-PORTALS",
+      "title": "Designed-mobile for the 10 portal PARTIAL screens",
+      "description": "10 portal screens are mobile:PARTIAL. Promote to designed mobile.",
+      "capabilities": [
+        "frontend"
+      ],
+      "preferredAgent": "opencode",
+      "contextRefs": [
+        "project-control/tracker/tracker-data.json"
+      ],
+      "files": [
+        "app/src"
+      ],
+      "acceptance": [
+        "portal screens render designed mobile",
+        "gates pass"
+      ],
+      "estimatedTokens": 350000,
+      "priority": 3
+    },
+    {
+      "id": "T-ARABIC-UI",
+      "title": "Arabic + RTL for the 28 reference-only ui screens",
+      "description": "28 ui-domain (reference-only) screens are arabic:PARTIAL (ARABIC_MISSING). Add translations + RTL so arabicVerified reaches 435/435 and the aria/RTL gates pass.",
+      "capabilities": [
+        "i18n",
+        "frontend"
+      ],
+      "preferredAgent": "gemini",
+      "contextRefs": [
+        "project-control/STATUS.json",
+        "app/src"
+      ],
+      "files": [
+        "app/src"
+      ],
+      "acceptance": [
+        "arabicVerified 435/435 in a fresh registry build",
+        "RTL gate passes",
+        "translated aria-labels present"
+      ],
+      "estimatedTokens": 350000,
+      "priority": 3
+    },
+    {
+      "id": "T-PROMOTE-IMPL",
+      "title": "Add tests+evidence: 76 IMPLEMENTED -> DATA_BACKED/TESTED",
+      "description": "76 screens sit at IMPLEMENTED. Add the tests + evidence to raise them up the status ladder toward TESTED.",
+      "capabilities": [
+        "tests"
+      ],
+      "preferredAgent": "minimax",
+      "contextRefs": [
+        "project-control/STATUS.json"
+      ],
+      "files": [
+        "app/tests",
+        "app/e2e"
+      ],
+      "acceptance": [
+        "IMPLEMENTED count drops as screens gain tests+evidence",
+        "new tests pass",
+        "status ladder reflects the promotion"
+      ],
+      "estimatedTokens": 600000,
+      "priority": 4
+    }
+  ]
+}

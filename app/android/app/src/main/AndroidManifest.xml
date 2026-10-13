@@ -58,4 +58,16 @@
          app and type a VIN or part number by hand. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- Find a Garage's "Near me" (navigator.geolocation in
+         src/screens/public/FindGarage.tsx, enableHighAccuracy: false). Both
+         are declared because Capacitor's BridgeWebChromeClient asks for the
+         pair: on Android 12+ a user may grant approximate only and it still
+         works, but on Android 8-11 (minSdk 26) the WebView is refused unless
+         FINE is declared too. Asked only when the user taps Near me; the
+         position sorts the garage list server-side and is not stored. Not `required`: devices without GPS still install. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 </manifest>

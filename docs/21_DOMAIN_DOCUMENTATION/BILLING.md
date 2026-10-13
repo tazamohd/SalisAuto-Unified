@@ -84,8 +84,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines` | invoices:v | generated | — | 1 |
 | GET | `/api/v1/invoice-lines/:id` | invoices:v | generated | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | 1 |
-| GET | `/api/v1/invoices` | invoices:v | generated | — | 10 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 28 |
+| GET | `/api/v1/invoices` | invoices:v | generated | — | 11 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 29 |
 | GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 14 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 5 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | — | 2 |
@@ -94,10 +94,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 3 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 19 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 20 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 4 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 12 |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 13 |
 | GET | `/api/v1/invoices/export` | invoices:x | generated | — | 10 |
 | GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 13 |
 | GET | `/api/v1/payments` | payments:v | generated | — | 3 |
