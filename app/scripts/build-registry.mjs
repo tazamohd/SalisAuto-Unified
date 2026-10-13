@@ -584,8 +584,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
@@ -611,6 +611,7 @@ const REPORT_HOOK_ENDPOINT = {
   // ── BLK-013 wave 2 · pack AC ── (hooks in screens/workshop-ops/useWorkshopOps.ts)
   BayBoard: 'workshop/bays/board',
   QcResults: 'workshop/qc/results',
+  QcSummary: 'workshop/qc/summary',
   ChecklistSummary: 'workshop/checklists/summary',
   WalkaroundSummary: 'workshop/walkarounds/summary',
   ServiceTemplateSummary: 'workshop/service-templates/summary',
@@ -2341,12 +2342,7 @@ const patsRotationConfirmed = rotationLog.some((r) => r.id === 'BLK-003')
  *  an entry naming a route that does not exist claims nothing. Delete an
  *  entry once its screen reads the endpoint; the screen then leaves the
  *  inventory by itself. */
-const BACKEND_LANDED = {
-  'Quality-Control': {
-    endpoints: ['GET /workshop/qc/summary'],
-    remaining: 'MVP-15: wire the screen to the endpoint and drop its fixed stats',
-  },
-}
+const BACKEND_LANDED = {}
 const serverRouteSource = (() => {
   const dir = path.join(REPO, 'server', 'src', 'routes')
   if (!fs.existsSync(dir)) return ''

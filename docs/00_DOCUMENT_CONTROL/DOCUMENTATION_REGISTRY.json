@@ -310,7 +310,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 19926,
+      "bytes": 19927,
       "lines": 189,
       "type": "GENERATED",
       "archived": false,
@@ -332,7 +332,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 194796,
+      "bytes": 194795,
       "lines": 6989,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -387,7 +387,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 83740,
+      "bytes": 83735,
       "lines": 628,
       "type": "GENERATED",
       "archived": false,
@@ -508,8 +508,8 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 8046,
-      "lines": 100,
+      "bytes": 7692,
+      "lines": 99,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -871,8 +871,8 @@
     {
       "path": "16_SYSTEM_DESIGN/README.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 3857,
-      "lines": 61,
+      "bytes": 3742,
+      "lines": 60,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1179,8 +1179,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/jobcards.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 20089,
-      "lines": 152,
+      "bytes": 19974,
+      "lines": 151,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1718,8 +1718,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 22666,
-      "lines": 378,
+      "bytes": 22594,
+      "lines": 377,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1817,7 +1817,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 45971,
+      "bytes": 45942,
       "lines": 554,
       "type": "GENERATED",
       "archived": false,
@@ -2741,8 +2741,8 @@
     {
       "path": "99_ARCHIVE/README.md",
       "section": "99_ARCHIVE",
-      "bytes": 5864,
-      "lines": 71,
+      "bytes": 5982,
+      "lines": 72,
       "type": "GENERATED",
       "archived": true,
       "substantive": true,
@@ -3126,8 +3126,8 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 4923,
-      "lines": 93,
+      "bytes": 4563,
+      "lines": 90,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3247,7 +3247,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 64786,
+      "bytes": 64780,
       "lines": 444,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

@@ -16,13 +16,13 @@ Every one of the 366 documents outside the numbered architecture, with its dispo
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 171 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 170 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 158 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
 | `REGENERATE` | 3 | States facts a generator now derives. Superseded by the generated document. |
 | `UPDATE` | 6 | Right destination, stale content. Rewrite against the implementation, then move. |
-| `ARCHIVE` | 18 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
+| `ARCHIVE` | 19 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
 | `DELETE_DUPLICATE` | 0 | Byte-equal or near-equal copy of a surviving document. |
 | _unclassified_ | 0 | Must be zero. |
 
@@ -371,9 +371,9 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
-| [`orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `KEEP` | `16_SYSTEM_DESIGN` | Design of tools/orchestrator, the developer-side fleet tooling; the tool remains in the repository. |
-| [`orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `ARCHIVE` | `99_ARCHIVE` | Dated evaluation of the fleet (2026-10-03); a point-in-time record. |
-| [`orchestration/PARKED.md`](../orchestration/PARKED.md) | SALIS Fleet — parked (2026-10-12) | `ARCHIVE` | `99_ARCHIVE` | Dated owner decision parking the fleet (2026-10-12); a decision record, not current design. |
+| [`orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `ARCHIVE` | `99_ARCHIVE` | Records of the parked orchestrator (3da7921b); historical, not product documentation. |
+| [`orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `ARCHIVE` | `99_ARCHIVE` | Records of the parked orchestrator (3da7921b); historical, not product documentation. |
+| [`orchestration/PARKED.md`](../orchestration/PARKED.md) | SALIS Fleet — parked (2026-10-12) | `ARCHIVE` | `99_ARCHIVE` | Records of the parked orchestrator (3da7921b); historical, not product documentation. |
 
 ### `docs/project-management/agile/`
 

@@ -1,17 +1,16 @@
 {
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-13",
   "open": 1,
   "blockers": [
     {
       "id": "BLK-013",
       "severity": "HIGH",
-      "title": "3 rendered capabilities have no backend collection yet; 1 more has its backend and awaits screen wiring",
-      "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. A screen whose entry carries `backend.status: LANDED` has its endpoint served and tested; it stays listed until the screen reads it, and `backend.remaining` names that work.",
+      "title": "3 rendered capabilities have no backend collection yet",
+      "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
       "owner": "05",
       "wave": "W3",
       "inventorySource": "project-control/MASTER_REGISTRY.json flags:NO_BACKEND",
-      "inventoryCount": 4,
-      "backendLandedCount": 1,
+      "inventoryCount": 3,
       "screens": [
         {
           "screenId": "F-202",
@@ -34,24 +33,6 @@
           "domain": "featuremap",
           "purpose": null,
           "owner": "08–17"
-        },
-        {
-          "screenId": "F-045",
-          "name": "Quality-Control",
-          "title": "Quality Control",
-          "route": "/quality-control",
-          "surface": "app",
-          "module": "jobcards",
-          "domain": "featuremap",
-          "purpose": "Final inspection process before vehicle delivery.",
-          "owner": "08–17",
-          "backend": {
-            "status": "LANDED",
-            "endpoints": [
-              "GET /workshop/qc/summary"
-            ],
-            "remaining": "MVP-15: wire the screen to the endpoint and drop its fixed stats"
-          }
         },
         {
           "screenId": "D-WorkflowBuilder",
