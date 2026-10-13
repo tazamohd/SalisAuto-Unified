@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-10-13 · 609 documents, 243 in the numbered architecture
+**Sources as of:** 2026-10-05 · 610 documents, 244 in the numbered architecture
 
 ## Start here
 
@@ -44,7 +44,7 @@ An executive or an agent should be able to understand the state of this project 
 | `11_PROCESS_FLOW_MODELS/` | Process catalogue, user flows, system flows, data flows. | 5 |
 | `12_UML_BPMN_MODELS/` | Use case, sequence, activity, state and component models. | 2 |
 | `13_DATA_MODELING/` | Entity catalogue, data dictionary, relationships, lineage, ownership. | 4 |
-| `14_SOLUTION_ARCHITECTURE/` | Master architecture, principles, constraints, risks — current versus target. | 2 |
+| `14_SOLUTION_ARCHITECTURE/` | Master architecture, principles, constraints, risks — current versus target. | 3 |
 | `15_C4_ARCHITECTURE_DIAGRAMS/` | Context, container and component views, and dynamic views. | 2 |
 | `16_SYSTEM_DESIGN/` | High- and low-level design of each cross-cutting mechanism. | 5 |
 | `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 45 |
