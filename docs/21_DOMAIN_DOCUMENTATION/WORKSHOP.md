@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-10-13
 
 ## Purpose and scope
 
@@ -347,7 +347,7 @@ stateDiagram-v2
 | F-042 | `/service-templates` | app | yes | yes | yes | yes | verified | yes |
 | F-043 | `/service-bay-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-044 | `/live-service-tracking` | app | yes | yes | yes | yes | verified | yes |
-| F-045 | `/quality-control` | app | **mock** | — | — | — | verified | yes |
+| F-045 | `/quality-control` | app | yes | yes | yes | yes | verified | yes |
 | F-046 | `/computer-vision-qc` | app | yes | yes | yes | yes | verified | yes |
 | F-049 | `/video-estimates` | app | yes | yes | yes | yes | verified | yes |
 | F-057 | `/smart-parts-recommender` | app | yes | yes | yes | yes | verified | yes |
@@ -360,10 +360,10 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 46 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 46 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

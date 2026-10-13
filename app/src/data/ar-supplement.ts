@@ -940,7 +940,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Passed First Time": "اجتاز من المرة الأولى",
   "QC outcomes across jobs, technicians and branches": "نتائج فحص الجودة عبر المهام والفنيين والفروع",
   "Recent Checks": "أحدث الفحوصات",
-  "Repair to sign-off": "من الإصلاح حتى الاعتماد",
   "Returned to Repair": "أُعيد للإصلاح",
   "Right first time": "صحيح من المرة الأولى",
   "Connect to a quantum computing service to submit optimisation jobs.": "اتصل بخدمة حوسبة كمومية لإرسال مهام التحسين.",

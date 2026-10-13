@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 507,
-    "cases": 5116,
+    "suites": 508,
+    "cases": 5120,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 276,
-      "UNIT_OR_API": 3631,
+      "UNIT_OR_API": 3635,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -5224,6 +5224,26 @@
       "touches": [],
       "touchesRoles": [
         "procurement"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-QUALITY-CONTROL-TEST-TSX",
+      "file": "app/tests/component/quality-control.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "QualityControl"
+      ],
+      "cases": [
+        "fixture build: shows no tile and says the figures need the server",
+        "live build: shows the server aggregates and the recorded checks",
+        "live build, nothing decided: dashes and an empty table, never 0% or 0h",
+        "shows the loading and error states of the read"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
       ]
     },
     {

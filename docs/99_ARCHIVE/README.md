@@ -9,7 +9,7 @@
 
 # Archive
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Sources as of:** 2026-10-13
 
 Superseded material, retained for history. Never current truth.
 
@@ -43,6 +43,9 @@ Superseded material, retained for history. Never current truth.
 
 | Document | Title | Disposition |
 | --- | --- | --- |
+| [`docs/orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `ARCHIVE` |
+| [`docs/orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `ARCHIVE` |
+| [`docs/orchestration/PARKED.md`](../orchestration/PARKED.md) | SALIS Fleet — parked (2026-10-12) | `ARCHIVE` |
 | [`docs/research/image-to-code-skill-research.md`](../research/image-to-code-skill-research.md) | Image-to-Code Skill Research | `ARCHIVE` |
 | [`docs/unification/AUDIT_2026-06_RECONCILIATION.md`](../unification/AUDIT_2026-06_RECONCILIATION.md) | AUDIT 2026-06 RECONCILIATION — the Manus findings against the root server | `ARCHIVE` |
 | [`docs/unification/CONSOLIDATION_2026-09-20.md`](../unification/CONSOLIDATION_2026-09-20.md) | CONSOLIDATION 2026-09-20 — second sync of every tazamohd source into SalisAuto-Unified | `ARCHIVE` |

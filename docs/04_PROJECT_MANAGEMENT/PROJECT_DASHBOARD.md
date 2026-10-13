@@ -13,7 +13,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Sources as of:** 2026-10-13
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -23,16 +23,16 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | --- | --- | --- |
 | Registered capabilities | 435 | `STATUS.json` |
 | Rendering | 435 of 435 | `STATUS.json` |
-| Wired to the API | 302 of 435 | `STATUS.json` |
+| Wired to the API | 303 of 435 | `STATUS.json` |
 | Reading design fixtures | 0 of 435 | `STATUS.json` |
-| Product screens still to connect | 4 of 435 | `MASTER_REGISTRY.json` |
-| Screens with no backend collection (BLK-013) | 4 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
+| Product screens still to connect | 3 of 435 | `MASTER_REGISTRY.json` |
+| Screens with no backend collection (BLK-013) | 3 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
 | End-to-end covered | 435 of 435 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 407 of 435 | `STATUS.json` |
 | Tablet verified | 435 of 435 | `STATUS.json` |
 | API endpoints | 898 | the route files |
-| Test cases | 5116 | the spec files |
+| Test cases | 5120 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
@@ -40,23 +40,22 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## The one number that matters most
 
-**4 of 435 product screens are still not connected to the API** (4 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**3 of 435 product screens are still not connected to the API** (3 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
-| BLK-013 | HIGH | 4 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
+| BLK-013 | HIGH | 3 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
 
 ## BLK-013 — per-screen inventory
 
-**4 product screens** still have no backend collection. Inventory source: `project-control/MASTER_REGISTRY.json flags:NO_BACKEND`. The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.
+**3 product screens** still have no backend collection. Inventory source: `project-control/MASTER_REGISTRY.json flags:NO_BACKEND`. The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.
 
 | Screen ID | Name | Route | Surface | Module | Domain | Purpose |
 | --- | --- | --- | --- | --- | --- | --- |
 | F-202 | Emerging-Technologies | `/emerging-technologies` | app | ai | featuremap | — |
 | F-203 | NextGen-Technologies | `/next-gen-technologies` | app | ai | featuremap | — |
-| F-045 | Quality-Control | `/quality-control` | app | jobcards | featuremap | Final inspection process before vehicle delivery. |
 | D-WorkflowBuilder | WorkflowBuilder | `/workflow-builder` | app | aiadmin | ai | Visual workflow designer |
 
 ## Open risks

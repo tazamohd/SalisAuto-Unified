@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -277,7 +277,7 @@
         "F-104",
         "F-207"
       ],
-      "dataBackedScreens": 44,
+      "dataBackedScreens": 45,
       "entities": [
         "appointments",
         "cannedJobs",

@@ -144,6 +144,7 @@ export const RULES = [
   // ── point-in-time records
   { match: 'unification/ARCHITECTURE_DECISIONS.md', action: 'UPDATE', target: '31_ARCHITECTURE_DECISIONS', why: 'Decisions from the consolidation; each still in force becomes an ADR.' },
   { match: 'unification/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Consolidation records dated 2026-06 to 2026-09-20; historical by nature.' },
+  { match: 'orchestration/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Records of the parked orchestrator (3da7921b); historical, not product documentation.' },
   { match: 'research/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Tooling research, not product documentation.' },
 ]
 
