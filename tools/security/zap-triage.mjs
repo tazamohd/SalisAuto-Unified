@@ -44,6 +44,13 @@ export function alertsOf(report) {
   return rows
 }
 
+/** A triage entry may suppress a High/Medium alert only when it records the
+ *  decision the file promises: why it is excused (a false positive or an
+ *  accepted risk) and who decided. A bare `{ pluginId }` is an undocumented
+ *  acceptance, so it does not suppress — the alert stays a failure. */
+const isDecided = (entry) =>
+  String(entry.reason ?? '').trim() !== '' && String(entry.decidedBy ?? '').trim() !== ''
+
 export function judge(reports, triage) {
   const entries = (triage.entries ?? []).map((entry, index) => ({ ...entry, index, used: false }))
   const failures = []
@@ -56,7 +63,8 @@ export function judge(reports, triage) {
     }
     const open = alert.urls.filter((url) => {
       const match = entries.find(
-        (entry) => String(entry.pluginId) === alert.pluginId && (!entry.urlContains || url.includes(entry.urlContains)),
+        (entry) =>
+          isDecided(entry) && String(entry.pluginId) === alert.pluginId && (!entry.urlContains || url.includes(entry.urlContains)),
       )
       if (match) match.used = true
       return !match

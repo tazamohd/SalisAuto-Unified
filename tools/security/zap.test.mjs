@@ -40,8 +40,18 @@ test('fails untriaged High/Medium, passes Low/Info, narrows triage by URL, repor
 })
 
 test('passes once every High/Medium instance is triaged', () => {
-  const triage = { entries: [{ pluginId: '40012' }, { pluginId: '10038' }] }
+  const triage = {
+    entries: [
+      { pluginId: '40012', reason: 'test', decidedBy: 'test' },
+      { pluginId: '10038', reason: 'test', decidedBy: 'test' },
+    ],
+  }
   assert.equal(judge([report], triage).verdict, 'PASS')
+})
+
+test('an entry with no decision metadata does not suppress its alert', () => {
+  const triage = { entries: [{ pluginId: '40012' }, { pluginId: '10038' }] }
+  assert.equal(judge([report], triage).verdict, 'FAIL')
 })
 
 test('the OpenAPI target list holds parameterless GETs and every public route, and no authenticated write', () => {

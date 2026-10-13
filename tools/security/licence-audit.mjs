@@ -108,8 +108,12 @@ export function auditWorkspace(lock, policy, workspace) {
     const key = licence || '(none)'
     result.licences[key] = (result.licences[key] ?? 0) + 1
     if (licence && satisfies(licence, (id) => allowed.has(id))) continue
+    /* An exception excuses a package only when it carries the approval the
+     * allow-list demands — a reason and a reviewer (its $comment: "with a
+     * reason and a reviewer … record who decided"). A bare `{ package }`
+     * placeholder is not an approval, so it does not turn the legal gate green. */
     const exception = exceptions.get(name)
-    if (exception) continue
+    if (exception && String(exception.reason ?? '').trim() && String(exception.reviewer ?? '').trim()) continue
     result.failures.push({ package: name, version: entry.version, licence: key })
   }
   return result

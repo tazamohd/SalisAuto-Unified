@@ -607,9 +607,13 @@ jobs:
   server-test:
     name: Server / Unit Tests
     runs-on: ubuntu-latest
-    # release-gates caps the suite at 20 minutes internally; the rest is npm
-    # audit over three lockfiles and the static scans.
-    timeout-minutes: 30
+    # release-gates allows the suite 45 minutes internally (overridable), then
+    # writes RELEASE_GATES.json and the next step reads it — even when the
+    # suite times out, that reports UNCHECKABLE honestly rather than cancelling.
+    # The job timeout must outlive that inner allowance plus the install and
+    # result/upload steps, or GitHub cancels the whole job first and the
+    # structured failure check and artifacts never run.
+    timeout-minutes: 55
     services:
       postgres:
         image: postgres:16

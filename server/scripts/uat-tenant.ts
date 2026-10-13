@@ -644,8 +644,13 @@ export async function generateUatTenant(db: Database, options: UatTenantOptions)
     track('cannedJobLines', cannedLineIds)
 
     /* Two appointments tomorrow, so the booking and schedule screens have a
-     * day with something on it and free slots around it. */
-    const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+     * day with something on it and free slots around it. "Tomorrow" is the
+     * workshop's tomorrow, in Riyadh (UTC+3, no DST), not UTC's: between 21:00
+     * and 24:00 UTC the Riyadh calendar date is already the next day, so a
+     * UTC-derived date lands these on Riyadh's *today* and UAT-20's "tomorrow"
+     * schedule finds nothing. Add the +3h offset before taking the date. */
+    const RIYADH_OFFSET_MS = 3 * 60 * 60 * 1000
+    const tomorrow = new Date(now.getTime() + RIYADH_OFFSET_MS + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
     const appointmentRows = [
       { customer: 5, time: '09:00', start: 9 * 60, bay: 'Bay 1', service: 'Oil Change' },
       { customer: 6, time: '11:00', start: 11 * 60, bay: 'Bay 2', service: 'AC Service' },
