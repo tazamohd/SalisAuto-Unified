@@ -9,13 +9,15 @@
 
 # Portals and channels
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 Customer, technician, supplier, procurement, kiosk, call centre, website, mobile.
 
 ## In this section
 
-_No document has been written in this section yet. Until one is, the material listed below is the section’s content._
+| Document | Title | Kind |
+| --- | --- | --- |
+| [`MOBILE_RELEASE.md`](MOBILE_RELEASE.md) | Mobile release — push notifications and store listing | authored |
 
 ## Canonical registers
 

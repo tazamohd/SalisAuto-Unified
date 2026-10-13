@@ -57,9 +57,9 @@ export function serviceTint(service: string): { bg: string; fg: string } {
   const key = service.trim().toLowerCase()
   const TINTS: Record<string, { bg: string; fg: string }> = {
     maintenance: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue)' },
-    inspection: { bg: 'rgba(11,179,255,.15)', fg: 'var(--salis-blue-bright)' },
-    'oil change': { bg: 'rgba(11,179,255,.15)', fg: 'var(--salis-blue-bright)' },
-    repair: { bg: 'rgba(249,115,22,.12)', fg: 'var(--salis-orange)' },
+    inspection: { bg: 'rgba(11,179,255,.15)', fg: 'var(--salis-bright-ink)' },
+    'oil change': { bg: 'rgba(11,179,255,.15)', fg: 'var(--salis-bright-ink)' },
+    repair: { bg: 'rgba(249,115,22,.12)', fg: 'var(--salis-orange-ink)' },
     diagnostics: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue)' },
     'tire service': { bg: 'rgba(100,116,139,.12)', fg: 'var(--text-muted)' },
   }

@@ -370,6 +370,62 @@ describe('BalanceSheet — trialBalance accounts', () => {
   })
 })
 
+/** A ledger nothing has been posted to: the chart of accounts exists, every
+ *  balance is zero, and so is every server total. */
+const TRIAL_BALANCE_NOTHING_POSTED = {
+  accounts: TRIAL_BALANCE_ACCOUNTS.map((a) => ({ ...a, debitHalalas: 0, creditHalalas: 0 })),
+  totals: { debitHalalas: 0, creditHalalas: 0, differenceHalalas: 0 },
+  balanced: true,
+  balanceSheet: {
+    assetsHalalas: 0,
+    liabilitiesHalalas: 0,
+    equityHalalas: 0,
+    liabilitiesPlusEquityHalalas: 0,
+    differenceHalalas: 0,
+    balanced: true,
+  },
+  profitAndLoss: { revenueHalalas: 0, expenseHalalas: 0, netHalalas: 0 },
+  journal: { postedDebitHalalas: 0, postedCreditHalalas: 0, postedCount: 0, draftCount: 0 },
+}
+
+describe('BalanceSheet — nothing posted', () => {
+  it('live: says no balances are posted instead of three sections of zeros', async () => {
+    flags.live = true
+    finance.tb = TRIAL_BALANCE_NOTHING_POSTED
+    const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
+    renderScreen(BalanceSheet, { role: 'accountant' })
+    expect(screen.getByText('No balances posted yet')).toBeInTheDocument()
+    expect(screen.queryByText('Cash in Hand')).not.toBeInTheDocument()
+    expect(screen.queryByText('Balanced')).not.toBeInTheDocument()
+  })
+
+  it('live: an account with a balance is never hidden behind the empty state', async () => {
+    flags.live = true
+    finance.tb = {
+      ...TRIAL_BALANCE_NOTHING_POSTED,
+      accounts: TRIAL_BALANCE_NOTHING_POSTED.accounts.map((a) =>
+        a.code === '1001' ? { ...a, debitHalalas: 5_000 } : a,
+      ),
+    }
+    const { BalanceSheet } = await import('@/screens/accounting/BalanceSheet')
+    renderScreen(BalanceSheet, { role: 'accountant' })
+    expect(screen.queryByText('No balances posted yet')).not.toBeInTheDocument()
+    expect(screen.getByText('Cash in Hand')).toBeInTheDocument()
+  })
+})
+
+describe('IncomeStatement — nothing posted', () => {
+  it('live: says no revenue or expenses are posted instead of a statement of zeros', async () => {
+    flags.live = true
+    finance.tb = TRIAL_BALANCE_NOTHING_POSTED
+    const { IncomeStatement } = await import('@/screens/accounting/IncomeStatement')
+    renderScreen(IncomeStatement, { role: 'accountant' })
+    expect(screen.getByText('No revenue or expenses posted yet')).toBeInTheDocument()
+    expect(screen.queryByText('Service Revenue')).not.toBeInTheDocument()
+    expect(screen.queryByText('0.0%')).not.toBeInTheDocument()
+  })
+})
+
 describe('IncomeStatement — trialBalance accounts', () => {
   it('fixture: names the gap, invents no line items', async () => {
     const { IncomeStatement } = await import('@/screens/accounting/IncomeStatement')
@@ -394,10 +450,15 @@ describe('IncomeStatement — trialBalance accounts', () => {
 // ── CashFlowStatement ────────────────────────────────────────────────────────
 //
 // No schema field classifies a journal entry as operating, investing or
-// financing activity, so this is a gap regardless of `isLive` — connecting
-// the API alone cannot fill it in, unlike the other four reports above.
+// financing activity, and that is still true. What changed (BLK-013 wave 2,
+// pack AA) is that a direct-method statement grouped by counter account is now
+// derived by `GET /accounting/reports/cash-flow`, read through
+// `financeStatements` — a different accessor from the `financeReports` this
+// file toggles. So here, with `financeStatements` null, both cases must keep
+// the gap and invent no activity split; the live wiring is proven in
+// tests/component/pack-aa-finance.test.tsx.
 
-describe('CashFlowStatement — no activity classification exists', () => {
+describe('CashFlowStatement — no activity classification is invented', () => {
   it('fixture: names the gap, invents no line items', async () => {
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')
     renderScreen(CashFlowStatement, { role: 'accountant' })
@@ -406,7 +467,7 @@ describe('CashFlowStatement — no activity classification exists', () => {
     expect(screen.queryByText(/SAR/)).not.toBeInTheDocument()
   })
 
-  it('live: still names the gap — a live API does not create an activity classification', async () => {
+  it('live finance reports alone do not fill it: the statement has its own endpoint', async () => {
     flags.live = true
     finance.tb = TRIAL_BALANCE_WITH_ACCOUNTS
     const { CashFlowStatement } = await import('@/screens/accounting/CashFlowStatement')

@@ -28,8 +28,8 @@ export function PurchaseAgentInventory() {
 
   const statusStyle: Record<string, { bg: string; fg: string }> = {
     'In Stock': { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    'Low Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-    'Out of Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    'Low Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    'Out of Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   }
 
   const totalUnits = parts.reduce((sum, p) => sum + p.stock, 0)
@@ -38,9 +38,9 @@ export function PurchaseAgentInventory() {
 
   const kpis = [
     { label: t('Total SKUs'), value: parts.length.toLocaleString(), icon: 'Package', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Units on Hand'), value: totalUnits.toLocaleString(), icon: 'Boxes', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Units on Hand'), value: totalUnits.toLocaleString(), icon: 'Boxes', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Inventory Value'), value: `${(totalValue / 1000).toFixed(0)}K SAR`, icon: 'DollarSign', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Low Stock Alerts'), value: String(lowStockCount), icon: 'AlertTriangle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Low Stock Alerts'), value: String(lowStockCount), icon: 'AlertTriangle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   const columns: Column<Part>[] = [

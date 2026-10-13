@@ -87,6 +87,14 @@ const LogoutConfirmation = lazyNamed(
   'LogoutConfirmation'
 )
 
+/** The customer-approval page. Reached from the one-time link in an SMS, so it
+ *  renders with no shell and no role check: the token in the query string is
+ *  the only credential, and the server decides whether it is good. */
+const EstimateApproval = lazyNamed(
+  () => import('@/screens/public/EstimateApproval'),
+  'EstimateApproval'
+)
+
 /** Screens that render without the app shell and without a role check —
  *  the auth chain and the terminal-state pages. */
 const PUBLIC_SCREENS: Record<string, ComponentType> = {
@@ -193,7 +201,7 @@ const CUSTOMER_APP_SCREENS: Record<string, ComponentType> = {
   'CustomerApp.Orders': lazyNamed(() => import('@/screens/customer-app/CustomerAppOrders'), 'CustomerAppOrders'),
   'CustomerApp.Marketplace': lazyNamed(() => import('@/screens/customer-app/CustomerAppMarketplace'), 'CustomerAppMarketplace'),
   'CustomerApp.Notifications': lazyNamed(() => import('@/screens/customer-app/CustomerAppNotifications'), 'CustomerAppNotifications'),
-  'CustomerApp.Insurance': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppInsurance'),
+  'CustomerApp.Insurance': lazyNamed(() => import('@/screens/customer-app/CustomerAppInsurance'), 'CustomerAppInsurance'),
   'CustomerApp.Loans': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppLoans'),
   'CustomerApp.Profile': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppProfile'),
 }
@@ -222,7 +230,7 @@ export const SCREEN_ENTRIES = composeScreens({
   'legacy:procurement-portal': asDomain(PROCUREMENT_PORTAL_SCREENS, PortalShell),
   'auth-extra': lazyBarrel(
     () => import('@/screens/domains/auth-extra'),
-    ['Register', 'SSOLogin', 'SocialLogin', 'RoleSelection', 'WorkspaceSelection', 'OrganizationSelection', 'ProfileCompletion', 'InviteAcceptance', 'Onboarding'],
+    ['Register', 'CustomerRegister', 'SSOLogin', 'SocialLogin', 'RoleSelection', 'WorkspaceSelection', 'OrganizationSelection', 'ProfileCompletion', 'InviteAcceptance', 'Onboarding'],
     { ungated: true }
   ),
   dashboard: lazyBarrel(() => import('@/screens/domains/dashboard'), [
@@ -278,6 +286,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'CRMCalendar',
     'Customers-List',
     'Customer-Reviews-Ratings',
+    'Customer-LTV-Analysis',
     // ── BLK-013 wave 2 · pack AG ──
     'Appointment-Reminders',
   ]),
@@ -290,6 +299,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Dynamic-Pricing',
     'Suppliers',
     'Automated-Reordering',
+    'Parts-Auto-Reorder',
+    'Parts-Availability',
     'Barcode-Scanner',
     'Interactive-3D-Parts',
     'Purchase-Orders',
@@ -357,6 +368,12 @@ export const SCREEN_ENTRIES = composeScreens({
     'Intelligent-Price-Optimizer',
     'Voice-Commands',
     'Voice-Command-Interface',
+    'AI-Scheduling',
+    'Smart-Assignment',
+    'Predictive-Diagnostics',
+    'Predictive-Maintenance',
+    'Smart-Parts-Recommender',
+    'Smart-Inventory-Forecasting',
   ]),
   'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), ['CallCenter', 'CallCenter.Logs']),
   admin: lazyBarrel(() => import('@/screens/domains/admin'), [
@@ -402,6 +419,7 @@ export const SCREEN_ENTRIES = composeScreens({
     () => import('@/screens/domains/portals'),
     [
       'TechnicianPortal', 'TechnicianPortal.JobDetail', 'CustomerPortal', 'CustomerPortal.Booking',
+      'CustomerPortal.Vehicles',
       'HealthCheckReport',
       'SupplierPortal', 'SupplierPortal.Orders',
       'Client-Portal-Dashboard', 'Client-Portal-Vehicles', 'Client-Portal-Appointments',
@@ -451,6 +469,7 @@ export const SCREEN_ENTRIES = composeScreens({
       'PublicPortal.CompanyStory',
       'PublicPortal.ComparePlans',
       'PublicPortal.Contact',
+      'PublicPortal.FindGarage',
       'PublicPortal.CRM',
       'PublicPortal.CustomerPortal',
       'PublicPortal.FAQ',
@@ -651,6 +670,12 @@ export function AppRoutes() {
             </RequireAccess>
           }
         />
+
+        {/* The customer-approval link target. Ungated by design — a customer
+            opening it from an SMS has no session, and `RequireAccess` would
+            bounce them to /login. The token is the credential; an absent,
+            unknown, expired or spent one renders its own honest state. */}
+        <Route path="/estimate-approval" element={<EstimateApproval />} />
 
         {/* Routes the design references but SCREEN_MAP doesn't list. */}
         <Route path="/customer-app" element={<Navigate to="/customer-app/home" replace />} />

@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { organizationApi, securityApi, type OrgTaxProfile, type SecuritySummary } from '@/data/repository'
+import { isNotFound, organizationApi, securityApi, type OrgTaxProfile, type SecuritySummary } from '@/data/repository'
 import { HALALAS_PER_SAR } from '@/screens/finance/money'
 
 const ORG_TAX_PROFILE_KEY = ['organization'] as const
@@ -20,10 +20,14 @@ const SECURITY_SUMMARY_KEY = ['security-summary'] as const
  *    own `name` field, the same accessor the tax-compliance screens use.
  *    `Language` is real — `usePreferences()`'s live setting, the same fact
  *    `UserSettings` shows. `Currency` is real too, the identical enforced
- *    fact `FinancialSettings` shows, not a per-org setting. `Timezone`
- *    ('Asia/Riyadh (UTC+3)') has no backing anywhere — no timezone column or
- *    config exists on the organization row or anywhere else in the schema —
- *    and is dropped rather than re-sourced.
+ *    fact `FinancialSettings` shows, not a per-org setting. `Timezone` was a
+ *    hard-coded 'Asia/Riyadh (UTC+3)' with no backing, and was dropped. It has
+ *    a real home now — `org_settings.timezone` (BLK-013 pack P, migration
+ *    0035), organization-wide only (`org_settings_org_only_fields_chk` keeps
+ *    it off branch rows) — and it is read and edited on
+ *    `AdvancedSettings` under Locale defaults, through `orgSettingsApi`. It is
+ *    not repeated here: this screen shows facts, and a second, read-only copy
+ *    of an editable setting would be one more place for the two to disagree.
  *  - **Notifications**: the `Email`/`SMS`/`Push Notifications` toggles had no
  *    backing — no per-channel preference table or column exists — and stay
  *    dropped, the same as `Fiscal Year Start`/`Payment Terms` were in
@@ -76,6 +80,15 @@ export function SystemSettings() {
       <GapNotice text={t('The organization name can only be read from the API. This build has none, so nothing is shown in its place.')} />
     ) : profile.isLoading ? (
       <Loading label={t('Reading organization details…')} />
+    ) : isNotFound(profile.error) ? (
+      /* `GET /organization` answered 404: no organization row for this
+       * account. A retry returns the same answer, so name the absence. The
+       * security card beside it reads a different endpoint and still loads. */
+      <EmptyState
+        icon="Building2"
+        title="Organization not set up yet"
+        description="This account has no organization record, so there is nothing to read here yet."
+      />
     ) : profile.error || !profile.data ? (
       <ErrorState title={t('Could not read organization details')} description={profile.error?.message} onRetry={() => void profile.refetch()} />
     ) : (

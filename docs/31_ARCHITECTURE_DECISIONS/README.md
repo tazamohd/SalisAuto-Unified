@@ -9,7 +9,7 @@
 
 # Architecture decisions
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 ADRs for the decisions the code actually reflects.
 

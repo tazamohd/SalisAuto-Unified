@@ -8,9 +8,9 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
-Every one of the 362 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 365 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
@@ -22,9 +22,9 @@ Every one of the 362 documents outside the numbered architecture, with its dispo
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
 | `REGENERATE` | 3 | States facts a generator now derives. Superseded by the generated document. |
 | `UPDATE` | 6 | Right destination, stale content. Rewrite against the implementation, then move. |
-| `ARCHIVE` | 15 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
+| `ARCHIVE` | 16 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
 | `DELETE_DUPLICATE` | 0 | Byte-equal or near-equal copy of a surviving document. |
-| _unclassified_ | 0 | Must be zero. |
+| _unclassified_ | 2 | Must be zero. |
 
 Already executed and still in the tree as a pointer: 1. Already moved to `99_ARCHIVE/`: see [ARCHIVE_LOG.md](../99_ARCHIVE/ARCHIVE_LOG.md).
 
@@ -367,6 +367,13 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`mermaid/user-scenarios/journey-technician.md`](../mermaid/user-scenarios/journey-technician.md) | Technician Journey | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Mermaid source; indexed from scenarios. |
 | [`mermaid/user-scenarios/README.md`](../mermaid/user-scenarios/README.md) | User Scenario Diagrams | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Mermaid source; indexed from scenarios. |
 
+### `docs/orchestration/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | **UNCLASSIFIED** | — | — |
+| [`orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | **UNCLASSIFIED** | — | — |
+
 ### `docs/project-management/agile/`
 
 | Document | Title | Action | Target | Why |
@@ -573,6 +580,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`unification/DOCUMENTATION_REVIEW_2026-09-20.md`](../unification/DOCUMENTATION_REVIEW_2026-09-20.md) | DOCUMENTATION REVIEW 2026-09-20 — every document read, summarised, contradictions listed | `ARCHIVE` | `99_ARCHIVE` | Consolidation records dated 2026-06 to 2026-09-20; historical by nature. |
 | [`unification/EXECUTION_LEDGER.md`](../unification/EXECUTION_LEDGER.md) | EXECUTION_LEDGER | `ARCHIVE` | `99_ARCHIVE` | Consolidation records dated 2026-06 to 2026-09-20; historical by nature. |
 | [`unification/FINAL_VERIFICATION.md`](../unification/FINAL_VERIFICATION.md) | FINAL_VERIFICATION | `ARCHIVE` | `99_ARCHIVE` | Consolidation records dated 2026-06 to 2026-09-20; historical by nature. |
+| [`unification/HYGIENE_RUNBOOK_2026-09-26.md`](../unification/HYGIENE_RUNBOOK_2026-09-26.md) | Hygiene batch 11 — owner runbook | `ARCHIVE` | `99_ARCHIVE` | Consolidation records dated 2026-06 to 2026-09-20; historical by nature. |
 | [`unification/MIGRATION_MAP.md`](../unification/MIGRATION_MAP.md) | MIGRATION_MAP | `ARCHIVE` | `99_ARCHIVE` | Consolidation records dated 2026-06 to 2026-09-20; historical by nature. |
 | [`unification/SOURCE_INVENTORY.md`](../unification/SOURCE_INVENTORY.md) | SOURCE_INVENTORY | `ARCHIVE` | `99_ARCHIVE` | Consolidation records dated 2026-06 to 2026-09-20; historical by nature. |
 

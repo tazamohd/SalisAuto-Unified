@@ -8,35 +8,35 @@
 
 # Documentation status
 
-**Sources as of:** 2026-09-24
+**Sources as of:** 2026-09-27
 
 ## Coverage
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 537 |
-| In the numbered architecture | 175 |
-| In the pre-existing folders (classified, not yet migrated) | 362 |
-| Machine-generated from source | 132 |
-| Authored | 392 |
-| Substantive (> 1.2 kB) | 530 |
-| Thin — placeholder or stub | 7 |
+| Documents in `docs/` | 573 |
+| In the numbered architecture | 208 |
+| In the pre-existing folders (classified, not yet migrated) | 365 |
+| Machine-generated from source | 143 |
+| Authored | 409 |
+| Substantive (> 1.2 kB) | 564 |
+| Thin — placeholder or stub | 9 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 145 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 388 relationships |
-| API reference | the route files | 801 endpoints |
-| RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 540 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 52 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 58 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 298 policies |
-| Test catalogue | the spec files | 400 suites |
-| Screen registry view | `project-control/MASTER_REGISTRY.json` | 432 screens |
-| Capability map, requirements, traceability | all of the above | 240 requirements |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 181 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 497 relationships |
+| API reference | the route files | 995 endpoints |
+| RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 555 cells |
+| Business rules | `packages/contract/src/rules/*.ts` | 56 rules |
+| State machines | `packages/contract/src/entities/*.ts` | 73 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 554 policies |
+| Test catalogue | the spec files | 486 suites |
+| Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
+| Capability map, requirements, traceability | all of the above | 278 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

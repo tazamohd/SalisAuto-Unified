@@ -9,6 +9,7 @@ Allow: /public-portal/
 Allow: /privacy-policy
 Allow: /terms-conditions
 Allow: /cookie-policy
+Allow: /find-a-garage
 Disallow: /
 
-Sitemap: https://salisauto.sa/sitemap.xml
+Sitemap: https://salisauto.app/sitemap.xml

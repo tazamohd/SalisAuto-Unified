@@ -30,9 +30,11 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   PERMS,
   ROLE_META,
+  organizationKind,
   publicCustomerRegister,
   publicCustomerResend,
   publicCustomerVerify,
+  publicGarageQuery,
   type ModuleId,
 } from '@salis/contract'
 import { badRequest } from '../http/errors'
@@ -79,6 +81,7 @@ const PUBLIC_AUTH_PATHS = [
   '/auth/2fa/verify',
   '/auth/biometric/enrol',
   '/auth/biometric/challenge',
+  '/auth/biometric/verify',
   '/auth/sso/start',
   '/auth/sso/callback',
   '/auth/providers',
@@ -90,6 +93,9 @@ const PUBLIC_AUTH_PATHS = [
   '/public/customers/register',
   '/public/customers/verify-otp',
   '/public/customers/resend-otp',
+  /* The garage directory a visitor registers from — read-only, and the only
+   * public read; `service.listGarages` says what it exposes. */
+  '/public/garages',
 ] as const
 
 /* `/auth/invite/:token` (preview) and `/auth/invite/:token/accept` are public
@@ -127,6 +133,9 @@ const registerBody = z.object({
    * column for it, so it is not stored as though it were one. */
   phone: z.string().trim().min(3).max(40).optional(),
   organizationName: z.string().trim().min(1).max(200).optional(),
+  /** What the registrant is registering: a garage unless they say otherwise.
+   *  Not a role — every kind's first user is the `owner` of its own tenant. */
+  organizationKind: organizationKind.optional(),
 })
 
 const switchRoleBody = z.object({ role: z.string().trim().min(1).max(32) })
@@ -145,11 +154,15 @@ const resetBody = z.object({
 const requestOtpBody = z.object({
   channel: z.enum(['email', 'sms']),
   destination: z.string().trim().min(3).max(254),
+  locale: z.enum(['ar', 'en']).optional(),
 })
 const verifyOtpBody = z.object({
   destination: z.string().trim().min(3).max(254),
   otp: z.string().trim().regex(/^\d{6}$/, 'A one-time code is six digits.'),
 })
+/** Re-authentication for account deletion: the password, and nothing that
+ *  could be replayed from a request log to mean anything else. */
+const deleteAccountBody = z.object({ password: z.string().min(1).max(200) })
 const revokeAllBody = z.object({ keepCurrent: z.boolean().optional(), sessionId: z.string().optional() })
 
 const updateProfileBody = z.object({
@@ -172,7 +185,7 @@ const inviteAcceptBody = z.object({
   password: z.string().min(1).max(200),
 })
 
-function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
+export function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
   const parsed = schema.safeParse(body ?? {})
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
@@ -181,7 +194,7 @@ function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
   return parsed.data
 }
 
-function facts(request: FastifyRequest): RequestFacts {
+export function facts(request: FastifyRequest): RequestFacts {
   const meta = metaOf(request)
   return { ip: meta.ip, userAgent: meta.userAgent, requestId: meta.requestId }
 }
@@ -192,7 +205,7 @@ function facts(request: FastifyRequest): RequestFacts {
  *  and would work, the dependency behind it does not. The body keeps the
  *  `{error:{code,message}}` envelope every other route uses so a client parses
  *  it the same way. */
-function unavailable(reply: FastifyReply, request: FastifyRequest, message: string) {
+export function unavailable(reply: FastifyReply, request: FastifyRequest, message: string) {
   request.log.warn({ path: request.url }, message)
   return reply.code(503).send({
     error: {
@@ -296,8 +309,14 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/auth/login', veryStrictLimit, async (request, reply) => {
     const body = parse(loginBody, request.body)
     try {
-      const { tokens, user } = await service.login(body, facts(request))
-      return sendTokens(request, reply, 200, tokens, user)
+      const result = await service.login(body, facts(request))
+      if ('mfaRequired' in result) {
+        /* 200 with no tokens: the password was right, the sign-in is not
+         * finished. The client shows the code prompt and posts the ticket to
+         * `/auth/2fa/verify`. */
+        return reply.code(200).send(result)
+      }
+      return sendTokens(request, reply, 200, result.tokens, result.user)
     } catch (error) {
       return authFailureReply(reply, request, error)
     }
@@ -306,8 +325,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/auth/register', veryStrictLimit, async (request, reply) => {
     const body = parse(registerBody, request.body)
     try {
-      const { tokens, user } = await service.register(body, facts(request))
-      return sendTokens(request, reply, 201, tokens, user)
+      const { tokens, user, organizationKind } = await service.register(body, facts(request))
+      /* The kind rides along so the client can land the new owner on the
+       * screen their kind of business exists for, without a second request. */
+      return sendTokens(request, reply, 201, tokens, user, { organizationKind })
     } catch (error) {
       if (error instanceof RegistrationRefused) {
         /* 409 for a taken address, 400 for a password the policy refuses: the
@@ -477,7 +498,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
    * in this file, not `routes/public.ts`, because they need the auth service,
    * the OTP transport and the rate limiters that are already here — and
    * because everything that opens a session or issues a credential belongs in
-   * `src/auth/**`, which is the boundary `tests/isolation-plane.test.ts`
+   * `src/auth/**`, which is the boundary `tests/isolation.test.ts ('the authentication plane does not widen anything')`
    * enforces.
    *
    * The security posture is `routes/public.ts`'s, with one deliberate
@@ -522,6 +543,20 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       return authFailureReply(reply, request, error)
     }
   })
+
+  /* The directory a visitor registers from. Read-only, no principal, and
+   * answers only the shop front (see `service.listGarages`). Rate-limited
+   * like the other public routes — a directory is browsed, not hammered — but
+   * more generously than a credential endpoint, since a map pans. */
+  app.get(
+    '/public/garages',
+    { config: { rateLimit: { max: config.LOGIN_RATE_LIMIT_PER_MINUTE * 6, timeWindow: '1 minute' } } },
+    async (request) => {
+      const query = parse(publicGarageQuery, request.query)
+      const garages = await service.listGarages(query)
+      return { garages }
+    },
+  )
 
   app.post('/public/customers/verify-otp', veryStrictLimit, async (request, reply) => {
     const body = parse(publicCustomerVerify, request.body)
@@ -579,40 +614,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     }
 
   app.post(
-    '/auth/sso/start',
-    refuse(() => providers.sso.start({ orgSlug: '', redirectUri: '' })),
-  )
-  app.post(
-    '/auth/sso/callback',
-    refuse(() => providers.sso.callback({ code: '', state: '' })),
-  )
-  app.post(
-    '/auth/biometric/enrol',
-    refuse(() => providers.webauthn.enrolOptions({ userId: '', userName: '' })),
-  )
-  app.post(
-    '/auth/biometric/challenge',
-    refuse(() => providers.webauthn.challengeOptions({ userId: '' })),
-  )
-  app.post(
     '/auth/social/:provider',
     refuse(() => providers.social.exchange({ provider: '', idToken: '' })),
   )
-  app.post('/auth/2fa/enrol', async (request, reply) =>
-    unavailable(
-      reply,
-      request,
-      'TOTP enrolment has no adapter in this build: the user record carries no enrolment store. ' +
-        'No secret was generated.',
-    ),
-  )
-  app.post('/auth/2fa/verify', async (request, reply) =>
-    unavailable(
-      reply,
-      request,
-      'TOTP verification has no adapter in this build: nothing has been enrolled, so nothing can be verified.',
-    ),
-  )
+  /* SSO, WebAuthn and TOTP are registered by `factor-routes.ts`. */
 
   /* ------------------------------------------------------- authenticated */
 
@@ -658,6 +663,28 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       })
     }
     return { ok: true }
+  })
+
+  /** Deletes the caller's own account. Like `change-password`, every session
+   *  dies on success, this one included, so the client signs itself out
+   *  after a 200. 409 for the last owner of an organization — a state the
+   *  caller can fix — rather than 403, which would read as "not allowed". */
+  app.post('/auth/delete-account', veryStrictLimit, async (request, reply) => {
+    const principal = principalOf(request)
+    const body = parse(deleteAccountBody, request.body)
+    const result = await service.deleteAccount(principal, { password: body.password }, facts(request))
+    if (!result.ok) {
+      const status = result.code === 'last_owner' ? 409 : result.code === 'gone' ? 404 : 400
+      return reply.code(status).send({
+        error: {
+          code: result.code === 'last_owner' ? 'conflict' : result.code === 'gone' ? 'not_found' : 'invalid_credentials',
+          message: result.reason,
+          field: result.code === 'invalid_credentials' ? 'password' : undefined,
+          requestId: request.id,
+        },
+      })
+    }
+    return { deleted: true, sessionsRevoked: result.sessionsRevoked, devicesRemoved: result.devicesRemoved }
   })
 
   app.post('/auth/switch-role', async (request, reply) => {
@@ -790,7 +817,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   })
 }
 
-function presentUser(user: {
+export function presentUser(user: {
   id: string
   email: string
   name: string
@@ -843,7 +870,7 @@ function entitlementsFor(role: string) {
   }
 }
 
-function authFailureReply(reply: FastifyReply, request: FastifyRequest, error: unknown) {
+export function authFailureReply(reply: FastifyReply, request: FastifyRequest, error: unknown) {
   if (error instanceof LockedOut) {
     reply.header('retry-after', String(error.retryAfterSeconds))
     return reply.code(429).send({

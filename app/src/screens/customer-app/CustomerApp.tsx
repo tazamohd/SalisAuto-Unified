@@ -5,6 +5,7 @@ import {
   AppListRow,
   AppSection,
 } from '@/components/shell/CustomerAppShell'
+import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -132,7 +133,7 @@ export function CustomerAppHome() {
           onClick={() => navigate('/customer-app/garage')}
           trailing={
             vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-blue-bright)">
+              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
                 {t('In Service')}
               </Badge>
             ) : null
@@ -170,7 +171,7 @@ export function CustomerAppGarage() {
               </p>
             </div>
             {vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-blue-bright)">
+              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
                 {t('In Service')}
               </Badge>
             ) : null}
@@ -314,74 +315,27 @@ export function CustomerAppServiceTracking() {
   )
 }
 
-// ── Wallet · Orders · Marketplace · Notifications ────────────────────────────
-// Graduated to their own files in BLK-013 (pack AH1), each on a real source:
-// `CustomerAppWallet.tsx`, `CustomerAppOrders.tsx`, `CustomerAppMarketplace.tsx`
-// and `CustomerAppNotifications.tsx`.
+// ── Wallet · Orders · Marketplace · Notifications · Insurance ────────────────
+// Graduated to their own files in BLK-013 (pack AH1) and the NS7 portal slice,
+// each on a real source: `CustomerAppWallet.tsx`, `CustomerAppOrders.tsx`,
+// `CustomerAppMarketplace.tsx`, `CustomerAppNotifications.tsx` and
+// `CustomerAppInsurance.tsx`.
 
-// ── Insurance / loans ───────────────────────────────────────────────────────
-/** Real endpoints: `GET /api/v1/insurance-policies`, `GET
- *  /api/v1/loan-contracts`. Row scope is meant to be the server's, the same
- *  way `CustomerAppVehicles` reads `vehicles` — never trimmed by identity in
- *  the browser.
+// ── Loans ───────────────────────────────────────────────────────────────────
+/** Real endpoint: `GET /api/v1/loan-contracts`. Row scope is meant to be the
+ *  server's, the same way `CustomerAppVehicles` reads `vehicles` — never
+ *  trimmed by identity in the browser.
  *
- *  **That scoping does not exist yet for these two.** Both collections are
- *  gated on the `accounting` RBAC module (F-034: "no real insurance or loans
- *  module in the RBAC matrix"), and `accounting` has no `customer` entry in
- *  `PERMS` at all — unlike `vehicles`/`appointments`/`invoices`/`jobs`/
- *  `estimates`, which `rbac.ts`'s `PORTAL_SURFACE` comment names as exactly
- *  what the customer portal is scoped to read. A customer-role session hits
- *  a 403 here today, which is why `ErrorState` (not a fabricated policy) is
- *  what a real customer sees until the matrix carries a module — or a
- *  `customerId`-scoped grant — for these two. No `customerId` is filtered
- *  client-side either: `SessionUser` carries no customer-record id to filter
- *  by, and row scoping belongs on the server, not invented here. */
-export function CustomerAppInsurance() {
-  const { t } = usePreferences()
-  const { data: policies = [], isLoading, isError, error, refetch } = useCollection('insurancePolicies')
-
-  if (isLoading) return <Loading label="Loading..." />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
-
-  if (policies.length === 0) {
-    return (
-      <>
-        <AppSection title={t('Insurance')} />
-        <EmptyState
-          icon="Shield"
-          title={t('No active policy')}
-          description={t('Insurance cover for your vehicles appears here once a policy is on file.')}
-        />
-      </>
-    )
-  }
-
-  const policy = policies.find((p) => p.status === 'active') ?? policies[0]
-
-  return (
-    <>
-      <AppSection title={t('Insurance')} />
-      <AppHeroCard icon="Shield" label={t('Active Policy')} value={policy.insurer}>
-        <p className="mt-1 text-xs opacity-90">
-          {t('Expires')} · {policy.end}
-        </p>
-      </AppHeroCard>
-      <AppListRow icon="Car" title={policy.vehicleLabel} subtitle={policy.policyNumber} />
-      {/* No "Policy Documents" or "File a Claim" row. Both navigated to this
-        * same route, so both did nothing, and neither has a destination to be
-        * pointed at: `insurance` grants `customer` the empty string — no access
-        * at all — and `POST /insurance-claims` requires `insurance:c`, held by
-        * owner, manager and accountant. Filing from here would need the matrix
-        * to carry a customer grant (or a `customerId`-scoped one) first, which
-        * is a permissions decision, not a routing fix. No document store or
-        * download endpoint exists for a policy either. */}
-      <AppNote>
-        {t('Claims are filed by the workshop or your insurer, not from this app. Policy documents are not held here.')}
-      </AppNote>
-    </>
-  )
-}
-
+ *  **That scoping does not exist yet.** The collection is gated on the
+ *  `accounting` RBAC module, which has no `customer` entry in `PERMS` at all —
+ *  unlike `vehicles`/`appointments`/`invoices`/`jobs`/`estimates`, which
+ *  `rbac.ts`'s `PORTAL_SURFACE` comment names as exactly what the customer
+ *  portal is scoped to read. A customer-role session hits a 403 here today,
+ *  which is why `ErrorState` (not a fabricated contract) is what a real
+ *  customer sees until the matrix carries a module — or a `customerId`-scoped
+ *  grant — for loans. No `customerId` is filtered client-side either:
+ *  `SessionUser` carries no customer-record id to filter by, and row scoping
+ *  belongs on the server, not invented here. */
 export function CustomerAppLoans() {
   const { t } = usePreferences()
   const { data: contracts = [], isLoading, isError, error, refetch } = useCollection('loanContracts')
@@ -465,6 +419,10 @@ export function CustomerAppProfile() {
           navigate('/login', { replace: true })
         }}
       />
+
+      <div className="mt-4">
+        <DeleteAccountSection compact />
+      </div>
     </>
   )
 }

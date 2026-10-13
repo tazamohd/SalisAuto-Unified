@@ -19,8 +19,10 @@ import {
   roleMeta,
 } from '@/data/rbac'
 import type { Action, NavGroup, Role, RoleId } from '@/data/types'
+import { isOrganizationKind, type OrganizationKind } from '@/data/organization-kinds'
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
+import { disablePush } from '@/lib/push'
 import { withRefreshLock } from './refresh-lock'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 import {
@@ -131,15 +133,26 @@ export type RegisterInput = {
   password: string
   phone?: string
   organizationName?: string
+  /** What is being registered — garage, fleet operator, insurance company,
+   *  spare parts store or supplier. Omitted means garage. Not a role: every
+   *  kind's first account is the `owner` of its own tenant. */
+  organizationKind?: OrganizationKind
 }
 
 export type RegisterResult =
-  | { ok: true; role: RoleId }
+  | { ok: true; role: RoleId; organizationKind: OrganizationKind }
   | { ok: false; message: string; field?: string }
 
 export type SwitchRoleResult = { ok: true; role: RoleId } | { ok: false; message: string }
 
 export type UpdateProfileResult = { ok: true } | { ok: false; message: string }
+
+/** `POST /auth/delete-account`. `reason` names the two refusals the screen
+ *  words itself (so they are translated): a wrong password, and being the
+ *  organization's last owner. Anything else carries the server's message. */
+export type DeleteAccountResult =
+  | { ok: true }
+  | { ok: false; message: string; reason?: 'password' | 'last_owner' }
 
 export type ChangePasswordResult =
   | { ok: true }
@@ -192,6 +205,10 @@ interface SessionValue {
    *  as `revokeAllDevices` ending its own session when the current device is
    *  among those revoked. */
   changePassword: (currentPassword: string, newPassword: string) => Promise<ChangePasswordResult>
+  /** Delete the signed-in account, confirmed with its password. On success
+   *  the server has already revoked every session, so this signs out locally
+   *  too. Demo builds have no account to delete and say so. */
+  deleteAccount: (password: string) => Promise<DeleteAccountResult>
   /** Create an account from scratch and sign in as it. */
   register: (input: RegisterInput) => Promise<RegisterResult>
   /** Live mode. The role in the success case comes from the server's response,
@@ -452,6 +469,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     if (LIVE) {
+      /* Take this phone off the push registry while the access token that
+       * authorises it still exists — a shared workshop device must stop
+       * receiving the previous user's alerts. Fire and forget, like logout. */
+      void disablePush({ apiUrl: API_URL, accessToken: accessTokenRef.current })
       const refreshToken = readStored(REFRESH_KEY)
       const cookieSession = readStored(REFRESH_MODE_KEY) === 'cookie'
       if (refreshToken || cookieSession) {
@@ -580,6 +601,37 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [clearSession],
   )
 
+  const deleteAccount = useCallback(
+    async (password: string): Promise<DeleteAccountResult> => {
+      if (!LIVE) return { ok: false, message: 'This demo has no account to delete.' }
+      if (!accessTokenRef.current) return { ok: false, message: 'You are not signed in.' }
+      const result = await authFetch('/delete-account', {
+        method: 'POST',
+        body: JSON.stringify({ password }),
+        token: accessTokenRef.current,
+      })
+      if (!result.ok) {
+        const body = result.body as { error?: { field?: string } } | null
+        return {
+          ok: false,
+          message:
+            result.status === 0
+              ? 'The server could not be reached.'
+              : errorMessage(result.body, 'Your account could not be deleted.'),
+          reason:
+            body?.error?.field === 'password' ? 'password' : result.status === 409 ? 'last_owner' : undefined,
+        }
+      }
+      /* The server removed this device's push registration with the account;
+       * this stops the platform delivering to it and forgets the token. No
+       * access token is passed — there is no server row left to delete. */
+      void disablePush({ apiUrl: API_URL, accessToken: null })
+      clearSession('anonymous')
+      return { ok: true }
+    },
+    [clearSession],
+  )
+
   const register = useCallback(
     async (input: RegisterInput): Promise<RegisterResult> => {
       if (!LIVE) {
@@ -587,6 +639,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           name: input.name,
           email: input.email,
           organizationName: input.organizationName,
+          organizationKind: input.organizationKind,
         })
         if (!outcome.ok) return { ok: false, message: outcome.message, field: outcome.field }
         /* Signed in immediately, as the live path does: an account created by a
@@ -598,7 +651,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setDemoRole(outcome.account.role)
         setDemoBaseRole(outcome.account.role)
         setDemoSignedIn(true)
-        return { ok: true, role: outcome.account.role }
+        return {
+          ok: true,
+          role: outcome.account.role,
+          organizationKind: outcome.account.organizationKind ?? 'garage',
+        }
       }
 
       const result = await authFetch('/register', {
@@ -616,9 +673,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           field: body?.error?.field,
         }
       }
-      const tokens = result.body as TokenResponse
+      const tokens = result.body as TokenResponse & { organizationKind?: unknown }
       adopt(tokens)
-      return { ok: true, role: isRoleId(tokens.user?.role) ? tokens.user.role : REGISTERED_ROLE }
+      /* The server echoes the kind it stored (`POST /auth/register`), which is
+       * the one the form sent or `garage`; it is read back rather than assumed
+       * so the landing screen follows what was actually recorded. */
+      const echoed = tokens.organizationKind
+      return {
+        ok: true,
+        role: isRoleId(tokens.user?.role) ? tokens.user.role : REGISTERED_ROLE,
+        organizationKind: isOrganizationKind(echoed) ? echoed : (input.organizationKind ?? 'garage'),
+      }
     },
     [adopt],
   )
@@ -688,6 +753,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       switchRole,
       updateProfile,
       changePassword,
+      deleteAccount,
       register,
       signInWithPassword,
       signOut,
@@ -708,6 +774,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     switchRole,
     updateProfile,
     changePassword,
+    deleteAccount,
     register,
     rtl,
     signedIn,

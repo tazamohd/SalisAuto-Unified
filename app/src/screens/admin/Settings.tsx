@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, Loading, PermissionDenied, ReadOnlyNotice } fro
 import { useToast } from '@/components/ui/Toast'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { OrganizationProfileSection } from './OrganizationProfile'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
@@ -253,14 +254,14 @@ export function Settings() {
       <Card className="p-6">
         <EmptyState
           icon="Settings"
-          title={t('Settings has no data source yet')}
+          title={t('Settings needs the API')}
           description={t(
-            'Workshop profile, notification preferences and billing plan have no collection this API serves. Nothing is shown here rather than invented settings.',
+            'This build has no API configured, so the workshop profile, notification preferences and plan cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings.',
           )}
         />
         <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
           <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-          {t('Connect the API — no data source yet:')}{' '}
+          {t('Served by the API at:')}{' '}
           <span dir="ltr" translate="no" className="font-mono text-body">org-settings</span>
         </p>
       </Card>,
@@ -351,6 +352,8 @@ export function Settings() {
         canEdit={writable}
         onSave={onSave}
       />
+
+      <OrganizationProfileSection />
     </>,
   )
 }

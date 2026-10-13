@@ -13,7 +13,7 @@
 
 # PRINCE2 register views
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 ## How PRINCE2 is applied here
 
@@ -38,7 +38,7 @@ PRINCE2 asks for a risk register, an issue register, a quality register and a le
 | R-01 | Divergent git histories between the cloud session and the local clone | occurred | high | mitigated | 01 | Five commits of screen work (registries, parts network, accounting, CRM, customer app) existed only in the cloud container and were never on GitHub. A reset to the pushed branch silently rewound the w |
 | R-02 | This environment cannot push to the remote | occurred | medium | open | 01 | The sandbox proxy returns 403 on push; fetch works. Every handover therefore needs a patch file and a manual push, which is slow and loses commit authorship. |
 | R-03 | Three GitHub PATs were pasted in chat | occurred | high | mitigated | 06 | Tokens appear in the transcript and possibly in provider logs. At least one was auto-revoked by GitHub secret scanning; the others are unconfirmed. |
-| R-04 | The repository is public | certain | high | open | 01 | It carries the design bundle, 235 production screenshots, the RBAC matrix, the API contract and now the full execution plan — a detailed map of a commercial product's internals. Re-checked against the |
+| R-04 | The repository is public | occurred | high | mitigated | 01 | Was public with the design bundle, production screenshots, RBAC matrix, API contract and the full execution plan — a detailed map of a commercial product's internals. Re-checked against the GitHub API |
 | R-05 | Shared-file contention across ten concurrent product agents | likely | high | open | 01 | routes/index.tsx, repository.ts, rbac.ts and the migrations are touched by every agent. Simultaneous edits are the specific failure that turns an 8-week parallel build back into a 25-week serial one. |
 | R-06 | The design bundle violates its own brand rules | occurred | low | open | 04 | Dashboard.dc.html uses #06B6D4 (teal) in two gradients, which handoff/README.md §7 forbids. The port reproduced it faithfully, so the violation is now in Dashboard.tsx:73 and :398. |
 | R-07 | Estimates assume no rework | likely | medium | open | 01 | 265 engineer-days assumes each capability is built once. Backend contract changes after W1 would force rework across W2's ten agents simultaneously. |
@@ -98,14 +98,14 @@ _9 further findings in `project-control/FINDINGS.json`._
 
 | Quality criterion | Method | Result |
 | --- | --- | --- |
-| Every capability renders | Registry build + e2e | 432 of 432 |
-| Content asserted, not just routed | e2e content assertions | 432 of 432 |
+| Every capability renders | Registry build + e2e | 435 of 435 |
+| Content asserted, not just routed | e2e content assertions | 435 of 435 |
 | Golden paths pass | Playwright | 23 of 23 |
 | Permission matrix enforced server-side | `server/tests/authz-matrix.test.ts` | suite present |
 | Frontend and server matrices identical | `server/tests/rbac-parity.test.ts` | suite present |
 | Tenant isolation | `server/tests/isolation.test.ts` + RLS | suite present |
 | Segregation of duties enforced | `server/tests/authz-sod.test.ts` | suite present |
 | Accessibility contrast ratchet | `app/e2e/a11y.spec.ts` + `BASELINE.json` | ratcheted |
-| Arabic and RTL | Registry verification | 404 verified, 0 hazards |
+| Arabic and RTL | Registry verification | 407 verified, 0 hazards |
 
 **Present is not passing.** The rows that say "suite present" mean the suite exists and was catalogued by reading it. Whether it passes is a dated statement made only after a run — see the test catalogue.

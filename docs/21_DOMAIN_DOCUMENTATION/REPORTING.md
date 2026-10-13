@@ -12,11 +12,11 @@
 
 # Domain — Reporting and analytics
 
-**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 11 screens, 0 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 17 screens, 4 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
 
 
 ## Actors
@@ -44,7 +44,12 @@ _No entity is owned exclusively by this domain._
 
 ## API surface
 
-_No API endpoints. This domain is presentation-only._
+| Method | Path | Permission | Kind | Idempotent | Tests |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/bi/reports/heatmap` | execreports:v | explicit | — | 1 |
+| GET | `/api/v1/bi/reports/kpis` | execreports:v | explicit | — | 1 |
+| GET | `/api/v1/bi/reports/overview` | execreports:v | explicit | — | 1 |
+| GET | `/api/v1/bi/reports/profit` | execreports:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -69,17 +74,23 @@ _No lifecycle in the contract belongs to this domain._
 | D-ReportsAnalytics | `/reports-analytics` | app | yes | yes | yes | yes | verified | yes |
 | D-SalesReports | `/sales-reports` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopReports | `/workshop-reports` | app | yes | yes | yes | yes | verified | yes |
+| F-129 | `/business-intelligence` | app | yes | yes | yes | yes | verified | yes |
+| F-130 | `/business-intelligence-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-131 | `/business-heatmaps` | app | yes | yes | yes | yes | verified | yes |
+| F-132 | `/profit-analysis` | app | yes | yes | yes | yes | verified | yes |
+| F-133 | `/kpi-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-192 | `/multi-location-dashboard` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-_None identified by the generated checks. That is not the same as none existing — the checks look for absent tests, absent states, unguarded lifecycles and unenforced integrity, and cannot see a rule that was never written down._
+- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | — |
+| Endpoints and guards | `server/src/routes/bi-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

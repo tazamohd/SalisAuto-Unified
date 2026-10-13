@@ -1,0 +1,25 @@
+{
+  "_comment": "The physical machines. 'agents' lists which subscription ids (from agents.json) run on this device — each subscription on ONE device so two machines never drain one plan's limit at once. 'id' must match FLEET_DEVICE on that machine (run.ps1 sets it).",
+  "devices": [
+    {
+      "id": "HP",
+      "label": "HP laptop",
+      "os": "windows",
+      "maxConcurrent": 6,
+      "agents": ["glm", "minimax", "opencode", "gemini", "hermes", "kimi"],
+      "_agentsParked": ["byteplus"],
+      "_parkNote": "byteplus model 'ark-code-latest' rejected (UnsupportedModel) - parked until the real coding-plan model id is set. glm+minimax run via the claude harness (on both laptops); opencode+gemini via their native CLIs (HP only unless installed on Dell). maxConcurrent 6 + maxPerAgent 2 = up to 4 distinct lanes in parallel here.",
+      "reviewers": ["claude"]
+    },
+    {
+      "id": "DELL",
+      "label": "Dell laptop",
+      "os": "windows",
+      "maxConcurrent": 6,
+      "agents": ["minimax", "glm", "manus", "opencode", "gemini", "kimi", "hermes"],
+      "_agentsParked": ["commandcode"],
+      "_parkNote": "Now mirrors HP's lane set plus manus. glm+minimax run via the claude harness (keys in .env.fleet, already proven here). opencode/gemini/kimi/hermes are NATIVE CLIs — they must be INSTALLED and signed in on the Dell or those lanes ENOENT. Note the per-agent cap is global across both machines, so a shared subscription (glm/minimax/opencode/gemini/kimi/hermes) runs at most maxPerAgent tasks total across HP+Dell combined; manus is Dell-exclusive. commandcode parked (400 'Invalid input at messages.1.role'). maxConcurrent 6 (max mode raises it to 12).",
+      "reviewers": ["codex"]
+    }
+  ]
+}

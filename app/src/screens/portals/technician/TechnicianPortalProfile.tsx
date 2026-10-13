@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -54,6 +54,15 @@ export function TechnicianPortalProfile() {
   })
   const recent = useCollection('timeClockEntries', { sort: 'clockInAt:desc', pageSize: 7 })
 
+  /* An answered read with no punches: this technician has not clocked a
+   * shift yet, which is worth saying with where to do it. */
+  const noAttendance = (
+    <EmptyState
+      icon="CalendarCheck"
+      title="No time entries recorded"
+      description="Your recent shifts appear here once you clock in on the Time Clock."
+    />
+  )
   const fields = identityFields({ userName, roleLabel, email: user?.email ?? null }, me.data, t)
   const form = (
     <ContactForm
@@ -97,7 +106,13 @@ export function TechnicianPortalProfile() {
           ))}
         </MobileCard>
         {form}
-        <AttendanceStrip rows={recent.data ?? []} loading={recent.isLoading} />
+        <AttendanceStrip
+          rows={recent.data ?? []}
+          loading={recent.isLoading}
+          error={recent.isError}
+          onRetry={() => void recent.refetch()}
+          empty={noAttendance}
+        />
         <CertificationsNote title="Work Details & Certifications" />
       </div>
     )
@@ -110,7 +125,13 @@ export function TechnicianPortalProfile() {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <IdentityCard title={t('Personal')} fields={fields} />
         {form}
-        <AttendanceStrip rows={recent.data ?? []} loading={recent.isLoading} />
+        <AttendanceStrip
+          rows={recent.data ?? []}
+          loading={recent.isLoading}
+          error={recent.isError}
+          onRetry={() => void recent.refetch()}
+          empty={noAttendance}
+        />
         <CertificationsNote title="Work Details & Certifications" />
       </div>
     </div>

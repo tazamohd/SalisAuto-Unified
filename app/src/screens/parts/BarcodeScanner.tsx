@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Money, parseSar } from '@/components/ui/Money'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -93,6 +93,17 @@ export function BarcodeScanner() {
         <Loading label="Loading parts..." />
       ) : parts.error ? (
         <ErrorState description={parts.error.message} onRetry={() => void parts.refetch()} />
+      ) : (parts.data ?? []).length === 0 ? (
+        /* No part at all on record: every code would miss, so say why up
+         * front instead of answering each lookup with "no part carries this
+         * code". */
+        <Card className="p-4">
+          <EmptyState
+            icon="PackageSearch"
+            title="No parts in inventory yet"
+            description="Codes are matched against part numbers, so nothing can be found until parts are added to inventory."
+          />
+        </Card>
       ) : looked === null ? null : match ? (
         <PartMatch part={match} />
       ) : (

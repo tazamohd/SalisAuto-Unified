@@ -16,7 +16,7 @@
  *        the code. CN (credit notes, S3-T4) is allocated at draft creation,
  *        as INV is, so a cancelled draft leaves a gap in the CN series;
  *        Batch 6 may move allocation to issue if ZATCA requires it.
- *    EST-, PO-, REQ-, INS-CLM-, NWM-, NRQ-, NQT-, NOR-NNNN   never reset: the
+ *    EST-, PO-, REQ-, INS-CLM-, NWM-, NRQ-, NQT-, NOR-, BUD-NNNN   never reset: the
  *        format carries no year, and adding one would change visible codes.
  *    NNNN is zero-padded to four digits and widens naturally past 9999.
  *
@@ -58,8 +58,34 @@
  *                    postJournalEntry's lock) → the JE sequence row;
  *    refund      the same order as issue;
  *    cancel      the credit_note row only.
- *  A credit note does not touch the INV-CHAIN row: its place in the ZATCA
- *  chain is Batch 6's decision.
+ *
+ *  ZATCA Phase 2 (`drizzle/0047`) keeps the same order:
+ *    invoice issue   invoice (read at the version it was loaded) → INV-CHAIN
+ *                      → zatca_submissions insert → chart_of_accounts → JE;
+ *    credit issue    invoice FOR UPDATE → credit_note FOR UPDATE → INV-CHAIN
+ *                      (an onboarded org's notes are chained) → submissions
+ *                      insert → chart_of_accounts → JE;
+ *    queue apply     zatca_submissions FOR UPDATE, then the document:
+ *                      invoice FOR UPDATE; or invoice → credit_note FOR
+ *                      UPDATE (the invoice first, as the issue and refund
+ *                      routes take them — a standard note's deferred effects
+ *                      move the invoice); or debit_note → credit_note FOR
+ *                      UPDATE for a debit-note reversal; or the debit_note
+ *                      alone (it never touches its invoice) →
+ *                      chart_of_accounts → JE. It
+ *                      never takes INV-CHAIN, and an issue only inserts a new
+ *                      submission row, so issue and apply cannot cycle.
+ *    debit issue     invoice FOR UPDATE → debit_note FOR UPDATE → INV-CHAIN
+ *                      → submissions insert → chart_of_accounts → JE;
+ *    reversal issue  debit_note FOR UPDATE → credit_note FOR UPDATE (the
+ *                      invoice is read for buyer data, never locked) →
+ *                      INV-CHAIN → submissions insert → chart_of_accounts → JE;
+ *    reversal refund debit_note FOR UPDATE → credit_note FOR UPDATE →
+ *                      chart_of_accounts → JE;
+ *    queue lease     the zatca_submissions row alone, released before the
+ *                      network call — no lock is held across Fatoora.
+ *  An issue inserts its submission row (a fresh key) and never locks an
+ *  existing one, so issue and apply cannot wait on each other in a cycle.
  */
 import { and, eq, sql } from 'drizzle-orm'
 import { documentSequences } from './schema'
@@ -71,11 +97,19 @@ export type SequencePrefix =
   | 'INV'
   | 'RCP'
   | 'CN'
+  | 'DN'
   | 'JE'
   | 'EST'
   | 'REQ'
   | 'PO'
   | 'INS-CLM'
+  /* ── NS7 insurance cases ── INS-INC-NNNN, INS-RAA-NNNN, INS-SUP-NNNN —
+   * incident numbers, repair authorisations and claim supplements, allocated
+   * at creation like every other generated document here. Never reset. */
+  | 'INS-INC'
+  | 'INS-RAA'
+  | 'INS-SUP'
+  /* ── end NS7 ── */
   | 'NWM'
   | 'NRQ'
   | 'NQT'
@@ -89,6 +123,9 @@ export type SequencePrefix =
    * INV and CN. A voided draft keeps its number (a gap, never a reuse). */
   | 'BILL'
   /* ── end pack S ── */
+  /* Budgets, BUD-NNNN, never reset (drizzle/0074). Was `count(*) + 1`, which
+   * concurrent creates raced into budgets_org_code_idx. */
+  | 'BUD'
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'
@@ -125,18 +162,26 @@ export async function nextDocumentCode(
 }
 
 /** Locks the org's invoice hash-chain head and returns the previous hash — the
- *  hash_self of the org's last issued invoice, or null for an empty chain.
+ *  hash_self of the org's last chained document, or null for an empty chain —
+ *  and the ICV the document being chained now takes.
  *
- *  `orgId` is the invoice's own org. For every staff scope RLS's WITH CHECK
+ *  `orgId` is the document's own org. For every staff scope RLS's WITH CHECK
  *  pins it to `app_org()` anyway, so it cannot reach another tenant's chain;
  *  it matters only for the platform scope, where a superadmin issuing another
  *  org's invoice must extend *that* org's chain, not their own.
  *
  *  `chain_hash` is not in the SET list, so RETURNING yields the head as it was
- *  before this statement. The upsert's row lock is held to commit: a
- *  concurrent issuer in the same org waits here, then reads the hash this
- *  transaction wrote — which is what makes the chain linear. */
-export async function lockInvoiceChain(tx: Tx, orgId: string): Promise<string | null> {
+ *  before this statement, while `last_value` comes back already incremented:
+ *  it is the chain's length including this document, which is exactly ZATCA's
+ *  invoice counter value (KSA-16) for it. The upsert's row lock is held to
+ *  commit: a concurrent issuer in the same org waits here, then reads the
+ *  hash and count this transaction wrote — which is what makes the chain
+ *  linear and the ICVs gapless (a rollback returns both).
+ *
+ *  Phase 2 (`drizzle/0047`) chains credit notes through the same head for an
+ *  onboarded org; the lock order stays document row(s) → INV-CHAIN →
+ *  chart_of_accounts → JE sequence. */
+export async function lockChain(tx: Tx, orgId: string): Promise<{ previousHash: string | null; icv: number }> {
   const [row] = await tx
     .insert(documentSequences)
     .values({ orgId, docType: INVOICE_CHAIN, period: 0, lastValue: 1, chainHash: null })
@@ -144,9 +189,14 @@ export async function lockInvoiceChain(tx: Tx, orgId: string): Promise<string | 
       target: [documentSequences.orgId, documentSequences.docType, documentSequences.period],
       set: { lastValue: sql`${documentSequences.lastValue} + 1`, updatedAt: sql`now()` },
     })
-    .returning({ hash: documentSequences.chainHash })
+    .returning({ hash: documentSequences.chainHash, icv: documentSequences.lastValue })
   if (!row) throw new Error('document_sequences: the invoice chain head could not be locked')
-  return row.hash ?? null
+  return { previousHash: row.hash ?? null, icv: Number(row.icv) }
+}
+
+/** `lockChain`, for a caller that needs only the previous hash. */
+export async function lockInvoiceChain(tx: Tx, orgId: string): Promise<string | null> {
+  return (await lockChain(tx, orgId)).previousHash
 }
 
 /** Moves the org's chain head to `hash`. Must follow `lockInvoiceChain` in the

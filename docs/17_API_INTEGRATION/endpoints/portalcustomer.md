@@ -10,13 +10,13 @@
 
 # API — portalcustomer
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 4 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 4 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | token | — | — | 1 | `server/src/routes/chat.ts` |
-| GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | token | — | — | — | `server/src/routes/chat.ts` |
+| GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | token | — | — | 1 | `server/src/routes/chat.ts` |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | token | — | — | 1 | `server/src/routes/loyalty.ts` |
 
 ## Query contract for generated collection routes

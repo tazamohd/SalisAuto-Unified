@@ -8,7 +8,7 @@
 
 # WORKSHOP ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24 · 12 tables
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 12 tables
 
 ### WORKSHOP
 
@@ -26,14 +26,14 @@ erDiagram
     varchar customer_name
     varchar vehicle_id FK
     varchar vehicle_label
+    varchar vehicle_brand
+    varchar vehicle_series
+    varchar vehicle_model
+    integer vehicle_year
+    integer odometer_km
     varchar service
     varchar status
     varchar stage
-    varchar priority
-    varchar assigned_tech_id FK
-    text complaint
-    varchar qc_passed_by
-    varchar appointment_id FK
   }
   appointments {
     varchar id PK
@@ -45,11 +45,11 @@ erDiagram
     varchar customer_name
     varchar vehicle_id FK
     varchar vehicle_label
-    varchar plate
-    varchar service_label
-    varchar bay
-    varchar technician_id FK
-    varchar technician_name
+    varchar vehicle_brand
+    varchar vehicle_series
+    varchar vehicle_model
+    integer vehicle_year
+    varchar vin
   }
   estimates {
     varchar id PK

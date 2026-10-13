@@ -8,6 +8,8 @@ import { appRow } from './common'
 
 export const invoiceStatus = z.enum([
   'draft',
+  'pending_clearance',
+  'rejected',
   'unpaid',
   'partial',
   'paid',
@@ -39,16 +41,36 @@ export type InvoiceStatus = z.infer<typeof invoiceStatus>
  *    is credited, partly or fully: its credit becomes refundable on the credit
  *    note, and `creditedHalalas` shows the reversal.
  *
- *  ZATCA Phase 2 (Batch 6) will add `pending_clearance`, `cleared`, `reported`
- *  and `rejected`. Issue will then move draft to pending_clearance, and the
- *  clearance or reporting response will move it to cleared or reported (from
- *  which payments apply) or to rejected. That ZATCA `rejected` is a submission
- *  failure to be corrected and resubmitted; it is not a customer refusal and
- *  must not inherit terminal semantics by analogy with the estimate's
- *  `rejected`. Adding those enum members makes this Record fail to compile
- *  until their edges are declared here, which is intended. */
+ *  ZATCA Phase 2 (`docs/26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md` §8) joins
+ *  the authority into this table where it gates money:
+ *
+ *  - draft to pending_clearance is issue for a **standard** (B2B) document
+ *    of an onboarded org: the invoice is signed and chained, but it is not a
+ *    tax invoice until ZATCA clears it, so it takes no payment, carries no QR
+ *    on the wire and posts nothing to the ledger yet.
+ *  - pending_clearance to unpaid is the clearance response (the ledger
+ *    posting happens then); pending_clearance to rejected is a clearance
+ *    refusal. A transport failure is neither: the invoice stays pending and
+ *    the durable queue retries it.
+ *  - rejected to cancelled voids it. A rejected invoice is a submission
+ *    failure, not a customer's refusal, and it is not final: it is cancelled
+ *    (it never reached the ledger) and the corrected supply is invoiced anew,
+ *    under the next ICV — resubmitting the identical signed document would
+ *    only be refused again.
+ *  - a **simplified** (B2C) document is shareable at the point of sale and
+ *    reported within 24 hours, so its issue is draft to unpaid, as before;
+ *    its reporting runs on `zatcaStatus`, which payments do not wait for.
+ *
+ *  `cleared` and `reported` are facts about the authority, not about money,
+ *  so they live on `zatcaStatus` (`INVOICE_ZATCA_TRANSITIONS`), declared
+ *  here beside this table and enforced by the same `checkTransition`. A
+ *  cleared invoice is `unpaid` + `zatcaStatus = cleared`: putting `cleared`
+ *  in this column would have to be un-set by the first payment, and a B2C
+ *  invoice paid before it is reported could never record that it was. */
 export const INVOICE_STATUS_TRANSITIONS: Readonly<Record<InvoiceStatus, readonly InvoiceStatus[]>> = {
-  draft: ['unpaid', 'cancelled'],
+  draft: ['unpaid', 'pending_clearance', 'cancelled'],
+  pending_clearance: ['unpaid', 'rejected'],
+  rejected: ['cancelled'],
   unpaid: ['partial', 'paid', 'overdue', 'credited'],
   partial: ['paid', 'overdue', 'credited'],
   overdue: ['partial', 'paid', 'credited'],
@@ -56,6 +78,43 @@ export const INVOICE_STATUS_TRANSITIONS: Readonly<Record<InvoiceStatus, readonly
   cancelled: [],
   credited: [],
 }
+
+/** Where a signed document stands with the authority (`invoices.zatca_status`
+ *  and `credit_notes.zatca_status`). Null on a document issued without a
+ *  Phase-2 CSID (not onboarded: Phase-1 QR only). */
+export const zatcaStatus = z.enum(['pending_clearance', 'cleared', 'pending_reporting', 'reported', 'rejected'])
+export type ZatcaStatus = z.infer<typeof zatcaStatus>
+
+/** Clearance and reporting outcomes are final: a cleared or reported document
+ *  is the authority's record, and a rejected one is corrected by a new
+ *  document, never by re-deciding this one. A transport failure is not a
+ *  transition — the queue retries from the pending state. pending_clearance
+ *  to reported is the one cross-over: when the authority switches clearance
+ *  off (Fatoora answers 303), a standard document is reported instead. */
+export const INVOICE_ZATCA_TRANSITIONS: Readonly<Record<ZatcaStatus, readonly ZatcaStatus[]>> = {
+  pending_clearance: ['cleared', 'reported', 'rejected'],
+  pending_reporting: ['reported', 'rejected'],
+  cleared: [],
+  reported: [],
+  rejected: [],
+}
+
+/** A ZATCA document profile: standard (B2B, cleared) or simplified (B2C,
+ *  reported). A buyer VAT number makes an invoice standard. */
+export const zatcaProfile = z.enum(['standard', 'simplified'])
+export type ZatcaProfileId = z.infer<typeof zatcaProfile>
+
+/** The buyer's national address — required on a standard (B2B) document. */
+export const buyerAddress = z.object({
+  street: nonEmpty.max(200),
+  buildingNumber: z.string().regex(/^\d{4}$/, 'a building number is four digits'),
+  district: nonEmpty.max(120),
+  city: nonEmpty.max(120),
+  postalCode: z.string().regex(/^\d{5}$/, 'a postal code is five digits'),
+  country: z.string().regex(/^[A-Z]{2}$/).default('SA'),
+  additionalNumber: z.string().regex(/^\d{4}$/).nullable().optional(),
+})
+export type BuyerAddress = z.infer<typeof buyerAddress>
 
 export const invoiceLineKind = z.enum(['part', 'labour', 'fee'])
 
@@ -81,6 +140,7 @@ export const invoiceCreate = z.object({
   lines: z.array(invoiceLineCreate).min(1).max(500),
   discountHalalas: halalas.default(0),
   buyerVatNumber: vatNumber.optional(),
+  buyerAddress: buyerAddress.optional(),
   notes: z.string().max(2000).optional(),
 })
 
@@ -120,6 +180,14 @@ export const invoiceRow = appRow({
    *  null for an invoice with neither behind it: a parts sale, a fee. */
   jobCardId: ulid.nullable(),
   estimateId: ulid.nullable(),
+  /** ZATCA Phase 2: where the signed document stands with the authority, its
+   *  profile, UUID and chain position. All null for a Phase-1 invoice. The
+   *  QR above is null while a standard invoice awaits clearance or was
+   *  rejected — it is not shareable until cleared. */
+  zatcaStatus: zatcaStatus.nullable().optional(),
+  zatcaProfile: zatcaProfile.nullable().optional(),
+  zatcaUuid: z.string().nullable().optional(),
+  icv: z.number().int().nullable().optional(),
 })
 
 export type InvoiceRow = z.infer<typeof invoiceRow>

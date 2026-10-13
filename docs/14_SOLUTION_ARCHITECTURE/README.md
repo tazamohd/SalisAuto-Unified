@@ -9,7 +9,7 @@
 
 # Solution architecture
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 Master architecture, principles, constraints, risks — current versus target.
 

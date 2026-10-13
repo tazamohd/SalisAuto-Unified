@@ -1,48 +1,51 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-03",
   "totals": {
-    "capabilities": 432,
-    "product": 373,
+    "capabilities": 435,
+    "product": 376,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 432,
+    "rendered": 435,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
-    "mockOnly": 1,
-    "noBackend": 42,
-    "dataBacked": 260,
-    "e2eCovered": 432,
-    "contentAsserted": 432,
+    "mockOnly": 0,
+    "noBackend": 4,
+    "dataBacked": 302,
+    "e2eCovered": 435,
+    "contentAsserted": 435,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 287,
-    "hasErrorState": 261,
-    "hasEmptyState": 314,
-    "tabletVerified": 432,
-    "arabicVerified": 404,
+    "hasLoadingState": 306,
+    "hasErrorState": 300,
+    "hasEmptyState": 310,
+    "hasSuccessState": 80,
+    "axeSwept": 435,
+    "successStateOwed": 0,
+    "tabletVerified": 435,
+    "arabicVerified": 407,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 54,
-    "crudRead": 210,
-    "crudUpdate": 52,
-    "crudDelete": 38,
+    "crudCreate": 63,
+    "crudRead": 220,
+    "crudUpdate": 63,
+    "crudDelete": 40,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 24
+    "productionReady": 25
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 115,
-      "DATA_BACKED": 168,
-      "TESTED": 66,
+      "IMPLEMENTED": 76,
+      "DATA_BACKED": 210,
+      "TESTED": 65,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 24,
+      "PRODUCTION_READY": 25,
       "BLOCKED": 31,
       "REFERENCE_ONLY": 28
     },
@@ -53,18 +56,20 @@
         "arabic": 0,
         "emptyState": 0,
         "errorState": 0,
-        "loadingState": 0
+        "loadingState": 0,
+        "accessibility": 0,
+        "successState": 0
       }
     }
   },
   "bySurface": {
     "auth": {
-      "total": 29,
-      "rendered": 29,
+      "total": 30,
+      "rendered": 30,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 29,
-      "dataBacked": 1
+      "e2e": 30,
+      "dataBacked": 2
     },
     "app": {
       "total": 312,
@@ -72,7 +77,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 312,
-      "dataBacked": 238
+      "dataBacked": 277
     },
     "call-center": {
       "total": 2,
@@ -91,12 +96,12 @@
       "dataBacked": 10
     },
     "portal": {
-      "total": 8,
-      "rendered": 8,
+      "total": 9,
+      "rendered": 9,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 8,
-      "dataBacked": 8
+      "e2e": 9,
+      "dataBacked": 9
     },
     "reference": {
       "total": 28,
@@ -123,22 +128,22 @@
       "dataBacked": 0
     },
     "public": {
-      "total": 39,
-      "rendered": 39,
+      "total": 40,
+      "rendered": 40,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 39,
-      "dataBacked": 0
+      "e2e": 40,
+      "dataBacked": 1
     }
   },
   "byDomain": {
     "auth": {
-      "total": 29,
-      "rendered": 29,
+      "total": 30,
+      "rendered": 30,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 29,
-      "dataBacked": 1
+      "e2e": 30,
+      "dataBacked": 2
     },
     "admin": {
       "total": 25,
@@ -173,12 +178,12 @@
       "dataBacked": 23
     },
     "portals": {
-      "total": 13,
-      "rendered": 13,
+      "total": 14,
+      "rendered": 14,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 13,
-      "dataBacked": 11
+      "e2e": 14,
+      "dataBacked": 12
     },
     "crm": {
       "total": 17,
@@ -221,12 +226,12 @@
       "dataBacked": 10
     },
     "website": {
-      "total": 39,
-      "rendered": 39,
+      "total": 40,
+      "rendered": 40,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 39,
-      "dataBacked": 0
+      "e2e": 40,
+      "dataBacked": 1
     },
     "procurement": {
       "total": 1,
@@ -242,32 +247,32 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 202,
-      "dataBacked": 134
+      "dataBacked": 173
     }
   },
   "byModule": {
     "ungated": {
+      "total": 98,
+      "rendered": 98,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 98,
+      "dataBacked": 3
+    },
+    "settings": {
+      "total": 13,
+      "rendered": 13,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 13,
+      "dataBacked": 10
+    },
+    "ai": {
       "total": 16,
       "rendered": 16,
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 16,
-      "dataBacked": 0
-    },
-    "settings": {
-      "total": 7,
-      "rendered": 7,
-      "placeholder": 0,
-      "mobileOwed": 0,
-      "e2e": 7,
-      "dataBacked": 6
-    },
-    "ai": {
-      "total": 9,
-      "rendered": 9,
-      "placeholder": 0,
-      "mobileOwed": 0,
-      "e2e": 9,
       "dataBacked": 5
     },
     "aiadmin": {
@@ -303,12 +308,12 @@
       "dataBacked": 10
     },
     "jobcards": {
-      "total": 28,
-      "rendered": 28,
+      "total": 31,
+      "rendered": 31,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 28,
-      "dataBacked": 28
+      "e2e": 31,
+      "dataBacked": 29
     },
     "audit": {
       "total": 1,
@@ -327,28 +332,28 @@
       "dataBacked": 4
     },
     "accounting": {
-      "total": 12,
-      "rendered": 12,
+      "total": 33,
+      "rendered": 33,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 12,
-      "dataBacked": 12
+      "e2e": 33,
+      "dataBacked": 32
     },
     "execreports": {
-      "total": 5,
-      "rendered": 5,
+      "total": 11,
+      "rendered": 11,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 5,
-      "dataBacked": 5
+      "e2e": 11,
+      "dataBacked": 11
     },
     "admin": {
-      "total": 7,
-      "rendered": 7,
+      "total": 10,
+      "rendered": 10,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 7,
-      "dataBacked": 7
+      "e2e": 10,
+      "dataBacked": 8
     },
     "callcenter": {
       "total": 4,
@@ -359,20 +364,20 @@
       "dataBacked": 4
     },
     "crm": {
-      "total": 17,
-      "rendered": 17,
+      "total": 26,
+      "rendered": 26,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 17,
-      "dataBacked": 17
+      "e2e": 26,
+      "dataBacked": 21
     },
     "portalcustomer": {
-      "total": 6,
-      "rendered": 6,
+      "total": 33,
+      "rendered": 33,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 6,
-      "dataBacked": 6
+      "e2e": 33,
+      "dataBacked": 30
     },
     "customers": {
       "total": 4,
@@ -391,22 +396,30 @@
       "dataBacked": 6
     },
     "dashboard": {
-      "total": 5,
-      "rendered": 5,
+      "total": 12,
+      "rendered": 12,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 5,
-      "dataBacked": 5
+      "e2e": 12,
+      "dataBacked": 11
     },
     "hr": {
-      "total": 11,
-      "rendered": 11,
+      "total": 13,
+      "rendered": 13,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 11,
-      "dataBacked": 11
+      "e2e": 13,
+      "dataBacked": 12
     },
     "vehicles": {
+      "total": 17,
+      "rendered": 17,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 17,
+      "dataBacked": 12
+    },
+    "inventory": {
       "total": 11,
       "rendered": 11,
       "placeholder": 0,
@@ -414,21 +427,13 @@
       "e2e": 11,
       "dataBacked": 11
     },
-    "inventory": {
-      "total": 5,
-      "rendered": 5,
-      "placeholder": 0,
-      "mobileOwed": 0,
-      "e2e": 5,
-      "dataBacked": 5
-    },
     "invoices": {
-      "total": 5,
-      "rendered": 5,
+      "total": 7,
+      "rendered": 7,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 5,
-      "dataBacked": 5
+      "e2e": 7,
+      "dataBacked": 7
     },
     "kiosk": {
       "total": 1,
@@ -439,19 +444,19 @@
       "dataBacked": 1
     },
     "network": {
-      "total": 2,
-      "rendered": 2,
+      "total": 13,
+      "rendered": 13,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 2,
-      "dataBacked": 2
+      "e2e": 13,
+      "dataBacked": 13
     },
     "payments": {
-      "total": 2,
-      "rendered": 2,
+      "total": 3,
+      "rendered": 3,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 2,
+      "e2e": 3,
       "dataBacked": 2
     },
     "portalprocure": {
@@ -463,6 +468,14 @@
       "dataBacked": 2
     },
     "procurement": {
+      "total": 15,
+      "rendered": 15,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 15,
+      "dataBacked": 15
+    },
+    "portalsupplier": {
       "total": 3,
       "rendered": 3,
       "placeholder": 0,
@@ -470,29 +483,21 @@
       "e2e": 3,
       "dataBacked": 3
     },
-    "portalsupplier": {
-      "total": 2,
-      "rendered": 2,
-      "placeholder": 0,
-      "mobileOwed": 0,
-      "e2e": 2,
-      "dataBacked": 2
-    },
     "technicians": {
-      "total": 4,
-      "rendered": 4,
+      "total": 6,
+      "rendered": 6,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 4,
-      "dataBacked": 4
+      "e2e": 6,
+      "dataBacked": 5
     },
     "portaltech": {
-      "total": 4,
-      "rendered": 4,
+      "total": 10,
+      "rendered": 10,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 4,
-      "dataBacked": 4
+      "e2e": 10,
+      "dataBacked": 10
     },
     "timeclock": {
       "total": 3,
@@ -509,6 +514,30 @@
       "mobileOwed": 0,
       "e2e": 1,
       "dataBacked": 1
+    },
+    "compliance": {
+      "total": 2,
+      "rendered": 2,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 2,
+      "dataBacked": 2
+    },
+    "safety": {
+      "total": 1,
+      "rendered": 1,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 1,
+      "dataBacked": 1
+    },
+    "quality": {
+      "total": 2,
+      "rendered": 2,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 2,
+      "dataBacked": 2
     }
   }
 }

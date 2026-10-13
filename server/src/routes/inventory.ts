@@ -44,6 +44,7 @@ import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { requireSodClear } from '../security/sod'
 import { presentRow, type RouteDeps } from './collections'
+import { crossedReorderPoint, events } from '../notify/events'
 
 function def() {
   const found = collectionByKey('parts')
@@ -85,6 +86,9 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: RouteDeps): 
       )
     }
     const key = parsedKey.data
+    /* Set only when this movement — not a replay of it — took the part to or
+     * below its reorder point. */
+    let lowStock = null as { sku: string; branchId: string | null } | null
 
     const outcome = await withTenant(deps.db, principal, async (tx) => {
       const endpoint = 'POST /inventory/:id/movement'
@@ -165,6 +169,9 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: RouteDeps): 
         .where(eq(parts.id, part.id))
         .returning()
       if (!updated) throw notFound('Part')
+      if (crossedReorderPoint(part.onHand, updated.onHand, updated.reorderLevel)) {
+        lowStock = { sku: updated.sku, branchId: updated.branchId }
+      }
 
       const common = {
         orgId: principal.orgId,
@@ -224,6 +231,14 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: RouteDeps): 
       return { status: 200, body }
     })
 
+    if (lowStock) {
+      const { sku, branchId } = lowStock
+      await deps.notifier?.emit(
+        { orgId: principal.orgId, branchId, actorUserId: principal.userId },
+        events.stockLow(sku),
+        metaOf(request),
+      )
+    }
     reply.code(outcome.status)
     return outcome.body
   })

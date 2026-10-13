@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
-import { EmptyState } from '@/components/ui/States'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { aiApi, type DamageAssessment, type DamageObservation, type DamageZone } from '@/data/repository'
@@ -192,6 +192,7 @@ export function SmartDamageAssessment() {
               ) : null,
             )}
           </Select>
+          {jobs.isLoading ? <Loading inline label="Loading job cards..." /> : null}
         </label>
         <div className={isMobile ? 'flex flex-col gap-2' : 'grid grid-cols-4 gap-3'}>
           <Select value={zone} onChange={(e) => setZone(e.target.value as DamageZone)} aria-label={t('Area')}>
@@ -245,7 +246,11 @@ export function SmartDamageAssessment() {
         </div>
       </Card>
       {list.isError ? <Alert variant="warning">{aiErrorMessage(list.error, t)}</Alert> : null}
-      {(list.data?.data ?? []).length === 0 ? (
+      {/* Until the drafts arrive, or when the read failed, the list is unknown —
+        * not empty — so the empty state waits for an answer. */}
+      {list.isLoading ? (
+        <Loading label="Loading damage drafts..." />
+      ) : list.isError ? null : (list.data?.data ?? []).length === 0 ? (
         <Card className="p-4">
           <EmptyState icon="ScanEye" title={t('No damage drafts yet')} description={t('Drafts you create are listed here.')} />
         </Card>

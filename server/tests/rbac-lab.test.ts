@@ -34,8 +34,14 @@ afterAll(async () => {
 describe('RBAC persona lab (§50)', () => {
   it('probed a real, non-trivial matrix of surfaces', () => {
     // Guards against a vacuous pass: if enumeration broke and nothing ran, the
-    // zero-UNEXPECTED assertion below would be meaningless.
-    expect(report.surfaces.length).toBeGreaterThan(50)
+    // zero-UNEXPECTED assertion below would be meaningless. The floor reflects
+    // S2-2: every collection's v/x (+ c/e/d where writable) plus the two
+    // bespoke lists (hand-grown + generated from routes/*.ts). 504 surfaces
+    // today (659 before the NS3-NS6 collections were retired, drizzle/0064),
+    // about 400 of them without the 102 generated bespoke ones — so 450 means
+    // "the generated bespoke sweep actually loaded", while leaving room for a
+    // collection or two to come and go.
+    expect(report.surfaces.length).toBeGreaterThan(450)
     expect(report.cells.length).toBe(report.surfaces.length * ROLE_IDS.length)
     expect(report.counts.allowed).toBeGreaterThan(0)
     expect(report.counts.denied).toBeGreaterThan(0)
@@ -52,6 +58,20 @@ describe('RBAC persona lab (§50)', () => {
     )
     expect(offenders).toEqual([])
     expect(report.counts.unexpected).toBe(0)
+  })
+
+  it('kept the deliberately-ungated surfaces open (and their scope guards closed)', () => {
+    // /organization, /security/summary and /org-settings/effective carry no
+    // requirePermission on purpose; the lab pins that no role is forbidden
+    // there — except the roles the handler's own documented scope guard
+    // refuses (self/external on /org-settings/effective). Three surfaces ×
+    // every role must actually have run for the zero-violations claim to mean
+    // anything.
+    expect(report.ungated.length).toBe(3 * ROLE_IDS.length)
+    const violations = report.ungatedViolations.map(
+      (u) => `${u.role} ${u.surface.label} → ${u.status}${u.code ? ` (${u.code})` : ''}`,
+    )
+    expect(violations).toEqual([])
   })
 
   it('ran every tenant-isolation / IDOR check and none leaked', () => {

@@ -7,10 +7,18 @@ import { GapCard } from '@/components/ui/GapCard'
 /** Next-Gen Technologies.
  *
  *  Rendered invented rows and figures from local constants until BLK-004
- *  bucket C (2026-09). No collection in `packages/contract` or
- *  `API_REGISTRY.json` serves this screen, so it now shows the honest gap
- *  state (`GapCard`) instead of fixture data presented as real. Wire it to
- *  `nextGenTechnologies` once the API serves it. */
+ *  bucket C (2026-09), and stays an honest gap state (`GapCard`) on purpose.
+ *
+ *  BLK-013 wave 2, pack AH considered reclassifying it as content-only, the
+ *  way the auth and public surfaces are, and did not: the design
+ *  (`project/spec-shots/*-NextGen-Technologies.png`) is not roadmap copy but
+ *  an operational console — eighteen "technologies" (neural diagnostics,
+ *  metaverse showroom, drone fleet, quantum encryption, …) each with live-
+ *  looking counters and a "Seed Sample Data" button. None of those subsystems
+ *  exists in this product, so rendering the list as static content would
+ *  present unbuilt capabilities as features, and there is no record for any
+ *  figure to be read from. Wire it to `nextGenTechnologies` if the API ever
+ *  serves one. */
 export function NextGenTechnologies() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()

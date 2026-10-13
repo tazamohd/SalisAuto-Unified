@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import {
   dataTransferApi,
   IMPORT_COLUMNS,
@@ -44,6 +46,14 @@ const ENTITY_LABEL: Record<ImportEntityKey, string> = {
   customers: 'Customers',
   vehicles: 'Vehicles',
   parts: 'Parts',
+}
+
+/** The module each entity's rows live under — `GET /{collection}/export` is
+ *  gated on that module's `x` grant, not on `admin` (`routes/collections.ts`). */
+const ENTITY_MODULE: Record<ImportEntityKey, string> = {
+  customers: 'customers',
+  vehicles: 'vehicles',
+  parts: 'inventory',
 }
 
 function ResultPanel({ result }: { result: ImportResultView }) {
@@ -90,6 +100,12 @@ function ResultPanel({ result }: { result: ImportResultView }) {
 
 export function DataImportExport() {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3). A real import run requires `admin:c` on top of
+   * the entity module's `c` (`routes/data-import.ts`), so the import card is
+   * hidden without it — a dry run whose import can never follow is a dead end,
+   * not a capability. Each export button requires its entity module's `x`. */
+  const { can } = useSession()
+  const mayImport = can('admin', 'c')
   const isMobile = useIsMobile()
   const [entity, setEntity] = useState<ImportEntityKey>('customers')
   const [fileName, setFileName] = useState<string | null>(null)
@@ -98,6 +114,7 @@ export function DataImportExport() {
    *  same entity, with no problems. Anything else and Import stays disabled. */
   const [checked, setChecked] = useState<{ entity: ImportEntityKey; csv: string; result: ImportResultView } | null>(null)
   const [committed, setCommitted] = useState<ImportResultView | null>(null)
+  const [lastExport, setLastExport] = useState<ImportEntityKey>('customers')
 
   const dryRun = useMutation({
     mutationFn: (input: { entity: ImportEntityKey; csv: string }) => dataTransferApi!.importCsv(input.entity, input.csv, true),
@@ -138,7 +155,9 @@ export function DataImportExport() {
     void file.text().then(setCsv)
   }
 
-  const importCard = (
+  const exportable = ENTITIES.filter((key) => can(ENTITY_MODULE[key], 'x'))
+
+  const importCard = !mayImport ? null : (
     <Card className="flex flex-col gap-3 p-4">
       <p className="m-0 font-display text-sm font-bold text-heading">{t('Import from CSV')}</p>
       <div className="flex flex-wrap items-center gap-2">
@@ -212,37 +231,61 @@ export function DataImportExport() {
       <p className="m-0 text-[12px] text-muted">
         {t('Import is enabled only after a dry run of the same file finds no problems. It is all-or-nothing: if any row fails, nothing is imported.')}
       </p>
-      {dryRun.error ? (
-        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">{dryRun.error.message}</p>
-      ) : null}
-      {commit.error ? (
-        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">{commit.error.message}</p>
+      {dryRun.isPending || commit.isPending ? (
+        <Loading label={t('Checking file…')} />
+      ) : dryRun.error ? (
+        <ErrorState
+          title={t('Import failed')}
+          description={dryRun.error.message}
+          onRetry={() => csv !== null && dryRun.mutate({ entity, csv })}
+        />
+      ) : commit.error ? (
+        <ErrorState
+          title={t('Import failed')}
+          description={commit.error.message}
+          onRetry={() => csv !== null && commit.mutate({ entity, csv })}
+        />
+      ) : !csv && !checked && !committed ? (
+        <EmptyState
+          icon="FileUp"
+          title={t('Select a CSV file to check')}
+          description={t('Choose a file, run a dry run, then import if the check is clean.')}
+        />
       ) : null}
       {committed ? <ResultPanel result={committed} /> : checked && checked.entity === entity ? <ResultPanel result={checked.result} /> : null}
     </Card>
   )
 
-  const exportCard = (
+  const exportCard = exportable.length === 0 ? null : (
     <Card className="flex flex-col gap-3 p-4">
       <p className="m-0 font-display text-sm font-bold text-heading">{t('Export to CSV')}</p>
       <p className="m-0 text-[12px] text-muted">
         {t('Each export is the full set your role may see, with hidden fields left blank, and is recorded in the audit log.')}
       </p>
       <div className="flex flex-wrap gap-2">
-        {ENTITIES.map((key) => (
+        {exportable.map((key) => (
           <Button
             key={key}
             variant="outline"
             disabled={!live || exporter.isPending}
-            onClick={() => exporter.mutate(key)}
+            onClick={() => {
+              setLastExport(key)
+              exporter.mutate(key)
+            }}
           >
             <Icon name="Download" size={15} />
             {t(ENTITY_LABEL[key])}
           </Button>
         ))}
       </div>
-      {exporter.error ? (
-        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">{exporter.error.message}</p>
+      {exporter.isPending ? (
+        <Loading inline label={t('Exporting')} />
+      ) : exporter.error ? (
+        <ErrorState
+          title={t('Export failed')}
+          description={exporter.error.message}
+          onRetry={() => exporter.mutate(lastExport)}
+        />
       ) : null}
     </Card>
   )

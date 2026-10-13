@@ -45,7 +45,7 @@ interface SaleRow {
 
 const STATUS_PALETTE: Record<string, readonly [string, string]> = {
   paid: ['var(--tint-blue)', 'var(--salis-blue)'],
-  issued: ['var(--tint-orange)', 'var(--salis-orange)'],
+  issued: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   draft: ['var(--tint-neutral)', 'var(--text-muted)'],
   void: ['var(--tint-neutral)', 'var(--text-muted)'],
   cancelled: ['var(--tint-neutral)', 'var(--text-muted)'],

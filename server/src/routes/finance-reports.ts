@@ -22,7 +22,7 @@
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
-import { chartOfAccounts, creditNotes, invoices, journalEntries, journalLines } from '../db/schema'
+import { chartOfAccounts, creditNotes, debitNotes, invoices, journalEntries, journalLines } from '../db/schema'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBills } from '../db/schema'
 /* ── end pack S ── */
@@ -107,6 +107,12 @@ function taxPointRange(column: SQLWrapper, range: DateRange): SQL[] {
     parts.push(sql`${column} < (((${range.to}::date) + 1)::timestamp at time zone ${TAX_TIME_ZONE})`)
   }
   return parts
+}
+
+/** A standard (B2B) note is not a tax document until ZATCA clears it: one
+ *  pending clearance or rejected is left out. Null (not onboarded) counts. */
+function notAwaitingClearance(column: SQLWrapper): SQL {
+  return sql`${column} is distinct from 'pending_clearance' and ${column} is distinct from 'rejected'`
 }
 
 function whereFrom(parts: SQL[]): SQL {
@@ -246,6 +252,15 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
    *   has reversed nothing and a cancelled note never issued (issued is
    *   terminal). The gross invoice figures and the credit figures are both
    *   echoed so the netting is auditable.
+   * - **Debit notes add at their own tax point**, as credit notes subtract:
+   *   an issued debit note (ZATCA 383) is output tax in the period its
+   *   `issued_at` falls in. A credit note that reverses a debit note is just
+   *   a credit note here, so a debit note and its full reversal net to zero.
+   * - **A standard (B2B) document counts once ZATCA has cleared it.** Until
+   *   then it is not a tax document (ZATCA Phase 2; the ledger posts it at
+   *   clearance too), so an invoice, credit note or debit note that is
+   *   pending clearance or was rejected contributes nothing. A document of an
+   *   org not onboarded to Phase 2 has no ZATCA status and always counts.
    * Gated on `accounting:v`. */
   app.get('/accounting/tax/return', async (request) => {
     const principal = principalOf(request)
@@ -260,7 +275,7 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
        * counts every non-draft invoice as before. */
       const parts: SQL[] = [
         sql`${invoices.deletedAt} is null`,
-        sql`${invoices.status} not in ('draft', 'cancelled')`,
+        sql`${invoices.status} not in ('draft', 'cancelled', 'pending_clearance', 'rejected')`,
         ...taxPointRange(invoices.issuedAt, range),
       ]
       const where = whereFrom(parts)
@@ -299,7 +314,29 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         where ${whereFrom([
           sql`${creditNotes.deletedAt} is null`,
           sql`${creditNotes.status} = 'issued'`,
+          notAwaitingClearance(creditNotes.zatcaStatus),
           ...taxPointRange(creditNotes.issuedAt, range),
+        ])}
+      `)
+
+      /* And the period's issued debit notes, by the debit note's tax point. */
+      const [debit] = await rows<{
+        count: number
+        taxable: number
+        output_vat: number
+        gross: number
+      }>(tx, sql`
+        select
+          count(*)::int                                                                as count,
+          coalesce(sum(${debitNotes.subtotalHalalas} - ${debitNotes.discountHalalas}), 0)::bigint as taxable,
+          coalesce(sum(${debitNotes.taxHalalas}), 0)::bigint                           as output_vat,
+          coalesce(sum(${debitNotes.totalHalalas}), 0)::bigint                         as gross
+        from ${debitNotes}
+        where ${whereFrom([
+          sql`${debitNotes.deletedAt} is null`,
+          sql`${debitNotes.status} = 'issued'`,
+          notAwaitingClearance(debitNotes.zatcaStatus),
+          ...taxPointRange(debitNotes.issuedAt, range),
         ])}
       `)
 
@@ -318,7 +355,7 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         ])}
       `)
       const inputVatHalalas = num(input?.vat)
-      const outputVatHalalas = num(row?.output_vat) - num(credit?.output_vat)
+      const outputVatHalalas = num(row?.output_vat) + num(debit?.output_vat) - num(credit?.output_vat)
       /* ── end pack S ── */
 
       return {
@@ -330,10 +367,11 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         rateBps: VAT_RATE_BPS,
         rateSource: 'contract-standard-rate' as const,
         invoiceCount: num(row?.count),
-        /* Net of issued credit notes in the period (see the doc comment). */
-        taxableSalesHalalas: num(row?.taxable) - num(credit?.taxable),
-        grossSalesHalalas: num(row?.gross) - num(credit?.gross),
-        outputVatHalalas: num(row?.output_vat) - num(credit?.output_vat),
+        /* Plus issued debit notes, net of issued credit notes, in the period
+         * (see the doc comment). */
+        taxableSalesHalalas: num(row?.taxable) + num(debit?.taxable) - num(credit?.taxable),
+        grossSalesHalalas: num(row?.gross) + num(debit?.gross) - num(credit?.gross),
+        outputVatHalalas,
         /* The two halves the net figures above are made of. */
         invoicedTaxableSalesHalalas: num(row?.taxable),
         invoicedOutputVatHalalas: num(row?.output_vat),
@@ -341,6 +379,10 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         creditNoteTaxableHalalas: num(credit?.taxable),
         creditNoteGrossHalalas: num(credit?.gross),
         creditNoteVatHalalas: num(credit?.output_vat),
+        debitNoteCount: num(debit?.count),
+        debitNoteTaxableHalalas: num(debit?.taxable),
+        debitNoteGrossHalalas: num(debit?.gross),
+        debitNoteVatHalalas: num(debit?.output_vat),
         /* ── BLK-013 pack S: accounts payable & refunds ──
          * Input VAT is recorded now, on supplier bills (see the doc comment). */
         inputVatModelled: true,

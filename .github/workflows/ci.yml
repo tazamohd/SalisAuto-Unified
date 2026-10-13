@@ -9,8 +9,11 @@
 name: CI
 
 on:
+  # Cost guard (2026-10-05): push runs on main only. Every feature branch is
+  # covered by its pull_request run; '**' made each PR branch push bill the
+  # full 12-job pipeline twice. See the Actions billing incident of Sep-Oct.
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -79,6 +82,13 @@ jobs:
       - name: No placeholders or fake completion
         run: npm run check-no-fake
 
+      # The registry's per-screen UX verdicts — RBAC module, success/error/
+      # empty/loading states, axe, tablet and Arabic coverage, oversized files,
+      # unused state libraries — against project-control/BASELINE.json
+      # (uxRatchet). Each is a gap count that may fall and never rise.
+      - name: UX ratchet
+        run: npm run check-ux
+
       - name: Design tokens and brand palette
         run: npm run check-tokens
 
@@ -106,6 +116,12 @@ jobs:
       # what has since been built.
       - name: Native app pages tell the truth
         run: npm run check-native
+
+      # The App Store / Google Play listing (app/fastlane/): field limits,
+      # both languages, and a privacy label derived from the code that
+      # collects each item rather than asserted beside it.
+      - name: Store listing and privacy label match the app
+        run: npm run check-store
 
       - name: Upload the gap report
         if: always()
@@ -230,7 +246,8 @@ jobs:
       # axe-core over one rendered screen per shell family, both viewports.
       # Serious/critical findings other than colour contrast fail outright;
       # contrast is ratcheted per screen in project-control/BASELINE.json, the
-      # same may-fall-never-rise convention the other gates use. The static
+      # same may-fall-never-rise convention the other gates use, and every
+      # ceiling there is now zero. The static
       # source linter (check-a11y) runs in the build job; this is the half it
       # cannot do without a browser. playwright.config.ts owns the webServer.
       - name: Axe sweep — ratcheted against the baseline
@@ -412,6 +429,45 @@ jobs:
       - name: File input and typed-entry fallbacks
         run: npx playwright test e2e/native-capture.spec.ts
 
+  a11y-inventory:
+    # The same axe rules as the job above, over every registered capability at
+    # desktop and phone, with no allowance: 870 checks, zero serious or
+    # critical violations, colour contrast included — plus the skip-link focus
+    # order on each of the four shells. The twelve-screen job stays on every
+    # push because it is cheap and uses the roles that really open those
+    # screens; this is the inventory, and it runs on the schedule the tablet
+    # and RTL sweeps use for the same reason given there: metered minutes.
+    #
+    # Sharded four ways (about ten minutes at eight local workers, so four CI
+    # runners at two workers each land near the other jobs), and pinned to one
+    # project because each check opens its own context at its own viewport.
+    name: Axe inventory (${{ matrix.shard }}/4)
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # playwright.config.ts owns the webServer.
+      - name: Axe over the inventory — zero serious or critical
+        run: npx playwright test e2e/a11y-inventory.spec.ts --project=desktop --shard=${{ matrix.shard }}/4
+
   tablet:
     # Every registered capability at eight tablet viewports — the four iPad
     # portrait sizes and their landscape rotations — asserting no horizontal
@@ -537,6 +593,15 @@ jobs:
         working-directory: server
 
       - run: npm run typecheck
+        working-directory: server
+
+      # Journal, files and snapshots in step, and `drizzle-kit generate` with
+      # nothing left to write. Needs no database. Its twin, schema.ts against
+      # the database the migrations build, is tests/schema-parity.test.ts in
+      # the job below. This gate existed once, was dropped as "unwired", and
+      # the snapshots froze at 0021 for the next eight migrations.
+      - name: Migrations and snapshots are in step
+        run: npm run check-migrations
         working-directory: server
 
   server-test:
@@ -780,23 +845,32 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
-  apps-v2:
-    name: apps-v2 / Typecheck and build
+  e2e-live:
+    name: Live E2E (browser + API + PostgreSQL)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: apps-v2
-
-    # apps-v2 was ungated until now, and that is exactly how it came to hold a
-    # build that could not succeed on any machine: `apps/web` ran
-    # `tsc -b --noEmit false` against a tsconfig setting `allowImportingTsExtensions`
-    # with `noEmit`, which is illegal together, so the build stopped at TS5096
-    # before vite ran (#17). Nothing reported it because nothing ran it.
-    #
-    # Typecheck and build only. This workspace has no test script — a job
-    # asserting otherwise would be the stubbed-green this pipeline's header
-    # already refuses.
+    timeout-minutes: 25
+    # Screens that write are proven here end to end: the real login form, the
+    # real HTTP client, the real API and a real database. The other Playwright
+    # jobs build with no VITE_API_URL and so can only prove a screen refuses to
+    # save honestly. See app/playwright.live.config.ts.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: salis
+          POSTGRES_PASSWORD: salis
+          POSTGRES_DB: salis_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U salis"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_ADMIN_URL: postgresql://salis:salis@localhost:5432/salis_test
+      DATABASE_URL: postgresql://salis_app:salis_app@localhost:5432/salis_test
+      JWT_SECRET: ci-test-secret
     steps:
       - uses: actions/checkout@v4
 
@@ -804,82 +878,25 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps-v2/package-lock.json
+          cache-dependency-path: |
+            app/package-lock.json
+            server/package-lock.json
 
-      # `apps/api` has a `postinstall` running `prisma generate`, so the client
-      # exists by the time tsc reads it. Without it the typecheck fails with 44
-      # errors that are all one missing generated module rather than 44 defects.
-      # `prisma generate` reads the schema only — no DATABASE_URL, no database.
-      - name: Install
-        run: npm ci
+      - run: npm ci
+        working-directory: packages/contract
 
-      - name: Typecheck
-        run: npm run typecheck
+      - run: npm ci
+        working-directory: server
 
-      # Builds all three workspaces in dependency order: shared, api, web.
-      - name: Build
-        run: npm run build
+      - run: npm ci
+        working-directory: app
 
-  legacy-erp-scaffold:
-    name: legacy/erp-scaffold / Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: legacy/erp-scaffold
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: app
 
-    # Build and lint are the whole of it: this workspace declares no
-    # `typecheck` and no `test` script, and a step invented for either would
-    # report success without running anything.
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: legacy/erp-scaffold/package-lock.json
-      - name: Install
-        run: npm ci
-      - name: Build
-        run: npm run build
-      - name: Lint
-        run: npm run lint
-
-  legacy-gms-design-system:
-    name: legacy/gms-design-system / Typecheck, lint and build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: legacy/gms-design-system
-
-    # One of this workspace's four candidate scripts is deliberately not run:
-    # `test` finds no test files at all (`vitest run` exits 1 on an empty
-    # suite) — there are zero `*.test.ts` under this workspace. Gating it
-    # would land a check that is already failing, which is how a check becomes
-    # one everyone overrides. Nothing to gate until something is written.
-    #
-    # `lint` was held back for the same reason until `count_stats.cjs` was
-    # fixed; it is clean now and gated below.
-    #
-    # This workspace also carries its own `.nvmrc` pinning 20, while the
-    # repository root pins 22. The root file wins here, and every gated script
-    # was verified green on 22.
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: legacy/gms-design-system/package-lock.json
-      - name: Install
-        run: npm ci
-      - name: Typecheck
-        run: npm run typecheck
-      - name: Lint
-        run: npm run lint
-      - name: Build
-        run: npm run build
+      - run: npx playwright test -c playwright.live.config.ts
+        working-directory: app
 
   legacy-salis-gms:
     name: legacy/salis-gms / Typecheck, test and build
@@ -1010,27 +1027,34 @@ jobs:
       # of three lockfiles reports the same colour as one that covers all
       # three, which is the failure mode worth designing against.
       #
-      # `--audit-level=high` is the threshold `app` already used, kept so the
-      # three are judged alike. Moderate findings are still printed by every
-      # run — the audit is not filtered, only the exit code is thresholded —
-      # so they stay visible in the log rather than being silenced.
+      # High is the threshold `app` already used, kept so the three are judged
+      # alike. Moderate findings are still printed by every run — the audit is
+      # not filtered, only the exit code is decided — so they stay visible in
+      # the log rather than being silenced.
+      #
+      # tools/ci/npm-audit.mjs wraps `npm audit --json` because npm offers no
+      # way to accept one advisory: when a high lands against a package with
+      # no patched release (braces, reachable only through Tailwind 3's build-
+      # time glob expansion), the choices npm leaves are a breaking major
+      # upgrade or dropping the threshold for everything. The wrapper fails on
+      # any advisory at high or above unless tools/ci/npm-audit-allowlist.json
+      # lists it for that workspace with a reason and an expiry; an expired
+      # entry blocks again so it is re-read, and one npm no longer reports is
+      # warned about so it is removed.
       #
       # Each workspace is its own step so a failure names which lockfile it
       # came from, and `npm audit` reads the lockfile directly, so no install
       # is needed here.
       - name: Audit dependencies (app)
-        working-directory: app
-        run: npm audit --audit-level=high
+        run: node tools/ci/npm-audit.mjs app
 
       - name: Audit dependencies (server)
         if: always()
-        working-directory: server
-        run: npm audit --audit-level=high
+        run: node tools/ci/npm-audit.mjs server
 
       - name: Audit dependencies (packages/contract)
         if: always()
-        working-directory: packages/contract
-        run: npm audit --audit-level=high
+        run: node tools/ci/npm-audit.mjs packages/contract
 
       # A pg_dump of a live database — real user rows, real password hashes —
       # was committed to this tree (audits/slsdb.sql) and nothing flagged it: no

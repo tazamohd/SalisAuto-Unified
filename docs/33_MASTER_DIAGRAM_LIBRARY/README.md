@@ -9,7 +9,7 @@
 
 # Master diagram library
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 Every diagram, in version-controlled source form.
 

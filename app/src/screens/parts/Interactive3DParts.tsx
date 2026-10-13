@@ -28,10 +28,10 @@ type Part = RowOf<'parts'>
  *  Inventory screen makes for its low-stock list. */
 function stockStanding(part: Part): { label: string; bg: string; fg: string } {
   if (part.stock <= 0) {
-    return { label: 'Out of Stock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' }
+    return { label: 'Out of Stock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' }
   }
   if (part.stock <= part.reorder) {
-    return { label: 'Low Stock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' }
+    return { label: 'Low Stock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' }
   }
   return { label: 'In Stock', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' }
 }

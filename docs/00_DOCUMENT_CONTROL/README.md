@@ -9,7 +9,7 @@
 
 # Document control
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 The index, the registry, the standards and the traceability model. Start here.
 

@@ -1,8 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { Card } from '@/components/ui/Card'
+import { EmptyState } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { backupDrillsApi, type BackupDrillInput, type BackupDrills } from '@/data/repository'
 import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote } from './backup-drills'
 
@@ -19,6 +22,11 @@ import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote }
  *  refuses every other role, the platform operator included). */
 export function DataBackup() {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3): `POST /backup/drills` requires `superadmin:c`
+   * (and the owner role, which `SCREEN_ROLES` already narrows this screen to).
+   * The record form is hidden, not disabled, from a role without the grant. */
+  const { can } = useSession()
+  const mayRecord = can('superadmin', 'c')
   const isMobile = useIsMobile()
   const queryClient = useQueryClient()
   const drills = useQuery<BackupDrills>({
@@ -34,12 +42,27 @@ export function DataBackup() {
   const body = drills.data ? (
     <>
       <BlockerBanner drills={drills.data} />
-      <DrillList drills={drills.data.drills} />
-      <RecordDrillForm
-        onSubmit={(input) => record.mutate(input)}
-        submitting={record.isPending}
-        error={record.error ? record.error.message : null}
-      />
+      {/* No drill on record is this screen's empty state, said here rather
+        * than left to the list: the blocker above says why it matters, this
+        * says what fills the list. */}
+      {drills.data.drills.length === 0 ? (
+        <Card className="p-4">
+          <EmptyState
+            icon="Database"
+            title="No restore drill recorded"
+            description="Recorded drills appear here with their date, operator, backup, duration and outcome."
+          />
+        </Card>
+      ) : (
+        <DrillList drills={drills.data.drills} />
+      )}
+      {mayRecord ? (
+        <RecordDrillForm
+          onSubmit={(input) => record.mutate(input)}
+          submitting={record.isPending}
+          error={record.error ? record.error.message : null}
+        />
+      ) : null}
     </>
   ) : (
     <DrillStates

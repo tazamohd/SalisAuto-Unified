@@ -46,7 +46,7 @@ export function CustomersList() {
     /* A row with no status counts as active, as before. The API sends no
      * customer status at all, so live this is the total; only a status
      * other than Active on the visible page is taken off it. */
-    { label: t('Active'), value: String(total - filtered.filter((r) => r.status && r.status !== 'Active').length), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Active'), value: String(total - filtered.filter((r) => r.status && r.status !== 'Active').length), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   ]
 
   const columns: Column<Record<string, string>>[] = [

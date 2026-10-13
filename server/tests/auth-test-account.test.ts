@@ -16,11 +16,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { decodeJwt } from 'jose'
 import { and, desc, eq } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { MODULE_IDS } from '@salis/contract'
+import { DEFAULT_GARAGE_SERVICES, MODULE_IDS } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
-import { auditLog, organizations, users } from '../src/db/schema'
+import { auditLog, organizations, services, users } from '../src/db/schema'
 import { systemPrincipal } from '../src/db/tenant'
 import type { Env } from '../src/env'
 import { SWITCHABLE_TARGET_ROLES } from '../src/auth/service'
@@ -363,5 +363,122 @@ describe('POST /auth/register', () => {
     expect(new Set(slugs.map((s) => s.slug)).size).toBe(2)
     expect(one.statusCode).toBe(201)
     expect(two.statusCode).toBe(201)
+  })
+})
+
+describe('POST /auth/register — what kind of business', () => {
+  const fresh = () => `kind-${Math.random().toString(36).slice(2, 10)}@example.sa`
+
+  async function organizationOf(orgId: string) {
+    const [org] = await withAuthPlane(handle.db, async (tx) =>
+      tx.select().from(organizations).where(eq(organizations.id, orgId)).limit(1),
+    )
+    return org
+  }
+
+  it('records the kind on the organization, names it after the kind, and echoes it back', async () => {
+    const response = await post('/auth/register', {
+      name: 'Noura Al-Qahtani',
+      email: fresh(),
+      password: PASSWORD,
+      organizationKind: 'fleet',
+    })
+    expect(response.statusCode, response.body).toBe(201)
+    const body = response.json()
+    expect(body.organizationKind).toBe('fleet')
+    // A kind, not a role: the fleet operator owns its tenant like any other.
+    expect(body.user.role).toBe('owner')
+
+    const org = await organizationOf(body.user.orgId as string)
+    expect(org.kind).toBe('fleet')
+    expect(org.name).toBe('Noura Al-Qahtani’s Fleet')
+
+    // The tenant reads its own kind back through the organization endpoint.
+    const own = await get('/organization', body.accessToken)
+    expect(own.statusCode, own.body).toBe(200)
+    expect(own.json().kind).toBe('fleet')
+
+    const audit = await latestAudit('organization', body.user.orgId as string)
+    expect((audit.after as Record<string, unknown>).kind).toBe('fleet')
+  })
+
+  it('is a garage when the form does not say, as every tenant before the column was', async () => {
+    const response = await post('/auth/register', { name: 'Default Garage', email: fresh(), password: PASSWORD })
+    expect(response.statusCode, response.body).toBe(201)
+    expect(response.json().organizationKind).toBe('garage')
+    const org = await organizationOf(response.json().user.orgId as string)
+    expect(org.kind).toBe('garage')
+    expect(org.name).toBe('Default Garage’s Workshop')
+  })
+
+  it('takes every kind the contract names, with the given business name', async () => {
+    for (const [kind, name] of [
+      ['insurer', 'Gulf Motor Insurance'],
+      ['parts_store', 'Al-Harbi Spare Parts'],
+      ['supplier', 'Gulf Auto Supply'],
+    ] as const) {
+      const response = await post('/auth/register', {
+        name: 'Owner',
+        email: fresh(),
+        password: PASSWORD,
+        organizationKind: kind,
+        organizationName: name,
+      })
+      expect(response.statusCode, response.body).toBe(201)
+      const org = await organizationOf(response.json().user.orgId as string)
+      expect(org.kind).toBe(kind)
+      expect(org.name).toBe(name)
+    }
+  })
+
+  it('refuses a kind the contract does not name', async () => {
+    const response = await post('/auth/register', {
+      name: 'Bank',
+      email: fresh(),
+      password: PASSWORD,
+      organizationKind: 'bank',
+    })
+    expect(response.statusCode).toBe(400)
+  })
+
+  it('opens a garage with the default services, so its first booking has a list to pick from', async () => {
+    const response = await post('/auth/register', { name: 'First Booking', email: fresh(), password: PASSWORD })
+    expect(response.statusCode, response.body).toBe(201)
+    const body = response.json()
+
+    const listed = await get('/services', body.accessToken)
+    expect(listed.statusCode, listed.body).toBe(200)
+    /* `services` presents as `[icon, label]` pairs — the design's own shape. */
+    const rows = listed.json().rows as [string, string][]
+    expect(rows.map(([, label]) => label).sort()).toEqual(
+      DEFAULT_GARAGE_SERVICES.map((service) => service.label).sort(),
+    )
+    expect(rows.find(([, label]) => label === 'Oil Change')?.[0]).toBe('Droplets')
+
+    /* Org-wide rows, written as the owner, in the registration itself. */
+    const stored = await withAuthPlane(handle.db, async (tx) =>
+      tx.select().from(services).where(eq(services.orgId, body.user.orgId as string)),
+    )
+    expect(stored).toHaveLength(DEFAULT_GARAGE_SERVICES.length)
+    expect(stored.every((row) => row.branchId === null && row.createdBy === body.user.id)).toBe(true)
+
+    const audit = await latestAudit('organization', body.user.orgId as string)
+    expect((audit.after as Record<string, unknown>).defaultServices).toBe(DEFAULT_GARAGE_SERVICES.length)
+  })
+
+  it('opens every other kind with no services — a parts store is not a workshop', async () => {
+    const response = await post('/auth/register', {
+      name: 'Owner',
+      email: fresh(),
+      password: PASSWORD,
+      organizationKind: 'parts_store',
+      organizationName: 'Al-Harbi Spare Parts',
+    })
+    expect(response.statusCode, response.body).toBe(201)
+    const listed = await get('/services', response.json().accessToken)
+    expect(listed.statusCode, listed.body).toBe(200)
+    expect(listed.json().rows).toEqual([])
+    const audit = await latestAudit('organization', response.json().user.orgId as string)
+    expect((audit.after as Record<string, unknown>).defaultServices).toBe(0)
   })
 })

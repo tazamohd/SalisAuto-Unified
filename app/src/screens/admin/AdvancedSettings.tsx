@@ -14,6 +14,7 @@ import { EmptyState, ErrorState, Loading, PermissionDenied, ReadOnlyNotice } fro
 import { useToast } from '@/components/ui/Toast'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { OrgDecisionsSection } from './OrgDecisions'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -481,7 +482,7 @@ export function AdvancedSettings() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
-  const { can, roleMeta } = useSession()
+  const { can, roleMeta, user } = useSession()
   const canEdit = can('settings', 'e')
   const orgWide = isOrgWideScope(roleMeta.scope)
   const [picked, setPicked] = useState<string>('org')
@@ -498,7 +499,17 @@ export function AdvancedSettings() {
     queryFn: () => orgSettingsApi!.effective(),
     enabled: orgSettingsApi !== null && !orgWide,
   })
-  const branches = useCollection('branches', undefined, { enabled: orgSettingsApi !== null && orgWide })
+  /* Pinned to the signed-in org (A6 minor): a superadmin is org-wide too, and
+   * its platform scope lets GET /branches answer with every tenant's
+   * branches — offering another tenant's branch here would pair it with this
+   * org's settings (the server refuses that with 404, but the picker should
+   * never offer it). */
+  const pinnedOrgId = user?.orgId ?? null
+  const branches = useCollection(
+    'branches',
+    pinnedOrgId ? { filter: { orgId: pinnedOrgId } } : undefined,
+    { enabled: orgSettingsApi !== null && orgWide },
+  )
   const profile = useQuery<OrgTaxProfile>({
     queryKey: ORG_TAX_PROFILE_KEY,
     queryFn: () => organizationApi!.taxProfile(),
@@ -565,14 +576,14 @@ export function AdvancedSettings() {
       <Card className="p-4">
         <EmptyState
           icon="Settings"
-          title={t('Advanced Settings has no data source yet')}
+          title={t('Advanced Settings needs the API')}
           description={t(
-            'Workshop profile, VAT rate, security preferences and integration status have no collection this API serves. Nothing is shown here rather than invented settings.',
+            'This build has no API configured, so business hours, contact details, locale defaults, invoice text and display prefixes cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings.',
           )}
         />
         <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
           <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-          {t('Connect the API — no data source yet:')}{' '}
+          {t('Served by the API at:')}{' '}
           <span dir="ltr" translate="no" className="font-mono text-body">org-settings</span>
         </p>
       </Card>,
@@ -732,7 +743,7 @@ export function AdvancedSettings() {
                     {t('Connected')}
                   </Badge>
                 ) : (
-                  <Badge background="var(--tint-orange)" color="var(--salis-orange)">
+                  <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
                     {t('Not connected')}
                   </Badge>
                 )}
@@ -742,6 +753,8 @@ export function AdvancedSettings() {
         )}
       </FactCard>
 
+      <OrgDecisionsSection />
+
       <Modal
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
@@ -749,7 +762,10 @@ export function AdvancedSettings() {
         layout="centred"
         icon="RotateCcw"
         title="Reset to organization default"
-        description="This branch's own hours, phone and notification choices are removed; the organization values apply again."
+        /* The Modal translates its title, not its description. */
+        description={t(
+          "This branch's own hours, phone and notification choices are removed; the organization values apply again.",
+        )}
         footer={
           <>
             <Button variant="outline" onClick={() => setConfirmReset(false)}>

@@ -16,11 +16,31 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { ROLE_IDS, roleId, scopeOf, type RoleId } from '@salis/contract'
+import {
+  ORGANIZATION_KIND_META,
+  defaultServicesFor,
+  ROLE_IDS,
+  roleId,
+  scopeOf,
+  type OrganizationKind,
+  type PublicGarage,
+  type PublicGarageQuery,
+  type RoleId,
+} from '@salis/contract'
 import { writeAudit } from '../audit/audit'
-import { branches, customers, organizations, technicians, users } from '../db/schema'
+import {
+  branches,
+  customers,
+  deviceTokens,
+  notificationPreferences,
+  organizations,
+  services,
+  technicians,
+  userMfa,
+  users,
+} from '../db/schema'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
@@ -182,6 +202,17 @@ export interface TokenPair {
   tokenType: 'Bearer'
   sessionId: string
 }
+
+/** Sign-in step one succeeded and a second factor is owed. No session exists
+ *  yet; `mfaToken` is a five-minute ticket `POST /auth/2fa/verify` redeems. */
+export interface MfaChallenge {
+  mfaRequired: true
+  mfaToken: string
+  methods: ('totp' | 'recovery_code')[]
+}
+
+/** How a session was opened, for the audit row. */
+export type SignInMethod = 'password' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
 
 export interface RequestFacts {
   ip?: string
@@ -549,12 +580,31 @@ export function createAuthService(deps: AuthDeps) {
     })
   }
 
+  async function startSession(
+    user: AuthenticatedUser,
+    facts: RequestFacts,
+    method: SignInMethod,
+  ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    const tokens = await openSession(user, facts)
+    await withTenant(db, principalOf(user), async (tx) => {
+      await writeAudit(tx, {
+        actor: principalOf(user),
+        action: 'create',
+        entity: 'session',
+        entityId: tokens.sessionId,
+        after: { event: 'login', method },
+        ...facts,
+      })
+    })
+    return { tokens, user }
+  }
+
   return {
     /** `POST /auth/login`. */
     async login(
       input: { email: string; password: string; orgSlug?: string },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
       const email = input.email.trim().toLowerCase()
       /* Reserved before the user lookup and identically for every address, so
        * the lockout adds no signal about which addresses exist. Reserving (not
@@ -622,18 +672,53 @@ export function createAuthService(deps: AuthDeps) {
         })
       }
 
-      const tokens = await openSession(user, facts)
-      await withTenant(db, principalOf(user), async (tx) => {
-        await writeAudit(tx, {
-          actor: principalOf(user),
-          action: 'create',
-          entity: 'session',
-          entityId: tokens.sessionId,
-          after: { event: 'login' },
-          ...facts,
-        })
-      })
-      return { tokens, user }
+      /* A confirmed TOTP enrolment makes the password step one of two. No
+       * session is opened here — only a short ticket naming the user, which
+       * `redeemSecondFactor` turns into one after the code checks out. */
+      const [enrolled] = await withAuthPlane(db, (tx) =>
+        tx
+          .select({ id: userMfa.id })
+          .from(userMfa)
+          .where(
+            and(
+              eq(userMfa.userId, user.id),
+              eq(userMfa.orgId, user.orgId),
+              isNotNull(userMfa.totpConfirmedAt),
+              isNull(userMfa.deletedAt),
+            ),
+          )
+          .limit(1),
+      )
+      if (enrolled) {
+        return {
+          mfaRequired: true,
+          mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId }),
+          methods: ['totp', 'recovery_code'],
+        }
+      }
+
+      return startSession(user, facts, 'password')
+    },
+
+    /** Opens a session for a user whose identity another factor has already
+     *  proved — a TOTP code on an MFA ticket, a passkey assertion, an SSO
+     *  callback. Re-reads the row so a disabled account or a changed role is
+     *  honoured, exactly as a password sign-in would. */
+    async startVerifiedSession(
+      target: { userId: string; orgId: string },
+      facts: RequestFacts,
+      method: SignInMethod,
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      const [row] = await withAuthPlane(db, (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.id, target.userId), eq(users.orgId, target.orgId), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (!row) throw new AuthFailure('invalid_credentials', 'That account no longer exists.')
+      if (row.status !== 'active') throw new AuthFailure('account_disabled', 'This account is not active.')
+      return startSession(toUser(row), facts, method)
     },
 
     /** `POST /auth/register` — a brand-new organization and its first user.
@@ -656,9 +741,16 @@ export function createAuthService(deps: AuthDeps) {
      *  answer identically for known and unknown addresses.
      */
     async register(
-      input: { name: string; email: string; password: string; phone?: string; organizationName?: string },
+      input: {
+        name: string
+        email: string
+        password: string
+        phone?: string
+        organizationName?: string
+        organizationKind?: OrganizationKind
+      },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser; organizationKind: OrganizationKind }> {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
       const policy = checkPasswordPolicy(input.password)
@@ -679,17 +771,23 @@ export function createAuthService(deps: AuthDeps) {
         )
       }
 
-      const orgName = input.organizationName?.trim() || `${name}’s Workshop`
+      /* The kind is presentation, not authority (see `ORGANIZATION_KINDS`):
+       * it names the business in the default name and is stored on the row,
+       * and the registrant is the `owner` of that row whatever it is. */
+      const kind: OrganizationKind = input.organizationKind ?? 'garage'
+      const orgName = input.organizationName?.trim() || `${name}’s ${ORGANIZATION_KIND_META[kind].noun}`
       const passwordHash = await hashPassword(input.password, config)
       const orgId = ulid()
       const branchId = ulid()
       const userId = ulid()
+      const defaultServices = defaultServicesFor(kind)
 
       const created = await withAuthPlane(db, async (tx) => {
         await tx.insert(organizations).values({
           id: orgId,
           name: orgName,
           slug: await uniqueSlug(tx, orgName, email),
+          kind,
           plan: 'starter',
           status: 'active',
         })
@@ -717,6 +815,24 @@ export function createAuthService(deps: AuthDeps) {
             updatedBy: userId,
           })
           .returning()
+        /* A garage opens with the design's eight services, so its first
+         * booking has a list to pick from; see `DEFAULT_GARAGE_SERVICES`.
+         * Org-wide (no branch), so every branch's picker reads them. In the
+         * same transaction as the organization: a workshop with no services
+         * is a half-registered one. */
+        if (defaultServices.length > 0) {
+          await tx.insert(services).values(
+            defaultServices.map((service) => ({
+              id: ulid(),
+              orgId,
+              branchId: null,
+              icon: service.icon,
+              label: service.label,
+              createdBy: userId,
+              updatedBy: userId,
+            })),
+          )
+        }
         return toUser(row as UserRow)
       })
 
@@ -728,7 +844,7 @@ export function createAuthService(deps: AuthDeps) {
           action: 'create',
           entity: 'organization',
           entityId: orgId,
-          after: { event: 'registered', name: orgName, branchId },
+          after: { event: 'registered', name: orgName, kind, branchId, defaultServices: defaultServices.length },
           ...facts,
         })
         await writeAudit(tx, {
@@ -743,7 +859,7 @@ export function createAuthService(deps: AuthDeps) {
           ...facts,
         })
       })
-      return { tokens, user: created }
+      return { tokens, user: created, organizationKind: kind }
     },
 
     /** A customer signing themselves up at a named garage.
@@ -805,14 +921,32 @@ export function createAuthService(deps: AuthDeps) {
       )
       if (!garage) throw refuseGarage()
 
-      const taken = await withAuthPlane(db, async (tx) =>
+      const [taken] = await withAuthPlane(db, async (tx) =>
         tx
-          .select({ id: users.id })
+          .select({
+            id: users.id,
+            role: users.role,
+            status: users.status,
+            orgId: users.orgId,
+            customerId: users.customerId,
+          })
           .from(users)
           .where(and(eq(users.email, email), isNull(users.deletedAt)))
           .limit(1),
       )
-      if (taken.length > 0) {
+      /* A registration that never finished is restarted, not refused. The
+       * person mistyped their number, closed the tab before the code came, or
+       * went back to pick another garage; "that address already has an
+       * account" would strand them, since the pending account can neither
+       * sign in nor be recovered. Nothing about a pending account is proven —
+       * the code never came back — so nothing of the old attempt is kept:
+       * the name, phone, password and garage are the ones sent now, and a
+       * fresh code goes to the number sent now. The address stays the same
+       * person's by the same measure it ever was (nobody has proven it), the
+       * per-destination cooldown still bounds how often a code goes out, and
+       * an `active` account is refused exactly as before. */
+      const pendingAgain = taken && taken.role === 'customer' && taken.status === 'pending' ? taken : null
+      if (taken && !pendingAgain) {
         throw new RegistrationRefused(
           'email_taken',
           'That email address already has an account. Sign in instead, or use password recovery.',
@@ -821,42 +955,76 @@ export function createAuthService(deps: AuthDeps) {
       }
 
       const passwordHash = await hashPassword(input.password, config)
-      const userId = ulid()
-      const customerId = ulid()
+      const userId = pendingAgain?.id ?? ulid()
+      /* The customer row stays when the garage does; a different garage gets
+       * its own row, since a customer belongs to one organization. */
+      const keepCustomer = Boolean(pendingAgain && pendingAgain.orgId === garage.id && pendingAgain.customerId)
+      const customerId = keepCustomer ? (pendingAgain?.customerId as string) : ulid()
+      const now = new Date()
 
       const issued = await withAuthPlane(db, async (tx) => {
-        await tx.insert(customers).values({
-          id: customerId,
-          orgId: garage.id,
-          branchId: garage.branchId,
-          name,
-          phone,
-          type: 'individual',
-          createdBy: userId,
-          updatedBy: userId,
-        })
-        await tx.insert(users).values({
-          id: userId,
-          orgId: garage.id,
-          branchId: garage.branchId,
-          email,
-          name,
-          role: 'customer',
-          customerId,
-          passwordHash,
-          /* Not `active`. `login` refuses anything else, so the account cannot
-           * be used before the code below is verified. */
-          status: 'pending',
-          createdBy: userId,
-          updatedBy: userId,
-        })
+        if (pendingAgain?.customerId && !keepCustomer) {
+          await tx
+            .update(customers)
+            .set({ deletedAt: now, updatedAt: now, updatedBy: userId })
+            .where(eq(customers.id, pendingAgain.customerId))
+        }
+        if (keepCustomer) {
+          await tx
+            .update(customers)
+            .set({ name, phone, branchId: garage.branchId, updatedAt: now, updatedBy: userId })
+            .where(eq(customers.id, customerId))
+        } else {
+          await tx.insert(customers).values({
+            id: customerId,
+            orgId: garage.id,
+            branchId: garage.branchId,
+            name,
+            phone,
+            type: 'individual',
+            createdBy: userId,
+            updatedBy: userId,
+          })
+        }
+        if (pendingAgain) {
+          await tx
+            .update(users)
+            .set({
+              orgId: garage.id,
+              branchId: garage.branchId,
+              name,
+              customerId,
+              passwordHash,
+              status: 'pending',
+              updatedAt: now,
+              updatedBy: userId,
+            })
+            .where(eq(users.id, userId))
+        } else {
+          await tx.insert(users).values({
+            id: userId,
+            orgId: garage.id,
+            branchId: garage.branchId,
+            email,
+            name,
+            role: 'customer',
+            customerId,
+            passwordHash,
+            /* Not `active`. `login` refuses anything else, so the account cannot
+             * be used before the code below is verified. */
+            status: 'pending',
+            createdBy: userId,
+            updatedBy: userId,
+          })
+        }
         /* Inside the same transaction: a challenge issued against a
          * registration that then failed to write would leave a code in the
-         * table for an account that does not exist. */
+         * table for an account that does not exist — and a restart refused
+         * by the cooldown changes nothing. */
         return issueChallenge(tx, { channel: 'sms', destination: phone }, config)
       })
 
-      await transport.send({ channel: 'sms', destination: phone, code: issued.code })
+      await transport.send({ channel: 'sms', destination: phone, code: issued.code, purpose: 'registration' })
 
       const principal: Principal = {
         userId,
@@ -870,12 +1038,12 @@ export function createAuthService(deps: AuthDeps) {
       await withTenant(db, principal, async (tx) => {
         await writeAudit(tx, {
           actor: principal,
-          action: 'create',
+          action: pendingAgain ? 'update' : 'create',
           entity: 'customer',
           entityId: customerId,
           /* The phone number is the OTP destination and is on the row already;
            * it is not repeated into the log. */
-          after: { event: 'self_registered', name, email, userId },
+          after: { event: pendingAgain ? 'self_registration_restarted' : 'self_registered', name, email, userId },
           ...facts,
         })
       })
@@ -972,7 +1140,7 @@ export function createAuthService(deps: AuthDeps) {
       const issued = await withAuthPlane(db, (tx) =>
         issueChallenge(tx, { channel: 'sms', destination }, config),
       )
-      await transport.send({ channel: 'sms', destination, code: issued.code })
+      await transport.send({ channel: 'sms', destination, code: issued.code, purpose: 'registration' })
     },
 
     /** `GET /admin/staff` — the organization's own accounts, for the Users &
@@ -1051,11 +1219,22 @@ export function createAuthService(deps: AuthDeps) {
 
       const requestedBranchId = input.branchId?.trim() || principal.branchId || null
       if (requestedBranchId) {
+        /* The branch must be one of *this* org's (DEF-010). RLS alone does not
+         * say so for a platform principal — a superadmin sees every tenant's
+         * branches — and the user row below is always stamped with
+         * `principal.orgId`, so without the org predicate another tenant's
+         * branch id would pass and pair a foreign branch with this org. */
         const [branch] = await withTenant(db, principal, async (tx) =>
           tx
             .select({ id: branches.id })
             .from(branches)
-            .where(and(eq(branches.id, requestedBranchId), isNull(branches.deletedAt)))
+            .where(
+              and(
+                eq(branches.id, requestedBranchId),
+                eq(branches.orgId, principal.orgId),
+                isNull(branches.deletedAt),
+              ),
+            )
             .limit(1),
         )
         if (!branch) {
@@ -1247,7 +1426,16 @@ export function createAuthService(deps: AuthDeps) {
         tx
           .select()
           .from(customers)
-          .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
+          /* This org's customer only (DEF-010): a platform principal's RLS
+           * admits every tenant's, and the login below is stamped with
+           * `principal.orgId`. */
+          .where(
+            and(
+              eq(customers.id, customerId),
+              eq(customers.orgId, principal.orgId),
+              isNull(customers.deletedAt),
+            ),
+          )
           .limit(1),
       )
       if (!customer) {
@@ -1791,6 +1979,7 @@ export function createAuthService(deps: AuthDeps) {
        * row through the public request path. */
       channel: Extract<OtpChannel, 'email' | 'sms'>
       destination: string
+      locale?: 'ar' | 'en'
     }): Promise<{ cooldownSeconds: number; transport: string }> {
       const challenge = await withAuthPlane(db, async (tx) =>
         issueChallenge(tx, { channel: input.channel, destination: input.destination }, config),
@@ -1799,6 +1988,8 @@ export function createAuthService(deps: AuthDeps) {
         channel: input.channel,
         destination: input.destination,
         code: challenge.code,
+        purpose: 'verification',
+        locale: input.locale,
       })
       return { cooldownSeconds: config.OTP_RESEND_SECONDS, transport: transport.name }
     },
@@ -1905,7 +2096,217 @@ export function createAuthService(deps: AuthDeps) {
       })
       return { ok: true }
     },
+
+    /** `POST /auth/delete-account` — the account holder deletes their own
+     *  account (App Store Guideline 5.1.1(v); Google Play's account-deletion
+     *  policy).
+     *
+     *  **What goes:** the ability to sign in and everything that identifies
+     *  the person *as an account* — every session, every push device and
+     *  preference, the password, and the name and email on the `users` row,
+     *  which is overwritten rather than kept behind a flag. `status` becomes
+     *  `deleted`, which `login` already refuses.
+     *
+     *  **What stays, and why:** the row's id and role, so the audit trail —
+     *  append-only by design — still resolves "who did this" to *a* deleted
+     *  account rather than to nothing. And the workshop's own business
+     *  records: a portal customer's `customers` row, their vehicles and their
+     *  invoices belong to the workshop (the controller under the DPA), and a
+     *  tax invoice is a record the workshop must keep. Unlinking
+     *  `customer_id` is what severs the account from them.
+     *
+     *  **Refused** for the last active owner of an organization: deleting
+     *  them would leave a tenant nobody can administer. They transfer
+     *  ownership first.
+     *
+     *  Re-authenticates with the current password — a stolen access token
+     *  alone must not be able to erase an account. */
+    async deleteAccount(
+      principal: Principal,
+      input: { password: string },
+      facts: RequestFacts,
+    ): Promise<
+      | { ok: true; sessionsRevoked: number; devicesRemoved: number }
+      | { ok: false; code: 'invalid_credentials' | 'last_owner' | 'gone'; reason: string }
+    > {
+      const [row] = await withTenant(db, principal, async (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (!row) return { ok: false, code: 'gone', reason: 'This account no longer exists.' }
+
+      const verified = await verifyPassword(input.password, row.passwordHash, config)
+      if (!verified) {
+        return { ok: false, code: 'invalid_credentials', reason: 'That password is incorrect.' }
+      }
+
+      return withTenant(db, principal, async (tx) => {
+        if (row.role === 'owner') {
+          /* Serialises owner departures per organization (same pattern as
+           * `integrations/messaging.ts`). Without it two owners deleting at
+           * once each see the other still active under READ COMMITTED, both
+           * pass the check below, and the tenant is left with no owner. With
+           * it the second waits for the first to commit; its count — a fresh
+           * snapshot, taken after the lock — then sees the first one gone and
+           * refuses. Released with the transaction. */
+          await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`owner-departure:${principal.orgId}`}))`)
+          /* Read under the caller's own context: an owner's scope is the whole
+           * organization, so every other owner is visible here. */
+          const others = await tx
+            .select({ id: users.id })
+            .from(users)
+            .where(
+              and(
+                eq(users.role, 'owner'),
+                eq(users.status, 'active'),
+                isNull(users.deletedAt),
+                ne(users.id, principal.userId),
+              ),
+            )
+            .limit(1)
+          if (others.length === 0) {
+            return {
+              ok: false as const,
+              code: 'last_owner' as const,
+              reason:
+                'You are the only owner of this workshop. Make another user an owner before deleting your account.',
+            }
+          }
+        }
+
+        /* Own-scope tables (`drizzle/0029`): readable and deletable by this
+         * principal and nobody else, which is exactly who is asking. */
+        const devices = await tx.delete(deviceTokens).returning({ id: deviceTokens.id })
+        await tx.delete(notificationPreferences)
+        const sessionsRevoked = await revokeAllSessions(tx, principal)
+
+        await tx
+          .update(users)
+          .set({
+            /* Unique per org, so it cannot collide, and `.invalid` can never
+             * receive mail. The original address is free to register again. */
+            email: `deleted+${row.id.toLowerCase()}@deleted.invalid`,
+            name: 'Deleted user',
+            nameAr: null,
+            passwordHash: null,
+            customerId: null,
+            actingRole: null,
+            status: 'deleted',
+            deletedAt: new Date(),
+            updatedBy: principal.userId,
+          })
+          .where(eq(users.id, principal.userId))
+
+        /* No name, email or phone in the entry — recording what was erased
+         * must not re-record it. */
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'delete',
+          entity: 'user',
+          entityId: principal.userId,
+          after: {
+            event: 'account_deleted',
+            sessionsRevoked,
+            devicesRemoved: devices.length,
+            wasCustomerAccount: row.customerId !== null,
+          },
+          ...facts,
+        })
+        return { ok: true as const, sessionsRevoked, devicesRemoved: devices.length }
+      })
+    },
+
+    /** `GET /public/garages` — the directory a visitor registers from.
+     *
+     *  Spans tenants on purpose, which is why it lives here: a visitor with no
+     *  account has no tenant, exactly like a login. What crosses the line is
+     *  the shop front — the garage's name and each pinned branch's name,
+     *  address, phone and pin — and nothing else; only active, undeleted
+     *  organizations and only branches that chose to be found (a pin is the
+     *  opt-in). Nearest first when the caller gave a point, else by name.
+     *  The whole listed set is read and ranked here rather than paged in SQL:
+     *  it is a few hundred rows at most for years, and a bounding box would be
+     *  an optimisation nobody has needed yet. */
+    async listGarages(query: PublicGarageQuery): Promise<PublicGarage[]> {
+      const rows = await withAuthPlane(db, async (tx) =>
+        tx
+          .select({
+            garageId: organizations.id,
+            name: organizations.name,
+            nameAr: organizations.nameAr,
+            branchId: branches.id,
+            branchName: branches.name,
+            branchNameAr: branches.nameAr,
+            city: branches.city,
+            address: branches.address,
+            phone: branches.phone,
+            latMicro: branches.latMicro,
+            lngMicro: branches.lngMicro,
+          })
+          .from(branches)
+          .innerJoin(organizations, eq(organizations.id, branches.orgId))
+          .where(
+            and(
+              isNull(branches.deletedAt),
+              isNotNull(branches.latMicro),
+              isNotNull(branches.lngMicro),
+              eq(organizations.status, 'active'),
+              isNull(organizations.deletedAt),
+            ),
+          )
+          .limit(1000),
+      )
+      const needle = query.q?.trim().toLowerCase() ?? ''
+      const origin =
+        query.lat !== undefined && query.lng !== undefined ? { lat: query.lat, lng: query.lng } : null
+      const listed: PublicGarage[] = []
+      for (const row of rows) {
+        if (row.latMicro === null || row.lngMicro === null) continue
+        const haystack = [row.name, row.nameAr, row.branchName, row.branchNameAr, row.city]
+          .filter((part): part is string => Boolean(part))
+          .join(' ')
+          .toLowerCase()
+        if (needle && !haystack.includes(needle)) continue
+        const lat = row.latMicro / 1_000_000
+        const lng = row.lngMicro / 1_000_000
+        listed.push({
+          garageId: row.garageId,
+          branchId: row.branchId,
+          name: row.name,
+          nameAr: row.nameAr ?? null,
+          branchName: row.branchName,
+          branchNameAr: row.branchNameAr ?? null,
+          city: row.city ?? null,
+          address: row.address ?? null,
+          phone: row.phone ?? null,
+          lat,
+          lng,
+          distanceKm: origin ? Math.round(haversineKm(origin, { lat, lng }) * 10) / 10 : null,
+        })
+      }
+      listed.sort((a, b) =>
+        origin
+          ? (a.distanceKm ?? 0) - (b.distanceKm ?? 0) || a.name.localeCompare(b.name)
+          : a.name.localeCompare(b.name) || a.branchName.localeCompare(b.branchName),
+      )
+      return listed.slice(0, query.limit)
+    },
   }
+}
+
+/** Great-circle distance between two points, in kilometres. Good to a few
+ *  metres over a city, which is all "nearest garage" needs. */
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const toRad = (degrees: number) => (degrees * Math.PI) / 180
+  const earthKm = 6371
+  const dLat = toRad(b.lat - a.lat)
+  const dLng = toRad(b.lng - a.lng)
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2
+  return 2 * earthKm * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
 export type AuthService = ReturnType<typeof createAuthService>

@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { useJobStage } from './useJobStage'
@@ -73,6 +74,14 @@ function verdictOf(severity: InspectionSeverity): Verdict {
 
 export function WorkshopInspection() {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3): recording a finding, editing its severity and
+   * notes, and attaching media are all `jobcards:e` on the server
+   * (`routes/inspection.ts` — creation included; there is no `jobcards:c`
+   * route here). Verdict and submit controls are hidden, not disabled, from a
+   * role without the grant; `stage.mayAdvance` still carries the live-API
+   * half of the check for roles that hold it. */
+  const { can } = useSession()
+  const mayInspect = can('jobcards', 'e')
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -227,11 +236,14 @@ export function WorkshopInspection() {
         />
       ) : findingsQuery.isLoading ? (
         <Loading inline label={t('Loading saved findings...')} />
-      ) : findings.length === 0 && stage.job ? (
+      ) : stage.job && findings.length === 0 ? (
+        /* The read answered with nothing saved for this job — a fresh
+         * inspection, not a failed one. The checklist below is where the
+         * first finding is recorded. */
         <EmptyState
           icon="SearchCheck"
-          title={t('No findings recorded yet')}
-          description={t('Record a pass or a fail for each check below; each one saves to the job card as you go.')}
+          title="No findings recorded yet"
+          description="Mark each check below. A Pass or Fail is saved as soon as you choose it."
         />
       ) : null}
 
@@ -270,6 +282,7 @@ export function WorkshopInspection() {
                     <div key={item} className="border-b border-border py-2 last:border-b-0">
                       <div className="flex items-center gap-2.5">
                         <span className="flex-1 text-[13px] text-body">{t(item)}</span>
+                        {mayInspect ? (
                         <div
                           role="radiogroup"
                           aria-label={`${t(item)} — ${t(category.label)}`}
@@ -297,6 +310,7 @@ export function WorkshopInspection() {
                             onSelect={() => void setVerdict(category.label, item, 'na')}
                           />
                         </div>
+                        ) : null}
                         {finding ? (
                           <button
                             type="button"
@@ -310,7 +324,7 @@ export function WorkshopInspection() {
                         ) : null}
                       </div>
 
-                      {isFail ? (
+                      {isFail && mayInspect ? (
                         <div className="flex flex-wrap gap-1 pt-1.5 ps-0">
                           {FAIL_SEVERITIES.map((s) => (
                             <button
@@ -335,7 +349,7 @@ export function WorkshopInspection() {
                         <FindingDetails
                           finding={finding}
                           media={evidenceMedia}
-                          disabled={!stage.mayAdvance}
+                          disabled={!stage.mayAdvance || !mayInspect}
                           onSaveNotes={(patch) => void saveNotes(finding, patch)}
                         />
                       ) : null}
@@ -348,15 +362,17 @@ export function WorkshopInspection() {
         })}
       </div>
 
-      <Button
-        size="lg"
-        className="w-full max-w-[400px] self-end"
-        onClick={() => void submit()}
-        disabled={stageBusy(stage)}
-      >
-        <Icon name="CheckCircle" size={18} />
-        {t(stageLabel(stage, 'Submit Inspection'))}
-      </Button>
+      {mayInspect ? (
+        <Button
+          size="lg"
+          className="w-full max-w-[400px] self-end"
+          onClick={() => void submit()}
+          disabled={stageBusy(stage)}
+        >
+          <Icon name="CheckCircle" size={18} />
+          {t(stageLabel(stage, 'Submit Inspection'))}
+        </Button>
+      ) : null}
     </div>
   )
 }
@@ -365,7 +381,7 @@ export function WorkshopInspection() {
  *  green, so "fail" reads as the warning colour (README §7). */
 const TONES: Record<'pass' | 'fail' | 'na', string> = {
   pass: 'bg-salis-blue/[.15] text-salis-blue',
-  fail: 'bg-salis-orange/[.15] text-salis-orange',
+  fail: 'bg-salis-orange/[.15] text-salis-orange-ink',
   na: 'bg-tint-neutral text-muted',
 }
 
@@ -374,7 +390,7 @@ const TONES: Record<'pass' | 'fail' | 'na', string> = {
  * identical ladder. */
 const SEVERITY_TONE: Record<string, string> = {
   monitor: 'bg-tint-blue text-salis-blue',
-  attention: 'bg-[rgba(249,115,22,.13)] text-salis-orange',
+  attention: 'bg-[rgba(249,115,22,.13)] text-salis-orange-ink',
   urgent: 'bg-[rgba(249,115,22,.22)] text-salis-orange-hover',
   unsafe: 'bg-[var(--warning)] text-[var(--warning-fg)]',
 }

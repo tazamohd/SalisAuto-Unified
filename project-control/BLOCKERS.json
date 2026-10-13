@@ -1,22 +1,62 @@
 {
-  "generatedAt": "2026-09-27",
-  "open": 2,
+  "generatedAt": "2026-10-03",
+  "open": 1,
   "blockers": [
-    {
-      "id": "BLK-004",
-      "severity": "CRITICAL",
-      "title": "1 rendered capabilities are mock-only",
-      "detail": "They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands.",
-      "owner": "05",
-      "wave": "W2"
-    },
     {
       "id": "BLK-013",
       "severity": "HIGH",
-      "title": "42 rendered capabilities have no backend collection yet",
+      "title": "4 rendered capabilities have no backend collection yet",
       "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
       "owner": "05",
-      "wave": "W3"
+      "wave": "W3",
+      "inventorySource": "project-control/MASTER_REGISTRY.json flags:NO_BACKEND",
+      "inventoryCount": 4,
+      "screens": [
+        {
+          "screenId": "F-202",
+          "name": "Emerging-Technologies",
+          "title": "Emerging Technologies",
+          "route": "/emerging-technologies",
+          "surface": "app",
+          "module": "ai",
+          "domain": "featuremap",
+          "purpose": null,
+          "owner": "08–17"
+        },
+        {
+          "screenId": "F-203",
+          "name": "NextGen-Technologies",
+          "title": "NextGen Technologies",
+          "route": "/next-gen-technologies",
+          "surface": "app",
+          "module": "ai",
+          "domain": "featuremap",
+          "purpose": null,
+          "owner": "08–17"
+        },
+        {
+          "screenId": "F-045",
+          "name": "Quality-Control",
+          "title": "Quality Control",
+          "route": "/quality-control",
+          "surface": "app",
+          "module": "jobcards",
+          "domain": "featuremap",
+          "purpose": "Final inspection process before vehicle delivery.",
+          "owner": "08–17"
+        },
+        {
+          "screenId": "D-WorkflowBuilder",
+          "name": "WorkflowBuilder",
+          "title": "WorkflowBuilder",
+          "route": "/workflow-builder",
+          "surface": "app",
+          "module": "aiadmin",
+          "domain": "ai",
+          "purpose": "Visual workflow designer",
+          "owner": "15"
+        }
+      ]
     }
   ]
 }

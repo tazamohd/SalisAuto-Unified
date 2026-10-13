@@ -25,6 +25,7 @@ import {
   boolean,
   date,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -52,6 +53,10 @@ export const organizations = pgTable('organizations', {
   slug: varchar('slug', { length: 80 }).notNull(),
   crNumber: varchar('cr_number', { length: 20 }),
   vatNumber: varchar('vat_number', { length: 20 }),
+  /** `garage` · `fleet` · `insurer` · `parts_store` · `supplier` — chosen on
+   *  the registration form (`ORGANIZATION_KINDS` in the contract; 0054's
+   *  CHECK). Presentation, not authority: every kind runs the same matrix. */
+  kind: varchar('kind', { length: 16 }).notNull().default('garage'),
   plan: varchar('plan', { length: 40 }).notNull().default('starter'),
   status: varchar('status', { length: 20 }).notNull().default('active'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -105,6 +110,12 @@ export const branches = pgTable(
     nameAr: varchar('name_ar', { length: 200 }),
     city: varchar('city', { length: 120 }),
     isMain: boolean('is_main').notNull().default(false),
+    /** Where the branch is (0053): the public directory lists a branch on the
+     *  map once it has a pin. Micro-degrees like `tow_requests`. */
+    address: varchar('address', { length: 300 }),
+    phone: varchar('phone', { length: 32 }),
+    latMicro: integer('lat_micro'),
+    lngMicro: integer('lng_micro'),
   },
   (t) => ({ byOrg: index('branches_org_idx').on(t.orgId) }),
 )
@@ -134,6 +145,12 @@ export const users = pgTable(
      *  to write a policy against. Null for staff, whose scope is decided by
      *  branch or by assignment instead. */
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    /** The `suppliers` row this account *is*, for a supplier-portal login —
+     *  the `external` scope's counterpart of `customerId`.
+     *  `drizzle/0069_portal_scopes.sql`'s `app_supplier()` resolves it from the
+     *  caller's own row and every `r_external` policy narrows by it. Null for
+     *  everyone else, and null for an unlinked supplier, who then sees nothing. */
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),
     status: varchar('status', { length: 20 }).notNull().default('active'),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
@@ -141,6 +158,7 @@ export const users = pgTable(
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
     byCustomer: index('users_customer_idx').on(t.orgId, t.customerId),
+    bySupplier: index('users_supplier_idx').on(t.orgId, t.supplierId),
     /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
      * (`drizzle/0040`); `id` is the primary key, so it adds no uniqueness. */
     orgScopedId: uniqueIndex('users_org_id_key').on(t.orgId, t.id),
@@ -217,6 +235,11 @@ export const vehicles = pgTable(
     ...tenant,
     plate: varchar('plate', { length: 16 }).notNull(),
     makeModel: varchar('make_model', { length: 160 }).notNull(),
+    /** `make_model`'s parts (0052) — see `jobCards.vehicleBrand`. */
+    vehicleBrand: varchar('vehicle_brand', { length: 60 }),
+    vehicleSeries: varchar('vehicle_series', { length: 80 }),
+    vehicleModel: varchar('vehicle_model', { length: 60 }),
+    vehicleYear: integer('vehicle_year'),
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     ownerName: varchar('owner_name', { length: 200 }),
     vin: varchar('vin', { length: 17 }),
@@ -251,6 +274,18 @@ export const jobCards = pgTable(
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    /** The label's parts (0052): brand, series, model and model year, so a
+     *  report groups by brand or year without parsing `vehicle_label`. Null on
+     *  a card opened before they were recorded, or by a caller that only had
+     *  the label (the appointment hand-off). Year and odometer are bounded by
+     *  CHECKs in 0052. */
+    vehicleBrand: varchar('vehicle_brand', { length: 60 }),
+    vehicleSeries: varchar('vehicle_series', { length: 80 }),
+    vehicleModel: varchar('vehicle_model', { length: 60 }),
+    vehicleYear: integer('vehicle_year'),
+    /** The odometer at check-in, whole kilometres. Distinct from the vehicle
+     *  record's `mileage_km`, which is the car's latest known reading. */
+    odometerKm: integer('odometer_km'),
     service: varchar('service', { length: 32 }).notNull(),
     status: varchar('status', { length: 24 }).notNull().default('pending'),
     stage: varchar('stage', { length: 24 }).notNull().default('checkin'),
@@ -289,6 +324,15 @@ export const appointments = pgTable(
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    /** `vehicle_label`'s parts (0052), copied onto the job card the
+     *  appointment opens — see `jobCards.vehicleBrand`. */
+    vehicleBrand: varchar('vehicle_brand', { length: 60 }),
+    vehicleSeries: varchar('vehicle_series', { length: 80 }),
+    vehicleModel: varchar('vehicle_model', { length: 60 }),
+    vehicleYear: integer('vehicle_year'),
+    /** Taken at booking when the customer has it; not unique here — the
+     *  vehicle record is where a VIN is one per tenant. */
+    vin: varchar('vin', { length: 17 }),
     plate: varchar('plate', { length: 16 }).notNull(),
     serviceLabel: varchar('service_label', { length: 80 }).notNull(),
     bay: varchar('bay', { length: 32 }).notNull(),
@@ -541,7 +585,7 @@ export const invoices = pgTable(
     estimateId: varchar('estimate_id', { length: ULID_LENGTH }),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     dueDate: date('due_date').notNull(),
-    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
     subtotalHalalas: money('subtotal_halalas').notNull().default(0),
     taxHalalas: money('tax_halalas').notNull().default(0),
     discountHalalas: money('discount_halalas').notNull().default(0),
@@ -564,9 +608,38 @@ export const invoices = pgTable(
     hashSelf: varchar('hash_self', { length: 64 }),
     issuedAt: timestamp('issued_at', { withTimezone: true }),
     notes: text('notes'),
+    /* ZATCA Phase 2 (`drizzle/0047`). `hashScheme` says which recipe derives
+     * `hashSelf`: 'v1' (the pre-Phase-2 pipe hash, hex) or 'zatca' (the
+     * canonical-XML invoice hash, base64). `icv` is the document's position
+     * in the org's INV-CHAIN. A signed document carries its XML, UUID and
+     * authority status together (CHECK `*_zatca_signed`). */
+    hashScheme: varchar('hash_scheme', { length: 8 }),
+    icv: bigint('icv', { mode: 'number' }),
+    zatcaStatus: varchar('zatca_status', { length: 20 }),
+    zatcaProfile: varchar('zatca_profile', { length: 10 }),
+    zatcaUuid: varchar('zatca_uuid', { length: 36 }),
+    signedXml: text('signed_xml'),
+    /** The authority's cleared document (standard profile), as returned. */
+    clearedXml: text('cleared_xml'),
+    zatcaMessages: jsonb('zatca_messages'),
+    zatcaSettledAt: timestamp('zatca_settled_at', { withTimezone: true }),
+    /** The buyer's postal address (a standard B2B document requires it). */
+    buyerAddress: jsonb('buyer_address').$type<{
+      street: string
+      buildingNumber: string
+      district: string
+      city: string
+      postalCode: string
+      country?: string
+      additionalNumber?: string | null
+    } | null>(),
   },
   (t) => ({
     codePerOrg: uniqueIndex('invoices_org_code_idx').on(t.orgId, t.code),
+    icvPerOrg: uniqueIndex('invoices_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
+    zatcaUuidPerOrg: uniqueIndex('invoices_org_zatca_uuid_idx')
+      .on(t.orgId, t.zatcaUuid)
+      .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
   }),
@@ -631,12 +704,16 @@ export const creditNotes = pgTable(
   {
     ...tenant,
     code: varchar('code', { length: 32 }).notNull(),
-    invoiceId: varchar('invoice_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => invoices.id, { onDelete: 'restrict' }),
+    /** Exactly one of the invoice or the debit note the note corrects
+     *  (`drizzle/0051`): a debit-note reversal never touches the invoice. */
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).references(() => invoices.id, { onDelete: 'restrict' }),
     /** ZATCA BG-3: the original invoice's number and issue date. */
-    invoiceCode: varchar('invoice_code', { length: 32 }).notNull(),
-    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }).notNull(),
+    invoiceCode: varchar('invoice_code', { length: 32 }),
+    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }),
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH }),
+    /** ZATCA BG-3 for a debit-note reversal: the debit note's number and date. */
+    debitNoteCode: varchar('debit_note_code', { length: 32 }),
+    debitNoteIssuedAt: timestamp('debit_note_issued_at', { withTimezone: true }),
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     status: varchar('status', { length: 16 }).notNull().default('draft'),
@@ -658,10 +735,38 @@ export const creditNotes = pgTable(
     hashPrev: varchar('hash_prev', { length: 64 }),
     hashSelf: varchar('hash_self', { length: 64 }),
     notes: text('notes'),
+    /** The Phase-2 QR (tags 1–9), set when the note is signed. */
+    qrCode: text('qr_code'),
+    /* ZATCA Phase 2 (`drizzle/0047`). `hashScheme` says which recipe derives
+     * `hashSelf`: 'v1' (the pre-Phase-2 pipe hash, hex) or 'zatca' (the
+     * canonical-XML invoice hash, base64). `icv` is the document's position
+     * in the org's INV-CHAIN. A signed document carries its XML, UUID and
+     * authority status together (CHECK `*_zatca_signed`). */
+    hashScheme: varchar('hash_scheme', { length: 8 }),
+    icv: bigint('icv', { mode: 'number' }),
+    zatcaStatus: varchar('zatca_status', { length: 20 }),
+    zatcaProfile: varchar('zatca_profile', { length: 10 }),
+    zatcaUuid: varchar('zatca_uuid', { length: 36 }),
+    signedXml: text('signed_xml'),
+    /** The authority's cleared document (standard profile), as returned. */
+    clearedXml: text('cleared_xml'),
+    zatcaMessages: jsonb('zatca_messages'),
+    zatcaSettledAt: timestamp('zatca_settled_at', { withTimezone: true }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('credit_notes_org_code_idx').on(t.orgId, t.code),
+    icvPerOrg: uniqueIndex('credit_notes_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
+    zatcaUuidPerOrg: uniqueIndex('credit_notes_org_zatca_uuid_idx')
+      .on(t.orgId, t.zatcaUuid)
+      .where(sql`${t.zatcaUuid} is not null`),
     byInvoice: index('credit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+    byDebitNote: index('credit_notes_debit_note_idx').on(t.orgId, t.debitNoteId).where(sql`${t.debitNoteId} is not null`),
+    /* Composite, so a reversal can only name a debit note of its own org. */
+    debitNote: foreignKey({
+      name: 'credit_notes_debit_note_fk',
+      columns: [t.orgId, t.debitNoteId],
+      foreignColumns: [debitNotes.orgId, debitNotes.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -672,9 +777,11 @@ export const creditNoteLines = pgTable(
     creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => creditNotes.id, { onDelete: 'restrict' }),
-    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => invoiceLines.id, { onDelete: 'restrict' }),
+    /** Exactly one of an invoice line or a debit-note line (`drizzle/0051`). */
+    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH }).references(() => invoiceLines.id, {
+      onDelete: 'restrict',
+    }),
+    debitNoteLineId: varchar('debit_note_line_id', { length: ULID_LENGTH }),
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
@@ -688,6 +795,17 @@ export const creditNoteLines = pgTable(
     oncePerNote: uniqueIndex('credit_note_lines_once_per_note_idx')
       .on(t.creditNoteId, t.invoiceLineId)
       .where(sql`${t.deletedAt} is null`),
+    oncePerDebitLine: uniqueIndex('credit_note_lines_once_per_debit_line_idx')
+      .on(t.creditNoteId, t.debitNoteLineId)
+      .where(sql`${t.deletedAt} is null and ${t.debitNoteLineId} is not null`),
+    byDebitNoteLine: index('credit_note_lines_debit_line_idx')
+      .on(t.orgId, t.debitNoteLineId)
+      .where(sql`${t.debitNoteLineId} is not null`),
+    debitNoteLine: foreignKey({
+      name: 'credit_note_lines_debit_note_line_fk',
+      columns: [t.orgId, t.debitNoteLineId],
+      foreignColumns: [debitNoteLines.orgId, debitNoteLines.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -698,14 +816,121 @@ export const creditNoteRefunds = pgTable(
     creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => creditNotes.id, { onDelete: 'restrict' }),
-    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    /** Exactly one: the invoice or the debit note whose collected money this
+     *  pays back (`drizzle/0051`). */
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }),
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH }),
     paidOn: date('paid_on').notNull(),
     method: varchar('method', { length: 40 }).notNull(),
     reference: varchar('reference', { length: 64 }),
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
   },
-  (t) => ({ byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId) }),
+  (t) => ({
+    byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId),
+    debitNote: foreignKey({
+      name: 'credit_note_refunds_debit_note_fk',
+      columns: [t.orgId, t.debitNoteId],
+      foreignColumns: [debitNotes.orgId, debitNotes.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/* ------------------------------------------------------ debit notes (0049) */
+
+/** A debit note (ZATCA 383): additional charges on an issued invoice, as its
+ *  own receivable. See `packages/contract/src/entities/debitNote.ts`. */
+export const debitNotes = pgTable(
+  'debit_notes',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => invoices.id, { onDelete: 'restrict' }),
+    /** ZATCA BG-3: the original invoice's number and issue date. */
+    invoiceCode: varchar('invoice_code', { length: 32 }).notNull(),
+    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    /** ZATCA KSA-10, as a code and as mandatory text. */
+    reasonCode: varchar('reason_code', { length: 32 }).notNull(),
+    reason: text('reason').notNull(),
+    subtotalHalalas: money('subtotal_halalas').notNull().default(0),
+    discountHalalas: money('discount_halalas').notNull().default(0),
+    taxHalalas: money('tax_halalas').notNull().default(0),
+    totalHalalas: money('total_halalas').notNull().default(0),
+    paidHalalas: money('paid_halalas').notNull().default(0),
+    /** Σ issued reversal credit notes, and the part of that which reduced
+     *  the receivable (`drizzle/0051`). Balance = total − paid − creditApplied. */
+    creditedHalalas: money('credited_halalas').notNull().default(0),
+    creditAppliedHalalas: money('credit_applied_halalas').notNull().default(0),
+    sellerVatNumber: varchar('seller_vat_number', { length: 20 }),
+    buyerVatNumber: varchar('buyer_vat_number', { length: 20 }),
+    issuedAt: timestamp('issued_at', { withTimezone: true }),
+    issuedBy: varchar('issued_by', { length: ULID_LENGTH }),
+    notes: text('notes'),
+    qrCode: text('qr_code'),
+    hashPrev: varchar('hash_prev', { length: 64 }),
+    hashSelf: varchar('hash_self', { length: 64 }),
+    hashScheme: varchar('hash_scheme', { length: 8 }),
+    icv: bigint('icv', { mode: 'number' }),
+    zatcaStatus: varchar('zatca_status', { length: 20 }),
+    zatcaProfile: varchar('zatca_profile', { length: 10 }),
+    zatcaUuid: varchar('zatca_uuid', { length: 36 }),
+    signedXml: text('signed_xml'),
+    clearedXml: text('cleared_xml'),
+    zatcaMessages: jsonb('zatca_messages'),
+    zatcaSettledAt: timestamp('zatca_settled_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('debit_notes_org_code_idx').on(t.orgId, t.code),
+    byInvoice: index('debit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+    icvPerOrg: uniqueIndex('debit_notes_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
+    zatcaUuidPerOrg: uniqueIndex('debit_notes_org_zatca_uuid_idx')
+      .on(t.orgId, t.zatcaUuid)
+      .where(sql`${t.zatcaUuid} is not null`),
+    /** The target of the composite (org_id, id) foreign keys (`drizzle/0051`). */
+    orgAndId: uniqueIndex('debit_notes_org_id_id_idx').on(t.orgId, t.id),
+  }),
+)
+
+export const debitNoteLines = pgTable(
+  'debit_note_lines',
+  {
+    ...tenant,
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => debitNotes.id, { onDelete: 'restrict' }),
+    description: varchar('description', { length: 300 }).notNull(),
+    descriptionAr: varchar('description_ar', { length: 300 }),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    qty: quantity('qty').notNull(),
+    unitPriceHalalas: money('unit_price_halalas').notNull(),
+    partSku: varchar('part_sku', { length: 64 }),
+    sort: integer('sort').notNull().default(0),
+  },
+  (t) => ({
+    byNote: index('debit_note_lines_note_idx').on(t.orgId, t.debitNoteId),
+    orgAndId: uniqueIndex('debit_note_lines_org_id_id_idx').on(t.orgId, t.id),
+  }),
+)
+
+export const debitNotePayments = pgTable(
+  'debit_note_payments',
+  {
+    ...tenant,
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => debitNotes.id, { onDelete: 'restrict' }),
+    paidOn: date('paid_on').notNull(),
+    method: varchar('method', { length: 40 }).notNull(),
+    reference: varchar('reference', { length: 64 }),
+    amountHalalas: money('amount_halalas').notNull(),
+    note: text('note'),
+  },
+  (t) => ({ byNote: index('debit_note_payments_note_idx').on(t.orgId, t.debitNoteId) }),
 )
 
 /* --------------------------------------------------------- parts & purchase */
@@ -845,6 +1070,11 @@ export const purchaseOrders = pgTable(
     submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
     approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
     approvedAt: timestamp('approved_at', { withTimezone: true }),
+    /** When the last outstanding line was met (BLK-013 wave 2, pack AB).
+     *  Written by the receiving route from that transition, never accepted as
+     *  input; null until the order has fully arrived. The lead-time report
+     *  reads `ordered_at → received_at`. */
+    receivedAt: timestamp('received_at', { withTimezone: true }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('purchase_orders_org_code_idx').on(t.orgId, t.code),
@@ -868,6 +1098,44 @@ export const purchaseOrderLines = pgTable(
     sort: integer('sort').notNull().default(0),
   },
   (t) => ({ byPo: index('po_lines_po_idx').on(t.orgId, t.purchaseOrderId) }),
+)
+
+/** Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the
+ *  recorded point at which available stock is low enough to reorder, the
+ *  quantity to ask for, and an optional preferred supplier. The evaluation
+ *  turns a due rule into a **draft** row in `requisitions` — never a parallel
+ *  requisition model, never submitted, approved or ordered. `pausedAt` is
+ *  derived from the `active` ⇄ `paused` transition; the two `last*` columns
+ *  are written by the evaluation only. See `drizzle/0068_reorder_rules.sql`. */
+export const reorderRules = pgTable(
+  'reorder_rules',
+  {
+    ...tenant,
+    partId: varchar('part_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => parts.id, { onDelete: 'restrict' }),
+    reorderPoint: integer('reorder_point').notNull(),
+    reorderQty: integer('reorder_qty').notNull(),
+    preferredSupplierId: varchar('preferred_supplier_id', { length: ULID_LENGTH }).references(
+      () => suppliers.id,
+      { onDelete: 'set null' },
+    ),
+    /** `active` · `paused`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    pausedAt: timestamp('paused_at', { withTimezone: true }),
+    lastTriggeredAt: timestamp('last_triggered_at', { withTimezone: true }),
+    lastRequisitionId: varchar('last_requisition_id', { length: ULID_LENGTH }).references(
+      () => requisitions.id,
+      { onDelete: 'set null' },
+    ),
+    notes: text('notes'),
+  },
+  (t) => ({
+    livePerPart: uniqueIndex('reorder_rules_org_part_live_idx')
+      .on(t.orgId, t.partId)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('reorder_rules_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
 )
 
 /* ------------------------------------------------------------------- people */
@@ -1000,8 +1268,22 @@ export const customerFeedback = pgTable(
     jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     customerName: varchar('customer_name', { length: 200 }),
+    /** Who captured the rating (`drizzle/0074`): `staff` — the CRM capture
+     *  form through the generic `/customer-feedback` writer, which may record
+     *  several against one job — or `portal`, the customer's own review from
+     *  `POST /portal/customer/reviews`, which is one per job. Server-set only:
+     *  `feedbackCreate` has no such key, so a client cannot claim either. */
+    source: varchar('source', { length: 16 }).notNull().default('staff'),
   },
-  (t) => ({ byOrg: index('customer_feedback_org_idx').on(t.orgId, t.branchId) }),
+  (t) => ({
+    byOrg: index('customer_feedback_org_idx').on(t.orgId, t.branchId),
+    /** One live portal review per job, enforced where concurrent submissions
+     *  cannot both pass a check-then-insert. Scoped to `portal` because staff
+     *  capture is not bound by that rule. */
+    portalReviewPerJob: uniqueIndex('customer_feedback_portal_job_idx')
+      .on(t.jobCardId)
+      .where(sql`${t.source} = 'portal' and ${t.jobCardId} is not null and ${t.deletedAt} is null`),
+  }),
 )
 
 /* --------------------------------------------------------------- accounting */
@@ -1040,6 +1322,14 @@ export const journalEntries = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('journal_org_code_idx').on(t.orgId, t.code),
     bySource: index('journal_entries_source_idx').on(t.orgId, t.source, t.sourceId),
+    /* ── a6-defects/DEF-009 ── */
+    /** One posting per business event (DEF-009, drizzle/0048). The database
+     *  half of `alreadyPosted`/`postOnce`, with the same predicate: manual
+     *  entries (no source) and soft-deleted entries are outside it. */
+    oncePerSource: uniqueIndex('journal_entries_source_uniq')
+      .on(t.orgId, t.source, t.sourceId)
+      .where(sql`${t.source} is not null and ${t.deletedAt} is null`),
+    /* ── end ── */
   }),
 )
 
@@ -1070,6 +1360,46 @@ export const journalLines = pgTable(
   (t) => ({
     byEntry: index('journal_lines_entry_idx').on(t.orgId, t.journalEntryId),
     byAccount: index('journal_lines_account_idx').on(t.orgId, t.accountId),
+  }),
+)
+
+/** A planned amount for one account over one period (BLK-013 wave 2, pack AA,
+ *  `drizzle/0067_budgets.sql`). Only the plan is stored: the actual it is
+ *  compared against is derived from posted `journal_lines` on the same account
+ *  and period, every time it is read.
+ *
+ *  `status` walks `BUDGET_TRANSITIONS` in `@salis/contract` (draft → submitted
+ *  → approved → closed, with submitted → draft to return one), enforced by
+ *  `routes/budgets.ts`. `submittedAt`/`approvedAt`/`closedAt` and the matching
+ *  `*By` columns are written by the transition, never accepted from a client.
+ *  Organization-owned, so `branch_id` is null. */
+export const budgets = pgTable(
+  'budgets',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    accountId: varchar('account_id', { length: ULID_LENGTH }).notNull(),
+    accountCode: varchar('account_code', { length: 24 }).notNull(),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    notes: text('notes'),
+    submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    closedBy: varchar('closed_by', { length: ULID_LENGTH }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('budgets_org_code_idx').on(t.orgId, t.code),
+    accountPeriod: uniqueIndex('budgets_org_account_period_idx').on(
+      t.orgId,
+      t.accountCode,
+      t.periodStart,
+      t.periodEnd,
+    ),
   }),
 )
 
@@ -1188,11 +1518,33 @@ export const insuranceClaims = pgTable(
     approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
     approvedAt: timestamp('approved_at', { withTimezone: true }),
     paidAt: timestamp('paid_at', { withTimezone: true }),
+    /* ── NS7 case fields ── */
+    incidentId: varchar('incident_id', { length: ULID_LENGTH }),
+    /** `collision` · `theft` · `vandalism` · `fire` · `flood` · `glass` ·
+     *  `animal` · `debris` · `breakdown` · `property_damage` · `other`. */
+    incidentType: varchar('incident_type', { length: 32 }).notNull().default('collision'),
+    /** `own_fault` · `no_fault` · `shared` · `disputed` · `unknown`. */
+    faultStatus: varchar('fault_status', { length: 24 }).notNull().default('unknown'),
+    /** `policyholder` · `third_party` · `representative` · `beneficiary`. */
+    claimantType: varchar('claimant_type', { length: 24 }).notNull().default('policyholder'),
+    /** `manual` · `najm` · `moroor` · `insurer` · `garage`. */
+    reportSource: varchar('report_source', { length: 24 }).notNull().default('manual'),
+    reportReference: varchar('report_reference', { length: 80 }),
+    /** `confirmed` · `pending` · `disputed` · `not_applicable`. */
+    liabilityStatus: varchar('liability_status', { length: 24 }).notNull().default('unknown'),
+    /** `pending` · `covered` · `partial` · `denied` · `review_required`. */
+    coverageStatus: varchar('coverage_status', { length: 24 }).notNull().default('pending'),
+    totalLossFlag: boolean('total_loss_flag').notNull().default(false),
+    customerContributionHalalas: money('customer_contribution_halalas').notNull().default(0),
+    nextAction: varchar('next_action', { length: 240 }),
+    nextUpdateDue: timestamp('next_update_due', { withTimezone: true }),
+    closureNotes: text('closure_notes'),
   },
   (t) => ({
     numberPerOrg: uniqueIndex('insurance_claims_org_number_idx').on(t.orgId, t.claimNumber),
     byPolicy: index('insurance_claims_policy_idx').on(t.orgId, t.policyId),
     byOrg: index('insurance_claims_org_idx').on(t.orgId, t.branchId, t.status),
+    byIncident: index('insurance_claims_incident_idx').on(t.orgId, t.incidentId),
   }),
 )
 
@@ -1321,6 +1673,24 @@ export const warehouseZones = pgTable(
   }),
 )
 
+/** Organization configuration (BLK-013 wave 2, `drizzle/0066_org_decisions.sql`).
+ *  One row per configured key; a key with no row is *unconfigured* and the
+ *  screens that need it say so rather than applying a default. The keys, their
+ *  types and the open decision each one records are declared once, in
+ *  `@salis/contract`'s `ORG_DECISIONS`; `value` is validated against that on
+ *  every write by `routes/org-decisions.ts`. */
+export const orgDecisions = pgTable(
+  'org_decisions',
+  {
+    ...tenant,
+    key: varchar('key', { length: 64 }).notNull(),
+    value: jsonb('value').notNull(),
+  },
+  (t) => ({
+    keyPerOrg: uniqueIndex('org_decisions_org_key_idx').on(t.orgId, t.key),
+  }),
+)
+
 /** Notifications (BLK-004) — a per-tenant feed of job, appointment, invoice
  *  and stock alerts a staff member can view, mark read and dismiss.
  *  `NotificationCenter.tsx` rendered an honest GAP state because this
@@ -1379,6 +1749,61 @@ export const dashboardWidgetPrefs = pgTable(
   },
   (t) => ({
     orgWidgetUnique: uniqueIndex('dashboard_widget_prefs_org_widget_idx').on(t.orgId, t.widgetKey),
+  }),
+)
+
+/* ------------------------------------------------------- push notifications */
+
+/** Device tokens (MB2) — the push address of one user's phone.
+ *
+ *  **Own-scope, for every role.** `drizzle/0071` narrows both tables below to
+ *  `user_id = app_user()` with no platform or owner exception: a push token is
+ *  a way to put text on one person's lock screen, and nobody else needs to
+ *  read it. The dispatcher (`src/notify/notify.ts`) reads a recipient's tokens
+ *  *as that recipient*, never with a wider principal.
+ *
+ *  The token is stored as given because it is what the provider needs to
+ *  deliver; it is an address, not a credential — sending to it still takes the
+ *  server's FCM/APNs key. It is never echoed in a response. */
+export const deviceTokens = pgTable(
+  'device_tokens',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** `ios` · `android`. */
+    platform: varchar('platform', { length: 16 }).notNull(),
+    /** `apns` · `fcm` — derived from the platform, never accepted. */
+    provider: varchar('provider', { length: 16 }).notNull(),
+    token: text('token').notNull(),
+    /** `ar` · `en` — which template the payload is written in. */
+    locale: varchar('locale', { length: 8 }).notNull().default('ar'),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    /** One row per device per tenant — a handed-over phone is claimed by its
+     *  new user, not duplicated (`drizzle/0071`, `r_user`). */
+    orgToken: uniqueIndex('device_tokens_org_token_idx').on(t.orgId, t.token),
+    byUser: index('device_tokens_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
+/** Push preference per user per notification category (MB2). A category with
+ *  no row pushes; a row with `push = false` is the opt-out. The inbox row is
+ *  written regardless — this governs the push only. Own-scope, as above. */
+export const notificationPreferences = pgTable(
+  'notification_preferences',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    category: varchar('category', { length: 16 }).notNull(),
+    push: boolean('push').notNull().default(true),
+  },
+  (t) => ({
+    userCategory: uniqueIndex('notification_preferences_user_category_idx').on(t.orgId, t.userId, t.category),
   }),
 )
 
@@ -1664,6 +2089,54 @@ export const timesheets = pgTable(
   }),
 )
 
+/** Each portal person's self-editable contact preferences (0032): the one
+ *  row a customer, technician or supplier login may change about how the
+ *  workshop reaches them. Narrowed to `user_id = app_user()` under every
+ *  portal scope by `r_self` / `r_own` / `r_external`. A customer's phone is not
+ *  here — it lives on their `customers` row, which is the number the workshop
+ *  actually calls — so `phone` is used by the other portal personas, whose
+ *  records carry no phone of their own. */
+export const portalContactPrefs = pgTable(
+  'portal_contact_prefs',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    /** `ar` · `en`, or null for "not stated". */
+    preferredLanguage: varchar('preferred_language', { length: 2 }),
+    notifySms: boolean('notify_sms').notNull().default(false),
+    notifyEmail: boolean('notify_email').notNull().default(false),
+    notifyWhatsapp: boolean('notify_whatsapp').notNull().default(false),
+  },
+  (t) => ({
+    userPerOrg: uniqueIndex('portal_contact_prefs_org_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
+/** A customer <-> workshop message thread (0032), optionally about one of the
+ *  customer's reviews (`customer_feedback`) or job cards. `customer_id` is
+ *  stamped from the principal on a customer's message and from the review or
+ *  job on a staff reply — never read from a request body — and `r_self`
+ *  narrows every read and write to `customer_id = app_customer()`. */
+export const portalMessages = pgTable(
+  'portal_messages',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    feedbackId: varchar('feedback_id', { length: ULID_LENGTH }),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    /** `customer` · `staff`. */
+    authorKind: varchar('author_kind', { length: 16 }).notNull(),
+    authorUserId: varchar('author_user_id', { length: ULID_LENGTH }).notNull(),
+    authorName: varchar('author_name', { length: 200 }).notNull(),
+    body: text('body').notNull(),
+  },
+  (t) => ({
+    byCustomer: index('portal_messages_customer_idx').on(t.orgId, t.customerId, t.createdAt),
+    byFeedback: index('portal_messages_feedback_idx').on(t.orgId, t.feedbackId),
+  }),
+)
+
 /** Leave requests — a range of days an employee asks off. The approval (approve
  *  / reject) is the bespoke router, gated on the `hr` `a` grant and audited; the
  *  approver is recorded for segregation of duties. Gated on `hr`. */
@@ -1766,6 +2239,225 @@ export const trainingEnrolments = pgTable(
       .where(sql`${t.deletedAt} is null`),
     byOrg: index('training_enrolments_org_idx').on(t.orgId, t.branchId, t.status),
     byEmployee: index('training_enrolments_employee_idx').on(t.orgId, t.employeeId),
+  }),
+)
+
+/* ---------------------------------------- compliance registers (pack AF) */
+
+/** Compliance obligations (BLK-013 wave 2) — the register behind Compliance
+ *  Management: a duty, who imposes it, who owns it, and when it falls due.
+ *  `overdue` is not a column and not a status: it is derived on read from
+ *  `due_date`, so it cannot be set or go stale. `met_at` comes from the
+ *  transition into `met` (`COMPLIANCE_OBLIGATION_TRANSITIONS`), never from the
+ *  request. Gated on `compliance`. */
+export const complianceObligations = pgTable(
+  'compliance_obligations',
+  {
+    ...tenant,
+    /** `CMP-0001`, counted within the tenant. */
+    code: varchar('code', { length: 16 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    regulator: varchar('regulator', { length: 120 }).notNull(),
+    reference: varchar('reference', { length: 120 }),
+    category: varchar('category', { length: 24 }).notNull().default('other'),
+    ownerName: varchar('owner_name', { length: 200 }),
+    dueDate: date('due_date'),
+    /** `open` · `in_progress` · `met` · `waived`. */
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    metAt: timestamp('met_at', { withTimezone: true }),
+    evidenceNote: text('evidence_note'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('compliance_obligations_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('compliance_obligations_org_idx').on(t.orgId, t.branchId, t.status, t.dueDate),
+  }),
+)
+
+/** Nonconformities and their corrective actions (CAPA) — ISO Quality
+ *  Management's register. `raised_by_name` is the signed-in user's, and
+ *  `verified_at`/`verified_by`/`closed_at` come from the transitions in
+ *  `NONCONFORMITY_TRANSITIONS`, never from the request. `job_card_id` is
+ *  resolved server-side from the job code a person types, so a link always
+ *  names one of this tenant's job cards. Gated on `quality`. */
+export const qualityNonconformities = pgTable(
+  'quality_nonconformities',
+  {
+    ...tenant,
+    /** `NCR-0001`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    description: text('description'),
+    severity: varchar('severity', { length: 16 }).notNull().default('minor'),
+    source: varchar('source', { length: 24 }).notNull().default('other'),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    jobCardCode: varchar('job_card_code', { length: 32 }),
+    rootCause: text('root_cause'),
+    correctiveAction: text('corrective_action'),
+    actionDueDate: date('action_due_date'),
+    /** `raised` · `investigating` · `action` · `verified` · `closed`. */
+    status: varchar('status', { length: 16 }).notNull().default('raised'),
+    raisedByName: varchar('raised_by_name', { length: 200 }),
+    verifiedAt: timestamp('verified_at', { withTimezone: true }),
+    verifiedBy: varchar('verified_by', { length: ULID_LENGTH }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('quality_nonconformities_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('quality_nonconformities_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Waste consignments — Environmental Compliance's register: what went, how
+ *  much of it in which unit, who took it and under which manifest. Quantities
+ *  are whole numbers of a named unit and are only ever summed within the same
+ *  unit. `cost_halalas` is money. `confirmed_at` comes from the transition into
+ *  `confirmed`, which the writer only allows once a manifest reference is
+ *  recorded. Gated on `compliance`. */
+export const wasteDisposals = pgTable(
+  'waste_disposals',
+  {
+    ...tenant,
+    /** `WST-0001`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    wasteType: varchar('waste_type', { length: 24 }).notNull(),
+    quantity: integer('quantity').notNull(),
+    /** `litre` · `kg` · `piece`. */
+    unit: varchar('unit', { length: 8 }).notNull(),
+    method: varchar('method', { length: 16 }).notNull(),
+    carrierName: varchar('carrier_name', { length: 200 }).notNull(),
+    carrierLicence: varchar('carrier_licence', { length: 120 }),
+    manifestRef: varchar('manifest_ref', { length: 120 }),
+    collectedOn: date('collected_on'),
+    costHalalas: money('cost_halalas').notNull().default(0),
+    /** `pending_collection` · `collected` · `confirmed` · `cancelled`. */
+    status: varchar('status', { length: 24 }).notNull().default('pending_collection'),
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('waste_disposals_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('waste_disposals_org_idx').on(t.orgId, t.branchId, t.status, t.collectedOn),
+  }),
+)
+
+/** Workplace safety incidents — Safety Incidents' log. Branch-scoped by
+ *  `r_branch`: a row takes the reporter's branch from the access token, and a
+ *  branch manager sees only their own branch's incidents. `occurred_at` is
+ *  recorded (a report is often filed after the fact); `reported_by_name` and
+ *  `closed_at` are derived. Gated on `safety`. */
+export const safetyIncidents = pgTable(
+  'safety_incidents',
+  {
+    ...tenant,
+    /** `INC-0001`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    location: varchar('location', { length: 200 }),
+    /** `near_miss` · `minor` · `serious` · `critical`. */
+    severity: varchar('severity', { length: 16 }).notNull(),
+    injury: boolean('injury').notNull().default(false),
+    description: text('description').notNull(),
+    immediateAction: text('immediate_action'),
+    rootCause: text('root_cause'),
+    correctiveActions: text('corrective_actions'),
+    /** `reported` · `investigating` · `actions` · `closed`. */
+    status: varchar('status', { length: 16 }).notNull().default('reported'),
+    reportedByName: varchar('reported_by_name', { length: 200 }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('safety_incidents_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('safety_incidents_org_idx').on(t.orgId, t.branchId, t.status, t.occurredAt),
+  }),
+)
+
+/** Equipment that must be calibrated — Equipment Calibration's register.
+ *  `interval_days` is a recorded property of the tool, entered by a person;
+ *  null means nobody has recorded one, and the tool's next due date is then
+ *  reported as unknown rather than assumed. There is no next-due, last-
+ *  calibrated or overdue column: all three are derived from
+ *  `calibration_records` on read. Gated on `quality`. */
+export const calibrationEquipment = pgTable(
+  'calibration_equipment',
+  {
+    ...tenant,
+    /** The asset tag, or `EQP-0001` when none is given. */
+    code: varchar('code', { length: 32 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 32 }).notNull().default('other'),
+    serialNumber: varchar('serial_number', { length: 120 }),
+    manufacturer: varchar('manufacturer', { length: 120 }),
+    location: varchar('location', { length: 200 }),
+    intervalDays: integer('interval_days'),
+    /** `active` · `out_of_service` · `retired`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('calibration_equipment_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('calibration_equipment_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** One calibration of one tool on one day. The tool reference is composite in
+ *  `drizzle/0033` — `(org_id, equipment_id)` → `calibration_equipment
+ *  (org_id, id)` — so it is same-tenant by construction. `equipment_code` is
+ *  read from the tool, never posted. Gated on `quality`. */
+export const calibrationRecords = pgTable(
+  'calibration_records',
+  {
+    ...tenant,
+    equipmentId: varchar('equipment_id', { length: ULID_LENGTH }).notNull(),
+    equipmentCode: varchar('equipment_code', { length: 32 }).notNull(),
+    calibratedOn: date('calibrated_on').notNull(),
+    performedBy: varchar('performed_by', { length: 200 }).notNull(),
+    certificateRef: varchar('certificate_ref', { length: 120 }),
+    /** `pass` · `adjusted` · `fail`. */
+    result: varchar('result', { length: 16 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byEquipment: index('calibration_records_equipment_idx').on(t.orgId, t.equipmentId, t.calibratedOn),
+  }),
+)
+
+/** Contracts — Contract Management's register, for every agreement that is not
+ *  already an entity of its own (fleet service contracts live on `fleets`,
+ *  loans on `loan_contracts`, insurance on `insurance_policies`).
+ *  `value_halalas` is money. The counterparty is a real customer or supplier
+ *  row when it is one, and its name is read from that row. `expiring` and
+ *  `lapsed` are derived on read from `end_date` and the contract's own
+ *  `notice_days`; `activated_at`/`ended_at` from the transitions. Gated on
+ *  `accounting`. */
+export const contracts = pgTable(
+  'contracts',
+  {
+    ...tenant,
+    /** `CTR-0001`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    /** `customer` · `supplier` · `other`. */
+    counterpartyType: varchar('counterparty_type', { length: 16 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    counterpartyName: varchar('counterparty_name', { length: 200 }).notNull(),
+    contractType: varchar('contract_type', { length: 24 }).notNull(),
+    startDate: date('start_date').notNull(),
+    endDate: date('end_date'),
+    valueHalalas: money('value_halalas').notNull().default(0),
+    autoRenew: boolean('auto_renew').notNull().default(false),
+    noticeDays: integer('notice_days'),
+    renewalTerms: text('renewal_terms'),
+    /** `draft` · `active` · `expired` · `terminated`. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    activatedAt: timestamp('activated_at', { withTimezone: true }),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('contracts_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('contracts_org_idx').on(t.orgId, t.branchId, t.status, t.endDate),
   }),
 )
 
@@ -2188,6 +2880,235 @@ export const otpChallenges = pgTable(
   (t) => ({ byDestination: index('otp_destination_idx').on(t.destination, t.createdAt) }),
 )
 
+/* ------------------------------------------- external integrations (H.5) */
+
+/** A card payment taken through a gateway (`integrations/payments.ts`), from
+ *  the moment a checkout is opened until it is captured, failed or refunded.
+ *
+ *  The row exists *before* any money moves so that a webhook or a browser
+ *  callback always has something to reconcile against, and so a capture is an
+ *  idempotent state transition on a locked row rather than an insert that a
+ *  retried webhook could repeat. `payment_id` is the `payments` row the capture
+ *  produced — the same row a counter payment produces, posted to the ledger by
+ *  the same function. */
+export const gatewayPayments = pgTable(
+  'gateway_payments',
+  {
+    ...tenant,
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    /** `moyasar` · `mock`. */
+    provider: varchar('provider', { length: 24 }).notNull(),
+    /** `hosted` (the gateway's own payment page) · `token` (a card tokenised in
+     *  the browser by the gateway's JS; the number never reaches this API). */
+    mode: varchar('mode', { length: 16 }).notNull(),
+    /** The gateway's id for the checkout it opened — a Moyasar invoice id for
+     *  `hosted`, a Moyasar payment id for `token`. */
+    providerRef: varchar('provider_ref', { length: 80 }),
+    /** The gateway's id for the settled payment. Refunds target this. */
+    providerPaymentId: varchar('provider_payment_id', { length: 80 }),
+    amountHalalas: money('amount_halalas').notNull(),
+    currency: varchar('currency', { length: 3 }).notNull(),
+    /** `initiated` · `paid` · `failed` · `partially_refunded` · `refunded`. */
+    status: varchar('status', { length: 20 }).notNull().default('initiated'),
+    refundedHalalas: money('refunded_halalas').notNull().default(0),
+    redirectUrl: text('redirect_url'),
+    paymentId: varchar('payment_id', { length: ULID_LENGTH }),
+    capturedAt: timestamp('captured_at', { withTimezone: true }),
+    failureReason: text('failure_reason'),
+    mock: boolean('mock').notNull().default(false),
+  },
+  (t) => ({
+    byInvoice: index('gateway_payments_invoice_idx').on(t.orgId, t.invoiceId),
+    byRef: uniqueIndex('gateway_payments_provider_ref_idx').on(t.provider, t.providerRef),
+  }),
+)
+
+/** A refund of a gateway card payment against an issued credit note
+ *  (`POST /credit-notes/:id/card-refund`). The row is written `processing`
+ *  *before* the gateway is called, so a crash between the two leaves a row
+ *  that says a refund may be in flight — never one that says it did or did not
+ *  happen. `refunded` once the gateway confirms; `credit_note_refund_id` once
+ *  the credit-note refund is recorded and posted. `failed` means the gateway
+ *  refused, nothing left the account, and the same key may retry. */
+export const gatewayRefunds = pgTable(
+  'gateway_refunds',
+  {
+    ...tenant,
+    gatewayPaymentId: varchar('gateway_payment_id', { length: ULID_LENGTH }).notNull(),
+    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH }).notNull(),
+    /** The request's `Idempotency-Key`: one gateway refund per key. */
+    idempotencyKey: varchar('idempotency_key', { length: 128 }).notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    /** `processing` · `refunded` · `failed`. */
+    status: varchar('status', { length: 16 }).notNull().default('processing'),
+    providerRefundRef: varchar('provider_refund_ref', { length: 80 }),
+    creditNoteRefundId: varchar('credit_note_refund_id', { length: ULID_LENGTH }),
+    failureReason: text('failure_reason'),
+    mock: boolean('mock').notNull().default(false),
+  },
+  (t) => ({
+    perKey: uniqueIndex('gateway_refunds_org_key_idx').on(t.orgId, t.idempotencyKey),
+    byPayment: index('gateway_refunds_payment_idx').on(t.orgId, t.gatewayPaymentId),
+    byNote: index('gateway_refunds_note_idx').on(t.orgId, t.creditNoteId),
+  }),
+)
+
+/** Every provider webhook delivery this API accepted, keyed by the provider's
+ *  own event id. The unique index is the idempotency: a redelivered event
+ *  collides and is acknowledged without being processed twice.
+ *
+ *  Not tenant-owned. A webhook arrives before anything knows which tenant it
+ *  belongs to; the handler resolves that from the verified payload and does
+ *  the tenant work under `withTenant`. Nothing here is business data. */
+export const webhookEvents = pgTable(
+  'webhook_events',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    provider: varchar('provider', { length: 24 }).notNull(),
+    eventId: varchar('event_id', { length: 160 }).notNull(),
+    eventType: varchar('event_type', { length: 60 }).notNull(),
+    /** `processed` · `ignored` · `failed`. */
+    outcome: varchar('outcome', { length: 16 }).notNull(),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({ unique: uniqueIndex('webhook_events_provider_event_idx').on(t.provider, t.eventId) }),
+)
+
+/** One outbound SMS / WhatsApp / email, from reservation to delivery report.
+ *
+ *  Doubles as the per-number rate limiter: the count of rows for a recipient
+ *  in the last hour is the budget check. The number itself is not stored —
+ *  `recipient_hash` is a SHA-256 of the normalised address, enough to count
+ *  and to match a delivery report, and `recipient_masked` is what a human
+ *  reading the table sees.
+ *
+ *  Not tenant-owned, like `otp_challenges`: a sign-in code goes out before
+ *  there is a tenant, so the table carries no tenant column at all. A
+ *  campaign's messages are attributed through `campaign_id`, which is only
+ *  ever read after the campaign itself was resolved under RLS. */
+export const messageDeliveries = pgTable(
+  'message_deliveries',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    /** `sms` · `whatsapp` · `email`. */
+    channel: varchar('channel', { length: 12 }).notNull(),
+    /** `otp` · `approval` · `campaign` · `invite` · `reset` · `receipt`. */
+    purpose: varchar('purpose', { length: 24 }).notNull(),
+    recipientHash: varchar('recipient_hash', { length: 64 }).notNull(),
+    recipientMasked: varchar('recipient_masked', { length: 64 }).notNull(),
+    provider: varchar('provider', { length: 24 }).notNull(),
+    providerMessageId: varchar('provider_message_id', { length: 120 }),
+    /** `queued` · `sent` · `delivered` · `failed`. */
+    status: varchar('status', { length: 16 }).notNull().default('queued'),
+    campaignId: varchar('campaign_id', { length: ULID_LENGTH }),
+    error: text('error'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byRecipient: index('message_deliveries_recipient_idx').on(t.recipientHash, t.createdAt),
+    byProviderId: uniqueIndex('message_deliveries_provider_msg_idx').on(t.provider, t.providerMessageId),
+  }),
+)
+
+/** A user's TOTP enrolment and recovery codes. The shared secret is sealed
+ *  (`security/secretbox.ts`) because the server must read it back to compute
+ *  a code; the recovery codes are only ever compared, so they are hashed. */
+export const userMfa = pgTable(
+  'user_mfa',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    totpSecretSealed: text('totp_secret_sealed'),
+    /** Null while an enrolment is pending its first code. 2FA is enforced at
+     *  sign-in only once this is set. */
+    totpConfirmedAt: timestamp('totp_confirmed_at', { withTimezone: true }),
+    /** The last 30-second step a code was accepted for; a code for this step
+     *  or an earlier one is refused, so an observed code cannot be replayed. */
+    lastUsedStep: bigint('last_used_step', { mode: 'number' }),
+    recoveryCodeHashes: jsonb('recovery_code_hashes').$type<string[]>().notNull().default([]),
+  },
+  (t) => ({ perUser: uniqueIndex('user_mfa_org_user_idx').on(t.orgId, t.userId) }),
+)
+
+/** Registered passkeys / security keys (WebAuthn). */
+export const webauthnCredentials = pgTable(
+  'webauthn_credentials',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** base64url, as the authenticator reports it. Globally unique: one
+     *  authenticator credential belongs to one account. */
+    credentialId: text('credential_id').notNull(),
+    /** base64url COSE public key. */
+    publicKey: text('public_key').notNull(),
+    counter: bigint('counter', { mode: 'number' }).notNull().default(0),
+    transports: jsonb('transports').$type<string[]>().notNull().default([]),
+    deviceType: varchar('device_type', { length: 16 }),
+    backedUp: boolean('backed_up').notNull().default(false),
+    name: varchar('name', { length: 80 }),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byCredential: uniqueIndex('webauthn_credentials_credential_idx').on(t.credentialId),
+    byUser: index('webauthn_credentials_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
+/** Short-lived, single-use challenges for flows that start before a session
+ *  exists — a WebAuthn ceremony, an OIDC authorization request. Auth plane
+ *  only (`auth/context.ts`), like `otp_challenges`; not tenant-owned. */
+export const authChallenges = pgTable(
+  'auth_challenges',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    /** `webauthn_register` · `webauthn_login` · `sso`. */
+    purpose: varchar('purpose', { length: 24 }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }),
+    /** The WebAuthn challenge, or a SHA-256 of the OIDC `state`. */
+    challenge: text('challenge').notNull(),
+    /** Flow data: for SSO the organization the state was issued for (fixed
+     *  server-side at start), the nonce and the PKCE verifier; for a WebAuthn
+     *  registration the organization of the registering user. */
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({ byChallenge: index('auth_challenges_challenge_idx').on(t.purpose, t.challenge) }),
+)
+
+/** An organization's own OIDC identity provider — one per organization. The
+ *  client secret is sealed. `allowed_domains`, when non-empty, is an extra
+ *  gate on the verified email's domain. */
+export const orgIdentityProviders = pgTable(
+  'org_identity_providers',
+  {
+    ...tenant,
+    issuer: varchar('issuer', { length: 300 }).notNull(),
+    clientId: varchar('client_id', { length: 200 }).notNull(),
+    clientSecretSealed: text('client_secret_sealed'),
+    allowedDomains: jsonb('allowed_domains').$type<string[]>().notNull().default([]),
+    scopes: varchar('scopes', { length: 200 }).notNull().default('openid email profile'),
+    enabled: boolean('enabled').notNull().default(true),
+  },
+  (t) => ({ perOrg: uniqueIndex('org_identity_providers_org_idx').on(t.orgId) }),
+)
+
+/** A user's link to an external identity (`issuer` + `sub`). After the first
+ *  SSO sign-in matches a user by verified email, later ones match by this. */
+export const userIdentities = pgTable(
+  'user_identities',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    issuer: varchar('issuer', { length: 300 }).notNull(),
+    subject: varchar('subject', { length: 255 }).notNull(),
+  },
+  (t) => ({ bySubject: uniqueIndex('user_identities_org_subject_idx').on(t.orgId, t.issuer, t.subject) }),
+)
+
 /** Failed sign-in counters shared by every API instance (migration 0033).
  *
  *  Pre-tenant by nature, so no `org_id`; FORCE RLS with a platform-scope-only
@@ -2210,6 +3131,90 @@ export const loginThrottle = pgTable(
   (t) => ({
     pk: primaryKey({ columns: [t.kind, t.subjectHash] }),
     byUpdated: index('login_throttle_updated_idx').on(t.updatedAt),
+  }),
+)
+
+/* ---------------------------------------------------------------- approval */
+
+/** One per customer-approval session.
+ *
+ *  The customer reaches the approval page through a single-use link — a URL
+ *  that contains an opaque, hashed bearer token. The link is bound at issuance
+ *  to a specific estimate `version` so a re-issued revision cannot be approved
+ *  on a stale token; it expires (24h default); and it dies the moment a `/sign`
+ *  call consumes it. Subsequent reads of a used token are 410, not "still
+ *  good".
+ *
+ *  Like `otp_challenges`, the plaintext token is never written: only its SHA-256
+ *  digest. The plaintext is returned once at issuance, lives in the customer's
+ *  SMS/email, and is gone. */
+export const approvalLinks = pgTable(
+  'approval_links',
+  {
+    ...tenant,
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
+    /** The estimate `version` locked at issue time. The public route refuses a
+     *  sign against an estimate whose `version` has moved past this — the
+     *  advisor must re-issue. */
+    estimateVersion: integer('estimate_version').notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    /** SHA-256 of the opaque token. The plaintext lives only in the issuance
+     *  response and the customer's inbox. */
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /** Null until a `/sign` call succeeds. Stamped with the action that closed
+     *  the link — `approve`, `reject`, `request_changes`. */
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    consumedByAction: varchar('consumed_by_action', { length: 24 }),
+    /** Most recent reminder SMS sent (24h link, 8h cadence, capped at 2). */
+    lastReminderAt: timestamp('last_reminder_at', { withTimezone: true }),
+    reminderCount: integer('reminder_count').notNull().default(0),
+    /** The OTP challenge that proved the link belonged to the customer. Bound
+     *  here so a `/sign` cannot reuse a challenge issued against a different
+     *  estimate. */
+    signatureChallengeId: varchar('signature_challenge_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    tokenPerOrg: uniqueIndex('approval_links_token_idx').on(t.orgId, t.tokenHash),
+    byEstimate: index('approval_links_estimate_idx').on(t.orgId, t.estimateId, t.usedAt),
+    /** Partial index — the reminder worker only scans active rows. */
+    activeByExpiresAt: index('approval_links_active_idx')
+      .on(t.expiresAt)
+      .where(sql`used_at IS NULL`),
+  }),
+)
+
+/** The evidence a customer-side approval leaves behind. Append-only; the
+ *  trigger from 0011 applies so it cannot be edited after capture.
+ *
+ *  Both the drawn SVG path and the typed full-name surface use the same row —
+ *  one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which.
+ *  The audit log carries a digest of the path and the originating IP/user-agent;
+ *  the row itself holds the artifact for replay. */
+export const approvalEvidence = pgTable(
+  'approval_evidence',
+  {
+    ...tenant,
+    approvalLinkId: varchar('approval_link_id', { length: ULID_LENGTH }).notNull(),
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
+    estimateVersion: integer('estimate_version').notNull(),
+    /** `'drawn'` — `signatureSvgPath` carries the path. `'typed'` —
+     *  `fullName` carries the customer's name and `consent: true` was ticked. */
+    signatureShape: varchar('signature_shape', { length: 16 }).notNull(),
+    signatureSvgPath: text('signature_svg_path'),
+    fullName: varchar('full_name', { length: 200 }),
+    /** `'approve'` · `'reject'` · `'request_changes'`. */
+    action: varchar('action', { length: 24 }).notNull(),
+    acceptedLineIds: jsonb('accepted_line_ids').$type<string[] | null>(),
+    reason: text('reason'),
+    ip: varchar('ip', { length: 64 }),
+    userAgent: text('user_agent'),
+    /** Idempotency: the OTP challenge that authorised the sign. */
+    challengeId: varchar('challenge_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byLink: index('approval_evidence_link_idx').on(t.orgId, t.approvalLinkId),
+    byEstimate: index('approval_evidence_estimate_idx').on(t.orgId, t.estimateId),
   }),
 )
 
@@ -2299,6 +3304,85 @@ export const documentSequences = pgTable(
   }),
 )
 
+/* ------------------------------------------------------------- ZATCA (0047) */
+
+/** An EGS unit — the solution instance ZATCA issued a CSID to. One live unit
+ *  per org. The private key and the CSID secrets are stored only as sealed
+ *  ciphertext (`src/zatca/keys.ts`); never select them into a response. */
+export const zatcaEgsUnits = pgTable(
+  'zatca_egs_units',
+  {
+  id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+  orgId: varchar('org_id', { length: ULID_LENGTH })
+    .notNull()
+    .references(() => organizations.id, { onDelete: 'restrict' }),
+  status: varchar('status', { length: 20 }).notNull(),
+  environment: varchar('environment', { length: 12 }).notNull(),
+  commonName: varchar('common_name', { length: 200 }).notNull(),
+  egsSerial: varchar('egs_serial', { length: 200 }).notNull(),
+  invoiceType: varchar('invoice_type', { length: 4 }).notNull(),
+  sellerName: varchar('seller_name', { length: 200 }).notNull(),
+  vatNumber: varchar('vat_number', { length: 15 }).notNull(),
+  crNumber: varchar('cr_number', { length: 20 }).notNull(),
+  street: varchar('street', { length: 200 }).notNull(),
+  buildingNumber: varchar('building_number', { length: 4 }).notNull(),
+  district: varchar('district', { length: 120 }).notNull(),
+  city: varchar('city', { length: 120 }).notNull(),
+  postalCode: varchar('postal_code', { length: 5 }).notNull(),
+  additionalNumber: varchar('additional_number', { length: 4 }),
+  privateKeySealed: text('private_key_sealed').notNull(),
+  csr: text('csr').notNull(),
+  complianceRequestId: varchar('compliance_request_id', { length: 64 }),
+  complianceToken: text('compliance_token'),
+  complianceSecretSealed: text('compliance_secret_sealed'),
+  complianceChecks: jsonb('compliance_checks'),
+  productionToken: text('production_token'),
+  productionSecretSealed: text('production_secret_sealed'),
+  certificate: text('certificate'),
+  certificateExpiresAt: timestamp('certificate_expires_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  createdBy: varchar('created_by', { length: ULID_LENGTH }),
+  updatedBy: varchar('updated_by', { length: ULID_LENGTH }),
+  version: integer('version').notNull().default(1),
+  },
+  (t) => ({
+    oneLive: uniqueIndex('zatca_egs_units_one_live_idx').on(t.orgId).where(sql`${t.status} <> 'revoked'`),
+  }),
+)
+
+/** The durable clearance/reporting queue: one row per signed document. */
+export const zatcaSubmissions = pgTable(
+  'zatca_submissions',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    documentType: varchar('document_type', { length: 12 }).notNull(),
+    documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
+    /** The unit that signed the document; it is submitted under that CSID. */
+    egsUnitId: varchar('egs_unit_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => zatcaEgsUnits.id, { onDelete: 'restrict' }),
+    mode: varchar('mode', { length: 10 }).notNull(),
+    status: varchar('status', { length: 10 }).notNull().default('pending'),
+    attempts: integer('attempts').notNull().default(0),
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
+    deadlineAt: timestamp('deadline_at', { withTimezone: true }).notNull(),
+    lastHttpStatus: integer('last_http_status'),
+    lastError: text('last_error'),
+    response: jsonb('response'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byDocument: uniqueIndex('zatca_submissions_document_idx').on(t.orgId, t.documentType, t.documentId),
+    due: index('zatca_submissions_due_idx').on(t.orgId, t.nextAttemptAt).where(sql`${t.status} = 'pending'`),
+    recent: index('zatca_submissions_recent_idx').on(t.orgId, t.createdAt),
+  }),
+)
+
 /* ------------------------------------------------------------------ relations */
 
 export const organizationRelations = relations(organizations, ({ many }) => ({
@@ -2313,6 +3397,18 @@ export const invoiceRelations = relations(invoices, ({ many }) => ({
 
 export const estimateRelations = relations(estimates, ({ many }) => ({
   lines: many(estimateLines),
+  approvalLinks: many(approvalLinks),
+}))
+
+export const approvalLinkRelations = relations(approvalLinks, ({ many }) => ({
+  evidence: many(approvalEvidence),
+}))
+
+export const approvalEvidenceRelations = relations(approvalEvidence, ({ one }) => ({
+  link: one(approvalLinks, {
+    fields: [approvalEvidence.approvalLinkId],
+    references: [approvalLinks.id],
+  }),
 }))
 
 export const requisitionRelations = relations(requisitions, ({ many }) => ({
@@ -2402,6 +3498,13 @@ export const TENANT_TABLES = [
   'automation_rules',
   'automation_runs',
   'damage_assessments',
+  /* ── NS7 insurance cases ── */
+  'insurance_incidents',
+  'insurance_incident_parties',
+  'insurance_case_events',
+  'insurance_repair_authorizations',
+  'insurance_claim_supplements',
+  'insurance_providers',
 ] as const
 
 /** Tables whose rows narrow further under the `own` / `assigned` / `self`
@@ -2834,6 +3937,9 @@ export const franchiseUnits = pgTable(
   'franchise_units',
   {
     ...tenant,
+    /** The franchised branch itself, so NOT NULL here unlike the universal
+     *  column (0046 declares it so; schema-parity holds the two together). */
+    branchId: varchar('branch_id', { length: ULID_LENGTH }).notNull(),
     /** `FRN-0001`, assigned per tenant by `writers.ts`. */
     code: varchar('code', { length: 16 }).notNull(),
     franchiseeName: varchar('franchisee_name', { length: 200 }).notNull(),
@@ -3580,3 +4686,174 @@ export const performanceReviews = pgTable(
 )
 
 /* ── end pack U ── */
+
+/* NS3-NS6 (drizzle/0055-0058) built the BLK-013 wave-2 screens a second way,
+ * as hand-entered collection rows; wave 2 (derived from the ledger and the
+ * operational records) was kept and NS retired (drizzle/0064). Their tables
+ * remain in the database, unused, and are deliberately not modelled here. */
+
+/* ── NS7 insurance cases ── */
+
+export const insuranceIncidents = pgTable(
+  'insurance_incidents',
+  {
+    ...tenant,
+    incidentNumber: varchar('incident_number', { length: 40 }).notNull(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    location: varchar('location', { length: 300 }),
+    city: varchar('city', { length: 120 }),
+    description: text('description').notNull(),
+    /** `collision` · `theft` · `vandalism` · `fire` · `flood` · `glass` ·
+     *  `animal` · `debris` · `breakdown` · `property_damage` · `other`. */
+    incidentType: varchar('incident_type', { length: 32 }).notNull().default('collision'),
+    /** `own_fault` · `no_fault` · `shared` · `disputed` · `unknown`. */
+    faultStatus: varchar('fault_status', { length: 24 }).notNull().default('unknown'),
+    /** `manual` · `najm` · `moroor` · `insurer` · `garage`. */
+    reportSource: varchar('report_source', { length: 24 }).notNull().default('manual'),
+    reportReference: varchar('report_reference', { length: 80 }),
+    reportDate: varchar('report_date', { length: 40 }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('insurance_incidents_org_number_idx').on(t.orgId, t.incidentNumber),
+    byOrg: index('insurance_incidents_org_idx').on(t.orgId, t.branchId, t.occurredAt),
+  }),
+)
+
+export const insuranceIncidentParties = pgTable(
+  'insurance_incident_parties',
+  {
+    ...tenant,
+    incidentId: varchar('incident_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insuranceIncidents.id, { onDelete: 'restrict' }),
+    /** `insured_vehicle` · `other_vehicle` · `claimant` · `driver` ·
+     *  `witness` · `beneficiary`. */
+    partyRole: varchar('party_role', { length: 24 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }),
+    driverName: varchar('driver_name', { length: 200 }),
+    driverLicense: varchar('driver_license', { length: 40 }),
+    claimantName: varchar('claimant_name', { length: 200 }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    insurerName: varchar('insurer_name', { length: 160 }),
+    policyNumber: varchar('policy_number', { length: 40 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byIncident: index('insurance_incident_parties_incident_idx').on(t.orgId, t.incidentId),
+  }),
+)
+
+export const insuranceCaseEvents = pgTable(
+  'insurance_case_events',
+  {
+    ...tenant,
+    claimId: varchar('claim_id', { length: ULID_LENGTH }),
+    incidentId: varchar('incident_id', { length: ULID_LENGTH }),
+    eventType: varchar('event_type', { length: 40 }).notNull(),
+    summary: text('summary').notNull(),
+    actorRole: varchar('actor_role', { length: 40 }),
+    actorLabel: varchar('actor_label', { length: 120 }),
+    /** `system` · `staff` · `customer` · `insurer` · `external`. */
+    source: varchar('source', { length: 24 }).notNull().default('system'),
+    externalRef: varchar('external_ref', { length: 120 }),
+    /** JSON payload for structured evidence; null when the summary suffices. */
+    data: text('data'),
+  },
+  (t) => ({
+    byClaim: index('insurance_case_events_claim_idx').on(t.orgId, t.claimId, t.createdAt),
+    byIncident: index('insurance_case_events_incident_idx').on(t.orgId, t.incidentId, t.createdAt),
+  }),
+)
+
+export const insuranceRepairAuthorizations = pgTable(
+  'insurance_repair_authorizations',
+  {
+    ...tenant,
+    authorizationNumber: varchar('authorization_number', { length: 40 }).notNull(),
+    claimId: varchar('claim_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insuranceClaims.id, { onDelete: 'restrict' }),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    authorizedRepairer: varchar('authorized_repairer', { length: 200 }),
+    scopeSummary: text('scope_summary').notNull(),
+    authorizedHalalas: money('authorized_halalas').notNull().default(0),
+    customerContributionHalalas: money('customer_contribution_halalas').notNull().default(0),
+    /** `authorized` · `revoked` · `exhausted` · `expired` · `superseded`. */
+    status: varchar('status', { length: 24 }).notNull().default('authorized'),
+    authorizedAt: timestamp('authorized_at', { withTimezone: true }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    /** `insurer` · `manual` · `partner_api`. */
+    source: varchar('source', { length: 24 }).notNull().default('insurer'),
+    externalRef: varchar('external_ref', { length: 120 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('insurance_repair_auth_org_number_idx').on(t.orgId, t.authorizationNumber),
+    byClaim: index('insurance_repair_auth_claim_idx').on(t.orgId, t.claimId),
+  }),
+)
+
+export const insuranceClaimSupplements = pgTable(
+  'insurance_claim_supplements',
+  {
+    ...tenant,
+    supplementNumber: varchar('supplement_number', { length: 40 }).notNull(),
+    claimId: varchar('claim_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => insuranceClaims.id, { onDelete: 'restrict' }),
+    authorizationId: varchar('authorization_id', { length: ULID_LENGTH }),
+    description: text('description').notNull(),
+    amountHalalas: money('amount_halalas').notNull().default(0),
+    /** `submitted` · `approved` · `rejected` · `withdrawn`. */
+    status: varchar('status', { length: 24 }).notNull().default('submitted'),
+    /** `approved` · `rejected` · `partial` · null while pending. */
+    insurerResponse: varchar('insurer_response', { length: 24 }),
+    respondedAt: timestamp('responded_at', { withTimezone: true }),
+    respondedBy: varchar('responded_by', { length: ULID_LENGTH }),
+    responseNotes: text('response_notes'),
+    /** JSON array of evidence references (upload ids, report numbers). */
+    evidenceRefs: text('evidence_refs'),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('insurance_claim_suppl_org_number_idx').on(t.orgId, t.supplementNumber),
+    byClaim: index('insurance_claim_suppl_claim_idx').on(t.orgId, t.claimId),
+  }),
+)
+
+export const insuranceProviders = pgTable(
+  'insurance_providers',
+  {
+    ...tenant,
+    code: varchar('code', { length: 60 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    /** `insurer` · `broker` · `najm` · `taqdeer` · `moroor` · `elm_ertah` ·
+     *  `mojaz` · `payment` · `parts` · `towing` · `rental` · `financier` ·
+     *  `dispute_committee` · `other`. */
+    category: varchar('category', { length: 40 }).notNull(),
+    /** `MANUAL` · `HANDOFF` · `API`. */
+    deliveryMode: varchar('delivery_mode', { length: 16 }).notNull().default('MANUAL'),
+    /** `UNVERIFIED` · `BLOCKED` · `SANDBOX` · `LIVE`. LIVE requires
+     *  successful authorised evidence. */
+    readiness: varchar('readiness', { length: 16 }).notNull().default('UNVERIFIED'),
+    /** JSON array of capability strings the provider is contracted for. */
+    capabilities: text('capabilities').notNull(),
+    officialUrl: varchar('official_url', { length: 400 }),
+    evidenceDate: varchar('evidence_date', { length: 40 }),
+    eligibility: text('eligibility'),
+    documentation: text('documentation'),
+    fees: text('fees'),
+    dataPermissions: text('data_permissions'),
+    sandbox: text('sandbox'),
+    owner: varchar('owner', { length: 120 }),
+    activationBlocker: text('activation_blocker'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('insurance_providers_org_code_idx').on(t.orgId, t.code),
+  }),
+)
+
+/* ── end NS7 ── */

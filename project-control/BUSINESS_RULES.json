@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 52,
-    "guards": 20,
+    "rules": 56,
+    "guards": 21,
     "calculations": 2,
     "constants": 4
   },
@@ -250,7 +250,7 @@
         "A cancelled invoice cannot take a payment.",
         "A fully credited invoice cannot take a payment.",
         "An invoice must be issued before it can take a payment.",
-        "A payment must be greater than zero."
+        "This invoice is awaiting ZATCA clearance and cannot take a payment until it is cleared."
       ],
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"
@@ -368,6 +368,20 @@
       "evidence": "packages/contract/src/rules/payables.ts"
     },
     {
+      "id": "BR-PAYABLES-checkBillPaidOn",
+      "name": "checkBillPaidOn",
+      "domain": "payables",
+      "kind": "GUARD",
+      "statement": "A payment's date lies between the bill's own date and today, both inclusive. Before `billDate` there was nothing to pay: the supplier's tax invoice did not exist, and the ledger would carry a Dr 2000 settling a payable that was only credited later. After `today` it is a payment not yet made, and the entry would sit in a period nobody has reached. All three are plain `YYYY-MM-DD` calendar dates, so the string comparison is the date comparison. No clock here: the caller passes `today` — the server its Riyadh calendar date (`riyadhToday` in `routes/payables.ts`), the screen the same. The field is the route's own body field, `paidOn`.",
+      "section": null,
+      "messages": [
+        "A payment cannot be dated before the bill date (${args.billDate}).",
+        "A payment cannot be dated in the future (today is ${args.today})."
+      ],
+      "enforcedIn": "packages/contract/src/rules/payables.ts",
+      "evidence": "packages/contract/src/rules/payables.ts"
+    },
+    {
       "id": "BR-PAYABLES-checkBillPayment",
       "name": "checkBillPayment",
       "domain": "payables",
@@ -380,6 +394,39 @@
       ],
       "enforcedIn": "packages/contract/src/rules/payables.ts",
       "evidence": "packages/contract/src/rules/payables.ts"
+    },
+    {
+      "id": "BR-PREDICTIVE-marginBps",
+      "name": "marginBps",
+      "domain": "predictive",
+      "kind": "HELPER",
+      "statement": "Gross margin on the sell price, `(price − cost) / price`, in basis points rounded toward zero. `null` when either figure is missing or the price is not positive — a margin on a zero price is not a number.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/predictive.ts",
+      "evidence": "packages/contract/src/rules/predictive.ts"
+    },
+    {
+      "id": "BR-PREDICTIVE-marginSuggestion",
+      "name": "marginSuggestion",
+      "domain": "predictive",
+      "kind": "HELPER",
+      "statement": "Where a part's margin sits against the organization's target band, and the price that would bring it to the nearest edge. A suggestion only — nothing here changes a price. `null` when the margin cannot be computed or the band is inverted.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/predictive.ts",
+      "evidence": "packages/contract/src/rules/predictive.ts"
+    },
+    {
+      "id": "BR-PREDICTIVE-priceForMarginBps",
+      "name": "priceForMarginBps",
+      "domain": "predictive",
+      "kind": "HELPER",
+      "statement": "The lowest whole-halala sell price that earns at least `targetBps` gross margin on `costHalalas`. `null` for a target of 100 % or more, which no finite price reaches.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/predictive.ts",
+      "evidence": "packages/contract/src/rules/predictive.ts"
     },
     {
       "id": "BR-PROCUREMENT-checkPurchaseOrderApprovable",

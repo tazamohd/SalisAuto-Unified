@@ -7,6 +7,7 @@
  *  the write cannot be separated by another writer.
  */
 import { randomBytes } from 'node:crypto'
+import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from './db/document-sequences'
@@ -37,6 +38,9 @@ import {
   inspectionMediaUpdate,
   jobCardCreate,
   jobCardUpdate,
+  branchCreate,
+  branchUpdate,
+  composeVehicleLabel,
   leadCreate,
   leadUpdate,
   leaveRequestCreate,
@@ -76,6 +80,10 @@ import {
   partsNetworkQuotationUpdate,
   partsNetworkRequestCreate,
   partsNetworkRequestUpdate,
+  canTransitionReorderRule,
+  reorderRuleCreate,
+  reorderRuleUpdate,
+  type ReorderRuleStatus,
   // ── BLK-013 wave 2 · pack AD ──
   TOW_TRANSITIONS,
   canTransitionTow,
@@ -100,8 +108,11 @@ import {
   equipmentWarranties,
   partsNetworkMembers,
   partsNetworkRequests,
+  parts,
   payrollRuns,
+  reorderRules,
   suppliers,
+  technicians,
   trainingCourses,
   trainingEnrolments,
   warehouseZones,
@@ -109,11 +120,14 @@ import {
   towProviders,
   towTrucks,
 } from './db/schema'
-import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { AH2_WRITERS } from './writers-admin'
+/* ── NS7: insurance provider register ── */
+import { insuranceProviderCreate, insuranceProviderUpdate } from '@salis/contract'
 /* ── BLK-013 pack R: call center ── */
 import { callLogCreate, callLogUpdate } from '@salis/contract'
 import { customers, jobCards, vehicles } from './db/schema'
@@ -150,6 +164,11 @@ export interface Writer {
     ctx: WriteContext,
     existing: Record<string, unknown> | null,
   ): Promise<Record<string, unknown>>
+  /** Refuses a delete the collection's invariants forbid. The generic DELETE
+   *  and bulk-delete routes soft-delete without calling `toColumns`, so a rule
+   *  enforced only there (a posted payroll run is frozen) is bypassed by
+   *  deleting instead of editing unless it is restated here. */
+  beforeDelete?(ctx: WriteContext, existing: Record<string, unknown>): Promise<void>
   /** The status column moves only along this lifecycle's declared table
    *  (`rules/transitions.ts`). Checked before `toColumns` on every update, so
    *  the generic PATCH and bulk-update are both covered without either handler
@@ -159,12 +178,51 @@ export interface Writer {
 
 const passthrough = async (input: Record<string, unknown>) => input
 
+/** The one-line vehicle label and its parts (0052) must agree. The forms send
+ *  both; a caller that sends only the parts gets the label composed here, so
+ *  the board never shows a stale "Toyota Camry" over a Nissan. A caller that
+ *  sends only a label keeps it — the parts stay null rather than guessed. */
+function fillVehicleLabel(value: Record<string, unknown>, labelKey: 'vehicleLabel' | 'makeModel'): void {
+  if (value[labelKey] !== undefined || typeof value.vehicleBrand !== 'string') return
+  const label = composeVehicleLabel({
+    brand: value.vehicleBrand,
+    series: value.vehicleSeries as string | undefined,
+    model: value.vehicleModel as string | undefined,
+    year: value.vehicleYear as number | undefined,
+  })
+  if (label) value[labelKey] = label
+}
+
 const RAW_WRITERS: Record<string, Writer> = {
+  branches: {
+    create: branchCreate,
+    update: branchUpdate,
+    /* The schemas carry no `isMain` and no tenant columns, so a PATCH cannot
+     * promote a branch or move it; a new branch is never the main one. */
+    async toColumns(input, _ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      if (!existing) value.isMain = false
+      /* The contract refuses half a pin within one body; a PATCH that sends
+       * only `latMicro` onto a branch with no longitude stored is half a pin
+       * too, and only the merged row can say so. Checked here, so the caller
+       * gets a 400 naming the field rather than the CHECK's 500. */
+      const merged = { ...(existing ?? {}), ...value }
+      if ((merged.latMicro == null) !== (merged.lngMicro == null)) {
+        throw badRequest('A pin needs both a latitude and a longitude.', 'lngMicro')
+      }
+      return value
+    },
+  },
+
   customers: {
     create: customerCreate,
     update: customerUpdate,
-    async toColumns(input) {
+    async toColumns(input, _ctx, existing) {
       const { fleetId, ...rest } = input as Record<string, unknown>
+      /* On create an absent fleet is "no fleet". On an update, absent means
+       * "not being changed": writing `null` there detached a fleet customer
+       * from its fleet on every rename or bulk note. */
+      if (existing && !('fleetId' in input)) return rest
       return { ...rest, fleetId: fleetId ?? null }
     },
   },
@@ -173,9 +231,15 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: vehicleCreate,
     update: vehicleUpdate,
     lifecycle: 'vehicle',
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!value.ownerName && !existing) value.ownerName = ''
+      /* A customer adding their own car is its owner; the name comes from the
+       * principal, never the body — overwritten, not defaulted, so a body
+       * that names somebody else is ignored the way `selfColumns` ignores a
+       * `customerId` it did not decide. Staff name the owner themselves. */
+      if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
+      else if (!value.ownerName && !existing) value.ownerName = ''
+      fillVehicleLabel(value, 'makeModel')
       return value
     },
   },
@@ -186,7 +250,7 @@ const RAW_WRITERS: Record<string, Writer> = {
     /* `jobCardUpdate` omits `status` and `stage`, so over HTTP zod strips
      * them; the board-status guard is the backstop should that ever change. */
     lifecycle: 'jobStatus',
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing) {
         /* A job card opens at the start of the stage machine, always. The
@@ -206,6 +270,20 @@ const RAW_WRITERS: Record<string, Writer> = {
         }
         value.code = jobCode()
       }
+      fillVehicleLabel(value, 'vehicleLabel')
+      /* The same check `POST /jobs/:id/assign` makes: `assigned_tech_id` has
+       * no foreign key, so without this a create or PATCH could store any id,
+       * including another organization's technician. Looked up under the
+       * caller's RLS context, so a technician outside the tenant reads as
+       * absent. */
+      if (typeof value.assignedTechId === 'string') {
+        const [tech] = await ctx.tx
+          .select({ id: technicians.id })
+          .from(technicians)
+          .where(and(eq(technicians.id, value.assignedTechId), isNull(technicians.deletedAt)))
+          .limit(1)
+        if (!tech) throw badRequest('No such technician in this organization.', 'assignedTechId')
+      }
       return value
     },
   },
@@ -219,6 +297,7 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
+      fillVehicleLabel(value, 'vehicleLabel')
       const merged = { ...(existing ?? {}), ...value }
       const bay = merged.bay as string | undefined
       const scheduledDate = merged.scheduledDate as string | undefined
@@ -426,6 +505,13 @@ const RAW_WRITERS: Record<string, Writer> = {
       }
       return { ...input, status: 'draft' }
     },
+    /* Terminal means terminal (STATE_MACHINES.md): deleting a posted run is
+     * reopening it by other means — its period becomes free for a new run. */
+    async beforeDelete(_ctx, existing) {
+      if (existing.status === 'posted') {
+        throw conflict('A posted payroll run cannot be deleted.')
+      }
+    },
   },
 
   /* A payroll line's net is computed on the server as gross + allowances −
@@ -460,6 +546,20 @@ const RAW_WRITERS: Record<string, Writer> = {
       const deductions = Number(value.deductionsHalalas ?? existing.deductionsHalalas ?? 0)
       value.netHalalas = payrollLineNetHalalas(gross, allowances, deductions)
       return value
+    },
+    /* A posted run's totals are the sums of its lines, frozen at posting;
+     * deleting a line would leave the run's net disagreeing with its detail.
+     * The run is read whether or not it is itself soft-deleted, so an orphaned
+     * draft line stays deletable. */
+    async beforeDelete(ctx, existing) {
+      const [run] = await ctx.tx
+        .select({ status: payrollRuns.status })
+        .from(payrollRuns)
+        .where(eq(payrollRuns.id, String(existing.payrollRunId)))
+        .limit(1)
+      if (run?.status === 'posted') {
+        throw conflict('A posted payroll run cannot have its lines changed.')
+      }
     },
   },
 
@@ -618,6 +718,67 @@ const RAW_WRITERS: Record<string, Writer> = {
     },
   },
 
+  /* Auto-reorder rules (BLK-013 wave 2, pack AB). Three rules live here
+   * because each reads another row inside the request's transaction:
+   *
+   *   1. the part must be one of this tenant's live parts — RLS makes another
+   *      organization's part invisible, so a foreign id is a 404, never a 403;
+   *   2. a preferred supplier, when named, must likewise be this tenant's;
+   *   3. one live rule per part (also a partial unique index in 0031, so a
+   *      race cannot slip two past this check).
+   *
+   * The lifecycle is `REORDER_RULE_TRANSITIONS` (`active` ⇄ `paused`), enforced
+   * here; `pausedAt` is derived from the move and never accepted as input. The
+   * evaluation's own columns (`lastTriggeredAt`,
+   * `lastRequisitionId`) are absent from the contract, so no body can set them. */
+  reorderRules: {
+    create: reorderRuleCreate,
+    update: reorderRuleUpdate,
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+
+      if (!existing) {
+        const partId = String(value.partId)
+        const [part] = await ctx.tx
+          .select({ id: parts.id })
+          .from(parts)
+          .where(and(eq(parts.id, partId), isNull(parts.deletedAt)))
+          .limit(1)
+        if (!part) throw notFound('Part')
+        const [duplicate] = await ctx.tx
+          .select({ id: reorderRules.id })
+          .from(reorderRules)
+          .where(and(eq(reorderRules.partId, partId), isNull(reorderRules.deletedAt)))
+          .limit(1)
+        if (duplicate) throw conflict('That part already has a reorder rule; edit it instead.')
+      }
+
+      if (typeof value.preferredSupplierId === 'string') {
+        const [supplier] = await ctx.tx
+          .select({ id: suppliers.id })
+          .from(suppliers)
+          .where(and(eq(suppliers.id, value.preferredSupplierId), isNull(suppliers.deletedAt)))
+          .limit(1)
+        if (!supplier) throw notFound('Supplier')
+      }
+
+      if ('status' in value && value.status !== undefined) {
+        const to = value.status as ReorderRuleStatus
+        const from = (existing?.status as ReorderRuleStatus | undefined) ?? 'active'
+        if (existing && !canTransitionReorderRule(from, to)) {
+          throw ruleViolated(`A ${from} reorder rule cannot move to ${to}.`, 'status')
+        }
+        if (to === 'paused') {
+          /* Pausing an already-paused rule keeps the date it was first paused. */
+          value.pausedAt = from === 'paused' && existing?.pausedAt ? existing.pausedAt : new Date()
+        } else {
+          value.pausedAt = null
+        }
+      }
+      return value
+    },
+  },
+
   /* Equipment warranties (BLK-004). A tenant-owned directory, writable
    * through the generic router — RBAC (`accounting:c/e/d`), tenant RLS,
    * audit and optimistic concurrency all come from it. The server assigns
@@ -735,8 +896,30 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'partsNetworkQuotation',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!existing) {
+      if (!existing && ctx.principal.scope === 'external') {
+        /* A supplier quoting from its own portal (0032). Two things differ
+         * from a quotation the workshop records:
+         *
+         * - It is filed as the supplier's own directory entry, whatever the
+         *   body says. `r_external` would refuse the row otherwise; resolving
+         *   the member here turns that into a clear refusal for an unlinked
+         *   login rather than a policy violation.
+         * - Its code cannot be "count + 1". The supplier sees only its own
+         *   quotations, so a count taken under its RLS would collide with the
+         *   workshop's numbering. It gets a code of its own shape instead —
+         *   unique by construction, and never mistaken for a workshop one. */
+        const [own] = await ctx.tx
+          .select({ id: partsNetworkMembers.id, name: partsNetworkMembers.name })
+          .from(partsNetworkMembers)
+          .where(isNull(partsNetworkMembers.deletedAt))
+          .limit(1)
+        if (!own) throw forbidden('This supplier login is not linked to a member of the parts network.')
+        value.memberId = own.id
+        value.code = `NQT-EXT-${ulid().slice(-12)}`
+      } else if (!existing) {
         value.code = await nextPartsNetworkCode(ctx.tx, 'quotation')
+      }
+      if (!existing) {
         const request = await loadNetworkRequest(ctx.tx, value.requestId as string)
         if (request.status === 'closed' || request.status === 'cancelled') {
           throw ruleViolated(`Request ${request.code} is ${request.status} and takes no more quotations.`)
@@ -854,6 +1037,12 @@ const RAW_WRITERS: Record<string, Writer> = {
       return { ...input }
     },
   },
+
+  /* The compliance registers (BLK-013 wave 2, pack AF) — obligations,
+   * nonconformities, waste disposals, safety incidents, calibration equipment
+   * and records, and contracts. Each enforces its explicit transition table;
+   * see `compliance-writers.ts`. */
+  ...COMPLIANCE_WRITERS,
 
   // ── BLK-013 wave 2 · pack AD ──
   /* Towing (BLK-013). RBAC (`jobcards:c/e/d`), tenant RLS, audit and
@@ -1216,6 +1405,37 @@ const RAW_WRITERS: Record<string, Writer> = {
    * like every other writer. */
   ...STAFF_WRITERS,
   /* ── end pack U ── */
+
+
+  /* ── NS7 insurance providers ── A tenant-owned register, writable through
+   *  the generic router — RBAC (`insurance:c/e/d`), tenant RLS, audit and
+   *  optimistic concurrency all come from it. What is specific to this domain
+   *  lives here: `capabilities` is an array on the wire and a JSON text column
+   *  in the table, and `readiness: LIVE` is refused without recorded evidence
+   *  (official URL + evidence date) so no row claims a live integration the
+   *  org does not hold. `deliveryMode` stays free — MANUAL/HANDOFF/API is how
+   *  the org meets the provider today, not a claim about proof. */
+  insuranceProviders: {
+    create: insuranceProviderCreate,
+    update: insuranceProviderUpdate,
+    async toColumns(input, _ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      if (Array.isArray(value.capabilities)) {
+        value.capabilities = JSON.stringify(value.capabilities)
+      }
+      const merged = { ...(existing ?? {}), ...value }
+      const readiness = String(merged.readiness ?? 'UNVERIFIED')
+      if (readiness === 'LIVE') {
+        if (!merged.officialUrl || !merged.evidenceDate) {
+          throw badRequest(
+            'A LIVE provider needs a recorded official URL and evidence date.',
+            'readiness',
+          )
+        }
+      }
+      return value
+    },
+  },
 }
 
 async function assertTowProvider(tx: Tx, id: string): Promise<void> {

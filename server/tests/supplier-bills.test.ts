@@ -15,8 +15,9 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
-import { apAgingBucket, checkBillPayment } from '@salis/contract/rules'
+import { apAgingBucket, checkBillPaidOn, checkBillPayment } from '@salis/contract/rules'
 import { withAuthPlane } from '../src/auth/context'
+import { riyadhToday } from '../src/routes/payables'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -152,11 +153,18 @@ async function newSupplier(name: string): Promise<string> {
 let supplierA = ''
 let supplierB = ''
 
+/** Earlier than any day these tests run on. */
+const PAST_BILL_DATE = '2025-02-01'
+
 function billBody(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     supplierId: supplierA,
     supplierBillNumber: nextBillNumber(),
-    billDate: '2031-02-01',
+    /* A bill date in the past and a due date far ahead: a payment may not be
+     * dated before its bill or after today (a6-defects/minors), so a bill
+     * paid with today's default date must already exist; the far due date
+     * keeps every default bill `current` in the aging below. */
+    billDate: PAST_BILL_DATE,
     dueDate: '2031-03-03',
     netHalalas: 100_000,
     vatHalalas: 15_000,
@@ -655,6 +663,49 @@ describe('POST /accounting/supplier-bills/:id/payments', () => {
     expect(await paymentRowsFor(bill._id)).toBe(0)
   })
 
+  /* ── a6-defects/minors ── */
+  it('bounds paidOn by the bill date and today (Riyadh), both inclusive; a refusal writes nothing', async () => {
+    const today = riyadhToday()
+    const billDate = isoMinusDays(today, 10)
+    const bill = await createBill({ billDate, dueDate: today, netHalalas: 40_000, vatHalalas: 0, supplierVatNumber: undefined })
+    await postBill(bill._id)
+
+    const early = await pay(bill._id, { method: 'Cash', amountHalalas: 1_000, paidOn: isoMinusDays(billDate, 1) })
+    expect(early.statusCode, early.body).toBe(422)
+    expect(early.json()).toMatchObject({ error: { code: 'rule_violated', field: 'paidOn' } })
+
+    const future = await pay(bill._id, { method: 'Cash', amountHalalas: 1_000, paidOn: isoMinusDays(today, -1) })
+    expect(future.statusCode, future.body).toBe(422)
+    expect(future.json()).toMatchObject({ error: { code: 'rule_violated', field: 'paidOn' } })
+    expect(await paymentRowsFor(bill._id)).toBe(0)
+    expect(await paymentEntriesFor(bill._id)).toBe(0)
+
+    /* The bill date itself and today are both payable. */
+    const onBillDate = await pay(bill._id, { method: 'Cash', amountHalalas: 1_000, paidOn: billDate })
+    expect(onBillDate.statusCode, onBillDate.body).toBe(201)
+    expect(onBillDate.json()).toMatchObject({ payment: { paidOn: billDate } })
+    const onToday = await pay(bill._id, { method: 'Cash', amountHalalas: 1_000, paidOn: today })
+    expect(onToday.statusCode, onToday.body).toBe(201)
+    expect(onToday.json()).toMatchObject({ payment: { paidOn: today } })
+
+    /* Omitted, it defaults to today in Riyadh — inside the bounds by construction. */
+    const byDefault = await pay(bill._id, { method: 'Cash', amountHalalas: 1_000 })
+    expect(byDefault.statusCode, byDefault.body).toBe(201)
+    expect(byDefault.json()).toMatchObject({ payment: { paidOn: today } })
+    expect(await paymentRowsFor(bill._id)).toBe(3)
+  })
+
+  it('refuses any payment on a bill dated after today: no paid-on date can satisfy both bounds', async () => {
+    const tomorrow = isoMinusDays(riyadhToday(), -1)
+    const bill = await createBill({ billDate: tomorrow, dueDate: tomorrow })
+    await postBill(bill._id)
+    const res = await pay(bill._id, { method: 'Cash' })
+    expect(res.statusCode, res.body).toBe(422)
+    expect(res.json()).toMatchObject({ error: { code: 'rule_violated', field: 'paidOn' } })
+    expect(await paymentRowsFor(bill._id)).toBe(0)
+  })
+  /* ── end ── */
+
   it('lists a bill\'s payments', async () => {
     const bill = await createBill()
     await postBill(bill._id)
@@ -797,14 +848,15 @@ describe('GET /accounting/payables/summary', () => {
       await postBill(bill._id)
     }
     /* Part-paid: counts at its balance. */
-    const partial = await createBill({ billDate: isoMinusDays(AS_OF, 40), dueDate: isoMinusDays(AS_OF, 10), netHalalas: 9_000, vatHalalas: 0, supplierVatNumber: undefined })
+    /* Paid below, so dated in the past: the aging reads only the due date. */
+    const partial = await createBill({ billDate: PAST_BILL_DATE, dueDate: isoMinusDays(AS_OF, 10), netHalalas: 9_000, vatHalalas: 0, supplierVatNumber: undefined })
     await postBill(partial._id)
     await pay(partial._id, { method: 'Cash', amountHalalas: 4_000 })
     /* Excluded: a draft, a void and a fully paid bill. */
     await createBill({ dueDate: isoMinusDays(AS_OF, 10), billDate: isoMinusDays(AS_OF, 20) })
     const toVoid = await createBill({ dueDate: isoMinusDays(AS_OF, 10), billDate: isoMinusDays(AS_OF, 20) })
     await post(`/accounting/supplier-bills/${toVoid._id}/void`, await harness.token('accountant'), { reason: 'x' })
-    const toPay = await createBill({ dueDate: isoMinusDays(AS_OF, 10), billDate: isoMinusDays(AS_OF, 20), netHalalas: 7_000, vatHalalas: 0, supplierVatNumber: undefined })
+    const toPay = await createBill({ dueDate: isoMinusDays(AS_OF, 10), billDate: PAST_BILL_DATE, netHalalas: 7_000, vatHalalas: 0, supplierVatNumber: undefined })
     await postBill(toPay._id)
     await pay(toPay._id, { method: 'Cash' })
 
@@ -878,4 +930,14 @@ describe('apAgingBucket / checkBillPayment', () => {
     expect(checkBillPayment({ grossHalalas: 1000, paidHalalas: 400, amountHalalas: 601 })).toMatchObject({ field: 'amountHalalas' })
     expect(checkBillPayment({ grossHalalas: 1000, paidHalalas: 0, amountHalalas: 0 })).toMatchObject({ field: 'amountHalalas' })
   })
+
+  /* ── a6-defects/minors ── */
+  it('checkBillPaidOn: bill date and today inclusive, before or after refused on paidOn', () => {
+    const args = { billDate: '2026-03-10', today: '2026-03-20' }
+    expect(checkBillPaidOn({ ...args, paidOn: '2026-03-10' })).toBeNull()
+    expect(checkBillPaidOn({ ...args, paidOn: '2026-03-20' })).toBeNull()
+    expect(checkBillPaidOn({ ...args, paidOn: '2026-03-09' })).toMatchObject({ field: 'paidOn', message: /before the bill date/ })
+    expect(checkBillPaidOn({ ...args, paidOn: '2026-03-21' })).toMatchObject({ field: 'paidOn', message: /in the future/ })
+  })
+  /* ── end ── */
 })

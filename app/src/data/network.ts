@@ -247,22 +247,22 @@ export const REQUISITIONS: readonly Requisition[] = [
 /** Priority palette. Urgent and high take the warning orange; medium and low
  *  sit on the blue scale (README §7 — no red, no green). */
 export const PRIORITY_TONE: Record<string, readonly [string, string]> = {
-  urgent: ['var(--tint-orange)', 'var(--salis-orange)'],
-  high: ['var(--tint-orange)', 'var(--salis-orange)'],
-  normal: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
-  medium: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  urgent: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
+  high: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
+  normal: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
+  medium: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   low: ['var(--tint-blue)', 'var(--salis-blue)'],
 }
 
 /** Request / order lifecycle palette. */
 export const NETWORK_STATUS: Record<string, readonly [string, string]> = {
   open: ['var(--tint-blue)', 'var(--salis-blue)'],
-  reviewing: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  reviewing: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   ordered: ['var(--tint-navy)', 'var(--salis-navy)'],
-  processing: ['var(--tint-orange)', 'var(--salis-orange)'],
-  shipped: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  processing: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
+  shipped: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   delivered: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange)'],
+  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   approved: ['var(--tint-blue)', 'var(--salis-blue)'],
   converted: ['var(--tint-navy)', 'var(--salis-navy)'],
   rejected: ['var(--tint-neutral)', 'var(--text-muted)'],

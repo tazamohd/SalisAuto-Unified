@@ -20,6 +20,8 @@ const flags = vi.hoisted(() => ({ live: false }))
 const org = vi.hoisted(() => ({
   profile: null as Record<string, unknown> | null,
   fail: false,
+  /** The server answers 404: no organization row for this account. */
+  missing: false,
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -30,10 +32,11 @@ vi.mock('@/data/repository', async (importOriginal) => {
       return flags.live
     },
     get organizationApi() {
-      return org.profile || org.fail
+      return org.profile || org.fail || org.missing
         ? {
             taxProfile: async () => {
               if (org.fail) throw new Error('boom')
+              if (org.missing) throw new mod.RepositoryError('not_found', 'Organization not found.', { status: 404 })
               return org.profile
             },
           }
@@ -57,6 +60,7 @@ beforeEach(() => {
   flags.live = false
   org.profile = null
   org.fail = false
+  org.missing = false
 })
 
 describe('FinancialSettings', () => {
@@ -95,5 +99,15 @@ describe('FinancialSettings', () => {
     renderScreen(FinancialSettings, { role: 'owner' })
     expect(await screen.findByText('Could not read the tax rate')).toBeInTheDocument()
     expect(screen.queryByText('15%')).not.toBeInTheDocument()
+  })
+
+  it('live: a missing organization record is an empty state, not a retry that cannot help', async () => {
+    flags.live = true
+    org.missing = true
+    const { FinancialSettings } = await import('@/screens/settings/FinancialSettings')
+    renderScreen(FinancialSettings, { role: 'owner' })
+    expect(await screen.findByText('Organization not set up yet')).toBeInTheDocument()
+    expect(screen.queryByText('Could not read the tax rate')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Retry/ })).not.toBeInTheDocument()
   })
 })

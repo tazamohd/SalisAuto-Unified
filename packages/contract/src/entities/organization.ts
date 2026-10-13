@@ -14,6 +14,66 @@ import { ulid } from '../primitives'
 export const organizationStatus = z.enum(['active', 'suspended'])
 export type OrganizationStatus = z.infer<typeof organizationStatus>
 
+/** What kind of business a tenant is. Chosen once, on the registration form,
+ *  and stored on the organization row (`organizations.kind`, drizzle/0054).
+ *
+ *  The platform was built around the garage, and every tenant still runs the
+ *  same application with the same role matrix: a fleet operator's owner holds
+ *  what a garage's owner holds. What the kind changes is how the account
+ *  presents itself — what the registration form asks for, where a new owner
+ *  lands, and what the organization is listed as — not what it may do. A
+ *  tenant-kind-specific permission matrix is a later decision, which is why
+ *  this is a column and not five role ids.
+ *
+ *  `garage` is the default for every row that predates the column. A car
+ *  owner is not an organization kind: a customer registers *at* a garage
+ *  (`publicCustomerRegister`), never as a tenant. */
+export const ORGANIZATION_KINDS = ['garage', 'fleet', 'insurer', 'parts_store', 'supplier'] as const
+export const organizationKind = z.enum(ORGANIZATION_KINDS)
+export type OrganizationKind = z.infer<typeof organizationKind>
+
+/** English source strings; the app translates them at render. `home` is
+ *  where that kind's owner lands after registering — the screen the kind
+ *  exists for, which the garage dashboard is not. `noun` names the business in
+ *  the default organization name (`${name}’s Workshop`). */
+export const ORGANIZATION_KIND_META: Readonly<
+  Record<OrganizationKind, { label: string; noun: string; home: string }>
+> = {
+  garage: { label: 'Garage', noun: 'Workshop', home: '/dashboard' },
+  fleet: { label: 'Fleet operator', noun: 'Fleet', home: '/fleet-management' },
+  insurer: { label: 'Insurance company', noun: 'Insurance', home: '/insurance-claims' },
+  parts_store: { label: 'Spare parts store', noun: 'Parts Store', home: '/spare-parts' },
+  supplier: { label: 'Supplier', noun: 'Supply', home: '/supplier-portal' },
+}
+
+/** The services a garage opens with.
+ *
+ *  Registration used to create the organization, its main branch and the
+ *  owner and nothing else, and the `services` collection is read-only through
+ *  the generic router — so a new garage's booking form had a service list with
+ *  nothing in it. These eight are the design's own service picker (the same
+ *  list the demo seed carries and the job card's `jobService` enum names), one
+ *  row each, org-wide, written in the registration transaction. The icon is a
+ *  lucide name, as the `services` table stores it.
+ *
+ *  Only a garage gets them: a fleet operator, insurer, parts store or
+ *  supplier is not a workshop, and its booking form takes a typed service
+ *  until it sets up a list of its own. */
+export const DEFAULT_GARAGE_SERVICES: readonly { icon: string; label: string }[] = [
+  { icon: 'Wrench', label: 'Maintenance' },
+  { icon: 'Cog', label: 'Repair' },
+  { icon: 'SearchCheck', label: 'Diagnostics' },
+  { icon: 'ClipboardCheck', label: 'Inspection' },
+  { icon: 'CircleDot', label: 'Tire Service' },
+  { icon: 'Car', label: 'Body & Paint' },
+  { icon: 'Wind', label: 'AC Service' },
+  { icon: 'Droplets', label: 'Oil Change' },
+]
+
+export function defaultServicesFor(kind: OrganizationKind): readonly { icon: string; label: string }[] {
+  return kind === 'garage' ? DEFAULT_GARAGE_SERVICES : []
+}
+
 /** The organization lifecycle (enforced by
  *  `checkTransition('organization', …)` in `rules/transitions.ts`, and by the
  *  CHECK constraint in `drizzle/0036_platform_admin.sql`).

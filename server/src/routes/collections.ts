@@ -5,6 +5,7 @@
  *  tenant transaction, validate, apply, audit, present — because a route that
  *  does them in its own order is a route where one of them is missing.
  */
+import type { Notifier } from '../notify/events'
 import { and, eq, getTableColumns, isNull, sql } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
 import type { FastifyInstance } from 'fastify'
@@ -16,6 +17,7 @@ import {
   SERVER_OWNED_KEYS,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
+import { markPlatformReadRecorded, notePlatformRead } from '../audit/platform-reads'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, forbidden, notFound, versionConflict } from '../http/errors'
@@ -27,6 +29,9 @@ import { WRITERS, type Writer } from '../writers'
 
 export interface RouteDeps {
   db: Database
+  /** Files the product events a route causes (`notify/events.ts`). Optional:
+   *  a route registered without one simply files nothing. */
+  notifier?: Notifier
 }
 
 /** The bulk-egress ceiling. An export larger than this is served truncated —
@@ -191,6 +196,8 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
     return withTenant(deps.db, principal, async (tx) => {
       const result = await listRows(tx, def, query)
+      /* DEF-010: a platform read is audited per organization it returned. */
+      notePlatformRead(request, def.entity, result.rows)
       return {
         rows: result.rows.map((row) => presentRow(def, principal, row)),
         page: result.page,
@@ -260,31 +267,59 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
         page += 1
       }
       const truncated = total > gathered.length
+      /* DEF-010: a platform export may span tenants. Each organization gets its
+       * own `export` row, under its own org, counting only its own rows; a
+       * tenant export is one group, its own. */
+      const platform = principal.scope === 'platform'
+      const byOrg = new Map<string, number>()
+      if (platform) {
+        for (const row of gathered) {
+          const orgId = typeof row.orgId === 'string' ? row.orgId : principal.orgId
+          byOrg.set(orgId, (byOrg.get(orgId) ?? 0) + 1)
+        }
+        if (byOrg.size === 0) byOrg.set(principal.orgId, 0)
+        markPlatformReadRecorded(request)
+      } else {
+        byOrg.set(principal.orgId, gathered.length)
+      }
       /* In the same transaction as the read it records. */
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'export',
-        entity: def.entity,
-        /* An export is an act on a set, not on one record. */
-        entityId: null,
-        after: {
-          collection: def.key,
-          format: 'csv',
-          rowCount: gathered.length,
-          totalInScope: total,
-          truncated,
-          /* What narrowed the set. An export of "every customer" and an export
-           * of one branch's customers are different disclosures, and the log
-           * has to be able to tell them apart. */
-          query: {
-            q: query.q ?? null,
-            sort: query.sort ?? null,
-            filter: query.filter ?? null,
-            includeDeleted: query.includeDeleted ?? false,
+      for (const [orgId, rowCount] of byOrg) {
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'export',
+          entity: def.entity,
+          /* An export is an act on a set, not on one record. */
+          entityId: null,
+          orgId,
+          branchId: orgId === principal.orgId ? principal.branchId : null,
+          after: {
+            collection: def.key,
+            format: 'csv',
+            rowCount,
+            totalInScope: platform ? rowCount : total,
+            truncated,
+            /* What narrowed the set. An export of "every customer" and an export
+             * of one branch's customers are different disclosures, and the log
+             * has to be able to tell them apart. For a platform export this row
+             * goes to every org it touched, so it names the narrowing fields but
+             * not their values, which may name another tenant's record. */
+            query: platform
+              ? {
+                  q: query.q ? '[set]' : null,
+                  sort: query.sort ?? null,
+                  filter: query.filter ? Object.keys(query.filter).sort() : null,
+                  includeDeleted: query.includeDeleted ?? false,
+                }
+              : {
+                  q: query.q ?? null,
+                  sort: query.sort ?? null,
+                  filter: query.filter ?? null,
+                  includeDeleted: query.includeDeleted ?? false,
+                },
           },
-        },
-        ...metaOf(request),
-      })
+          ...metaOf(request),
+        })
+      }
       return { rows: gathered, truncated, total }
     })
 
@@ -317,6 +352,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
       const row = await findOne(tx, def, id)
+      notePlatformRead(request, def.entity, [row])
       return presentRow(def, principal, row)
     })
   })
@@ -390,33 +426,6 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     })
   })
 
-  app.delete(`${base}/:id`, async (request, reply) => {
-    const principal = principalOf(request)
-    /* `d`, not `x`. The matrix uses six grant letters and `x` is **export**;
-     * `handoff/RBAC.md` documents five and mislabels it (F-001). Checking `x`
-     * here granted delete to every role holding view-and-export — accountant on
-     * job cards, estimates, inventory and the audit log, technician on the
-     * technician portal, customer on the customer portal. */
-    requirePermission(principal, def.module, 'd')
-    const { id } = request.params as { id: string }
-
-    await withTenant(deps.db, principal, async (tx) => {
-      const before = await findOne(tx, def, id)
-      await softDelete(tx, def, String(before.id), principal)
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'delete',
-        entity: def.entity,
-        entityId: String(before.id),
-        before,
-        ...metaOf(request),
-      })
-    })
-
-    reply.code(204)
-    return null
-  })
-
   app.post(`${base}/bulk-update`, async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'e')
@@ -451,6 +460,40 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     })
   })
 
+  /* A collection that is edited but never removed through the generic router
+   * (`deletable: false` in the registry) gets no delete routes at all — not
+   * a refusal, no route — so there is nothing for a role holding `d` on the
+   * module for another collection's sake to hit. */
+  if (def.deletable === false) return
+
+  app.delete(`${base}/:id`, async (request, reply) => {
+    const principal = principalOf(request)
+    /* `d`, not `x`. The matrix uses six grant letters and `x` is **export**;
+     * `handoff/RBAC.md` documents five and mislabels it (F-001). Checking `x`
+     * here granted delete to every role holding view-and-export — accountant on
+     * job cards, estimates, inventory and the audit log, technician on the
+     * technician portal, customer on the customer portal. */
+    requirePermission(principal, def.module, 'd')
+    const { id } = request.params as { id: string }
+
+    await withTenant(deps.db, principal, async (tx) => {
+      const before = await findOne(tx, def, id)
+      await writer.beforeDelete?.({ tx, principal }, before)
+      await softDelete(tx, def, String(before.id), principal)
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'delete',
+        entity: def.entity,
+        entityId: String(before.id),
+        before,
+        ...metaOf(request),
+      })
+    })
+
+    reply.code(204)
+    return null
+  })
+
   app.post(`${base}/bulk-delete`, async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'd')
@@ -460,6 +503,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     return withTenant(deps.db, principal, async (tx) => {
       for (const id of body.data.ids) {
         const before = await findOne(tx, def, id)
+        await writer.beforeDelete?.({ tx, principal }, before)
         await softDelete(tx, def, String(before.id), principal)
         await writeAudit(tx, {
           actor: principal,

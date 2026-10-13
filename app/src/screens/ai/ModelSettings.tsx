@@ -13,6 +13,7 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { aiApi, type AiSettings } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { AiApiGap, AiLabel, aiErrorMessage } from './AiShared'
 
 /** Model Settings (batch 8, AI1) — the per-organization AI switch.
@@ -35,6 +36,11 @@ import { AiApiGap, AiLabel, aiErrorMessage } from './AiShared'
  *  an org can turn AI on or off, not point it at a different provider. */
 export function ModelSettings() {
   const { t } = usePreferences()
+  /* Action-level RBAC (S3-3): `PUT` on the AI settings requires `aiadmin:e`
+   * (`server/src/routes/ai.ts`). Without it the switches, the consent ticks
+   * and the budget save are hidden — the read-only facts still render. */
+  const { can } = useSession()
+  const mayEdit = can('aiadmin', 'e')
   const isMobile = useIsMobile()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -141,15 +147,17 @@ export function ModelSettings() {
               </p>
             ) : null}
           </div>
-          <Toggle
-            on={s.enabled}
-            label={t('AI features for this organization')}
-            disabled={save.isPending || (!s.enabled && !canEnable)}
-            onToggle={() => save.mutate({ enabled: !s.enabled })}
-          />
+          {mayEdit ? (
+            <Toggle
+              on={s.enabled}
+              label={t('AI features for this organization')}
+              disabled={save.isPending || (!s.enabled && !canEnable)}
+              onToggle={() => save.mutate({ enabled: !s.enabled })}
+            />
+          ) : null}
         </div>
 
-        {!s.enabled ? (
+        {!s.enabled && mayEdit ? (
           <div className="flex flex-col gap-2 rounded-lg border border-border bg-inset p-3">
             <label className="flex items-start gap-2 text-[13px] text-body">
               <input type="checkbox" checked={pdpl} onChange={(e) => setPdpl(e.target.checked)} className="mt-0.5" />
@@ -172,23 +180,25 @@ export function ModelSettings() {
           </div>
         ) : null}
 
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-[12px] text-muted">
-            {t('Monthly token budget')}
-            <Input
-              inputSize="md"
-              type="number"
-              min={0}
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              className="w-[200px]"
-            />
-          </label>
-          <Button onClick={() => save.mutate({})} disabled={save.isPending}>
-            <Icon name="Save" size={15} />
-            {t('Save budget')}
-          </Button>
-        </div>
+        {mayEdit ? (
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-col gap-1 text-[12px] text-muted">
+              {t('Monthly token budget')}
+              <Input
+                inputSize="md"
+                type="number"
+                min={0}
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+                className="w-[200px]"
+              />
+            </label>
+            <Button onClick={() => save.mutate({})} disabled={save.isPending}>
+              <Icon name="Save" size={15} />
+              {t('Save budget')}
+            </Button>
+          </div>
+        ) : null}
       </Card>
 
       <Card className="flex items-start justify-between gap-4 p-5">
@@ -198,12 +208,14 @@ export function ModelSettings() {
             {t('When off, no automation rule acts. Rules can only notify, assign a job card, or create a draft — never approve, pay or move stock.')}
           </p>
         </div>
-        <Toggle
-          on={s.automationEnabled}
-          label={t('Automation (kill switch)')}
-          disabled={save.isPending}
-          onToggle={() => save.mutate({ automationEnabled: !s.automationEnabled })}
-        />
+        {mayEdit ? (
+          <Toggle
+            on={s.automationEnabled}
+            label={t('Automation (kill switch)')}
+            disabled={save.isPending}
+            onToggle={() => save.mutate({ automationEnabled: !s.automationEnabled })}
+          />
+        ) : null}
       </Card>
 
       <Card className="flex flex-col gap-3 p-5">

@@ -39,6 +39,14 @@ export function HRPayroll() {
   const runs = useCollection('payrollRuns', { sort: 'period:desc' })
   const pending = useCollection('leaveRequests', { sort: 'startDate:desc', filter: { status: 'submitted' } })
 
+  /* Any failed read would print as a zero count or "None" beside the ones
+   * that loaded, so one failure fails the overview; retry re-runs only the
+   * reads that failed. */
+  const failedReads = [headcount, onLeave, pendingLeave, runs, pending].filter((read) => read.isError)
+  const loadError = failedReads[0]?.error ?? null
+  const retryFailed = () => failedReads.forEach((read) => void read.refetch())
+  const overviewLoading = [headcount, onLeave, pendingLeave, runs, pending].some((read) => read.isLoading)
+
   const latestRun = ((runs.data ?? []) as readonly PayrollRunRow[])[0] ?? null
   /* An organisation with nobody on the books yet: every figure below is a true
    * zero, and this says where to start (BLK-013 pack U). */
@@ -51,6 +59,19 @@ export function HRPayroll() {
       />
     ) : null
   const pendingRows = (pending.data ?? []) as readonly LeaveRequestRow[]
+
+  /* Every read answered and none holds anything: a new organization's HR.
+   * Four tiles of 0 and "None" would be true but say nothing about why, so
+   * the overview says where to start instead. The links below still open. */
+  const nothingOnFile =
+    (headcount.data?.page.total ?? 0) === 0 && latestRun === null && pendingRows.length === 0
+  const noneOnFile = (
+    <EmptyState
+      icon="Users"
+      title="No employees on file yet"
+      description="Add staff in the Staff Directory. Headcount, leave and payroll are counted from there."
+    />
+  )
 
   const header = (
     <div className="flex items-center gap-3">
@@ -72,10 +93,12 @@ export function HRPayroll() {
           <ConnectApi icon="Users" title="Nothing to summarise yet"
             description="The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none."
             collection="employees" />
-        ) : headcount.isError ? (
-          <ErrorState description={headcount.error?.message} onRetry={() => void headcount.refetch()} />
-        ) : headcount.isLoading ? (
+        ) : loadError ? (
+          <ErrorState description={loadError.message} onRetry={retryFailed} />
+        ) : overviewLoading ? (
           <Loading label="Loading the overview..." />
+        ) : nothingOnFile ? (
+          noneOnFile
         ) : (
           <>
           {noStaff}
@@ -119,10 +142,12 @@ export function HRPayroll() {
           description="The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none — connect a live API to see the numbers. The screens below still open."
           collection="employees · payrollRuns · leaveRequests"
         />
-      ) : headcount.isError ? (
-        <ErrorState description={headcount.error?.message} onRetry={() => void headcount.refetch()} />
-      ) : headcount.isLoading ? (
+      ) : loadError ? (
+        <ErrorState description={loadError.message} onRetry={retryFailed} />
+      ) : overviewLoading ? (
         <Loading label="Loading the overview..." />
+      ) : nothingOnFile ? (
+        <Card className="p-4">{noneOnFile}</Card>
       ) : (
         <>
           {noStaff}

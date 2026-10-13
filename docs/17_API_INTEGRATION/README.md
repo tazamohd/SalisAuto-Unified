@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 The API surface, per domain, generated from the routers.
 
@@ -26,29 +26,41 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/approvals.md`](endpoints/approvals.md) | API — approvals | generated |
 | [`endpoints/audit.md`](endpoints/audit.md) | API — audit | generated |
 | [`endpoints/auth.md`](endpoints/auth.md) | API — auth | generated |
+| [`endpoints/bi.md`](endpoints/bi.md) | API — bi | generated |
 | [`endpoints/callcenter.md`](endpoints/callcenter.md) | API — callcenter | generated |
+| [`endpoints/compliance.md`](endpoints/compliance.md) | API — compliance | generated |
 | [`endpoints/crm.md`](endpoints/crm.md) | API — crm | generated |
+| [`endpoints/customer.md`](endpoints/customer.md) | API — customer | generated |
 | [`endpoints/customers.md`](endpoints/customers.md) | API — customers | generated |
 | [`endpoints/dashboard.md`](endpoints/dashboard.md) | API — dashboard | generated |
 | [`endpoints/departments.md`](endpoints/departments.md) | API — departments | generated |
+| [`endpoints/emerging.md`](endpoints/emerging.md) | API — emerging | generated |
 | [`endpoints/estimates.md`](endpoints/estimates.md) | API — estimates | generated |
+| [`endpoints/execreports.md`](endpoints/execreports.md) | API — execreports | generated |
 | [`endpoints/hr.md`](endpoints/hr.md) | API — hr | generated |
 | [`endpoints/insurance.md`](endpoints/insurance.md) | API — insurance | generated |
 | [`endpoints/inventory.md`](endpoints/inventory.md) | API — inventory | generated |
 | [`endpoints/invoices.md`](endpoints/invoices.md) | API — invoices | generated |
 | [`endpoints/jobcards.md`](endpoints/jobcards.md) | API — jobcards | generated |
 | [`endpoints/network.md`](endpoints/network.md) | API — network | generated |
+| [`endpoints/parts.md`](endpoints/parts.md) | API — parts | generated |
 | [`endpoints/payments.md`](endpoints/payments.md) | API — payments | generated |
 | [`endpoints/performance.md`](endpoints/performance.md) | API — performance | generated |
 | [`endpoints/platform.md`](endpoints/platform.md) | API — platform | generated |
 | [`endpoints/portalcustomer.md`](endpoints/portalcustomer.md) | API — portalcustomer | generated |
+| [`endpoints/portals.md`](endpoints/portals.md) | API — portals | generated |
+| [`endpoints/portalsupplier.md`](endpoints/portalsupplier.md) | API — portalsupplier | generated |
 | [`endpoints/portaltech.md`](endpoints/portaltech.md) | API — portaltech | generated |
 | [`endpoints/procurement.md`](endpoints/procurement.md) | API — procurement | generated |
+| [`endpoints/quality.md`](endpoints/quality.md) | API — quality | generated |
+| [`endpoints/safety.md`](endpoints/safety.md) | API — safety | generated |
 | [`endpoints/settings.md`](endpoints/settings.md) | API — settings | generated |
 | [`endpoints/superadmin.md`](endpoints/superadmin.md) | API — superadmin | generated |
 | [`endpoints/technicians.md`](endpoints/technicians.md) | API — technicians | generated |
 | [`endpoints/timeclock.md`](endpoints/timeclock.md) | API — timeclock | generated |
 | [`endpoints/vehicles.md`](endpoints/vehicles.md) | API — vehicles | generated |
+| [`endpoints/workshop.md`](endpoints/workshop.md) | API — workshop | generated |
+| [`PROVIDERS.md`](PROVIDERS.md) | External providers | authored |
 
 ## Canonical registers
 

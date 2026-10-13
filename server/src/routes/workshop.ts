@@ -25,6 +25,7 @@ import { collectionByKey } from '../registry'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { requireSodClear } from '../security/sod'
 import { presentRow, type RouteDeps } from './collections'
+import { events } from '../notify/events'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -68,7 +69,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' ? 'a' : 'e')
     const { id } = request.params as { id: string }
 
-    return withTenant(deps.db, principal, async (tx) => {
+    const moved = await withTenant(deps.db, principal, async (tx) => {
       const before = await loadJob(tx, id, { forUpdate: true })
       const failure = checkStageTransition(before.stage as JobStage, parsed.data.to)
       if (failure) throw ruleViolated(failure.message, failure.field)
@@ -131,8 +132,19 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         reason: parsed.data.reason ?? null,
         ...metaOf(request),
       })
-      return presentRow(def(), principal, after as Record<string, unknown>)
+      return { before, after }
     })
+
+    /* QC passed: the job is ready to go back to its owner. Filed after the
+     * commit, so a notification fault cannot undo the transition. */
+    if (moved.before.stage === 'qc' && moved.after.stage === 'delivery') {
+      await deps.notifier?.emit(
+        { orgId: principal.orgId, branchId: moved.after.branchId, actorUserId: principal.userId },
+        events.jobReady(moved.after.code),
+        metaOf(request),
+      )
+    }
+    return presentRow(def(), principal, moved.after as Record<string, unknown>)
   })
 
   app.post('/jobs/:id/assign', async (request) => {
@@ -254,6 +266,12 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           customerName: appointment.customerName,
           vehicleId: appointment.vehicleId,
           vehicleLabel: appointment.vehicleLabel,
+          /* The label's parts (0052) ride along; the odometer does not — it is
+           * read off the dash at check-in, not promised at booking. */
+          vehicleBrand: appointment.vehicleBrand,
+          vehicleSeries: appointment.vehicleSeries,
+          vehicleModel: appointment.vehicleModel,
+          vehicleYear: appointment.vehicleYear,
           service: parsed.data.service,
           /* The start of the stage machine, always. */
           status: 'pending',
