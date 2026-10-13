@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 484,
-    "cases": 4900,
+    "suites": 486,
+    "cases": 4908,
     "byKind": {
       "INVENTORY_INTEGRITY": 279,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 310,
       "SECURITY": 276,
-      "UNIT_OR_API": 3431,
+      "UNIT_OR_API": 3439,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -9692,6 +9692,22 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-NOTIFICATION-EVENTS-TEST-TS",
+      "file": "app/tests/unit/notification-events.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "notification event titles"
+      ],
+      "cases": [
+        "are the titles the server files events under",
+        "each has Arabic, so an Arabic reader never sees an English title"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-PAGE-SIZE-PARITY-TEST-TS",
       "file": "app/tests/unit/page-size-parity.test.ts",
       "kind": "UNIT_OR_API",
@@ -18707,6 +18723,69 @@
         "test",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
+      "file": "server/tests/notify-events.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "invoice paid in full",
+        "stock crossing its reorder point",
+        "the notifier itself"
+      ],
+      "cases": [
+        "files one row for the payment that settles the balance, and pushes it to the accountant",
+        "does not notify the person who took the payment",
+        "files once, on the movement that crosses, and pushes it to parts staff",
+        "crosses only on the way down through the point",
+        "files a customer-caused event as the system, which a customer principal could not",
+        "logs and swallows a fault rather than failing the caller"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/devices/push-token",
+          "norm": "devices/push-token"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory/${part.id}/movement",
+          "norm": "inventory/*/movement"
+        }
+      ],
+      "touchesRoles": [
+        "accountant",
+        "parts",
+        "technician",
+        "manager"
       ]
     },
     {

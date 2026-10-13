@@ -351,16 +351,15 @@ now in place.
 - [ ] Play feature graphic (1024×500) and store icon — not produced here.
 - [ ] Content rating questionnaire (Play) and age rating (App Store).
 - [ ] Export compliance: the app uses only standard HTTPS.
-- [ ] Legal sign-off on §4.3 and on Privacy Policy v1.2 (push notifications and account deletion clauses) — `LEGAL_REVIEW_REQUIRED.md`.
-- [ ] Privacy Policy: it says nothing yet about Find a Garage's on-request
-      location, the OpenStreetMap map tiles, or e-invoices sent to ZATCA
-      Fatoora. All three arrived with `main` after v1.2 was drafted, and the
-      store label now declares location. Counsel to add the clauses.
-- [ ] Location in the native apps: "Garages near me" uses the browser
-      geolocation API. Neither native project declares location yet: there is
-      no `NSLocationWhenInUseUsageDescription` in `Info.plist` and no
-      `ACCESS_COARSE_LOCATION` in the Android manifest. In the apps, the
-      request is refused and the page falls back to choosing a city. Adding
-      both (with an Arabic and English purpose string) turns it on. The
-      privacy label above already declares location either way.
+- [ ] Legal sign-off on §4.3 and on Privacy Policy v1.2 and v1.3 — `LEGAL_REVIEW_REQUIRED.md`.
+      v1.2 added push notifications and account deletion; v1.3 adds Find a
+      Garage's on-request location (`#location`), the OpenStreetMap map
+      tiles, and e-invoices reported to ZATCA Fatoora (`#e-invoicing`). Both
+      versions describe what the code does and are drafted, not reviewed.
+- [x] Location in the native apps: `NSLocationWhenInUseUsageDescription` is in
+      `Info.plist` with Arabic and English purpose strings, and the Android
+      manifest declares `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`
+      (both, because Capacitor's WebView asks for the pair and Android 8–11
+      refuses without FINE). `check-native` fails if either side goes missing
+      while the app still calls `navigator.geolocation`.
 - [ ] Submit. **[H]**
