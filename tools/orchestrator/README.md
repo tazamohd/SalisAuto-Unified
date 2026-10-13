@@ -1,5 +1,21 @@
 # SALIS Fleet
 
+> ## ⏸ PARKED (2026-10-12) — do not run for product work
+>
+> Owner decision after the first live evaluation (2026-10-09 → 2026-10-12):
+> the fleet shipped **one 5-line proof PR (#95, closed unmerged)** while direct
+> Claude Code sessions merged 8 PRs to `main` in the same window, and ~2.8M
+> subscription tokens converged to that single line. The constraint on this
+> project is review quality, not agent throughput, so the coordination layer
+> added latency without adding shipped work. Full findings:
+> `docs/orchestration/PARKED.md`.
+>
+> The code stays (the store abstraction, worktree isolation and the
+> only-the-reviewer-pushes rule are sound). The sprint backlog under
+> `sprints/` remains the roadmap — execute it through direct Claude Code
+> sessions instead. Do not start `start-all.ps1`, the lanes, or the live
+> board for real tasks without revisiting `docs/orchestration/PARKED.md`.
+
 A small, dependency-free orchestrator that splits SALIS AUTO work across **two
 devices** (HP, Dell) and **several AI coding subscriptions**, keeps every
 subscription inside its rate limit, routes anything a bot can't decide to **one
