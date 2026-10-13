@@ -10,13 +10,13 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-05
 
-Every one of the 363 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 366 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 170 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 173 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 158 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -366,6 +366,14 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`mermaid/user-scenarios/journey-supplier.md`](../mermaid/user-scenarios/journey-supplier.md) | Supplier Journey | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Mermaid source; indexed from scenarios. |
 | [`mermaid/user-scenarios/journey-technician.md`](../mermaid/user-scenarios/journey-technician.md) | Technician Journey | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Mermaid source; indexed from scenarios. |
 | [`mermaid/user-scenarios/README.md`](../mermaid/user-scenarios/README.md) | User Scenario Diagrams | `MOVE` | `33_MASTER_DIAGRAM_LIBRARY` | Mermaid source; indexed from scenarios. |
+
+### `docs/orchestration/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `KEEP` | `29_OPERATIONS_DEVOPS` | Fleet orchestrator design, evaluation and parked-status notes; tooling documentation, not product documentation. |
+| [`orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `KEEP` | `29_OPERATIONS_DEVOPS` | Fleet orchestrator design, evaluation and parked-status notes; tooling documentation, not product documentation. |
+| [`orchestration/PARKED.md`](../orchestration/PARKED.md) | SALIS Fleet — parked (2026-10-12) | `KEEP` | `29_OPERATIONS_DEVOPS` | Fleet orchestrator design, evaluation and parked-status notes; tooling documentation, not product documentation. |
 
 ### `docs/project-management/agile/`
 

@@ -141,6 +141,9 @@ export const RULES = [
   { match: 'mermaid/user-flows/', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Mermaid source; indexed from process flows.' },
   { match: 'mermaid/', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Mermaid source, sorted by diagram type.' },
 
+  // ── delivery tooling
+  { match: 'orchestration/', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Fleet orchestrator design, evaluation and parked-status notes; tooling documentation, not product documentation.' },
+
   // ── point-in-time records
   { match: 'unification/ARCHITECTURE_DECISIONS.md', action: 'UPDATE', target: '31_ARCHITECTURE_DECISIONS', why: 'Decisions from the consolidation; each still in force becomes an ADR.' },
   { match: 'unification/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Consolidation records dated 2026-06 to 2026-09-20; historical by nature.' },
