@@ -8,23 +8,23 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
-Every one of the 365 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 366 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
 | `KEEP` | 170 | Accurate and correctly placed. Stays; indexed from its numbered section. |
-| `MOVE` | 158 | Accurate, wrong place. Relocate into the target section unchanged. |
+| `MOVE` | 159 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
 | `REGENERATE` | 3 | States facts a generator now derives. Superseded by the generated document. |
 | `UPDATE` | 6 | Right destination, stale content. Rewrite against the implementation, then move. |
-| `ARCHIVE` | 16 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
+| `ARCHIVE` | 18 | Historical value only. Move to 99_ARCHIVE/; never cite as current. |
 | `DELETE_DUPLICATE` | 0 | Byte-equal or near-equal copy of a surviving document. |
-| _unclassified_ | 2 | Must be zero. |
+| _unclassified_ | 0 | Must be zero. |
 
 Already executed and still in the tree as a pointer: 1. Already moved to `99_ARCHIVE/`: see [ARCHIVE_LOG.md](../99_ARCHIVE/ARCHIVE_LOG.md).
 
@@ -371,8 +371,9 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
-| [`orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | **UNCLASSIFIED** | — | — |
-| [`orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | **UNCLASSIFIED** | — | — |
+| [`orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `MOVE` | `29_OPERATIONS_DEVOPS` | Documents how the fleet (tools/orchestrator/) coordinates contributors — an operations mechanism, not product architecture. |
+| [`orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `ARCHIVE` | `99_ARCHIVE` | A dated (2026-10-03) snapshot of the registries, used once to pick fleet work; point-in-time by nature. |
+| [`orchestration/PARKED.md`](../orchestration/PARKED.md) | SALIS Fleet — parked (2026-10-12) | `ARCHIVE` | `99_ARCHIVE` | Owner decision dated 2026-10-12 to park the fleet; a point-in-time record, not a living document. |
 
 ### `docs/project-management/agile/`
 

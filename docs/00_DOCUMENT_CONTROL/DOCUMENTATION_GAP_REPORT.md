@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-09-27
+**Sources as of:** 2026-10-05
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 143 |
-| Documents authored by hand | 409 |
+| Documents authored by hand | 410 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 181 of 181 |
 | Relationships documented | 497 (190 FK-backed, 307 convention only) |
