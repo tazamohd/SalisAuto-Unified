@@ -1,6 +1,81 @@
+# SALIS AUTO full local stack: PostgreSQL 16 + API + SPA.
+#
+#   docker compose up --build        # then open http://localhost:3000
+#
+# Works from a clean clone with no .env: every value below has a local-only
+# default. Copy .env.example to .env to change ports or secrets. The defaults
+# are for a developer machine, never for a deployment.
+#
+# Demo login (SALIS_SEED_DEMO=true): owner@salisauto.sa / Salis-Demo-2026
+# (the shared fixture password from packages/contract/src/demo.ts).
 services:
-  salisauto:
-    build: .
-    ports:
-      - "3000:80"
+  postgres:
+    image: postgres:16
     restart: unless-stopped
+    environment:
+      # The bootstrap superuser owns the schema and runs migrations. The API
+      # never connects as it: it uses the non-superuser salis_app role that
+      # scripts/migrate.ts creates, so row-level security applies.
+      POSTGRES_USER: salis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-salis-local-dev}
+      POSTGRES_DB: salis_auto
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U salis -d salis_auto"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    init: true
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: "3001"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_ADMIN_URL: postgresql://salis:${POSTGRES_PASSWORD:-salis-local-dev}@postgres:5432/salis_auto
+      DATABASE_URL: postgresql://salis_app:${DB_APP_PASSWORD:-salis-app-local-dev}@postgres:5432/salis_auto
+      # Production requires >= 32 bytes; the default satisfies that but is
+      # public. Generate your own: openssl rand -base64 48
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-jwt-secret-do-not-deploy-0123456789}
+      # The SPA reaches the API through its own nginx (same origin), so CORS is
+      # only for direct callers; X-Forwarded-For is trusted from the compose
+      # network (private ranges) so rate limits key on the real client.
+      CORS_ORIGINS: http://localhost:${SPA_PORT:-3000}
+      TRUST_PROXY: uniquelocal
+      APPROVAL_LINK_URL_BASE: http://localhost:${SPA_PORT:-3000}/estimate-approval
+      MEDIA_STORAGE_DIR: /repo/server/var/inspection-media
+      DOCUMENT_STORAGE_DIR: /repo/server/var/documents
+      SALIS_SEED_DEMO: ${SALIS_SEED_DEMO:-true}
+    volumes:
+      - apivar:/repo/server/var
+    ports:
+      - "127.0.0.1:${API_PORT:-3001}:3001"
+
+  spa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Relative: the browser calls its own origin and nginx proxies /api/
+        # to the api service (nginx.conf).
+        VITE_API_URL: /api/v1
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${SPA_PORT:-3000}:80"
+
+volumes:
+  pgdata:
+  apivar:

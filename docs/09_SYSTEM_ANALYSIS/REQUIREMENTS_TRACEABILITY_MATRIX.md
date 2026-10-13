@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Sources as of:** 2026-10-13
 
 ## The chain
 
@@ -26,7 +26,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 22 | 158 | 12 | 46 | 0 | 62 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 22 | 159 | 12 | 46 | 0 | 63 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 18 | 9 | 4 | 0 | 30 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 2 | 16 | 11 | 17 | 0 | 20 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 5 | 48 | 9 | 11 | 5 | 25 |
@@ -72,7 +72,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (0 of 898)
+### Endpoints with no linked test (0 of 899)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 

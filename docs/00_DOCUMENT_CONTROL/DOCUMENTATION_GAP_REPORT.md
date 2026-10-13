@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-10-05
+**Sources as of:** 2026-10-13
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,20 +18,20 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 143 |
-| Documents authored by hand | 444 |
+| Documents authored by hand | 445 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 181 of 181 |
 | Relationships documented | 497 (190 FK-backed, 307 convention only) |
-| Endpoints documented | 898 of 898 |
-| Endpoints with a linked test | 898 of 898 |
+| Endpoints documented | 899 of 899 |
+| Endpoints with a linked test | 899 of 899 |
 | Business rules documented | 56, each naming its enforcing function |
 | Lifecycles with a declared transition table | 47 of 73 |
 | Screens registered and mapped to a capability | 435 of 435 |
-| Screens wired to the live API | 302 of 435 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 4 of 435 |
-| Test suites catalogued | 507 containing 5116 cases |
+| Screens wired to the live API | 303 of 435 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 3 of 435 |
+| Test suites catalogued | 509 containing 5125 cases |
 | Capabilities with no linked test suite | 3 |
-| Canonical registers at least 3 days behind the newest | 7 of 9 |
+| Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -93,9 +93,9 @@ The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, the 
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 133 of 435 screens are not wired to the live API
+### 5. 132 of 435 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 4 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 435 of 435 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 3 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 435 of 435 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -130,17 +130,15 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-05; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-13; 5 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 14 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 11 |
-| `project-control/BASELINE.json` | 2026-09-26 | 10 |
-| `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 9 |
-| `project-control/MASTER_REGISTRY.json` | 2026-10-03 | 3 |
-| `project-control/STATUS.json` | 2026-10-03 | 3 |
-| `project-control/BLOCKERS.json` | 2026-10-03 | 3 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 22 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 19 |
+| `project-control/BASELINE.json` | 2026-09-26 | 18 |
+| `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 17 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 9 |
 
 _No cross-register contradictions detected._
 
@@ -185,5 +183,5 @@ _None — every required document is present._
 3. **Confirm the 30 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 0 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Connect the remaining 4 product screens to the API** (4 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 129 unwired screens read no collection by design.
+6. **Connect the remaining 3 product screens to the API** (3 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

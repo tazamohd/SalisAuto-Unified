@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 507,
-    "cases": 5116,
+    "suites": 509,
+    "cases": 5125,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 276,
-      "UNIT_OR_API": 3631,
+      "UNIT_OR_API": 3640,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -5224,6 +5224,26 @@
       "touches": [],
       "touchesRoles": [
         "procurement"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-QUALITY-CONTROL-TEST-TSX",
+      "file": "app/tests/component/quality-control.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "QualityControl"
+      ],
+      "cases": [
+        "fixture build: shows no tile and says the figures need the server",
+        "live build: shows the server aggregates and the recorded checks",
+        "live build, nothing decided: dashes and an empty table, never 0% or 0h",
+        "shows the loading and error states of the read"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
       ]
     },
     {
@@ -22569,6 +22589,54 @@
         "owner",
         "customer",
         "test"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-QC-SUMMARY-TEST-TS",
+      "file": "server/tests/qc-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /workshop/qc/summary — the Quality Control screen",
+        "qcPercent"
+      ],
+      "cases": [
+        "counts the month’s decisions from the real QC transitions, and agrees with /workshop/qc/results",
+        "measures turnaround and the month window from the recorded clocks, on the org’s calendar",
+        "shows each caller only the decisions RLS lets them see: tenant, branch and own scope",
+        "refuses a role without jobcards:v, a portal login, and a malformed query",
+        "is a whole percent, and null with nothing to divide by"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop/qc/results",
+          "norm": "workshop/qc/results"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/qc/summary",
+          "norm": "workshop/qc/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/qc/results",
+          "norm": "workshop/qc/results"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${a.id}/transition",
+          "norm": "jobs/*/transition"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "manager",
+        "technician",
+        "owner",
+        "hr",
+        "customer"
       ]
     },
     {
