@@ -1,6 +1,36 @@
 {
   "note": "Path globs each agent owns. An agent does not edit another agent's paths; a needed change outside your boundary is a request to the owner or an orchestrator decision. Files listed under `shared` are serialised through Agent 01 — concurrent edits to those are the main way a parallel build corrupts itself.",
-  "updatedAt": "2026-08-12",
+  "updatedAt": "2026-09-29",
+  "sessionGroups": {
+    "note": "Sprint-execution grouping over the agents below. Groups assign sprint work; agents remain the path owners. The canonical task-to-group mapping is project-control/tracker/SPRINTS.json; the policy is docs/04_PROJECT_MANAGEMENT/SPRINT_PLAN.md.",
+    "groups": {
+      "A": {
+        "name": "Architecture, CI & release control",
+        "agents": ["01", "02", "03"],
+        "sprints": ["S0", "S3", "S7", "S8", "S9", "S10", "S11"],
+        "completionGate": "All mandatory gates decidable and passing; release evidence complete."
+      },
+      "B": {
+        "name": "Backend, data & business rules",
+        "agents": ["05", "06"],
+        "sprints": ["S1", "S2", "S3", "S4", "S6", "S8", "S10", "S11"],
+        "completionGate": "All retained backend capabilities data-backed; lifecycle integrity verified; no backend blockers."
+      },
+      "C": {
+        "name": "Frontend, Arabic & mobile",
+        "agents": ["04", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "25", "18", "19"],
+        "sprints": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S10", "S11"],
+        "completionGate": "No production mock flows; applicable UI states complete; Arabic/RTL verified; mobile submissions completed."
+      },
+      "D": {
+        "name": "Independent QA, security & certification",
+        "agents": ["07", "21", "22", "23", "24"],
+        "sprints": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11"],
+        "completionGate": "Evidence supports every release claim; no unresolved release blockers.",
+        "independence": "D verifies what other groups build and no group certifies its own work. Agent 03 retains merge authority: D supplies the evidence, 03 re-verifies it at merge. Agent 20 (accessibility) sits with C for fixes but its verification evidence is produced by D."
+      }
+    }
+  },
   "shared": {
     "arbiter": "01",
     "paths": [

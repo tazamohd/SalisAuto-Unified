@@ -1,0 +1,704 @@
+{
+  "generatedAt": "2026-09-29",
+  "note": "The sprint execution plan over the wave model in DEPENDENCIES.json. Session groups A-D own sprint work; the agents of each group live in OWNERSHIP.json (sessionGroups). Task status is the live state; the sprint policy is docs/04_PROJECT_MANAGEMENT/SPRINT_PLAN.md. Update statuses here and regenerate — never edit the dashboard by hand.",
+  "sessionGroups": {
+    "A": "Architecture, CI & release control",
+    "B": "Backend, data & business rules",
+    "C": "Frontend, Arabic & mobile",
+    "D": "Independent QA, security & certification"
+  },
+  "targets": {
+    "productionReady": {
+      "sprint": "S9",
+      "gate": "docs/SALIS_AUTO_FINAL_PRODUCTION_CERTIFICATION.md generated; 22 categories >= 9.5; 15/15 readiness criteria"
+    },
+    "completelyDone": {
+      "sprint": "S11",
+      "gate": "Store submissions live or submitted; integrations live as credentials arrive; consolidation decided; every capability at the PRODUCTION_READY rung or an explicit external dependency"
+    }
+  },
+  "sprints": [
+    {
+      "id": "S0",
+      "name": "Release evidence infrastructure",
+      "window": "week 1",
+      "wave": "W0",
+      "groups": [
+        "A",
+        "D"
+      ],
+      "focus": "Make the 10 uncheckable release gates decidable. Nothing else in the plan can claim progress against a gate with no artefact.",
+      "exit": "RELEASE_GATES.json shows 0 UNCHECKABLE after a full CI run; defect tracker exists; strict-ratchet baselines recorded.",
+      "tasks": [
+        {
+          "id": "S0-A1",
+          "title": "Add PostgreSQL service and DATABASE_URL/JWT_SECRET to the CI server job so the server suite, RLS two-role setup and rbac-lab actually run",
+          "group": "A",
+          "agents": [
+            "03"
+          ],
+          "status": "pending",
+          "exit": "ci.yml server job green with suite evidence"
+        },
+        {
+          "id": "S0-A2",
+          "title": "Create the defect tracker (project-control/DEFECTS.json) and wire it into the gate tooling so RB-01/RB-02 become decidable",
+          "group": "A",
+          "agents": [
+            "03",
+            "01"
+          ],
+          "status": "pending",
+          "exit": "RB-01/RB-02 report pass or fail, never uncheckable"
+        },
+        {
+          "id": "S0-A3",
+          "title": "Record strict-ratchet baselines for check-no-fake and check-tokens with the --strict conversion date",
+          "group": "A",
+          "agents": [
+            "01"
+          ],
+          "status": "pending",
+          "exit": "baselines committed and cited by the gates"
+        },
+        {
+          "id": "S0-D1",
+          "title": "Define the artefact format each of the 14 gates must emit, and take the first full evidence baseline",
+          "group": "D",
+          "agents": [
+            "07",
+            "23"
+          ],
+          "status": "pending",
+          "exit": "evidence pack in project-control/audit/ covering one full gate run"
+        }
+      ]
+    },
+    {
+      "id": "S1",
+      "name": "Backend fill I — finance and workshop-adjacent cluster",
+      "window": "weeks 2-3",
+      "wave": "W2",
+      "groups": [
+        "B",
+        "C",
+        "D"
+      ],
+      "focus": "First ~40 of the 115 BLK-013 capabilities. Backend is serial: B owns the shared registry/schema path; C prepares screens against contract schemas only; D writes tests as collections land.",
+      "exit": "Cluster capabilities DATA_BACKED; server suite green; no new registry flags.",
+      "tasks": [
+        {
+          "id": "S1-B1",
+          "title": "Schema, RLS policies, seed and collections for the finance/workshop-adjacent cluster (~40 capabilities)",
+          "group": "B",
+          "agents": [
+            "05"
+          ],
+          "status": "pending",
+          "exit": "capabilities flip DATA_BACKED in STATUS.json"
+        },
+        {
+          "id": "S1-B2",
+          "title": "Explicit-route money behaviours for the cluster: idempotency, derived amounts, audit on mutation",
+          "group": "B",
+          "agents": [
+            "05"
+          ],
+          "status": "pending",
+          "exit": "integrity suite covers the new money paths"
+        },
+        {
+          "id": "S1-C1",
+          "title": "Prepare cluster screens against packages/contract schemas (states, validation, empty/error) — no live-API dependency",
+          "group": "C",
+          "agents": [
+            "08",
+            "12",
+            "04"
+          ],
+          "status": "pending",
+          "exit": "screens ready to wire the moment collections land"
+        },
+        {
+          "id": "S1-D1",
+          "title": "Endpoint tests written as each collection lands; journey regression per tranche",
+          "group": "D",
+          "agents": [
+            "07"
+          ],
+          "status": "pending",
+          "exit": "every new endpoint test-matched on arrival"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "Backend fill II — fleet, insurance, loans, HR cluster",
+      "window": "weeks 4-5",
+      "wave": "W2",
+      "groups": [
+        "B",
+        "C",
+        "D"
+      ],
+      "focus": "Next ~40 capabilities: fleet, insurance, loans, HR. Greenfield schema slices; C continues screen preparation in parallel.",
+      "exit": "Cluster capabilities DATA_BACKED; RBAC lab green on new modules.",
+      "tasks": [
+        {
+          "id": "S2-B1",
+          "title": "Schema, RLS policies, seed and collections for fleet/insurance/loans/HR (~40 capabilities)",
+          "group": "B",
+          "agents": [
+            "05"
+          ],
+          "status": "pending",
+          "exit": "capabilities flip DATA_BACKED in STATUS.json"
+        },
+        {
+          "id": "S2-B2",
+          "title": "Permission modules, scopes and segregation-of-duties pairs for the new domains",
+          "group": "B",
+          "agents": [
+            "05",
+            "06"
+          ],
+          "status": "pending",
+          "exit": "rbac parity and sod suites green including new modules"
+        },
+        {
+          "id": "S2-C1",
+          "title": "Prepare cluster screens against contract schemas",
+          "group": "C",
+          "agents": [
+            "13",
+            "14",
+            "04"
+          ],
+          "status": "pending",
+          "exit": "screens ready to wire"
+        },
+        {
+          "id": "S2-D1",
+          "title": "RBAC-lab persona runs for every new collection",
+          "group": "D",
+          "agents": [
+            "23"
+          ],
+          "status": "pending",
+          "exit": "no cross-tenant or unauthorized access in the lab"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "name": "Backend fill III — remaining capabilities and channel reads",
+      "window": "weeks 6-7",
+      "wave": "W2",
+      "groups": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "focus": "Final ~35 capabilities plus call-center, kiosk and portal reads. Closes BLK-013, the only open release blocker.",
+      "exit": "BLOCKERS.json open: 0 (PR-13 met); noBackend: 0 in STATUS.json.",
+      "tasks": [
+        {
+          "id": "S3-B1",
+          "title": "Final schema/collection slice plus call-center, kiosk and portal read paths",
+          "group": "B",
+          "agents": [
+            "05"
+          ],
+          "status": "pending",
+          "exit": "last DATA_BACKED gaps closed"
+        },
+        {
+          "id": "S3-A1",
+          "title": "Close BLK-013 in the registries and re-baseline the gap report",
+          "group": "A",
+          "agents": [
+            "01",
+            "02"
+          ],
+          "status": "pending",
+          "exit": "BLOCKERS.json open: 0; gap report regenerated"
+        },
+        {
+          "id": "S3-C1",
+          "title": "Portal, kiosk and call-center screen readiness review against the new reads",
+          "group": "C",
+          "agents": [
+            "16",
+            "04"
+          ],
+          "status": "pending",
+          "exit": "no channel screen left on an honest-empty state it could have left"
+        },
+        {
+          "id": "S3-D1",
+          "title": "Re-run the gate set and record PR-13 evidence",
+          "group": "D",
+          "agents": [
+            "23"
+          ],
+          "status": "pending",
+          "exit": "PR-13 flips to met with artefacts"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "name": "Frontend wiring sweep and state completion",
+      "window": "weeks 8-9",
+      "wave": "W2",
+      "groups": [
+        "B",
+        "C",
+        "D"
+      ],
+      "focus": "Wire the newly backed capabilities to live endpoints (the R-10 mock-to-API swap, with before/after behaviour diffs), complete loading/error/empty states, promote the 7 capabilities one rung below PRODUCTION_READY.",
+      "exit": "noBackend: 0 wired; loading 435/435, error 435/435, empty 435/435; no behaviour regressions found by D.",
+      "tasks": [
+        {
+          "id": "S4-C1",
+          "title": "Wire the 115 newly backed capabilities to live endpoints",
+          "group": "C",
+          "agents": [
+            "08",
+            "09",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17"
+          ],
+          "status": "pending",
+          "exit": "STATUS.json dataBacked reaches 435 minus declared external dependencies"
+        },
+        {
+          "id": "S4-C2",
+          "title": "Complete per-capability states: loading 222 to 435, error 182 to 435, empty 274 to 435",
+          "group": "C",
+          "agents": [
+            "04",
+            "18"
+          ],
+          "status": "pending",
+          "exit": "hasLoadingState/hasErrorState/hasEmptyState all 435"
+        },
+        {
+          "id": "S4-C3",
+          "title": "Promote the 7 capabilities one rung below PRODUCTION_READY (empty/error/loading waits)",
+          "group": "C",
+          "agents": [
+            "04"
+          ],
+          "status": "pending",
+          "exit": "7 capabilities at the PRODUCTION_READY rung with evidence[]"
+        },
+        {
+          "id": "S4-B1",
+          "title": "Mock-to-API swap support: behaviour-diff tooling and fixture retirement",
+          "group": "B",
+          "agents": [
+            "05"
+          ],
+          "status": "pending",
+          "exit": "diff harness in CI; fixtures gone from product paths"
+        },
+        {
+          "id": "S4-D1",
+          "title": "R-10 verification: diff every swapped flow; certify no silent behaviour change",
+          "group": "D",
+          "agents": [
+            "23"
+          ],
+          "status": "pending",
+          "exit": "R-10 closed with diff evidence"
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "name": "Test and Arabic closeout",
+      "window": "weeks 10-11",
+      "wave": "W3",
+      "groups": [
+        "C",
+        "D"
+      ],
+      "focus": "Two parallel tracks: endpoint test coverage to full (PR-12) and Arabic certification to full (PR-10).",
+      "exit": "PR-12 and PR-10 both met with registry evidence.",
+      "tasks": [
+        {
+          "id": "S5-D1",
+          "title": "Endpoint tests for the 153 unmatched endpoints — 392 to 545 of 545",
+          "group": "D",
+          "agents": [
+            "07"
+          ],
+          "status": "pending",
+          "exit": "PR-12: 545 of 545 matched by path"
+        },
+        {
+          "id": "S5-C1",
+          "title": "Arabic certification on the remaining 28 screens — 407 to 435 of 435",
+          "group": "C",
+          "agents": [
+            "19"
+          ],
+          "status": "done",
+          "exit": "PR-10: arabicVerified 435, rtlHazards 0",
+          "evidence": "2026-09-29: audit-arabic now gates reference routes too (desktop + 390px, 435/435 clean); 483 ar-supplement entries; ScreenIndex/RBACSpec render sites fixed; arabic-audit-allow.json gains designSystemComponents; STATUS.json arabicVerified 435, ARABIC_MISSING 0"
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "name": "Lifecycles and business rules",
+      "window": "week 12",
+      "wave": "W3",
+      "groups": [
+        "B",
+        "C",
+        "D"
+      ],
+      "focus": "Declare the legal transitions of every money/stock lifecycle (PR-14) and bind them to the executable business rules.",
+      "exit": "PR-14 met: 29 of 29 lifecycles with declared transitions; integrity suite all-green.",
+      "tasks": [
+        {
+          "id": "S6-B1",
+          "title": "Declare legal transitions for the 28 remaining lifecycles and enforce them server-side",
+          "group": "B",
+          "agents": [
+            "05"
+          ],
+          "status": "done",
+          "exit": "PR-14: 29 of 29 declared",
+          "closed": "2026-09-29 — 29 TransitionTables declared in packages/contract/src/entities, enforced by checkLifecycleTransition (rules/lifecycles.ts) at the generic collection router and in every bespoke transition route; server/tests/lifecycles.test.ts covers the tables and the refusals; docs regenerated with PR-14 met"
+        },
+        {
+          "id": "S6-C1",
+          "title": "Surface the enforced rules client-side with inline, bilingual validation",
+          "group": "C",
+          "agents": [
+            "04",
+            "19"
+          ],
+          "status": "pending",
+          "exit": "every server rule has a client presentation"
+        },
+        {
+          "id": "S6-D1",
+          "title": "Integrity suite evidence across financial, inventory, orphan and data-quality checks",
+          "group": "D",
+          "agents": [
+            "23"
+          ],
+          "status": "pending",
+          "exit": "integrity green, artefacts archived"
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "name": "Hardening — performance, accessibility, security, strict gates",
+      "window": "week 13",
+      "wave": "W3",
+      "groups": [
+        "A",
+        "C",
+        "D"
+      ],
+      "focus": "Flip the ratchets to zero-gates and close performance, accessibility and security findings.",
+      "exit": "npm run gates green at --strict; no serious/critical axe findings; security suite green.",
+      "tasks": [
+        {
+          "id": "S7-A1",
+          "title": "Convert check-no-fake and check-tokens to --strict zero-gates; add performance budgets to CI",
+          "group": "A",
+          "agents": [
+            "03"
+          ],
+          "status": "pending",
+          "exit": "gates red on any regression"
+        },
+        {
+          "id": "S7-C1",
+          "title": "A11y and performance fixes in the UI: keyboard reach, contrast, reduced motion, bundle weight",
+          "group": "C",
+          "agents": [
+            "20",
+            "22",
+            "18"
+          ],
+          "status": "pending",
+          "exit": "axe clean at serious/critical; budgets met"
+        },
+        {
+          "id": "S7-D1",
+          "title": "Security suite, secret scanning in CI, performance verification evidence",
+          "group": "D",
+          "agents": [
+            "21",
+            "22"
+          ],
+          "status": "pending",
+          "exit": "RB-09/RB-10 evidence current"
+        }
+      ]
+    },
+    {
+      "id": "S8",
+      "name": "Release operations — staging, drill, adapters",
+      "window": "week 14",
+      "wave": "W5",
+      "groups": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "focus": "Provision staging and run the backup/restore drill against real infrastructure. External dependencies are user-provisioned; the code ships complete at EXTERNAL_DEPENDENCY regardless.",
+      "exit": "Staging deployed; restore drill passed (RB-12); adapters finalised.",
+      "tasks": [
+        {
+          "id": "S8-A1",
+          "title": "Provision staging: API host, managed PostgreSQL, object storage, Sentry, CDN; deployment pipeline",
+          "group": "A",
+          "agents": [
+            "03",
+            "01"
+          ],
+          "status": "pending",
+          "exit": "staging URL serving the app and API from real infrastructure"
+        },
+        {
+          "id": "S8-B1",
+          "title": "Finalise integration adapters (ZATCA, payments, Unifonic, WhatsApp, SES, OIDC, maps, OBD) at EXTERNAL_DEPENDENCY with mocked contracts and failure states",
+          "group": "B",
+          "agents": [
+            "05",
+            "06"
+          ],
+          "status": "pending",
+          "exit": "no adapter claimed live; failure states tested"
+        },
+        {
+          "id": "S8-C1",
+          "title": "Capacitor build pipeline for iOS and Android store artefacts",
+          "group": "C",
+          "agents": [
+            "18"
+          ],
+          "status": "pending",
+          "exit": "signed builds reproducible from CI"
+        },
+        {
+          "id": "S8-D1",
+          "title": "Backup/restore drill: backup production-shaped data, restore into a clean instance, verify",
+          "group": "D",
+          "agents": [
+            "23"
+          ],
+          "status": "pending",
+          "exit": "RB-12 flips to pass with dated evidence"
+        }
+      ]
+    },
+    {
+      "id": "S9",
+      "name": "Certification — production ready",
+      "window": "week 15",
+      "wave": "W5",
+      "groups": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "focus": "Close the last readiness criterion (PR-15 requirements baseline), run the final sweep, generate the certification report.",
+      "exit": "PRODUCTION READY: 15 of 15 readiness criteria; 22 certification categories >= 9.5; report generated.",
+      "tasks": [
+        {
+          "id": "S9-D1",
+          "title": "Requirements baseline: elicit and trace business need to capabilities (PR-15)",
+          "group": "D",
+          "agents": [
+            "24",
+            "23"
+          ],
+          "status": "done",
+          "exit": "PR-15 met with a traced baseline",
+          "evidence": "2026-09-29 (pulled forward from S9: unblocked, unclaimed, independent of the backend lane): project-control/REQUIREMENTS_BASELINE.json authored - 20 needs quoting named workspace sections (executive summary NORMATIVE + 8 FR domain drafts), mapped to the 7 canonical objectives; generators wired (paths/model/requirements/release/control); PR-15 computed and met - 20/20 needs served, 0/18 capabilities unanswered; residual: owner sign-off open, recorded in the traceability matrix"
+        },
+        {
+          "id": "S9-D2",
+          "title": "Final sweep: TODO, placeholders, console.log, dead CTAs, forbidden hues — every hit resolved or documented",
+          "group": "D",
+          "agents": [
+            "23",
+            "21"
+          ],
+          "status": "pending",
+          "exit": "sweep report with zero unexplained hits"
+        },
+        {
+          "id": "S9-A1",
+          "title": "Generate docs/SALIS_AUTO_FINAL_PRODUCTION_CERTIFICATION.md from registry and CI artefacts",
+          "group": "A",
+          "agents": [
+            "03"
+          ],
+          "status": "pending",
+          "exit": "22 categories >= 9.5, absolute blockers none"
+        },
+        {
+          "id": "S9-B1",
+          "title": "Backend close-out fixes from certification findings",
+          "group": "B",
+          "agents": [
+            "05",
+            "06"
+          ],
+          "status": "pending",
+          "exit": "no open backend findings"
+        },
+        {
+          "id": "S9-C1",
+          "title": "Frontend close-out fixes from certification findings",
+          "group": "C",
+          "agents": [
+            "04",
+            "18",
+            "19",
+            "20"
+          ],
+          "status": "pending",
+          "exit": "no open UI findings"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "name": "Store release and live integrations",
+      "window": "weeks 16-17",
+      "wave": "W5",
+      "groups": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "focus": "Ship the mobile apps to the stores and move integrations to live as the user provisions credentials.",
+      "exit": "Submissions lodged; integrations live or explicitly EXTERNAL_DEPENDENCY with the user's provisioning status recorded.",
+      "tasks": [
+        {
+          "id": "S10-C1",
+          "title": "App Store and Google Play submission packages, screenshots, store metadata, review compliance",
+          "group": "C",
+          "agents": [
+            "18"
+          ],
+          "status": "pending",
+          "exit": "submissions lodged with both stores"
+        },
+        {
+          "id": "S10-B1",
+          "title": "Cut adapters to live as credentials arrive; record each status change in the registries",
+          "group": "B",
+          "agents": [
+            "05"
+          ],
+          "status": "pending",
+          "exit": "EXTERNAL_DEPENDENCY list shrinks to what the user has not provisioned"
+        },
+        {
+          "id": "S10-A1",
+          "title": "Release orchestration: versioning, changelog, deployment windows",
+          "group": "A",
+          "agents": [
+            "03"
+          ],
+          "status": "pending",
+          "exit": "release process documented and executed once"
+        },
+        {
+          "id": "S10-D1",
+          "title": "Store-build verification: the submitted artefacts are the certified ones",
+          "group": "D",
+          "agents": [
+            "23"
+          ],
+          "status": "pending",
+          "exit": "hash-matched store builds"
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "name": "Consolidation — completely done",
+      "window": "weeks 18-19",
+      "wave": "W5",
+      "groups": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "focus": "Repository disposition and the final convergence: every capability at the PRODUCTION_READY rung or an explicit external dependency.",
+      "exit": "COMPLETELY DONE: consolidation decided, parity confirmed, STATUS ladder converged, final evidence archived.",
+      "tasks": [
+        {
+          "id": "S11-A1",
+          "title": "Consolidation decisions: apps-v2 parity-or-delete, legacy/ and 99_ARCHIVE disposition, repo sanitization (R-04)",
+          "group": "A",
+          "agents": [
+            "01",
+            "02"
+          ],
+          "status": "pending",
+          "exit": "each path kept or deleted with a recorded decision"
+        },
+        {
+          "id": "S11-C1",
+          "title": "Frontend parity confirmation and the final registry sweep to the PRODUCTION_READY rung",
+          "group": "C",
+          "agents": [
+            "04",
+            "18",
+            "19",
+            "20"
+          ],
+          "status": "pending",
+          "exit": "no capability below the rung without a recorded external dependency"
+        },
+        {
+          "id": "S11-B1",
+          "title": "Backend parity confirmation: retained legacy functionality documented or ported",
+          "group": "B",
+          "agents": [
+            "05"
+          ],
+          "status": "pending",
+          "exit": "no silent backend gaps"
+        },
+        {
+          "id": "S11-D1",
+          "title": "Final certification evidence: the COMPLETELY DONE claim traced to artefacts",
+          "group": "D",
+          "agents": [
+            "24",
+            "23"
+          ],
+          "status": "pending",
+          "exit": "evidence pack closes the plan"
+        }
+      ]
+    }
+  ]
+}

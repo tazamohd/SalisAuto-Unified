@@ -232,7 +232,9 @@ export function generateDesign(model) {
       '',
       '## Where a rule is missing',
       '',
-      `${model.stateMachines.filter((m) => !m.transitionsDeclared).length} of ${model.stateMachines.length} lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.`,
+      model.stateMachines.some((m) => !m.transitionsDeclared)
+        ? `${model.stateMachines.filter((m) => !m.transitionsDeclared).length} of ${model.stateMachines.length} lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.`
+        : `Every one of the ${model.stateMachines.length} lifecycles declares its legal transitions as a \`TransitionTable\` in the contract, and the moves are enforced by \`checkLifecycleTransition\` (\`rules/lifecycles.ts\`) at the generic collection router and inside the bespoke transition routes. A status change whose move no table declares is refused with 422 — the rule catalogue above names the guard, and the gap report no longer counts this as a gap.`,
       '',
     ].join('\n'),
   )
