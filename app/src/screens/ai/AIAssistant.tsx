@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useToast } from '@/components/ui/Toast'
 import {
@@ -57,9 +57,9 @@ interface Suggestion {
 
 function useSuggestions(t: (s: string) => string): Suggestion[] {
   return [
-    { icon: 'Package', title: t('Low Stock Check'), desc: t('Which parts need reordering?'), iconBg: 'var(--tint-orange)', iconFg: 'var(--salis-orange)' },
-    { icon: 'CircleAlert', title: t('Overdue Invoices'), desc: t('List all overdue invoices this month'), iconBg: 'var(--tint-orange)', iconFg: 'var(--salis-orange)' },
-    { icon: 'Users', title: t('Technician Load'), desc: t('Show technician workload distribution'), iconBg: 'var(--tint-bright)', iconFg: 'var(--salis-blue-bright)' },
+    { icon: 'Package', title: t('Low Stock Check'), desc: t('Which parts need reordering?'), iconBg: 'var(--tint-orange)', iconFg: 'var(--salis-orange-ink)' },
+    { icon: 'CircleAlert', title: t('Overdue Invoices'), desc: t('List all overdue invoices this month'), iconBg: 'var(--tint-orange)', iconFg: 'var(--salis-orange-ink)' },
+    { icon: 'Users', title: t('Technician Load'), desc: t('Show technician workload distribution'), iconBg: 'var(--tint-bright)', iconFg: 'var(--salis-bright-ink)' },
     { icon: 'Calendar', title: t('Today’s Appointments'), desc: t('What appointments do we have today?'), iconBg: 'var(--tint-blue)', iconFg: 'var(--salis-blue)' },
     { icon: 'FileText', title: t('Draft an Estimate'), desc: t('Draft an estimate for the latest open job card'), iconBg: 'var(--tint-navy)', iconFg: 'var(--text-heading)' },
     { icon: 'Wrench', title: t('Open Job Cards'), desc: t('Which job cards are still in progress?'), iconBg: 'var(--tint-blue)', iconFg: 'var(--salis-blue)' },
@@ -254,13 +254,13 @@ export function AIAssistant() {
     </div>
   )
 
-  const loadingPane = threads.isLoading || (activeId !== null && detail.isLoading) ? (
-    <Loading label={t('Loading conversations…')} />
-  ) : null
-
-  const transcript =
-    loadingPane ??
-    (thread && thread.messages.length > 0 ? (
+  /* The selected thread's messages are on their way: say so, rather than
+   * showing the greeting as if the conversation were empty. */
+  const transcript = detail.isLoading ? (
+    <Loading label="Loading conversation..." />
+  ) : detail.isError ? (
+    <ErrorState description={aiErrorMessage(detail.error, t)} onRetry={() => void detail.refetch()} />
+  ) : thread && thread.messages.length > 0 ? (
       <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4">
         {thread.messages.map((message) => (
           <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
@@ -300,7 +300,6 @@ export function AIAssistant() {
         {suggestionGrid}
       </div>
     )
-  )
 
   const composer = (
     <form
@@ -333,47 +332,55 @@ export function AIAssistant() {
     </form>
   )
 
-  const threadList =
-    (threads.data?.data ?? []).length === 0 ? (
-      <EmptyState
-        icon="MessagesSquare"
-        title={t('No conversations yet')}
-        description={t('Start a new conversation to ask SALIS AI for help.')}
-      />
-    ) : (
-      (threads.data?.data ?? []).map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          onClick={() => setSelected(item.id)}
-          className={
-            'w-full truncate rounded-lg px-3 py-2 text-start text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue ' +
-            (item.id === activeId ? 'bg-tint-blue font-semibold text-salis-blue' : 'text-body hover:bg-inset')
-          }
-        >
-          {item.title}
-        </button>
-      ))
-    )
+  const threadItems = threads.data?.data ?? []
+  /* The conversation list's own states. A first visit has no threads; the
+   * greeting beside it is where one starts. */
+  const threadList = threads.isLoading ? (
+    <Loading inline label="Loading conversations..." className="px-3 py-2" />
+  ) : threads.isError ? (
+    <ErrorState description={aiErrorMessage(threads.error, t)} onRetry={() => void threads.refetch()} />
+  ) : threadItems.length === 0 ? (
+    <EmptyState
+      icon="MessagesSquare"
+      title="No conversations yet"
+      description="Ask a question to start your first conversation."
+    />
+  ) : threadItems.map((item) => (
+    <button
+      key={item.id}
+      type="button"
+      onClick={() => setSelected(item.id)}
+      className={
+        'w-full truncate rounded-lg px-3 py-2 text-start text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue ' +
+        (item.id === activeId ? 'bg-tint-blue font-semibold text-salis-blue' : 'text-body hover:bg-inset')
+      }
+    >
+      {item.title}
+    </button>
+  ))
 
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col motion-reduce:animate-none" style={{ height: CHAT_HEIGHT_MOBILE }}>
         <MobilePageHeader icon="Sparkles" title="SALIS AI" subtitle={t('AI Assistant')} />
         <div className="flex items-center gap-2 px-4 pt-2">
-          <Select
-            value={activeId ?? ''}
-            onChange={(e) => setSelected(e.target.value || null)}
-            aria-label={t('Conversation')}
-            className="flex-1"
-          >
-            {(threads.data?.data ?? []).length === 0 ? <option value="">{t('New conversation')}</option> : null}
-            {(threads.data?.data ?? []).map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.title}
-              </option>
-            ))}
-          </Select>
+          {threads.isLoading ? (
+            <Loading inline label="Loading conversations..." className="flex-1" />
+          ) : (
+            <Select
+              value={activeId ?? ''}
+              onChange={(e) => setSelected(e.target.value || null)}
+              aria-label={t('Conversation')}
+              className="flex-1"
+            >
+              {(threads.data?.data ?? []).length === 0 ? <option value="">{t('New conversation')}</option> : null}
+              {(threads.data?.data ?? []).map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+            </Select>
+          )}
           <Button variant="outline" size="sm" onClick={() => newThread.mutate()} aria-label={t('New conversation')}>
             <Icon name="Plus" size={16} />
           </Button>

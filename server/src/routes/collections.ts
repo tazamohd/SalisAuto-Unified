@@ -5,6 +5,7 @@
  *  tenant transaction, validate, apply, audit, present — because a route that
  *  does them in its own order is a route where one of them is missing.
  */
+import type { Notifier } from '../notify/events'
 import { and, eq, getTableColumns, isNull, sql } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
 import type { FastifyInstance } from 'fastify'
@@ -28,6 +29,9 @@ import { WRITERS, type Writer } from '../writers'
 
 export interface RouteDeps {
   db: Database
+  /** Files the product events a route causes (`notify/events.ts`). Optional:
+   *  a route registered without one simply files nothing. */
+  notifier?: Notifier
 }
 
 /** The bulk-egress ceiling. An export larger than this is served truncated —
@@ -474,6 +478,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
     await withTenant(deps.db, principal, async (tx) => {
       const before = await findOne(tx, def, id)
+      await writer.beforeDelete?.({ tx, principal }, before)
       await softDelete(tx, def, String(before.id), principal)
       await writeAudit(tx, {
         actor: principal,
@@ -498,6 +503,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     return withTenant(deps.db, principal, async (tx) => {
       for (const id of body.data.ids) {
         const before = await findOne(tx, def, id)
+        await writer.beforeDelete?.({ tx, principal }, before)
         await softDelete(tx, def, String(before.id), principal)
         await writeAudit(tx, {
           actor: principal,

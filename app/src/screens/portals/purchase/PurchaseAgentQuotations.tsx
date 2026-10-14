@@ -53,7 +53,7 @@ export function PurchaseAgentQuotations() {
 
   const kpis = [
     { label: t('Total Quotations'), value: rows.length.toString(), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Pending'), value: rows.filter((q) => q.status === 'pending').length.toString(), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Pending'), value: rows.filter((q) => q.status === 'pending').length.toString(), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Accepted'), value: rows.filter((q) => q.status === 'accepted').length.toString(), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Rejected'), value: rows.filter((q) => q.status === 'rejected').length.toString(), icon: 'XCircle', bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   ]

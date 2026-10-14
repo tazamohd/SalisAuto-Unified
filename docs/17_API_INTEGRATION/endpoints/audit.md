@@ -10,11 +10,11 @@
 
 # API — audit
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03 · 2 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 2 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/audit-log` | audit:v | token | — | — | 3 | `server/src/routes/audit-log.ts` |
+| GET | `/api/v1/audit-log` | audit:v | token | — | — | 5 | `server/src/routes/audit-log.ts` |
 | GET | `/api/v1/zatca/chain/verify` | audit:v | token | — | — | 1 | `server/src/routes/zatca.ts` |
 
 ## Query contract for generated collection routes

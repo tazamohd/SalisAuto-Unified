@@ -9,7 +9,7 @@
 
 # Operations and DevOps
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 Environments, deployment, observability, backup, runbooks.
 
@@ -20,8 +20,10 @@ Environments, deployment, observability, backup, runbooks.
 | [`BACKUP_RESTORE_DRILL.md`](BACKUP_RESTORE_DRILL.md) | Backup, restore drill and deploy migration | authored |
 | [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) | Branch protection for main | authored |
 | [`ENVIRONMENTS_AND_DEPLOYMENT.md`](ENVIRONMENTS_AND_DEPLOYMENT.md) | Environments and deployment | authored |
+| [`GO_LIVE_RUNBOOK.md`](GO_LIVE_RUNBOOK.md) | Go-live runbook | authored |
 | [`MOBILE_BUILDS.md`](MOBILE_BUILDS.md) | Mobile builds — signing, versioning, CI | authored |
 | [`OBSERVABILITY.md`](OBSERVABILITY.md) | Observability | authored |
+| [`ON_CALL.md`](ON_CALL.md) | On-call | authored |
 | [`RUNBOOK_INDEX.md`](RUNBOOK_INDEX.md) | Runbook index | authored |
 
 ## Canonical registers

@@ -10,7 +10,7 @@
 
 # API — timeclock
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03 · 13 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 12 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,7 +22,6 @@
 | GET | `/api/v1/time-clock/entries` | timeclock:v | token | `timeClockEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/time-clock/entries/:id` | timeclock:v | token | `timeClockEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/time-clock/entries/:id/correct` | timeclock:e | token | — | — | 1 | `server/src/routes/time-clock.ts` |
-| GET | `/api/v1/time-clock/entries/:id/history` | timeclock:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/time-clock/entries/:id/void` | timeclock:e | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 | GET | `/api/v1/time-clock/entries/export` | timeclock:x | token | `timeClockEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/time-clock/policy` | timeclock:v | token | — | — | 1 | `server/src/routes/time-clock.ts` |

@@ -44,8 +44,8 @@ type Appointment = RowOf<'appointments'> & {
 
 const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
   confirmed: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  awaiting: { bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-  'no-show': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  awaiting: { bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+  'no-show': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
 }
 
 const FALLBACK_STYLE = { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' }
@@ -74,8 +74,8 @@ export function ClientPortalAppointments() {
   const kpis = [
     { label: t('Upcoming'), value: String(upcoming), icon: 'CalendarCheck', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Confirmed'), value: String(countOf('confirmed')), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Awaiting'), value: String(countOf('awaiting')), icon: 'Clock', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-    { label: t('No-show'), value: String(countOf('no-show')), icon: 'XCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Awaiting'), value: String(countOf('awaiting')), icon: 'Clock', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('No-show'), value: String(countOf('no-show')), icon: 'XCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   const when = (a: Appointment) => (a.scheduledDate ? `${a.scheduledDate} ${t(a.time)}` : a.time)

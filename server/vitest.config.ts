@@ -19,6 +19,9 @@ export default defineConfig({
      *  of letting every suite's beforeAll throw and reporting the result as a
      *  couple of hundred skips. See the file for what that looked like. */
     globalSetup: ['tests/global-setup.ts'],
+    /** Opt-in endpoint path coverage (`scripts/endpoint-coverage.ts`). Off
+     *  unless ENDPOINT_COVERAGE=1, so the normal suite and CI are untouched. */
+    setupFiles: process.env.ENDPOINT_COVERAGE === '1' ? ['tests/endpoint-coverage.setup.ts'] : [],
     /** The integration suites share one database; running them in parallel
      *  would have them resetting the schema underneath each other. */
     fileParallelism: false,

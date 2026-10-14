@@ -340,13 +340,13 @@ export function InvoiceDetail() {
                 sar={fromHalalas(money.balanceHalalas)}
                 className={
                   money.balanceHalalas > 0
-                    ? 'font-bold text-salis-orange'
+                    ? 'font-bold text-salis-orange-ink'
                     : 'font-bold text-salis-blue'
                 }
               />
             </div>
             {paidDisagrees ? (
-              <p className="text-[11px] text-salis-orange">
+              <p className="text-[11px] text-salis-orange-ink">
                 {t('The payments listed do not add up to the paid figure on the invoice.')}
               </p>
             ) : null}
@@ -391,7 +391,7 @@ function Notice({ children }: { children: React.ReactNode }) {
       role="status"
       className="flex flex-wrap items-center gap-1.5 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body"
     >
-      <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange" />
+      <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
       {children}
     </p>
   )

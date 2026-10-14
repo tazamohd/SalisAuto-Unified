@@ -5,11 +5,11 @@ import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { queryKeys, RepositoryError, useCollection } from '@/data/useCollection'
 import { dashboardWidgetsApi } from '@/data/repository'
 
@@ -59,7 +59,7 @@ const CATALOG: WidgetCatalogEntry[] = [
 const SIZE_STYLES: Record<string, { bg: string; fg: string }> = {
   Small: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   Medium: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  Large: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  Large: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
 }
 
 interface ResolvedWidget extends WidgetCatalogEntry {
@@ -91,6 +91,19 @@ export function DashboardWidgets() {
 
   const enabledCount = widgets.filter((w) => w.enabled).length
 
+  /* The read answered with no rows: this org has never changed a widget, so
+   * every card below is the catalog default rather than a saved choice. Said
+   * once above the list, which stays fully usable — the first toggle is what
+   * creates a row. */
+  const noCustomizations =
+    !isLoading && !isError && prefs.length === 0 ? (
+      <EmptyState
+        icon="LayoutGrid"
+        title="No widget changes saved yet"
+        description="Every widget below shows its default setting until one is turned on or off."
+      />
+    ) : null
+
   const handleToggle = async (widget: ResolvedWidget) => {
     if (!dashboardWidgetsApi) return
     setBusyKey(widget.key)
@@ -114,7 +127,7 @@ export function DashboardWidgets() {
    * catalog always has entries, so "empty" is the real case of every widget
    * turned off — the dashboard then shows none of them. */
   const status = isLoading ? (
-    <Loading label="Loading widgets..." />
+    <Loading label="Loading widget settings..." />
   ) : isError ? (
     <ErrorState
       title={t('Widget settings could not be loaded')}
@@ -141,6 +154,7 @@ export function DashboardWidgets() {
         {!canWriteLive ? (
           <p className="text-xs text-muted">{t('Widget visibility can only be changed on a live deployment.')}</p>
         ) : null}
+        {noCustomizations}
         {status}
         {!showWidgets
           ? null
@@ -182,6 +196,7 @@ export function DashboardWidgets() {
       {!canWriteLive ? (
         <p className="text-xs text-muted">{t('Widget visibility can only be changed on a live deployment.')}</p>
       ) : null}
+      {noCustomizations}
 
       {status}
 
@@ -189,9 +204,9 @@ export function DashboardWidgets() {
         {!showWidgets
           ? null
           : widgets.map((widget) => (
-              <Card key={widget.key} className={`rounded-2xl p-5 shadow-sm ${!widget.enabled ? 'opacity-60' : ''}`}>
+              <Card key={widget.key} className={`rounded-2xl p-5 shadow-sm ${!widget.enabled ? 'border-dashed' : ''}`}>
                 <div className="flex items-start justify-between">
-                  <span className="flex rounded-xl p-2.5 bg-tint-blue text-salis-blue" aria-hidden>
+                  <span className={`flex rounded-xl p-2.5 bg-tint-blue text-salis-blue ${!widget.enabled ? 'opacity-60' : ''}`} aria-hidden>
                     <Icon name={widget.icon} size={20} />
                   </span>
                   <div className="flex items-center gap-2">

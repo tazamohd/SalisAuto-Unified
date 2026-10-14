@@ -8,6 +8,7 @@ import { RepositoryProvider } from '@/providers/RepositoryProvider'
 import { AppRoutes } from '@/routes'
 import { TestRoleBar } from '@/components/shell/TestRoleBar'
 import { NativeBridge } from '@/providers/NativeProvider'
+import { PushBridge } from '@/providers/PushBridge'
 
 // Mock data never goes stale, and won't once it's real either — the screens
 // here are dashboards and registries, not tickers.
@@ -29,6 +30,9 @@ export function App() {
                       off native — inside the router because back is a
                       navigation decision. */}
                   <NativeBridge />
+                  {/* Push opt-in, registration and tap-to-open. Renders
+                      nothing off native or before sign-in. */}
+                  <PushBridge />
                   <AppRoutes />
                   {/* Renders nothing unless the signed-in account is the
                       all-access test identity. Mounted here rather than in a

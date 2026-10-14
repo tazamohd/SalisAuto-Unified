@@ -13,7 +13,7 @@
 
 # PRINCE2 register views
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 ## How PRINCE2 is applied here
 
@@ -46,6 +46,8 @@ PRINCE2 asks for a risk register, an issue register, a quality register and a le
 | R-09 | Twelve capabilities depend on hardware or paid services we do not have | certain | low | accepted | 02 | Drone inspection, VR showroom, AR guides, wearables, security cameras, digital signage, blockchain, quantum, voice — all categorised EXTERNAL_DEPENDENCY in the registry. |
 | R-10 | Mock-to-API swap could silently change behaviour | possible | high | open | 05 | 114 screens currently render from fixtures. Swapping the repository for HTTP touches every one of them at once. |
 | R-11 | Agents claiming completion without evidence | likely | high | open | 03 | A subagent reporting 'done' is a claim, not a verification — and at ten concurrent agents the claims arrive faster than they can be read. |
+| R-12 | List and summary reads degrade at a large tenant's data volume | possible | high | mitigated | 03 | RC3 measured 8–38 s p95 at 20 concurrent users on a 1.6 GB rehearsal database (DEF-012): every RLS predicate called the app_*() context per row and no index matched the lists' default sort. |
+| R-13 | Release certification blocked on human sign-offs | likely | high | open | owner | Gates hold 14/14, but the external pentest, UAT with a pilot workshop, the requirements-baseline countersignature and the go/no-go meeting are unrecorded (CERTIFICATION_REPORT_2026-10-05). |
 
 ## Issue register (PRINCE2 view)
 
@@ -98,14 +100,14 @@ _9 further findings in `project-control/FINDINGS.json`._
 
 | Quality criterion | Method | Result |
 | --- | --- | --- |
-| Every capability renders | Registry build + e2e | 430 of 430 |
-| Content asserted, not just routed | e2e content assertions | 430 of 430 |
+| Every capability renders | Registry build + e2e | 435 of 435 |
+| Content asserted, not just routed | e2e content assertions | 435 of 435 |
 | Golden paths pass | Playwright | 23 of 23 |
 | Permission matrix enforced server-side | `server/tests/authz-matrix.test.ts` | suite present |
 | Frontend and server matrices identical | `server/tests/rbac-parity.test.ts` | suite present |
 | Tenant isolation | `server/tests/isolation.test.ts` + RLS | suite present |
 | Segregation of duties enforced | `server/tests/authz-sod.test.ts` | suite present |
 | Accessibility contrast ratchet | `app/e2e/a11y.spec.ts` + `BASELINE.json` | ratcheted |
-| Arabic and RTL | Registry verification | 430 verified, 0 hazards |
+| Arabic and RTL | Registry verification | 407 verified, 0 hazards |
 
 **Present is not passing.** The rows that say "suite present" mean the suite exists and was catalogued by reading it. Whether it passes is a dated statement made only after a run — see the test catalogue.

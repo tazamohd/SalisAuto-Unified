@@ -1,0 +1,36 @@
+{
+  "$comment": "RC1 licence audit (Batch 12, S14-T2). Read by tools/security/licence-audit.mjs. A production dependency (one that ships to a user: not flagged dev in its workspace's package-lock.json) must carry a licence in `allowed`, or appear in `exceptions` with a reason and a reviewer. Adding to either list is a legal decision, not a code one: record who decided and when. Development-only packages are reported, never failed, because they do not ship.",
+  "status": "PROPOSED [D] — permissive-licence default written by the RC1 pack; owner/counsel to ratify (LEGAL_REVIEW_REQUIRED). Until then a PASS means \"nothing outside this proposed list ships\", not \"licences cleared\".",
+  "reviewedAt": "2026-10-05",
+  "ratifiedBy": null,
+  "workspaces": [
+    "app",
+    "server",
+    "packages/contract"
+  ],
+  "allowed": [
+    "MIT",
+    "MIT-0",
+    "ISC",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Apache-2.0",
+    "0BSD",
+    "Unlicense",
+    "CC0-1.0",
+    "BlueOak-1.0.0",
+    "Python-2.0",
+    "CC-BY-4.0"
+  ],
+  "denied": [
+    "GPL-2.0",
+    "GPL-3.0",
+    "AGPL-3.0",
+    "LGPL-2.1",
+    "LGPL-3.0",
+    "SSPL-1.0",
+    "BUSL-1.1",
+    "CC-BY-NC-4.0"
+  ],
+  "exceptions": []
+}

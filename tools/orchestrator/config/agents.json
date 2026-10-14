@@ -1,0 +1,192 @@
+{
+  "_comment": "Real subscriptions wired to their verified integrations. NO SECRETS HERE — every key is read from env (see .env.fleet.example). exec.kind picks how each runs: cli | api | queue | gui. ${VAR} in env is expanded from the environment at run time.",
+
+  "_notes": {
+    "anthropicLane": "GLM, MiniMax and BytePlus are Anthropic-compatible coding plans. They run through the `claude` CLI you already have, pointed at each provider via ANTHROPIC_BASE_URL + ANTHROPIC_AUTH_TOKEN + ANTHROPIC_MODEL, with ANTHROPIC_API_KEY blanked so it can't fall back to your real Anthropic quota. Each runs in its own process, so the three never collide.",
+    "permission": "Workers use `--permission-mode acceptEdits` so edits apply without prompting inside the isolated worktree. Switch to `--dangerously-skip-permissions` if a worker also needs to run commands unattended. Reviewers use `plan` (read-only).",
+    "verify": "Lines marked VERIFY are my best reading of each provider's docs on 2026-10-09 — confirm the model id / flag once, then they're stable."
+  },
+
+  "agents": [
+    {
+      "id": "opencode",
+      "label": "OpenCode",
+      "kind": "worker",
+      "exec": { "kind": "cli" },
+      "model": "opencode/claude-sonnet-4-5",
+      "cli": { "command": "opencode", "argsTemplate": ["run", "-"], "promptDelivery": "stdin", "nonInteractiveNote": "VERIFY: `opencode run -` reads the prompt on stdin and applies edits non-interactively. Add `-m opencode/<model>` to pin a model." },
+      "env": {},
+      "auth": { "env": "OPENCODE_API_KEY" },
+      "limits": { "window": "5h", "tokenBudget": 2000000, "requestBudget": 400, "resetAnchor": "rolling" },
+      "capabilities": ["frontend", "backend", "tests", "refactor"],
+      "costTier": 2,
+      "strengths": "native coding CLI, large context"
+    },
+    {
+      "id": "glm",
+      "label": "GLM Coding Plan (Zhipu)",
+      "kind": "worker",
+      "exec": { "kind": "cli" },
+      "model": "glm-4.6",
+      "cli": { "command": "claude", "argsTemplate": ["-p", "--permission-mode", "acceptEdits"], "promptDelivery": "stdin", "nonInteractiveNote": "Anthropic lane via the claude harness." },
+      "env": {
+        "ANTHROPIC_BASE_URL": "https://api.z.ai/api/anthropic",
+        "ANTHROPIC_AUTH_TOKEN": "${GLM_API_KEY}",
+        "ANTHROPIC_API_KEY": "${GLM_API_KEY}",
+        "ANTHROPIC_MODEL": "glm-4.6"
+      },
+      "auth": { "env": "GLM_API_KEY" },
+      "limits": { "window": "5h", "tokenBudget": 1500000, "requestBudget": 300, "resetAnchor": "rolling" },
+      "capabilities": ["frontend", "backend", "docs", "refactor"],
+      "costTier": 1,
+      "strengths": "cheap, strong coding; great default worker"
+    },
+    {
+      "id": "minimax",
+      "label": "MiniMax M Plan",
+      "kind": "worker",
+      "exec": { "kind": "cli" },
+      "model": "MiniMax-M2",
+      "cli": { "command": "claude", "argsTemplate": ["-p", "--permission-mode", "acceptEdits"], "promptDelivery": "stdin", "nonInteractiveNote": "Anthropic lane via the claude harness." },
+      "env": {
+        "ANTHROPIC_BASE_URL": "https://api.minimax.io/anthropic",
+        "ANTHROPIC_AUTH_TOKEN": "${MINIMAX_API_KEY}",
+        "ANTHROPIC_API_KEY": "${MINIMAX_API_KEY}",
+        "ANTHROPIC_MODEL": "MiniMax-M2"
+      },
+      "auth": { "env": "MINIMAX_API_KEY" },
+      "limits": { "window": "daily", "tokenBudget": 3000000, "requestBudget": 500, "resetAnchor": "00:00" },
+      "capabilities": ["backend", "frontend", "tests", "i18n", "db"],
+      "costTier": 1,
+      "strengths": "high monthly budget; good all-rounder; proven on Dell. Carries db so the Dell has a working DB-capable worker even when the commandcode lane is down."
+    },
+    {
+      "id": "byteplus",
+      "label": "BytePlus Coding Plan Lite",
+      "kind": "worker",
+      "exec": { "kind": "cli" },
+      "model": "deepseek-v4-flash-ga-260731",
+      "cli": { "command": "claude", "argsTemplate": ["-p", "--permission-mode", "acceptEdits"], "promptDelivery": "stdin", "nonInteractiveNote": "Anthropic lane via the claude harness. ark-code-latest was rejected (UnsupportedModel); real model ids come from the ARK catalog (GET /api/v3/models). deepseek-v4-flash-ga is a coding-capable GA model; if /api/coding rejects it, try glm-5-3-flash-260828 or deepseek-v4-pro-ga-260813." },
+      "env": {
+        "ANTHROPIC_BASE_URL": "https://ark.ap-southeast.bytepluses.com/api/coding",
+        "ANTHROPIC_AUTH_TOKEN": "${BYTEPLUS_API_KEY}",
+        "ANTHROPIC_API_KEY": "${BYTEPLUS_API_KEY}",
+        "ANTHROPIC_MODEL": "deepseek-v4-flash-ga-260731"
+      },
+      "auth": { "env": "BYTEPLUS_API_KEY" },
+      "limits": { "window": "daily", "tokenBudget": 1500000, "requestBudget": 300, "resetAnchor": "00:00" },
+      "capabilities": ["frontend", "docs", "refactor"],
+      "costTier": 1,
+      "strengths": "DeepSeek-V4 Flash via BytePlus coding plan; 1M context; cheap throughput"
+    },
+    {
+      "id": "gemini",
+      "label": "Google Gemini",
+      "kind": "worker",
+      "exec": { "kind": "cli" },
+      "model": "gemini-2.5-pro",
+      "cli": { "command": "gemini", "argsTemplate": ["-y"], "promptDelivery": "stdin", "nonInteractiveNote": "Prompt piped via stdin (non-interactive runs once and exits). `-y`/--yolo auto-approves file edits. `-p` dropped: deprecated in newer versions and unnecessary when stdin is piped. Install: npm i -g @google/gemini-cli." },
+      "env": { "GEMINI_API_KEY": "${GEMINI_API_KEY}" },
+      "auth": { "env": "GEMINI_API_KEY" },
+      "limits": { "window": "daily", "tokenBudget": 1000000, "requestBudget": 200, "resetAnchor": "00:00" },
+      "capabilities": ["frontend", "docs", "i18n", "tests"],
+      "costTier": 2,
+      "strengths": "fast, strong on UI + translations. NOTE: your pasted key starts AQ. — confirm it is a Gemini API key (usually AIza...)"
+    },
+    {
+      "id": "commandcode",
+      "label": "CommandCode",
+      "kind": "worker",
+      "exec": { "kind": "cli" },
+      "model": "claude-sonnet-5-5",
+      "cli": { "command": "claude", "argsTemplate": ["-p", "--permission-mode", "acceptEdits"], "promptDelivery": "stdin", "nonInteractiveNote": "Anthropic lane via the claude harness, pointed at CommandCode's Anthropic-compatible Provider API (https://api.commandcode.ai/provider -> /v1/messages). Model MUST support the /messages endpoint, so a claude-* id only (GPT/DeepSeek/GLM/Qwen on this provider are /chat/completions and will NOT work via this harness). Drives the installed `claude` CLI so it can actually edit files." },
+      "env": {
+        "ANTHROPIC_BASE_URL": "https://api.commandcode.ai/provider",
+        "ANTHROPIC_AUTH_TOKEN": "${COMMANDCODE_API_KEY}",
+        "ANTHROPIC_API_KEY": "${COMMANDCODE_API_KEY}",
+        "ANTHROPIC_MODEL": "claude-sonnet-5-5",
+        "ANTHROPIC_SMALL_FAST_MODEL": "claude-haiku-5-5",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        "DISABLE_TELEMETRY": "1",
+        "DISABLE_ERROR_REPORTING": "1",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "auth": { "env": "COMMANDCODE_API_KEY" },
+      "limits": { "window": "daily", "tokenBudget": 2000000, "requestBudget": 400, "resetAnchor": "00:00" },
+      "capabilities": ["backend", "db", "tests"],
+      "costTier": 2,
+      "strengths": "Anthropic-compatible provider via claude harness; 1M context on Sonnet 5.5. Other claude ids available: claude-opus-5-5 (stronger, pricier), claude-haiku-5-5 (cheapest)."
+    },
+    {
+      "id": "kimi",
+      "label": "Kimi Code CLI (Moonshot)",
+      "kind": "worker",
+      "exec": { "kind": "cli" },
+      "model": "kimi-for-coding",
+      "cli": { "command": "kimi", "argsTemplate": ["-m", "kimi-code/kimi-for-coding", "-p", "{PROMPT}"], "promptDelivery": "arg", "nonInteractiveNote": "Kimi Code CLI one-shot: `kimi -p \"<prompt>\"` runs non-interactively, assistant text to stdout, tool calls auto-approved under the auto permission policy (no --yolo; -p rejects it). No API key (uses kimi login). npm-installed .cmd shim -> invoke.mjs runs its node entry directly so the multi-line prompt arg survives." },
+      "env": {},
+      "auth": { "env": "KIMI_NO_KEY_NEEDED" },
+      "limits": { "window": "daily", "tokenBudget": 2000000, "requestBudget": 400, "resetAnchor": "00:00" },
+      "capabilities": ["frontend", "backend", "tests", "refactor", "docs"],
+      "costTier": 1,
+      "strengths": "strong coding model (Kimi for coding); no API key; large context"
+    },
+    {
+      "id": "hermes",
+      "label": "Hermes Agent (Nous)",
+      "kind": "worker",
+      "exec": { "kind": "cli" },
+      "model": "hermes-default",
+      "cli": { "command": "hermes", "argsTemplate": ["-z", "{PROMPT}", "--yolo"], "promptDelivery": "arg", "nonInteractiveNote": "One-shot scripting mode: `hermes -z \"<prompt>\" --yolo` prints ONLY the final response, loads tools/AGENTS.md/memory, auto-bypasses approvals. No API key (Hermes uses its own pooled/portal auth). Default model set via `hermes model` / config.yaml. If multi-line prompts misbehave on Windows arg-passing, switch promptDelivery to file." },
+      "env": {},
+      "auth": { "env": "HERMES_NO_KEY_NEEDED" },
+      "limits": { "window": "daily", "tokenBudget": 2000000, "requestBudget": 400, "resetAnchor": "00:00" },
+      "capabilities": ["frontend", "backend", "tests", "refactor", "docs"],
+      "costTier": 1,
+      "strengths": "local tool-calling agent CLI; no API key; broad coding ability"
+    },
+    {
+      "id": "manus",
+      "label": "Manus Pro",
+      "kind": "worker",
+      "exec": { "kind": "queue" },
+      "model": "manus-agent",
+      "cli": { "command": "FILL_ME", "argsTemplate": ["FILL_ME"], "promptDelivery": "file", "nonInteractiveNote": "Manus is a web/app agent with a task API (x-manus-api-key header), not a file-editing coding CLI. Runs as a QUEUE lane: the fleet hands you the prompt, you run it in Manus, then `fleet submit`." },
+      "env": {},
+      "auth": { "env": "MANUS_API_KEY" },
+      "limits": { "window": "monthly", "tokenBudget": 4000000, "requestBudget": 4000, "resetAnchor": "00:00" },
+      "capabilities": ["research", "docs", "planning", "marketing"],
+      "costTier": 3,
+      "strengths": "autonomous multi-step web agent — best at research, data gathering, docs/marketing drafts and end-to-end planning, NOT file-editing code. Scoped to those via the queue lane."
+    },
+
+    {
+      "id": "claude",
+      "label": "Claude (reviewer + gatekeeper)",
+      "kind": "reviewer",
+      "exec": { "kind": "cli" },
+      "model": "claude-opus-4-8",
+      "cli": { "command": "claude", "argsTemplate": ["-p", "--permission-mode", "plan"], "promptDelivery": "stdin", "nonInteractiveNote": "Read-only review; reports a verdict JSON. env nulls clear any ANTHROPIC_* so `claude` uses your claude.ai login (your Claude subscription) instead of an API key — avoids the workspace-scoped-key 400." },
+      "env": { "ANTHROPIC_API_KEY": null, "ANTHROPIC_AUTH_TOKEN": null, "ANTHROPIC_BASE_URL": null, "ANTHROPIC_MODEL": null },
+      "auth": { "env": "ANTHROPIC_API_KEY" },
+      "limits": { "window": "5h", "tokenBudget": 3000000, "requestBudget": 400, "resetAnchor": "rolling" },
+      "capabilities": ["review", "frontend", "db", "security"],
+      "costTier": 4,
+      "strengths": "deep review, security, DB-guard, static-gate reasoning"
+    },
+    {
+      "id": "codex",
+      "label": "Codex (reviewer + gatekeeper)",
+      "kind": "reviewer",
+      "exec": { "kind": "cli" },
+      "model": "gpt-5.4",
+      "cli": { "command": "codex", "argsTemplate": ["exec", "--sandbox", "read-only", "-"], "promptDelivery": "stdin", "nonInteractiveNote": "Read-only review (matches .codex/agents/reviewer.toml)." },
+      "env": {},
+      "auth": { "env": "OPENAI_API_KEY" },
+      "limits": { "window": "5h", "tokenBudget": 2000000, "requestBudget": 300, "resetAnchor": "rolling" },
+      "capabilities": ["review", "backend", "correctness", "tests"],
+      "costTier": 4,
+      "strengths": "correctness, missing tests, behavioral regressions"
+    }
+  ]
+}

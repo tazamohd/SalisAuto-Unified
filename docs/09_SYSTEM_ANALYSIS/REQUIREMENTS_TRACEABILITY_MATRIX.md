@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Sources as of:** 2026-10-13
 
 ## The chain
 
@@ -26,24 +26,24 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 24 | 193 | 12 | 48 | 0 | 42 |
-| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 29 | 9 | 5 | 0 | 23 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 2 | 18 | 11 | 16 | 0 | 18 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 8 | 75 | 9 | 13 | 5 | 19 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 7 | 64 | 8 | 14 | 4 | 7 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 45 | 9 | 8 | 0 | 34 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 23 | 164 | 5 | 32 | 0 | 20 |
-| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 16 | 151 | 10 | 24 | 3 | 16 |
-| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 98 | 7 | 29 | 0 | 19 |
-| OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 5 | 45 | 10 | 16 | 0 | 1 |
-| OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 1 | 7 | 9 | 2 | 4 | 5 |
-| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 4 | 37 | 14 | 42 | 0 | 6 |
-| OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 54 | 6 | 24 | 0 | 5 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 20 | 208 | 14 | 77 | 0 | 38 |
-| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 29 | 0 | 19 | 0 | 16 |
-| OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 39 | 0 | **0** |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 22 | 159 | 12 | 46 | 0 | 63 |
+| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 18 | 9 | 4 | 0 | 30 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 2 | 16 | 11 | 17 | 0 | 20 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 5 | 48 | 9 | 11 | 5 | 25 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 28 | 8 | 15 | 4 | 11 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 48 | 9 | 10 | 0 | 46 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 18 | 109 | 5 | 34 | 0 | 29 |
+| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 103 | 10 | 22 | 3 | 25 |
+| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 93 | 7 | 30 | 0 | 26 |
+| OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 4 | 10 | 17 | 0 | 1 |
+| OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 58 | 10 | 7 | 4 | 11 |
+| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 6 | 14 | 49 | 0 | 5 |
+| OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 2 | 25 | 6 | 22 | 0 | 7 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 160 | 14 | 151 | 0 | 60 |
+| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 24 | 0 | 0 | 0 | 23 |
+| OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 0 | 0 | **0** |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 0 | 0 | 0 | 0 | **0** |
-| OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 22 | 0 | **0** |
+| OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 0 | 0 | **0** |
 
 ## Reverse: from an artefact back to why it exists
 
@@ -66,80 +66,18 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 | Capability | Endpoints | Screens |
 | --- | --- | --- |
-| CAP-WEBSITE | 0 | 39 |
+| CAP-WEBSITE | 0 | 0 |
 | CAP-CUSTOMERAPP | 0 | 0 |
-| CAP-DESIGNSYSTEM | 0 | 22 |
+| CAP-DESIGNSYSTEM | 0 | 0 |
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (618 of 1217)
+### Endpoints with no linked test (0 of 899)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
-| Method | Path | Permission |
-| --- | --- | --- |
-| GET | `/api/v1/accounting/coa/:id/history` | accounting:v |
-| DELETE | `/api/v1/accounting/contracts/:id` | accounting:d |
-| GET | `/api/v1/accounting/contracts/:id` | accounting:v |
-| PATCH | `/api/v1/accounting/contracts/:id` | accounting:e |
-| GET | `/api/v1/accounting/contracts/:id/history` | accounting:v |
-| POST | `/api/v1/accounting/contracts/bulk-delete` | accounting:d |
-| POST | `/api/v1/accounting/contracts/bulk-update` | accounting:e |
-| GET | `/api/v1/accounting/contracts/export` | accounting:x |
-| GET | `/api/v1/accounting/expenses/:id` | accounting:v |
-| GET | `/api/v1/accounting/expenses/:id/history` | accounting:v |
-| GET | `/api/v1/accounting/expenses/export` | accounting:x |
-| GET | `/api/v1/accounting/journal-entries/:id` | accounting:v |
-| GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v |
-| GET | `/api/v1/accounting/journal-entries/export` | accounting:x |
-| DELETE | `/api/v1/accounting/partners-account/:id` | accounting:d |
-| GET | `/api/v1/accounting/partners-account/:id` | accounting:v |
-| PATCH | `/api/v1/accounting/partners-account/:id` | accounting:e |
-| GET | `/api/v1/accounting/partners-account/:id/history` | accounting:v |
-| POST | `/api/v1/accounting/partners-account/bulk-delete` | accounting:d |
-| POST | `/api/v1/accounting/partners-account/bulk-update` | accounting:e |
-| GET | `/api/v1/accounting/partners-account/export` | accounting:x |
-| GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v |
-| GET | `/api/v1/admin/departments` | departments:v |
-| GET | `/api/v1/admin/departments/:id` | departments:v |
-| GET | `/api/v1/admin/departments/:id/history` | departments:v |
-| POST | `/api/v1/admin/departments/bulk-delete` | departments:d |
-| POST | `/api/v1/admin/departments/bulk-update` | departments:e |
-| GET | `/api/v1/admin/departments/export` | departments:x |
-| DELETE | `/api/v1/admin/workflow-builder/:id` | admin:d |
-| GET | `/api/v1/admin/workflow-builder/:id` | admin:v |
-| PATCH | `/api/v1/admin/workflow-builder/:id` | admin:e |
-| GET | `/api/v1/admin/workflow-builder/:id/history` | admin:v |
-| POST | `/api/v1/admin/workflow-builder/bulk-delete` | admin:d |
-| POST | `/api/v1/admin/workflow-builder/bulk-update` | admin:e |
-| GET | `/api/v1/admin/workflow-builder/export` | admin:x |
-| GET | `/api/v1/ai/agents/:id` | ai:v |
-| GET | `/api/v1/ai/agents/:id/history` | ai:v |
-| GET | `/api/v1/ai/agents/export` | ai:x |
-| GET | `/api/v1/ai/conversations/:id` | ai:v |
-| GET | `/api/v1/ai/conversations/:id/history` | ai:v |
-| GET | `/api/v1/ai/conversations/export` | ai:x |
-| DELETE | `/api/v1/ai/price-optimizer/:id` | ai:d |
-| GET | `/api/v1/ai/price-optimizer/:id` | ai:v |
-| PATCH | `/api/v1/ai/price-optimizer/:id` | ai:e |
-| GET | `/api/v1/ai/price-optimizer/:id/history` | ai:v |
-| POST | `/api/v1/ai/price-optimizer/bulk-delete` | ai:d |
-| POST | `/api/v1/ai/price-optimizer/bulk-update` | ai:e |
-| GET | `/api/v1/ai/price-optimizer/export` | ai:x |
-| DELETE | `/api/v1/appointments/:id` | appointments:d |
-| GET | `/api/v1/appointments/:id/history` | appointments:v |
-| POST | `/api/v1/appointments/bulk-delete` | appointments:d |
-| POST | `/api/v1/appointments/bulk-update` | appointments:e |
-| GET | `/api/v1/approvals/lines` | approvals:v |
-| GET | `/api/v1/approvals/lines/:id` | approvals:v |
-| GET | `/api/v1/approvals/lines/:id/history` | approvals:v |
-| GET | `/api/v1/approvals/lines/export` | approvals:x |
-| GET | `/api/v1/bank-statements/:id` | accounting:v |
-| GET | `/api/v1/bank-statements/:id/history` | accounting:v |
-| GET | `/api/v1/bank-statements/export` | accounting:x |
-| DELETE | `/api/v1/bi/dashboard-widgets/:id` | execreports:d |
+_None._
 
-_…and 558 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (3 of 23)
 

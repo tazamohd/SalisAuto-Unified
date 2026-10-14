@@ -60,6 +60,40 @@ const CLAUSES: readonly LegalClause[] = [
     ],
   },
   {
+    heading: 'Push notifications',
+    id: 'push-notifications',
+    paragraphs: [
+      'If you allow notifications in the SALIS AUTO app, we store a push token for your device so we can send you alerts about jobs, appointments, invoices and stock. Alerts are delivered through Google Firebase Cloud Messaging on Android and the Apple Push Notification service on iOS.',
+      'An alert only says what kind of update it is — never a name, a vehicle, an amount or any other detail. The details open inside the app after you sign in. You can turn notifications off in the app at any time, and signing out removes the device.',
+    ],
+  },
+  {
+    heading: 'Finding a garage near you',
+    id: 'location',
+    paragraphs: [
+      'Find a Garage can list garages by distance from you. Your location is used only when you tap Near me, after your browser or phone asks your permission. If you decline, you can choose a city instead.',
+      'Your position is sent to SALIS AUTO only to sort the list. It is not stored, it is left out of our request logs, and it is not shared with any garage.',
+      'The map on that page loads its images from OpenStreetMap’s tile servers. Those servers receive your IP address and the area the map shows, and handle them under the OpenStreetMap Foundation’s own privacy policy.',
+    ],
+  },
+  {
+    heading: 'Electronic invoices and ZATCA',
+    id: 'e-invoicing',
+    paragraphs: [
+      'When a workshop issues a tax invoice through SALIS AUTO, the invoice is reported to, or cleared by, the Zakat, Tax and Customs Authority (ZATCA) through its Fatoora platform, as Saudi e-invoicing regulation requires.',
+      'The invoice carries what the regulation asks for: the workshop’s details, the items and amounts, and for a business buyer their name, VAT number and address. A simplified invoice to an individual may include the buyer’s name. ZATCA processes this data as a government authority under Saudi law.',
+    ],
+  },
+  {
+    heading: 'Deleting your account',
+    id: 'delete-account',
+    paragraphs: [
+      'You can delete your SALIS AUTO account yourself at any time. Sign in to the app, or at app.salisauto.app, open your profile, choose Delete account and confirm with your password.',
+      'Deleting your account signs you out on every device, removes your devices from notifications, and erases your name, email address and password from the account. It cannot be undone.',
+      'The workshop you used keeps the records it is required to keep, such as invoices and your vehicle’s service history, under its own obligations. To have your personal data removed from those records, contact the workshop. If you cannot sign in, use our Contact page to ask us to delete your account.',
+    ],
+  },
+  {
     heading: 'Your rights',
     paragraphs: [
       'Subject to the Saudi PDPL and its implementing regulations, you may request access to the personal data we hold about you, ask us to correct or delete it, request its transfer, withdraw consent, or object to certain processing.',
@@ -88,8 +122,8 @@ export function PublicPrivacyPolicy() {
     <div className={isMobile ? 'px-1' : ''}>
       <LegalDocument
         title="Privacy Policy"
-        updated="16 September 2026"
-        version="1.1"
+        updated="3 October 2026"
+        version="1.3"
         intro="This Privacy Policy explains how SALIS AUTO handles personal information when you visit our website, contact us, or use our workshop management platform, and how it aligns with the Saudi Personal Data Protection Law (PDPL)."
         clauses={CLAUSES}
       />

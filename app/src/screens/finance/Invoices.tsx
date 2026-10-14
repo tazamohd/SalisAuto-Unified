@@ -30,9 +30,9 @@ type Invoice = RowOf<'invoices'>
 export const INVOICE_STATUS: Record<string, readonly [string, string]> = {
   draft: ['var(--tint-neutral)', 'var(--text-muted)'],
   paid: ['var(--tint-blue)', 'var(--salis-blue)'],
-  partial: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  partial: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   unpaid: ['var(--tint-neutral)', 'var(--text-muted)'],
-  overdue: ['var(--tint-orange)', 'var(--salis-orange)'],
+  overdue: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   cancelled: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -157,7 +157,13 @@ export function Invoices() {
               inputSize="sm"
               className="flex-1"
             />
-            <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowFilters(!showFilters)}
+              aria-label={t('Filters')}
+              aria-expanded={showFilters}
+            >
               <Icon name="SlidersHorizontal" size={14} />
               {activeFilters.length > 0 ? `(${activeFilters.length})` : null}
             </Button>
@@ -233,7 +239,7 @@ export function Invoices() {
         search={{ value: query, onChange: setQuery, placeholder: t('Search invoices...') }}
         actions={
           <>
-            <Button variant="outline" size="md" onClick={() => setShowFilters(!showFilters)}>
+            <Button variant="outline" size="md" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}>
               <Icon name="SlidersHorizontal" size={16} />
               {t('Filters')}
               {activeFilters.length > 0 ? ` (${activeFilters.length})` : null}
@@ -352,7 +358,7 @@ function BalanceCell({ invoice }: { invoice: Invoice }) {
     <Money
       sar={fromHalalas(money.balanceHalalas)}
       className={
-        money.balanceHalalas > 0 ? 'font-semibold text-salis-orange' : 'font-semibold text-salis-blue'
+        money.balanceHalalas > 0 ? 'font-semibold text-salis-orange-ink' : 'font-semibold text-salis-blue'
       }
     />
   )

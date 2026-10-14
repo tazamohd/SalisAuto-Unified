@@ -151,10 +151,10 @@ describe('Tier A public pages', () => {
     const Page = componentOf('PublicPortal.Landing')
     renderPublic(<Page />)
     // The same figures already used on About/SystemPage — 13 domains, the
-    // 14×28 role/permission matrix, 6 separation-of-duty pairs — not new
+    // 14×34 role/permission matrix, 6 separation-of-duty pairs — not new
     // numbers invented for the homepage.
     expect(screen.getByText('13')).toBeInTheDocument()
-    expect(screen.getByText('14 × 28')).toBeInTheDocument()
+    expect(screen.getByText('14 × 34')).toBeInTheDocument()
     expect(screen.getByText('6')).toBeInTheDocument()
   })
 

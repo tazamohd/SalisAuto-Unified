@@ -80,7 +80,7 @@ export function InventoryManagement() {
     {
       header: t('Shortfall'),
       cell: (p) => (
-        <span className="font-mono text-[13px] font-semibold text-salis-orange" dir="ltr">
+        <span className="font-mono text-[13px] font-semibold text-salis-orange-ink" dir="ltr">
           {Math.max(0, p.reorder - p.stock)}
         </span>
       ),
@@ -102,7 +102,7 @@ export function InventoryManagement() {
         <>
           <MobileCardHeader
             title={p.name}
-            trailing={<Badge background="var(--tint-orange)" color="var(--salis-orange)">{p.sku}</Badge>}
+            trailing={<Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{p.sku}</Badge>}
           />
           <MobileCardRow label={t('On Hand')}>{`${p.stock} / ${p.reorder}`}</MobileCardRow>
           <MobileCardRow label={t('Shortfall')}>{String(Math.max(0, p.reorder - p.stock))}</MobileCardRow>

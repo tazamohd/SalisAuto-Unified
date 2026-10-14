@@ -8,7 +8,7 @@
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 8 tables
 
 ### ENTERPRISE
 
@@ -47,6 +47,7 @@ erDiagram
     varchar role
     varchar acting_role
     varchar customer_id FK
+    varchar supplier_id FK
     text password_hash
     varchar status
     timestamptz last_login_at

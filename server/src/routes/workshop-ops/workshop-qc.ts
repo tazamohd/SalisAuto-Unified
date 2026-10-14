@@ -223,7 +223,7 @@ export function registerWorkshopQcRoutes(app: FastifyInstance, deps: WorkshopQcD
     requirePermission(principal, 'jobcards', 'v')
     const { id } = request.params as { id: string }
     const row = await withTenant(deps.db, principal, (tx) => findOne(tx, def('workshopPhotos'), id))
-    const stream = await deps.mediaStore.read(String(row.storageKey))
+    const stream = await deps.mediaStore.read(String(row.storageKey), principal.orgId)
     reply.header('content-type', String(row.mimeType))
     reply.header('content-disposition', 'inline')
     reply.header('cache-control', 'private, max-age=3600')
@@ -256,7 +256,7 @@ export function registerWorkshopQcRoutes(app: FastifyInstance, deps: WorkshopQcD
        * only read off disk for a transport that would look at them. */
       const chunks: Buffer[] = []
       if (deps.vision.name !== 'unconfigured') {
-        for await (const chunk of await deps.mediaStore.read(photo.storageKey)) chunks.push(chunk as Buffer)
+        for await (const chunk of await deps.mediaStore.read(photo.storageKey, principal.orgId)) chunks.push(chunk as Buffer)
       }
       return await deps.vision.score({ photoId: photo.id, mimeType: photo.mimeType, bytes: Buffer.concat(chunks) })
     } catch (error) {

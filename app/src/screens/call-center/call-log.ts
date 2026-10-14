@@ -85,7 +85,7 @@ export const CALL_DISPOSITION_LABEL: Readonly<Record<CallDisposition, string>> =
  *  are forbidden brand-wide (`check-tokens.mjs`). */
 export const CALL_STATUS_STYLE: Readonly<Record<string, readonly [string, string]>> = {
   logged: ['var(--tint-blue)', 'var(--salis-blue)'],
-  follow_up_required: ['var(--tint-orange)', 'var(--salis-orange)'],
+  follow_up_required: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   resolved: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 

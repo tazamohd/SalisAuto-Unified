@@ -50,7 +50,7 @@ import { insuranceClaimApproveBody, insuranceClaimCreate } from '@salis/contract
 import { ACCOUNT, postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
-import { insuranceClaims, insurancePolicies } from '../db/schema'
+import { insuranceClaims, insuranceCaseEvents, insuranceIncidents, insurancePolicies } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -108,11 +108,54 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
           incidentDate: input.incidentDate,
           description: input.description,
           submittedBy: principal.userId,
+          /* ── NS7 case fields ── */
+          incidentId: input.incidentId ?? null,
+          incidentType: input.incidentType ?? 'collision',
+          faultStatus: input.faultStatus ?? 'unknown',
+          claimantType: input.claimantType ?? 'policyholder',
+          reportSource: input.reportSource ?? 'manual',
+          reportReference: input.reportReference ?? null,
+          liabilityStatus: input.liabilityStatus ?? 'pending',
+          coverageStatus: input.coverageStatus ?? 'pending',
+          totalLossFlag: input.totalLossFlag ?? false,
+          customerContributionHalalas: input.customerContributionHalalas ?? 0,
+          nextAction: input.nextAction ?? 'Awaiting insurer coverage decision',
+          closureNotes: input.closureNotes ?? null,
           createdBy: principal.userId,
           updatedBy: principal.userId,
         })
         .returning()
       if (!row) throw notFound('Insurance claim')
+
+      /* NS7: a claim raised with an incident id records one timeline entry
+       * linking the two. A claim without an incident stands alone. */
+      if (input.incidentId) {
+        const incident = await tx
+          .select({ id: insuranceIncidents.id })
+          .from(insuranceIncidents)
+          .where(
+            and(
+              isNull(insuranceIncidents.deletedAt),
+              eq(insuranceIncidents.id, input.incidentId),
+            ),
+          )
+          .limit(1)
+        if (!incident[0]) throw notFound('Insurance incident')
+        await tx.insert(insuranceCaseEvents).values({
+          id: ulid(),
+          orgId: principal.orgId,
+          branchId: principal.branchId,
+          claimId: id,
+          incidentId: input.incidentId,
+          eventType: 'claim_linked',
+          summary: `Claim ${row.claimNumber} linked to incident.`,
+          actorRole: principal.role,
+          actorLabel: principal.userId,
+          source: 'system',
+          createdBy: principal.userId,
+          updatedBy: principal.userId,
+        })
+      }
 
       await writeAudit(tx, {
         actor: principal,
@@ -170,6 +213,11 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
           amountApprovedHalalas: approved,
           approvedBy: principal.userId,
           approvedAt: sql`now()`,
+          /* ── NS7: an approval may record the coverage decision in the same
+           *  transaction — never a client-computed total, only the decision
+           *  surface the adjuster already owns. ── */
+          ...(parsed.data.coverageStatus ? { coverageStatus: parsed.data.coverageStatus } : {}),
+          ...(parsed.data.nextAction ? { nextAction: parsed.data.nextAction } : {}),
           updatedBy: principal.userId,
         })
         .where(and(eq(insuranceClaims.id, before.id), eq(insuranceClaims.version, before.version)))
@@ -180,6 +228,22 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
        * amount (see the header for why the credit is a liability). After the
        * version-checked update, so a failed posting rolls the approval back. */
       await postClaimApproval(tx, principal, after)
+
+      /* NS7 timeline entry for the approval, in the same transaction. */
+      await tx.insert(insuranceCaseEvents).values({
+        id: ulid(),
+        orgId: principal.orgId,
+        branchId: principal.branchId,
+        claimId: after.id,
+        incidentId: after.incidentId,
+        eventType: 'claim_approved',
+        summary: `Claim ${after.claimNumber} approved for SAR ${(approved / 100).toFixed(2)}.`,
+        actorRole: principal.role,
+        actorLabel: principal.userId,
+        source: 'system',
+        createdBy: principal.userId,
+        updatedBy: principal.userId,
+      })
 
       await writeAudit(tx, {
         actor: principal,
