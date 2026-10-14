@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-181 behavioural use cases.
+185 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,10 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS | POST /accounting/supplier-bills/:id/payments | owner, manager, advisor, accountant, frontdesk +1 | payments:c | yes | yes | — | — | `server/src/routes/payables.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-POST | POST /accounting/supplier-bills/:id/post | owner, accountant, test | accounting:a | yes | — | — | — | `server/src/routes/payables.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-VOID | POST /accounting/supplier-bills/:id/void | owner, superadmin, manager, accountant, test | accounting:v | yes | — | — | — | `server/src/routes/payables.ts` |
+| UC-POST-ADMIN-RBAC-MATRIX | POST /admin/rbac-matrix | — | public / auth | — | — | — | yes | `server/src/routes/rbac-matrix.ts` |
+| UC-DELETE-ADMIN-RBAC-MATRIX-MODULE-ROLE | DELETE /admin/rbac-matrix/:module/:role | — | public / auth | — | — | — | yes | `server/src/routes/rbac-matrix.ts` |
+| UC-PATCH-ADMIN-RBAC-MATRIX-MODULE-ROLE | PATCH /admin/rbac-matrix/:module/:role | — | public / auth | — | — | — | yes | `server/src/routes/rbac-matrix.ts` |
+| UC-POST-ADMIN-RBAC-MATRIX-BULK | POST /admin/rbac-matrix/bulk | — | public / auth | — | — | — | yes | `server/src/routes/rbac-matrix.ts` |
 | UC-POST-ADMIN-STAFF | POST /admin/staff | owner, superadmin, test | admin:c | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-AI-ASSISTANT-ACTIONS-ID-CONFIRM | POST /ai/assistant/actions/:id/confirm | owner, superadmin, manager, advisor, accountant +1 | ai:v | — | — | — | — | `server/src/routes/ai.ts` |
 | UC-POST-AI-ASSISTANT-ACTIONS-ID-REJECT | POST /ai/assistant/actions/:id/reject | owner, superadmin, manager, advisor, accountant +1 | ai:v | — | — | — | — | `server/src/routes/ai.ts` |

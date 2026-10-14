@@ -4857,3 +4857,90 @@ export const insuranceProviders = pgTable(
 )
 
 /* ── end NS7 ── */
+
+/* ── RBAC matrix (admin) ──
+ *
+ *  Editable PERMS cells: one row per (org, module, role). Authorization reads
+ *  the effective matrix — static `PERMS` with this org's active rows overlaid —
+ *  resolved once per request by the auth hook (`security/permission-matrix.ts`).
+ *  Empty table ⇒ pure static `PERMS`. Soft-deleted rows do not authorize.
+ *
+ *  Written by `routes/rbac-matrix.ts` (static-gated editor; every write
+ *  invalidates that org's matrix cache).
+ *
+ *  One cell per (org, module, role) is enforced by a partial unique index
+ *  rather than a composite primary key: `...tenant` already supplies the `id`
+ *  primary key that every other table here uses, and a second PRIMARY KEY on
+ *  the same table is invalid in PostgreSQL. Partial on `deleted_at is null`
+ *  so a soft-deleted cell does not block re-creating it — the same shape as
+ *  `users_org_email_idx` and the other tenant-scoped uniques above. */
+export const rbacMatrix = pgTable(
+  'rbac_matrix',
+  {
+    ...tenant,
+    module: varchar('module', { length: 32 }).notNull(),
+    role: varchar('role', { length: 32 }).notNull(),
+    actions: varchar('actions', { length: 6 }).notNull().default(''),
+    /** Who last edited this cell, for audit. */
+    updatedBy: varchar('updated_by', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    cellPerOrg: uniqueIndex('rbac_matrix_org_module_role_idx')
+      .on(t.orgId, t.module, t.role)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/* ── end RBAC matrix ── */
+
+// ── BLK-013 wave 2 · pack AH1: no-backend screens ──
+
+/** Emerging Technologies — blockchain history, drone inspection, quantum pricing,
+ *  and other innovation modules tracked from concept to fully integrated. */
+export const emergingTechnologies = pgTable('emerging_technologies', {
+  ...tenant,
+  name: varchar('name', { length: 200 }).notNull(),
+  nameAr: varchar('name_ar', { length: 200 }),
+  category: varchar('category', { length: 64 }),
+  status: varchar('status', { length: 32 }).notNull().default('concept'),
+  recordCount: integer('record_count').notNull().default(0),
+  integrationStatus: varchar('integration_status', { length: 32 }).notNull().default('planning'),
+}, (t) => ({ byOrg: index('emerging_technologies_org_idx').on(t.orgId, t.branchId) }))
+
+/** NextGen Technologies — neural diagnostics, metaverse showroom, drone fleet,
+ *  quantum encryption, and other pipeline innovations. */
+export const nextGenTechnologies = pgTable('next_gen_technologies', {
+  ...tenant,
+  name: varchar('name', { length: 200 }).notNull(),
+  nameAr: varchar('name_ar', { length: 200 }),
+  category: varchar('category', { length: 64 }),
+  status: varchar('status', { length: 32 }).notNull().default('concept'),
+  recordCount: integer('record_count').notNull().default(0),
+  integrationStatus: varchar('integration_status', { length: 32 }).notNull().default('planning'),
+}, (t) => ({ byOrg: index('next_gen_technologies_org_idx').on(t.orgId, t.branchId) }))
+
+/** Quality Control — final inspection process before vehicle delivery.
+ *  One row per job card at QC stage, recording pass/fail and inspector. */
+export const qualityControl = pgTable('quality_control', {
+  ...tenant,
+  jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+  status: varchar('status', { length: 32 }).notNull().default('pending'),
+  passed: boolean('passed').notNull().default(false),
+  inspectedBy: varchar('inspected_by', { length: ULID_LENGTH }),
+  inspectedAt: timestamp('inspected_at', { withTimezone: true }),
+  notes: text('notes'),
+}, (t) => ({ byOrg: index('quality_control_org_idx').on(t.orgId, t.branchId) }))
+
+/** Workflow Builder — visual workflow designer definitions.
+ *  One row per workflow (Job Card Lifecycle, Invoice Approval, etc.). */
+export const workflowBuilder = pgTable('workflow_builder', {
+  ...tenant,
+  title: varchar('title', { length: 200 }).notNull(),
+  nameAr: varchar('name_ar', { length: 200 }),
+  description: text('description'),
+  steps: jsonb('steps').notNull().default(sql`'[]'::jsonb`),
+  status: varchar('status', { length: 32 }).notNull().default('draft'),
+  runCount: integer('run_count').notNull().default(0),
+}, (t) => ({ byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId) }))
+
+/* ── end pack AH1 ── */

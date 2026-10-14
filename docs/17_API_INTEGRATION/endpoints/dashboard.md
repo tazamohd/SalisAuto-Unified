@@ -10,7 +10,7 @@
 
 # API — dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-10-14 · 19 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-08 · 22 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,10 +18,12 @@
 | POST | `/api/v1/branches` | dashboard:c | token | `branches` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/branches/:id` | dashboard:v | token | `branches` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/branches/:id` | dashboard:e | token | `branches` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/branches/:id/history` | dashboard:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/branches/bulk-update` | dashboard:e | token | `branches` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/branches/export` | dashboard:x | token | `branches` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/dashboard-widgets` | dashboard:v | token | `dashboardWidgetPrefs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/dashboard-widgets/:id` | dashboard:v | token | `dashboardWidgetPrefs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | token | — | — | 4 | `server/src/routes/dashboard-widgets.ts` |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:x | token | `dashboardWidgetPrefs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/notifications` | dashboard:v | token | `notifications` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -29,6 +31,7 @@
 | DELETE | `/api/v1/notifications/:id` | dashboard:d | token | `notifications` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/notifications/:id` | dashboard:v | token | `notifications` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/notifications/:id` | dashboard:e | token | `notifications` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/notifications/:id/history` | dashboard:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/notifications/bulk-delete` | dashboard:d | token | `notifications` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/notifications/bulk-update` | dashboard:e | token | `notifications` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/notifications/events` | dashboard:c | token | — | — | 2 | `server/src/routes/push.ts` |

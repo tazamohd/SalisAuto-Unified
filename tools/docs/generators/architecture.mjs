@@ -133,6 +133,34 @@ export function generateArchitecture(model) {
   // ── State machines ──────────────────────────────────────────────────────
   const declared = model.stateMachines.filter((m) => m.transitionsDeclared)
   const setOnly = model.stateMachines.filter((m) => !m.transitionsDeclared)
+  const NO_MONEY_OR_STOCK = {
+    'ai.pendingActionStatus': 'an automation action’s outcome (pending/confirmed/rejected/failed) — no money or stock changes with it',
+    'crm-loyalty.referralStatus': 'a referral’s progress (pending/rewarded/cancelled) — the reward is recorded, paying it out is outside the system',
+    'crm-loyalty.automationRunStatus': 'an automation run’s outcome, including mock/audience states — no money or stock changes with it',
+    'crm-loyalty.reminderStatus': 'a reminder’s delivery state — no money or stock changes with it',
+    'crm-loyalty.chatThreadStatus': 'a support thread being open or closed — no money or stock changes with it',
+    'document-template.templateStatus': 'a template catalogue state (draft/active/archived) — no money or stock changes with it',
+    'franchise.franchiseStatus': 'a franchise directory state — no money or stock changes with it',
+    'insurance.insuranceFaultStatus': 'a fault assessment on a claim, not the claim lifecycle — no money moves with the assessment itself',
+    'insurance.insuranceLiabilityStatus': 'a liability assessment on a claim — no money moves with the assessment itself',
+    'insurance.insuranceCoverageStatus': 'a coverage assessment on a claim — no money moves with the assessment itself',
+    'insurance.insuranceRepairAuthStatus': 'a repair authorisation’s standing — an incorporates-once flag, not a money mover',
+    'insurance.insuranceSupplementStatus': 'a supplement’s review state — no money moves with the assessment itself',
+    'oem-subscription.oemSubscriptionStatus': 'a diagnostic subscription’s standing — no money or stock changes with it',
+    'payment-token.paymentTokenStatus': 'a token’s validity (active/removed) — a credential flag; payments move the money, under their own routes',
+    'towing.towProviderStatus': 'a provider directory flag (active/inactive) — the tow-request lifecycle is declared separately',
+    'towing.towTruckStatus': 'a truck availability flag — no money or stock changes with it',
+    'vin.vinCheckDigitStatus': 'a computed validation result (valid/invalid/not_applicable) — nothing transitions; it is recalculated',
+    'workshop-ops.serviceBayStatus': 'a bay availability flag (active/blocked) — capacity, not stock',
+    'workshop-ops.vehicleChecklistStatus': 'a checklist’s task state (in_progress/completed) — no money or stock changes with it',
+    'workshop-ops.tyreSetStatus': 'a tyre set’s location state (fitted/stored/disposed) — a flag, not a quantity movement',
+    'workshop-ops.storageSlotStatus': 'a storage slot’s state (active/closed) — capacity, not stock',
+    'workshop-ops.storedItemStatus': 'a stored item’s custody flag (stored/released) — custody, not a stock quantity movement',
+    'workshop-ops.loanerStatus': 'a loaner car’s fleet state — a car is an asset, not stock',
+    'workshop-ops.loanerAgreementStatus': 'a loan-out agreement’s custody state (out/returned/cancelled) — custody of one car, not a stock movement',
+    'workshop-tool.toolStatus': 'a tool availability flag — no money or stock changes with it',
+    'workshop-tool.toolWritableStatus': 'the writable subset of the above — see above',
+  }
 
   const smDoc = [
     banner('architecture.mjs', ['packages/contract/src/entities/*.ts', 'packages/contract/src/rules/*.ts']),
@@ -177,14 +205,23 @@ export function generateArchitecture(model) {
 
   if (setOnly.length) {
     smDoc.push('## Lifecycles with states but no declared transition table', '')
+    smDoc.push(
+      'Each lifecycle is classified below only where it has been reviewed; an unclassified lifecycle remains unassessed and must not be counted as a PR-14 closure.',
+      '',
+    )
     for (const machine of setOnly) {
       const guards = model.rules.filter((r) => r.domain === machine.entity || (r.statement ?? '').toLowerCase().includes(machine.entity.toLowerCase()))
+      const verdict = NO_MONEY_OR_STOCK[`${machine.entity}.${machine.name}`]
       smDoc.push(
         `### ${machine.entity} — \`${machine.name}\``,
         '',
         `**STATE SET ONLY** · \`${machine.evidence}\``,
         '',
         `States: ${machine.states.map((s) => `\`${s}\``).join(' · ')}`,
+        '',
+        verdict
+          ? `Money or stock: no — ${verdict}.`
+          : 'Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.',
         '',
         guards.length
           ? `Guarded by: ${guards.map((g) => `\`${g.name}\` (${g.enforcedIn})`).join(', ')}.`

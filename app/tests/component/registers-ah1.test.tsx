@@ -1,0 +1,204 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { fireEvent, screen } from '@testing-library/react'
+import { repository } from '@/data/repository'
+import { arabic, renderWithProviders } from '../helpers/render'
+
+/** The AH1 registers (Sprint 3, PR-04) — the four screens that close BLK-013.
+ *
+ *  Each screen reads its register through the repository seam. The fixture
+ *  build holds no rows for any of them (an invented technology, inspection
+ *  or workflow would be the fixture-as-real defect), so rows are seeded
+ *  through the fixture's generic writes in the wire shape the API serves —
+ *  the same pattern the call-log test uses.
+ *
+ *  Each screen proves two states: the honest empty state with no rows (and
+ *  never the retired "no data source yet" gap copy — the collections exist),
+ *  and the served rows once they exist. The Arabic block renders each screen
+ *  in Arabic and asserts the translated chrome, so the suite — not just the
+ *  browser audit — pins PR-10 for these screens. */
+
+async function clearAll(): Promise<void> {
+  for (const key of ['emergingTechnologies', 'nextGenTechnologies', 'qualityControl', 'workflowBuilder'] as const) {
+    const { rows } = await repository[key].list({ pageSize: 1000 })
+    for (const row of rows) await repository[key].delete(row._id!)
+  }
+}
+
+beforeEach(async () => {
+  await clearAll()
+})
+
+describe('EmergingTechnologies', () => {
+  it('empty register: the honest empty state, never the retired gap copy', async () => {
+    const { EmergingTechnologies } = await import('@/screens/emerging/EmergingTechnologies')
+    const { container } = renderWithProviders(<EmergingTechnologies />, { role: 'owner' })
+
+    expect(await screen.findByText('No technologies tracked yet')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/no data source yet/i)
+  })
+
+  it('lists the served rows with their status and record count', async () => {
+    await repository.emergingTechnologies.create({
+      name: 'Blockchain service history',
+      nameAr: '',
+      category: 'ledger',
+      status: 'pilot',
+      recordCount: 12,
+      integrationStatus: 'evaluating',
+    })
+    const { EmergingTechnologies } = await import('@/screens/emerging/EmergingTechnologies')
+    renderWithProviders(<EmergingTechnologies />, { role: 'owner' })
+
+    expect(await screen.findByText('Blockchain service history')).toBeInTheDocument()
+    expect((await screen.findAllByText('pilot')).length).toBeGreaterThan(0)
+  })
+})
+
+describe('NextGenTechnologies', () => {
+  it('empty register: the honest empty state, never the retired gap copy', async () => {
+    const { NextGenTechnologies } = await import('@/screens/emerging/NextGenTechnologies')
+    const { container } = renderWithProviders(<NextGenTechnologies />, { role: 'owner' })
+
+    expect(await screen.findByText('No technologies tracked yet')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/no data source yet/i)
+  })
+
+  it('lists the served rows', async () => {
+    await repository.nextGenTechnologies.create({
+      name: 'Neural diagnostics',
+      nameAr: '',
+      category: 'ai',
+      status: 'pilot',
+      recordCount: 3,
+      integrationStatus: 'evaluating',
+    })
+    const { NextGenTechnologies } = await import('@/screens/emerging/NextGenTechnologies')
+    renderWithProviders(<NextGenTechnologies />, { role: 'owner' })
+
+    expect(await screen.findByText('Neural diagnostics')).toBeInTheDocument()
+  })
+})
+
+describe('QualityControl', () => {
+  it('empty register: the honest empty state, never the retired gap copy', async () => {
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    const { container } = renderWithProviders(<QualityControl />, { role: 'owner' })
+
+    expect(await screen.findByText('No quality checks recorded yet')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/no data source yet/i)
+  })
+
+  it('lists inspections with their outcome', async () => {
+    await repository.qualityControl.create({
+      jobCardId: '01JQC000000000000000000001',
+      status: 'passed',
+      passed: true,
+      notes: 'Final inspection before delivery',
+    })
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'owner' })
+
+    expect((await screen.findAllByText('Passed')).length).toBeGreaterThan(0)
+    expect(screen.getByText('Final inspection before delivery')).toBeInTheDocument()
+  })
+
+  it('translates persisted status and result values', async () => {
+    await repository.qualityControl.create({
+      jobCardId: '01JQC000000000000000000002',
+      status: 'pending',
+      passed: false,
+      notes: '',
+    })
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'owner' })
+
+    expect(await screen.findByText('Pending')).toBeInTheDocument()
+    expect(screen.getByText('Failed')).toBeInTheDocument()
+    expect(screen.queryByText('pending')).not.toBeInTheDocument()
+  })
+
+  it('paginates inspections beyond the first page', async () => {
+    for (let i = 1; i <= 26; i++) {
+      await repository.qualityControl.create({
+        jobCardId: `01JQC00000000000000000${String(i).padStart(3, '0')}`,
+        status: 'passed',
+        passed: true,
+        notes: `Inspection ${i}`,
+      })
+    }
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'owner' })
+
+    const nextPage = await screen.findByRole('button', { name: 'Next page' })
+    expect(nextPage).toBeEnabled()
+    fireEvent.click(nextPage)
+    expect(await screen.findByText('26–26 of 26')).toBeInTheDocument()
+  })
+})
+
+describe('WorkflowBuilder', () => {
+  it('empty register: the honest empty state, never the retired gap copy', async () => {
+    const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
+    const { container } = renderWithProviders(<WorkflowBuilder />, { role: 'owner' })
+
+    expect(await screen.findByText('No workflows defined yet')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/no data source yet/i)
+  })
+
+  it('lists the defined workflows with their status and run count', async () => {
+    await repository.workflowBuilder.create({
+      title: 'Job Card Lifecycle',
+      nameAr: '',
+      description: 'check-in to delivery',
+      status: 'active',
+      runCount: 0,
+    })
+    const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
+    renderWithProviders(<WorkflowBuilder />, { role: 'owner' })
+
+    expect(await screen.findByText('Job Card Lifecycle')).toBeInTheDocument()
+    expect((await screen.findAllByText('active')).length).toBeGreaterThan(0)
+  })
+})
+
+describe('AH1 registers in arabic', () => {
+  it('arabic: the empty states render translated, with no English left', async () => {
+    const { EmergingTechnologies } = await import('@/screens/emerging/EmergingTechnologies')
+    const { unmount } = renderWithProviders(<EmergingTechnologies />, { role: 'owner', language: 'ar' })
+    expect(await screen.findByText('لا توجد تقنيات مسجلة بعد')).toBeInTheDocument()
+    unmount()
+
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    const second = renderWithProviders(<QualityControl />, { role: 'owner', language: 'ar' })
+    expect(await screen.findByText('لم تُسجَّل أي فحوصات جودة بعد')).toBeInTheDocument()
+    second.unmount()
+  })
+
+  it('arabic: served rows keep their translated chrome in Arabic mode', async () => {
+    await repository.workflowBuilder.create({
+      title: 'Job Card Lifecycle',
+      nameAr: '',
+      status: 'active',
+      runCount: 0,
+    })
+    const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
+    renderWithProviders(<WorkflowBuilder />, { role: 'owner', language: 'ar' })
+
+    expect(await screen.findByText('منشئ سير العمل')).toBeInTheDocument()
+    expect(await screen.findByText(arabic('Job Card Lifecycle'))).toBeInTheDocument()
+  })
+
+  it('arabic: quality check statuses and results are translated', async () => {
+    await repository.qualityControl.create({
+      jobCardId: '01JQC000000000000000000003',
+      status: 'pending',
+      passed: false,
+      notes: '',
+    })
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'owner', language: 'ar' })
+
+    expect(await screen.findByText('معلّق')).toBeInTheDocument()
+    expect(screen.getByText('فشل')).toBeInTheDocument()
+  })
+})

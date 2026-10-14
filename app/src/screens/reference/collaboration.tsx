@@ -67,7 +67,7 @@ export function UIComments() {
               <div className="flex-1 rounded-lg border border-border bg-card p-3">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-heading">{c.author}</span>
-                  <PatternLabel text={c.role} />
+                  <PatternLabel text={t(c.role)} />
                   <span className="ms-auto text-xs text-muted">{c.time}</span>
                 </div>
                 <p className="mt-1.5 text-sm text-body">{t(c.text)}</p>
@@ -104,7 +104,7 @@ export function UIAttachments() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-heading">{f.name}</p>
-                <p className="text-xs text-muted">{f.type} &middot; {f.size}</p>
+                <p className="text-xs text-muted">{t(f.type)} &middot; {f.size}</p>
               </div>
               <Button variant="ghost" size="sm" aria-label={t('Download')}><Icon name="Download" size={14} /></Button>
             </div>

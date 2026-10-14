@@ -6,12 +6,14 @@
  *  changes only which URL is passed — no shared cluster role is altered.
  */
 import { mkdtemp, readdir, rm, stat } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { tmpdir, platform } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { deployMigrate, verifyDeployment } from '../scripts/deploy-migrate'
 import { resetDatabase } from './harness'
 import type { Env } from '../src/env'
+
+const POSIX_PERMISSIONS = platform() !== 'win32'
 
 const TIMEOUT = 120_000
 const quiet = () => {}
@@ -88,8 +90,10 @@ describe('against a migrated database', () => {
       expect(first.backupBytes).toBeGreaterThan(0)
       const info = await stat(first.backupFile)
       expect(info.size).toBe(first.backupBytes)
-      expect(info.mode & 0o077).toBe(0)
-      expect((await stat(backupDir)).mode & 0o077).toBe(0)
+      if (POSIX_PERMISSIONS) {
+        expect(info.mode & 0o077).toBe(0)
+        expect((await stat(backupDir)).mode & 0o077).toBe(0)
+      }
       expect(first.verify.probe.rlsEnforced).toBe(true)
       expect(first.verify.probe.observed).toBe(true)
       expect(first.verify.probe.foreignRowsVisible).toBe(0)

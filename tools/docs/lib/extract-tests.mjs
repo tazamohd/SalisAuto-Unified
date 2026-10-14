@@ -125,17 +125,112 @@ function methodNear(source, index) {
  *  pattern, which is most of why 888 endpoints read as untested. */
 const PATH_LITERAL = /(['"`])(\/(?:[A-Za-z0-9_\-:.]|\$\{[^}]*\})+(?:\/(?:[A-Za-z0-9_\-:.]|\$\{[^}]*\})+)*\/?)(?:\?[^'"`\n]*)?\1/g
 
+const VERB_WRAPPERS = new Set(['get', 'post', 'put', 'patch', 'delete', 'del'])
+const VERB_METHOD = { get: 'GET', post: 'POST', put: 'PUT', patch: 'PATCH', delete: 'DELETE', del: 'DELETE' }
+
+/** `const PATH = '/compliance/obligations'` — the path constants a spec file
+ *  builds its request URLs from. Only plain string literals starting with
+ *  `/`: anything computed is left unresolved rather than guessed at. */
+function pathConstants(source) {
+  const constants = new Map()
+  for (const m of source.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(['"])(\/[^'"`\n]*)\2/g)) {
+    if (!constants.has(m[1])) constants.set(m[1], m[3])
+  }
+  return constants
+}
+
+/** A wrapper that forwards to HTTP with the URL built from its parameter:
+ *  `function call(method, url, …) { … url: `/api/v1${url}` … }`,
+ *  `function get(url, …) { … method: 'GET', url: `/api/v1${url}` … }`.
+ *  Returns name → { methodParam, urlParam, impliedMethod }. A `call`-shaped
+ *  wrapper takes the method from its first argument; a verb-named one
+ *  (`get`, `post`, …) implies it. Anything else is left alone: resolving a
+ *  helper that does not forward to HTTP would invent coverage. */
+function httpWrappers(source) {
+  const wrappers = new Map()
+  const defs = [
+    ...source.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)/g),
+    ...source.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>/g),
+  ]
+  for (const m of defs) {
+    const name = m[1]
+    const params = m[2].split(',').map((p) => p.trim().split(/[:=]/)[0].trim()).filter(Boolean)
+    const bodyStart = m.index + m[0].length
+    const body = source.slice(bodyStart, bodyStart + 1200)
+    // The forwarding shape: the URL is `/api/v1` plus one of the parameters.
+    const forward = body.match(/['"`]\/api\/v1\$\{([A-Za-z_$][\w$]*)\}[^'"`]*['"`]/)
+    if (!forward) continue
+    if (!params.includes(forward[1])) continue
+    const implied = VERB_WRAPPERS.has(name) ? VERB_METHOD[name] : null
+    const methodParam = implied ? null : params[0]
+    wrappers.set(name, { methodParam, urlParam: forward[1], impliedMethod: implied })
+  }
+  return wrappers
+}
+
+/** Resolve a call-site path argument to a concrete path string: a literal, a
+ *  known constant, or a template opening on one (`${PATH}/:id`). Returns null
+ *  when the argument names nothing resolvable — an unknown identifier, a
+ *  concatenation, a template opening on an unknown value. */
+function resolveArg(arg, constants) {
+  const text = arg.trim()
+  const literal = text.match(/^(['"])(\/[^'"]*)\1$/)
+  if (literal) return literal[2]
+  if (/^[A-Za-z_$][\w$]*$/.test(text) && constants.has(text)) return constants.get(text)
+  const template = text.match(/^[`"']\$\{([A-Za-z_$][\w$]*)\}(.*)[`"']$/s)
+  if (template && constants.has(template[1])) return constants.get(template[1]) + template[2].replace(/\$\{[^}]*\}/g, '${id}')
+  return null
+}
+
+const CALL_SITE = /([A-Za-z_$][\w$]*)\s*\(\s*([^,()]*)(?:,([^,()]*))?/g
+
 export function touchesIn(source) {
   const touches = []
   const seen = new Set()
-  for (const m of source.matchAll(PATH_LITERAL)) {
-    const norm = normalizeApiPath(m[2])
-    if (!norm) continue
-    const method = methodNear(source, m.index)
+  const add = (method, path) => {
+    const norm = normalizeApiPath(path)
+    if (!norm) return
     const key = `${method ?? '*'} ${norm}`
-    if (seen.has(key)) continue
+    if (seen.has(key)) return
     seen.add(key)
-    touches.push({ method, path: m[2], norm })
+    touches.push({ method, path, norm })
+  }
+  for (const m of source.matchAll(PATH_LITERAL)) {
+    add(methodNear(source, m.index), m[2])
+  }
+  // The indirection the literal pass cannot see: `call('GET', PATH, …)`,
+  // `` call('GET', `${PATH}/${id}`, …) ``, `get('/audit-log', …)` through a
+  // local forwarding wrapper. `compliance-registers.test.ts` exercises
+  // `GET/PATCH /compliance/obligations/:id` entirely through
+  // `create(PATH, …)` / `patch(PATH, id, …)` helpers, and every one of those
+  // endpoints read as untested for it.
+  const constants = pathConstants(source)
+  if (constants.size) {
+    const wrappers = httpWrappers(source)
+    if (wrappers.size) {
+      for (const m of source.matchAll(CALL_SITE)) {
+        const wrapper = wrappers.get(m[1])
+        if (!wrapper) continue
+        const args = [m[2] ?? '', m[3] ?? ''].map((a) => a.trim())
+        let method = wrapper.impliedMethod
+        let pathArg = ''
+        if (wrapper.methodParam) {
+          const methodLiteral = (args[0].match(/^['"`](GET|POST|PATCH|PUT|DELETE|HEAD|OPTIONS)['"`]$/) ?? [])[1]
+          if (!methodLiteral) continue
+          method = methodLiteral
+          pathArg = args[1]
+        } else {
+          pathArg = args[0]
+        }
+        const resolved = resolveArg(pathArg, constants)
+        if (resolved) add(method, resolved)
+      }
+    }
+    // Templates over a known constant outside any wrapper call —
+    // `` url: `${PATH}/${id}` `` passed straight to inject.
+    for (const m of source.matchAll(/[`"']\$\{([A-Za-z_$][\w$]*)\}([^`"']*)[`"']/g)) {
+      if (constants.has(m[1])) add(null, constants.get(m[1]) + m[2].replace(/\$\{[^}]*\}/g, '${id}'))
+    }
   }
   return touches.slice(0, 200)
 }

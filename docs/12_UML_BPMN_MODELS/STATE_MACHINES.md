@@ -8,7 +8,7 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-10-14
+**Status:** GENERATED · **Sources as of:** 2026-10-08
 
 ## What is and is not declared
 
@@ -1334,11 +1334,15 @@ Terminal states: `expired`. Enforced by `checkLifecycleTransition` (`packages/co
 
 ## Lifecycles with states but no declared transition table
 
+Each lifecycle is classified below only where it has been reviewed; an unclassified lifecycle remains unassessed and must not be counted as a PR-14 closure.
+
 ### ai — `pendingActionStatus`
 
 **STATE SET ONLY** · `packages/contract/src/entities/ai.ts`
 
 States: `pending` · `confirmed` · `rejected` · `failed`
+
+Money or stock: no — an automation action’s outcome (pending/confirmed/rejected/failed) — no money or stock changes with it.
 
 Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `checkTransition` (packages/contract/src/rules/transitions.ts).
 
@@ -1348,6 +1352,8 @@ Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `c
 
 States: `pending` · `rewarded` · `cancelled`
 
+Money or stock: no — a referral’s progress (pending/rewarded/cancelled) — the reward is recorded, paying it out is outside the system.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### crm-loyalty — `automationRunStatus`
@@ -1355,6 +1361,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
 
 States: `sent_mock` · `accepted` · `refused_unconfigured` · `failed` · `no_audience` · `unsupported_trigger`
+
+Money or stock: no — an automation run’s outcome, including mock/audience states — no money or stock changes with it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1364,6 +1372,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `queued` · `sent_mock` · `accepted` · `refused_unconfigured` · `failed`
 
+Money or stock: no — a reminder’s delivery state — no money or stock changes with it.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### crm-loyalty — `chatThreadStatus`
@@ -1371,6 +1381,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
 
 States: `open` · `closed`
+
+Money or stock: no — a support thread being open or closed — no money or stock changes with it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1380,6 +1392,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `draft` · `active` · `archived`
 
+Money or stock: no — a template catalogue state (draft/active/archived) — no money or stock changes with it.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### franchise — `franchiseStatus`
@@ -1387,6 +1401,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/franchise.ts`
 
 States: `prospect` · `active` · `suspended` · `terminated`
+
+Money or stock: no — a franchise directory state — no money or stock changes with it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1396,6 +1412,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `own_fault` · `no_fault` · `shared` · `disputed` · `unknown`
 
+Money or stock: no — a fault assessment on a claim, not the claim lifecycle — no money moves with the assessment itself.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### insurance — `insuranceLiabilityStatus`
@@ -1403,6 +1421,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
 
 States: `confirmed` · `pending` · `disputed` · `not_applicable`
+
+Money or stock: no — a liability assessment on a claim — no money moves with the assessment itself.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1412,6 +1432,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `pending` · `covered` · `partial` · `denied` · `review_required`
 
+Money or stock: no — a coverage assessment on a claim — no money moves with the assessment itself.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### insurance — `insuranceRepairAuthStatus`
@@ -1419,6 +1441,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
 
 States: `authorized` · `revoked` · `exhausted` · `expired` · `superseded`
+
+Money or stock: no — a repair authorisation’s standing — an incorporates-once flag, not a money mover.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1428,6 +1452,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `submitted` · `approved` · `rejected` · `withdrawn`
 
+Money or stock: no — a supplement’s review state — no money moves with the assessment itself.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### oem-subscription — `oemSubscriptionStatus`
@@ -1435,6 +1461,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/oem-subscription.ts`
 
 States: `active` · `trial` · `expired` · `cancelled`
+
+Money or stock: no — a diagnostic subscription’s standing — no money or stock changes with it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1444,6 +1472,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `active` · `removed`
 
+Money or stock: no — a token’s validity (active/removed) — a credential flag; payments move the money, under their own routes.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### towing — `towProviderStatus`
@@ -1451,6 +1481,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/towing.ts`
 
 States: `active` · `inactive`
+
+Money or stock: no — a provider directory flag (active/inactive) — the tow-request lifecycle is declared separately.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1460,6 +1492,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `available` · `busy` · `out_of_service`
 
+Money or stock: no — a truck availability flag — no money or stock changes with it.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### vin — `vinCheckDigitStatus`
@@ -1467,6 +1501,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/vin.ts`
 
 States: `valid` · `invalid` · `not_applicable`
+
+Money or stock: no — a computed validation result (valid/invalid/not_applicable) — nothing transitions; it is recalculated.
 
 Guarded by: `checkReceipt` (packages/contract/src/rules/inventory.ts), `checkReceive` (packages/contract/src/rules/procurement.ts).
 
@@ -1476,6 +1512,8 @@ Guarded by: `checkReceipt` (packages/contract/src/rules/inventory.ts), `checkRec
 
 States: `active` · `blocked`
 
+Money or stock: no — a bay availability flag (active/blocked) — capacity, not stock.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### workshop-ops — `vehicleChecklistStatus`
@@ -1483,6 +1521,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
 
 States: `in_progress` · `completed`
+
+Money or stock: no — a checklist’s task state (in_progress/completed) — no money or stock changes with it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1492,6 +1532,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `fitted` · `stored` · `disposed`
 
+Money or stock: no — a tyre set’s location state (fitted/stored/disposed) — a flag, not a quantity movement.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### workshop-ops — `storageSlotStatus`
@@ -1499,6 +1541,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
 
 States: `active` · `closed`
+
+Money or stock: no — a storage slot’s state (active/closed) — capacity, not stock.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1508,6 +1552,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `stored` · `released`
 
+Money or stock: no — a stored item’s custody flag (stored/released) — custody, not a stock quantity movement.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### workshop-ops — `loanerStatus`
@@ -1515,6 +1561,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
 
 States: `available` · `maintenance` · `retired`
+
+Money or stock: no — a loaner car’s fleet state — a car is an asset, not stock.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1524,6 +1572,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `out` · `returned` · `cancelled`
 
+Money or stock: no — a loan-out agreement’s custody state (out/returned/cancelled) — custody of one car, not a stock movement.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### workshop-tool — `toolStatus`
@@ -1532,6 +1582,8 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `available` · `checked_out` · `maintenance` · `retired`
 
+Money or stock: no — a tool availability flag — no money or stock changes with it.
+
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### workshop-tool — `toolWritableStatus`
@@ -1539,5 +1591,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 **STATE SET ONLY** · `packages/contract/src/entities/workshop-tool.ts`
 
 States: `available` · `maintenance` · `retired`
+
+Money or stock: no — the writable subset of the above — see above.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.

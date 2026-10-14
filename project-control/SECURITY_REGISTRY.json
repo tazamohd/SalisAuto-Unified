@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -164,6 +164,7 @@
       "purchase_tasks",
       "quality_control",
       "quality_nonconformities",
+      "rbac_matrix",
       "receipts",
       "referral_codes",
       "referrals",
@@ -376,6 +377,7 @@
       "purchase_tasks",
       "quality_control",
       "quality_nonconformities",
+      "rbac_matrix",
       "receipts",
       "referral_codes",
       "referrals",
@@ -5418,6 +5420,186 @@
         "predicate": "app_scope() <> 'external' OR app_user() = 'public-approval'",
         "purpose": null,
         "file": "server/drizzle/0075_approval_link_review_fixes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "rbac_matrix",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0079_rbac_matrix.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "rbac_matrix",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0079_rbac_matrix.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "emerging_technologies",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0080_emerging_technologies.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "emerging_technologies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0080_emerging_technologies.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "emerging_technologies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0080_emerging_technologies.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "next_gen_technologies",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0081_next_gen_technologies.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "next_gen_technologies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0081_next_gen_technologies.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "next_gen_technologies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0081_next_gen_technologies.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "quality_control",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0082_quality_control.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "quality_control",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0082_quality_control.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "quality_control",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0082_quality_control.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "workflow_builder",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0083_workflow_builder.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "workflow_builder",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0083_workflow_builder.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "workflow_builder",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0083_workflow_builder.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "rbac_matrix",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0084_rbac_matrix_self_deny.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "rbac_matrix",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "true",
+        "purpose": null,
+        "file": "server/drizzle/0085_external_deny_new_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "emerging_technologies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0085_external_deny_new_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "next_gen_technologies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0085_external_deny_new_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "quality_control",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0085_external_deny_new_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "workflow_builder",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0085_external_deny_new_tables.sql"
       }
     ],
     "triggers": [
@@ -6621,6 +6803,30 @@
         "table": "approval_evidence",
         "function": "audit_log_is_immutable",
         "file": "server/drizzle/0072_approval_links.sql"
+      },
+      {
+        "name": "emerging_technologies_bump_version",
+        "table": "emerging_technologies",
+        "function": "bump_version",
+        "file": "server/drizzle/0080_emerging_technologies.sql"
+      },
+      {
+        "name": "next_gen_technologies_bump_version",
+        "table": "next_gen_technologies",
+        "function": "bump_version",
+        "file": "server/drizzle/0081_next_gen_technologies.sql"
+      },
+      {
+        "name": "quality_control_bump_version",
+        "table": "quality_control",
+        "function": "bump_version",
+        "file": "server/drizzle/0082_quality_control.sql"
+      },
+      {
+        "name": "workflow_builder_bump_version",
+        "table": "workflow_builder",
+        "function": "bump_version",
+        "file": "server/drizzle/0083_workflow_builder.sql"
       }
     ],
     "contextFunctions": [
@@ -6630,9 +6836,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 172,
-      "rlsEnabled": 210,
-      "forced": 210,
+      "tenantScopedTables": 177,
+      "rlsEnabled": 211,
+      "forced": 211,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -6715,7 +6921,14 @@
       "server/drizzle/0075_approval_link_review_fixes.sql",
       "server/drizzle/0076_insurance_claim_not_null.sql",
       "server/drizzle/0077_push_user_fk_restrict.sql",
-      "server/drizzle/0078_rls_initplan_list_indexes.sql"
+      "server/drizzle/0078_rls_initplan_list_indexes.sql",
+      "server/drizzle/0079_rbac_matrix.sql",
+      "server/drizzle/0080_emerging_technologies.sql",
+      "server/drizzle/0081_next_gen_technologies.sql",
+      "server/drizzle/0082_quality_control.sql",
+      "server/drizzle/0083_workflow_builder.sql",
+      "server/drizzle/0084_rbac_matrix_self_deny.sql",
+      "server/drizzle/0085_external_deny_new_tables.sql"
     ]
   },
   "authenticationSurface": [

@@ -27,6 +27,20 @@ export interface Principal {
   customerId?: string | null
   /** Display name, used for audit readability only. */
   name?: string
+  /** This tenant's effective permission matrix — static `PERMS` with the org's
+   *  own `rbac_matrix` cells overlaid, resolved once per request by the
+   *  authentication hook in `app.ts`.
+   *
+   *  `security/permissions.ts` reads it so that every existing
+   *  `requirePermission(principal, …)` call site becomes DB-backed without
+   *  changing its signature. Absent means "nothing resolved it" — which
+   *  `granted()` treats as static `PERMS`, so a principal built outside the
+   *  request path (a seed, a migration, a test) authorizes exactly as it did
+   *  before this field existed.
+   *
+   *  Typed structurally rather than as `PermissionMatrix` to keep this module
+   *  free of a cycle: `security/permission-matrix.ts` imports this file. */
+  permissionMatrix?: Readonly<Record<string, Readonly<Record<string, string>>>>
 }
 
 /** A transaction with the tenant context already applied. */

@@ -178,6 +178,10 @@ function expectedVersion(headerValue: unknown, body: unknown): number | null {
 
 export function registerCollectionRoutes(app: FastifyInstance, deps: RouteDeps): void {
   for (const def of COLLECTIONS) {
+    /* Bespoke routers own their path entirely (see `CollectionDef.bespoke`).
+     * Generating the uniform routes beside them would double-register the same
+     * URLs and refuse to boot. */
+    if (def.bespoke) continue
     registerOne(app, deps, def)
   }
 }

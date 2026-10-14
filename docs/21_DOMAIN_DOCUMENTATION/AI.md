@@ -12,11 +12,11 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-14
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-08
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 22 screens, 25 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 22 screens, 39 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
 
 
 ## Actors
@@ -53,6 +53,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/agents` | ai:v | generated | — | 2 |
 | GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | 2 |
+| GET | `/api/v1/ai/agents/:id/history` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | explicit | — | 1 |
@@ -68,6 +69,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/automation/runs` | aiadmin:v | explicit | — | 1 |
 | GET | `/api/v1/ai/conversations` | ai:v | generated | — | 2 |
 | GET | `/api/v1/ai/conversations/:id` | ai:v | generated | — | 2 |
+| GET | `/api/v1/ai/conversations/:id/history` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/conversations/export` | ai:x | generated | — | 2 |
 | POST | `/api/v1/ai/explain` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/outputs` | aiadmin:v | explicit | — | 2 |
@@ -76,6 +78,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PUT | `/api/v1/ai/settings` | aiadmin:e | explicit | — | 3 |
 | GET | `/api/v1/ai/templates` | ai:v | explicit | — | 1 |
 | POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 2 |
+| GET | `/api/v1/emerging-technologies` | ai:v | generated | — | 1 |
+| GET | `/api/v1/emerging-technologies/:id` | ai:v | generated | — | 1 |
+| GET | `/api/v1/emerging-technologies/:id/history` | ai:v | explicit | — | **0** |
+| GET | `/api/v1/emerging-technologies/export` | ai:x | generated | — | 1 |
+| GET | `/api/v1/next-gen-technologies` | ai:v | generated | — | 1 |
+| GET | `/api/v1/next-gen-technologies/:id` | ai:v | generated | — | 1 |
+| GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | explicit | — | **0** |
+| GET | `/api/v1/next-gen-technologies/export` | ai:x | generated | — | 1 |
+| GET | `/api/v1/workflow-builder` | aiadmin:v | generated | — | 1 |
+| GET | `/api/v1/workflow-builder/:id` | aiadmin:v | generated | — | **0** |
+| GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | explicit | — | **0** |
+| GET | `/api/v1/workflow-builder/export` | aiadmin:x | generated | — | **0** |
 
 ## Business rules
 
@@ -106,9 +120,9 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-PromptLibrary | `/prompt-library` | app | yes | yes | yes | yes | verified | yes |
 | D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | yes | verified | yes |
 | D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | yes | verified | yes |
-| D-WorkflowBuilder | `/workflow-builder` | app | **mock** | — | — | yes | verified | yes |
-| F-202 | `/emerging-technologies` | app | **mock** | — | — | yes | verified | yes |
-| F-203 | `/next-gen-technologies` | app | **mock** | — | — | yes | verified | yes |
+| D-WorkflowBuilder | `/workflow-builder` | app | yes | yes | yes | yes | verified | yes |
+| F-202 | `/emerging-technologies` | app | yes | yes | yes | yes | verified | yes |
+| F-203 | `/next-gen-technologies` | app | yes | yes | yes | yes | verified | yes |
 | F-204 | `/io-t-dashboard` | app | **mock** | — | — | — | verified | yes |
 | F-205 | `/edge-computing` | app | **mock** | — | — | — | verified | yes |
 | F-206 | `/digital-twin-viewer` | app | **mock** | — | — | — | verified | yes |
@@ -117,18 +131,19 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Known gaps in this domain
 
-- **12 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **9 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **5 of 39 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`pendingActionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **12 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **9 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/ai.ts`, `server/src/routes/ai-reports.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/ai.ts`, `server/src/routes/ai-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

@@ -72,6 +72,10 @@ export interface CollectionDef {
    *  invoices and payments are not here: they carry line items, derived money
    *  and idempotency, and have their own routers. */
   writable?: boolean
+  /** A dedicated router owns this path end-to-end (list shape, guards, writes).
+   *  The generic collection router stays out so the two cannot collide on the
+   *  same URL — `rbac-matrix` serves the merged matrix, not raw rows. */
+  bespoke?: boolean
   /** `false` keeps `DELETE /:id` and `bulk-delete` off a writable collection
    *  whose rows are edited but never removed this way. The generated delete
    *  checks `d` on the module, and for `dashboard` nearly every operating role
@@ -2927,6 +2931,97 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
+  /* Emerging Technologies — seen on `/emerging-technologies` (BLK-013). */
+  define({
+    key: 'emergingTechnologies',
+    path: 'emerging-technologies',
+    table: s.emergingTechnologies,
+    module: 'ai',
+    entity: 'emerging_technology',
+    search: ['name', 'category'],
+    sortable: ['name', 'createdAt'],
+    filterable: ['status', 'integrationStatus'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      id: row.id,
+      name: row.name,
+      nameAr: row.nameAr ?? '',
+      category: row.category ?? '',
+      status: row.status,
+      recordCount: count(row.recordCount),
+      integrationStatus: row.integrationStatus,
+    }),
+  }),
+
+  /* NextGen Technologies — seen on `/next-gen-technologies` (BLK-013). */
+  define({
+    key: 'nextGenTechnologies',
+    path: 'next-gen-technologies',
+    table: s.nextGenTechnologies,
+    module: 'ai',
+    entity: 'next_gen_technology',
+    search: ['name', 'category'],
+    sortable: ['name', 'createdAt'],
+    filterable: ['status', 'integrationStatus'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      id: row.id,
+      name: row.name,
+      nameAr: row.nameAr ?? '',
+      category: row.category ?? '',
+      status: row.status,
+      recordCount: count(row.recordCount),
+      integrationStatus: row.integrationStatus,
+    }),
+  }),
+
+  /* Quality Control — seen on `/quality-control` (BLK-013). */
+  define({
+    key: 'qualityControl',
+    path: 'quality-control',
+    table: s.qualityControl,
+    module: 'jobcards',
+    entity: 'quality_control',
+    search: ['status', 'notes'],
+    sortable: ['createdAt', 'status'],
+    filterable: ['status'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      id: row.id,
+      jobCardId: row.jobCardId,
+      status: row.status,
+      passed: row.passed,
+      inspectedBy: row.inspectedBy ?? null,
+      inspectedAt: row.inspectedAt ? new Date(row.inspectedAt as string | Date).toISOString() : null,
+      notes: row.notes ?? '',
+    }),
+  }),
+
+  /* Workflow Builder — seen on `/workflow-builder` (BLK-013). */
+  define({
+    key: 'workflowBuilder',
+    path: 'workflow-builder',
+    table: s.workflowBuilder,
+    module: 'aiadmin',
+    entity: 'workflow_builder',
+    search: ['title'],
+    sortable: ['createdAt', 'status'],
+    filterable: ['status'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      id: row.id,
+      title: row.title,
+      nameAr: row.nameAr ?? '',
+      description: row.description ?? '',
+      status: row.status,
+      runCount: count(row.runCount),
+    }),
+  }),
+
   // ── BLK-013 wave 2 · pack AC ──
   /* Workshop operations A — bays, photos, checklists, walkarounds, tyres,
    * storage and loaners. Defined in `registry-workshop-ops.ts`. */
@@ -3193,6 +3288,30 @@ export const COLLECTIONS: readonly CollectionDef[] = [
   }),
 
   /* ── end pack U ── */
+
+  /* RBAC matrix — the editable PERMS matrix. Each row is one module→role
+   *  cell: which actions (v/c/e/d/a/x) that role has on that module. The
+   *  static PERMS constant is the fallback when no rows exist. Gated on
+   *  `admin` through the bespoke router (static gate + cache invalidate). */
+  define({
+    key: 'rbacMatrix',
+    path: 'admin/rbac-matrix',
+    table: s.rbacMatrix,
+    module: 'admin',
+    entity: 'rbac_matrix',
+    search: ['module', 'role'],
+    sortable: ['module', 'role', 'actions'],
+    filterable: ['module', 'role'],
+    defaultSort: { column: 'module', dir: 'asc' },
+    writable: true,
+    bespoke: true,
+    present: (row) => ({
+      ...meta(row),
+      module: row.module,
+      role: row.role,
+      actions: row.actions,
+    }),
+  }),
 
 ]
 

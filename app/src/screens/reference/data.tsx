@@ -86,7 +86,7 @@ export function UIImportCenter() {
                   <Icon name={f.icon} size={20} className="text-salis-blue" />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-heading">{f.format}</p>
+                  <p className="text-sm font-bold text-heading">{t(f.format)}</p>
                   <p className="text-xs text-muted">{t(f.desc)}</p>
                 </div>
               </div>
@@ -158,7 +158,7 @@ export function UIExportCenter() {
                   <p className="text-xs text-muted">{t(s.schedule)}</p>
                 </div>
               </div>
-              <PatternLabel text={s.format} />
+              <PatternLabel text={t(s.format)} />
             </div>
           ))}
         </div>

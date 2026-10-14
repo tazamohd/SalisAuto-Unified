@@ -1129,16 +1129,18 @@ const RTL_VERIFIED_ROUTES = new Set(
  *  below cannot give: they can only see literal keys, so any screen with a
  *  dynamic `t()` stayed PARTIAL however complete it was. Read from the workflow,
  *  not assumed: deleting the CI step revokes the claim on the next regeneration.
- *  The audit skips REFERENCE_ONLY screens and parameterised routes, and so does
- *  the claim. */
+ *  Parameterised routes are skipped by the audit (no id to load them with), and
+ *  so are they here. Reference galleries are audited like any other route since
+ *  Sprint 3: their identifiers render inside `translate="no"` and their demo
+ *  rows through the dictionaries, so there is nothing correct left to exempt. */
 const ARABIC_AUDITED_IN_CI = (() => {
   const workflow = path.join(APP, '../.github/workflows/ci.yml')
   const audit = path.join(APP, 'scripts/audit-arabic.mjs')
   if (!fs.existsSync(workflow) || !fs.existsSync(audit)) return false
   return /npm run audit-arabic\b/.test(fs.readFileSync(workflow, 'utf8'))
 })()
-const arabicAuditedRoute = (route, category) =>
-  ARABIC_AUDITED_IN_CI && category !== 'REFERENCE_ONLY' && !route.includes(':')
+const arabicAuditedRoute = (route) =>
+  ARABIC_AUDITED_IN_CI && !route.includes(':')
 
 /** Whether a browser walks every route at tablet widths on every CI run.
  *
@@ -1482,9 +1484,9 @@ const tabletStateOf = (name, route, built, category) => {
   if (!facts) return 'PARTIAL' // built; nothing readable to judge it by
   return facts.tabletBreakpoints ? 'PARTIAL' : 'MISSING'
 }
-const arabicStateOf = (name, route, built, category) => {
+const arabicStateOf = (name, route, built) => {
   if (!built) return 'MISSING'
-  if (arabicAuditedRoute(route, category)) return 'VERIFIED'
+  if (arabicAuditedRoute(route)) return 'VERIFIED'
   const facts = factsFor(arabicFacts, name, route)
   if (!facts) return 'PARTIAL'
   return arabicStateFrom(facts)
@@ -1704,7 +1706,7 @@ for (const s of SCREENS) {
     tablet: tabletStateOf(s.name, s.route, built, s.category),
     mobile: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     responsive: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
-    arabic: arabicStateOf(s.name, s.route, built, category),
+    arabic: arabicStateOf(s.name, s.route, built),
     rtl: rtlStateOf(s.name, s.route, built, s.category),
     loadingState: loadStateOf(s.name, built, 'loading'),
     emptyState: loadStateOf(s.name, built, 'empty'),
@@ -1757,7 +1759,7 @@ for (const s of SPEC_SCREENS) {
     tablet: tabletStateOf(s.name, s.route, owned || kit, s.category),
     mobile: owned || kit ? 'PARTIAL' : 'MISSING',
     responsive: owned || kit ? 'PARTIAL' : 'MISSING',
-    arabic: arabicStateOf(s.name, s.route, owned || kit, external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT'),
+    arabic: arabicStateOf(s.name, s.route, owned || kit),
     rtl: rtlStateOf(s.name, s.route, owned || kit, s.category),
     loadingState: loadStateOf(s.name, owned || kit, 'loading'),
     emptyState: loadStateOf(s.name, owned || kit, 'empty'),
@@ -2554,7 +2556,7 @@ const FLAG_MEANINGS = {
   CONTENT_ONLY: 'auth or public surface: renders content, reads no collection by design',
   UNTESTED: 'no route check in the smoke suite',
   TABLET_MISSING: 'no md:/lg: layout in the source — nothing written for 768–1024',
-  ARABIC_MISSING: 'Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key',
+  ARABIC_MISSING: 'Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key',
   RTL_BROKEN: 'a hard-coded physical side (ml-/pr-/text-left) the RTL flip will not mirror',
   MOBILE_MISSING: 'a .Mobile design exists and is not built',
   DESKTOP_ONLY: 'renders on desktop with no mobile treatment',

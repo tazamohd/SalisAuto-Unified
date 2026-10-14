@@ -1,0 +1,22 @@
+{
+  "total": 435,
+  "counts": {
+    "DONE": 157,
+    "NEEDS OWNERSHIP FIX": 214,
+    "MVP GAP": 5,
+    "POST-MVP": 28,
+    "EXTERNAL DEPENDENCY": 7,
+    "FUTURE": 24
+  },
+  "generatedAt": "2026-10-05",
+  "source": "project-control/MASTER_REGISTRY.json (app/scripts/build-registry.mjs)",
+  "classificationRule": {
+    "PRODUCTION_READY/TESTED": "DONE",
+    "DATA_BACKED": "NEEDS OWNERSHIP FIX (wired, not at TESTED rung)",
+    "IMPLEMENTED+CONTENT_ONLY+auth/ungated": "DONE (content by design)",
+    "IMPLEMENTED+CONTENT_ONLY other": "MVP GAP",
+    "REFERENCE_ONLY": "POST-MVP",
+    "EXTERNAL_DEPENDENCY MVP-relevant": "EXTERNAL DEPENDENCY",
+    "EXTERNAL_DEPENDENCY speculative tech": "FUTURE"
+  }
+}

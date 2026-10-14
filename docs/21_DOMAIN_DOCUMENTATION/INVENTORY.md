@@ -12,11 +12,11 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-14
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-08
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 48 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 53 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -60,6 +60,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 2 |
 | GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 7 |
 | PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 3 |
+| GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 1 |
 | POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 7 |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 2 |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
@@ -77,6 +78,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/reorder-rules/:id` | inventory:d | generated | — | 1 |
 | GET | `/api/v1/reorder-rules/:id` | inventory:v | generated | — | 2 |
 | PATCH | `/api/v1/reorder-rules/:id` | inventory:e | generated | — | 1 |
+| GET | `/api/v1/reorder-rules/:id/history` | inventory:v | explicit | — | **0** |
 | POST | `/api/v1/reorder-rules/bulk-delete` | inventory:d | generated | — | 1 |
 | POST | `/api/v1/reorder-rules/bulk-update` | inventory:e | generated | — | 1 |
 | GET | `/api/v1/reorder-rules/export` | inventory:x | generated | — | 2 |
@@ -85,11 +87,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | generated | — | 2 |
 | GET | `/api/v1/warehouse-zones/:id` | inventory:v | generated | — | 4 |
 | PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | generated | — | 3 |
+| GET | `/api/v1/warehouse-zones/:id/history` | inventory:v | explicit | — | 1 |
 | POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | generated | — | 2 |
 | POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | generated | — | 2 |
 | GET | `/api/v1/warehouse-zones/export` | inventory:x | generated | — | 3 |
 | GET | `/api/v1/workshop-tool-checkouts` | inventory:v | generated | — | 2 |
 | GET | `/api/v1/workshop-tool-checkouts/:id` | inventory:v | generated | — | 1 |
+| GET | `/api/v1/workshop-tool-checkouts/:id/history` | inventory:v | explicit | — | **0** |
 | GET | `/api/v1/workshop-tool-checkouts/export` | inventory:x | generated | — | 1 |
 | GET | `/api/v1/workshop-tools` | inventory:v | generated | — | 1 |
 | POST | `/api/v1/workshop-tools` | inventory:c | generated | — | 2 |
@@ -97,6 +101,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/workshop-tools/:id` | inventory:v | generated | — | 2 |
 | PATCH | `/api/v1/workshop-tools/:id` | inventory:e | generated | — | 1 |
 | POST | `/api/v1/workshop-tools/:id/checkout` | inventory:e | explicit | — | 2 |
+| GET | `/api/v1/workshop-tools/:id/history` | inventory:v | explicit | — | **0** |
 | POST | `/api/v1/workshop-tools/:id/return` | inventory:e | explicit | — | 1 |
 | POST | `/api/v1/workshop-tools/bulk-delete` | inventory:d | generated | — | 1 |
 | POST | `/api/v1/workshop-tools/bulk-update` | inventory:e | generated | — | 1 |
@@ -192,6 +197,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
+- **3 of 53 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 lifecycles (`serviceBayStatus`, `vehicleChecklistStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`, `toolStatus`, `toolWritableStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
@@ -200,7 +206,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/inventory.ts`, `server/src/routes/procurement-reports.ts` |
+| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/inventory.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/inventory.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

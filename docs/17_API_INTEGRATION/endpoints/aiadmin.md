@@ -10,7 +10,7 @@
 
 # API — aiadmin
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05 · 9 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-08 · 13 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,9 +23,15 @@
 | GET | `/api/v1/ai/outputs` | aiadmin:v | token | — | — | 2 | `server/src/routes/ai.ts` |
 | PUT | `/api/v1/ai/settings` | aiadmin:e | token | — | — | 3 | `server/src/routes/ai.ts` |
 | POST | `/api/v1/ai/templates` | aiadmin:c | token | — | — | 2 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/workflow-builder` | aiadmin:v | token | `workflowBuilder` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-builder/:id` | aiadmin:v | token | `workflowBuilder` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/workflow-builder/export` | aiadmin:x | token | `workflowBuilder` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 
-_No generated collection routes in this domain._
+| Collection | Path | Searchable (`?q=`) | Sortable (`?sort=`) | Filterable (`?filter[x]=`) | Default sort | Writable |
+| --- | --- | --- | --- | --- | --- | --- |
+| workflowBuilder | `/workflow-builder` | `title` | `createdAt`, `status` | `status` | createdAt desc | read-only |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

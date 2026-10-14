@@ -9,6 +9,7 @@ import type {
   WasteDisposalRow,
 } from '../compliance-types'
 import type { Collection } from './types'
+import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
   BankStatementRow,
@@ -90,6 +91,47 @@ import type {
   StaffScheduleRow,
   SupplierBillRow,
 } from './apis-blk013'
+
+/* BLK-013 wave 2 · pack AH1: no-backend screens */
+export interface EmergingTechnologyRow extends EntityMeta {
+  id: string
+  name: string
+  nameAr: string
+  category?: string
+  status?: string
+  recordCount?: number
+  integrationStatus?: string
+}
+
+export interface NextGenTechnologyRow extends EntityMeta {
+  id: string
+  name: string
+  nameAr: string
+  category?: string
+  status?: string
+  recordCount?: number
+  integrationStatus?: string
+}
+
+export interface QualityControlRow extends EntityMeta {
+  id: string
+  jobCardId: string
+  status: string
+  passed: boolean
+  inspectedBy?: string
+  inspectedAt?: string
+  notes?: string
+}
+
+export interface WorkflowBuilderRow extends EntityMeta {
+  id: string
+  title: string
+  nameAr: string
+  description?: string
+  status?: string
+  runCount?: number
+}
+/* end */
 
 /* One slice of `../repository.ts`, the module every importer uses. The
  * `Repository` contract, `CollectionKey` and `ENDPOINTS`. */
@@ -214,6 +256,12 @@ export interface Repository {
   performanceCriteria: Collection<PerformanceCriterionRow>
   performanceReviews: Collection<PerformanceReviewRow>
   /* ── end pack U ── */
+  /* ── BLK-013 wave 2 · pack AH1: no-backend screens ── */
+  emergingTechnologies: Collection<EmergingTechnologyRow>
+  nextGenTechnologies: Collection<NextGenTechnologyRow>
+  qualityControl: Collection<QualityControlRow>
+  workflowBuilder: Collection<WorkflowBuilderRow>
+  /* ── end pack AH1 ── */
 }
 
 export type CollectionKey = keyof Repository
@@ -260,6 +308,10 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   insuranceProviders: 'insurance-providers',
   loanContracts: 'loan-contracts',
   loanRepayments: 'loan-repayments',
+  emergingTechnologies: 'emerging-technologies',
+  nextGenTechnologies: 'next-gen-technologies',
+  qualityControl: 'quality-control',
+  workflowBuilder: 'workflow-builder',
   employees: 'employees',
   payrollRuns: 'payroll/runs',
   payrollLines: 'payroll/lines',

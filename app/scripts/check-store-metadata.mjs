@@ -31,7 +31,12 @@ const META = join(APP, 'fastlane', 'metadata')
 
 const failures = []
 const note = (message) => failures.push(message)
-const read = (path) => readFileSync(path, 'utf8').replace(/\n$/, '')
+/** The one trailing newline fastlane tolerates, stripped on either platform's
+ *  line ending. `/\n$/` alone left the `\r` of a CRLF checkout attached, and
+ *  the URL rule below (`/^https:\/\/\S+$/`, where `\S` cannot match `\r`)
+ *  then reported all six store URLs as "not an https URL" on Windows while
+ *  the committed files were correct — a gate that failed only off Linux. */
+const read = (path) => readFileSync(path, 'utf8').replace(/\r?\n$/, '')
 /** Store limits count characters, not UTF-16 units or bytes. */
 const length = (text) => [...text].length
 

@@ -84,6 +84,12 @@ import type {
   StaffScheduleRow,
   SupplierBillRow,
 } from './apis-blk013'
+import type {
+  EmergingTechnologyRow,
+  NextGenTechnologyRow,
+  QualityControlRow,
+  WorkflowBuilderRow,
+} from './collections'
 
 /* One slice of `../repository.ts`, the module every importer uses. The
  * fixture backend. */
@@ -621,4 +627,13 @@ export const mockRepository: Repository = {
   performanceCriteria: fixture<PerformanceCriterionRow>([]),
   performanceReviews: fixture<PerformanceReviewRow>([]),
   /* ── end pack U ── */
+  /* ── BLK-013 wave 2 · pack AH1: no-backend screens ──
+   * Empty, never invented: these registers are new with the API tables, so
+   * the fixture build holds no rows for them. Screens show the honest empty
+   * state; component tests seed rows through the fixture's generic writes. */
+  emergingTechnologies: fixture<EmergingTechnologyRow>([]),
+  nextGenTechnologies: fixture<NextGenTechnologyRow>([]),
+  qualityControl: fixture<QualityControlRow>([]),
+  workflowBuilder: fixture<WorkflowBuilderRow>([]),
+  /* ── end pack AH1 ── */
 }
