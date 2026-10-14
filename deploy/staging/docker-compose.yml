@@ -1,0 +1,131 @@
+# SALIS AUTO staging API on a single VPS: the MVP-02 server image behind Caddy,
+# which terminates TLS (automatic Let's Encrypt certificate) for API_DOMAIN.
+#
+#   docker compose --env-file /opt/salis/staging/.env \
+#     -f deploy/staging/docker-compose.yml up -d --build --wait
+#
+# That is exactly what .github/workflows/deploy-api-staging.yml runs (through
+# deploy/staging/deploy.sh). README.md in this directory is the runbook.
+#
+# ONE file feeds everything. /opt/salis/staging/.env lives on the VPS, outside
+# the repository, and is never committed. Passing it with --env-file makes
+# API_DOMAIN available to this file's ${...} substitutions; `env_file:` below
+# hands the same variables to the api container, where server/src/env.ts reads
+# them. Setting SALIS_ENV_FILE points `env_file:` somewhere else (useful only
+# for trying this file out away from a VPS).
+#
+# The database is NOT part of this stack: staging points at an external,
+# owner-provisioned PostgreSQL 16. If it must live on the same VPS, uncomment
+# the `postgres` block at the bottom and the profile it names.
+name: salis-staging
+
+services:
+  api:
+    build:
+      # Repository root, as for the root docker-compose.yml: the server imports
+      # packages/contract and the seed reads app/src/data/generated.
+      context: ../..
+      dockerfile: server/Dockerfile
+    # A stable tag so deploy.sh can keep the previous image as `:previous` and
+    # a rollback is `docker tag` + `up --no-build` (see README.md).
+    image: salis-api:staging
+    init: true
+    restart: unless-stopped
+    env_file: ${SALIS_ENV_FILE:-/opt/salis/staging/.env}
+    environment:
+      # Fixed by the topology, not by the operator, so they cannot be mis-set
+      # in .env. Caddy is the only thing that reaches the api (no host port is
+      # published), and the compose network is a private range, so trusting
+      # X-Forwarded-For from `uniquelocal` is safe and makes request.ip — the
+      # rate-limit key and the audit-log address — the real client.
+      PORT: "3001"
+      TRUST_PROXY: uniquelocal
+      MEDIA_STORAGE_DIR: /repo/server/var/inspection-media
+      DOCUMENT_STORAGE_DIR: /repo/server/var/documents
+      # Demo seeding refuses NODE_ENV=production anyway; pinning it off means a
+      # stray line in .env cannot even try.
+      SALIS_SEED_DEMO: "false"
+    volumes:
+      # Inspection photos and documents. Named volume => survives rebuilds and
+      # `down`; back it up with the database (see docs/BACKUP_RESTORE.md).
+      - apivar:/repo/server/var
+    expose:
+      - "3001"
+    healthcheck:
+      # Same probe as server/Dockerfile's HEALTHCHECK, restated so this file
+      # is self-describing and `up --wait` has a definite thing to wait on.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      start_period: 90s # migrations run before the server listens
+      retries: 6
+
+  proxy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80" # ACME HTTP challenge + redirect to https
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in /opt/salis/staging/.env}
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      # Certificates and the ACME account. Losing this volume re-issues the
+      # certificate and can hit Let's Encrypt's rate limits — do not prune it.
+      - caddy_data:/data
+      - caddy_config:/config
+
+# Inline rather than a bind-mounted file: deploy.sh swaps the checkout
+# directory on every deploy, and a bind mount into a replaced directory goes
+# stale. Compose re-creates the proxy whenever this content changes. `$$` is
+# compose's escape for a literal `$`, so it is Caddy itself that substitutes
+# API_DOMAIN from the proxy's environment.
+configs:
+  caddyfile:
+    content: |
+      {$$API_DOMAIN} {
+        encode zstd gzip
+        reverse_proxy api:3001
+      }
+
+volumes:
+  apivar:
+  caddy_data:
+  caddy_config:
+
+# ── Optional: PostgreSQL 16 on the same VPS ───────────────────────────────────
+# Off by default. To use it: uncomment this service AND the `pgdata` volume,
+# set POSTGRES_PASSWORD in .env, point both URLs at host `postgres`
+# (DATABASE_ADMIN_URL as user `salis`, DATABASE_URL as `salis_app`, no
+# sslmode), add `postgres: { condition: service_healthy }` under
+# api.depends_on, and set COMPOSE_PROFILES=localdb in .env (compose reads it
+# from --env-file, so deploy.sh needs no change). Nothing publishes the port:
+# only the api can reach it. Back it up (docs/BACKUP_RESTORE.md) — it is then
+# your database.
+#
+#  postgres:
+#    profiles: ["localdb"]
+#    image: postgres:16
+#    restart: unless-stopped
+#    environment:
+#      POSTGRES_USER: salis
+#      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+#      POSTGRES_DB: salis_auto
+#    volumes:
+#      - pgdata:/var/lib/postgresql/data
+#    healthcheck:
+#      test: ["CMD-SHELL", "pg_isready -U salis -d salis_auto"]
+#      interval: 5s
+#      timeout: 5s
+#      retries: 12
+#
+#  (and under the top-level `volumes:` above)  pgdata:
