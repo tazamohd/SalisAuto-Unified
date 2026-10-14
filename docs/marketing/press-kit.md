@@ -1,5 +1,7 @@
 # SALIS AUTO -- Press Kit
 
+> **Claims superseded (2026-10-02). Do not send this kit to press.** It contains claims the pre-launch product cannot support and colours outside the brand palette. Use the pre-launch boilerplate in `marketing/prelaunch/SEO_AND_WEBSITE_COPY.md` and the corrected press kit in `brand-completion/brand/press-kit/`; rules in `brand-completion/handoff/CLAIMS_EVIDENCE.md`.
+
 | Field         | Value                                      |
 |---------------|--------------------------------------------|
 | Document ID   | SA-MKT-011                                 |

@@ -1,0 +1,48 @@
+/* SALIS AUTO 80 mm thermal receipt.
+ * --print-width: the printable width of YOUR printer (80 mm paper is usually 72 mm printable;
+ * some models print 64 mm; 58 mm paper prints ~48 mm). Change it here or in the data block
+ * (print_width_mm). The page is 80 mm wide; content is centred within the printable width.
+ * Thermal printers print one colour: everything is black on white for print. */
+:root {
+  --print-width: 72mm;
+  --ink: #000;
+  --muted: #333;
+  --font: Inter, "Noto Sans Arabic", system-ui, sans-serif;
+  --font-ar: "Noto Sans Arabic", Inter, sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans Arabic", monospace;
+}
+@page { size: 80mm auto; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; color: var(--ink); }
+body { font-family: var(--font); font-size: 8.4pt; line-height: 1.32; }
+.receipt { width: var(--print-width); margin: 0 auto; padding: 3mm 0 6mm; }
+.center { text-align: center; }
+.logo { display: block; width: 34mm; height: auto; margin: 0 auto 1.5mm; filter: grayscale(1) contrast(1.6); }
+.name-ar { font-family: var(--font-ar); font-weight: 700; font-size: 10pt; }
+.legal { font-size: 7pt; color: var(--muted); }
+.ids { font-family: var(--font-mono); font-size: 7pt; }
+.banner { border: 0.4mm solid var(--ink); padding: 1mm; margin: 2mm 0; font-weight: 800; text-align: center; font-size: 8pt; }
+.banner .ar { font-family: var(--font-ar); display: block; }
+hr { border: 0; border-top: 0.3mm dashed var(--ink); margin: 2mm 0; }
+.kv { display: flex; justify-content: space-between; gap: 2mm; font-size: 7.6pt; }
+.kv .v { text-align: end; font-family: var(--font-mono); }
+.kv .ar { font-family: var(--font-ar); }
+table { width: 100%; border-collapse: collapse; }
+td { vertical-align: top; padding: 0.8mm 0; }
+td.desc { padding-inline-end: 2mm; word-break: break-word; overflow-wrap: anywhere; }
+td.desc .ar { font-family: var(--font-ar); font-size: 7.8pt; color: var(--muted); text-align: right; }
+td.desc .calc { font-family: var(--font-mono); font-size: 7pt; color: var(--muted); }
+td.num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+tr + tr td { border-top: 0.2mm dotted #777; }
+.totals .kv { font-size: 8pt; padding: 0.4mm 0; }
+.totals .grand { font-size: 10.5pt; font-weight: 800; border-top: 0.4mm solid var(--ink); padding-top: 1mm; margin-top: 1mm; }
+.qr { margin: 3mm auto 1mm; width: 26mm; height: 26mm; border: 0.4mm dashed var(--ink); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 6pt; padding: 1mm; }
+.foot { font-size: 7pt; text-align: center; color: var(--muted); }
+.foot .ar { font-family: var(--font-ar); }
+.screen-note { display: none; }
+@media screen {
+  body { background: #E6E9ED; padding: 16px 0; }
+  .receipt { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); padding: 3mm 4mm 6mm; width: calc(var(--print-width) + 8mm); }
+  .screen-note { display: block; width: calc(var(--print-width) + 8mm); margin: 8px auto 0; font: 12px var(--font); color: #2A2F3A; }
+}
+@media print { .screen-note { display: none; } }

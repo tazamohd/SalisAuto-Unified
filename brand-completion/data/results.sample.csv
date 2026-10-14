@@ -1,0 +1,4 @@
+metric_id,metric_en,metric_ar,before,after,unit_en,unit_ar,period_en,period_ar,label_en,label_ar,source
+RES-SAMPLE-01,Average vehicle turnaround,متوسط مدة إنجاز المركبة,3.0,2.0,days,أيام,Illustrative 90-day scenario,سيناريو توضيحي لمدة ٩٠ يومًا,FICTIONAL SAMPLE — REPLACE BEFORE PUBLICATION,نموذج خيالي — يُستبدل قبل النشر,none — layout test only
+RES-SAMPLE-02,Estimates approved same day,التقديرات المعتمدة في اليوم نفسه,40,70,%,٪,Illustrative 90-day scenario,سيناريو توضيحي لمدة ٩٠ يومًا,FICTIONAL SAMPLE — REPLACE BEFORE PUBLICATION,نموذج خيالي — يُستبدل قبل النشر,none — layout test only
+RES-SAMPLE-03,Status calls per day,اتصالات الاستفسار عن الحالة يوميًا,25,8,calls,اتصالات,Illustrative 90-day scenario,سيناريو توضيحي لمدة ٩٠ يومًا,FICTIONAL SAMPLE — REPLACE BEFORE PUBLICATION,نموذج خيالي — يُستبدل قبل النشر,none — layout test only

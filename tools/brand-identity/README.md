@@ -1,5 +1,11 @@
 # Brand identity generators
 
+> **Superseded — do not publish these outputs as-is (2026-10-02).** Several templates here state
+> claims the product cannot yet support ("ZATCA-compliant from day one", "Phase 1 and 2",
+> "SMS-verified signature"). See `brand-completion/handoff/CLAIMS_EVIDENCE.md`. Use the
+> `brand-completion/` package instead; it is checked against that evidence and uses the
+> current colour tokens and Noto Sans Arabic.
+
 Regenerates every SALIS AUTO identity asset from code: logo system, app icons,
 colour/type/pattern foundations, stationery, print, signage, merch, social,
 digital, mockups and the brand book. Vector masters are committed in

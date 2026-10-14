@@ -1,0 +1,17 @@
+{
+  "_notice": "FICTIONAL SAMPLE HOURS — replace with the branch's real opening hours before printing the door vinyl.",
+  "timezone": "Asia/Riyadh",
+  "days": [
+    {"day_en": "Saturday",  "day_ar": "السبت",    "open": "08:00", "close": "20:00", "closed": false},
+    {"day_en": "Sunday",    "day_ar": "الأحد",    "open": "08:00", "close": "20:00", "closed": false},
+    {"day_en": "Monday",    "day_ar": "الاثنين",  "open": "08:00", "close": "20:00", "closed": false},
+    {"day_en": "Tuesday",   "day_ar": "الثلاثاء", "open": "08:00", "close": "20:00", "closed": false},
+    {"day_en": "Wednesday", "day_ar": "الأربعاء", "open": "08:00", "close": "20:00", "closed": false},
+    {"day_en": "Thursday",  "day_ar": "الخميس",   "open": "08:00", "close": "16:00", "closed": false},
+    {"day_en": "Friday",    "day_ar": "الجمعة",   "open": "",      "close": "",      "closed": true}
+  ],
+  "closed_label_en": "Closed",
+  "closed_label_ar": "مغلق",
+  "prayer_note_en": "SAMPLE NOTE: Service desk pauses briefly at prayer times.",
+  "prayer_note_ar": "ملاحظة تجريبية: يتوقف مكتب الخدمة لفترة قصيرة أوقات الصلاة."
+}

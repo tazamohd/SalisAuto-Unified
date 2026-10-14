@@ -1,0 +1,301 @@
+{
+ "_about": "Five 9:16 shorts on real product screens (demo data). Edit text here and re-run scripts/shorts/build_shorts.py. Every line is checked against handoff/CLAIMS_EVIDENCE.md: no measured results, no SMS/AI/payments claims, pre-launch wording only.",
+ "voices": {
+  "ar": "ar-SA-HamedNeural",
+  "en": "en-US-AndrewNeural",
+  "_provider": "edge (default) or elevenlabs when ELEVENLABS_API_KEY is set; ELEVENLABS_VOICE_ID_AR / _EN pick the voices"
+ },
+ "endcard": {
+  "ar": {
+   "cta": "جرّب العرض التجريبي",
+   "url": "app.salisauto.app",
+   "note": "منتج قبل الإطلاق · شاشات حقيقية على بيانات تجريبية"
+  },
+  "en": {
+   "cta": "Try the demo",
+   "url": "app.salisauto.app",
+   "note": "Pre-launch product · real screens on demo data"
+  }
+ },
+ "shorts": [
+  {
+   "id": "01-one-job-card",
+   "evidence": "CE-1 stage flow; QC by a second technician (sites/salisauto lifecycle page, jobCard contract)",
+   "clips": [
+    "jobcards",
+    "jobdetail",
+    "qc"
+   ],
+   "ar": {
+    "hook": [
+     "سيارة وحدة…",
+     "وبطاقة عمل وحدة."
+    ],
+    "lines": [
+     "من أول ما تستلم السيارة لين تطلع الفاتورة، كل شي على بطاقة وحدة.",
+     "ولا مرحلة تبدأ قبل ما تخلص اللي قبلها.",
+     "وفحص الجودة؟ يوقّعه فني ثاني، مو نفس اللي صلّح."
+    ]
+   },
+   "en": {
+    "hook": [
+     "One car.",
+     "One job card."
+    ],
+    "lines": [
+     "From check-in to invoice, everything lives on one job card.",
+     "Each stage only opens after the one before it.",
+     "And quality control is signed by a second technician."
+    ]
+   }
+  },
+  {
+   "id": "02-approve-from-phone",
+   "evidence": "CE-3 customer approval screen; CE-5 VAT, halalas",
+   "clips": [
+    "approval"
+   ],
+   "ar": {
+    "hook": [
+     "عرض السعر",
+     "يوصل جوال العميل."
+    ],
+    "lines": [
+     "كل قطعة وكل أجرة واضحة، والضريبة محسوبة بالهللة.",
+     "يشوف ويوافق من جواله، وبعدها يبدأ الشغل."
+    ]
+   },
+   "en": {
+    "hook": [
+     "The estimate",
+     "goes to their phone."
+    ],
+    "lines": [
+     "Every part and labour line, with VAT to the halala.",
+     "They review and approve on their phone. Work starts after a yes."
+    ]
+   }
+  },
+  {
+   "id": "03-where-is-my-car",
+   "evidence": "CE-9 customer portal; service tracking screen",
+   "clips": [
+    "apphome",
+    "tracking"
+   ],
+   "ar": {
+    "hook": [
+     "وين وصلت سيارتي؟"
+    ],
+    "lines": [
+     "عميلك يشوف سيارته ووين وصلت، من التطبيق.",
+     "من الاستلام لين التسليم، خطوة بخطوة."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Where's my car?"
+    ],
+    "lines": [
+     "Your customer sees their car and its stage in the app.",
+     "From check-in to delivery, step by step."
+    ]
+   }
+  },
+  {
+   "id": "04-arabic-first",
+   "evidence": "CE-11 Arabic-first RTL interface",
+   "clips": [
+    "dashboard@ar",
+    "dashboard@en"
+   ],
+   "ar": {
+    "hook": [
+     "عربي من الأساس…",
+     "مو ترجمة."
+    ],
+    "lines": [
+     "الواجهة مكتوبة بالعربي من البداية، ومن اليمين لليسار.",
+     "تبيها إنجليزي؟ ضغطة وحدة وبس."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Arabic first.",
+     "Not a translation."
+    ],
+    "lines": [
+     "The interface is written in Arabic from the start, right to left.",
+     "One tap, and the same screen is in English."
+    ]
+   }
+  },
+  {
+   "id": "05-workshop-day",
+   "evidence": "CE-2 appointments; dashboard",
+   "clips": [
+    "calendar",
+    "dashboard"
+   ],
+   "ar": {
+    "hook": [
+     "يومك في الورشة…",
+     "بنظرة وحدة."
+    ],
+    "lines": [
+     "المواعيد، والمسارات، وكل سيارة في مكانها.",
+     "ولوحة تحكم تجمع لك الورشة كلها."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Your workshop day,",
+     "at a glance."
+    ],
+    "lines": [
+     "Appointments, bays, and every car in its slot.",
+     "And one dashboard for the whole workshop."
+    ]
+   }
+  },
+  {
+   "id": "06-invoice-to-the-halala",
+   "evidence": "CE-5 VAT invoices in integer halalas; CE-7 double-entry postings from invoices",
+   "clips": [
+    "invoices",
+    "invoicedetail"
+   ],
+   "ar": {
+    "hook": [
+     "فاتورتك…",
+     "بالهللة."
+    ],
+    "lines": [
+     "فاتورة ضريبية فيها كل بند، والضريبة محسوبة بالهللة.",
+     "وكل فاتورة تنزّل قيدها في الدفاتر لحالها."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Your invoice,",
+     "to the halala."
+    ],
+    "lines": [
+     "A tax invoice with every line, and VAT worked out to the halala.",
+     "And every invoice posts its own double-entry journal."
+    ]
+   }
+  },
+  {
+   "id": "07-book-from-phone",
+   "evidence": "CE-2 appointments and online booking; CE-9 customer portal (reminder sending not claimed)",
+   "clips": [
+    "custportal",
+    "custappts"
+   ],
+   "ar": {
+    "hook": [
+     "احجز موعدك",
+     "من جوالك."
+    ],
+    "lines": [
+     "عميلك يحجز الخدمة ويتابع سيارته من بوابته.",
+     "وكل مواعيده قدامه في مكان واحد."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Book a service",
+     "from your phone."
+    ],
+    "lines": [
+     "Your customer books a service and follows their car from their portal.",
+     "And all their bookings sit in one place."
+    ]
+   }
+  },
+  {
+   "id": "08-parts-and-stock",
+   "evidence": "CE-6 parts, inventory and procurement",
+   "clips": [
+    "inventory"
+   ],
+   "ar": {
+    "hook": [
+     "القطعة موجودة",
+     "ولا لا؟"
+    ],
+    "lines": [
+     "المخزون وقيمته وتنبيهات النقص، كلها قدامك.",
+     "واللي ناقص؟ تطلبه من نفس المكان."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Is the part",
+     "in stock?"
+    ],
+    "lines": [
+     "Stock, its value and low-stock alerts, at a glance.",
+     "And from there, reorder what's running low."
+    ]
+   }
+  },
+  {
+   "id": "09-technician-phone",
+   "evidence": "CE-9 technician portal",
+   "clips": [
+    "techportal"
+   ],
+   "ar": {
+    "hook": [
+     "الفني…",
+     "وجواله."
+    ],
+    "lines": [
+     "مهمة اليوم، والسيارة، ووين وصلت، كلها قدامه.",
+     "يفتح المهمة ويبدأ، بدون ولا ورقة."
+    ]
+   },
+   "en": {
+    "hook": [
+     "A technician",
+     "and their phone."
+    ],
+    "lines": [
+     "Today's job, the car and its stage, right in front of them.",
+     "Open the job and get to work. No paper."
+    ]
+   }
+  },
+  {
+   "id": "10-every-car-has-a-history",
+   "evidence": "CE-8 CRM; customers and vehicles registry",
+   "clips": [
+    "vehicles",
+    "customers"
+   ],
+   "ar": {
+    "hook": [
+     "كل سيارة",
+     "لها سجل."
+    ],
+    "lines": [
+     "المركبات بلوحاتها وعداداتها وحالتها.",
+     "والعملاء بأرقامهم ومصاريفهم، في سجل واحد."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Every car",
+     "has a history."
+    ],
+    "lines": [
+     "Vehicles with their plates, mileage and status.",
+     "And customers with their numbers and spend, on one record."
+    ]
+   }
+  }
+ ],
+ "_dialect": "Arabic copy is Saudi white dialect (اللهجة البيضاء): the register a Riyadh or Jeddah workshop owner speaks. Have a native Saudi reviewer read it aloud before publishing."
+}

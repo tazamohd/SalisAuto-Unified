@@ -1,0 +1,9 @@
+{
+  "_notice": "FICTIONAL SAMPLE — REPLACE BEFORE PUBLICATION. These quotes were written for layout testing. They are not customer endorsements and must never be published as real.",
+  "label_en": "FICTIONAL SAMPLE — REPLACE BEFORE PUBLICATION",
+  "label_ar": "نموذج خيالي — يُستبدل قبل النشر",
+  "items": [
+    {"id": "TST-SAMPLE-01", "quote_en": "Job cards used to live on paper. Now the whole team sees the same status, and customers stop calling to ask where their car is.", "quote_ar": "كانت بطاقات العمل ورقية. الآن يرى الفريق كله الحالة نفسها، وتوقف العملاء عن الاتصال للسؤال عن سياراتهم.", "name_en": "Sample Customer A", "name_ar": "عميل تجريبي أ", "role_en": "Workshop owner (fictional)", "role_ar": "مالك ورشة (شخصية خيالية)", "company_en": "Sample Workshop Co.", "company_ar": "شركة الورشة التجريبية", "consent_on_file": false},
+    {"id": "TST-SAMPLE-02", "quote_en": "Approving the estimate from my phone took a minute. I knew the price before any work started.", "quote_ar": "اعتمدت التقدير من جوالي في دقيقة. عرفت السعر قبل بدء أي عمل.", "name_en": "Sample Customer B", "name_ar": "عميلة تجريبية ب", "role_en": "Vehicle owner (fictional)", "role_ar": "مالكة مركبة (شخصية خيالية)", "company_en": "", "company_ar": "", "consent_on_file": false}
+  ]
+}

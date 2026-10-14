@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt 80 mm — sample-long-test</title>
+<!-- 80 mm thermal receipt. Edit the JSON block below (items, discount, VAT rate, printable width);
+     receipt.js recalculates every total in integer halalas when the page opens.
+     Fonts: install brand/fonts (Inter, Noto Sans Arabic, JetBrains Mono) on the POS machine. -->
+<link rel="stylesheet" href="receipt.css">
+<script src="receipt.js"></script>
+<script type="application/json" id="receipt-data">
+{
+ "legal_name_en": "SAMPLE LEGAL NAME — SALISCO Company (replace)",
+ "legal_name_ar": "اسم نظامي تجريبي — شركة ساليسكو (يُستبدل)",
+ "address_en": "Sample District, Riyadh",
+ "cr_line": "CR SAMPLE-CR-0000",
+ "vat_line": "VAT SAMPLE-VAT-0000",
+ "receipt_no": "RCP-SAMPLE-0001",
+ "date": "02 Oct 2026 16:42",
+ "cashier": "Sara Example (SAMPLE)",
+ "plate": "SAMPLE 0000",
+ "customer_en": "Sample Customer — Abdulmohsen Placeholder Al-Verylongfamilyname",
+ "customer_ar": "عميل تجريبي — عبدالمحسن بن عبدالرحمن بن سعد آل الاسم الطويل جدًا للاختبار",
+ "payment": "Card (sample)",
+ "thanks_en": "Thank you for your visit.",
+ "thanks_ar": "شكرًا لزيارتكم.",
+ "contact": "+966 00 000 0000 · www.example.com",
+ "items": [
+  {
+   "desc_en": "Periodic maintenance",
+   "desc_ar": "الصيانة الدورية",
+   "qty": 1,
+   "unit_price": "150.00"
+  },
+  {
+   "desc_en": "Engine oil 5W-30 (L)",
+   "desc_ar": "زيت محرك 5W-30 (لتر)",
+   "qty": 6,
+   "unit_price": "38.75"
+  },
+  {
+   "desc_en": "Oil filter",
+   "desc_ar": "فلتر زيت",
+   "qty": 1,
+   "unit_price": "45.00"
+  },
+  {
+   "desc_en": "Wiper blades — pair, long description test to check wrapping on a narrow 80 mm roll",
+   "desc_ar": "مساحات زجاج — زوج، وصف طويل لاختبار التفاف النص على لفة ورق ضيقة بعرض ٨٠ مم",
+   "qty": 1,
+   "unit_price": "65.00"
+  },
+  {
+   "desc_en": "Additional part line 1",
+   "desc_ar": "بند قطعة إضافي رقم 1 لاختبار الطول",
+   "qty": 2,
+   "unit_price": "12.50"
+  },
+  {
+   "desc_en": "Additional part line 2",
+   "desc_ar": "بند قطعة إضافي رقم 2 لاختبار الطول",
+   "qty": 3,
+   "unit_price": "25.00"
+  },
+  {
+   "desc_en": "Additional part line 3",
+   "desc_ar": "بند قطعة إضافي رقم 3 لاختبار الطول",
+   "qty": 1,
+   "unit_price": "37.50"
+  },
+  {
+   "desc_en": "Additional part line 4",
+   "desc_ar": "بند قطعة إضافي رقم 4 لاختبار الطول",
+   "qty": 2,
+   "unit_price": "50.00"
+  },
+  {
+   "desc_en": "Additional part line 5",
+   "desc_ar": "بند قطعة إضافي رقم 5 لاختبار الطول",
+   "qty": 3,
+   "unit_price": "62.50"
+  },
+  {
+   "desc_en": "Additional part line 6",
+   "desc_ar": "بند قطعة إضافي رقم 6 لاختبار الطول",
+   "qty": 1,
+   "unit_price": "75.00"
+  },
+  {
+   "desc_en": "Additional part line 7",
+   "desc_ar": "بند قطعة إضافي رقم 7 لاختبار الطول",
+   "qty": 2,
+   "unit_price": "87.50"
+  },
+  {
+   "desc_en": "Additional part line 8",
+   "desc_ar": "بند قطعة إضافي رقم 8 لاختبار الطول",
+   "qty": 3,
+   "unit_price": "100.00"
+  },
+  {
+   "desc_en": "Additional part line 9",
+   "desc_ar": "بند قطعة إضافي رقم 9 لاختبار الطول",
+   "qty": 1,
+   "unit_price": "112.50"
+  },
+  {
+   "desc_en": "Additional part line 10",
+   "desc_ar": "بند قطعة إضافي رقم 10 لاختبار الطول",
+   "qty": 2,
+   "unit_price": "125.00"
+  },
+  {
+   "desc_en": "Additional part line 11",
+   "desc_ar": "بند قطعة إضافي رقم 11 لاختبار الطول",
+   "qty": 3,
+   "unit_price": "137.50"
+  }
+ ],
+ "discount": "10.00",
+ "vat_rate": "0.15",
+ "vat_label": "15%",
+ "print_width_mm": 72,
+ "print_width_label": "72 mm"
+}
+</script>
+</head>
+<body>
+<main class="receipt">
+  <img class="logo" src="logo_mono-black.png" alt="SALIS AUTO">
+  <div class="center"><strong data-field="legal_name_en"></strong></div>
+  <div class="center name-ar" dir="rtl" lang="ar" data-field="legal_name_ar"></div>
+  <div class="center legal" data-field="address_en"></div>
+  <div class="center ids"><bdi data-field="cr_line"></bdi><br><bdi data-field="vat_line"></bdi></div>
+  <div class="banner">SAMPLE — NOT FOR ISSUE<span class="ar">عيّنة — غير صالحة للإصدار</span></div>
+  <hr>
+  <div class="kv"><span>Receipt No. · <span class="ar">رقم الإيصال</span></span><span class="v" data-field="receipt_no"></span></div>
+  <div class="kv"><span>Date · <span class="ar">التاريخ</span></span><span class="v" data-field="date"></span></div>
+  <div class="kv"><span>Cashier · <span class="ar">الكاشير</span></span><span class="v" data-field="cashier"></span></div>
+  <div class="kv"><span>Plate · <span class="ar">اللوحة</span></span><span class="v" data-field="plate"></span></div>
+  <div class="kv"><span>Customer · <span class="ar">العميل</span></span></div>
+  <div data-field="customer_en"></div>
+  <div dir="rtl" lang="ar" class="ar" style="font-family:var(--font-ar)" data-field="customer_ar"></div>
+  <hr>
+  <table><tbody id="items"></tbody></table>
+  <hr>
+  <div class="totals">
+    <div class="kv"><span>Subtotal · <span class="ar">المجموع</span></span><span class="v" id="subtotal"></span></div>
+    <div class="kv"><span>Discount · <span class="ar">الخصم</span></span><span class="v" id="discount"></span></div>
+    <div class="kv"><span>Taxable · <span class="ar">الخاضع للضريبة</span></span><span class="v" id="taxable"></span></div>
+    <div class="kv"><span>VAT <bdi data-field="vat_label"></bdi> · <span class="ar">الضريبة</span></span><span class="v" id="vat"></span></div>
+    <div class="kv grand"><span>Total SAR · <span class="ar">الإجمالي ر.س</span></span><span class="v" id="total"></span></div>
+  </div>
+  <div class="kv" style="margin-top:1.5mm"><span>Paid by · <span class="ar">طريقة الدفع</span></span><span class="v" data-field="payment"></span></div>
+  <div class="qr">QR PLACEHOLDER<br>Not a ZATCA QR — the e-invoicing system prints the compliant code.</div>
+  <hr>
+  <div class="foot"><span data-field="thanks_en"></span><br><span class="ar" dir="rtl" data-field="thanks_ar"></span><br><span data-field="contact"></span></div>
+</main>
+<p class="screen-note">Screen preview. Printable width: <bdi data-field="print_width_label"></bdi>. Print with margins "None" and scale 100%.</p>
+</body>
+</html>
