@@ -1195,6 +1195,8 @@ jobs:
     name: Security / Licence audit
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -1228,6 +1230,8 @@ jobs:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: read
     services:
       postgres:
         image: postgres:16

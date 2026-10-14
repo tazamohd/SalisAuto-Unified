@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-13",
+  "generatedAt": "2026-10-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 509,
-    "cases": 5125,
+    "suites": 522,
+    "cases": 5532,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 276,
-      "UNIT_OR_API": 3640,
+      "UNIT_OR_API": 4047,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -22447,6 +22447,3003 @@
         "manager",
         "technician"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+      "file": "server/tests/proof-actions-1.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "bespoke proof: jobs actions",
+        "bespoke proof: appointment job-card opening",
+        "bespoke proof: document chain actions",
+        "bespoke proof: inventory actions",
+        "bespoke proof: procurement actions"
+      ],
+      "cases": [
+        "POST /api/v1/jobs/:id/assign assigns a technician to a job card",
+        "POST /api/v1/jobs/:id/transition moves a job card along its stage machine",
+        "GET /api/v1/jobs/:id/health-check-report returns the report or a clean 404",
+        "POST /api/v1/appointments/:id/job-card opens a job card from a kept appointment",
+        "POST /api/v1/estimates/:id/invoice raises a draft invoice from an approved estimate",
+        "GET /api/v1/estimates/:id/lines returns the estimate lines",
+        "POST /api/v1/invoices/:id/issue issues a draft invoice, then refuses a re-issue",
+        "PATCH /api/v1/invoices/:id cancels a draft, and refuses on an issued invoice",
+        "GET /api/v1/invoices/:id/lines returns the invoice lines",
+        "GET /api/v1/canned-jobs/:id/lines returns the canned-job template lines",
+        "POST /api/v1/inventory/:id/movement books a stock movement with an idempotency key",
+        "POST /api/v1/inventory/:id/reservation reserves stock, DELETE releases it",
+        "DELETE /api/v1/inventory/:id/reservation answers 404 for a missing part",
+        "POST /api/v1/procurement/requisitions/:id/submit submits a draft requisition",
+        "POST /api/v1/procurement/purchase-orders/:id/receive receives lines on an approved order",
+        "GET /api/v1/procurement/purchase-orders/:id/lines and requisition lines read honestly"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointments/:id/job-card",
+          "norm": "appointments/*/job-card"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/assign",
+          "norm": "jobs/*/assign"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/health-check-report",
+          "norm": "jobs/*/health-check-report"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/invoices/:id/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/invoices/:id",
+          "norm": "invoices/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/invoices/:id/lines",
+          "norm": "invoices/*/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/canned-jobs",
+          "norm": "canned-jobs"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/canned-jobs/:id/lines",
+          "norm": "canned-jobs/*/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inventory/:id/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inventory/:id/reservation",
+          "norm": "inventory/*/reservation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/requisitions",
+          "norm": "procurement/requisitions"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/requisitions/:id/submit",
+          "norm": "procurement/requisitions/*/submit"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/:id/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/:id/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/requisitions/:id/lines",
+          "norm": "procurement/requisitions/*/lines"
+        }
+      ],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+      "file": "server/tests/proof-actions-2.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "bespoke proof: auth surface",
+        "bespoke proof: public estimate portal",
+        "bespoke proof: integrations and directories",
+        "bespoke proof: diagnostics",
+        "bespoke proof: knowledge base",
+        "bespoke proof: dashboard widgets",
+        "bespoke proof: inspection media upload",
+        "bespoke proof: invoice lines"
+      ],
+      "cases": [
+        "GET /api/v1/auth/invite/:token previews an invite, 404 for garbage",
+        "POST /api/v1/auth/invite/:token/accept refuses an invalid token",
+        "POST /api/v1/auth/social/:provider refuses without a provider adapter",
+        "GET /api/v1/auth/sessions lists the current session",
+        "DELETE /api/v1/auth/sessions/:id answers 404 for a session that is not mine",
+        "GET /api/v1/public/estimates/:token answers 404 for an unknown token",
+        "POST /api/v1/public/estimates/:token/request-otp and verify-otp refuse unknown tokens",
+        "GET /api/v1/integrations lists the tenant integration catalogue",
+        "GET /api/v1/integrations/oem-tools lists the OEM tool catalogue",
+        "GET /api/v1/insurance-policies lists policies",
+        "GET /api/v1/loan-contracts and loan-repayments read honestly",
+        "GET /api/v1/support-tickets lists the support queue",
+        "GET /api/v1/approvals/lines lists approval lines for the caller",
+        "GET /api/v1/diagnostics/devices lists devices",
+        "POST /api/v1/diagnostics/devices/:id/rescan and clear-codes honestly refuse an unknown device",
+        "GET /api/v1/diagnostics/devices/:id/readings answers 404 for an unknown device",
+        "GET /api/v1/diagnostics/copies, labour, parts, readings, stages list honestly",
+        "GET /api/v1/kb/dtc decodes trouble codes",
+        "GET /api/v1/kb/procedures lists repair procedures",
+        "PUT /api/v1/dashboard-widgets/:widgetKey updates a widget instance",
+        "POST /api/v1/inspection-findings/:id/media stores an inspection photo",
+        "GET /api/v1/invoice-lines lists invoice line items"
+      ],
+      "caseCount": 22,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/auth/invite/:token",
+          "norm": "auth/invite/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/auth/invite/:token/accept",
+          "norm": "auth/invite/*/accept"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/auth/social/:provider",
+          "norm": "auth/social/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/sessions",
+          "norm": "auth/sessions"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/auth/sessions/:id",
+          "norm": "auth/sessions/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/:token",
+          "norm": "public/estimates/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/:token/request-otp",
+          "norm": "public/estimates/*/request-otp"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/public/estimates/:token/verify-otp",
+          "norm": "public/estimates/*/verify-otp"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/integrations",
+          "norm": "integrations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/integrations/oem-tools",
+          "norm": "integrations/oem-tools"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-policies",
+          "norm": "insurance-policies"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/loan-contracts",
+          "norm": "loan-contracts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/loan-repayments",
+          "norm": "loan-repayments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/support-tickets",
+          "norm": "support-tickets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/approvals/lines",
+          "norm": "approvals/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/diagnostics/devices",
+          "norm": "diagnostics/devices"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/devices/:id/rescan",
+          "norm": "diagnostics/devices/*/rescan"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/devices/:id/clear-codes",
+          "norm": "diagnostics/devices/*/clear-codes"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/devices/:id/readings",
+          "norm": "diagnostics/devices/*/readings"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/copies",
+          "norm": "diagnostics/copies"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/labour",
+          "norm": "diagnostics/labour"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/parts",
+          "norm": "diagnostics/parts"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/readings",
+          "norm": "diagnostics/readings"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/stages",
+          "norm": "diagnostics/stages"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/kb/dtc",
+          "norm": "kb/dtc"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/kb/procedures",
+          "norm": "kb/procedures"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/dashboard-widgets",
+          "norm": "dashboard-widgets"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/dashboard-widgets/:widgetKey",
+          "norm": "dashboard-widgets/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointments/:id/job-card",
+          "norm": "appointments/*/job-card"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/job-cards/:id/inspection-findings",
+          "norm": "job-cards/*/inspection-findings"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inspection-findings/:id/media",
+          "norm": "inspection-findings/*/media"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inspection-media/:id/file",
+          "norm": "inspection-media/*/file"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoice-lines",
+          "norm": "invoice-lines"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+      "file": "server/tests/proof-actions-3.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "bespoke proof: finance actions",
+        "bespoke proof: estimate approval links",
+        "bespoke proof: job-card delivery signoff"
+      ],
+      "cases": [
+        "POST /api/v1/payroll/runs/:id/post posts a draft payroll run",
+        "POST /api/v1/bank-statements/:id/match reconciles a statement line idempotently",
+        "POST /api/v1/insurance-claims/:id/pay pays an approved claim once",
+        "POST /api/v1/parts-network/quotations/:id/accept accepts a quotation",
+        "POST /api/v1/crm/leads/:id/convert converts a lead into a customer",
+        "POST /api/v1/crm/campaigns/:id/send sends a campaign",
+        "POST /api/v1/fleets/:id/renew renews a fleet contract",
+        "POST /api/v1/customers/:id/portal-access provisions portal access for a customer with an email",
+        "POST /api/v1/estimates/:id/issue-approval-link issues a public approval token",
+        "POST /api/v1/estimates/:id/revoke-approval-link revokes an active link",
+        "POST /api/v1/estimates/:id/request-approval-otp answers honestly without a transport",
+        "POST /api/v1/job-cards/:id/delivery-signoff records the handover signature",
+        "GET /api/v1/delivery-signoffs/:id/signature streams the stored bytes back"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointments/:id/job-card",
+          "norm": "appointments/*/job-card"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/job-cards",
+          "norm": "job-cards"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/payroll/runs/:id/post",
+          "norm": "payroll/runs/*/post"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/bank-statements",
+          "norm": "bank-statements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/bank-statements/:id/match",
+          "norm": "bank-statements/*/match"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-claims",
+          "norm": "insurance-claims"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims/:id/pay",
+          "norm": "insurance-claims/*/pay"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts-network/quotations/:id/accept",
+          "norm": "parts-network/quotations/*/accept"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/leads",
+          "norm": "crm/leads"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/leads/:id/convert",
+          "norm": "crm/leads/*/convert"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/campaigns",
+          "norm": "crm/campaigns"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/campaigns/:id/send",
+          "norm": "crm/campaigns/*/send"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/fleets",
+          "norm": "fleets"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleets/:id/renew",
+          "norm": "fleets/*/renew"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/customers/:id/portal-access",
+          "norm": "customers/*/portal-access"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id/revoke-approval-link",
+          "norm": "estimates/*/revoke-approval-link"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id/request-approval-otp",
+          "norm": "estimates/*/request-approval-otp"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id/lines/:lineId/decline",
+          "norm": "estimates/*/lines/*/decline"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/job-cards/:id/delivery-signoff",
+          "norm": "job-cards/*/delivery-signoff"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/delivery-signoffs/:id/signature",
+          "norm": "delivery-signoffs/*/signature"
+        }
+      ],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+      "file": "server/tests/proof-collections-01.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "collection proof: inspection-media",
+        "collection proof: employees",
+        "collection proof: procurement/suppliers",
+        "collection proof: fleets",
+        "collection proof: jobs"
+      ],
+      "cases": [
+        "inspectionMedia: the generic POST refuses every body (create is z.never by design)",
+        "inspectionMedia: GET :id answers 404 for a missing row",
+        "inspectionMedia: GET :id/history answers 404 for a missing row",
+        "inspectionMedia: GET export returns csv with a disposition header",
+        "inspectionMedia: bulk-update of unknown ids answers 404 (generic writes refuse action-born rows)",
+        "inspectionMedia: bulk-delete of unknown ids answers 404 (generic writes refuse action-born rows)",
+        "employees: POST creates a real row and the list shows it",
+        "employees: GET the created row by :id, and a clean 404 for a missing one",
+        "employees: PATCH round-trips an update",
+        "employees: GET :id/history returns the audit trail of a created row",
+        "employees: GET export returns csv with a disposition header",
+        "employees: bulk-update patches two rows at once",
+        "employees: bulk-delete removes two rows and they 404 afterwards",
+        "employees: DELETE soft-deletes and the row then 404s",
+        "suppliers: POST creates a real row and the list shows it",
+        "suppliers: GET the created row by :id, and a clean 404 for a missing one",
+        "suppliers: PATCH round-trips an update",
+        "suppliers: GET :id/history returns the audit trail of a created row",
+        "suppliers: GET export returns csv with a disposition header",
+        "suppliers: bulk-update patches two rows at once",
+        "suppliers: bulk-delete removes two rows and they 404 afterwards",
+        "suppliers: DELETE soft-deletes and the row then 404s",
+        "fleets: POST creates a real row and the list shows it",
+        "fleets: GET the created row by :id, and a clean 404 for a missing one",
+        "fleets: PATCH round-trips an update",
+        "fleets: GET :id/history returns the audit trail of a created row",
+        "fleets: GET export returns csv with a disposition header",
+        "fleets: bulk-update patches two rows at once",
+        "fleets: bulk-delete removes two rows and they 404 afterwards",
+        "fleets: DELETE soft-deletes and the row then 404s",
+        "jobs: POST creates a real row and the list shows it",
+        "jobs: GET the created row by :id, and a clean 404 for a missing one",
+        "jobs: PATCH round-trips an update",
+        "jobs: GET :id/history returns the audit trail of a created row",
+        "jobs: GET export returns csv with a disposition header",
+        "jobs: bulk-update patches two rows at once",
+        "jobs: bulk-delete removes two rows and they 404 afterwards",
+        "jobs: DELETE soft-deletes and the row then 404s"
+      ],
+      "caseCount": 38,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-media",
+          "norm": "inspection-media"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inspection-media/:id",
+          "norm": "inspection-media/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inspection-media/:id/history",
+          "norm": "inspection-media/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-media/export",
+          "norm": "inspection-media/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-media/bulk-update",
+          "norm": "inspection-media/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-media/bulk-delete",
+          "norm": "inspection-media/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/employees/:id",
+          "norm": "employees/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/employees/:id/history",
+          "norm": "employees/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees/export",
+          "norm": "employees/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/employees/bulk-update",
+          "norm": "employees/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/employees/bulk-delete",
+          "norm": "employees/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/suppliers/:id",
+          "norm": "procurement/suppliers/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/suppliers/:id/history",
+          "norm": "procurement/suppliers/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/suppliers/export",
+          "norm": "procurement/suppliers/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/suppliers/bulk-update",
+          "norm": "procurement/suppliers/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/suppliers/bulk-delete",
+          "norm": "procurement/suppliers/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/fleets",
+          "norm": "fleets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/fleets",
+          "norm": "fleets"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleets/:id",
+          "norm": "fleets/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/fleets/:id/history",
+          "norm": "fleets/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/fleets/export",
+          "norm": "fleets/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/fleets/bulk-update",
+          "norm": "fleets/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/fleets/bulk-delete",
+          "norm": "fleets/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/history",
+          "norm": "jobs/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/export",
+          "norm": "jobs/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs/bulk-update",
+          "norm": "jobs/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs/bulk-delete",
+          "norm": "jobs/bulk-delete"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+      "file": "server/tests/proof-collections-02.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "collection proof: appointments",
+        "collection proof: declined-jobs",
+        "collection proof: inspection-findings",
+        "collection proof: delivery-signoffs",
+        "collection proof: inventory"
+      ],
+      "cases": [
+        "appointments: POST creates a real row and the list shows it",
+        "appointments: GET the created row by :id, and a clean 404 for a missing one",
+        "appointments: PATCH round-trips an update",
+        "appointments: GET :id/history returns the audit trail of a created row",
+        "appointments: GET export returns csv with a disposition header",
+        "appointments: bulk-update patches two rows at once",
+        "appointments: bulk-delete removes two rows and they 404 afterwards",
+        "appointments: DELETE soft-deletes and the row then 404s",
+        "declinedJobs: the generic POST refuses every body (create is z.never by design)",
+        "declinedJobs: GET :id answers 404 for a missing row",
+        "declinedJobs: GET :id/history answers 404 for a missing row",
+        "declinedJobs: GET export returns csv with a disposition header",
+        "declinedJobs: bulk-update of unknown ids answers 404 (generic writes refuse action-born rows)",
+        "declinedJobs: bulk-delete of unknown ids answers 404 (generic writes refuse action-born rows)",
+        "inspectionFindings: the generic POST refuses every body (create is z.never by design)",
+        "inspectionFindings: GET :id answers 404 for a missing row",
+        "inspectionFindings: GET :id/history answers 404 for a missing row",
+        "inspectionFindings: GET export returns csv with a disposition header",
+        "inspectionFindings: bulk-update of unknown ids answers 404 (generic writes refuse action-born rows)",
+        "inspectionFindings: bulk-delete of unknown ids answers 404 (generic writes refuse action-born rows)",
+        "deliverySignoffs: the generic POST refuses every body (create is z.never by design)",
+        "deliverySignoffs: GET :id answers 404 for a missing row",
+        "deliverySignoffs: GET :id/history answers 404 for a missing row",
+        "deliverySignoffs: GET export returns csv with a disposition header",
+        "deliverySignoffs: bulk-update of unknown ids answers 404 (generic writes refuse action-born rows)",
+        "deliverySignoffs: bulk-delete of unknown ids answers 404 (generic writes refuse action-born rows)",
+        "parts: POST creates a real row and the list shows it",
+        "parts: GET the created row by :id, and a clean 404 for a missing one",
+        "parts: PATCH round-trips an update",
+        "parts: GET :id/history returns the audit trail of a created row",
+        "parts: GET export returns csv with a disposition header",
+        "parts: bulk-update patches two rows at once",
+        "parts: bulk-delete removes two rows and they 404 afterwards",
+        "parts: DELETE soft-deletes and the row then 404s"
+      ],
+      "caseCount": 34,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointments/:id",
+          "norm": "appointments/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointments/:id/history",
+          "norm": "appointments/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments/export",
+          "norm": "appointments/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments/bulk-update",
+          "norm": "appointments/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments/bulk-delete",
+          "norm": "appointments/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/declined-jobs",
+          "norm": "declined-jobs"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/declined-jobs/:id",
+          "norm": "declined-jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/declined-jobs/:id/history",
+          "norm": "declined-jobs/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/declined-jobs/export",
+          "norm": "declined-jobs/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/declined-jobs/bulk-update",
+          "norm": "declined-jobs/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/declined-jobs/bulk-delete",
+          "norm": "declined-jobs/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-findings",
+          "norm": "inspection-findings"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inspection-findings/:id",
+          "norm": "inspection-findings/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inspection-findings/:id/history",
+          "norm": "inspection-findings/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inspection-findings/export",
+          "norm": "inspection-findings/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-findings/bulk-update",
+          "norm": "inspection-findings/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-findings/bulk-delete",
+          "norm": "inspection-findings/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/delivery-signoffs",
+          "norm": "delivery-signoffs"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/delivery-signoffs/:id",
+          "norm": "delivery-signoffs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/delivery-signoffs/:id/history",
+          "norm": "delivery-signoffs/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/delivery-signoffs/export",
+          "norm": "delivery-signoffs/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/delivery-signoffs/bulk-update",
+          "norm": "delivery-signoffs/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/delivery-signoffs/bulk-delete",
+          "norm": "delivery-signoffs/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inventory/:id",
+          "norm": "inventory/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inventory/:id/history",
+          "norm": "inventory/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/export",
+          "norm": "inventory/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory/bulk-update",
+          "norm": "inventory/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory/bulk-delete",
+          "norm": "inventory/bulk-delete"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+      "file": "server/tests/proof-collections-03.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "collection proof: warehouse-zones",
+        "collection proof: admin/departments",
+        "collection proof: crm/leads",
+        "collection proof: crm/opportunities",
+        "collection proof: crm/campaigns"
+      ],
+      "cases": [
+        "warehouseZones: POST creates a real row and the list shows it",
+        "warehouseZones: GET the created row by :id, and a clean 404 for a missing one",
+        "warehouseZones: PATCH round-trips an update",
+        "warehouseZones: GET :id/history returns the audit trail of a created row",
+        "warehouseZones: GET export returns csv with a disposition header",
+        "warehouseZones: bulk-update patches two rows at once",
+        "warehouseZones: bulk-delete removes two rows and they 404 afterwards",
+        "warehouseZones: DELETE soft-deletes and the row then 404s",
+        "departments: POST creates a real row and the list shows it",
+        "departments: GET the created row by :id, and a clean 404 for a missing one",
+        "departments: PATCH round-trips an update",
+        "departments: GET :id/history returns the audit trail of a created row",
+        "departments: GET export returns csv with a disposition header",
+        "departments: bulk-update patches two rows at once",
+        "departments: bulk-delete removes two rows and they 404 afterwards",
+        "departments: DELETE soft-deletes and the row then 404s",
+        "leads: POST creates a real row and the list shows it",
+        "leads: GET the created row by :id, and a clean 404 for a missing one",
+        "leads: PATCH round-trips an update",
+        "leads: GET :id/history returns the audit trail of a created row",
+        "leads: GET export returns csv with a disposition header",
+        "leads: bulk-update patches two rows at once",
+        "leads: bulk-delete removes two rows and they 404 afterwards",
+        "leads: DELETE soft-deletes and the row then 404s",
+        "opportunities: POST creates a real row and the list shows it",
+        "opportunities: GET the created row by :id, and a clean 404 for a missing one",
+        "opportunities: PATCH round-trips an update",
+        "opportunities: GET :id/history returns the audit trail of a created row",
+        "opportunities: GET export returns csv with a disposition header",
+        "opportunities: bulk-update patches two rows at once",
+        "opportunities: bulk-delete removes two rows and they 404 afterwards",
+        "opportunities: DELETE soft-deletes and the row then 404s",
+        "campaigns: POST creates a real row and the list shows it",
+        "campaigns: GET the created row by :id, and a clean 404 for a missing one",
+        "campaigns: PATCH round-trips an update",
+        "campaigns: GET :id/history returns the audit trail of a created row",
+        "campaigns: GET export returns csv with a disposition header",
+        "campaigns: bulk-update patches two rows at once",
+        "campaigns: bulk-delete removes two rows and they 404 afterwards",
+        "campaigns: DELETE soft-deletes and the row then 404s"
+      ],
+      "caseCount": 40,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/warehouse-zones",
+          "norm": "warehouse-zones"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/warehouse-zones",
+          "norm": "warehouse-zones"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/warehouse-zones/:id",
+          "norm": "warehouse-zones/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/warehouse-zones/:id/history",
+          "norm": "warehouse-zones/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/warehouse-zones/export",
+          "norm": "warehouse-zones/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/warehouse-zones/bulk-update",
+          "norm": "warehouse-zones/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/warehouse-zones/bulk-delete",
+          "norm": "warehouse-zones/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/departments",
+          "norm": "admin/departments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/departments",
+          "norm": "admin/departments"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/admin/departments/:id",
+          "norm": "admin/departments/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/admin/departments/:id/history",
+          "norm": "admin/departments/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/departments/export",
+          "norm": "admin/departments/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/departments/bulk-update",
+          "norm": "admin/departments/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/departments/bulk-delete",
+          "norm": "admin/departments/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/leads",
+          "norm": "crm/leads"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/leads",
+          "norm": "crm/leads"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/leads/:id",
+          "norm": "crm/leads/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/leads/:id/history",
+          "norm": "crm/leads/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/leads/export",
+          "norm": "crm/leads/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/leads/bulk-update",
+          "norm": "crm/leads/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/leads/bulk-delete",
+          "norm": "crm/leads/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/opportunities",
+          "norm": "crm/opportunities"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/opportunities",
+          "norm": "crm/opportunities"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/opportunities/:id",
+          "norm": "crm/opportunities/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/opportunities/:id/history",
+          "norm": "crm/opportunities/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/opportunities/export",
+          "norm": "crm/opportunities/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/opportunities/bulk-update",
+          "norm": "crm/opportunities/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/opportunities/bulk-delete",
+          "norm": "crm/opportunities/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/campaigns",
+          "norm": "crm/campaigns"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/campaigns",
+          "norm": "crm/campaigns"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/campaigns/:id",
+          "norm": "crm/campaigns/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/campaigns/:id/history",
+          "norm": "crm/campaigns/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/campaigns/export",
+          "norm": "crm/campaigns/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/campaigns/bulk-update",
+          "norm": "crm/campaigns/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/campaigns/bulk-delete",
+          "norm": "crm/campaigns/bulk-delete"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+      "file": "server/tests/proof-collections-04.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "collection proof: crm/tasks",
+        "collection proof: customer-feedback",
+        "collection proof: saved-reports",
+        "collection proof: equipment-warranties",
+        "collection proof: notifications"
+      ],
+      "cases": [
+        "crmTasks: POST creates a real row and the list shows it",
+        "crmTasks: GET the created row by :id, and a clean 404 for a missing one",
+        "crmTasks: PATCH round-trips an update",
+        "crmTasks: GET :id/history returns the audit trail of a created row",
+        "crmTasks: GET export returns csv with a disposition header",
+        "crmTasks: bulk-update patches two rows at once",
+        "crmTasks: bulk-delete removes two rows and they 404 afterwards",
+        "crmTasks: DELETE soft-deletes and the row then 404s",
+        "feedback: POST creates a real row and the list shows it",
+        "feedback: GET the created row by :id, and a clean 404 for a missing one",
+        "feedback: PATCH round-trips an update",
+        "feedback: GET :id/history returns the audit trail of a created row",
+        "feedback: GET export returns csv with a disposition header",
+        "feedback: bulk-update patches two rows at once",
+        "feedback: bulk-delete removes two rows and they 404 afterwards",
+        "feedback: DELETE soft-deletes and the row then 404s",
+        "savedReports: POST creates a real row and the list shows it",
+        "savedReports: GET the created row by :id, and a clean 404 for a missing one",
+        "savedReports: PATCH round-trips an update",
+        "savedReports: GET :id/history returns the audit trail of a created row",
+        "savedReports: GET export returns csv with a disposition header",
+        "savedReports: bulk-update patches two rows at once",
+        "savedReports: bulk-delete removes two rows and they 404 afterwards",
+        "savedReports: DELETE soft-deletes and the row then 404s",
+        "equipmentWarranties: POST creates a real row and the list shows it",
+        "equipmentWarranties: GET the created row by :id, and a clean 404 for a missing one",
+        "equipmentWarranties: PATCH round-trips an update",
+        "equipmentWarranties: GET :id/history returns the audit trail of a created row",
+        "equipmentWarranties: GET export returns csv with a disposition header",
+        "equipmentWarranties: bulk-update patches two rows at once",
+        "equipmentWarranties: bulk-delete removes two rows and they 404 afterwards",
+        "equipmentWarranties: DELETE soft-deletes and the row then 404s",
+        "notifications: POST creates a real row and the list shows it",
+        "notifications: GET the created row by :id, and a clean 404 for a missing one",
+        "notifications: PATCH round-trips an update",
+        "notifications: GET :id/history returns the audit trail of a created row",
+        "notifications: GET export returns csv with a disposition header",
+        "notifications: bulk-update patches two rows at once",
+        "notifications: bulk-delete removes two rows and they 404 afterwards",
+        "notifications: DELETE soft-deletes and the row then 404s"
+      ],
+      "caseCount": 40,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/tasks",
+          "norm": "crm/tasks"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/tasks",
+          "norm": "crm/tasks"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/tasks/:id",
+          "norm": "crm/tasks/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/tasks/:id/history",
+          "norm": "crm/tasks/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/tasks/export",
+          "norm": "crm/tasks/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/tasks/bulk-update",
+          "norm": "crm/tasks/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/tasks/bulk-delete",
+          "norm": "crm/tasks/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customer-feedback",
+          "norm": "customer-feedback"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customer-feedback",
+          "norm": "customer-feedback"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/customer-feedback/:id",
+          "norm": "customer-feedback/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/customer-feedback/:id/history",
+          "norm": "customer-feedback/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customer-feedback/export",
+          "norm": "customer-feedback/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customer-feedback/bulk-update",
+          "norm": "customer-feedback/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customer-feedback/bulk-delete",
+          "norm": "customer-feedback/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/saved-reports",
+          "norm": "saved-reports"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/saved-reports",
+          "norm": "saved-reports"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/saved-reports/:id",
+          "norm": "saved-reports/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/saved-reports/:id/history",
+          "norm": "saved-reports/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/saved-reports/export",
+          "norm": "saved-reports/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/saved-reports/bulk-update",
+          "norm": "saved-reports/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/saved-reports/bulk-delete",
+          "norm": "saved-reports/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/equipment-warranties",
+          "norm": "equipment-warranties"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/equipment-warranties",
+          "norm": "equipment-warranties"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/equipment-warranties/:id",
+          "norm": "equipment-warranties/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/equipment-warranties/:id/history",
+          "norm": "equipment-warranties/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/equipment-warranties/export",
+          "norm": "equipment-warranties/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/equipment-warranties/bulk-update",
+          "norm": "equipment-warranties/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/equipment-warranties/bulk-delete",
+          "norm": "equipment-warranties/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/notifications",
+          "norm": "notifications"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/notifications",
+          "norm": "notifications"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/notifications/:id",
+          "norm": "notifications/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/notifications/:id/history",
+          "norm": "notifications/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/notifications/export",
+          "norm": "notifications/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/notifications/bulk-update",
+          "norm": "notifications/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/notifications/bulk-delete",
+          "norm": "notifications/bulk-delete"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+      "file": "server/tests/proof-collections-05.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "collection proof: parts-network/members",
+        "collection proof: parts-network/requests",
+        "collection proof: parts-network/quotations",
+        "collection proof: parts-network/orders",
+        "collection proof: payroll/runs"
+      ],
+      "cases": [
+        "partsNetworkMembers: POST creates a real row and the list shows it",
+        "partsNetworkMembers: GET the created row by :id, and a clean 404 for a missing one",
+        "partsNetworkMembers: PATCH round-trips an update",
+        "partsNetworkMembers: GET :id/history returns the audit trail of a created row",
+        "partsNetworkMembers: GET export returns csv with a disposition header",
+        "partsNetworkMembers: bulk-update patches two rows at once",
+        "partsNetworkMembers: bulk-delete removes two rows and they 404 afterwards",
+        "partsNetworkMembers: DELETE soft-deletes and the row then 404s",
+        "partsNetworkRequests: POST creates a real row and the list shows it",
+        "partsNetworkRequests: GET the created row by :id, and a clean 404 for a missing one",
+        "partsNetworkRequests: PATCH round-trips an update",
+        "partsNetworkRequests: GET :id/history returns the audit trail of a created row",
+        "partsNetworkRequests: GET export returns csv with a disposition header",
+        "partsNetworkRequests: bulk-update patches two rows at once",
+        "partsNetworkRequests: bulk-delete removes two rows and they 404 afterwards",
+        "partsNetworkRequests: DELETE soft-deletes and the row then 404s",
+        "partsNetworkQuotations: POST creates a real row and the list shows it",
+        "partsNetworkQuotations: GET the created row by :id, and a clean 404 for a missing one",
+        "partsNetworkQuotations: PATCH round-trips an update",
+        "partsNetworkQuotations: GET :id/history returns the audit trail of a created row",
+        "partsNetworkQuotations: GET export returns csv with a disposition header",
+        "partsNetworkQuotations: bulk-update patches two rows at once",
+        "partsNetworkQuotations: bulk-delete removes two rows and they 404 afterwards",
+        "partsNetworkQuotations: DELETE soft-deletes and the row then 404s",
+        "partsNetworkOrders: POST creates a real row and the list shows it",
+        "partsNetworkOrders: GET the created row by :id, and a clean 404 for a missing one",
+        "partsNetworkOrders: PATCH round-trips an update",
+        "partsNetworkOrders: GET :id/history returns the audit trail of a created row",
+        "partsNetworkOrders: GET export returns csv with a disposition header",
+        "partsNetworkOrders: bulk-update patches two rows at once",
+        "partsNetworkOrders: bulk-delete removes two rows and they 404 afterwards",
+        "partsNetworkOrders: DELETE soft-deletes and the row then 404s",
+        "payrollRuns: POST creates a real row and the list shows it",
+        "payrollRuns: GET the created row by :id, and a clean 404 for a missing one",
+        "payrollRuns: PATCH round-trips an update",
+        "payrollRuns: GET :id/history returns the audit trail of a created row",
+        "payrollRuns: GET export returns csv with a disposition header",
+        "payrollRuns: bulk-update patches two rows at once",
+        "payrollRuns: bulk-delete removes two rows and they 404 afterwards",
+        "payrollRuns: DELETE soft-deletes and the row then 404s"
+      ],
+      "caseCount": 40,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/members",
+          "norm": "parts-network/members"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/members",
+          "norm": "parts-network/members"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts-network/members/:id",
+          "norm": "parts-network/members/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts-network/members/:id/history",
+          "norm": "parts-network/members/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/members/export",
+          "norm": "parts-network/members/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/members/bulk-update",
+          "norm": "parts-network/members/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/members/bulk-delete",
+          "norm": "parts-network/members/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts-network/requests/:id",
+          "norm": "parts-network/requests/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts-network/requests/:id/history",
+          "norm": "parts-network/requests/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests/export",
+          "norm": "parts-network/requests/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/requests/bulk-update",
+          "norm": "parts-network/requests/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/requests/bulk-delete",
+          "norm": "parts-network/requests/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts-network/quotations/:id",
+          "norm": "parts-network/quotations/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts-network/quotations/:id/history",
+          "norm": "parts-network/quotations/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/quotations/export",
+          "norm": "parts-network/quotations/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/quotations/bulk-update",
+          "norm": "parts-network/quotations/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/quotations/bulk-delete",
+          "norm": "parts-network/quotations/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/orders",
+          "norm": "parts-network/orders"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/orders",
+          "norm": "parts-network/orders"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts-network/orders/:id",
+          "norm": "parts-network/orders/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/parts-network/orders/:id/history",
+          "norm": "parts-network/orders/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/orders/export",
+          "norm": "parts-network/orders/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/orders/bulk-update",
+          "norm": "parts-network/orders/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/orders/bulk-delete",
+          "norm": "parts-network/orders/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/payroll/runs/:id",
+          "norm": "payroll/runs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/payroll/runs/:id/history",
+          "norm": "payroll/runs/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/runs/export",
+          "norm": "payroll/runs/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs/bulk-update",
+          "norm": "payroll/runs/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs/bulk-delete",
+          "norm": "payroll/runs/bulk-delete"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+      "file": "server/tests/proof-collections-06.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "collection proof: payroll/lines",
+        "collection proof: timesheets",
+        "collection proof: leave-requests",
+        "collection proof: training/courses",
+        "collection proof: training/enrolments"
+      ],
+      "cases": [
+        "payrollLines: POST creates a real row and the list shows it",
+        "payrollLines: GET the created row by :id, and a clean 404 for a missing one",
+        "payrollLines: PATCH round-trips an update",
+        "payrollLines: GET :id/history returns the audit trail of a created row",
+        "payrollLines: GET export returns csv with a disposition header",
+        "payrollLines: bulk-update patches two rows at once",
+        "payrollLines: bulk-delete removes two rows and they 404 afterwards",
+        "payrollLines: DELETE soft-deletes and the row then 404s",
+        "timesheets: POST creates a real row and the list shows it",
+        "timesheets: GET the created row by :id, and a clean 404 for a missing one",
+        "timesheets: PATCH round-trips an update",
+        "timesheets: GET :id/history returns the audit trail of a created row",
+        "timesheets: GET export returns csv with a disposition header",
+        "timesheets: bulk-update patches two rows at once",
+        "timesheets: bulk-delete removes two rows and they 404 afterwards",
+        "timesheets: DELETE soft-deletes and the row then 404s",
+        "leaveRequests: POST creates a real row and the list shows it",
+        "leaveRequests: GET the created row by :id, and a clean 404 for a missing one",
+        "leaveRequests: PATCH round-trips an update",
+        "leaveRequests: GET :id/history returns the audit trail of a created row",
+        "leaveRequests: GET export returns csv with a disposition header",
+        "leaveRequests: bulk-update patches two rows at once",
+        "leaveRequests: bulk-delete removes two rows and they 404 afterwards",
+        "leaveRequests: DELETE soft-deletes and the row then 404s",
+        "trainingCourses: POST creates a real row and the list shows it",
+        "trainingCourses: GET the created row by :id, and a clean 404 for a missing one",
+        "trainingCourses: PATCH round-trips an update",
+        "trainingCourses: GET :id/history returns the audit trail of a created row",
+        "trainingCourses: GET export returns csv with a disposition header",
+        "trainingCourses: bulk-update patches two rows at once",
+        "trainingCourses: bulk-delete removes two rows and they 404 afterwards",
+        "trainingCourses: DELETE soft-deletes and the row then 404s",
+        "trainingEnrolments: POST creates a real row and the list shows it",
+        "trainingEnrolments: GET the created row by :id, and a clean 404 for a missing one",
+        "trainingEnrolments: PATCH round-trips an update",
+        "trainingEnrolments: GET :id/history returns the audit trail of a created row",
+        "trainingEnrolments: GET export returns csv with a disposition header",
+        "trainingEnrolments: bulk-update patches two rows at once",
+        "trainingEnrolments: bulk-delete removes two rows and they 404 afterwards",
+        "trainingEnrolments: DELETE soft-deletes and the row then 404s"
+      ],
+      "caseCount": 40,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/payroll/lines/:id",
+          "norm": "payroll/lines/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/payroll/lines/:id/history",
+          "norm": "payroll/lines/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/lines/export",
+          "norm": "payroll/lines/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/lines/bulk-update",
+          "norm": "payroll/lines/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/lines/bulk-delete",
+          "norm": "payroll/lines/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/timesheets",
+          "norm": "timesheets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/timesheets",
+          "norm": "timesheets"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/timesheets/:id",
+          "norm": "timesheets/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/timesheets/:id/history",
+          "norm": "timesheets/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/timesheets/export",
+          "norm": "timesheets/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/timesheets/bulk-update",
+          "norm": "timesheets/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/timesheets/bulk-delete",
+          "norm": "timesheets/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/leave-requests",
+          "norm": "leave-requests"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/leave-requests/:id",
+          "norm": "leave-requests/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/leave-requests/:id/history",
+          "norm": "leave-requests/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/leave-requests/export",
+          "norm": "leave-requests/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/leave-requests/bulk-update",
+          "norm": "leave-requests/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/leave-requests/bulk-delete",
+          "norm": "leave-requests/bulk-delete"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id/history",
+          "norm": "training/courses/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/training/courses/export",
+          "norm": "training/courses/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses/bulk-update",
+          "norm": "training/courses/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses/bulk-delete",
+          "norm": "training/courses/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/enrolments",
+          "norm": "training/enrolments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/training/enrolments",
+          "norm": "training/enrolments"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/enrolments/:id",
+          "norm": "training/enrolments/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/enrolments/:id/history",
+          "norm": "training/enrolments/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/training/enrolments/export",
+          "norm": "training/enrolments/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/enrolments/bulk-update",
+          "norm": "training/enrolments/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/enrolments/bulk-delete",
+          "norm": "training/enrolments/bulk-delete"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+      "file": "server/tests/proof-collections-07.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "collection proof: vehicles",
+        "collection proof: customers",
+        "collection proof: estimates",
+        "collection proof: canned-jobs",
+        "collection proof: invoices",
+        "collection proof: invoice-lines",
+        "collection proof: insurance-policies",
+        "collection proof: loan-contracts",
+        "collection proof: loan-repayments"
+      ],
+      "cases": [
+        "vehicles: POST creates a real row and the list shows it",
+        "vehicles: GET the created row by :id, and a clean 404 for a missing one",
+        "vehicles: PATCH round-trips an update",
+        "vehicles: GET :id/history returns the audit trail of a created row",
+        "vehicles: GET export returns csv with a disposition header",
+        "vehicles: bulk-update patches two rows at once",
+        "vehicles: bulk-delete removes two rows and they 404 afterwards",
+        "vehicles: DELETE soft-deletes and the row then 404s",
+        "customers: POST creates a real row and the list shows it",
+        "customers: GET the created row by :id, and a clean 404 for a missing one",
+        "customers: PATCH round-trips an update",
+        "customers: GET :id/history returns the audit trail of a created row",
+        "customers: GET export returns csv with a disposition header",
+        "customers: bulk-update patches two rows at once",
+        "customers: bulk-delete removes two rows and they 404 afterwards",
+        "customers: DELETE soft-deletes and the row then 404s",
+        "estimates: GET :id answers 404 for a missing row",
+        "estimates: GET :id/history answers 404 for a missing row",
+        "estimates: GET export returns csv with a disposition header",
+        "cannedJobs: GET :id answers 404 for a missing row",
+        "cannedJobs: GET :id/history answers 404 for a missing row",
+        "cannedJobs: GET export returns csv with a disposition header",
+        "invoices: GET :id answers 404 for a missing row",
+        "invoices: GET :id/history answers 404 for a missing row",
+        "invoices: GET export returns csv with a disposition header",
+        "invoiceLines: GET :id answers 404 for a missing row",
+        "invoiceLines: GET :id/history answers 404 for a missing row",
+        "invoiceLines: GET export returns csv with a disposition header",
+        "insurancePolicies: GET :id answers 404 for a missing row",
+        "insurancePolicies: GET :id/history answers 404 for a missing row",
+        "insurancePolicies: GET export returns csv with a disposition header",
+        "loanContracts: GET :id answers 404 for a missing row",
+        "loanContracts: GET :id/history answers 404 for a missing row",
+        "loanContracts: GET export returns csv with a disposition header",
+        "loanRepayments: GET :id answers 404 for a missing row",
+        "loanRepayments: GET :id/history answers 404 for a missing row",
+        "loanRepayments: GET export returns csv with a disposition header"
+      ],
+      "caseCount": 37,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicles/:id",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicles/:id/history",
+          "norm": "vehicles/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicles/export",
+          "norm": "vehicles/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles/bulk-update",
+          "norm": "vehicles/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles/bulk-delete",
+          "norm": "vehicles/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/customers/:id",
+          "norm": "customers/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/customers/:id/history",
+          "norm": "customers/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/customers/export",
+          "norm": "customers/export"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customers/bulk-update",
+          "norm": "customers/bulk-update"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/customers/bulk-delete",
+          "norm": "customers/bulk-delete"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id",
+          "norm": "estimates/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/estimates/:id/history",
+          "norm": "estimates/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/export",
+          "norm": "estimates/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/canned-jobs/:id",
+          "norm": "canned-jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/canned-jobs/:id/history",
+          "norm": "canned-jobs/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/canned-jobs/export",
+          "norm": "canned-jobs/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/invoices/:id",
+          "norm": "invoices/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/invoices/:id/history",
+          "norm": "invoices/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/export",
+          "norm": "invoices/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/invoice-lines/:id",
+          "norm": "invoice-lines/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/invoice-lines/:id/history",
+          "norm": "invoice-lines/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoice-lines/export",
+          "norm": "invoice-lines/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-policies/:id",
+          "norm": "insurance-policies/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-policies/:id/history",
+          "norm": "insurance-policies/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-policies/export",
+          "norm": "insurance-policies/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loan-contracts/:id",
+          "norm": "loan-contracts/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loan-contracts/:id/history",
+          "norm": "loan-contracts/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/loan-contracts/export",
+          "norm": "loan-contracts/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loan-repayments/:id",
+          "norm": "loan-repayments/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/loan-repayments/:id/history",
+          "norm": "loan-repayments/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/loan-repayments/export",
+          "norm": "loan-repayments/export"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+      "file": "server/tests/proof-collections-08.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "collection proof: support-tickets",
+        "collection proof: diagnostics/devices",
+        "collection proof: diagnostics/readings",
+        "collection proof: integrations/oem-tools",
+        "collection proof: integrations",
+        "collection proof: approvals/lines",
+        "collection proof: diagnostics/stages",
+        "collection proof: diagnostics/parts",
+        "collection proof: diagnostics/labour",
+        "collection proof: diagnostics/copies",
+        "collection proof: procurement/requisitions"
+      ],
+      "cases": [
+        "supportTickets: GET :id answers 404 for a missing row",
+        "supportTickets: GET :id/history answers 404 for a missing row",
+        "supportTickets: GET export returns csv with a disposition header",
+        "obdDevices: GET :id answers 404 for a missing row",
+        "obdDevices: GET :id/history answers 404 for a missing row",
+        "obdDevices: GET export returns csv with a disposition header",
+        "obdReadings: GET :id answers 404 for a missing row",
+        "obdReadings: GET :id/history answers 404 for a missing row",
+        "obdReadings: GET export returns csv with a disposition header",
+        "oemTools: GET :id answers 404 for a missing row",
+        "oemTools: GET :id/history answers 404 for a missing row",
+        "oemTools: GET export returns csv with a disposition header",
+        "integrations: GET :id answers 404 for a missing row",
+        "integrations: GET :id/history answers 404 for a missing row",
+        "integrations: GET export returns csv with a disposition header",
+        "approvalLines: GET :id answers 404 for a missing row",
+        "approvalLines: GET :id/history answers 404 for a missing row",
+        "approvalLines: GET export returns csv with a disposition header",
+        "diagStages: GET :id answers 404 for a missing row",
+        "diagStages: GET :id/history answers 404 for a missing row",
+        "diagStages: GET export returns csv with a disposition header",
+        "diagParts: GET :id answers 404 for a missing row",
+        "diagParts: GET :id/history answers 404 for a missing row",
+        "diagParts: GET export returns csv with a disposition header",
+        "diagLabour: GET :id answers 404 for a missing row",
+        "diagLabour: GET :id/history answers 404 for a missing row",
+        "diagLabour: GET export returns csv with a disposition header",
+        "diagCopies: GET :id answers 404 for a missing row",
+        "diagCopies: GET :id/history answers 404 for a missing row",
+        "diagCopies: GET export returns csv with a disposition header",
+        "requisitions: GET :id answers 404 for a missing row",
+        "requisitions: GET :id/history answers 404 for a missing row",
+        "requisitions: GET export returns csv with a disposition header"
+      ],
+      "caseCount": 33,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/support-tickets/:id",
+          "norm": "support-tickets/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/support-tickets/:id/history",
+          "norm": "support-tickets/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/support-tickets/export",
+          "norm": "support-tickets/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/devices/:id",
+          "norm": "diagnostics/devices/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/devices/:id/history",
+          "norm": "diagnostics/devices/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/diagnostics/devices/export",
+          "norm": "diagnostics/devices/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/readings/:id",
+          "norm": "diagnostics/readings/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/readings/:id/history",
+          "norm": "diagnostics/readings/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/diagnostics/readings/export",
+          "norm": "diagnostics/readings/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/integrations/oem-tools/:id",
+          "norm": "integrations/oem-tools/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/integrations/oem-tools/:id/history",
+          "norm": "integrations/oem-tools/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/integrations/oem-tools/export",
+          "norm": "integrations/oem-tools/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/integrations/:id",
+          "norm": "integrations/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/integrations/:id/history",
+          "norm": "integrations/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/integrations/export",
+          "norm": "integrations/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/approvals/lines/:id",
+          "norm": "approvals/lines/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/approvals/lines/:id/history",
+          "norm": "approvals/lines/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/approvals/lines/export",
+          "norm": "approvals/lines/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/stages/:id",
+          "norm": "diagnostics/stages/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/stages/:id/history",
+          "norm": "diagnostics/stages/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/diagnostics/stages/export",
+          "norm": "diagnostics/stages/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/parts/:id",
+          "norm": "diagnostics/parts/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/parts/:id/history",
+          "norm": "diagnostics/parts/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/diagnostics/parts/export",
+          "norm": "diagnostics/parts/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/labour/:id",
+          "norm": "diagnostics/labour/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/labour/:id/history",
+          "norm": "diagnostics/labour/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/diagnostics/labour/export",
+          "norm": "diagnostics/labour/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/copies/:id",
+          "norm": "diagnostics/copies/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/copies/:id/history",
+          "norm": "diagnostics/copies/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/diagnostics/copies/export",
+          "norm": "diagnostics/copies/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/requisitions/:id",
+          "norm": "procurement/requisitions/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/requisitions/:id/history",
+          "norm": "procurement/requisitions/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/requisitions/export",
+          "norm": "procurement/requisitions/export"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+      "file": "server/tests/proof-collections-09.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "collection proof: procurement/purchase-orders",
+        "collection proof: branches",
+        "collection proof: services",
+        "collection proof: payments",
+        "collection proof: receipts",
+        "collection proof: technicians",
+        "collection proof: crm/segments",
+        "collection proof: accounting/coa",
+        "collection proof: accounting/journal-entries",
+        "collection proof: accounting/expenses",
+        "collection proof: bank-statements"
+      ],
+      "cases": [
+        "purchaseOrders: GET :id answers 404 for a missing row",
+        "purchaseOrders: GET :id/history answers 404 for a missing row",
+        "purchaseOrders: GET export returns csv with a disposition header",
+        "branches: GET :id answers 404 for a missing row",
+        "branches: GET :id/history answers 404 for a missing row",
+        "branches: GET export returns csv with a disposition header",
+        "services: GET :id answers 404 for a missing row",
+        "services: GET :id/history answers 404 for a missing row",
+        "services: GET export returns csv with a disposition header",
+        "invoicePayments: GET :id answers 404 for a missing row",
+        "invoicePayments: GET :id/history answers 404 for a missing row",
+        "invoicePayments: GET export returns csv with a disposition header",
+        "receipts: GET :id answers 404 for a missing row",
+        "receipts: GET :id/history answers 404 for a missing row",
+        "receipts: GET export returns csv with a disposition header",
+        "technicians: GET :id answers 404 for a missing row",
+        "technicians: GET :id/history answers 404 for a missing row",
+        "technicians: GET export returns csv with a disposition header",
+        "segments: GET :id answers 404 for a missing row",
+        "segments: GET :id/history answers 404 for a missing row",
+        "segments: GET export returns csv with a disposition header",
+        "chartOfAccounts: GET :id answers 404 for a missing row",
+        "chartOfAccounts: GET :id/history answers 404 for a missing row",
+        "chartOfAccounts: GET export returns csv with a disposition header",
+        "journalEntries: GET :id answers 404 for a missing row",
+        "journalEntries: GET :id/history answers 404 for a missing row",
+        "journalEntries: GET export returns csv with a disposition header",
+        "expenses: GET :id answers 404 for a missing row",
+        "expenses: GET :id/history answers 404 for a missing row",
+        "expenses: GET export returns csv with a disposition header",
+        "bankStatements: GET :id answers 404 for a missing row",
+        "bankStatements: GET :id/history answers 404 for a missing row",
+        "bankStatements: GET export returns csv with a disposition header"
+      ],
+      "caseCount": 33,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/:id",
+          "norm": "procurement/purchase-orders/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/:id/history",
+          "norm": "procurement/purchase-orders/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/purchase-orders/export",
+          "norm": "procurement/purchase-orders/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/branches/:id",
+          "norm": "branches/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/branches/:id/history",
+          "norm": "branches/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/branches/export",
+          "norm": "branches/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/services/:id",
+          "norm": "services/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/services/:id/history",
+          "norm": "services/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/services/export",
+          "norm": "services/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/payments/:id",
+          "norm": "payments/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/payments/:id/history",
+          "norm": "payments/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payments/export",
+          "norm": "payments/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/receipts/:id",
+          "norm": "receipts/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/receipts/:id/history",
+          "norm": "receipts/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/receipts/export",
+          "norm": "receipts/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/technicians/:id",
+          "norm": "technicians/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/technicians/:id/history",
+          "norm": "technicians/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians/export",
+          "norm": "technicians/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/segments/:id",
+          "norm": "crm/segments/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/crm/segments/:id/history",
+          "norm": "crm/segments/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/segments/export",
+          "norm": "crm/segments/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/coa/:id",
+          "norm": "accounting/coa/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/coa/:id/history",
+          "norm": "accounting/coa/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/coa/export",
+          "norm": "accounting/coa/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journal-entries/:id",
+          "norm": "accounting/journal-entries/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/journal-entries/:id/history",
+          "norm": "accounting/journal-entries/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/journal-entries/export",
+          "norm": "accounting/journal-entries/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/expenses/:id",
+          "norm": "accounting/expenses/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/accounting/expenses/:id/history",
+          "norm": "accounting/expenses/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/accounting/expenses/export",
+          "norm": "accounting/expenses/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/bank-statements/:id",
+          "norm": "bank-statements/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/bank-statements/:id/history",
+          "norm": "bank-statements/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/bank-statements/export",
+          "norm": "bank-statements/export"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS",
+      "file": "server/tests/proof-collections-10.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "collection proof: insurance-claims",
+        "collection proof: dashboard-widgets",
+        "collection proof: ai/agents",
+        "collection proof: ai/conversations",
+        "collection proof: kb/dtc",
+        "collection proof: kb/procedures",
+        "collection proof: diagnostics/findings"
+      ],
+      "cases": [
+        "insuranceClaims: GET :id answers 404 for a missing row",
+        "insuranceClaims: GET :id/history answers 404 for a missing row",
+        "insuranceClaims: GET export returns csv with a disposition header",
+        "dashboardWidgets: GET :id answers 404 for a missing row",
+        "dashboardWidgets: GET :id/history answers 404 for a missing row",
+        "dashboardWidgets: GET export returns csv with a disposition header",
+        "aiAgents: GET :id answers 404 for a missing row",
+        "aiAgents: GET :id/history answers 404 for a missing row",
+        "aiAgents: GET export returns csv with a disposition header",
+        "conversations: GET :id answers 404 for a missing row",
+        "conversations: GET :id/history answers 404 for a missing row",
+        "conversations: GET export returns csv with a disposition header",
+        "dtcCodes: GET :id answers 404 for a missing row",
+        "dtcCodes: GET :id/history answers 404 for a missing row",
+        "dtcCodes: GET export returns csv with a disposition header",
+        "kbProcedures: GET :id answers 404 for a missing row",
+        "kbProcedures: GET :id/history answers 404 for a missing row",
+        "kbProcedures: GET export returns csv with a disposition header",
+        "diagFindings: GET :id answers 404 for a missing row",
+        "diagFindings: GET :id/history answers 404 for a missing row",
+        "diagFindings: GET export returns csv with a disposition header"
+      ],
+      "caseCount": 21,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/training/courses",
+          "norm": "training/courses"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/training/courses/:id",
+          "norm": "training/courses/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims/:id",
+          "norm": "insurance-claims/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/insurance-claims/:id/history",
+          "norm": "insurance-claims/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/insurance-claims/export",
+          "norm": "insurance-claims/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/dashboard-widgets/:id",
+          "norm": "dashboard-widgets/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/dashboard-widgets/:id/history",
+          "norm": "dashboard-widgets/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/dashboard-widgets/export",
+          "norm": "dashboard-widgets/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/ai/agents/:id",
+          "norm": "ai/agents/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/ai/agents/:id/history",
+          "norm": "ai/agents/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/ai/agents/export",
+          "norm": "ai/agents/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/ai/conversations/:id",
+          "norm": "ai/conversations/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/ai/conversations/:id/history",
+          "norm": "ai/conversations/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/ai/conversations/export",
+          "norm": "ai/conversations/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/kb/dtc/:id",
+          "norm": "kb/dtc/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/kb/dtc/:id/history",
+          "norm": "kb/dtc/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/kb/dtc/export",
+          "norm": "kb/dtc/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/kb/procedures/:id",
+          "norm": "kb/procedures/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/kb/procedures/:id/history",
+          "norm": "kb/procedures/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/kb/procedures/export",
+          "norm": "kb/procedures/export"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/findings/:id",
+          "norm": "diagnostics/findings/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/diagnostics/findings/:id/history",
+          "norm": "diagnostics/findings/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/diagnostics/findings/export",
+          "norm": "diagnostics/findings/export"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-PUBLIC-LEADS-SCOPE-TEST-TS",

@@ -32,6 +32,8 @@ export const P = {
   findings: join(ROOT, 'project-control', 'FINDINGS.json'),
   testStatus: join(ROOT, 'project-control', 'TEST_STATUS.json'),
   dependencies: join(ROOT, 'project-control', 'DEPENDENCIES.json'),
+  sprints: join(ROOT, 'project-control', 'tracker', 'SPRINTS.json'),
+  requirementsBaseline: join(ROOT, 'project-control', 'REQUIREMENTS_BASELINE.json'),
   ownership: join(ROOT, 'project-control', 'OWNERSHIP.json'),
   appScreens: join(ROOT, 'app', 'src', 'screens'),
   appE2e: join(ROOT, 'app', 'e2e'),

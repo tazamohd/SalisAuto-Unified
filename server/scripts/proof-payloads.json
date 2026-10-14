@@ -1,0 +1,86 @@
+{
+  "customers": {
+    "expr": "{ name: 'Proof-001', phone: '+966500000001', type: \"individual\" }"
+  },
+  "vehicles": {
+    "expr": "{ plate: 'ABC 1234', makeModel: 'Proof-002', mileageKm: 0, status: \"active\" }"
+  },
+  "fleets": {
+    "expr": "{ name: 'Proof-003', contractStatus: \"active\" }"
+  },
+  "jobs": {
+    "expr": "{ customerName: 'Proof-004', vehicleLabel: 'Proof-005', service: \"maintenance\", status: \"pending\", stage: \"checkin\", priority: \"medium\" }"
+  },
+  "appointments": {
+    "expr": "{ scheduledDate: '2026-09-30', timeLabel: '9:00 AM', startMinute: 0, durationMins: 5, customerName: 'Proof-006', vehicleLabel: 'Proof-007', plate: 'ABC 1234', serviceLabel: 'Proof-008', bay: 'B1', status: \"awaiting\" }"
+  },
+  "parts": {
+    "expr": "{ name: 'Proof-009', sku: 'Proof-010', priceHalalas: 0, reorderLevel: 0, backorderable: false, openingStock: 0 }"
+  },
+  "warehouseZones": {
+    "expr": "{ name: 'Proof-011' }"
+  },
+  "departments": {
+    "expr": "{ name: 'Proof-012', headcount: 0 }"
+  },
+  "leads": {
+    "expr": "{ name: 'Proof-013', valueHalalas: 0, stage: \"new\" }"
+  },
+  "opportunities": {
+    "expr": "{ name: 'Proof-014', valueHalalas: 0, stage: 'Proof-015' }"
+  },
+  "campaigns": {
+    "expr": "{ name: 'Proof-016', type: \"email\", status: \"draft\", budgetHalalas: 0 }"
+  },
+  "crmTasks": {
+    "expr": "{ title: 'Proof-017', priority: \"medium\", status: \"todo\" }"
+  },
+  "feedback": {
+    "expr": "{ rating: 1 }"
+  },
+  "savedReports": {
+    "expr": "{ name: 'Proof-018' }"
+  },
+  "equipmentWarranties": {
+    "expr": "{ itemName: 'Proof-019', provider: 'Proof-020', startDate: '2026-09-30', endDate: '2026-09-30' }"
+  },
+  "notifications": {
+    "expr": "{ title: 'Proof-021', message: 'Proof-022' }"
+  },
+  "partsNetworkMembers": {
+    "expr": "{ name: 'Proof-023' }"
+  },
+  "partsNetworkRequests": {
+    "expr": "{ partName: 'Proof-024' }"
+  },
+  "partsNetworkQuotations": {
+    "expr": "{ requestId: \"__REQUEST_ID__\", memberName: 'Proof-025', unitPriceHalalas: 0 }"
+  },
+  "partsNetworkOrders": {
+    "expr": "{ memberName: 'Proof-026', partName: 'Proof-027' }"
+  },
+  "employees": {
+    "expr": "{ name: 'Proof-028', salaryHalalas: 0 }"
+  },
+  "payrollRuns": {
+    "expr": "{ period: '2026-09' }"
+  },
+  "payrollLines": {
+    "expr": "{ payrollRunId: \"__PAYROLL_RUN_ID__\", employeeId: \"__EMPLOYEE_ID__\", grossHalalas: 0 }"
+  },
+  "timesheets": {
+    "expr": "{ employeeId: \"__EMPLOYEE_ID__\", workDate: '2026-09-30', minutes: 0 }"
+  },
+  "leaveRequests": {
+    "expr": "{ employeeId: \"__EMPLOYEE_ID__\", type: \"annual\", startDate: '2026-09-30', endDate: '2026-09-30', days: 1 }"
+  },
+  "trainingCourses": {
+    "expr": "{ title: 'Proof-029' }"
+  },
+  "trainingEnrolments": {
+    "expr": "{ courseCode: \"__COURSE_CODE__\", employeeId: \"__EMPLOYEE_ID__\" }"
+  },
+  "suppliers": {
+    "expr": "{ name: 'Proof-030' }"
+  }
+}
