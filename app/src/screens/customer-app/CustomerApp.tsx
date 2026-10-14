@@ -5,6 +5,7 @@ import {
   AppListRow,
   AppSection,
 } from '@/components/shell/CustomerAppShell'
+import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -132,7 +133,7 @@ export function CustomerAppHome() {
           onClick={() => navigate('/customer-app/garage')}
           trailing={
             vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-blue-bright)">
+              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
                 {t('In Service')}
               </Badge>
             ) : null
@@ -170,7 +171,7 @@ export function CustomerAppGarage() {
               </p>
             </div>
             {vehicle.status === 'service' ? (
-              <Badge background="var(--tint-bright)" color="var(--salis-blue-bright)">
+              <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">
                 {t('In Service')}
               </Badge>
             ) : null}
@@ -314,177 +315,27 @@ export function CustomerAppServiceTracking() {
   )
 }
 
-// ── Wallet ──────────────────────────────────────────────────────────────────
-/** No wallet exists behind this screen — no stored balance, top-up or
- *  transaction ledger table anywhere in the schema or `API_REGISTRY.json`.
- *  The previous version rendered three invented transactions and summed them
- *  into a "balance" that was never anything but arithmetic on fixture rows.
- *  Honest state until a real customer-wallet capability is built: a balance
- *  column plus a transaction/ledger table and a top-up endpoint. */
-export function CustomerAppWallet() {
-  const { t } = usePreferences()
-  return (
-    <>
-      <AppSection title={t('Wallet')} />
-      <EmptyState
-        icon="Wallet"
-        title={t('Wallet not available yet')}
-        description={t(
-          'This system has no customer wallet, balance or top-up ledger yet — nothing here is real, so nothing is shown in its place.'
-        )}
-      />
-    </>
-  )
-}
+// ── Wallet · Orders · Marketplace · Notifications · Insurance ────────────────
+// Graduated to their own files in BLK-013 (pack AH1) and the NS7 portal slice,
+// each on a real source: `CustomerAppWallet.tsx`, `CustomerAppOrders.tsx`,
+// `CustomerAppMarketplace.tsx`, `CustomerAppNotifications.tsx` and
+// `CustomerAppInsurance.tsx`.
 
-// ── Orders ──────────────────────────────────────────────────────────────────
-/** No parts/e-commerce order exists behind this screen either — `parts` is
- *  workshop inventory, not a customer-facing product catalog, and no
- *  collection or route anywhere carries a customer purchase, a cart or a
- *  shipment status. The previous version's three orders were invented in
- *  full. Honest state until a real order capability (catalog, cart, checkout,
- *  fulfilment) exists — see `CustomerAppMarketplace`, the same gap. */
-export function CustomerAppOrders() {
-  const { t } = usePreferences()
-  return (
-    <>
-      <AppSection title={t('My Orders')} />
-      <EmptyState
-        icon="Package"
-        title={t('Order history not available yet')}
-        description={t(
-          'This system has no parts or product order record on the backend — no catalog, cart or purchase history exists yet.'
-        )}
-      />
-    </>
-  )
-}
-
-// ── Marketplace ─────────────────────────────────────────────────────────────
-/** No parts/services storefront exists behind this screen. `parts` (workshop
- *  inventory) has no price-to-customer, catalog or cart concept, and
- *  `API_REGISTRY.json` has no marketplace/product route — the same "no
- *  backend concept yet" gap `SOURCE_RECONCILIATION.md` records for the
- *  parts-network screens. The previous version's four products and category
- *  chips were invented in full. Honest state until a real catalog, cart and
- *  checkout capability exists. */
-export function CustomerAppMarketplace() {
-  const { t } = usePreferences()
-  return (
-    <>
-      <AppSection title={t('Marketplace')} />
-      <EmptyState
-        icon="ShoppingBag"
-        title={t('Marketplace not available yet')}
-        description={t(
-          'This system has no parts or services product catalog, cart or checkout on the backend yet.'
-        )}
-      />
-    </>
-  )
-}
-
-// ── Notifications ───────────────────────────────────────────────────────────
-/** Still the honest state, but for a narrower reason than it used to be. A
- *  `notifications` collection now exists (BLK-004, `drizzle/0023`) and
- *  `admin/NotificationCenter.tsx` and `notifications/NotificationsList.tsx`
- *  both read it — so the old comment here ("no `notifications` collection")
- *  is no longer the truth. What is missing is an **audience**: every row on
- *  that table is a shop-operational alert filed for staff (a job moving
- *  stage, an appointment awaiting confirmation, an overdue invoice, a part
- *  below its reorder level), the collection is gated on the `dashboard`
- *  module, which grants `customer` nothing, and `drizzle/0014`'s `r_self`
- *  policy denies the `self` scope outright on this table. Nothing on the row
- *  says who it is addressed to, so there is no predicate a customer-scoped
- *  read could narrow by.
+// ── Loans ───────────────────────────────────────────────────────────────────
+/** Real endpoint: `GET /api/v1/loan-contracts`. Row scope is meant to be the
+ *  server's, the same way `CustomerAppVehicles` reads `vehicles` — never
+ *  trimmed by identity in the browser.
  *
- *  Wiring this screen to that collection would therefore mean either handing
- *  the customer role a `dashboard` grant or trimming staff rows off in the
- *  browser — the first a real leak of internal operations to customers, the
- *  second a leak with a filter drawn over it. A customer feed needs a
- *  recipient concept on the table (and an RLS predicate that enforces it),
- *  plus something that actually files customer-addressed notifications;
- *  neither exists. The previous version's three notifications were invented
- *  in full, so this stays the honest state until that audience model lands. */
-export function CustomerAppNotifications() {
-  const { t } = usePreferences()
-  return (
-    <>
-      <AppSection title={t('Notifications')} />
-      <EmptyState
-        icon="Bell"
-        title={t('Notifications not available yet')}
-        description={t(
-          'The workshop notification feed is staff-only, and no customer-addressed notifications exist on the backend yet.'
-        )}
-      />
-    </>
-  )
-}
-
-// ── Insurance / loans ───────────────────────────────────────────────────────
-/** Real endpoints: `GET /api/v1/insurance-policies`, `GET
- *  /api/v1/loan-contracts`. Row scope is meant to be the server's, the same
- *  way `CustomerAppVehicles` reads `vehicles` — never trimmed by identity in
- *  the browser.
- *
- *  **That scoping does not exist yet for these two.** Both collections are
- *  gated on the `accounting` RBAC module (F-034: "no real insurance or loans
- *  module in the RBAC matrix"), and `accounting` has no `customer` entry in
- *  `PERMS` at all — unlike `vehicles`/`appointments`/`invoices`/`jobs`/
- *  `estimates`, which `rbac.ts`'s `PORTAL_SURFACE` comment names as exactly
- *  what the customer portal is scoped to read. A customer-role session hits
- *  a 403 here today, which is why `ErrorState` (not a fabricated policy) is
- *  what a real customer sees until the matrix carries a module — or a
- *  `customerId`-scoped grant — for these two. No `customerId` is filtered
- *  client-side either: `SessionUser` carries no customer-record id to filter
- *  by, and row scoping belongs on the server, not invented here. */
-export function CustomerAppInsurance() {
-  const { t } = usePreferences()
-  const { data: policies = [], isLoading, isError, error, refetch } = useCollection('insurancePolicies')
-
-  if (isLoading) return <Loading label="Loading..." />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
-
-  if (policies.length === 0) {
-    return (
-      <>
-        <AppSection title={t('Insurance')} />
-        <EmptyState
-          icon="Shield"
-          title={t('No active policy')}
-          description={t('Insurance cover for your vehicles appears here once a policy is on file.')}
-        />
-      </>
-    )
-  }
-
-  const policy = policies.find((p) => p.status === 'active') ?? policies[0]
-
-  return (
-    <>
-      <AppSection title={t('Insurance')} />
-      <AppHeroCard icon="Shield" label={t('Active Policy')} value={policy.insurer}>
-        <p className="mt-1 text-xs opacity-90">
-          {t('Expires')} · {policy.end}
-        </p>
-      </AppHeroCard>
-      <AppListRow icon="Car" title={policy.vehicleLabel} subtitle={policy.policyNumber} />
-      {/* No "Policy Documents" or "File a Claim" row. Both navigated to this
-        * same route, so both did nothing, and neither has a destination to be
-        * pointed at: `insurance` grants `customer` the empty string — no access
-        * at all — and `POST /insurance-claims` requires `insurance:c`, held by
-        * owner, manager and accountant. Filing from here would need the matrix
-        * to carry a customer grant (or a `customerId`-scoped one) first, which
-        * is a permissions decision, not a routing fix. No document store or
-        * download endpoint exists for a policy either. */}
-      <AppNote>
-        {t('Claims are filed by the workshop or your insurer, not from this app. Policy documents are not held here.')}
-      </AppNote>
-    </>
-  )
-}
-
+ *  **That scoping does not exist yet.** The collection is gated on the
+ *  `accounting` RBAC module, which has no `customer` entry in `PERMS` at all —
+ *  unlike `vehicles`/`appointments`/`invoices`/`jobs`/`estimates`, which
+ *  `rbac.ts`'s `PORTAL_SURFACE` comment names as exactly what the customer
+ *  portal is scoped to read. A customer-role session hits a 403 here today,
+ *  which is why `ErrorState` (not a fabricated contract) is what a real
+ *  customer sees until the matrix carries a module — or a `customerId`-scoped
+ *  grant — for loans. No `customerId` is filtered client-side either:
+ *  `SessionUser` carries no customer-record id to filter by, and row scoping
+ *  belongs on the server, not invented here. */
 export function CustomerAppLoans() {
   const { t } = usePreferences()
   const { data: contracts = [], isLoading, isError, error, refetch } = useCollection('loanContracts')
@@ -568,6 +419,10 @@ export function CustomerAppProfile() {
           navigate('/login', { replace: true })
         }}
       />
+
+      <div className="mt-4">
+        <DeleteAccountSection compact />
+      </div>
     </>
   )
 }

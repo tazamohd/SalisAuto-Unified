@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-05",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 31,
-    "guards": 17,
-    "calculations": 1,
-    "constants": 2
+    "rules": 56,
+    "guards": 21,
+    "calculations": 2,
+    "constants": 4
   },
   "rules": [
     {
@@ -64,6 +64,19 @@
       "value": "SOD",
       "enforcedIn": "packages/contract/src/rules/approvals.ts",
       "evidence": "packages/contract/src/rules/approvals.ts"
+    },
+    {
+      "id": "BR-HR-checkShiftFree",
+      "name": "checkShiftFree",
+      "domain": "hr",
+      "kind": "GUARD",
+      "statement": "Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape.",
+      "section": null,
+      "messages": [
+        "${employeeName} already has a shift from ${hhmm(other.startMinute)} to ${hhmm(other.endMinute)} on ${other.workDate}."
+      ],
+      "enforcedIn": "packages/contract/src/rules/hr.ts",
+      "evidence": "packages/contract/src/rules/hr.ts"
     },
     {
       "id": "BR-HR-payrollLineNetHalalas",
@@ -154,19 +167,6 @@
       "evidence": "packages/contract/src/rules/inventory.ts"
     },
     {
-      "id": "BR-LIFECYCLES-checkLifecycleTransition",
-      "name": "checkLifecycleTransition",
-      "domain": "lifecycles",
-      "kind": "GUARD",
-      "statement": "The declared table governs. A move it does not list — including a move out of a terminal state — is refused; a write that leaves the status unchanged is a no-op, not a transition, and is allowed.",
-      "section": null,
-      "messages": [
-        "${lifecycle.field}: a move from ${from} to ${to} is not declared."
-      ],
-      "enforcedIn": "packages/contract/src/rules/lifecycles.ts",
-      "evidence": "packages/contract/src/rules/lifecycles.ts"
-    },
-    {
       "id": "BR-LOANS-amortisedInstalmentHalalas",
       "name": "amortisedInstalmentHalalas",
       "domain": "loans",
@@ -200,6 +200,32 @@
       "evidence": "packages/contract/src/rules/loans.ts"
     },
     {
+      "id": "BR-MONEY-applyCreditToInvoice",
+      "name": "applyCreditToInvoice",
+      "domain": "money",
+      "kind": "HELPER",
+      "statement": "How an issued credit note settles against its invoice. The credit first reduces what the customer still owes; whatever exceeds that was already paid and becomes a refund the workshop owes back: outstanding = total − paid − creditApplied (before this note) applied = min(creditTotal, outstanding) refundable = creditTotal − applied The invoice's next status: - credited, when the issued credits now equal the total and the invoice is unpaid, partial or overdue — it has been reversed in full; - else paid, when nothing is outstanding any more (payments and credit together settle it) and it was not already paid; - else unchanged. A partial credit on an open invoice lowers its balance and leaves its status. A paid invoice stays paid however much of it is credited — paid is final, and its credit is entirely refundable.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-MONEY-checkCreditQuantity",
+      "name": "checkCreditQuantity",
+      "domain": "money",
+      "kind": "GUARD",
+      "statement": "A requested credit quantity against one invoice line: positive, and at most what is left after the credit notes already issued. Compared in integer thousandths, so `0.1 + 0.2` is never \"more than 0.3\". The failure names `lines.<index>.qty`, the field in the request body.",
+      "section": "§Money, as pure functions",
+      "messages": [
+        "A credited quantity must be greater than zero.",
+        "${what} has already been credited in full.",
+        "${what} has ${milliToText(remaining)} left to credit; ${milliToText(requested)} was requested."
+      ],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
       "id": "BR-MONEY-checkJournalBalanced",
       "name": "checkJournalBalanced",
       "domain": "money",
@@ -222,9 +248,9 @@
       "section": "§Money, as pure functions",
       "messages": [
         "A cancelled invoice cannot take a payment.",
+        "A fully credited invoice cannot take a payment.",
         "An invoice must be issued before it can take a payment.",
-        "A payment must be greater than zero.",
-        "A payment cannot exceed the outstanding balance."
+        "This invoice is awaiting ZATCA clearance and cannot take a payment until it is cleared."
       ],
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"
@@ -234,7 +260,7 @@
       "name": "checkRefund",
       "domain": "money",
       "kind": "GUARD",
-      "statement": "`Refund ≤ amount collected`.",
+      "statement": "`Refund ≤ amount collected`. Called by `POST /credit-notes/:id/refund` with the invoice's payments net of refunds already made; the route renames the field to its own body field, `amountHalalas`.",
       "section": "§Money, as pure functions",
       "messages": [
         "A refund cannot exceed the amount collected."
@@ -243,11 +269,44 @@
       "evidence": "packages/contract/src/rules/money.ts"
     },
     {
+      "id": "BR-MONEY-computeCreditNoteTotals",
+      "name": "computeCreditNoteTotals",
+      "domain": "money",
+      "kind": "CALCULATION",
+      "statement": "One credit note's amounts: `creditedTotals(after) − creditedTotals(before)`, component by component, where `before` is what the invoice's issued credit notes have already credited and `after` is that plus this note. Why differencing and not pricing the note on its own. Each note rounded on its own (its own 15 %, its own discount share) drifts by up to a halala per note, so a run of partial credits could sum to more than the invoice — and a per-line quantity cap does not bound money. Differencing telescopes: the notes always sum to `creditedTotals(everything credited so far)`, which is bounded by the header and equals it once everything is credited. Every delta is ≥ 0 by the monotonicity stated on `creditedTotals`. Worked example: lines 3 × 3333 and 1 × 1001, discount 500 (header 11000 / 500 / 1575 / 12075). Crediting 1 × L1, then 2 × L1, then L2 gives totals of 3658, 7318 and 1099 — 12075 exactly.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
       "id": "BR-MONEY-computeInvoiceTotals",
       "name": "computeInvoiceTotals",
       "domain": "money",
       "kind": "CALCULATION",
-      "statement": "`total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas.",
+      "statement": "`total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. The arithmetic is exact: each line contributes `qty in thousandths × unit price in halalas` as a BigInt count of milli-halalas, and the sum is divided by 1000 once, half-up. The float version this replaced summed `0.7 × 45` three times to 94.4999… and rounded to 94; the exact sum is 94.5, which rounds to 95. BigInt because `100,000 × 1000 × price` passes 2^53 long before any single total does.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-MONEY-creditedTotals",
+      "name": "creditedTotals",
+      "domain": "money",
+      "kind": "HELPER",
+      "statement": "The credited amounts for CUMULATIVE credited quantities against one invoice header — \"if these quantities of the invoice's lines had been credited in total, how much subtotal, discount, VAT and total is that?\". Every component is derived from the invoice's own stored figures, never recomputed at the VAT rate: the VAT reversed is a proportional share of the VAT actually charged, and the discount a proportional share of the discount actually given. With S, D, Tx the invoice subtotal, discount and tax and N = S − D its net: s = Σ(qtyMilli × price) / 1000, half-up once (as computeInvoiceTotals) d = D × s / S, half-up (0 when S = 0) n = s − d t = Tx × n / N, half-up (0 when N = 0) total = n + t Bounds. `credited` holds quantities of the invoice's own lines at its own prices, so when every line is credited in full s = S exactly (the route refuses an invoice whose lines do not reconcile with its header), which gives d = D, n = N and t = Tx: the header, to the halala. For s < S each component is at most the header's. Monotonicity. d rises by at most 1 for each halala of s because D ≤ S, so n = s − d never falls as s rises; t is a non-decreasing function of n. So every component is non-decreasing in the credited quantities.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-MONEY-lineAmountHalalas",
+      "name": "lineAmountHalalas",
+      "domain": "money",
+      "kind": "HELPER",
+      "statement": "One line's value in halalas — `qty × unit price`, exact, rounded half-up once. For displaying a line or valuing a single line on its own; an invoice subtotal is NOT the sum of these (see `computeInvoiceTotals`).",
       "section": "§Money, as pure functions",
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/money.ts",
@@ -265,11 +324,22 @@
       "evidence": "packages/contract/src/rules/money.ts"
     },
     {
+      "id": "BR-MONEY-quantityToMilli",
+      "name": "quantityToMilli",
+      "domain": "money",
+      "kind": "HELPER",
+      "statement": "A line quantity as an integer count of thousandths. Quantities are exact to three decimals (`lineQuantity`, `numeric(12,3)`), so this is a lossless change of unit for every stored value; it also removes the float noise a decimal quantity carries in IEEE-754 (`0.7` → `700`, not `699.999…`). A finer input is rounded to the thousandth here — the boundary schema has already refused one, so that only happens for a caller that skipped it.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
       "id": "BR-MONEY-roundHalfUp",
       "name": "roundHalfUp",
       "domain": "money",
       "kind": "HELPER",
-      "statement": "Half-up rounding at the last halala, applied once — never per line.",
+      "statement": "Half-up rounding at the last halala, applied once — never per line. (The invoice subtotal itself is rounded in integer arithmetic by `divHalfUp` below, with the same away-from-zero rule; this float form remains for the loan schedule and other callers whose inputs are already fractional.)",
       "section": "§Money, as pure functions",
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/money.ts",
@@ -285,6 +355,78 @@
       "value": "1500",
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-PAYABLES-apAgingBucket",
+      "name": "apAgingBucket",
+      "domain": "payables",
+      "kind": "HELPER",
+      "statement": "The aging bucket of a bill due on `dueDate`, as of `asOf`. Days past due is `asOf − dueDate`. Zero or fewer (not yet due, or due today) is `current`; then 1–30, 31–60, 61–90, and over 90. The server's summary computes the same CASE in SQL (`routes/payables.ts`), and `server/tests/supplier-bills.test.ts` holds the two to the same fixtures.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/payables.ts",
+      "evidence": "packages/contract/src/rules/payables.ts"
+    },
+    {
+      "id": "BR-PAYABLES-checkBillPaidOn",
+      "name": "checkBillPaidOn",
+      "domain": "payables",
+      "kind": "GUARD",
+      "statement": "A payment's date lies between the bill's own date and today, both inclusive. Before `billDate` there was nothing to pay: the supplier's tax invoice did not exist, and the ledger would carry a Dr 2000 settling a payable that was only credited later. After `today` it is a payment not yet made, and the entry would sit in a period nobody has reached. All three are plain `YYYY-MM-DD` calendar dates, so the string comparison is the date comparison. No clock here: the caller passes `today` — the server its Riyadh calendar date (`riyadhToday` in `routes/payables.ts`), the screen the same. The field is the route's own body field, `paidOn`.",
+      "section": null,
+      "messages": [
+        "A payment cannot be dated before the bill date (${args.billDate}).",
+        "A payment cannot be dated in the future (today is ${args.today})."
+      ],
+      "enforcedIn": "packages/contract/src/rules/payables.ts",
+      "evidence": "packages/contract/src/rules/payables.ts"
+    },
+    {
+      "id": "BR-PAYABLES-checkBillPayment",
+      "name": "checkBillPayment",
+      "domain": "payables",
+      "kind": "GUARD",
+      "statement": "A payment against a bill may not exceed what is still owed on it, and must move something. The field is the route's own body field, `amountHalalas`.",
+      "section": null,
+      "messages": [
+        "A payment must be greater than zero.",
+        "This bill has ${formatSar(remaining)} left to pay; ${formatSar(args.amountHalalas)} was requested."
+      ],
+      "enforcedIn": "packages/contract/src/rules/payables.ts",
+      "evidence": "packages/contract/src/rules/payables.ts"
+    },
+    {
+      "id": "BR-PREDICTIVE-marginBps",
+      "name": "marginBps",
+      "domain": "predictive",
+      "kind": "HELPER",
+      "statement": "Gross margin on the sell price, `(price − cost) / price`, in basis points rounded toward zero. `null` when either figure is missing or the price is not positive — a margin on a zero price is not a number.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/predictive.ts",
+      "evidence": "packages/contract/src/rules/predictive.ts"
+    },
+    {
+      "id": "BR-PREDICTIVE-marginSuggestion",
+      "name": "marginSuggestion",
+      "domain": "predictive",
+      "kind": "HELPER",
+      "statement": "Where a part's margin sits against the organization's target band, and the price that would bring it to the nearest edge. A suggestion only — nothing here changes a price. `null` when the margin cannot be computed or the band is inverted.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/predictive.ts",
+      "evidence": "packages/contract/src/rules/predictive.ts"
+    },
+    {
+      "id": "BR-PREDICTIVE-priceForMarginBps",
+      "name": "priceForMarginBps",
+      "domain": "predictive",
+      "kind": "HELPER",
+      "statement": "The lowest whole-halala sell price that earns at least `targetBps` gross margin on `costHalalas`. `null` for a target of 100 % or more, which no finite price reaches.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/predictive.ts",
+      "evidence": "packages/contract/src/rules/predictive.ts"
     },
     {
       "id": "BR-PROCUREMENT-checkPurchaseOrderApprovable",
@@ -337,6 +479,151 @@
       "evidence": "packages/contract/src/rules/procurement.ts"
     },
     {
+      "id": "BR-TIME-CLOCK-addDays",
+      "name": "addDays",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "`isoDate` moved by `days` (may be negative).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-daysInclusive",
+      "name": "daysInclusive",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "Inclusive day count of `[from, to]`; 1 for a single day.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-isLate",
+      "name": "isLate",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "Was the first clock-in of a day late? `null` when the org has not set a shift start — \"not tracked\", which a screen must not show as \"on time\".",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-MAX_CORRECTED_SHIFT_MINUTES",
+      "name": "MAX_CORRECTED_SHIFT_MINUTES",
+      "domain": "time-clock",
+      "kind": "CONSTANT",
+      "statement": "A sanity cap on a manager correction: a corrected shift longer than a day is a typing mistake (a wrong date), not a shift.",
+      "section": null,
+      "value": "1440",
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-needsCorrection",
+      "name": "needsCorrection",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "An open shift older than the policy's maximum needs a manager to correct it. It is flagged, never auto-closed: closing it would invent a clock-out time.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-overtimeMinutes",
+      "name": "overtimeMinutes",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "Minutes worked beyond the standard day, or `null` when no standard day is configured — never a `0` that reads as a measurement.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-TIME_CLOCK_POLICY_DEFAULTS",
+      "name": "TIME_CLOCK_POLICY_DEFAULTS",
+      "domain": "time-clock",
+      "kind": "CONSTANT",
+      "statement": "The policy an org gets before it configures one. Lateness and overtime are `null` here on purpose: neither is computed until the org says what a shift start or a standard day is. Asia/Riyadh with a Sunday week start is the KSA working week; both are org-configurable.",
+      "section": null,
+      "value": "{",
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-weekStartOf",
+      "name": "weekStartOf",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "The first day of the week `isoDate` falls in, for a week starting on `weekStartsOn` (0 = Sunday … 6 = Saturday). Calendar arithmetic on the date alone, in UTC, so no time zone can move it.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-workedMinutes",
+      "name": "workedMinutes",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "Worked minutes of one closed shift: whole minutes between the punches, less the break unless breaks are paid. Never negative.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TRANSITIONS-allowedTransitions",
+      "name": "allowedTransitions",
+      "domain": "transitions",
+      "kind": "HELPER",
+      "statement": "The states `from` may move to; empty for a terminal or unknown state.",
+      "section": "§Workshop, §Money, §Procurement, §HR",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/transitions.ts",
+      "evidence": "packages/contract/src/rules/transitions.ts"
+    },
+    {
+      "id": "BR-TRANSITIONS-checkTransition",
+      "name": "checkTransition",
+      "domain": "transitions",
+      "kind": "GUARD",
+      "statement": "The one transition guard. Checks, in order: the target is a known state; the current state is known (a legacy or corrupt row fails closed — nothing may move from a state the table does not recognise); same-state handling; the edit whitelist; the table.",
+      "section": "§Workshop, §Money, §Procurement, §HR",
+      "messages": [
+        "string): RuleFailure => ({"
+      ],
+      "enforcedIn": "packages/contract/src/rules/transitions.ts",
+      "evidence": "packages/contract/src/rules/transitions.ts"
+    },
+    {
+      "id": "BR-TRANSITIONS-isTerminalStatus",
+      "name": "isTerminalStatus",
+      "domain": "transitions",
+      "kind": "HELPER",
+      "statement": "A declared state with no way out.",
+      "section": "§Workshop, §Money, §Procurement, §HR",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/transitions.ts",
+      "evidence": "packages/contract/src/rules/transitions.ts"
+    },
+    {
+      "id": "BR-TRANSITIONS-isTransitionAllowed",
+      "name": "isTransitionAllowed",
+      "domain": "transitions",
+      "kind": "HELPER",
+      "statement": "`true` iff the table lists `to` among `from`'s targets. No same-state allowance: a state never lists itself.",
+      "section": "§Workshop, §Money, §Procurement, §HR",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/transitions.ts",
+      "evidence": "packages/contract/src/rules/transitions.ts"
+    },
+    {
       "id": "BR-WORKSHOP-checkBayFree",
       "name": "checkBayFree",
       "domain": "workshop",
@@ -380,7 +667,7 @@
       "name": "checkStageTransition",
       "domain": "workshop",
       "kind": "GUARD",
-      "statement": "A stage gate cannot be skipped.",
+      "statement": "A stage gate cannot be skipped. The table is consulted through the shared lifecycle framework (`rules/transitions.ts`), but the job keeps its own sentences and its `to` field: `POST /jobs/:id/transition` and the app's workshop screens pin these exact messages, and routing them through `checkTransition` would append \" closed is final.\" to the closed case.",
       "section": "§Workshop",
       "messages": [
         "The job is already at ${to}.",

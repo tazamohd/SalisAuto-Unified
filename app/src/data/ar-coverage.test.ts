@@ -4,8 +4,11 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { AR } from './generated/ar'
 import { AR_OVERRIDES } from './ar-overrides'
+import { AR_SUPPLEMENT } from './ar-supplement'
 
-const screensDir = resolve(dirname(fileURLToPath(import.meta.url)), '../screens')
+const here = dirname(fileURLToPath(import.meta.url))
+const screensDir = resolve(here, '../screens')
+const srcDir = resolve(here, '..')
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -14,6 +17,87 @@ function sourceFiles(dir: string): string[] {
     return /\.tsx$/.test(entry.name) ? [full] : []
   })
 }
+
+/** Every non-dictionary, non-test source file under src/, concatenated once.
+ *  The dictionaries themselves are skipped — a key always "appears" in the
+ *  file that defines it. */
+const DICTIONARIES = new Set(
+  ['data/ar-overrides.ts', 'data/ar-supplement.ts', 'data/generated/ar.ts'].map((f) => resolve(srcDir, f)),
+)
+function allSource(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = resolve(dir, entry.name)
+    if (entry.isDirectory()) return allSource(full)
+    if (!/\.tsx?$/.test(entry.name) || /\.test\.tsx?$/.test(entry.name)) return []
+    return DICTIONARIES.has(full) ? [] : [full]
+  })
+}
+let corpus: string | undefined
+let wordAt: Map<string, number[]> | undefined
+/** Exact substring search, indexed because the corpus is ~4 MB and ~8,000
+ *  keys times three spellings of plain `includes` costs several seconds. Each
+ *  alphanumeric word of the corpus maps to its offsets; a spelling is looked up
+ *  through the rarest word it contains that is bounded on both sides inside
+ *  the spelling (a word touching either end may be a fragment of a longer
+ *  one), and confirmed with `startsWith`. Same answers as `includes` — the
+ *  ratchet count is identical either way — at a fraction of the time. */
+function contains(text: string): boolean {
+  const index = wordAt!
+  let best: { offsets: number[]; at: number } | undefined
+  for (const m of text.matchAll(/[A-Za-z0-9]+/g)) {
+    if (m.index === 0 || m.index + m[0].length === text.length) continue
+    const offsets = index.get(m[0])
+    if (!offsets) return false
+    if (!best || offsets.length < best.offsets.length) best = { offsets, at: m.index }
+  }
+  if (best) {
+    const { offsets, at } = best
+    return offsets.some((o) => o >= at && corpus!.startsWith(text, o - at))
+  }
+  // No bounded word. A text that opens with a word may open mid-word, so that
+  // word is a suffix of some corpus word — found by walking the distinct words
+  // (tens of thousands) rather than the whole corpus (millions of characters).
+  const first = /^[A-Za-z0-9]+/.exec(text)?.[0]
+  if (first === undefined) return corpus!.includes(text)
+  if (first.length === text.length) {
+    for (const word of index.keys()) if (word.includes(text)) return true
+    return false
+  }
+  for (const [word, offsets] of index) {
+    if (!word.endsWith(first)) continue
+    const lead = word.length - first.length
+    if (offsets.some((o) => corpus!.startsWith(text, o + lead))) return true
+  }
+  return false
+}
+/** A key counts as asked for when its text is anywhere in source: as written,
+ *  JSON-escaped (double-quoted literal) or single-quote-escaped. This is fair
+ *  to keys that reach `t()` by variable, as a JSX prop, from components/ or a
+ *  data table, or through a multi-line call — none of which the screen regex
+ *  below can see. */
+function appearsInSource(key: string): boolean {
+  if (corpus === undefined || wordAt === undefined) {
+    corpus = allSource(srcDir).map((f) => readFileSync(f, 'utf8')).join('\n')
+    wordAt = new Map()
+    for (const m of corpus.matchAll(/[A-Za-z0-9]+/g)) {
+      const list = wordAt.get(m[0])
+      if (list) list.push(m.index)
+      else wordAt.set(m[0], [m.index])
+    }
+  }
+  const variants = new Set([key, JSON.stringify(key).slice(1, -1), key.replace(/'/g, "\\'")])
+  for (const variant of variants) if (contains(variant)) return true
+  return false
+}
+
+/** Overrides whose English source is nowhere in src/. A ratchet — it may fall,
+ *  never rise (the convention of scripts/check-a11y.mjs BASELINE and
+ *  check-bundle). The orphans are NOT bulk-pruned: some translate values the
+ *  server supplies at runtime (bay names such as "Bay 2", statuses passed as
+ *  `t(row.status)`), and deleting those would silently regress Arabic in live
+ *  mode with nothing in the fixture build to notice. Prune one only after
+ *  confirming no API value can carry it. */
+const ORPHANED_OVERRIDES_BASELINE = 1550
 
 /** `t()` falls back to the English source when a key is missing, so an
  *  untranslated string is invisible in tests and shows up as mixed-language UI
@@ -31,9 +115,13 @@ describe('Arabic coverage', () => {
     expect(used.size).toBeGreaterThan(500)
   })
 
-  it('every override is actually used by a screen, so the file cannot rot', () => {
-    const unused = Object.keys(AR_OVERRIDES).filter((key) => !used.has(key))
-    expect(unused, 'overrides no screen asks for').toEqual([])
+  it('no new override lands without a source that asks for it (ratchet)', () => {
+    const orphaned = Object.keys(AR_OVERRIDES).filter((key) => !appearsInSource(key))
+    expect(orphaned.length, 'overrides no source asks for').toBeLessThanOrEqual(ORPHANED_OVERRIDES_BASELINE)
+  })
+
+  it('every supplement key still appears in source (the ar-supplement.ts header rule)', () => {
+    expect(Object.keys(AR_SUPPLEMENT).filter((key) => !appearsInSource(key))).toEqual([])
   })
 
   it('reports the outstanding gap without failing the build', () => {

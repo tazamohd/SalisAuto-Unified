@@ -40,8 +40,8 @@ const MONTHS = [
 
 const EVENT_TONE: Record<string, string> = {
   blue: 'bg-tint-blue text-salis-blue',
-  bright: 'bg-salis-bright/[.12] text-salis-bright',
-  orange: 'bg-salis-orange/[.12] text-salis-orange',
+  bright: 'bg-salis-bright/[.12] text-salis-bright-ink',
+  orange: 'bg-salis-orange/[.12] text-salis-orange-ink',
   slate: 'bg-inset text-muted',
 }
 const DOT_TONE: Record<string, string> = {

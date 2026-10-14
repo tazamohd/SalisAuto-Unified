@@ -29,8 +29,8 @@ const DEVICES: ManagedDevice[] = [
 
 const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
   Active: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  Inactive: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-  Lost: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  Inactive: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+  Lost: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
 }
 
 export function MobileDeviceManagement() {
@@ -55,7 +55,7 @@ export function MobileDeviceManagement() {
       header: 'Battery',
       cell: (device) => (
         <div className="flex items-center gap-2">
-          <Icon name={device.battery < 20 ? 'Battery' : 'BatteryCharging'} size={14} className={device.battery < 20 ? 'text-salis-orange' : 'text-salis-blue'} />
+          <Icon name={device.battery < 20 ? 'Battery' : 'BatteryCharging'} size={14} className={device.battery < 20 ? 'text-salis-orange-ink' : 'text-salis-blue'} />
           <span className="text-body">{device.battery}%</span>
         </div>
       ),

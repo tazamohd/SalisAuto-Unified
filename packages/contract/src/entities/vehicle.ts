@@ -1,27 +1,36 @@
 /** Vehicles. VIN is unique per tenant (`DATA_MODEL.md` §VEHICLES). */
 import { z } from 'zod'
 import { nonEmpty, plate, ulid, vin } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { appRow } from './common'
+import { vehicleYear } from './jobCard'
 
 export const vehicleStatus = z.enum(['active', 'service', 'inactive'])
 export type VehicleStatus = z.infer<typeof vehicleStatus>
 
-/** The vehicle's operational lifecycle. `service` is a round trip (the car
- *  comes back to the floor); `inactive` is the ledger's way of retiring a
- *  vehicle that is still someone's property, and is reversible — a sold-then-
- *  returned or mistakenly retired vehicle comes back. Nothing here says
- *  anything about a job card: work in the workshop is the stage machine's
- *  business, not the directory's. */
-export const VEHICLE_STATUS_TRANSITIONS: TransitionTable<VehicleStatus> = {
+/** The vehicle lifecycle (enforced by `checkTransition('vehicle', …)`).
+ *
+ *  A directory status: a car is on the road, in for service, or no longer
+ *  serviced here, and any may become any other. The table is declared so a
+ *  status it does not recognise fails closed. */
+export const VEHICLE_STATUS_TRANSITIONS: Readonly<Record<VehicleStatus, readonly VehicleStatus[]>> = {
   active: ['service', 'inactive'],
   service: ['active', 'inactive'],
-  inactive: ['active'],
+  inactive: ['active', 'service'],
 }
 
 export const vehicleCreate = z.object({
   plate,
   /** `"Toyota Camry 2022"` as the design carries it. */
   makeModel: nonEmpty.max(120),
+  /** The label's parts (0052; see `jobCard.ts`). A vehicle is where the
+   *  brand, series, model and year properly live; the job card and the
+   *  appointment carry copies of them. */
+  vehicleBrand: nonEmpty.max(60).optional(),
+  /* `nullable` so an edit can clear a part: a PATCH is JSON and drops
+   *  `undefined`, so `null` is the only "no series any more" on the wire. */
+  vehicleSeries: z.string().trim().max(80).nullable().optional(),
+  vehicleModel: z.string().trim().max(60).nullable().optional(),
+  vehicleYear: vehicleYear.optional(),
   customerId: ulid.optional(),
   /** Denormalised owner name, kept when no customer record exists yet. */
   ownerName: nonEmpty.max(160).optional(),
@@ -46,6 +55,10 @@ export const vehicleRow = appRow({
   mileageKm: z.number().int().min(0),
   vin: z.string().nullable(),
   customerId: ulid.nullable(),
+  vehicleBrand: z.string().nullable(),
+  vehicleSeries: z.string().nullable(),
+  vehicleModel: z.string().nullable(),
+  vehicleYear: z.number().int().nullable(),
 })
 
 export type VehicleRow = z.infer<typeof vehicleRow>

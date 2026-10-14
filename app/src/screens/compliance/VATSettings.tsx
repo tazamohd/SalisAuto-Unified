@@ -8,7 +8,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { isLive, organizationApi, type OrgTaxProfile } from '@/data/repository'
+import { isLive, organizationApi, type OrgTaxProfile, type TaxReturn } from '@/data/repository'
 import { AggregateGapNotice, ServerTotalsNote } from '@/screens/accounting/ReportControls'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
 import { useTaxReturn } from '@/screens/accounting/useFinanceReports'
@@ -47,11 +47,14 @@ import { NoteLine, ORG_TAX_PROFILE_KEY, RecordedValue, TaxRow, percentOfBps } fr
  *
  *  **The summary was invented tax totals.** Output VAT over a period is an
  *  aggregate the server computes in SQL over the whole tenant scope, so it comes
- *  from `GET /accounting/tax/return`. Input VAT arrives `inputVatModelled:false`
- *  — expense-side VAT is not tracked anywhere — so **no net VAT is shown at
- *  all**, the same refusal `finance/TaxManagement` makes: a net that subtracts
- *  an input VAT of nothing reads as reconciled when it is simply not modelled.
- *  `netVat: 125200` was exactly that figure, invented.
+ *  from `GET /accounting/tax/return`. `netVat: 125200` was invented. Input VAT
+ *  is now recorded (Batch 4 pack S): the return sums the VAT on posted supplier
+ *  bills by bill date and reports `inputVatStatus: 'recorded'`, and then this
+ *  screen shows that figure and the net payable the server computed from it.
+ *  Against a server that still reports input VAT as not recorded, the card
+ *  keeps saying **Not modelled** and **no net VAT is shown at all**, the same
+ *  refusal `finance/TaxManagement` makes: a net that subtracts an input VAT of
+ *  nothing reads as reconciled when it is simply not modelled.
  *
  *  ── Declared GAPs ────────────────────────────────────────────────────────
  *
@@ -60,7 +63,8 @@ import { NoteLine, ORG_TAX_PROFILE_KEY, RecordedValue, TaxRow, percentOfBps } fr
  *  screen now says the filing calendar is not tracked rather than naming a date
  *  someone might file by.
  *
- *  **Input VAT**, as above — not modelled, so no net payable.
+ *  **Input VAT** from expenses recorded without a supplier bill: those carry no
+ *  VAT split, so they contribute none, and the card says so.
  *
  *  `autoCalculate: true` is gone rather than replaced: VAT is not a toggle here.
  *  The server computes it on every invoice it prices, with no switch to read,
@@ -253,6 +257,9 @@ function OutputVatPanel() {
           title={t('No output VAT charged yet')}
           description={t('No invoice has been issued, so the server has charged no VAT. Nothing is estimated in its place.')}
         />
+        {/* a6-defects/minors: supplier bills can carry input VAT before any
+            invoice is issued; it is recorded, so it is shown. */}
+        {inputVatRecorded(r) ? <InputVatCard r={r} /> : null}
       </div>
     )
   }
@@ -279,19 +286,59 @@ function OutputVatPanel() {
           </p>
           <p className="text-[11px] text-muted">{t('Net of discount, the VAT base')}</p>
         </Card>
-        <Card className="flex flex-col gap-1 rounded-lg p-4">
-          <p className="text-[11px] font-medium text-muted">{t('Input VAT')}</p>
-          <p className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-heading">
-            <Icon name="Info" size={15} className="text-salis-orange" />
-            {t('Not modelled')}
-          </p>
-          <p className="text-[11px] text-muted">
-            {t(
-              'GAP: expense-side VAT is not tracked, so no net VAT is shown — output VAT is not a filing figure on its own.'
-            )}
-          </p>
-        </Card>
+        {inputVatRecorded(r) ? (
+          <InputVatCard r={r} />
+        ) : (
+          <Card className="flex flex-col gap-1 rounded-lg p-4">
+            <p className="text-[11px] font-medium text-muted">{t('Input VAT')}</p>
+            <p className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-heading">
+              <Icon name="Info" size={15} className="text-salis-orange-ink" />
+              {t('Not modelled')}
+            </p>
+            <p className="text-[11px] text-muted">
+              {t(
+                'GAP: expense-side VAT is not tracked, so no net VAT is shown — output VAT is not a filing figure on its own.'
+              )}
+            </p>
+          </Card>
+        )}
       </div>
     </div>
   )
 }
+
+/* ── a6-defects/minors ── */
+/** The server says input VAT is recorded and sent both figures. Anything less
+ *  — an older server, or a payload missing either figure — keeps the
+ *  "Not modelled" card, so a missing figure never reads as a zero. */
+function inputVatRecorded(
+  r: TaxReturn,
+): r is TaxReturn & { inputVatHalalas: number; netVatPayableHalalas: number } {
+  return r.inputVatStatus === 'recorded' && r.inputVatHalalas != null && r.netVatPayableHalalas != null
+}
+
+/** Input VAT as the server summed it — the VAT on posted supplier bills, all
+ *  bill dates (this screen asks for no period) — and the net payable it
+ *  computed from it. Both are integer halalas from the return, formatted, never
+ *  re-derived here. */
+function InputVatCard({ r }: { r: TaxReturn & { inputVatHalalas: number; netVatPayableHalalas: number } }) {
+  const { t } = usePreferences()
+  return (
+    <Card className="flex flex-col gap-1 rounded-lg p-4">
+      <p className="text-[11px] font-medium text-muted">{t('Input VAT')}</p>
+      <p className="mt-1 text-[18px] font-bold text-heading" dir="ltr">
+        {formatSar(fromHalalas(r.inputVatHalalas))}
+      </p>
+      <p className="text-[11px] text-muted">
+        {t('Net VAT payable')}:{' '}
+        <span className="font-semibold text-heading" dir="ltr">
+          {formatSar(fromHalalas(r.netVatPayableHalalas))}
+        </span>
+      </p>
+      <p className="text-[11px] text-muted">
+        {t('From posted supplier bills, all bill dates. Expenses recorded without a supplier bill carry no VAT split.')}
+      </p>
+    </Card>
+  )
+}
+/* ── end ── */

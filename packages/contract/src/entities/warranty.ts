@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { isoDate, nonEmpty } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { appRow } from './common'
 
 export const warrantyCoverage = z.enum(['full', 'limited', 'extended'])
 export type WarrantyCoverage = z.infer<typeof warrantyCoverage>
@@ -20,12 +20,12 @@ export type WarrantyCoverage = z.infer<typeof warrantyCoverage>
 export const warrantyStatus = z.enum(['active', 'claimed', 'expired'])
 export type WarrantyStatus = z.infer<typeof warrantyStatus>
 
-/** The warranty's lifecycle. `claimed` is the cover being used — the row stays
- *  claimed while the claim stands (`claimedAt` records when it began), and a
- *  withdrawn or refused claim puts the warranty back in force, clearing the
- *  date. Cover always ends at `expired`, claimed or not. An expired warranty
- *  is history; a replacement is a new row with its own term. */
-export const WARRANTY_STATUS_TRANSITIONS: TransitionTable<WarrantyStatus> = {
+/** The warranty lifecycle (enforced by `checkTransition('warranty', …)`).
+ *
+ *  An active warranty is claimed against or lapses. A claim may be withdrawn,
+ *  which returns the warranty to active (and clears `claimedAt`). `expired` is
+ *  final: cover that has run out is not reinstated by an edit. */
+export const WARRANTY_STATUS_TRANSITIONS: Readonly<Record<WarrantyStatus, readonly WarrantyStatus[]>> = {
   active: ['claimed', 'expired'],
   claimed: ['active', 'expired'],
   expired: [],

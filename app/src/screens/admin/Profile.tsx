@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 import { Avatar } from '@/components/ui/Avatar'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -6,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useToast } from '@/components/ui/Toast'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -26,7 +28,7 @@ function validatePassword(t: (s: string) => string, current: string, next: strin
 
 export function Profile() {
   const { t, language, theme } = usePreferences()
-  const { userName, roleLabel, user, live, updateProfile, changePassword } = useSession()
+  const { userName, roleLabel, user, live, status, updateProfile, changePassword } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
 
@@ -44,6 +46,11 @@ export function Profile() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [pwErrors, setPwErrors] = useState<{ current?: string; next?: string; confirm?: string }>({})
   const [busy, setBusy] = useState(false)
+  /* A save the server did not accept for a reason the user cannot fix on a
+   * field — the network, a 5xx. Shown in place with a retry of the same save
+   * rather than only as a toast that is gone before it is read (BLK-013 pack
+   * U). A refused password stays on its field instead. */
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   /** Neither field can silently no-op: a demo build (`!live`) has no account
    *  to change either against, so both say so up front rather than the
@@ -69,11 +76,13 @@ export function Profile() {
     }
 
     setBusy(true)
+    setSaveError(null)
     try {
       const nameChanged = fullName.trim() !== userName
       if (nameChanged) {
         const result = await updateProfile(fullName)
         if (!result.ok) {
+          setSaveError(result.message)
           toast.show({ title: t('Could not save your name'), description: result.message, error: true })
           return
         }
@@ -83,6 +92,7 @@ export function Profile() {
         const result = await changePassword(currentPassword, newPassword)
         if (!result.ok) {
           setPwErrors(result.field ? { [result.field === 'current' ? 'current' : 'next']: result.message } : {})
+          if (!result.field) setSaveError(result.message)
           toast.show({ title: t('Could not change your password'), description: result.message, error: true })
           return
         }
@@ -108,6 +118,34 @@ export function Profile() {
     setPwErrors({})
   }
 
+  /* The session is still being established on an API build: nothing on this
+   * screen is known yet, so it says so rather than rendering a blank form. */
+  if (status === 'loading') {
+    return <Loading label="Loading your profile..." />
+  }
+
+  /* A demo build has no account behind the picked role — say so up front,
+   * before anyone fills the form, rather than only on Save. */
+  const noAccount = !live ? (
+    <Card className="rounded-2xl p-4">
+      <EmptyState
+        icon="UserCircle"
+        title={t('No account on this deployment')}
+        description={t('This build has no API, so there is no account to edit. Profile and password changes need the API.')}
+      />
+    </Card>
+  ) : null
+
+  const saveFailed = saveError ? (
+    <Card className="rounded-2xl p-4">
+      <ErrorState
+        title={t('Your changes were not saved')}
+        description={saveError}
+        onRetry={() => void handleSave()}
+      />
+    </Card>
+  ) : null
+
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
@@ -120,6 +158,8 @@ export function Profile() {
             <p className="mt-0.5 text-xs text-muted">{t('Manage your account')}</p>
           </div>
         </div>
+        {noAccount}
+        {saveFailed}
 
         <Card className="rounded-2xl p-4">
           <div className="mb-4 flex items-center gap-3">
@@ -162,7 +202,7 @@ export function Profile() {
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 aria-invalid={Boolean(pwErrors.current)}
               />
-              {pwErrors.current ? <span className="text-[11px] text-salis-orange">{pwErrors.current}</span> : null}
+              {pwErrors.current ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.current}</span> : null}
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="m-new-pw" className="font-action text-xs font-medium text-body">{t('New Password')}</label>
@@ -174,7 +214,7 @@ export function Profile() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 aria-invalid={Boolean(pwErrors.next)}
               />
-              {pwErrors.next ? <span className="text-[11px] text-salis-orange">{pwErrors.next}</span> : null}
+              {pwErrors.next ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.next}</span> : null}
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="m-confirm-pw" className="font-action text-xs font-medium text-body">{t('Confirm Password')}</label>
@@ -186,7 +226,7 @@ export function Profile() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 aria-invalid={Boolean(pwErrors.confirm)}
               />
-              {pwErrors.confirm ? <span className="text-[11px] text-salis-orange">{pwErrors.confirm}</span> : null}
+              {pwErrors.confirm ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.confirm}</span> : null}
             </div>
           </div>
         </Card>
@@ -195,6 +235,8 @@ export function Profile() {
           <Icon name="Check" size={16} />
           {t('Save Changes')}
         </Button>
+
+        <DeleteAccountSection compact />
       </div>
     )
   }
@@ -202,6 +244,8 @@ export function Profile() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" style={{ maxWidth: 640 }}>
       <h1 className="font-display text-[30px] font-black text-heading">{t('Profile')}</h1>
+      {noAccount}
+      {saveFailed}
 
       <Card className="rounded-2xl p-6">
         <div className="mb-5 flex items-center gap-4">
@@ -245,7 +289,7 @@ export function Profile() {
               onChange={(e) => setCurrentPassword(e.target.value)}
               aria-invalid={Boolean(pwErrors.current)}
             />
-            {pwErrors.current ? <span className="text-[11px] text-salis-orange">{pwErrors.current}</span> : null}
+            {pwErrors.current ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.current}</span> : null}
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="new-pw" className="font-action text-xs font-medium text-body">{t('New Password')}</label>
@@ -257,7 +301,7 @@ export function Profile() {
               onChange={(e) => setNewPassword(e.target.value)}
               aria-invalid={Boolean(pwErrors.next)}
             />
-            {pwErrors.next ? <span className="text-[11px] text-salis-orange">{pwErrors.next}</span> : null}
+            {pwErrors.next ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.next}</span> : null}
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="confirm-pw" className="font-action text-xs font-medium text-body">{t('Confirm Password')}</label>
@@ -269,7 +313,7 @@ export function Profile() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               aria-invalid={Boolean(pwErrors.confirm)}
             />
-            {pwErrors.confirm ? <span className="text-[11px] text-salis-orange">{pwErrors.confirm}</span> : null}
+            {pwErrors.confirm ? <span className="text-[11px] text-salis-orange-ink">{pwErrors.confirm}</span> : null}
           </div>
         </div>
       </Card>
@@ -278,6 +322,8 @@ export function Profile() {
         <Icon name="Check" size={16} />
         {t('Save Changes')}
       </Button>
+
+      <DeleteAccountSection />
     </div>
   )
 }

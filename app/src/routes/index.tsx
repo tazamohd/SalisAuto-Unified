@@ -197,11 +197,11 @@ const CUSTOMER_APP_SCREENS: Record<string, ComponentType> = {
   'CustomerApp.Garage': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppGarage'),
   'CustomerApp.Appointments': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppAppointments'),
   'CustomerApp.ServiceTracking': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppServiceTracking'),
-  'CustomerApp.Wallet': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppWallet'),
-  'CustomerApp.Orders': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppOrders'),
-  'CustomerApp.Marketplace': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppMarketplace'),
-  'CustomerApp.Notifications': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppNotifications'),
-  'CustomerApp.Insurance': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppInsurance'),
+  'CustomerApp.Wallet': lazyNamed(() => import('@/screens/customer-app/CustomerAppWallet'), 'CustomerAppWallet'),
+  'CustomerApp.Orders': lazyNamed(() => import('@/screens/customer-app/CustomerAppOrders'), 'CustomerAppOrders'),
+  'CustomerApp.Marketplace': lazyNamed(() => import('@/screens/customer-app/CustomerAppMarketplace'), 'CustomerAppMarketplace'),
+  'CustomerApp.Notifications': lazyNamed(() => import('@/screens/customer-app/CustomerAppNotifications'), 'CustomerAppNotifications'),
+  'CustomerApp.Insurance': lazyNamed(() => import('@/screens/customer-app/CustomerAppInsurance'), 'CustomerAppInsurance'),
   'CustomerApp.Loans': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppLoans'),
   'CustomerApp.Profile': lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppProfile'),
 }
@@ -230,7 +230,7 @@ export const SCREEN_ENTRIES = composeScreens({
   'legacy:procurement-portal': asDomain(PROCUREMENT_PORTAL_SCREENS, PortalShell),
   'auth-extra': lazyBarrel(
     () => import('@/screens/domains/auth-extra'),
-    ['Register', 'SSOLogin', 'SocialLogin', 'RoleSelection', 'WorkspaceSelection', 'OrganizationSelection', 'ProfileCompletion', 'InviteAcceptance', 'Onboarding'],
+    ['Register', 'CustomerRegister', 'SSOLogin', 'SocialLogin', 'RoleSelection', 'WorkspaceSelection', 'OrganizationSelection', 'ProfileCompletion', 'InviteAcceptance', 'Onboarding'],
     { ungated: true }
   ),
   dashboard: lazyBarrel(() => import('@/screens/domains/dashboard'), [
@@ -260,6 +260,23 @@ export const SCREEN_ENTRIES = composeScreens({
     'Towing-Assistance',
     'Loaner-Vehicles',
     'Towing-Services',
+    // ── BLK-013 wave 2 · pack AD ──
+    'VIN-Decoder',
+    'Vehicle-Health-Monitoring',
+    'Diagnostics-OBD-Hub',
+    'Video-Estimates',
+    'Routing-Optimizer',
+    'OEM-Software-Subscriptions',
+    // ── BLK-013 wave 2 · pack AC ──
+    'Service-Bay-Dashboard',
+    'Computer-Vision-QC',
+    'Quality-Control',
+    'Vehicle-Checklist',
+    'Digital-Vehicle-Walkaround',
+    'Service-Templates',
+    'Tire-Management',
+    'Vehicle-Storage',
+    'Live-Service-Tracking',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
@@ -270,6 +287,9 @@ export const SCREEN_ENTRIES = composeScreens({
     'CRMCalendar',
     'Customers-List',
     'Customer-Reviews-Ratings',
+    'Customer-LTV-Analysis',
+    // ── BLK-013 wave 2 · pack AG ──
+    'Appointment-Reminders',
   ]),
   parts: lazyBarrel(() => import('@/screens/domains/parts'), [
     'InventoryReports',
@@ -280,6 +300,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Dynamic-Pricing',
     'Suppliers',
     'Automated-Reordering',
+    'Parts-Auto-Reorder',
+    'Parts-Availability',
     'Barcode-Scanner',
     'Interactive-3D-Parts',
     'Purchase-Orders',
@@ -322,6 +344,9 @@ export const SCREEN_ENTRIES = composeScreens({
     'Warranty-Management',
     'Contract-Management',
     'Accounting-Config',
+    /* ── BLK-013 pack S: accounts payable & refunds ── */
+    'Refund-Management',
+    /* ── end pack S ── */
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), ['Insurance-Claims']),
   ai: lazyBarrel(() => import('@/screens/domains/ai'), [
@@ -331,16 +356,25 @@ export const SCREEN_ENTRIES = composeScreens({
     'ModelSettings',
     'KnowledgeBase',
     'AI-Automation',
-    'AI-Chatbot',
-    'AI-Chatbot-Assistant',
-    'AI-Service-Advisor',
     'Smart-Damage-Assessment',
     'ML-Fraud-Detection',
     'Neural-Network-Prediction',
     'Smart-Parts-Recommendations',
+    'Smart-Parts-Recommender',
+    'AI-Scheduling',
+    'Smart-Assignment',
+    'Predictive-Maintenance',
+    'Predictive-Diagnostics',
+    'Smart-Inventory-Forecasting',
     'Intelligent-Price-Optimizer',
     'Voice-Commands',
     'Voice-Command-Interface',
+    'AI-Scheduling',
+    'Smart-Assignment',
+    'Predictive-Diagnostics',
+    'Predictive-Maintenance',
+    'Smart-Parts-Recommender',
+    'Smart-Inventory-Forecasting',
   ]),
   'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), ['CallCenter', 'CallCenter.Logs']),
   admin: lazyBarrel(() => import('@/screens/domains/admin'), [
@@ -386,6 +420,7 @@ export const SCREEN_ENTRIES = composeScreens({
     () => import('@/screens/domains/portals'),
     [
       'TechnicianPortal', 'TechnicianPortal.JobDetail', 'CustomerPortal', 'CustomerPortal.Booking',
+      'CustomerPortal.Vehicles',
       'HealthCheckReport',
       'SupplierPortal', 'SupplierPortal.Orders',
       'Client-Portal-Dashboard', 'Client-Portal-Vehicles', 'Client-Portal-Appointments',
@@ -435,6 +470,7 @@ export const SCREEN_ENTRIES = composeScreens({
       'PublicPortal.CompanyStory',
       'PublicPortal.ComparePlans',
       'PublicPortal.Contact',
+      'PublicPortal.FindGarage',
       'PublicPortal.CRM',
       'PublicPortal.CustomerPortal',
       'PublicPortal.FAQ',
@@ -495,6 +531,9 @@ export const SCREEN_ENTRIES = composeScreens({
     'Social-Media-Integration',
     'Social-Media-Monitoring',
     'Email-Marketing-Campaigns',
+    // ── BLK-013 wave 2 · pack AG ──
+    'Customer-Loyalty',
+    'Referral-Program',
   ]),
   notifications: lazyBarrel(() => import('@/screens/domains/notifications'), ['Notifications']),
   tasks: lazyBarrel(() => import('@/screens/domains/tasks'), ['Tasks', 'Task-Management']),
@@ -531,6 +570,10 @@ export const SCREEN_ENTRIES = composeScreens({
     'FlowSpec', 'Index', 'RBACSpec',
   ]),
 })
+
+/** The one assistant surface, and the retired routes that redirect to it. */
+const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
+const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
 
 export function AppRoutes() {
   return (
@@ -639,6 +682,11 @@ export function AppRoutes() {
         <Route path="/customer-app" element={<Navigate to="/customer-app/home" replace />} />
         <Route path="/logout-confirmation" element={<LogoutConfirmation />} />
         <Route path="/support" element={<Navigate to="/call-center" replace />} />
+        {/* Batch 8 (AI4): three chatbot screens retired into the one assistant
+            surface. Their old URLs still land somewhere real. */}
+        {RETIRED_AI_ROUTES.map((path) => (
+          <Route key={path} path={path} element={<Navigate to={ASSISTANT_ROUTE} replace />} />
+        ))}
         <Route path="*" element={<Navigate to="/error404" replace />} />
       </Routes>
     </Suspense>

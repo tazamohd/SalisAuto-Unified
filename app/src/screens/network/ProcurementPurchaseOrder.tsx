@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -6,718 +6,41 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import {
-  Field,
-  Form,
-  FormActions,
-  FormErrorSummary,
-  ServerValidationError,
-  SubmitButton,
-  useUnsavedChangesGuard,
-  useZodForm,
-} from '@/components/ui/Form'
+import { Field, Form, FormErrorSummary, ServerValidationError, useZodForm } from '@/components/ui/Form'
 import { Icon } from '@/components/ui/Icon'
-import { Modal, useModal } from '@/components/ui/Modal'
-import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { Money, formatSar } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
 import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useToast } from '@/components/ui/Toast'
-import { useCollection, type RowOf } from '@/data/useCollection'
-import { RepositoryError, type PurchaseOrderRow, type PurchaseOrderLineRow } from '@/data/repository'
+import { useCollection } from '@/data/useCollection'
 import { approvalLimit, canApprove as roleCanApprove } from '@/data/rbac'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
   asProcurementFormError,
   procurementApi,
-  procurementIdempotencyKey,
   procurementUnavailableReason,
   type NewPurchaseOrderInput,
-  type NewSupplierInput,
   type ProcurementApi,
   type PurchaseOrderLineDraft,
 } from './Procurement'
+import {
+  type Part,
+  type DraftLine,
+  poTotals,
+  defaultUnitCostHalalas,
+  isLowStock,
+} from './purchase-order/shared'
+import { LineModal, SupplierModal } from './purchase-order/modals'
+import { OrdersPanel } from './purchase-order/orders'
 
-type Part = RowOf<'parts'>
-
-/* ═══════════════════════════════════════════════ the order, as arithmetic */
-
-/** One line of the order being built. Money is integer halalas throughout;
- *  SAR appears only at the formatting boundary. */
-export interface DraftLine {
-  sku: string | null
-  description: string
-  /** On-hand at the time the line was added — the design's "Current" column. */
-  stock: number | null
-  reorder: number | null
-  qty: number
-  unitPriceHalalas: number
-}
-
-/** VAT at the KSA standard rate the design shows. This is a **display preview**
- *  only: the server recomputes subtotal + VAT from the lines and the purchase
- *  order's total is read back from its row, never computed here for the wire. */
-export const VAT_RATE = 0.15
-
-export function poTotals(lines: readonly { qty: number; unitPriceHalalas: number }[]): {
-  subtotalHalalas: number
-  vatHalalas: number
-  totalHalalas: number
-} {
-  const subtotalHalalas = lines.reduce((sum, line) => sum + line.qty * line.unitPriceHalalas, 0)
-  const vatHalalas = Math.round(subtotalHalalas * VAT_RATE)
-  return { subtotalHalalas, vatHalalas, totalHalalas: subtotalHalalas + vatHalalas }
-}
-
-/** The receiving invariant: received quantity never exceeds ordered quantity
- *  silently. `over` is not a refusal — it is the explicit route to approval,
- *  and the caller decides whether an approver is present to take it. The server
- *  runs the same check and owns the boundary. */
-export type ReceiveOutcome =
-  | { kind: 'invalid'; message: string }
-  | { kind: 'ok' }
-  | { kind: 'over'; overBy: number }
-
-export function checkReceive(args: {
-  ordered: number
-  received: number
-  qty: number
-}): ReceiveOutcome {
-  if (!Number.isInteger(args.qty) || args.qty <= 0) {
-    return { kind: 'invalid', message: 'Receive a positive whole number of units.' }
-  }
-  const after = args.received + args.qty
-  if (after > args.ordered) {
-    return { kind: 'over', overBy: after - args.ordered }
-  }
-  return { kind: 'ok' }
-}
-
-/* ─────────────────────────────────────────────────────── reading a part row */
-
-/** `priceHalalas`/`costHalalas` and entity metadata are typed on `Repository`
- *  itself now (F-020). */
-
-/** The purchase cost to prefill: the recorded cost where the role may see it,
- *  the sell price otherwise — clearly editable either way. */
-function defaultUnitCostHalalas(part: Part, costHidden: boolean): number {
-  const cost = part.costHalalas
-  if (!costHidden && typeof cost === 'number') return cost
-  const price = part.priceHalalas
-  if (typeof price === 'number') return price
-  return Math.round(parseSar(part.price) * 100)
-}
-
-function isLowStock(part: Part): boolean {
-  return part.stock <= part.reorder
-}
-
-/* ══════════════════════════════════════════════════════ add / edit a line */
-
-const lineSchema = z.object({
-  partSku: z.string().trim(),
-  description: z.string().trim().min(1, 'Name the item being ordered.').max(300),
-  qty: z
-    .string()
-    .trim()
-    .min(1, 'Enter the order quantity.')
-    .regex(/^\d+$/, 'Quantity must be a whole number of units.')
-    .refine((value) => Number(value) >= 1, 'Order at least one unit.'),
-  unitCost: z
-    .string()
-    .trim()
-    .min(1, 'Enter the unit cost.')
-    .refine((value) => parseSar(value) > 0, 'The unit cost must be above zero.'),
-})
-
-function LineModal({
-  parts,
-  initial,
-  costHidden,
-  onClose,
-  onSave,
-}: {
-  parts: readonly Part[]
-  initial?: DraftLine
-  costHidden: boolean
-  onClose: () => void
-  onSave: (line: DraftLine) => void
-}) {
-  const { t } = usePreferences()
-
-  const options = useMemo(
-    () =>
-      parts.map((part) => ({
-        value: part.sku,
-        label: `${part.name} — ${part.sku}`,
-      })),
-    [parts]
-  )
-
-  const form = useZodForm({
-    schema: lineSchema,
-    initial: initial
-      ? {
-          partSku: initial.sku ?? '',
-          description: initial.description,
-          qty: String(initial.qty),
-          unitCost: (initial.unitPriceHalalas / 100).toFixed(2),
-        }
-      : { partSku: '', description: '', qty: '', unitCost: '' },
-    onSubmit(values) {
-      const part = parts.find((p) => p.sku === values.partSku) ?? null
-      onSave({
-        sku: part?.sku ?? (values.partSku || null),
-        description: values.description,
-        stock: part ? part.stock : initial?.stock ?? null,
-        reorder: part ? part.reorder : initial?.reorder ?? null,
-        qty: Number(values.qty),
-        unitPriceHalalas: Math.round(parseSar(values.unitCost) * 100),
-      })
-    },
-  })
-
-  // Picking a part fills the description and the cost so the common case is
-  // two keystrokes; both stay editable for non-catalogue items.
-  const pick = (sku: string) => {
-    form.setValue('partSku', sku)
-    const part = parts.find((p) => p.sku === sku)
-    if (part) {
-      form.setValue('description', part.name)
-      form.setValue('unitCost', (defaultUnitCostHalalas(part, costHidden) / 100).toFixed(2))
-    }
-  }
-
-  const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !form.pending)
-  const close = useCallback(() => {
-    void confirmDiscard().then((ok) => {
-      if (ok) onClose()
-    })
-  }, [confirmDiscard, onClose])
-
-  const picked = parts.find((p) => p.sku === form.values.partSku)
-
-  return (
-    <Modal
-      open
-      onClose={close}
-      variant="crud"
-      icon={initial ? 'Pencil' : 'Plus'}
-      title={initial ? 'Edit Item' : 'Add Item'}
-      description={t('Order lines carry the quantity and the agreed unit cost. VAT is added on the order total.')}
-    >
-      <Form form={form}>
-        <FormErrorSummary />
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor={`${form.id}-partSku`}
-            className="font-action text-xs font-medium text-heading"
-          >
-            {t('Part')}
-          </label>
-          <Select
-            id={`${form.id}-partSku`}
-            value={typeof form.values.partSku === 'string' ? form.values.partSku : ''}
-            onChange={(event) => pick(event.target.value)}
-            aria-label={t('Part')}
-            className="h-12 w-full bg-inset font-action text-sm transition-all duration-200 focus:bg-card"
-          >
-            <option value="">{t('Not from the catalogue')}</option>
-            {options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-          {picked ? (
-            <span className="flex items-center gap-1.5 text-[11px] text-muted">
-              <Icon name="Package" size={12} className="flex-shrink-0" />
-              {t('On hand')}{' '}
-              <span dir="ltr" className="font-mono">
-                {picked.stock}
-              </span>{' '}
-              · {t('reorder at')}{' '}
-              <span dir="ltr" className="font-mono">
-                {picked.reorder}
-              </span>
-            </span>
-          ) : null}
-        </div>
-        <Field name="description" label="Description" required placeholder={t('Brake Pads (Front)')} />
-        <Field name="qty" label="Order Qty" required placeholder="0" hint="Whole units only." />
-        <Field name="unitCost" label="Unit Cost" kind="currency" required />
-        <FormActions note>
-          <Button variant="subtle" size="lg" onClick={close} disabled={form.pending}>
-            {t('Cancel')}
-          </Button>
-          <SubmitButton label={initial ? 'Save Item' : 'Add Item'} />
-        </FormActions>
-      </Form>
-    </Modal>
-  )
-}
-
-/* ═══════════════════════════════════════════════════════ add a supplier */
-
-const supplierSchema = z.object({
-  name: z.string().trim().min(1, 'Name the supplier.').max(200),
-  contactName: z.string().trim().max(200),
-  contactPhone: z.string().trim().max(32),
-  contactEmail: z.string().trim().max(254),
-})
-
-/** Adds a supplier to the directory so a purchase order picks one instead of
- *  typing a name that matches nothing. The suppliers collection is writable
- *  (F-022); the create is gated on `procurement` and audited server-side. */
-function SupplierModal({
-  api,
-  onClose,
-  onCreated,
-}: {
-  api: ProcurementApi
-  onClose: () => void
-  onCreated: (supplierId: string, name: string) => void
-}) {
-  const { t } = usePreferences()
-  const toast = useToast()
-
-  const form = useZodForm({
-    schema: supplierSchema,
-    initial: { name: '', contactName: '', contactPhone: '', contactEmail: '' },
-    async onSubmit(values) {
-      const input: NewSupplierInput = {
-        name: values.name,
-        ...(values.contactName ? { contactName: values.contactName } : {}),
-        ...(values.contactPhone ? { contactPhone: values.contactPhone } : {}),
-        ...(values.contactEmail ? { contactEmail: values.contactEmail } : {}),
-      }
-      let created
-      try {
-        created = await api.createSupplier(input)
-      } catch (error) {
-        throw asProcurementFormError(error)
-      }
-      toast.show({ title: t('Supplier added'), description: created.name })
-      const ref = (created as { _id?: string })._id ?? created.id
-      onCreated(ref, created.name)
-    },
-  })
-
-  const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !form.pending)
-  const close = useCallback(() => {
-    void confirmDiscard().then((ok) => {
-      if (ok) onClose()
-    })
-  }, [confirmDiscard, onClose])
-
-  return (
-    <Modal
-      open
-      onClose={close}
-      variant="crud"
-      icon="Building2"
-      title={t('Add Supplier')}
-      description={t('A supplier joins the directory so purchase orders reference it, not a free-typed name.')}
-    >
-      <Form form={form}>
-        <FormErrorSummary />
-        <Field name="name" label="Supplier Name" required placeholder={t('United Auto Parts Co.')} />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field name="contactName" label="Contact Person" placeholder={t('Fahad Al-Qahtani')} />
-          <Field name="contactPhone" label="Phone" placeholder="+966 5X XXX XXXX" />
-        </div>
-        <Field name="contactEmail" label="Email" placeholder="orders@supplier.com" />
-        <FormActions note>
-          <Button variant="subtle" size="lg" onClick={close} disabled={form.pending}>
-            {t('Cancel')}
-          </Button>
-          <SubmitButton label="Add Supplier" />
-        </FormActions>
-      </Form>
-    </Modal>
-  )
-}
-
-/* ═══════════════════════════════════════════════════ receiving against a PO */
-
-const receiveSchema = z.object({
-  qty: z
-    .string()
-    .trim()
-    .min(1, 'Enter the quantity received.')
-    .regex(/^\d+$/, 'Quantity must be a whole number of units.'),
-})
-
-/** Books received stock against one order line, addressed by the line's `_id`.
- *
- *  The invariant is surfaced here: receiving beyond the ordered quantity is
- *  never accepted silently — it is refused outright for a role without approve
- *  authority on procurement, and routed through an explicit confirmation for a
- *  role with it, which sets `overReceiptApproved`. An idempotency key is
- *  generated per user-attempt so a retry cannot double-book. The server owns
- *  the final check. */
-export function ReceiveLineModal({
-  order,
-  line,
-  api,
-  onClose,
-  onReceived,
-}: {
-  order: PurchaseOrderRow
-  line: PurchaseOrderLineRow
-  api: ProcurementApi
-  onClose: () => void
-  onReceived: () => void
-}) {
-  const { t } = usePreferences()
-  const { role } = useSession()
-  const { confirm } = useModal()
-  const toast = useToast()
-
-  // One key per attempt: created when the modal opens, so a transient retry of
-  // the same receipt reuses it rather than booking a second one.
-  const idempotencyKey = useRef(procurementIdempotencyKey())
-
-  const remaining = Math.max(0, line.qty - line.receivedQty)
-  const mayApproveOver = roleCanApprove(role, undefined, 'procurement')
-
-  const form = useZodForm({
-    schema: receiveSchema,
-    initial: { qty: '' },
-    async onSubmit(values) {
-      const qty = Number(values.qty)
-      const outcome = checkReceive({ ordered: line.qty, received: line.receivedQty, qty })
-      if (outcome.kind === 'invalid') {
-        throw new ServerValidationError({ qty: outcome.message })
-      }
-
-      let overApproved = false
-      if (outcome.kind === 'over') {
-        if (!mayApproveOver) {
-          throw new ServerValidationError({
-            qty: `Receiving ${qty} exceeds the ordered quantity by ${outcome.overBy}. Over-receipt needs approval by a role with approve authority on procurement.`,
-          })
-        }
-        const ok = await confirm({
-          title: 'Over-receipt needs approval',
-          description: `This delivery exceeds the ordered quantity by ${outcome.overBy} units. Approving records the excess explicitly against the order.`,
-          icon: 'AlertTriangle',
-          confirmLabel: 'Approve Over-Receipt',
-          destructive: true,
-        })
-        if (!ok) {
-          throw new ServerValidationError({}, 'Over-receipt was not approved — nothing was received.')
-        }
-        overApproved = true
-      }
-
-      try {
-        await api.receivePurchaseOrder(
-          order.id,
-          [{ lineId: line._id, qty }],
-          overApproved,
-          idempotencyKey.current
-        )
-      } catch (error) {
-        throw asProcurementFormError(error)
-      }
-      toast.show({
-        title: t('Receipt recorded'),
-        description: `${line.description} — ${qty} ${t('units')}`,
-      })
-      onReceived()
-    },
-  })
-
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      variant="lifecycle"
-      icon="PackageCheck"
-      title="Receive Against Order"
-      description={t('Quantities received are booked against the ordered quantity, never past it without approval.')}
-      meta={
-        <span dir="ltr" className="font-mono">
-          {order.code}
-        </span>
-      }
-    >
-      <Form form={form}>
-        <FormErrorSummary />
-        <div className="flex flex-wrap gap-x-6 gap-y-2 rounded border border-border bg-inset px-3.5 py-2.5">
-          <span className="flex flex-col">
-            <span className="text-[11px] text-muted">{t('Item')}</span>
-            <span className="text-sm font-semibold text-heading">{line.description}</span>
-          </span>
-          <span className="flex flex-col">
-            <span className="text-[11px] text-muted">{t('Ordered')}</span>
-            <span dir="ltr" className="font-mono text-sm font-semibold text-heading">
-              {line.qty}
-            </span>
-          </span>
-          <span className="flex flex-col">
-            <span className="text-[11px] text-muted">{t('Received')}</span>
-            <span dir="ltr" className="font-mono text-sm font-semibold text-heading">
-              {line.receivedQty}
-            </span>
-          </span>
-          <span className="flex flex-col">
-            <span className="text-[11px] text-muted">{t('Remaining')}</span>
-            <span dir="ltr" className="font-mono text-sm font-semibold text-salis-blue">
-              {remaining}
-            </span>
-          </span>
-        </div>
-        <Field
-          name="qty"
-          label="Quantity Received"
-          required
-          placeholder="0"
-          hint="Receiving more than the remaining quantity is over-receipt and needs approval."
-        />
-        <FormActions>
-          <Button variant="subtle" size="lg" onClick={onClose} disabled={form.pending}>
-            {t('Cancel')}
-          </Button>
-          <SubmitButton label="Receive" />
-        </FormActions>
-      </Form>
-    </Modal>
-  )
-}
-
-/* ═══════════════════════════════════════════ orders awaiting approval/receipt */
-
-type PoStatus = PurchaseOrderRow['status']
-
-/** Status tone — blue for active/approved states, orange while receiving, muted
- *  for draft and closed. No green, no red (README §7). */
-const PO_STATUS_TONE: Record<PoStatus, readonly [string, string]> = {
-  draft: ['var(--tint-neutral)', 'var(--text-muted)'],
-  approved: ['var(--tint-blue)', 'var(--salis-blue)'],
-  sent: ['var(--tint-blue)', 'var(--salis-blue)'],
-  receiving: ['var(--tint-orange)', 'var(--salis-orange)'],
-  received: ['var(--tint-blue)', 'var(--salis-blue)'],
-  closed: ['var(--tint-neutral)', 'var(--text-muted)'],
-}
-
-const RECEIVABLE: readonly PoStatus[] = ['approved', 'sent', 'receiving', 'received']
-
-/** One purchase order: approve within the ceiling (server-enforced), then
- *  receive line by line once approved.
- *
- *  The ceiling and segregation of duties are the server's to enforce — the
- *  raiser may not approve their own order, and a total above the role's ceiling
- *  escalates rather than passes. `canApprove` is surfaced here so the button
- *  reads honestly, but the approve call always goes to the server and its
- *  refusal (`approval_required` / `forbidden`) is shown in the server's own
- *  words. */
-function OrderCard({
-  order,
-  api,
-  mayApprove,
-  mayReceive,
-}: {
-  order: PurchaseOrderRow
-  api: ProcurementApi
-  mayApprove: boolean
-  mayReceive: boolean
-}) {
-  const { t } = usePreferences()
-  const { role } = useSession()
-  const { confirm } = useModal()
-  const toast = useToast()
-  const client = useQueryClient()
-  const [receivingLineId, setReceivingLineId] = useState<string | null>(null)
-
-  const receivable = RECEIVABLE.includes(order.status)
-
-  const linesQuery = useQuery({
-    queryKey: ['purchase-order-lines', order.id],
-    queryFn: () => api.purchaseOrderLines(order.id),
-    enabled: receivable,
-  })
-  const lines = linesQuery.data ?? []
-
-  const [bg, fg] = PO_STATUS_TONE[order.status]
-  const totalSar = order.totalHalalas / 100
-  const withinCeiling = roleCanApprove(role, totalSar, 'procurement')
-  const ceiling = approvalLimit(role)
-
-  const refreshLines = useCallback(
-    () => void client.invalidateQueries({ queryKey: ['purchase-order-lines', order.id] }),
-    [client, order.id]
-  )
-  const refreshOrders = useCallback(
-    () => void client.invalidateQueries({ queryKey: ['procurement-purchase-orders'] }),
-    [client]
-  )
-
-  async function approve() {
-    const ok = await confirm({
-      title: 'Approve this purchase order?',
-      description: 'Approval commits the order total against the budget and releases it to the supplier.',
-      icon: 'CheckCircle2',
-      confirmLabel: 'Approve',
-    })
-    if (!ok) return
-    try {
-      await api.approvePurchaseOrder(order.id)
-      toast.show({ title: t('Purchase order approved'), description: order.code })
-      refreshOrders()
-    } catch (error) {
-      // The server names which rule refused — the ceiling, or self-approval.
-      // Surface its words rather than a generic failure.
-      const refusal = error instanceof RepositoryError
-      const title =
-        error instanceof RepositoryError && error.code === 'approval_required'
-          ? 'Above the approval ceiling'
-          : error instanceof RepositoryError && error.code === 'forbidden'
-            ? 'Approval refused'
-            : 'Error'
-      toast.show({
-        title: t(title),
-        description: refusal
-          ? (error as RepositoryError).message
-          : error instanceof Error
-            ? error.message
-            : t('The request failed.'),
-        error: true,
-      })
-    }
-  }
-
-  const receivingLine = receivingLineId
-    ? lines.find((line) => line._id === receivingLineId) ?? null
-    : null
-
-  return (
-    <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-inset p-3.5">
-      <div className="flex flex-wrap items-center gap-3">
-        <span dir="ltr" className="font-mono text-[13px] font-semibold text-salis-blue">
-          {order.code}
-        </span>
-        <span className="text-[13px] text-heading">{order.supplierName}</span>
-        <Badge background={bg} color={fg}>
-          {t(order.status[0].toUpperCase() + order.status.slice(1))}
-        </Badge>
-        <span className="flex-1" />
-        <Money sar={totalSar} className="font-semibold text-heading" />
-        {order.status === 'draft' && mayApprove ? (
-          <Button size="sm" onClick={() => void approve()}>
-            <Icon name="CheckCircle2" size={14} />
-            {t('Approve')}
-          </Button>
-        ) : null}
-      </div>
-
-      {order.status === 'draft' && mayApprove && !withinCeiling ? (
-        <p className="flex items-start gap-2 text-[11px] text-body">
-          <Icon name="AlertTriangle" size={13} className="mt-0.5 flex-shrink-0 text-salis-orange" />
-          <span>
-            {t('This total is above your approval ceiling')}
-            {' ('}
-            <span dir="ltr" className="font-mono">
-              {ceiling === null ? '∞' : formatSar(ceiling)}
-            </span>
-            {'). '}
-            {t('The server will escalate it; approving here will be refused.')}
-          </span>
-        </p>
-      ) : null}
-
-      {receivable ? (
-        linesQuery.isLoading ? (
-          <Loading />
-        ) : (
-          <ul className="flex flex-col gap-1.5">
-            {lines.map((line) => (
-              <li
-                key={line._id}
-                className="flex flex-wrap items-center gap-3 rounded border border-border bg-card px-3 py-2"
-              >
-                <span className="min-w-0 flex-1 text-[13px] text-body">{line.description}</span>
-                <span dir="ltr" className="font-mono text-[12px] text-muted">
-                  {line.receivedQty} / {line.qty}
-                </span>
-                {line.receivedQty >= line.qty ? (
-                  <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                    {t('Fully received')}
-                  </Badge>
-                ) : mayReceive ? (
-                  <Button variant="outline" size="sm" onClick={() => setReceivingLineId(line._id)}>
-                    <Icon name="PackageCheck" size={14} />
-                    {t('Receive')}
-                  </Button>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )
-      ) : null}
-
-      {receivingLine ? (
-        <ReceiveLineModal
-          order={order}
-          line={receivingLine}
-          api={api}
-          onClose={() => setReceivingLineId(null)}
-          onReceived={() => {
-            setReceivingLineId(null)
-            refreshLines()
-            refreshOrders()
-          }}
-        />
-      ) : null}
-    </div>
-  )
-}
-
-function OrdersPanel({ api }: { api: ProcurementApi }) {
-  const { t } = usePreferences()
-  const { can } = useSession()
-  const mayApprove = can('procurement', 'a')
-  const mayReceive = can('procurement', 'e')
-
-  const {
-    data: orders = [],
-    isLoading,
-    isError,
-    refetch,
-  } = useQuery({
-    queryKey: ['procurement-purchase-orders'],
-    queryFn: () => api.listPurchaseOrders(),
-  })
-
-  if (isLoading) return <Loading />
-  if (isError) return <ErrorState title={t("Couldn't load purchase orders")} onRetry={() => void refetch()} />
-  if (!orders.length) {
-    return (
-      <EmptyState
-        icon="ShoppingCart"
-        title={t('No purchase orders yet')}
-        description={t('Orders you raise appear here for approval and receiving.')}
-      />
-    )
-  }
-
-  return (
-    <div className="flex flex-col gap-3">
-      {orders.map((order) => (
-        <OrderCard
-          key={order.id}
-          order={order}
-          api={api}
-          mayApprove={mayApprove}
-          mayReceive={mayReceive}
-        />
-      ))}
-    </div>
-  )
-}
+/* The order arithmetic, the line/supplier/receiving modals and the orders
+ * panel live in `./purchase-order/`; this path keeps exporting all of them. */
+export { VAT_RATE, poTotals, checkReceive } from './purchase-order/shared'
+export type { DraftLine, ReceiveOutcome } from './purchase-order/shared'
+export { ReceiveLineModal } from './purchase-order/modals'
 
 /* ═══════════════════════════════════════════════════════════════ the screen */
 
@@ -937,8 +260,8 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
         <span className="flex-1" />
         {lowStock.length ? (
           <div className="flex items-center gap-2 rounded-lg border border-salis-orange/20 bg-salis-orange/[.08] px-3.5 py-2">
-            <Icon name="AlertTriangle" size={14} className="text-salis-orange" />
-            <span className="font-action text-xs font-semibold text-salis-orange">
+            <Icon name="AlertTriangle" size={14} className="text-salis-orange-ink" />
+            <span className="font-action text-xs font-semibold text-salis-orange-ink">
               <span dir="ltr" className="font-mono">
                 {lowStock.length}
               </span>{' '}
@@ -976,7 +299,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
                         className="font-action text-xs font-medium text-heading"
                       >
                         {t('Supplier')}
-                        <span className="text-salis-orange"> *</span>
+                        <span className="text-salis-orange-ink"> *</span>
                       </label>
                       {api ? (
                         <Button variant="outline" size="sm" onClick={() => setAddingSupplier(true)}>
@@ -1027,7 +350,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
 
                 <Card className="flex flex-col gap-3.5 rounded-xl p-5">
                   <div className="flex items-center gap-2">
-                    <Icon name="AlertTriangle" size={16} className="text-salis-orange" />
+                    <Icon name="AlertTriangle" size={16} className="text-salis-orange-ink" />
                     <h2 className="text-sm font-bold text-heading">{t('Stock Alert')}</h2>
                   </div>
                   {lowStock.length ? (
@@ -1044,7 +367,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
                             </p>
                           </div>
                           <span className="text-end">
-                            <span dir="ltr" className="font-mono text-[13px] font-bold text-salis-orange">
+                            <span dir="ltr" className="font-mono text-[13px] font-bold text-salis-orange-ink">
                               {part.stock}
                             </span>
                             <span className="text-[11px] text-muted"> / {part.reorder}</span>
@@ -1153,7 +476,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
                       <Icon
                         name="AlertTriangle"
                         size={14}
-                        className="mt-0.5 flex-shrink-0 text-salis-orange"
+                        className="mt-0.5 flex-shrink-0 text-salis-orange-ink"
                       />
                       <span>
                         {t('This total is above your approval ceiling')}

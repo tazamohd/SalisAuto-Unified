@@ -14,15 +14,16 @@
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { canTransitionState, DECISION_TRANSITIONS, leaveDecisionBody } from '@salis/contract'
+import { leaveDecisionBody } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { leaveRequests } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
-import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
+import { badRequest, conflict, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 const LEAVE_MODULE = 'hr'
 
@@ -45,12 +46,9 @@ export function registerLeaveRoutes(app: FastifyInstance, deps: RouteDeps): void
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadDecidable(tx, id)
-      /* PR-14: the shared decision table governs — a decided request never
-       * re-decides, which `loadDecidable` already refuses and the table makes
-       * the declared rule. */
-      if (!canTransitionState(DECISION_TRANSITIONS, before.status, 'approved')) {
-        throw ruleViolated(`A ${before.status} leave request cannot be approved.`, 'status')
-      }
+      /* After `loadDecidable`'s "already approved/rejected" 409s, so those keep
+       * their words; the table refuses anything else (a legacy status). */
+      assertTransition('leaveRequest', before.status, 'approved', { allowSame: false })
       const [after] = await tx
         .update(leaveRequests)
         .set({
@@ -87,9 +85,7 @@ export function registerLeaveRoutes(app: FastifyInstance, deps: RouteDeps): void
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadDecidable(tx, id)
-      if (!canTransitionState(DECISION_TRANSITIONS, before.status, 'rejected')) {
-        throw ruleViolated(`A ${before.status} leave request cannot be rejected.`, 'status')
-      }
+      assertTransition('leaveRequest', before.status, 'rejected', { allowSame: false })
       const [after] = await tx
         .update(leaveRequests)
         .set({

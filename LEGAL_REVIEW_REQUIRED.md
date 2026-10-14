@@ -52,6 +52,16 @@ question below is tracked here instead.
 7. **Formal legal sign-off.** None of the above has been reviewed by qualified counsel.
    Treat all legal-page copy as an operationally-honest draft aligned to PDPL structure,
    not as reviewed legal advice, until counsel confirms it.
+8. **AI sub-processor and PDPL basis (batch 8).** The AI platform (docs/AI_GOVERNANCE.md)
+   sends minimised workshop data to a model provider — by default Anthropic, PBC, United
+   States (`AI_SUB_PROCESSOR`, `AI_SUB_PROCESSOR_REGION`) — only after an organization's
+   administrator turns AI on and records a PDPL opt-in and a sub-processor
+   acknowledgement in Model Settings. Every organization is **off** by default. Needed
+   before any organization turns it on in production: (a) a signed data processing
+   agreement with the provider that excludes training on customer data; (b) counsel's
+   confirmation that an org-level opt-in is the right legal basis per data class, and
+   whether the cross-border transfer needs further safeguards; (c) the provider named in
+   the Privacy Policy's sub-processor clause (item 3).
 
 ## Sub-processor register — the list item 3 asks for
 
@@ -133,7 +143,43 @@ structured `Offer` with all of those fields, not just a headline and a badge.
 
 ## Related: origin domain
 
-`app/public/sitemap.xml` and `robots.txt` reference `https://salisauto.sa` as the
-canonical origin. That domain's ownership/DNS is not confirmed anywhere in this
-repository. Confirm the production domain before launch — canonical URLs, Open Graph
-URLs, and the sitemap all assume it.
+`app/public/sitemap.xml`, `robots.txt`, `usePageMeta.ts` (canonical and Open Graph
+URLs) and the structured data in `Services.tsx` / `Contact.tsx` use `https://salisauto.app`
+as the canonical origin. That is the production domain attached to the Vercel project that
+builds `app/` (`salisauto-unified`: `salisauto.app`, `www.salisauto.app`), verified
+2026-09-26. The contact e-mail in item 4 still uses `salisauto.sa`, which remains unconfirmed.
+
+## Privacy Policy v1.2 (2026-09-26) — new clauses awaiting review
+
+Two clauses were added to `app/src/screens/public/PrivacyPolicy.tsx` so the mobile
+store listings can be submitted. They describe what the code does and have **not**
+been reviewed by counsel:
+
+- **Push notifications** — names Google Firebase Cloud Messaging and the Apple Push
+  Notification service as the delivery channels, and states that an alert carries no
+  personal detail. FCM and APNs are also new sub-processors that DPA §4.1 does not list
+  yet, and §4.2.2 requires 30 days' notice to controllers
+  (`docs/22_PORTALS_CHANNELS/MOBILE_RELEASE.md` §4.3).
+- **Deleting your account** — the self-service deletion flow, what is erased, and that
+  the workshop keeps the records it is required to keep. Counsel should confirm that
+  the retention statement matches PDPL and ZATCA obligations. The anchor
+  `#delete-account` is the web link given to Google Play.
+
+## Privacy Policy v1.3 (2026-10-03) — new clauses awaiting review
+
+Two clauses were added to `app/src/screens/public/PrivacyPolicy.tsx`, again
+describing what the code does, **not** reviewed by counsel:
+
+- **Finding a garage near you** (`#location`) — location is used only when the
+  user taps Near me, after the OS or browser asks; the position goes to
+  `GET /public/garages` to sort by distance and is not stored (the request log
+  drops the query string). The map tiles come from OpenStreetMap's tile
+  servers, which receive the visitor's IP address and the area shown: counsel
+  should confirm whether OSMF counts as a recipient for PDPL purposes and
+  whether the public tile servers' usage policy suits production traffic.
+- **Electronic invoices and ZATCA** (`#e-invoicing`) — tax invoices are reported
+  to or cleared by ZATCA through Fatoora, carrying the buyer's name, VAT number
+  and address on a standard (B2B) invoice, and possibly the buyer's name on a
+  simplified one (`server/src/zatca/ubl.ts`). Counsel should confirm the
+  wording of ZATCA's role (a public authority acting under its own mandate,
+  not a processor).

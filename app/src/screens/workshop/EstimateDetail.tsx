@@ -14,7 +14,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useModal } from '@/components/ui/Modal'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, queryKeys, type RowOf } from '@/data/useCollection'
+import { useCollection, useRecord, queryKeys, type RowOf } from '@/data/useCollection'
 import { canApprove } from '@/data/rbac'
 import { history, type EntityHistory } from '@/data/repository'
 import {
@@ -67,13 +67,16 @@ export function EstimateDetail() {
   const { confirm } = useModal()
   const client = useQueryClient()
   const [params] = useSearchParams()
-  const estimates = useCollection('estimates')
+  const id = params.get('id')
+  /* Fetched by the id the link carries (the server resolves `EST-…` codes
+   * and ULIDs), not found in `useCollection('estimates')` — page 1 of 25,
+   * where an estimate past row 25 was "not found" after a reload (DEF-002).
+   * No id shows the first estimate, as the design does. */
+  const estimates = useRecord('estimates', id)
   const [busy, setBusy] = useState(false)
   const [decliningLine, setDecliningLine] = useState<string | null>(null)
 
-  const id = params.get('id')
-  const rows = (estimates.data ?? []) as readonly Estimate[]
-  const estimate = id ? rows.find((e) => e.id === id || e._id === id) : rows[0]
+  const estimate = estimates.data as Estimate | undefined
 
   const ref = estimate?._id ?? estimate?.id
 
@@ -291,7 +294,7 @@ export function EstimateDetail() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="flex-shrink-0 border-salis-orange/[.4] text-salis-orange hover:bg-salis-orange/[.07]"
+                      className="flex-shrink-0 border-salis-orange/[.4] text-salis-orange-ink hover:bg-salis-orange/[.07]"
                       onClick={() => void declineLine(line)}
                       disabled={decliningLine === line.id}
                     >
@@ -385,9 +388,9 @@ export function EstimateDetail() {
                 role="note"
                 className="flex items-start gap-2.5 rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-2.5"
               >
-                <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+                <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
                 <div className="min-w-0">
-                  <p className="text-[12px] font-bold text-salis-orange">
+                  <p className="text-[12px] font-bold text-salis-orange-ink">
                     {t('Segregation-of-duties conflict')}
                   </p>
                   {trail.data?.sodConflicts.map((c) => (
@@ -418,7 +421,7 @@ export function EstimateDetail() {
                         size={14}
                         className={
                           'mt-0.5 flex-shrink-0 ' +
-                          (conflicted ? 'text-salis-orange' : 'text-muted')
+                          (conflicted ? 'text-salis-orange-ink' : 'text-muted')
                         }
                       />
                       <div className="min-w-0 flex-1">
@@ -474,7 +477,7 @@ export function EstimateDetail() {
               <Button
                 variant="outline"
                 size="md"
-                className="border-salis-orange/[.4] text-salis-orange hover:bg-salis-orange/[.07]"
+                className="border-salis-orange/[.4] text-salis-orange-ink hover:bg-salis-orange/[.07]"
                 onClick={() => void decide('reject')}
                 disabled={busy}
               >

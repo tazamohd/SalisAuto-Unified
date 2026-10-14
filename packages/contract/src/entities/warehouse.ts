@@ -28,7 +28,7 @@
  */
 import { z } from 'zod'
 import { nonEmpty } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { appRow } from './common'
 
 /** What the zone is for. `receiving`/`shipping` are the bays goods arrive at
  *  and leave from (Golden Path 7); `cold`/`hazmat` are storage under a
@@ -43,11 +43,14 @@ export type WarehouseZoneKind = z.infer<typeof warehouseZoneKind>
 export const warehouseZoneStatus = z.enum(['active', 'maintenance', 'closed'])
 export type WarehouseZoneStatus = z.infer<typeof warehouseZoneStatus>
 
-/** The zone's lifecycle: in service, out for `maintenance` (a round trip —
- *  `maintenanceSince` is derived from the move in and cleared on the way
- *  back), or `closed`, which retires the bay for good. A closed zone cannot
- *  reopen: parts still assigned to it are re-binned, not the bay resurrected. */
-export const WAREHOUSE_ZONE_STATUS_TRANSITIONS: TransitionTable<WarehouseZoneStatus> = {
+/** The zone lifecycle (enforced by `checkTransition('warehouseZone', …)`).
+ *
+ *  A zone goes out of service (`maintenance`) and comes back, or is closed.
+ *  `closed` is final: a bay that is reopened is a new zone, so the history of
+ *  what was put away in the closed one is not rewritten. */
+export const WAREHOUSE_ZONE_STATUS_TRANSITIONS: Readonly<
+  Record<WarehouseZoneStatus, readonly WarehouseZoneStatus[]>
+> = {
   active: ['maintenance', 'closed'],
   maintenance: ['active', 'closed'],
   closed: [],

@@ -8,7 +8,7 @@
 
 # BILLING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 4 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 4 tables
 
 ### BILLING
 
@@ -36,7 +36,7 @@ erDiagram
     varchar description
     varchar description_ar
     varchar kind
-    double_precision qty
+    numeric qty
     bigint unit_price_halalas
     varchar part_sku
     integer sort

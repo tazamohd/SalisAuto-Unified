@@ -9,6 +9,7 @@ import {
   jobPriority,
   jobService,
   jobCardCreate,
+  composeVehicleLabel,
   vehicleStatus,
   vehicleCreate,
   customerCreate,
@@ -641,6 +642,57 @@ describe('jobCardCreate schema', () => {
         priority: pr,
       }).success).toBe(true)
     }
+  })
+})
+
+describe('jobCardCreate vehicle parts and odometer', () => {
+  const base = {
+    customerName: 'Ahmed Al-Rashid',
+    vehicleLabel: 'Toyota Camry 2.5 GLE 2022',
+    service: 'maintenance',
+    priority: 'medium',
+  }
+
+  it('accepts the parts and the odometer beside the label', () => {
+    const result = jobCardCreate.safeParse({
+      ...base,
+      vehicleBrand: 'Toyota',
+      vehicleSeries: 'Camry',
+      vehicleModel: '2.5 GLE',
+      vehicleYear: 2022,
+      odometerKm: 42180,
+    })
+    expect(result.success).toBe(true)
+  })
+
+  it('leaves the parts optional, so a caller with only a label still opens a card', () => {
+    expect(jobCardCreate.safeParse(base).success).toBe(true)
+  })
+
+  it('refuses a model year before 1950 or past next year', () => {
+    expect(jobCardCreate.safeParse({ ...base, vehicleYear: 1949 }).success).toBe(false)
+    expect(jobCardCreate.safeParse({ ...base, vehicleYear: new Date().getFullYear() + 1 }).success).toBe(true)
+    expect(jobCardCreate.safeParse({ ...base, vehicleYear: new Date().getFullYear() + 2 }).success).toBe(false)
+    expect(jobCardCreate.safeParse({ ...base, vehicleYear: 2022.5 }).success).toBe(false)
+  })
+
+  it('refuses a negative or fractional odometer', () => {
+    expect(jobCardCreate.safeParse({ ...base, odometerKm: -1 }).success).toBe(false)
+    expect(jobCardCreate.safeParse({ ...base, odometerKm: 12.5 }).success).toBe(false)
+    expect(jobCardCreate.safeParse({ ...base, odometerKm: 0 }).success).toBe(true)
+  })
+
+  it('refuses an empty brand when one is sent', () => {
+    expect(jobCardCreate.safeParse({ ...base, vehicleBrand: '' }).success).toBe(false)
+  })
+
+  it('composes the one-line label from the parts, skipping empty ones', () => {
+    expect(composeVehicleLabel({ brand: 'Toyota', series: 'Camry', model: '2.5 GLE', year: 2022 })).toBe(
+      'Toyota Camry 2.5 GLE 2022'
+    )
+    expect(composeVehicleLabel({ brand: 'Nissan', series: '', model: null, year: 2021 })).toBe('Nissan 2021')
+    expect(composeVehicleLabel({ brand: ' Kia ', series: ' Sportage ' })).toBe('Kia Sportage')
+    expect(composeVehicleLabel({})).toBe('')
   })
 })
 

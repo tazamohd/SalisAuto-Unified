@@ -28,6 +28,8 @@ import { execFileSync } from 'node:child_process'
 import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
 import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
+import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
+import { passesTableLoading } from './lib/jsx-props.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
@@ -150,7 +152,18 @@ const featureRouteSrc = readApp('src/routes/FeatureScreenRoute.tsx')
 /** The chrome the router actually gives each screen, read from the route table
  *  rather than guessed from the screen's name. See `lib/route-shells.mjs`. */
 const ROUTED_SHELLS = routedShells(routesSrc)
-const featureDefsSrc = readApp('src/screens/feature/definitions.ts')
+/** `definitions.ts` is a barrel: the rows live in per-domain slices under
+ *  `definitions/`, concatenated back in order. KIT_ROUTES scans route text, so
+ *  read the barrel and every slice — a route in a slice is still a kit route. */
+const FEATURE_DEFS_DIR = 'src/screens/feature/definitions'
+const featureDefsSrc = [
+  readApp('src/screens/feature/definitions.ts'),
+  /* The slices are optional: until the split lands the barrel is the whole file. */
+  ...(fs.existsSync(path.join(APP, FEATURE_DEFS_DIR)) ? fs.readdirSync(path.join(APP, FEATURE_DEFS_DIR)) : [])
+    .filter((name) => name.endsWith('.ts'))
+    .sort()
+    .map((name) => readApp(`${FEATURE_DEFS_DIR}/${name}`)),
+].join('\n')
 const smokeSrc = readApp('scripts/smoke.mjs')
 
 /** The 23 golden paths, and what the runner last measured them to be.
@@ -410,8 +423,13 @@ const stateImplemented = (() => {
       if (!entry.name.endsWith('.tsx')) continue
       try {
         const src = fs.readFileSync(full, 'utf8')
-        const hasLoading = src.includes('Loading') && (src.includes('isLoading') || src.includes('<Loading'))
-        const hasError = src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
+        /* `<ReportState isLoading error onRetry>` (accounting/PeriodControls.tsx)
+         * is the shared loading-and-error pair the report screens render. */
+        const reportState = /<ReportState\b[^>]*\berror=/.test(src)
+        const hasLoading = reportState ||
+          (src.includes('Loading') && (src.includes('isLoading') || src.includes('<Loading'))) ||
+          passesTableLoading(src)
+        const hasError = reportState || src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
         const hasEmpty = src.includes('EmptyState') || src.includes('GapCard') || src.includes('empty') && (src.includes('length === 0') || src.includes('.length'))
         if (!hasLoading && !hasError && !hasEmpty) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
@@ -448,10 +466,11 @@ const stateImplemented = (() => {
  *  first approximation of it.
  *
  *  This measures wiring, not correctness: it says a screen asks the repository
- *  for a collection, not that what it renders is right. */
+ *  for a collection, not that what it renders is right. `useRecord` (one row by
+ *  id: GET /:collection/:id) is a read through the same seam as `useEntity`. */
 const SEAM_CALL =
-  /\buse(PagedCollection|Collection|Entity|Create|Update|Delete|Bulk)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
-const SEAM_ANY = /\buse(?:PagedCollection|Collection|Entity|Create|Update|Delete|Bulk|Repository)\b/
+  /\buse(PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
+const SEAM_ANY = /\buse(?:PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|Repository)\b/
 
 /** Screens that render the honest gap state instead of fixture rows: the
  *  `GapCard` component (BLK-004 bucket C) or the hand-written card the
@@ -565,8 +584,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
@@ -578,6 +597,27 @@ const REPORT_HOOK_ENDPOINT = {
   TimesheetSummary: 'hr/reports/timesheet-summary',
   AiUsageSummary: 'ai/reports/usage-summary',
   SupportQueueSummary: 'support/reports/queue-summary',
+  /* BLK-013 wave 2 — pack AA (Finance/BI): screens/accounting/useFinanceStatements.ts
+   * and screens/bi/useBiReports.ts. */
+  FinancialStatements: 'accounting/reports/statements',
+  CashFlow: 'accounting/reports/cash-flow',
+  AccountActivity: 'accounting/reports/account-activity',
+  Budgets: 'budgets',
+  BiOverview: 'bi/reports/overview',
+  ProfitReport: 'bi/reports/profit',
+  BusinessHeatmap: 'bi/reports/heatmap',
+  KpiReport: 'bi/reports/kpis',
+  CustomerValue: 'crm/reports/customer-value',
+  // ── BLK-013 wave 2 · pack AC ── (hooks in screens/workshop-ops/useWorkshopOps.ts)
+  BayBoard: 'workshop/bays/board',
+  QcResults: 'workshop/qc/results',
+  QcSummary: 'workshop/qc/summary',
+  ChecklistSummary: 'workshop/checklists/summary',
+  WalkaroundSummary: 'workshop/walkarounds/summary',
+  ServiceTemplateSummary: 'workshop/service-templates/summary',
+  TyreSummary: 'vehicles/tyres/summary',
+  StorageSummary: 'vehicle-storage/summary',
+  LoanerSummary: 'loaners/summary',
 }
 
 /** One endpoint label, in the shape `dataSource` already uses: no leading
@@ -634,7 +674,17 @@ const endpointLabel = (raw) => {
 const BESPOKE_APIS = (() => {
   const apis = new Map() // accessor → Map<method, endpoints[]>
   let src = ''
-  try { src = readApp('src/data/repository.ts') } catch (_) { return apis }
+  /* `repository.ts` is a barrel over `data/repository/`, where the accessors
+   * and their factories actually live (split by seam, and not necessarily in the
+   * same file as each other), so the parse runs over the barrel and every file
+   * behind it read as one text. */
+  try {
+    const dir = 'src/data/repository'
+    /* Like the definitions slices, the directory is optional. */
+    src = [readApp('src/data/repository.ts'),
+      ...(fs.existsSync(path.join(APP, dir)) ? fs.readdirSync(path.join(APP, dir)) : []).filter((f) => f.endsWith('.ts')).sort()
+        .map((f) => readApp(`${dir}/${f}`))].join('\n')
+  } catch (_) { return apis }
 
   for (const [, accessor, factory] of src.matchAll(
     /export const (\w+)\s*:\s*[\w<>,[\] ]+\|\s*null\s*=\s*API_URL[\s\n]*\?[\s\n]*(\w+)\(API_URL\)/g)) {
@@ -729,7 +779,7 @@ const STAFF_API_CALL = /\blistStaff\(/
  *  reading real rows, not `built`, which only ever meant "a component
  *  renders". */
 const CRUD_OF_HOOK = {
-  Collection: 'read', PagedCollection: 'read', Entity: 'read',
+  Collection: 'read', PagedCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
   Create: 'create', Update: 'update', Delete: 'delete',
 }
 const NO_CRUD = { create: false, read: false, update: false, delete: false }
@@ -767,7 +817,16 @@ const dataBackedScreens = (() => {
   const scan = (src) => {
     const direct = new Map()
     const imported = repositoryImports(src)
-    for (const [name, body] of exportBodies(src)) {
+    /* A screen whose read sits in a private helper component it mounts
+     * (`GlobalizationLayer` renders `LocaleSettingsCard`, which calls
+     * `orgSettingsApi.effective()`) is backed by that read. One level only,
+     * like the sibling rule below. */
+    const helperBodies = localFunctionBodies(src)
+    for (const [name, ownBody] of exportBodies(src)) {
+      let body = ownBody
+      for (const [helper, helperBody] of helperBodies) {
+        if (helper !== name && mounts(ownBody, helper)) body += '\n' + helperBody
+      }
       const calls = [...body.matchAll(SEAM_CALL)]
       const reportCalls = [...body.matchAll(REPORT_HOOK_CALL)]
       const keys = new Set(calls.map((c) => c[2]))
@@ -878,6 +937,72 @@ const dataBackedScreens = (() => {
  *  JSX mount or a direct call of an imported name. It says a user on this
  *  screen can reach this write, not that the write is correct.
  */
+/** Does this body tell the user a write went through?
+ *
+ *  `successState` was the literal 'MISSING' on every entry because nothing
+ *  looked. The product has two success surfaces, both polite live regions so a
+ *  screen reader hears the outcome as well as a sighted user seeing it: the
+ *  shared toast, where a call whose argument is not `error: true` is the
+ *  confirmation, and `SuccessState` (components/ui/States.tsx), the panel a
+ *  flow that ends on its confirmation renders in place of its form. Read through the same mount graph as CRUD below, so a screen
+ *  is credited when the modal it mounts confirms the save, and not otherwise.
+ *
+ *  Only an object literal is read, and one that sets `error: true` is the
+ *  failure half of the same toast; anything else — `error: !ok`, no `error` at
+ *  all — can report success, which is what this asks. */
+const SUCCESS_CALL = /\b(?:toast\.)?show\(\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g
+const confirmsSuccess = (body) =>
+  /<SuccessState\b/.test(body) ||
+  [...body.matchAll(SUCCESS_CALL)].some((m) => !/\berror:\s*true\b/.test(m[1]))
+const screenSuccess = new Set()
+
+/** A screen with a write owes the user a confirmation; a screen with none has
+ *  nothing to confirm, and 'N/A' says so rather than parking every read-only
+ *  report on 'MISSING' forever. */
+/** Data sources a screen only ever writes to. `auth/me` is `Profile`'s
+ *  `updateProfile`/`changePassword` pair (PROFILE_API_CALL): the screen reads
+ *  the signed-in user from the session, which cannot be `authenticated`
+ *  without one, so there is no load of its own to wait for, fail or find
+ *  empty. Its write failures are reported by error toasts, which the success
+ *  state above already reads. */
+/*  `CustomerRegister` and `Data-Import-Export` are the same shape: every call
+ *  is a mutation the user fires (register / resend / verify an OTP; a dry run,
+ *  a commit, an export download), each reporting its own pending and failure
+ *  state inline, and neither screen loads anything when it opens. */
+const WRITE_ONLY_SOURCES = new Set([
+  'auth/me',
+  'public/customers/register', 'public/customers/resend-otp', 'public/customers/verify-otp',
+  'data-import/:id',
+])
+
+/** Reads whose answer is never empty, so an empty state would be one the
+ *  screen cannot reach. `templates` always carries the server's built-in
+ *  prompt templates ahead of the org's own (server/src/ai/templates.ts,
+ *  `listTemplates`); `org-settings/effective` always answers every field,
+ *  `null` with source 'unset' where nothing is configured, which the screen
+ *  already shows as "Not set". Only 'empty' is waived: both still load and
+ *  can still fail. */
+const NEVER_EMPTY_SOURCES = new Set(['templates', 'org-settings/effective'])
+
+/** Loading, error and empty are states of a READ. A built screen whose every
+ *  data source is write-only has none to show, and 'N/A' says so rather than
+ *  holding it at 'MISSING' forever — the same reasoning `successStateOf`
+ *  applies to a screen that writes nothing. */
+const loadStateOf = (name, built, which) => {
+  if (!built) return 'MISSING'
+  const keys = dataBackedScreens.get(name)?.keys ?? []
+  if (keys.length && keys.every((k) => WRITE_ONLY_SOURCES.has(k))) return 'N/A'
+  if (which === 'empty' && keys.length && keys.every((k) => NEVER_EMPTY_SOURCES.has(k))) return 'N/A'
+  return stateImplemented.get(name)?.[which] ? 'DONE' : 'MISSING'
+}
+
+const successStateOf = (name, built) => {
+  if (!built) return 'MISSING'
+  const crud = screenCrud.get(name)
+  if (!crud || !(crud.create || crud.update || crud.delete)) return 'N/A'
+  return screenSuccess.has(name) ? 'DONE' : 'MISSING'
+}
+
 const screenCrud = (() => {
   const map = new Map()
   const screensDir = path.join(APP, 'src/screens')
@@ -903,12 +1028,14 @@ const screenCrud = (() => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name)
       if (entry.isDirectory()) { walk(full); continue }
-      if (!entry.name.endsWith('.tsx')) continue
+      /* Hooks too: `useJobStage()` is where every workshop stage screen's
+       * write and its confirmation live, and `mounts` already matches a call. */
+      if (!/\.tsx?$/.test(entry.name) || /\.test\.tsx?$/.test(entry.name)) continue
       let src
       try { src = fs.readFileSync(full, 'utf8') } catch (_) { continue }
       const exports = new Map()
       for (const [name, body] of exportBodies(src)) {
-        exports.set(name, { body, crud: crudFrom([...body.matchAll(SEAM_CALL)], body) })
+        exports.set(name, { body, crud: crudFrom([...body.matchAll(SEAM_CALL)], body), success: confirmsSuccess(body) })
       }
       const imports = new Map()
       for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*'([^']+)'/g)) {
@@ -933,18 +1060,19 @@ const screenCrud = (() => {
     for (const [file, { exports, imports }] of files) {
       for (const [, own] of exports) {
         const merge = (other) => {
-          const next = mergeCrud(own.crud, other)
+          if (other.success && !own.success) { own.success = true; changed = true }
+          const next = mergeCrud(own.crud, other.crud)
           if (JSON.stringify(next) === JSON.stringify(own.crud)) return
           own.crud = next
           changed = true
         }
         for (const [name, sib] of exports) {
-          if (sib !== own && mounts(own.body, name)) merge(sib.crud)
+          if (sib !== own && mounts(own.body, name)) merge(sib)
         }
         for (const [local, { file: target, imported }] of imports) {
           if (target === file || !mounts(own.body, local)) continue
           const hit = files.get(target)?.exports.get(imported)
-          if (hit) merge(hit.crud)
+          if (hit) merge(hit)
         }
       }
     }
@@ -952,10 +1080,14 @@ const screenCrud = (() => {
   }
 
   for (const [, { exports }] of files) {
-    for (const [name, { crud }] of exports) {
+    for (const [name, { crud, success }] of exports) {
+      if (success) screenSuccess.add(name)
       if (!crud.create && !crud.read && !crud.update && !crud.delete) continue
       map.set(name, mergeCrud(map.get(name), crud))
     }
+  }
+  for (const [screenName, componentName] of BARREL_ALIASES) {
+    if (screenSuccess.has(componentName)) screenSuccess.add(screenName)
   }
 
   /* Through the barrel, same as every other detector: the registry asks about
@@ -997,16 +1129,16 @@ const RTL_VERIFIED_ROUTES = new Set(
  *  below cannot give: they can only see literal keys, so any screen with a
  *  dynamic `t()` stayed PARTIAL however complete it was. Read from the workflow,
  *  not assumed: deleting the CI step revokes the claim on the next regeneration.
- *  The audit walks every rendered non-parameterised route — the reference
- *  galleries included, since 2026-09-29 — and so does the claim. */
+ *  The audit skips REFERENCE_ONLY screens and parameterised routes, and so does
+ *  the claim. */
 const ARABIC_AUDITED_IN_CI = (() => {
   const workflow = path.join(APP, '../.github/workflows/ci.yml')
   const audit = path.join(APP, 'scripts/audit-arabic.mjs')
   if (!fs.existsSync(workflow) || !fs.existsSync(audit)) return false
   return /npm run audit-arabic\b/.test(fs.readFileSync(workflow, 'utf8'))
 })()
-const arabicAuditedRoute = (route) =>
-  ARABIC_AUDITED_IN_CI && !route.includes(':')
+const arabicAuditedRoute = (route, category) =>
+  ARABIC_AUDITED_IN_CI && category !== 'REFERENCE_ONLY' && !route.includes(':')
 
 /** Whether a browser walks every route at tablet widths on every CI run.
  *
@@ -1152,13 +1284,31 @@ const VITEST_SCREEN_TESTS = (() => {
  *  suite was `present: false` — while the axe sweep runs in CI as its own job,
  *  ratcheted against BASELINE.json. Twelve routes have genuinely been audited
  *  by a browser; the rest genuinely have not. Both halves of that were being
- *  reported wrongly by reporting one number for all of them. */
+ *  reported wrongly by reporting one number for all of them.
+ *
+ *  Since batch 9 `e2e/a11y-inventory.spec.ts` runs axe over every registered
+ *  route at both viewports with no allowance, so the twelve are now the
+ *  role-specific half and the inventory is the whole. */
 const AXE_SWEPT_ROUTES = (() => {
+  const routes = new Set()
   const file = path.join(APP, 'e2e/a11y.spec.ts')
-  if (!fs.existsSync(file)) return new Set()
-  const src = read(file)
-  const block = /const SCREENS[^=]*=\s*\[([\s\S]*?)\n\]/.exec(src)?.[1] ?? ''
-  return new Set([...block.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1]))
+  if (fs.existsSync(file)) {
+    const src = read(file)
+    const block = /const SCREENS[^=]*=\s*\[([\s\S]*?)\n\]/.exec(src)?.[1] ?? ''
+    for (const m of block.matchAll(/path:\s*'([^']+)'/g)) routes.add(m[1])
+  }
+  /* The inventory sweep walks the generated registry itself, so every route
+   * this file emits is one it checks — the same test the tablet sweep's
+   * detector applies: it imports master-registry and loops over REGISTRY. */
+  const inventory = path.join(APP, 'e2e/a11y-inventory.spec.ts')
+  if (fs.existsSync(inventory)) {
+    const src = read(inventory)
+    if (/from ['"][^'"]*master-registry['"]/.test(src) && /for \(const \w+ of REGISTRY\)/.test(src)) {
+      for (const s of SCREENS) routes.add(s.route)
+      for (const s of SPEC_SCREENS) routes.add(s.route)
+    }
+  }
+  return routes
 })()
 
 /** The per-entry test record, from the detectors above rather than from a
@@ -1332,9 +1482,9 @@ const tabletStateOf = (name, route, built, category) => {
   if (!facts) return 'PARTIAL' // built; nothing readable to judge it by
   return facts.tabletBreakpoints ? 'PARTIAL' : 'MISSING'
 }
-const arabicStateOf = (name, route, built) => {
+const arabicStateOf = (name, route, built, category) => {
   if (!built) return 'MISSING'
-  if (arabicAuditedRoute(route)) return 'VERIFIED'
+  if (arabicAuditedRoute(route, category)) return 'VERIFIED'
   const facts = factsFor(arabicFacts, name, route)
   if (!facts) return 'PARTIAL'
   return arabicStateFrom(facts)
@@ -1381,7 +1531,7 @@ const SURFACE_RULES = [
   [/^CallCenter/,               'call-center',  'AppShell',          'portals',     '16'],
   [/^(CustomerPortal|TechnicianPortal|SupplierPortal|ProcurementPortal)/, 'portal', 'PortalShell', 'portals', '16'],
   [/^CustomerApp\./,            'customer-app', 'CustomerAppShell',  'customerapp', '16'],
-  [/^(Splash|Welcome|LanguageSelection|RegionSelection|Login|Register|SSOLogin|SocialLogin|ForgotPassword|ResetPassword|OTPVerification|TwoFactorVerification|CreatePIN|BiometricSetup|RoleSelection|WorkspaceSelection|OrganizationSelection|ProfileCompletion|InviteAcceptance|Onboarding|TermsConditions|PrivacyPolicy|CookiePolicy|Maintenance|Error404|Unauthorized|SessionExpired|AccountLocked|LogoutConfirmation)$/,
+  [/^(Splash|Welcome|LanguageSelection|RegionSelection|Login|Register|SSOLogin|SocialLogin|ForgotPassword|ResetPassword|OTPVerification|TwoFactorVerification|CreatePIN|BiometricSetup|RoleSelection|WorkspaceSelection|OrganizationSelection|ProfileCompletion|InviteAcceptance|Onboarding|TermsConditions|PrivacyPolicy|CookiePolicy|Maintenance|Error404|Unauthorized|SessionExpired|AccountLocked|LogoutConfirmation|CustomerRegister)$/,
                                 'auth',         'AuthLayout',        'auth',        '06'],
   [/^(Dashboard|JobCards|JobDetail|JobCardDetail|Workshop|Appointments|AppointmentCalendar|OBDDiagnostics|DiagnosticReport|TechnicianKB|TechnicianSchedule|Technicians|Estimates|EstimateDetail|ApprovalInbox|CustomerApproval|WorkshopReports)/,
                                 'app',          'AppShell',          'workshop',    '08'],
@@ -1450,7 +1600,6 @@ const EXTERNAL = {
   'Computer Vision QC': 'computer-vision model service',
   'Video Consultations': 'video-calling provider (SDK + credentials)',
   'Stripe Payment Processing': 'Stripe API credentials',
-  'Smart Damage Assessment': 'computer-vision damage-assessment model',
   'ML Fraud Detection': 'trained fraud-detection model service',
   'Neural Network Prediction': 'trained model-serving infrastructure',
   'IoT Dashboard': 'IoT device fleet + telemetry ingestion',
@@ -1463,10 +1612,22 @@ const EXTERNAL = {
   'Social Media Integration': 'social platform API credentials',
   'Social Media Monitoring': 'social listening provider credential',
   'Google My Business': 'Google Business Profile API credential',
-  'AI Chatbot': 'LLM provider credential',
-  'AI Chatbot Assistant': 'LLM provider credential',
-  'AI Service Advisor': 'LLM provider credential',
+  // Batch 8 (AI1/AI3): 'AI Chatbot', 'AI Chatbot Assistant' and 'AI Service
+  // Advisor' left this list when they were retired into the one assistant
+  // surface (an LLM provider is now an optional, env-configured dependency of
+  // AIAssistant, which answers 503 without it). 'Smart Damage Assessment'
+  // left it when the advisory, observation-driven draft was built — it no
+  // longer waits on a computer-vision model.
 }
+
+/** `EXTERNAL`'s keys are spec titles ("ML Fraud Detection"); a design screen's
+ *  title is its hyphenated name ("ML-Fraud-Detection"). Before batch 8 the two
+ *  loops below looked the keys up by raw title, and the design loop not at
+ *  all, so the four deferred AI screens (ML Fraud Detection, Neural Network
+ *  Prediction, Voice Commands, Voice Command Interface) — all design screens —
+ *  were counted as unbuilt PRODUCT work while their own screen comments said
+ *  EXTERNAL_DEPENDENCY. One normalised lookup, used by both loops. */
+const externalFor = (title) => EXTERNAL[title] ?? EXTERNAL[String(title).replace(/-/g, ' ').trim()]
 
 /** The modules that are a portal rather than a module a portal reads from.
  *  Kept in step with `PORTAL_SURFACE` in `src/data/rbac.ts` — the confinement
@@ -1474,6 +1635,9 @@ const EXTERNAL = {
  *  raw grant would name roles that cannot open the screen. */
 const PORTAL_SURFACE = ['portalcustomer', 'portaltech', 'portalsupplier', 'portalprocure']
 const SELF_SCOPED = new Set(ROLES.filter((r) => r.scope === 'self').map((r) => r.id))
+/** Kept in step with `SCREEN_ROLES` in `src/data/rbac.ts`: screens only some
+ *  of a module's holders may open. */
+const SCREEN_ROLES = { Backup: ['owner'], 'Data-Backup': ['owner'] }
 
 const permissionsFor = (screen) => {
   const mod = SCREEN_MODULE[screen]
@@ -1487,6 +1651,7 @@ const permissionsFor = (screen) => {
     module: mod,
     permissions: Object.entries(grants)
       .filter(([role, actions]) => actions && !(confined && SELF_SCOPED.has(role)))
+      .filter(([role]) => !SCREEN_ROLES[screen] || SCREEN_ROLES[screen].includes(role))
       .map(([role, actions]) => `${role}:${actions}`),
   }
 }
@@ -1510,6 +1675,8 @@ for (const s of SCREENS) {
     IMPL.procurementPortal.has(s.name) ||
     IMPL.domains.has(s.name)
   const isReference = surface === 'reference'
+  const external = isReference ? undefined : externalFor(s.name)
+  const category = isReference ? 'REFERENCE_ONLY' : external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT'
   const { module, permissions } = permissionsFor(s.name)
   const hasMobileDesign = s.hasMobile || designMobile.has(s.name)
 
@@ -1522,7 +1689,7 @@ for (const s of SCREENS) {
     shell: built ? shell : shell,
     module,
     permissions,
-    category: isReference ? 'REFERENCE_ONLY' : 'PRODUCT',
+    category,
     domain,
     owner,
     source: ['design'],
@@ -1537,12 +1704,12 @@ for (const s of SCREENS) {
     tablet: tabletStateOf(s.name, s.route, built, s.category),
     mobile: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     responsive: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
-    arabic: arabicStateOf(s.name, s.route, built),
+    arabic: arabicStateOf(s.name, s.route, built, category),
     rtl: rtlStateOf(s.name, s.route, built, s.category),
-    loadingState: built && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
-    emptyState: built && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
-    errorState: built && stateImplemented.get(s.name)?.error ? 'DONE' : 'MISSING',
-    successState: 'MISSING',
+    loadingState: loadStateOf(s.name, built, 'loading'),
+    emptyState: loadStateOf(s.name, built, 'empty'),
+    errorState: loadStateOf(s.name, built, 'error'),
+    successState: successStateOf(s.name, built),
     accessibility: accessibilityStateOf(s.route),
     dataBacked: built && dataBackedScreens.has(s.name),
     dataSource: (built && dataBackedScreens.get(s.name)?.keys) || [],
@@ -1555,7 +1722,7 @@ for (const s of SCREENS) {
     securityTests: false, performanceTest: false,
     inNav: NAV_SCREENS.has(s.name),
     status: built ? 'IMPLEMENTED' : 'DISCOVERED',
-    blockers: [],
+    blockers: external ? [`EXTERNAL_DEPENDENCY: ${external}`] : [],
     dependencies: [],
     evidence: [],
     flags: [],
@@ -1568,7 +1735,7 @@ for (const s of SPEC_SCREENS) {
   // A domain barrel claiming this name means an agent built the real screen,
   // which outranks the feature kit's generic rendering of the same spec.
   const owned = IMPL.domains.has(s.name)
-  const external = EXTERNAL[s.title]
+  const external = externalFor(s.title)
   entries.push({
     screenId: `F-${s.id}`,
     name: s.name,
@@ -1590,12 +1757,12 @@ for (const s of SPEC_SCREENS) {
     tablet: tabletStateOf(s.name, s.route, owned || kit, s.category),
     mobile: owned || kit ? 'PARTIAL' : 'MISSING',
     responsive: owned || kit ? 'PARTIAL' : 'MISSING',
-    arabic: arabicStateOf(s.name, s.route, owned || kit),
+    arabic: arabicStateOf(s.name, s.route, owned || kit, external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT'),
     rtl: rtlStateOf(s.name, s.route, owned || kit, s.category),
-    loadingState: (owned || kit) && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
-    emptyState: (owned || kit) && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
-    errorState: (owned || kit) && stateImplemented.get(s.name)?.error ? 'DONE' : 'MISSING',
-    successState: 'MISSING',
+    loadingState: loadStateOf(s.name, owned || kit, 'loading'),
+    emptyState: loadStateOf(s.name, owned || kit, 'empty'),
+    errorState: loadStateOf(s.name, owned || kit, 'error'),
+    successState: successStateOf(s.name, owned || kit),
     accessibility: accessibilityStateOf(s.route),
     dataBacked: (owned || kit) && dataBackedScreens.has(s.name),
     dataSource: ((owned || kit) && dataBackedScreens.get(s.name)?.keys) || [],
@@ -1680,8 +1847,19 @@ for (const e of entries) {
    * screen is honest because a CI gate would fail if it drifted from the
    * project it describes, not because a server returned it. */
   const verifiedBuildContent = e.name === 'Native.Android' || e.name === 'Native.iOS'
+  /* `Sales-Guide` (BLK-013 wave 2, pack AG) is a training handbook for
+   * service advisors — the stages of a service sale, suggested answers to
+   * objections, links to the real tools. Its reference screen
+   * (project/spec-shots/235-Sales-Guide.png) shows fixed guidance and no
+   * record of anything: nothing is created, no customer or figure appears,
+   * so there is no collection it could read even in principle. It used to
+   * render a GapCard waiting for a `salesGuide` collection that would only
+   * ever have held the same fixed text. Named, like the entries above, rather
+   * than a rule a fabricated screen could fall into by accident; the screen
+   * itself claims no statistic (see its docblock). */
+  const guideContent = e.name === 'Sales-Guide'
   const contentSurface =
-    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent
+    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent || guideContent
   const noBackend = isHonestGap(e.name, e.route)
   if (product && rendered && !e.dataBacked && !contentSurface && !noBackend) f.push('MOCK_ONLY')
   if (product && rendered && !e.dataBacked && contentSurface) f.push('CONTENT_ONLY')
@@ -1831,13 +2009,13 @@ const tabletSweep = (() => {
  *   PRODUCTION_READY  + Arabic and RTL are browser-verified, and it has
  *                       loading, empty and error states
  *
- * Two fields are deliberately not on it. `successState` is the literal
- * 'MISSING' on all 435 entries because no detector for it exists — requiring
- * it would put the top rung at zero by construction, which is the defect this
- * change exists to remove, not to re-create one rung higher. `accessibility`
- * is real but covers the twelve routes axe sweeps; it belongs at the top once
- * that sweep covers the inventory, and folding it in now would hide the RTL
- * gap behind an a11y one.
+ * Two fields joined the top rung in batch 9, once each had a detector that
+ * could say yes. `successState` was the literal 'MISSING' everywhere, so
+ * requiring it would have put the rung at zero by construction; it is now
+ * read from the toast and `SuccessState` calls a screen's writes reach, and a
+ * screen that writes nothing is 'N/A', which does not hold it back.
+ * `accessibility` covered the twelve routes axe swept; the inventory sweep
+ * now covers every route, which is the condition this note set for it.
  *
  * Off the ladder entirely: REFERENCE_ONLY is a category, not an achievement,
  * and an entry with an open blocker is BLOCKED wherever it would otherwise
@@ -1852,7 +2030,8 @@ const ladderRungOf = (e) => {
   if (!(e.e2eContent && e.tests.component)) return 'DATA_BACKED'
   if (!(e.desktop === 'DONE' && e.tablet === 'DONE' && e.mobile === 'DONE')) return 'TESTED'
   if (!(e.arabic === 'VERIFIED' && e.rtl === 'VERIFIED' &&
-        e.loadingState === 'DONE' && e.emptyState === 'DONE' && e.errorState === 'DONE')) {
+        e.loadingState !== 'MISSING' && e.emptyState !== 'MISSING' && e.errorState !== 'MISSING' &&
+        e.accessibility === 'DONE' && e.successState !== 'MISSING')) {
     return 'VISUAL_VERIFIED'
   }
   return 'PRODUCTION_READY'
@@ -1870,9 +2049,11 @@ const topRungBlockers = () => {
     waitingOn: {
       rtl: missing((e) => e.rtl !== 'VERIFIED'),
       arabic: missing((e) => e.arabic !== 'VERIFIED'),
-      emptyState: missing((e) => e.emptyState !== 'DONE'),
-      errorState: missing((e) => e.errorState !== 'DONE'),
-      loadingState: missing((e) => e.loadingState !== 'DONE'),
+      emptyState: missing((e) => e.emptyState === 'MISSING'),
+      errorState: missing((e) => e.errorState === 'MISSING'),
+      loadingState: missing((e) => e.loadingState === 'MISSING'),
+      accessibility: missing((e) => e.accessibility !== 'DONE'),
+      successState: missing((e) => e.successState === 'MISSING'),
     },
   }
 }
@@ -1917,6 +2098,9 @@ const totals = {
   hasLoadingState: count(entries, (e) => e.loadingState === 'DONE'),
   hasErrorState: count(entries, (e) => e.errorState === 'DONE'),
   hasEmptyState: count(entries, (e) => e.emptyState === 'DONE'),
+  hasSuccessState: count(entries, (e) => e.successState === 'DONE'),
+  axeSwept: count(entries, (e) => e.accessibility === 'DONE'),
+  successStateOwed: count(entries, (e) => e.successState === 'MISSING' && (e.crud.create || e.crud.update || e.crud.delete)),
   tabletVerified: count(entries, (e) => e.tablet === 'DONE'),
   arabicVerified: count(entries, (e) => e.arabic === 'VERIFIED'),
   rtlHazards: count(entries, (e) => e.rtl === 'MISSING'),
@@ -2150,6 +2334,55 @@ const rotationLog = fs.existsSync(rotationLogPath)
   : []
 const patsRotationConfirmed = rotationLog.some((r) => r.id === 'BLK-003')
 
+/** NO_BACKEND screens whose backend has landed while the screen itself is not
+ *  wired to it yet. They stay in BLK-013's inventory, because NO_BACKEND is
+ *  read from the screen (what the visitor sees is still the gap state), not
+ *  from this list. What changes is the remaining work, which is named: wire
+ *  the screen. Each endpoint is checked against the server's route source, so
+ *  an entry naming a route that does not exist claims nothing. Delete an
+ *  entry once its screen reads the endpoint; the screen then leaves the
+ *  inventory by itself. */
+const BACKEND_LANDED = {}
+const serverRouteSource = (() => {
+  const dir = path.join(REPO, 'server', 'src', 'routes')
+  if (!fs.existsSync(dir)) return ''
+  return fs
+    .readdirSync(dir, { recursive: true })
+    .filter((f) => String(f).endsWith('.ts'))
+    .map((f) => read(path.join(dir, String(f))))
+    .join('\n')
+})()
+const routeDeclared = (endpoint) => {
+  const [method, route] = endpoint.split(' ')
+  return new RegExp(`app\\.${method.toLowerCase()}\\(\\s*['\`]${route.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}['\`]`).test(serverRouteSource)
+}
+const backendLandedFor = (name) => {
+  const landed = BACKEND_LANDED[name]
+  if (!landed || !landed.endpoints.every(routeDeclared)) return {}
+  return { backend: { status: 'LANDED', endpoints: landed.endpoints, remaining: landed.remaining } }
+}
+
+/** BLK-013's per-screen inventory: every registry entry that still carries
+ *  NO_BACKEND. Written into BLOCKERS.json so agents, the dashboard and the
+ *  release-gate evidence can list the 42 (or whatever the count is) rather
+ *  than only cite a total. Cleared per screen as each collection lands. */
+const noBackendScreens = entries
+  .filter((e) => (e.flags ?? []).includes('NO_BACKEND'))
+  .map((e) => ({
+    screenId: e.screenId,
+    name: e.name,
+    title: e.title,
+    route: e.route,
+    surface: e.surface,
+    module: e.module ?? null,
+    domain: e.domain ?? null,
+    purpose: e.purpose ?? null,
+    owner: e.owner ?? null,
+    ...backendLandedFor(e.name),
+  }))
+  .sort((a, b) => (a.route || '').localeCompare(b.route || '') || a.screenId.localeCompare(b.screenId))
+const backendLandedCount = noBackendScreens.filter((s) => s.backend).length
+
 const blockers = [
   totals.placeholder && { id: 'BLK-001', severity: 'BLOCKER', title: `${totals.placeholder} product routes render PendingScreen`,
     detail: 'Violates the no-placeholder rule. Cleared only when every PRODUCT entry renders a real component.', owner: '01', wave: 'W2' },
@@ -2159,8 +2392,19 @@ const blockers = [
     detail: 'Rotate, then add secret scanning to CI. Do not reuse the exposed credentials.', owner: '06', wave: 'W0' },
   totals.mockOnly && { id: 'BLK-004', severity: 'CRITICAL', title: `${totals.mockOnly} rendered capabilities are mock-only`,
     detail: 'They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands.', owner: '05', wave: 'W2' },
-  totals.noBackend && { id: 'BLK-013', severity: 'HIGH', title: `${totals.noBackend} rendered capabilities have no backend collection yet`,
-    detail: 'They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.', owner: '05', wave: 'W3' },
+  totals.noBackend && { id: 'BLK-013', severity: 'HIGH',
+    title: backendLandedCount
+      ? `${totals.noBackend - backendLandedCount} rendered capabilities have no backend collection yet; ${backendLandedCount} more ${backendLandedCount === 1 ? 'has its' : 'have their'} backend and ${backendLandedCount === 1 ? 'awaits' : 'await'} screen wiring`
+      : `${totals.noBackend} rendered capabilities have no backend collection yet`,
+    detail: 'They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.' +
+      (backendLandedCount
+        ? ' A screen whose entry carries `backend.status: LANDED` has its endpoint served and tested; it stays listed until the screen reads it, and `backend.remaining` names that work.'
+        : ''),
+    owner: '05', wave: 'W3',
+    inventorySource: 'project-control/MASTER_REGISTRY.json flags:NO_BACKEND',
+    inventoryCount: noBackendScreens.length,
+    backendLandedCount,
+    screens: noBackendScreens },
   totals.untested && { id: 'BLK-005', severity: 'CRITICAL', title: `${totals.untested} product capabilities have no route check`,
     detail: 'Route coverage is generated from this registry once the test harness lands.', owner: '07', wave: 'W1' },
   totals.renderedWithoutAssertion && { id: 'BLK-012', severity: 'HIGH',
@@ -2254,6 +2498,10 @@ export const REGISTRY: readonly RegistryEntry[] = ${JSON.stringify(
   })), null, 2)}
 `))
 
+/* BLK-013 wave 2 — pack AH: Globalization Layer's translation coverage, which
+ * needs the source and the dictionaries and so can only be measured here. */
+outputs.push(write(path.join(APP, 'src/data/generated/i18n-coverage.ts'), renderI18nCoverage(computeI18nCoverage(APP))))
+
 // ── documents ────────────────────────────────────────────────────────────────
 
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0)
@@ -2306,7 +2554,7 @@ const FLAG_MEANINGS = {
   CONTENT_ONLY: 'auth or public surface: renders content, reads no collection by design',
   UNTESTED: 'no route check in the smoke suite',
   TABLET_MISSING: 'no md:/lg: layout in the source — nothing written for 768–1024',
-  ARABIC_MISSING: 'Arabic not certified: an untranslated or dynamic key on a route the CI audit does not walk (parameterised), or the audit step is gone',
+  ARABIC_MISSING: 'Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key',
   RTL_BROKEN: 'a hard-coded physical side (ml-/pr-/text-left) the RTL flip will not mirror',
   MOBILE_MISSING: 'a .Mobile design exists and is not built',
   DESKTOP_ONLY: 'renders on desktop with no mobile treatment',
@@ -2323,6 +2571,24 @@ outputs.push(write(path.join(DOCS, 'MASTER_GAP_REPORT.md'),
     'Computed from the registry. Every line is a query, not an opinion.') +
   `\n## Open blockers\n\n| ID | Severity | Title | Owner | Wave |\n|---|---|---|---|---|\n` +
   blockers.map((b) => `| ${b.id} | ${b.severity} | ${b.title} | ${b.owner} | ${b.wave} |`).join('\n') +
+  `\n\n## BLK-013 — screens with no backend collection\n\n` +
+  `${noBackendScreens.length} product screens render an honest gap state (` +
+  '`NO_BACKEND`) because no collection exists for them yet. ' +
+  'Full inventory is also on `project-control/BLOCKERS.json` under `BLK-013.screens`.\n\n' +
+  (noBackendScreens.length
+    ? '| Screen ID | Name | Route | Surface | Module | Domain | Purpose |\n|---|---|---|---|---|---|---|\n' +
+      noBackendScreens.map((s) =>
+        `| ${s.screenId} | ${s.name} | \`${s.route ?? '—'}\` | ${s.surface} | ${s.module ?? '—'} | ${s.domain ?? '—'} | ${(s.purpose ?? '—').replace(/\|/g, '\\|')} |`,
+      ).join('\n')
+    : '_None — every product screen has a backend collection._') +
+  (backendLandedCount
+    ? '\n\nBackend landed, screen wiring pending: ' +
+      noBackendScreens
+        .filter((s) => s.backend)
+        .map((s) => `${s.screenId} ${s.name} reads nothing yet from ${s.backend.endpoints.map((e) => `\`${e}\``).join(', ')} (${s.backend.remaining})`)
+        .join('; ') +
+      '.'
+    : '') +
   `\n\n## Flags across the inventory\n\n| Flag | Count | Meaning |\n|---|---|---|\n` +
   Object.entries(flagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([f, n]) => `| ${f} | ${n} | ${FLAG_MEANINGS[f] ?? '—'} |`).join('\n') +

@@ -55,6 +55,91 @@ function describesIn(source) {
   return [...source.matchAll(/\bdescribe(?:\.\w+)?\(\s*(['"`])((?:[^\\]|\\.)*?)\1/g)].map((m) => m[2])
 }
 
+/** One API path, normalised so a test string and a route declaration compare.
+ *
+ *  Strips the `/api/v1` prefix and turns every segment that carries no
+ *  identity into `*`: a declared parameter (`:id`, `:token`), a template
+ *  interpolation (`${created.id}`), a literal ULID, UUID, number or business
+ *  code (`INV-000123`). Returns null for a path with no information in it —
+ *  empty after the prefix, or opening on a wildcard, like the `/api/v1${url}`
+ *  every inject helper builds — because `*` alone would match everything and
+ *  matching everything is the same as matching nothing.
+ */
+export function normalizeApiPath(path) {
+  let segments = path.replace(/\?.*$/, '').split('/').filter(Boolean)
+  if (segments[0] === 'api') {
+    if (segments[1] !== 'v1') return null
+    segments = segments.slice(2)
+  }
+  const norm = segments.map((s) =>
+    s.startsWith(':') ||
+    s.includes('${') ||
+    /^\d+$/.test(s) ||
+    /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(s) ||
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s) ||
+    /^[A-Za-z]+-\d+$/.test(s)
+      ? '*'
+      : s,
+  )
+  if (!norm.length || norm[0] === '*') return null
+  return norm.join('/')
+}
+
+/** Do two normalised paths describe the same route? Segment-wise: equal
+ *  length, each segment equal or wildcarded on either side. `endsWith` — the
+ *  previous comparison — matched `/jobs` against `/portal/jobs` and matched
+ *  nothing containing a ULID or a template at all. */
+export function apiPathsMatch(a, b) {
+  if (!a || !b) return false
+  const as = a.split('/')
+  const bs = b.split('/')
+  if (as.length !== bs.length) return false
+  return as.every((seg, i) => seg === bs[i] || seg === '*' || bs[i] === '*')
+}
+
+const HTTP_METHODS = '(GET|POST|PATCH|PUT|DELETE|HEAD|OPTIONS)'
+
+/** The HTTP method for a path literal, where the source makes it visible in
+ *  the preceding few tokens. The three shapes that dominate the suites:
+ *
+ *    call('POST', '/estimates')         — method literal just before the path
+ *    post('/estimates', bearer, body)   — verb-named helper
+ *    inject({ method: 'GET', url: `…` })— fastify inject with adjacent fields
+ *
+ *  Anything else — `request(method, url)` with the method a variable — returns
+ *  null, and the touch matches on path alone rather than on a guessed verb. */
+function methodNear(source, index) {
+  const before = source.slice(Math.max(0, index - 160), index)
+  const asArg = before.match(new RegExp(`['"\`]${HTTP_METHODS}['"\`]\\s*,\\s*$`))
+  if (asArg) return asArg[1]
+  const asHelper = before.match(/\b(get|post|patch|put|delete|del)\s*\(\s*$/)
+  if (asHelper) return asHelper[1] === 'del' ? 'DELETE' : asHelper[1].toUpperCase()
+  const asField = before.match(new RegExp(`method:\\s*['"\`]${HTTP_METHODS}['"\`](?:\\s*as\\s*['"\`]?\\w+['"\`]?)?\\s*,\\s*url:\\s*$`))
+  if (asField) return asField[1]
+  return null
+}
+
+/** The path strings a spec file touches, as string or template literals
+ *  starting with `/`. Template interpolations are captured rather than
+ *  breaking the match — `/invoices/${id}/post` was invisible to the previous
+ *  pattern, which is most of why 888 endpoints read as untested. */
+const PATH_LITERAL = /(['"`])(\/(?:[A-Za-z0-9_\-:.]|\$\{[^}]*\})+(?:\/(?:[A-Za-z0-9_\-:.]|\$\{[^}]*\})+)*\/?)(?:\?[^'"`\n]*)?\1/g
+
+export function touchesIn(source) {
+  const touches = []
+  const seen = new Set()
+  for (const m of source.matchAll(PATH_LITERAL)) {
+    const norm = normalizeApiPath(m[2])
+    if (!norm) continue
+    const method = methodNear(source, m.index)
+    const key = `${method ?? '*'} ${norm}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    touches.push({ method, path: m[2], norm })
+  }
+  return touches.slice(0, 200)
+}
+
 export function extractTests() {
   const files = [
     ...walk(P.serverTests),
@@ -76,13 +161,10 @@ export function extractTests() {
       describes: describesIn(source),
       cases: titles,
       caseCount: titles.length,
-      // Which modules/paths the suite touches, used to link a test back to the
-      // endpoint and permission it exercises.
-      // Character class includes A-Z because route params carry camelCase
-      // names (`:widgetKey`, `:lineId`) — the registry's own paths use them,
-      // and a class without uppercase made their tests invisible to the
-      // linker while the routes stayed exercised.
-      touchesPaths: [...new Set([...source.matchAll(/['"`](\/(?:api\/v1\/)?[a-zA-Z0-9/:-]{3,})['"`]/g)].map((m) => m[1]))].slice(0, 40),
+      // Which paths the suite touches — normalised, with the HTTP method
+      // where the call site shows it — used to link a test back to the
+      // endpoint it exercises (lib/model.mjs).
+      touches: titles.length ? touchesIn(source) : [],
       touchesRoles: [...new Set([...source.matchAll(/'(owner|superadmin|manager|advisor|technician|qc|parts|accountant|hr|frontdesk|callcenter|procurement|supplier|customer|test)'/g)].map((m) => m[1]))],
     })
   }

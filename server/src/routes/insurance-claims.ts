@@ -18,20 +18,41 @@
  *  Gated on `insurance` (F-034 — split from `accounting`, which conflated
  *  ledger authority with claim adjudication). See registry.ts for the full
  *  rationale.
+ *
+ *  **The ledger.** Two of the four actions post, each in the transaction that
+ *  moves the status:
+ *
+ *   - approve: Dr 1150 Insurance Claims Receivable / Cr 2150 Insurance
+ *     Settlements Held, for the approved amount. The insurer now owes it.
+ *   - pay:     Dr 1000 Cash & Bank / Cr 1150, for the approved amount. The
+ *     insurer's money has arrived.
+ *
+ *  The credit at approval is a liability, not revenue and not receivables. A
+ *  claim relates to a workshop repair whose revenue and receivable were already
+ *  recognised against the *customer* when that repair's invoice was issued
+ *  (Dr 1100 / Cr 4000 + 2100). Crediting revenue again would double-count the
+ *  repair; crediting 1100 directly would move general-ledger receivables with
+ *  no invoice's `paid_halalas` moving, and the ledger would stop agreeing with
+ *  the invoice subledger — nothing links a claim to an invoice, only to a job
+ *  card. So the settlement is held in 2150 on the customer's behalf until it is
+ *  applied to their invoice (a feature that does not exist yet; see the gaps in
+ *  `docs/21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md`).
+ *
+ *  submit and reject post nothing: a submission is a request, not a
+ *  receivable, and a rejection is only possible before approval, when nothing
+ *  has been recognised. An approved claim cannot be rejected, so there is no
+ *  reversal path to write.
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import {
-  canTransitionState,
-  insuranceClaimApproveBody,
-  INSURANCE_CLAIM_STATUS_TRANSITIONS,
-  insuranceClaimCreate,
-} from '@salis/contract'
+import { insuranceClaimApproveBody, insuranceClaimCreate } from '@salis/contract'
+import { ACCOUNT, postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
-import { insuranceClaims, insurancePolicies } from '../db/schema'
-import { withTenant, type Tx } from '../db/tenant'
-import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
+import { nextDocumentCode } from '../db/document-sequences'
+import { insuranceClaims, insuranceCaseEvents, insuranceIncidents, insurancePolicies } from '../db/schema'
+import { withTenant, type Principal, type Tx } from '../db/tenant'
+import { badRequest, conflict, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import {
@@ -40,6 +61,7 @@ import {
   requirePermission,
 } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 const CLAIM_MODULE = 'insurance'
 
@@ -86,11 +108,54 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
           incidentDate: input.incidentDate,
           description: input.description,
           submittedBy: principal.userId,
+          /* ── NS7 case fields ── */
+          incidentId: input.incidentId ?? null,
+          incidentType: input.incidentType ?? 'collision',
+          faultStatus: input.faultStatus ?? 'unknown',
+          claimantType: input.claimantType ?? 'policyholder',
+          reportSource: input.reportSource ?? 'manual',
+          reportReference: input.reportReference ?? null,
+          liabilityStatus: input.liabilityStatus ?? 'pending',
+          coverageStatus: input.coverageStatus ?? 'pending',
+          totalLossFlag: input.totalLossFlag ?? false,
+          customerContributionHalalas: input.customerContributionHalalas ?? 0,
+          nextAction: input.nextAction ?? 'Awaiting insurer coverage decision',
+          closureNotes: input.closureNotes ?? null,
           createdBy: principal.userId,
           updatedBy: principal.userId,
         })
         .returning()
       if (!row) throw notFound('Insurance claim')
+
+      /* NS7: a claim raised with an incident id records one timeline entry
+       * linking the two. A claim without an incident stands alone. */
+      if (input.incidentId) {
+        const incident = await tx
+          .select({ id: insuranceIncidents.id })
+          .from(insuranceIncidents)
+          .where(
+            and(
+              isNull(insuranceIncidents.deletedAt),
+              eq(insuranceIncidents.id, input.incidentId),
+            ),
+          )
+          .limit(1)
+        if (!incident[0]) throw notFound('Insurance incident')
+        await tx.insert(insuranceCaseEvents).values({
+          id: ulid(),
+          orgId: principal.orgId,
+          branchId: principal.branchId,
+          claimId: id,
+          incidentId: input.incidentId,
+          eventType: 'claim_linked',
+          summary: `Claim ${row.claimNumber} linked to incident.`,
+          actorRole: principal.role,
+          actorLabel: principal.userId,
+          source: 'system',
+          createdBy: principal.userId,
+          updatedBy: principal.userId,
+        })
+      }
 
       await writeAudit(tx, {
         actor: principal,
@@ -120,13 +185,11 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadClaim(tx, id, { forUpdate: true })
+      /* Approving twice is a 409 (it already happened; reload). Paid and
+       * rejected cannot reach approved and are a 422 from the lifecycle table
+       * (`INSURANCE_CLAIM_STATUS_TRANSITIONS`). */
       if (before.status === 'approved') throw conflict('This claim is already approved.')
-      if (before.status === 'paid') throw conflict('This claim has already been paid.')
-      if (before.status === 'rejected') throw conflict('This claim was rejected.')
-      /* PR-14: the declared adjudication table governs. */
-      if (!canTransitionState(INSURANCE_CLAIM_STATUS_TRANSITIONS, before.status, 'approved')) {
-        throw ruleViolated(`A claim at ${before.status} cannot be approved.`, 'status')
-      }
+      assertTransition('insuranceClaim', before.status, 'approved', { allowSame: false })
 
       /* The adjuster may approve less than was claimed; omitting the figure
        * approves the claimed amount in full. Never more than was claimed. */
@@ -150,11 +213,37 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
           amountApprovedHalalas: approved,
           approvedBy: principal.userId,
           approvedAt: sql`now()`,
+          /* ── NS7: an approval may record the coverage decision in the same
+           *  transaction — never a client-computed total, only the decision
+           *  surface the adjuster already owns. ── */
+          ...(parsed.data.coverageStatus ? { coverageStatus: parsed.data.coverageStatus } : {}),
+          ...(parsed.data.nextAction ? { nextAction: parsed.data.nextAction } : {}),
           updatedBy: principal.userId,
         })
         .where(and(eq(insuranceClaims.id, before.id), eq(insuranceClaims.version, before.version)))
         .returning()
       if (!after) throw conflict('This claim changed since you loaded it.')
+
+      /* Recognise the insurer's debt: Dr 1150 / Cr 2150 for the approved
+       * amount (see the header for why the credit is a liability). After the
+       * version-checked update, so a failed posting rolls the approval back. */
+      await postClaimApproval(tx, principal, after)
+
+      /* NS7 timeline entry for the approval, in the same transaction. */
+      await tx.insert(insuranceCaseEvents).values({
+        id: ulid(),
+        orgId: principal.orgId,
+        branchId: principal.branchId,
+        claimId: after.id,
+        incidentId: after.incidentId,
+        eventType: 'claim_approved',
+        summary: `Claim ${after.claimNumber} approved for SAR ${(approved / 100).toFixed(2)}.`,
+        actorRole: principal.role,
+        actorLabel: principal.userId,
+        source: 'system',
+        createdBy: principal.userId,
+        updatedBy: principal.userId,
+      })
 
       await writeAudit(tx, {
         actor: principal,
@@ -180,12 +269,10 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadClaim(tx, id, { forUpdate: true })
-      if (before.status === 'approved') throw conflict('An approved claim cannot be rejected.')
-      if (before.status === 'paid') throw conflict('A paid claim cannot be rejected.')
+      /* Rejecting twice is a 409; approved and paid cannot reach rejected
+       * and are a 422 from the lifecycle table. */
       if (before.status === 'rejected') throw conflict('This claim is already rejected.')
-      if (!canTransitionState(INSURANCE_CLAIM_STATUS_TRANSITIONS, before.status, 'rejected')) {
-        throw ruleViolated(`A claim at ${before.status} cannot be rejected.`, 'status')
-      }
+      assertTransition('insuranceClaim', before.status, 'rejected', { allowSame: false })
 
       const [after] = await tx
         .update(insuranceClaims)
@@ -219,13 +306,18 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadClaim(tx, id, { forUpdate: true })
+      /* Paying twice is a 409; only an approved claim can reach paid, and
+       * every other state is a 422 from the lifecycle table. */
       if (before.status === 'paid') throw conflict('This claim has already been paid.')
-      if (before.status !== 'approved') {
-        throw conflict('A claim must be approved before it can be paid.')
-      }
-      if (!canTransitionState(INSURANCE_CLAIM_STATUS_TRANSITIONS, before.status, 'paid')) {
-        throw ruleViolated(`A claim at ${before.status} cannot be paid.`, 'status')
-      }
+      assertTransition('insuranceClaim', before.status, 'paid', { allowSame: false })
+
+      /* Catch-up. A claim approved before approvals were posted (the seeded
+       * `approved` claim, or any approved on an older build) has no 1150
+       * debit, and settling it would drive 1150 negative with nothing behind
+       * it. Post the missing recognition first, in this transaction. For a
+       * claim whose approval did post, `postOnce` finds the entry and this is
+       * a no-op. */
+      await postClaimApproval(tx, principal, before, ' (recognised at settlement)')
 
       const [after] = await tx
         .update(insuranceClaims)
@@ -233,6 +325,23 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
         .where(and(eq(insuranceClaims.id, before.id), eq(insuranceClaims.version, before.version)))
         .returning()
       if (!after) throw conflict('This claim changed since you loaded it.')
+
+      /* The insurer pays: Dr 1000 Cash & Bank / Cr 1150, clearing the
+       * receivable the approval raised. The amount is the approved figure on
+       * the row — the one the approval posted — never a client value. The
+       * 409s above are the replay guard; `postOnce` is the belt. */
+      const settled = before.amountApprovedHalalas ?? 0
+      await postOnce(tx, principal, {
+        entryDate: todayUtc(),
+        ref: after.claimNumber,
+        narration: `Insurance claim ${after.claimNumber} settled by the insurer`,
+        source: 'insurance_claim_settlement',
+        sourceId: after.id,
+        lines: [
+          { accountCode: ACCOUNT.cash, debitHalalas: settled },
+          { accountCode: ACCOUNT.insuranceClaimsReceivable, creditHalalas: settled },
+        ],
+      })
 
       await writeAudit(tx, {
         actor: principal,
@@ -288,7 +397,38 @@ async function loadPolicy(tx: Tx, ref: string): Promise<PolicyRow> {
   return row
 }
 
+/** Recognises an approved claim in the ledger: Dr 1150 / Cr 2150 for the
+ *  approved amount. Called by approve, and by pay as a catch-up for claims
+ *  approved before approvals posted. Idempotent by (source, claim id) through
+ *  `postOnce`; a SAR 0 approval posts nothing. No audit row — the claim's audit
+ *  history is the approval itself, and `insurance-loans.test.ts` pins it. */
+async function postClaimApproval(
+  tx: Tx,
+  principal: Principal,
+  claim: ClaimRow,
+  narrationSuffix = '',
+): Promise<void> {
+  const amount = claim.amountApprovedHalalas ?? 0
+  await postOnce(tx, principal, {
+    entryDate: todayUtc(),
+    ref: claim.claimNumber,
+    narration: `Insurance claim ${claim.claimNumber} approved against ${claim.policyNumber}${narrationSuffix}`,
+    source: 'insurance_claim_approval',
+    sourceId: claim.id,
+    lines: [
+      { accountCode: ACCOUNT.insuranceClaimsReceivable, debitHalalas: amount },
+      { accountCode: ACCOUNT.insuranceSettlementsHeld, creditHalalas: amount },
+    ],
+  })
+}
+
+/** Today's date in UTC, `YYYY-MM-DD` — the entry date invoice issue uses. */
+function todayUtc(): string {
+  return new Date().toISOString().slice(0, 10)
+}
+
+/** The next `INS-CLM-NNNN` in the organization, from the org-wide
+ *  `document_sequences` counter rather than a branch-narrowed `count(*)`. */
 async function nextClaimNumber(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(insuranceClaims)
-  return `INS-CLM-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+  return nextDocumentCode(tx, 'INS-CLM', { yearly: false })
 }

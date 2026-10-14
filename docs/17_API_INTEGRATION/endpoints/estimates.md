@@ -10,41 +10,46 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 31 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 36 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/recommend/parts` | estimates:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/canned-jobs` | estimates:v | token | `cannedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/canned-jobs` | estimates:c | token | — | — | 2 | `server/src/routes/canned-jobs.ts` |
+| POST | `/api/v1/canned-jobs` | estimates:c | token | — | — | 4 | `server/src/routes/canned-jobs.ts` |
 | GET | `/api/v1/canned-jobs/:id` | estimates:v | token | `cannedJobs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/canned-jobs/:id` | estimates:e | token | — | — | 1 | `server/src/routes/canned-jobs.ts` |
-| GET | `/api/v1/canned-jobs/:id/history` | estimates:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| GET | `/api/v1/canned-jobs/:id/lines` | estimates:v | token | — | — | 1 | `server/src/routes/canned-jobs.ts` |
+| PATCH | `/api/v1/canned-jobs/:id` | estimates:e | token | — | — | 2 | `server/src/routes/canned-jobs.ts` |
+| GET | `/api/v1/canned-jobs/:id/lines` | estimates:v | token | — | — | 3 | `server/src/routes/canned-jobs.ts` |
 | GET | `/api/v1/canned-jobs/export` | estimates:x | token | `cannedJobs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/declined-jobs` | estimates:v | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/declined-jobs` | estimates:c | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/declined-jobs/:id` | estimates:d | token | `declinedJobs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/declined-jobs/:id` | estimates:v | token | `declinedJobs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/declined-jobs/:id` | estimates:e | token | `declinedJobs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/declined-jobs/:id/history` | estimates:v | token | — | — | 1 | `server/src/routes/history.ts` |
+| GET | `/api/v1/declined-jobs/:id` | estimates:v | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/declined-jobs/:id` | estimates:e | token | `declinedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/declined-jobs/bulk-delete` | estimates:d | token | `declinedJobs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/declined-jobs/bulk-update` | estimates:e | token | `declinedJobs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/declined-jobs/export` | estimates:x | token | `declinedJobs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/estimates` | estimates:v | token | `estimates` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/estimates` | estimates:c | token | — | — | 12 | `server/src/routes/estimates.ts` |
-| GET | `/api/v1/estimates/:id` | estimates:v | token | `estimates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 1 | `server/src/routes/estimates.ts` |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 3 | `server/src/routes/estimates.ts` |
-| GET | `/api/v1/estimates/:id/history` | estimates:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 1 | `server/src/routes/approval-links.ts` |
-| GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 2 | `server/src/routes/estimates.ts` |
-| POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | token | — | — | 1 | `server/src/routes/estimates.ts` |
-| POST | `/api/v1/estimates/:id/reject` | estimates:a | token | — | — | 1 | `server/src/routes/estimates.ts` |
-| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | token | — | — | 1 | `server/src/routes/estimate-otp.ts` |
+| GET | `/api/v1/declined-jobs/export` | estimates:x | token | `declinedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimate-videos` | estimates:v | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimate-videos/:id` | estimates:v | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimate-videos/:id/file` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
+| GET | `/api/v1/estimate-videos/export` | estimates:x | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimates` | estimates:v | token | `estimates` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/estimates` | estimates:c | token | — | — | 19 | `server/src/routes/estimates.ts` |
+| GET | `/api/v1/estimates/:id` | estimates:v | token | `estimates` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 4 | `server/src/routes/estimates.ts` |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 13 | `server/src/routes/estimates.ts` |
+| GET | `/api/v1/estimates/:id/history` | estimates:v | token | — | — | 2 | `server/src/routes/history.ts` |
+| POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 3 | `server/src/routes/approval-links.ts` |
+| GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 4 | `server/src/routes/estimates.ts` |
+| POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | token | — | — | 3 | `server/src/routes/estimates.ts` |
+| POST | `/api/v1/estimates/:id/reject` | estimates:a | token | — | — | 3 | `server/src/routes/estimates.ts` |
+| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | token | — | — | 5 | `server/src/routes/estimate-otp.ts` |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | token | — | — | 1 | `server/src/routes/approval-links.ts` |
-| POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | token | — | — | 1 | `server/src/routes/estimate-otp.ts` |
-| GET | `/api/v1/estimates/export` | estimates:x | token | `estimates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | token | — | — | 3 | `server/src/routes/estimate-otp.ts` |
+| POST | `/api/v1/estimates/:id/videos` | estimates:e | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
+| GET | `/api/v1/estimates/export` | estimates:x | token | `estimates` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | token | — | — | 1 | `server/src/routes/declined-jobs-report.ts` |
+| GET | `/api/v1/video-estimates` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
 
 ## Query contract for generated collection routes
 
@@ -53,5 +58,6 @@
 | estimates | `/estimates` | `code`, `customerName`, `vehicleLabel` | `code`, `customerName`, `totalHalalas`, `status`, `createdAt` | `status`, `jobCardId` | createdAt asc | read-only |
 | cannedJobs | `/canned-jobs` | `name`, `category` | `name`, `priceHalalas`, `createdAt` | `active`, `category` | name asc | read-only |
 | declinedJobs | `/declined-jobs` | `customerName`, `vehicleLabel`, `description` | `declinedAt`, `followUpDate`, `valueHalalas`, `status`, `createdAt` | `status`, `estimateId`, `reasonCategory`, `safetySeverity`, `advisorId` | declinedAt desc | yes |
+| estimateVideos | `/estimate-videos` | `caption` | `createdAt` | `estimateId` | createdAt desc | read-only |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

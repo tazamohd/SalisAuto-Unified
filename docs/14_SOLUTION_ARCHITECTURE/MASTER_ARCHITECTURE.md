@@ -114,6 +114,10 @@ These ADRs predate the numbered architecture and live in `docs/system/adr/`. The
 
 Explicitly not present in the repository today. Nothing above depends on any of it.
 
+The platform-level target — Salis as a multi-company automotive business network, of which the system above is the GMS specialized system plus the garage-serving baseline — is a document of its own: [the Salis platform target architecture](SALIS_PLATFORM_TARGET_ARCHITECTURE.md). Its §15 maps each platform capability to its closest current ground here.
+
+Within this repository's own scope, the open intents are:
+
 | Intent | Status |
 |---|---|
 | Foreign-key constraints, or an ADR recording why there are none | Decision not yet made |

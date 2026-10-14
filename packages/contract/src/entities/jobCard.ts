@@ -6,22 +6,22 @@
  *  gate cannot be skipped and the board must still say `in_progress`. */
 import { z } from 'zod'
 import { nonEmpty, ulid } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { appRow } from './common'
 
 export const jobStatus = z.enum(['pending', 'in_progress', 'completed', 'delivered', 'cancelled'])
 export type JobStatus = z.infer<typeof jobStatus>
 
-/** The board status, declared so its two writers agree with each other. It is
- *  *derived*: the stage machine (`JOB_STAGE_TRANSITIONS`) is the rule, and
- *  `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts` maps each stage to the
- *  status the board shows. This table is what that mapping is checked against,
- *  so the board status can never walk somewhere the stage machine did not
- *  lead: pending while checked in, in_progress through the work, completed at
- *  delivery, delivered once closed — or cancelled, which only a direct
- *  cancellation may set and which nothing currently does. */
-export const JOB_STATUS_TRANSITIONS: TransitionTable<JobStatus> = {
-  pending: ['in_progress', 'cancelled'],
-  in_progress: ['completed', 'cancelled'],
+/** The job board status (enforced by `checkTransition('jobStatus', …)`).
+ *
+ *  Not a lifecycle of its own: it is the projection of the stage machine below
+ *  through `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`, and it moves
+ *  only when the stage does (`POST /jobs/:id/transition`). The update schema
+ *  carries no status, and a consistency test proves every stage edge projects
+ *  onto an edge here. `delivered` is final. Nothing writes `cancelled` today;
+ *  it is declared final so a cancelled job is never revived. */
+export const JOB_STATUS_TRANSITIONS: Readonly<Record<JobStatus, readonly JobStatus[]>> = {
+  pending: ['in_progress'],
+  in_progress: ['completed'],
   completed: ['delivered'],
   delivered: [],
   cancelled: [],
@@ -70,11 +70,54 @@ export const jobService = z.enum([
   'oil_change',
 ])
 
+/** The structured vehicle identity a job card carries beside its label.
+ *
+ *  `vehicleLabel` stays the one line the board, the search and every print
+ *  shows ("Toyota Camry 2.5 2022"); these are its parts, so a report can group
+ *  by brand or year without parsing a string. The form composes the label from
+ *  them; a caller that only has a label (the appointment hand-off, the AI
+ *  tool) may leave them out. The odometer is the reading *at check-in*, in
+ *  whole kilometres — the vehicle record's `mileageKm` is the car's latest
+ *  known reading, which this one may later become. */
+export const VEHICLE_YEAR_MIN = 1950
+/** One model year ahead is sold before the calendar catches up. */
+export const vehicleYearMax = () => new Date().getFullYear() + 1
+export const vehicleYear = z
+  .number()
+  .int()
+  .min(VEHICLE_YEAR_MIN)
+  .refine((year) => year <= vehicleYearMax(), 'The model year cannot be further ahead than next year.')
+export const odometerKm = z.number().int().min(0).max(9_999_999)
+
+/** The one line a vehicle is shown as, from its parts: `"Toyota Camry 2.5 GLE
+ *  2022"`. Empty parts are left out. Used by the app to compose the label it
+ *  sends and by the server to fill a label a caller left out, so the two never
+ *  disagree about the spacing. */
+export function composeVehicleLabel(parts: {
+  brand?: string | null
+  series?: string | null
+  model?: string | null
+  year?: number | string | null
+}): string {
+  return [parts.brand, parts.series, parts.model, parts.year]
+    .map((part) => (part === undefined || part === null ? '' : String(part).trim()))
+    .filter(Boolean)
+    .join(' ')
+}
+
 export const jobCardCreate = z.object({
   customerId: ulid.optional(),
   customerName: nonEmpty.max(160),
   vehicleId: ulid.optional(),
   vehicleLabel: nonEmpty.max(120),
+  vehicleBrand: nonEmpty.max(60).optional(),
+  /* `nullable`: the update is `partial()` of this shape and a PATCH is JSON,
+   * which drops `undefined` — so clearing a series on an edit (or switching
+   * brands, which clears it) has to be sent as `null` to reach the row. */
+  vehicleSeries: z.string().trim().max(80).nullable().optional(),
+  vehicleModel: z.string().trim().max(60).nullable().optional(),
+  vehicleYear: vehicleYear.optional(),
+  odometerKm: odometerKm.optional(),
   service: jobService,
   status: jobStatus.default('pending'),
   stage: jobStage.default('checkin'),
@@ -109,6 +152,13 @@ export const jobCardRow = appRow({
   id: z.string(),
   cust: z.string(),
   veh: z.string(),
+  /** The label's parts, null on a card opened before they were recorded. */
+  vehicleBrand: z.string().nullable(),
+  vehicleSeries: z.string().nullable(),
+  vehicleModel: z.string().nullable(),
+  vehicleYear: z.number().int().nullable(),
+  /** The check-in odometer reading in km, null when it was not recorded. */
+  odometerKm: z.number().int().nullable(),
   svc: jobService,
   st: jobStatus,
   pr: jobPriority,

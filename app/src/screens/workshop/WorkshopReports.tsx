@@ -143,11 +143,7 @@ export function WorkshopReports() {
             <Card className="rounded-2xl p-6">
               <h2 className="mb-5 text-[17px] font-bold text-heading">{t('Jobs by service')}</h2>
               {breakdown.length === 0 ? (
-                <EmptyState
-                  icon="BarChart3"
-                  title="No job cards to summarize yet"
-                  description="Open a job card and it will appear here."
-                />
+                <EmptyState icon="ClipboardList" title={t('No job cards to summarize yet.')} description={t('Service counts appear here once job cards are opened.')} />
               ) : (
                 <div className="flex flex-col gap-3.5">
                   {breakdown.map((row) => (
@@ -176,7 +172,11 @@ export function WorkshopReports() {
                 report.isLoading ? (
                   <Loading inline label="Loading analytics..." />
                 ) : report.isError ? (
-                  <p className="text-[13px] leading-relaxed text-muted">{report.error?.message}</p>
+                  <ErrorState
+                    title={t('The analytics could not be loaded')}
+                    description={report.error?.message}
+                    onRetry={() => void report.refetch()}
+                  />
                 ) : (
                   <>
                     <p className="mb-4 text-[13px] leading-relaxed text-muted">
@@ -243,6 +243,13 @@ export function WorkshopReports() {
             columns={techColumns}
             rows={techRows as Technician[]}
             rowKey={(tech) => tech._id ?? tech.name}
+            empty={
+              <EmptyState
+                icon="Users"
+                title={t('No technicians on the roster')}
+                description={t('Technician performance appears here once technicians are added.')}
+              />
+            }
             mobileCard={(tech) => (
               <>
                 <MobileCardHeader

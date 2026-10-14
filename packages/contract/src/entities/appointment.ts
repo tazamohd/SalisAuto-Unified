@@ -1,19 +1,29 @@
 /** Appointments. A bay cannot be double-booked — enforced server-side by
  *  `rules/appointment.ts`, not by the calendar component. */
 import { z } from 'zod'
-import { isoDate, nonEmpty, plate, ulid } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { isoDate, nonEmpty, plate, ulid, vin } from '../primitives'
+import { appRow } from './common'
+import { vehicleYear } from './jobCard'
 
 export const appointmentStatus = z.enum(['confirmed', 'awaiting', 'no-show', 'cancelled', 'completed'])
 export type AppointmentStatus = z.infer<typeof appointmentStatus>
 
-/** The appointment's own lifecycle, now declared rather than implied. A booking
- *  moves between `awaiting` and `confirmed` while it is still in the future,
- *  and ends exactly once: kept (`completed`, which `POST
- *  /appointments/:id/job-card` performs), `cancelled`, or a `no-show`. An ended
- *  appointment is terminal — the work it became lives on the job card's stage
- *  machine, and reopening a booking here would desynchronise the two. */
-export const APPOINTMENT_STATUS_TRANSITIONS: TransitionTable<AppointmentStatus> = {
+/** The appointment lifecycle (enforced by `checkTransition('appointment', …)`
+ *  in `rules/transitions.ts`).
+ *
+ *  A booking is `awaiting` or `confirmed` while it is open, and the two may
+ *  swap freely. It ends one of three ways, each final:
+ *
+ *   - `completed` — the booking was kept. Only `POST /appointments/:id/job-card`
+ *     enters it, from either open state, because a kept booking is one with a
+ *     job card behind it; a PATCH cannot set it (it is left out of the edit
+ *     whitelist), so a booking is never closed with no work recorded;
+ *   - `cancelled` and `no-show` — the booking was not kept; set by an edit.
+ *
+ *  Nothing leaves a final state: a customer who rebooks gets a new
+ *  appointment, so the history of the missed one survives. Creation is not a
+ *  transition; a new booking starts where its create body says. */
+export const APPOINTMENT_STATUS_TRANSITIONS: Readonly<Record<AppointmentStatus, readonly AppointmentStatus[]>> = {
   awaiting: ['confirmed', 'cancelled', 'no-show', 'completed'],
   confirmed: ['awaiting', 'cancelled', 'no-show', 'completed'],
   completed: [],
@@ -33,15 +43,29 @@ export const appointmentCreate = z.object({
   /** Minutes from `timeLabel`, used for the overlap check. */
   startMinute: z.number().int().min(0).max(24 * 60 - 1),
   durationMins: z.number().int().min(5).max(24 * 60),
-  customerId: ulid.optional(),
+  /** The optional links and parts below are `nullable` as well as optional
+   *  because the update is `partial()` of this shape and a PATCH is JSON:
+   *  `undefined` is dropped on the wire, so the only way an edit can say
+   *  "no technician any more" or "no series any more" is `null`. Absent
+   *  keeps what is stored; `null` clears it. */
+  customerId: ulid.nullable().optional(),
   customerName: nonEmpty.max(160),
   vehicleId: ulid.optional(),
   vehicleLabel: nonEmpty.max(120),
+  /** The label's parts (see `jobCard.ts`), carried onto the job card the
+   *  appointment opens. Optional: the customer portal books with a label. */
+  vehicleBrand: nonEmpty.max(60).optional(),
+  vehicleSeries: z.string().trim().max(80).nullable().optional(),
+  vehicleModel: z.string().trim().max(60).nullable().optional(),
+  vehicleYear: vehicleYear.optional(),
+  /** Taken at booking when the customer has it to hand, so check-in can open
+   *  the vehicle record without asking again. */
+  vin: vin.nullable().optional(),
   plate,
   serviceLabel: nonEmpty.max(80),
   bay: nonEmpty.max(32),
-  technicianId: ulid.optional(),
-  technicianName: z.string().max(160).optional(),
+  technicianId: ulid.nullable().optional(),
+  technicianName: z.string().max(160).nullable().optional(),
   status: appointmentStatus.default('awaiting'),
 })
 
@@ -54,11 +78,19 @@ export const appointmentRow = appRow({
   time: z.string(),
   cust: z.string(),
   veh: z.string(),
+  vehicleBrand: z.string().nullable(),
+  vehicleSeries: z.string().nullable(),
+  vehicleModel: z.string().nullable(),
+  vehicleYear: z.number().int().nullable(),
+  vin: z.string().nullable(),
   plate: z.string(),
   svc: z.string(),
   status: appointmentStatus,
   bay: z.string(),
   tech: z.string(),
+  /** The booked technician's id, so an edit form reopens on the same name. */
+  technicianId: ulid.nullable(),
+  customerId: ulid.nullable(),
   mins: z.number().int(),
   scheduledDate: z.string().nullable(),
   startMinute: z.number().int(),

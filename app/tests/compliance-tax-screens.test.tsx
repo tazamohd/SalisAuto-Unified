@@ -21,6 +21,8 @@ const flags = vi.hoisted(() => ({ live: false }))
 const org = vi.hoisted(() => ({
   profile: null as Record<string, unknown> | null,
   fail: false,
+  /** The server answers 404: no organization row for this account. */
+  missing: false,
 }))
 const finance = vi.hoisted(() => ({ tax: null as Record<string, unknown> | null }))
 
@@ -34,10 +36,11 @@ vi.mock('@/data/repository', async (importOriginal) => {
     /* Null on the fixture path, exactly as the real accessor is when
      * `VITE_API_URL` is unset — there is no mock tax profile, by design. */
     get organizationApi() {
-      return org.profile || org.fail
+      return org.profile || org.fail || org.missing
         ? {
             taxProfile: async () => {
               if (org.fail) throw new Error('boom')
+              if (org.missing) throw new mod.RepositoryError('not_found', 'Organization not found.', { status: 404 })
               return org.profile
             },
           }
@@ -83,6 +86,7 @@ beforeEach(() => {
   flags.live = false
   org.profile = null
   org.fail = false
+  org.missing = false
   finance.tax = null
 })
 
@@ -148,6 +152,49 @@ describe('VATSettings', () => {
      * with input VAT unmodelled it is not a filing figure. */
     expect(screen.queryByText(/Net VAT/)).not.toBeInTheDocument()
   })
+
+  /* ── a6-defects/minors ── */
+  it('live: input VAT recorded on supplier bills is shown, with the server’s net payable', async () => {
+    flags.live = true
+    org.profile = profile()
+    finance.tax = {
+      ...TAX_RETURN,
+      inputVatModelled: true,
+      inputVatStatus: 'recorded',
+      inputVatReason: 'Input VAT is the VAT on posted supplier bills dated in the period.',
+      inputVatHalalas: 18_400,
+      netVatPayableHalalas: 56_600,
+    }
+    const { VATSettings } = await import('@/screens/compliance/VATSettings')
+    renderScreen(VATSettings, { role: 'accountant' })
+    expect(await screen.findByText('SAR 750.00')).toBeInTheDocument() // outputVatHalalas
+    expect(screen.getByText('SAR 184.00')).toBeInTheDocument() // inputVatHalalas
+    expect(screen.getByText('SAR 566.00')).toBeInTheDocument() // netVatPayableHalalas, the server's
+    expect(screen.getByText(/Net VAT payable/)).toBeInTheDocument()
+    expect(screen.queryByText('Not modelled')).not.toBeInTheDocument()
+  })
+
+  it('live: recorded input VAT still shows when no invoice has been issued yet', async () => {
+    flags.live = true
+    org.profile = profile()
+    finance.tax = {
+      ...TAX_RETURN,
+      invoiceCount: 0,
+      taxableSalesHalalas: 0,
+      grossSalesHalalas: 0,
+      outputVatHalalas: 0,
+      inputVatModelled: true,
+      inputVatStatus: 'recorded',
+      inputVatHalalas: 18_400,
+      netVatPayableHalalas: -18_400,
+    }
+    const { VATSettings } = await import('@/screens/compliance/VATSettings')
+    renderScreen(VATSettings, { role: 'accountant' })
+    expect(await screen.findByText('No output VAT charged yet')).toBeInTheDocument()
+    expect(screen.getByText('SAR 184.00')).toBeInTheDocument()
+    expect(screen.queryByText('Not modelled')).not.toBeInTheDocument()
+  })
+  /* ── end ── */
 
   it('fixture: discloses the VAT-return gap instead of a period total', async () => {
     const { VATSettings } = await import('@/screens/compliance/VATSettings')
@@ -267,6 +314,34 @@ describe('ZATCASettings', () => {
     expect(screen.queryByText('Organization TIN')).not.toBeInTheDocument()
   })
 
+  it('live: neither registration number recorded is said once, and the rows still name each field', async () => {
+    flags.live = true
+    org.profile = profile({ vatNumber: null, crNumber: null })
+    const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
+    renderScreen(ZATCASettings, { role: 'accountant' })
+    expect(await screen.findByText('No registration numbers recorded yet')).toBeInTheDocument()
+    expect(screen.getAllByText('Not recorded')).toHaveLength(2)
+    expect(screen.getByText(/refuses to issue an invoice/)).toBeInTheDocument()
+  })
+
+  it('live: one recorded number shows no empty state', async () => {
+    flags.live = true
+    org.profile = profile({ crNumber: null })
+    const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
+    renderScreen(ZATCASettings, { role: 'accountant' })
+    await screen.findByText(RECORDED_VAT)
+    expect(screen.queryByText('No registration numbers recorded yet')).not.toBeInTheDocument()
+  })
+
+  it('live: a missing organization record is an empty state, not a retry', async () => {
+    flags.live = true
+    org.missing = true
+    const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
+    renderScreen(ZATCASettings, { role: 'accountant' })
+    expect(await screen.findByText('Organization not set up yet')).toBeInTheDocument()
+    expect(screen.queryByText('Could not read the organization record')).not.toBeInTheDocument()
+  })
+
   it('fixture: shows no registration number at all rather than a stand-in', async () => {
     const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
     renderScreen(ZATCASettings, { role: 'accountant' })
@@ -302,6 +377,24 @@ describe('ZakatSettings', () => {
     expect(screen.getByText(/stated here as law, not as a setting/)).toBeInTheDocument()
     /* The rate never appears as a value row of its own. */
     expect(screen.queryByText('2.5%')).not.toBeInTheDocument()
+  })
+
+  it('live: no registration to file under is said once, beside the not-recorded rows', async () => {
+    flags.live = true
+    org.profile = profile({ vatNumber: null, crNumber: null })
+    const { ZakatSettings } = await import('@/screens/compliance/ZakatSettings')
+    renderScreen(ZakatSettings, { role: 'accountant' })
+    expect(await screen.findByText('No registration numbers recorded yet')).toBeInTheDocument()
+    expect(screen.getAllByText('Not recorded')).toHaveLength(2)
+  })
+
+  it('live: a missing organization record is an empty state, not a retry', async () => {
+    flags.live = true
+    org.missing = true
+    const { ZakatSettings } = await import('@/screens/compliance/ZakatSettings')
+    renderScreen(ZakatSettings, { role: 'accountant' })
+    expect(await screen.findByText('Organization not set up yet')).toBeInTheDocument()
+    expect(screen.queryByText('Could not read the organization record')).not.toBeInTheDocument()
   })
 
   it('fixture: reads no registration number rather than inventing one', async () => {

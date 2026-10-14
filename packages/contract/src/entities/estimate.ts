@@ -1,33 +1,46 @@
 /** Estimates. An approved estimate becomes invoice lines; a total above the
  *  approver's ceiling escalates instead of approving (`RBAC.md` §ceilings). */
 import { z } from 'zod'
-import { halalas, isoDateTime, nonEmpty, ulid } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { halalas, isoDateTime, lineQuantity, nonEmpty, ulid } from '../primitives'
+import { appRow } from './common'
 
 export const estimateStatus = z.enum(['draft', 'sent', 'approved', 'rejected', 'expired'])
 export type EstimateStatus = z.infer<typeof estimateStatus>
 
-/** The estimate's lifecycle — the money document whose approval is gated on a
- *  ceiling and segregation of duties. Status never moves through a patch
- *  (`estimateUpdate` omits it): a draft is sent, decided (approved or
- *  rejected), and a sent estimate that outlives its `validUntil` expires.
- *  Approved and rejected are decisions and do not reopen — a changed estimate
- *  is a revision, a new row with its own trail. Expired is terminal too: an
- *  expired estimate is refused by the approval route's freshness check, so no
- *  writer may legally move it anywhere. */
-export const ESTIMATE_STATUS_TRANSITIONS: TransitionTable<EstimateStatus> = {
-  draft: ['sent', 'approved', 'rejected'],
-  sent: ['approved', 'rejected', 'expired'],
+/** The estimate lifecycle (`MASTER_BUSINESS_RULES.md` §Workshop; enforced by
+ *  `checkTransition('estimate', …)` in `rules/transitions.ts`).
+ *
+ *  `approved` and `rejected` are reached only through the named actions,
+ *  `POST /estimates/:id/approve` (permission, SAR ceiling, segregation of
+ *  duties, freshness) and `POST /estimates/:id/reject` (a mandatory reason, and
+ *  every line captured as a declined job). A plain edit, `PATCH /estimates/:id`,
+ *  may move only among draft, sent and expired: letting it write `approved`
+ *  was an approval bypass, and letting it write `rejected` skipped the reason
+ *  and the declined-job capture.
+ *
+ *  Both decisions are final. A changed quote after approval or rejection is a
+ *  new estimate, never a resurrected one. An expired estimate may be revised
+ *  back to a draft (and then re-sent and approved, which re-runs every
+ *  approval control) or declined, but never approved directly: it is past the
+ *  validity the customer was quoted.
+ *
+ *  Derived from what the routes already allowed: PATCH moved draft and sent
+ *  both ways and to expired; approve accepted draft and sent (the approvals
+ *  inbox approves fresh drafts); reject accepted draft, sent and expired. */
+export const ESTIMATE_STATUS_TRANSITIONS: Readonly<Record<EstimateStatus, readonly EstimateStatus[]>> = {
+  draft: ['sent', 'approved', 'rejected', 'expired'],
+  sent: ['draft', 'approved', 'rejected', 'expired'],
   approved: [],
   rejected: [],
-  expired: [],
+  expired: ['draft', 'rejected'],
 }
 
 export const estimateLine = z.object({
   description: nonEmpty.max(300),
   descriptionAr: z.string().max(300).optional(),
   kind: z.enum(['part', 'labour']),
-  qty: z.number().min(0.01).max(100_000),
+  /** Exact to three decimals — see `lineQuantity` and `drizzle/0030`. */
+  qty: lineQuantity,
   unitPriceHalalas: halalas,
   partSku: z.string().max(64).optional(),
 })
@@ -47,13 +60,9 @@ export const estimateCreate = z.object({
   notes: z.string().max(2000).optional(),
 })
 
-/** A general edit may change who and what the estimate is for — never where it
- *  stands. `status` moves only through `POST /estimates/:id/approve` and
- *  `/reject`, which run the ceiling and segregation-of-duties gates; leaving it
- *  off this shape is what keeps a plain PATCH from approving its own spend,
- *  the same bypass `jobCardUpdate` closed for the stage machine. A `status`
- *  key on a PATCH is ignored, not obeyed. */
-export const estimateUpdate = estimateCreate.partial()
+export const estimateUpdate = estimateCreate.partial().extend({
+  status: estimateStatus.optional(),
+})
 
 export const estimateApproveBody = z.object({
   reason: z.string().max(500).optional(),

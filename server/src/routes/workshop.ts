@@ -8,19 +8,16 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 import {
-  APPOINTMENT_STATUS_TRANSITIONS,
   jobAssignBody,
-  JOB_STATUS_TRANSITIONS,
   jobPriority,
   jobService,
   jobTransitionBody,
   type JobStage,
 } from '@salis/contract'
-import { canTransitionState } from '@salis/contract'
 import { checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { appointments, jobCards, technicians } from '../db/schema'
-import { jobCode } from '../writers'
+import { assertTransition, jobCode } from '../writers'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -28,6 +25,7 @@ import { collectionByKey } from '../registry'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { requireSodClear } from '../security/sod'
 import { presentRow, type RouteDeps } from './collections'
+import { events } from '../notify/events'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -35,8 +33,10 @@ function def() {
   return found
 }
 
-/** Stages that also move the board status the design shows. */
-const STATUS_FOR_STAGE: Partial<Record<JobStage, string>> = {
+/** Stages that also move the board status the design shows. Exported so the
+ *  transition test can prove every stage edge projects onto a legal edge of
+ *  `JOB_STATUS_TRANSITIONS` — the board status has no mover of its own. */
+export const STATUS_FOR_STAGE: Partial<Record<JobStage, string>> = {
   checkin: 'pending',
   inspection: 'in_progress',
   estimate: 'in_progress',
@@ -69,21 +69,16 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' ? 'a' : 'e')
     const { id } = request.params as { id: string }
 
-    return withTenant(deps.db, principal, async (tx) => {
+    const moved = await withTenant(deps.db, principal, async (tx) => {
       const before = await loadJob(tx, id, { forUpdate: true })
       const failure = checkStageTransition(before.stage as JobStage, parsed.data.to)
       if (failure) throw ruleViolated(failure.message, failure.field)
-
-      /* PR-14: the stage machine leads; the board status follows it, and the
-       * status table is what the mapping is checked against — so the two
-       * declared machines can never disagree about where a job stands. */
+      /* The board status is a projection of the stage; the stage check above
+       * already decided the move, so this only fires if the projection and
+       * `JOB_STATUS_TRANSITIONS` ever disagree (or the row carries a status the
+       * table does not know) — a backstop, never a second opinion. */
       const nextStatus = STATUS_FOR_STAGE[parsed.data.to] ?? before.status
-      if (!canTransitionState(JOB_STATUS_TRANSITIONS, before.status, nextStatus)) {
-        throw ruleViolated(
-          `The board status cannot move from ${before.status} to ${nextStatus}.`,
-          'to',
-        )
-      }
+      if (nextStatus !== before.status) assertTransition('jobStatus', before.status, nextStatus)
 
       /* Passing QC is an approval action, and the technician who did the work
        * may not be the one who passes it. Two checks, because they catch
@@ -119,7 +114,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         .update(jobCards)
         .set({
           stage: parsed.data.to,
-          status: nextStatus,
+          status: STATUS_FOR_STAGE[parsed.data.to] ?? before.status,
           qcPassedBy: parsed.data.to === 'delivery' ? principal.userId : before.qcPassedBy,
           updatedBy: principal.userId,
         })
@@ -137,8 +132,19 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         reason: parsed.data.reason ?? null,
         ...metaOf(request),
       })
-      return presentRow(def(), principal, after as Record<string, unknown>)
+      return { before, after }
     })
+
+    /* QC passed: the job is ready to go back to its owner. Filed after the
+     * commit, so a notification fault cannot undo the transition. */
+    if (moved.before.stage === 'qc' && moved.after.stage === 'delivery') {
+      await deps.notifier?.emit(
+        { orgId: principal.orgId, branchId: moved.after.branchId, actorUserId: principal.userId },
+        events.jobReady(moved.after.code),
+        metaOf(request),
+      )
+    }
+    return presentRow(def(), principal, moved.after as Record<string, unknown>)
   })
 
   app.post('/jobs/:id/assign', async (request) => {
@@ -237,15 +243,6 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           'status',
         )
       }
-      /* PR-14: opening the job card moves the appointment to `completed`, and
-       * the declared appointment table must allow that move from wherever the
-       * booking stands right now. */
-      if (!canTransitionState(APPOINTMENT_STATUS_TRANSITIONS, appointment.status, 'completed')) {
-        throw ruleViolated(
-          `A ${appointment.status} appointment cannot be completed.`,
-          'status',
-        )
-      }
 
       const [existing] = await tx
         .select({ code: jobCards.code })
@@ -269,6 +266,12 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           customerName: appointment.customerName,
           vehicleId: appointment.vehicleId,
           vehicleLabel: appointment.vehicleLabel,
+          /* The label's parts (0052) ride along; the odometer does not — it is
+           * read off the dash at check-in, not promised at booking. */
+          vehicleBrand: appointment.vehicleBrand,
+          vehicleSeries: appointment.vehicleSeries,
+          vehicleModel: appointment.vehicleModel,
+          vehicleYear: appointment.vehicleYear,
           service: parsed.data.service,
           /* The start of the stage machine, always. */
           status: 'pending',
@@ -285,7 +288,12 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         .returning()
       if (!job) throw notFound('Job card')
 
-      /* The booking is done; the work is now the job card's to track. */
+      /* The booking is done; the work is now the job card's to track. The
+       * refusals above keep their own words (a not-kept booking, a second job
+       * card); the table is the backstop for any other state. Same-state is
+       * allowed, so a booking already marked completed without a job card
+       * (before this route was the only way in) can still open one. */
+      assertTransition('appointment', appointment.status, 'completed')
       const [closed] = await tx
         .update(appointments)
         .set({ status: 'completed', updatedBy: principal.userId })

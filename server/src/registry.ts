@@ -12,7 +12,13 @@
  */
 import type { PgTable } from 'drizzle-orm/pg-core'
 import type { ModuleId } from '@salis/contract'
+// ── BLK-013 wave 2 · pack AH2 ──
+import { checkTemplatePlaceholders, type TemplateKind } from '@salis/contract'
+/* ── BLK-013 pack U ── */
+import { averageRating } from '@salis/contract'
+/* ── end pack U ── */
 import * as s from './db/schema'
+import { zatcaShareable as zatcaQrVisible } from './zatca/share'
 import {
   count,
   dateGB,
@@ -22,6 +28,15 @@ import {
   sarNumber,
   sarString,
 } from './present'
+import {
+  NONCONFORMITY_FINISHED,
+  OBLIGATION_FINISHED,
+  contractDerived,
+  isOverdue,
+  isoDateOf,
+  isoTimestamp,
+} from './compliance-derive'
+import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
 
 /** The row as it comes out of the driver. Each `define` call below narrows it
  *  to the table's own inferred type; the erased form is what the generic
@@ -57,6 +72,12 @@ export interface CollectionDef {
    *  invoices and payments are not here: they carry line items, derived money
    *  and idempotency, and have their own routers. */
   writable?: boolean
+  /** `false` keeps `DELETE /:id` and `bulk-delete` off a writable collection
+   *  whose rows are edited but never removed this way. The generated delete
+   *  checks `d` on the module, and for `dashboard` nearly every operating role
+   *  holds `d` (notifications need it), so a collection gated there that is
+   *  merely editable would otherwise be deletable by an advisor. */
+  deletable?: boolean
 }
 
 const define = <T extends PgTable>(
@@ -81,9 +102,26 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     table: s.branches,
     module: 'dashboard',
     entity: 'branch',
+    /* Writable since 0053: a branch's own address, phone and pin are edited
+     * from Branches (admin) so the public directory can list it. The module
+     * stays `dashboard` because every role's branch picker reads this list on
+     * `dashboard:v`; an edit needs `dashboard:e` (owner, manager, accountant,
+     * superadmin). No operating role holds `dashboard:c`, so creating a branch
+     * is still an administration flow that does not exist yet — only the
+     * `test` account can POST here. `WRITERS.branches` keeps `isMain` and the
+     * tenant out of the body either way. Not deletable: `dashboard:d` is held
+     * by advisor, technician, frontdesk and the rest for the sake of
+     * notifications, and none of them removes a branch. */
+    writable: true,
+    deletable: false,
     search: ['name', 'city'],
     sortable: ['name', 'city', 'createdAt'],
-    filterable: ['isMain'],
+    /* ── a6-defects/minors ── */
+    /* `orgId` so a platform principal's branch picker can pin its own org
+     * (RLS admits every tenant's branches to `platform`). For a tenant it is
+     * a no-op: RLS already narrows the list to its org. */
+    filterable: ['isMain', 'orgId'],
+    /* ── end ── */
     defaultSort: { column: 'createdAt', dir: 'asc' },
     present: (row) => ({
       ...meta(row),
@@ -91,6 +129,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       nameAr: row.nameAr ?? '',
       city: row.city ?? '',
       isMain: row.isMain,
+      address: row.address ?? '',
+      phone: row.phone ?? '',
+      latMicro: row.latMicro ?? null,
+      lngMicro: row.lngMicro ?? null,
     }),
   }),
 
@@ -144,6 +186,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       mileageKm: count(row.mileageKm),
       vin: row.vin,
       customerId: row.customerId,
+      vehicleBrand: row.vehicleBrand ?? null,
+      vehicleSeries: row.vehicleSeries ?? null,
+      vehicleModel: row.vehicleModel ?? null,
+      vehicleYear: row.vehicleYear ?? null,
     }),
   }),
 
@@ -211,6 +257,13 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       id: row.code,
       cust: row.customerName,
       veh: row.vehicleLabel,
+      /* The label's parts and the check-in odometer (0052). Null on a card
+       * that was opened with a label only. */
+      vehicleBrand: row.vehicleBrand ?? null,
+      vehicleSeries: row.vehicleSeries ?? null,
+      vehicleModel: row.vehicleModel ?? null,
+      vehicleYear: row.vehicleYear ?? null,
+      odometerKm: row.odometerKm ?? null,
       svc: row.service,
       st: row.status,
       pr: row.priority,
@@ -238,11 +291,18 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       time: row.timeLabel,
       cust: row.customerName,
       veh: row.vehicleLabel,
+      vehicleBrand: row.vehicleBrand ?? null,
+      vehicleSeries: row.vehicleSeries ?? null,
+      vehicleModel: row.vehicleModel ?? null,
+      vehicleYear: row.vehicleYear ?? null,
+      vin: row.vin ?? null,
       plate: row.plate,
       svc: row.serviceLabel,
       status: row.status,
       bay: row.bay,
       tech: row.technicianName ?? '',
+      technicianId: row.technicianId ?? null,
+      customerId: row.customerId ?? null,
       mins: count(row.durationMins),
       scheduledDate: row.scheduledDate,
       startMinute: count(row.startMinute),
@@ -321,6 +381,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       category: row.category ?? null,
       description: row.description ?? null,
       active: row.active,
+      customerVisible: row.customerVisible,
       priceHalalas: count(row.priceHalalas),
       lineCount: count(row.lineCount),
     }),
@@ -490,9 +551,21 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       discountHalalas: count(row.discountHalalas),
       totalHalalas: count(row.totalHalalas),
       paidHalalas: count(row.paidHalalas),
-      balanceHalalas: count(row.totalHalalas) - count(row.paidHalalas),
+      /* Issued credit notes (`drizzle/0032`): the total credited, and the part
+       * of it that reduced the receivable. The balance is net of the latter —
+       * the rest of a credit was already paid and is refundable instead. */
+      creditedHalalas: count(row.creditedHalalas),
+      creditAppliedHalalas: count(row.creditAppliedHalalas),
+      balanceHalalas:
+        count(row.totalHalalas) - count(row.paidHalalas) - count(row.creditAppliedHalalas),
       issuedAt: row.issuedAt ? new Date(row.issuedAt).toISOString() : null,
-      qrCode: row.qrCode,
+      /* ZATCA Phase 2: a standard invoice is not shareable until cleared, so
+       * its QR is withheld while it is pending clearance or was rejected. */
+      qrCode: zatcaQrVisible(row) ? row.qrCode : null,
+      zatcaStatus: row.zatcaStatus ?? null,
+      zatcaProfile: row.zatcaProfile ?? null,
+      zatcaUuid: row.zatcaUuid ?? null,
+      icv: row.icv ?? null,
       jobCardId: row.jobCardId ?? null,
       /* The estimate this was raised from (DF-007), so a screen can walk the
        * chain back without a second lookup. */
@@ -1030,8 +1103,197 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       description: row.description,
       submittedBy: row.submittedBy ?? null,
       approvedBy: row.approvedBy ?? null,
+      /* ── NS7 case fields ── */
+      incidentId: row.incidentId ?? null,
+      incidentType: row.incidentType,
+      faultStatus: row.faultStatus,
+      claimantType: row.claimantType,
+      reportSource: row.reportSource,
+      reportReference: row.reportReference ?? null,
+      liabilityStatus: row.liabilityStatus,
+      coverageStatus: row.coverageStatus,
+      totalLossFlag: row.totalLossFlag,
+      customerContribution: sarString(row.customerContributionHalalas),
+      customerContributionHalalas: count(row.customerContributionHalalas),
+      nextAction: row.nextAction ?? null,
+      nextUpdateDue: row.nextUpdateDue ? new Date(row.nextUpdateDue).toISOString() : null,
     }),
   }),
+
+  /* ── NS7 insurance cases ── Read-only through the generic router; every
+   *  write is a named action on `routes/insurance-incidents.ts`. Gated on
+   *  `insurance` for the same reason as claims (F-034). */
+  define({
+    key: 'insuranceIncidents',
+    path: 'insurance-incidents',
+    table: s.insuranceIncidents,
+    module: 'insurance',
+    entity: 'insurance_incident',
+    search: ['incidentNumber', 'location', 'city', 'description', 'reportReference'],
+    sortable: ['incidentNumber', 'occurredAt', 'incidentType', 'faultStatus', 'createdAt'],
+    filterable: ['incidentType', 'faultStatus', 'reportSource', 'customerId'],
+    defaultSort: { column: 'occurredAt', dir: 'desc' },
+    codeColumn: 'incidentNumber',
+    present: (row) => ({
+      ...meta(row),
+      incidentNumber: row.incidentNumber,
+      occurredAt: new Date(row.occurredAt).toISOString(),
+      location: row.location,
+      city: row.city,
+      description: row.description,
+      incidentType: row.incidentType,
+      faultStatus: row.faultStatus,
+      reportSource: row.reportSource,
+      reportReference: row.reportReference,
+      reportDate: row.reportDate,
+      customerId: row.customerId,
+    }),
+  }),
+
+  define({
+    key: 'insuranceIncidentParties',
+    path: 'insurance-incident-parties',
+    table: s.insuranceIncidentParties,
+    module: 'insurance',
+    entity: 'insurance_incident_party',
+    search: ['vehicleLabel', 'driverName', 'claimantName', 'insurerName', 'policyNumber'],
+    sortable: ['partyRole', 'vehicleLabel', 'claimantName', 'createdAt'],
+    filterable: ['incidentId', 'partyRole', 'vehicleId', 'customerId'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      incidentId: row.incidentId,
+      partyRole: row.partyRole,
+      vehicleId: row.vehicleId,
+      vehicleLabel: row.vehicleLabel,
+      driverName: row.driverName,
+      driverLicense: row.driverLicense,
+      claimantName: row.claimantName,
+      customerId: row.customerId,
+      insurerName: row.insurerName,
+      policyNumber: row.policyNumber,
+    }),
+  }),
+
+  define({
+    key: 'insuranceCaseEvents',
+    path: 'insurance-case-events',
+    table: s.insuranceCaseEvents,
+    module: 'insurance',
+    entity: 'insurance_case_event',
+    search: ['eventType', 'summary', 'actorLabel', 'externalRef'],
+    sortable: ['createdAt', 'eventType', 'source'],
+    filterable: ['claimId', 'incidentId', 'eventType', 'source'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      claimId: row.claimId,
+      incidentId: row.incidentId,
+      eventType: row.eventType,
+      summary: row.summary,
+      actorRole: row.actorRole,
+      actorLabel: row.actorLabel,
+      source: row.source,
+      externalRef: row.externalRef,
+    }),
+  }),
+
+  define({
+    key: 'insuranceRepairAuthorizations',
+    path: 'insurance-repair-authorizations',
+    table: s.insuranceRepairAuthorizations,
+    module: 'insurance',
+    entity: 'insurance_repair_authorization',
+    search: ['authorizationNumber', 'authorizedRepairer', 'scopeSummary', 'externalRef'],
+    sortable: ['authorizationNumber', 'authorizedHalalas', 'status', 'authorizedAt', 'createdAt'],
+    filterable: ['claimId', 'jobCardId', 'status', 'source'],
+    defaultSort: { column: 'authorizedAt', dir: 'desc' },
+    codeColumn: 'authorizationNumber',
+    present: (row) => ({
+      ...meta(row),
+      authorizationNumber: row.authorizationNumber,
+      claimId: row.claimId,
+      jobCardId: row.jobCardId,
+      authorizedRepairer: row.authorizedRepairer,
+      scopeSummary: row.scopeSummary,
+      authorized: sarString(row.authorizedHalalas),
+      authorizedHalalas: count(row.authorizedHalalas),
+      customerContribution: sarString(row.customerContributionHalalas),
+      customerContributionHalalas: count(row.customerContributionHalalas),
+      status: row.status,
+      authorizedAt: new Date(row.authorizedAt).toISOString(),
+      expiresAt: row.expiresAt ? new Date(row.expiresAt).toISOString() : null,
+      source: row.source,
+      externalRef: row.externalRef,
+    }),
+  }),
+
+  define({
+    key: 'insuranceClaimSupplements',
+    path: 'insurance-claim-supplements',
+    table: s.insuranceClaimSupplements,
+    module: 'insurance',
+    entity: 'insurance_claim_supplement',
+    search: ['supplementNumber', 'description'],
+    sortable: ['supplementNumber', 'amountHalalas', 'status', 'createdAt'],
+    filterable: ['claimId', 'authorizationId', 'status', 'insurerResponse'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    codeColumn: 'supplementNumber',
+    present: (row) => ({
+      ...meta(row),
+      supplementNumber: row.supplementNumber,
+      claimId: row.claimId,
+      authorizationId: row.authorizationId,
+      description: row.description,
+      amount: sarString(row.amountHalalas),
+      amountHalalas: count(row.amountHalalas),
+      status: row.status,
+      insurerResponse: row.insurerResponse,
+      respondedAt: row.respondedAt ? new Date(row.respondedAt).toISOString() : null,
+      respondedBy: row.respondedBy,
+    }),
+  }),
+
+  define({
+    /** Provider register (NS7). A flat directory, writable through the generic
+     *  router — RBAC (`insurance:c/e/d`), tenant RLS, audit and optimistic
+     *  concurrency all come from it. `deliveryMode` is how the org meets the
+     *  provider today (`MANUAL` · `HANDOFF` · `API`); `readiness` is what has
+     *  actually been proven (`UNVERIFIED` · `BLOCKED` · `SANDBOX` · `LIVE`).
+     *  LIVE is refused by the writer without recorded evidence — see
+     *  `writers.ts`. No row claims a live integration the org does not hold. */
+    key: 'insuranceProviders',
+    path: 'insurance-providers',
+    table: s.insuranceProviders,
+    module: 'insurance',
+    entity: 'insurance_provider',
+    search: ['code', 'name', 'category', 'owner'],
+    sortable: ['code', 'name', 'category', 'deliveryMode', 'readiness', 'createdAt'],
+    filterable: ['category', 'deliveryMode', 'readiness'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      name: row.name,
+      category: row.category,
+      deliveryMode: row.deliveryMode,
+      readiness: row.readiness,
+      capabilities: parseJsonArray(row.capabilities),
+      officialUrl: row.officialUrl,
+      evidenceDate: row.evidenceDate,
+      eligibility: row.eligibility,
+      documentation: row.documentation,
+      fees: row.fees,
+      dataPermissions: row.dataPermissions,
+      sandbox: row.sandbox,
+      owner: row.owner,
+      activationBlocker: row.activationBlocker,
+    }),
+  }),
+
+  /* ── end NS7 ── */
 
   define({
     /** Auto-loan contracts (vertical A). Read-only through the generic router;
@@ -1382,6 +1644,8 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       status: row.status,
       salary: sarString(row.salaryHalalas),
       salaryHalalas: count(row.salaryHalalas),
+      /* BLK-013 pack U: the linked login, if any. */
+      userId: row.userId ?? null,
     }),
   }),
 
@@ -1584,6 +1848,246 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
+  /* ------------------------------------ compliance registers (BLK-013, AF)
+   *
+   * Seven collections behind six screens that rendered an honest GAP state.
+   * Each is writable through the generic router — RBAC, tenant RLS, audit and
+   * optimistic concurrency come from it — and each writer in `writers.ts`
+   * enforces its register's explicit transition table from
+   * `packages/contract/src/entities/compliance.ts`.
+   *
+   * The derived flags (`overdue`, `expiring`, `lapsed`, `noticeDeadline`) are
+   * computed here on every read by `compliance-derive.ts` from recorded dates
+   * and today's date — none is a column, so none can go stale. A tool's next
+   * calibration date needs its records, which a presenter cannot join, so it is
+   * served by `GET /quality/calibration/status` instead. */
+  define({
+    key: 'complianceObligations',
+    path: 'compliance/obligations',
+    table: s.complianceObligations,
+    module: 'compliance',
+    entity: 'compliance_obligation',
+    search: ['code', 'title', 'regulator', 'reference', 'ownerName'],
+    sortable: ['code', 'title', 'regulator', 'dueDate', 'status', 'createdAt'],
+    filterable: ['status', 'category'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => {
+      const dueDate = isoDateOf(row.dueDate)
+      return {
+        ...meta(row),
+        id: row.code,
+        code: row.code,
+        title: row.title,
+        regulator: row.regulator,
+        reference: row.reference ?? null,
+        category: row.category,
+        ownerName: row.ownerName ?? null,
+        dueDate,
+        status: row.status,
+        overdue: isOverdue(dueDate, OBLIGATION_FINISHED.has(row.status)),
+        metAt: isoTimestamp(row.metAt),
+        evidenceNote: row.evidenceNote ?? null,
+        notes: row.notes ?? null,
+      }
+    },
+  }),
+
+  define({
+    key: 'qualityNonconformities',
+    path: 'quality/nonconformities',
+    table: s.qualityNonconformities,
+    module: 'quality',
+    entity: 'quality_nonconformity',
+    search: ['code', 'title', 'jobCardCode', 'raisedByName'],
+    sortable: ['code', 'title', 'severity', 'actionDueDate', 'status', 'createdAt'],
+    filterable: ['status', 'severity', 'source'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => {
+      const actionDueDate = isoDateOf(row.actionDueDate)
+      return {
+        ...meta(row),
+        id: row.code,
+        code: row.code,
+        title: row.title,
+        description: row.description ?? null,
+        severity: row.severity,
+        source: row.source,
+        jobCardId: row.jobCardId ?? null,
+        jobCardCode: row.jobCardCode ?? null,
+        rootCause: row.rootCause ?? null,
+        correctiveAction: row.correctiveAction ?? null,
+        actionDueDate,
+        status: row.status,
+        overdue: isOverdue(actionDueDate, NONCONFORMITY_FINISHED.has(row.status)),
+        raisedByName: row.raisedByName ?? null,
+        verifiedAt: isoTimestamp(row.verifiedAt),
+        verifiedBy: row.verifiedBy ?? null,
+        closedAt: isoTimestamp(row.closedAt),
+      }
+    },
+  }),
+
+  define({
+    key: 'wasteDisposals',
+    path: 'environment/waste-disposals',
+    table: s.wasteDisposals,
+    module: 'compliance',
+    entity: 'waste_disposal',
+    search: ['code', 'carrierName', 'manifestRef'],
+    sortable: ['code', 'wasteType', 'collectedOn', 'status', 'costHalalas', 'createdAt'],
+    filterable: ['status', 'wasteType', 'method', 'unit'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      wasteType: row.wasteType,
+      quantity: count(row.quantity),
+      unit: row.unit,
+      method: row.method,
+      carrierName: row.carrierName,
+      carrierLicence: row.carrierLicence ?? null,
+      manifestRef: row.manifestRef ?? null,
+      collectedOn: isoDateOf(row.collectedOn),
+      costHalalas: count(row.costHalalas),
+      cost: sarString(row.costHalalas),
+      status: row.status,
+      confirmedAt: isoTimestamp(row.confirmedAt),
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  define({
+    key: 'safetyIncidents',
+    path: 'safety/incidents',
+    table: s.safetyIncidents,
+    module: 'safety',
+    entity: 'safety_incident',
+    search: ['code', 'location', 'description', 'reportedByName'],
+    sortable: ['code', 'occurredAt', 'severity', 'status', 'createdAt'],
+    filterable: ['status', 'severity', 'injury'],
+    defaultSort: { column: 'occurredAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      branchId: row.branchId ?? null,
+      occurredAt: isoTimestamp(row.occurredAt) ?? '',
+      location: row.location ?? null,
+      severity: row.severity,
+      injury: row.injury,
+      description: row.description,
+      immediateAction: row.immediateAction ?? null,
+      rootCause: row.rootCause ?? null,
+      correctiveActions: row.correctiveActions ?? null,
+      status: row.status,
+      reportedByName: row.reportedByName ?? null,
+      closedAt: isoTimestamp(row.closedAt),
+    }),
+  }),
+
+  define({
+    key: 'calibrationEquipment',
+    path: 'quality/calibration/equipment',
+    table: s.calibrationEquipment,
+    module: 'quality',
+    entity: 'calibration_equipment',
+    search: ['code', 'name', 'serialNumber', 'manufacturer', 'location'],
+    sortable: ['code', 'name', 'category', 'status', 'createdAt'],
+    filterable: ['status', 'category'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      name: row.name,
+      category: row.category,
+      serialNumber: row.serialNumber ?? null,
+      manufacturer: row.manufacturer ?? null,
+      location: row.location ?? null,
+      intervalDays: row.intervalDays ?? null,
+      status: row.status,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  define({
+    key: 'calibrationRecords',
+    path: 'quality/calibration/records',
+    table: s.calibrationRecords,
+    module: 'quality',
+    entity: 'calibration_record',
+    search: ['equipmentCode', 'performedBy', 'certificateRef'],
+    sortable: ['calibratedOn', 'equipmentCode', 'result', 'createdAt'],
+    filterable: ['equipmentId', 'result'],
+    defaultSort: { column: 'calibratedOn', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      equipmentId: row.equipmentId,
+      equipmentCode: row.equipmentCode,
+      calibratedOn: isoDateOf(row.calibratedOn) ?? '',
+      performedBy: row.performedBy,
+      certificateRef: row.certificateRef ?? null,
+      result: row.result,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  define({
+    /** Gated on `accounting`, the module that already governs the other
+     *  agreements with money on them (`equipmentWarranties`), so no cell in the
+     *  RBAC matrix moves: accountant creates and edits, owner and manager view. */
+    key: 'contracts',
+    path: 'contracts',
+    table: s.contracts,
+    module: 'accounting',
+    entity: 'contract',
+    search: ['code', 'title', 'counterpartyName'],
+    sortable: ['code', 'title', 'counterpartyName', 'startDate', 'endDate', 'valueHalalas', 'status', 'createdAt'],
+    filterable: ['status', 'counterpartyType', 'contractType'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => {
+      const endDate = isoDateOf(row.endDate)
+      const derived = contractDerived({ status: row.status, endDate, noticeDays: row.noticeDays ?? null })
+      return {
+        ...meta(row),
+        id: row.code,
+        code: row.code,
+        title: row.title,
+        counterpartyType: row.counterpartyType,
+        customerId: row.customerId ?? null,
+        supplierId: row.supplierId ?? null,
+        counterpartyName: row.counterpartyName,
+        contractType: row.contractType,
+        startDate: isoDateOf(row.startDate) ?? '',
+        endDate,
+        valueHalalas: count(row.valueHalalas),
+        value: sarString(row.valueHalalas),
+        autoRenew: row.autoRenew,
+        noticeDays: row.noticeDays ?? null,
+        renewalTerms: row.renewalTerms ?? null,
+        status: row.status,
+        ...derived,
+        activatedAt: isoTimestamp(row.activatedAt),
+        endedAt: isoTimestamp(row.endedAt),
+        notes: row.notes ?? null,
+      }
+    },
+  }),
+
   /* --------------------------------------------------------------------- AI */
   define({
     key: 'aiAgents',
@@ -1760,6 +2264,13 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       protocol: row.protocol ?? '',
       licence: row.licence ?? '',
       expires: row.expiresLabel ?? row.expiresOn ?? '',
+      /* ── BLK-013 wave 2 · pack AD ── the subscription terms (drizzle/0043).
+       * Null is "not recorded" and is served as null, never as 0. */
+      seats: row.seats ?? null,
+      seatsInUse: row.seatsInUse ?? null,
+      annualCostHalalas: row.annualCostHalalas ?? null,
+      subscriptionStatus: row.subscriptionStatus ?? null,
+      renewsOn: row.expiresOn ?? null,
     }),
   }),
 
@@ -2032,9 +2543,687 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       expectedAt: row.expectedAt ? new Date(row.expectedAt as Date).toISOString() : null,
       submittedBy: row.submittedBy ?? null,
       approvedBy: row.approvedBy ?? null,
+      /* BLK-013 wave 2 (pack AB): both derived from a transition, never
+       * posted — the delivery and tracking screens show them as recorded
+       * milestones, and the lead-time report reads `orderedAt → receivedAt`. */
+      approvedAt: row.approvedAt ? new Date(row.approvedAt as Date).toISOString() : null,
+      receivedAt: row.receivedAt ? new Date(row.receivedAt as Date).toISOString() : null,
     }),
   }),
+
+  /* Auto-reorder rules (BLK-013 wave 2, pack AB). A flat, writable directory —
+   * one rule per part — gated on `inventory`, the module the part itself
+   * belongs to: owner/manager/parts hold `c/e/d`, procurement `c/e`, and
+   * everyone else who can see stock can see the rule. No grant moved.
+   *
+   * What is presented is only what the rule records. The part's name, stock
+   * and whether the rule is due are joined server-side by
+   * `GET /procurement/reorder/status`, not duplicated onto the rule, so they
+   * cannot drift from the stock ledger. Turning a due rule into a draft
+   * requisition is `POST /procurement/reorder/evaluate` (routes/reorder.ts). */
+  define({
+    key: 'reorderRules',
+    path: 'reorder-rules',
+    table: s.reorderRules,
+    module: 'inventory',
+    entity: 'reorder_rule',
+    search: ['notes'],
+    sortable: ['reorderPoint', 'reorderQty', 'status', 'createdAt'],
+    filterable: ['status', 'partId', 'preferredSupplierId'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      partId: row.partId,
+      reorderPoint: count(row.reorderPoint),
+      reorderQty: count(row.reorderQty),
+      preferredSupplierId: row.preferredSupplierId ?? null,
+      status: row.status,
+      pausedAt: row.pausedAt ? new Date(row.pausedAt as Date).toISOString() : null,
+      lastTriggeredAt: row.lastTriggeredAt ? new Date(row.lastTriggeredAt as Date).toISOString() : null,
+      lastRequisitionId: row.lastRequisitionId ?? null,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  // ── BLK-013 wave 2 · pack AD ──
+  /** The VIN decode log (VIN Decoder). Read-only through the generic router:
+   *  a row is written only by `POST /vin/decode`, which runs the offline
+   *  decoder in `@salis/contract` and records what it returned, and is updated
+   *  only by `POST /vin/decodes/:id/save-to-vehicle`. Gated on `vehicles`, the
+   *  module the decoded VIN ends up on. */
+  define({
+    key: 'vinDecodes',
+    path: 'vin/decodes',
+    table: s.vinDecodes,
+    module: 'vehicles',
+    entity: 'vin_decode',
+    search: ['vin', 'manufacturer', 'make'],
+    sortable: ['createdAt', 'vin'],
+    filterable: ['matched', 'valid', 'checkDigit'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      vin: row.vin,
+      wmi: row.wmi,
+      valid: row.valid,
+      matched: row.matched,
+      manufacturer: row.manufacturer ?? null,
+      make: row.make ?? null,
+      country: row.country ?? null,
+      modelYear: row.modelYear ?? null,
+      checkDigit: row.checkDigit,
+      vehicleId: row.vehicleId ?? null,
+      savedAt: row.savedAt ? new Date(row.savedAt).toISOString() : null,
+      decodedAt: new Date(row.createdAt).toISOString(),
+    }),
+  }),
+
+  /** Partner tow operators (Towing). A flat directory, writable through the
+   *  generic router under `jobcards` — the module the workshop's operational
+   *  records (job cards, diagnostics, inspections) already live under. */
+  define({
+    key: 'towProviders',
+    path: 'towing/providers',
+    table: s.towProviders,
+    module: 'jobcards',
+    entity: 'tow_provider',
+    search: ['name', 'phone'],
+    sortable: ['name', 'status', 'createdAt'],
+    filterable: ['status'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      name: row.name,
+      phone: row.phone ?? '',
+      status: row.status,
+      notes: row.notes ?? '',
+    }),
+  }),
+
+  /** A provider's trucks (Towing). Writable; the writer checks the provider is
+   *  visible to the caller before a truck can point at it. */
+  define({
+    key: 'towTrucks',
+    path: 'towing/trucks',
+    table: s.towTrucks,
+    module: 'jobcards',
+    entity: 'tow_truck',
+    search: ['plate', 'driverName'],
+    sortable: ['plate', 'status', 'createdAt'],
+    filterable: ['providerId', 'status', 'kind'],
+    defaultSort: { column: 'plate', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      providerId: row.providerId,
+      plate: row.plate,
+      kind: row.kind,
+      status: row.status,
+      driverName: row.driverName ?? '',
+    }),
+  }),
+
+  /** Tow requests (Towing Assistance, Towing Services, Routing Optimizer).
+   *  Writable through the generic router; `WRITERS.towRequests` assigns the
+   *  code, enforces the status lifecycle and stamps the status timestamps, so
+   *  none of them can be typed. Coordinates are integer micro-degrees or null. */
+  define({
+    key: 'towRequests',
+    path: 'towing/requests',
+    table: s.towRequests,
+    module: 'jobcards',
+    entity: 'tow_request',
+    search: ['code', 'vehicleLabel', 'pickupLocation', 'dropLocation', 'contactName'],
+    sortable: ['code', 'status', 'requestedAt', 'createdAt'],
+    filterable: ['status', 'providerId', 'truckId', 'vehicleId', 'customerId'],
+    defaultSort: { column: 'requestedAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      customerId: row.customerId ?? null,
+      vehicleId: row.vehicleId ?? null,
+      vehicleLabel: row.vehicleLabel ?? '',
+      contactName: row.contactName ?? '',
+      contactPhone: row.contactPhone ?? '',
+      pickupLocation: row.pickupLocation,
+      pickupLatMicro: row.pickupLatMicro ?? null,
+      pickupLngMicro: row.pickupLngMicro ?? null,
+      dropLocation: row.dropLocation,
+      dropLatMicro: row.dropLatMicro ?? null,
+      dropLngMicro: row.dropLngMicro ?? null,
+      status: row.status,
+      providerId: row.providerId ?? null,
+      truckId: row.truckId ?? null,
+      feeHalalas: row.feeHalalas ?? null,
+      fee: row.feeHalalas == null ? null : sarString(row.feeHalalas),
+      requestedAt: new Date(row.requestedAt).toISOString(),
+      etaAt: row.etaAt ? new Date(row.etaAt).toISOString() : null,
+      dispatchedAt: row.dispatchedAt ? new Date(row.dispatchedAt).toISOString() : null,
+      arrivedAt: row.arrivedAt ? new Date(row.arrivedAt).toISOString() : null,
+      completedAt: row.completedAt ? new Date(row.completedAt).toISOString() : null,
+      cancelledAt: row.cancelledAt ? new Date(row.cancelledAt).toISOString() : null,
+      notes: row.notes ?? '',
+    }),
+  }),
+
+  /** Video walkthroughs on an estimate (Video Estimates). Read-only here: the
+   *  bytes arrive only through `POST /estimates/:id/videos` (multipart) and
+   *  leave only through `GET /estimate-videos/:id/file`. `storageKey` is never
+   *  presented. Gated on `estimates`, the record the clip belongs to. */
+  define({
+    key: 'estimateVideos',
+    path: 'estimate-videos',
+    table: s.estimateVideos,
+    module: 'estimates',
+    entity: 'estimate_video',
+    search: ['caption'],
+    sortable: ['createdAt'],
+    filterable: ['estimateId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      estimateId: row.estimateId,
+      mimeType: row.mimeType,
+      sizeBytes: row.sizeBytes,
+      caption: row.caption ?? '',
+      uploadedBy: row.uploadedBy ?? null,
+      uploadedAt: new Date(row.createdAt).toISOString(),
+      /* Relative to the API root, same convention as `inspectionMedia.url`. */
+      url: `estimate-videos/${row.id}/file`,
+    }),
+  }),
+
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /* Templates (BLK-013). Document and message wording per kind and locale,
+   * written through the generic router under `admin` — the module the Templates
+   * screen was already mapped to, and whose header comment in `rbac.ts` names
+   * "templates" among its collections. `placeholders` is the list of names the
+   * text actually uses, computed from the stored text by the contract's own
+   * parser rather than stored beside it, so it cannot drift from the body. */
+  define({
+    key: 'documentTemplates',
+    path: 'document-templates',
+    table: s.documentTemplates,
+    module: 'admin',
+    entity: 'document_template',
+    search: ['name', 'body'],
+    sortable: ['name', 'kind', 'locale', 'status', 'createdAt', 'updatedAt'],
+    filterable: ['kind', 'locale', 'status'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      name: row.name,
+      kind: row.kind,
+      locale: row.locale,
+      subject: row.subject ?? null,
+      body: row.body,
+      status: row.status,
+      placeholders: checkTemplatePlaceholders(
+        row.kind as TemplateKind,
+        `${row.subject ?? ''}\n${row.body}`,
+      ).used,
+    }),
+  }),
+
+  /* Documents (BLK-013). Metadata for files kept through
+   * `storage/documents.ts`. Rows are born only from the multipart
+   * `POST /documents/upload` (`WRITERS.documents.create` is `z.never()`); PATCH edits
+   * the filing, DELETE is the router's soft delete. `storageKey` is never
+   * presented — `url` points at the gated byte route instead, the
+   * `inspectionMedia` convention. Gated on `admin`. */
+  define({
+    key: 'documents',
+    path: 'documents',
+    table: s.documents,
+    module: 'admin',
+    entity: 'document',
+    search: ['title', 'fileName'],
+    sortable: ['title', 'category', 'sizeBytes', 'createdAt'],
+    filterable: ['category', 'entityType', 'entityId', 'mimeType'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      title: row.title,
+      category: row.category,
+      entityType: row.entityType ?? null,
+      entityId: row.entityId ?? null,
+      fileName: row.fileName,
+      mimeType: row.mimeType,
+      sizeBytes: count(row.sizeBytes),
+      sha256: row.sha256,
+      uploadedBy: row.uploadedBy ?? null,
+      uploadedAt: new Date(row.createdAt as string | Date).toISOString(),
+      url: `documents/${row.id}/file`,
+    }),
+  }),
+
+  /* Franchise units (BLK-013). One of this tenant's branches under a
+   * franchise agreement; `branchId` is that branch. The royalty *due* is not a
+   * field here — it is computed from the branch's issued invoices by
+   * `GET /franchise/royalty-summary` — so no revenue figure can be typed in.
+   * Gated on `admin`. */
+  define({
+    key: 'franchiseUnits',
+    path: 'franchise/units',
+    table: s.franchiseUnits,
+    module: 'admin',
+    entity: 'franchise_unit',
+    search: ['code', 'franchiseeName'],
+    sortable: ['code', 'franchiseeName', 'agreementStart', 'agreementEnd', 'status', 'createdAt'],
+    filterable: ['status'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      branchId: row.branchId,
+      franchiseeName: row.franchiseeName,
+      franchiseeContact: row.franchiseeContact ?? null,
+      agreementStart: row.agreementStart,
+      agreementEnd: row.agreementEnd ?? null,
+      royaltyRateBps: count(row.royaltyRateBps),
+      feeHalalas: count(row.feeHalalas),
+      fee: sarString(row.feeHalalas),
+      status: row.status,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  /* Workshop tools & equipment (BLK-013). Gated on `inventory` — tools are
+   * the shop's own stock of equipment, and that module's grants already say
+   * who manages stock (owner/manager/parts full, procurement `vcex`,
+   * advisor/technician view). Warranty cover is a link to
+   * `equipmentWarranties`, not a copy. `holder*` is who has the tool right
+   * now, written only by the checkout/return routes. */
+  define({
+    key: 'workshopTools',
+    path: 'workshop-tools',
+    table: s.workshopTools,
+    module: 'inventory',
+    entity: 'workshop_tool',
+    search: ['code', 'name', 'serialNumber', 'location'],
+    sortable: ['code', 'name', 'category', 'calibrationDue', 'status', 'createdAt'],
+    filterable: ['status', 'category', 'assignedTechnicianId', 'location'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      name: row.name,
+      category: row.category,
+      serialNumber: row.serialNumber ?? null,
+      location: row.location ?? null,
+      assignedTechnicianId: row.assignedTechnicianId ?? null,
+      assignedTechnicianName: row.assignedTechnicianName ?? null,
+      calibrationDue: row.calibrationDue ?? null,
+      warrantyId: row.warrantyId ?? null,
+      status: row.status,
+      holderTechnicianId: row.holderTechnicianId ?? null,
+      holderTechnicianName: row.holderTechnicianName ?? null,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  /* The tool checkout log (BLK-013) — append-only at the database, read-only
+   * here. Every row is written by `POST /workshop-tools/:id/checkout` or
+   * `/return` in the transaction that moves the tool's status. */
+  define({
+    key: 'workshopToolCheckouts',
+    path: 'workshop-tool-checkouts',
+    table: s.workshopToolCheckouts,
+    module: 'inventory',
+    entity: 'workshop_tool_checkout',
+    search: ['toolCode', 'technicianName'],
+    sortable: ['recordedAt', 'createdAt'],
+    filterable: ['toolId', 'action', 'technicianId'],
+    defaultSort: { column: 'recordedAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      toolId: row.toolId,
+      toolCode: row.toolCode,
+      action: row.action,
+      technicianId: row.technicianId ?? null,
+      technicianName: row.technicianName ?? null,
+      note: row.note ?? null,
+      recordedAt: new Date(row.recordedAt as string | Date).toISOString(),
+      recordedBy: row.createdBy ?? null,
+    }),
+  }),
+
+  /* Sales playbook (BLK-013, Sales Guide). The org's own guidance for its
+   * advisors, under `crm` — the module advisors already hold `vce` on for the
+   * sales pipeline itself. No win rate or score is presented: nothing records
+   * which entry an advisor followed on which sale. */
+  define({
+    key: 'salesPlaybookEntries',
+    path: 'sales-playbook',
+    table: s.salesPlaybookEntries,
+    module: 'crm',
+    entity: 'sales_playbook_entry',
+    search: ['title', 'body'],
+    sortable: ['position', 'title', 'category', 'createdAt'],
+    filterable: ['locale', 'category', 'published'],
+    defaultSort: { column: 'position', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      title: row.title,
+      category: row.category,
+      body: row.body,
+      locale: row.locale,
+      position: count(row.position),
+      published: row.published,
+      publishedAt: row.publishedAt ? new Date(row.publishedAt as string | Date).toISOString() : null,
+    }),
+  }),
+
+  // ── BLK-013 wave 2 · pack AC ──
+  /* Workshop operations A — bays, photos, checklists, walkarounds, tyres,
+   * storage and loaners. Defined in `registry-workshop-ops.ts`. */
+  ...WORKSHOP_OPS_COLLECTIONS,
+
+  /* ── BLK-013 pack R: call center ── */
+  /** Call logs — the calls agents have handled, as they record them
+   *  (`drizzle/0037`). Written through the generic router with the
+   *  `callLogs` writer, which derives the code, the agent, the duration and
+   *  every link snapshot, and guards `status` with the `callLog` lifecycle.
+   *
+   *  Gated on `callcenter`: the callcenter role holds `vcedx`, owner and
+   *  manager `vx`, advisor and front desk `v`. No cell of the matrix moves.
+   *
+   *  `id` is the CALL code and `_id` the ULID, like every coded document.
+   *  Snapshots are `''` for an empty link; the links, the end time, the
+   *  duration and the follow-up date are `null` when unknown — a call with no
+   *  end time has no duration, and a `0` would read as a measurement. */
+  define({
+    key: 'callLogs',
+    path: 'call-logs',
+    table: s.callLogs,
+    module: 'callcenter',
+    entity: 'call_log',
+    search: ['code', 'phone', 'customerName', 'vehicleLabel', 'agentName', 'jobCode', 'notes'],
+    sortable: ['code', 'startedAt', 'durationSeconds', 'status', 'direction', 'disposition', 'followUpDue', 'createdAt'],
+    filterable: [
+      'status',
+      'direction',
+      'disposition',
+      'agentId',
+      'customerId',
+      'vehicleId',
+      'appointmentId',
+      'jobCardId',
+      'followUpDue',
+    ],
+    defaultSort: { column: 'startedAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      direction: row.direction,
+      phone: row.phone,
+      disposition: row.disposition,
+      status: row.status,
+      customerId: row.customerId ?? null,
+      customerName: row.customerName ?? '',
+      vehicleId: row.vehicleId ?? null,
+      vehicleLabel: row.vehicleLabel ?? '',
+      appointmentId: row.appointmentId ?? null,
+      appointmentLabel: row.appointmentLabel ?? '',
+      jobCardId: row.jobCardId ?? null,
+      jobCode: row.jobCode ?? '',
+      agentId: row.agentId,
+      agentName: row.agentName,
+      startedAt: new Date(row.startedAt as Date).toISOString(),
+      endedAt: row.endedAt ? new Date(row.endedAt as Date).toISOString() : null,
+      durationSeconds: row.durationSeconds ?? null,
+      notes: row.notes ?? '',
+      followUpDue: row.followUpDue ?? null,
+      resolvedAt: row.resolvedAt ? new Date(row.resolvedAt as Date).toISOString() : null,
+    }),
+  }),
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  define({
+    /** Supplier bills — accounts payable (`drizzle/0038`, `routes/payables.ts`).
+     *
+     *  Gated on `accounting`: the accountant records, edits and pays; the owner
+     *  (and any role holding `accounting:a`) posts and voids under the ceiling.
+     *
+     *  **Not writable**, deliberately, and it must stay so. The generic router
+     *  would register `PATCH /accounting/supplier-bills/:id` and `DELETE …/:id`
+     *  with no posting behind them: an `accounting:d` holder could soft-delete
+     *  a POSTED bill and orphan its journal entry (and silently drop its input
+     *  VAT from the return), and a PATCH could rewrite a posted bill's money.
+     *  Every write is a bespoke action in `routes/payables.ts` — create and
+     *  draft edit through `WRITERS.supplierBills`, then post / pay / void —
+     *  exactly the expenses precedent above. */
+    key: 'supplierBills',
+    path: 'accounting/supplier-bills',
+    table: s.supplierBills,
+    module: 'accounting',
+    entity: 'supplier_bill',
+    search: ['code', 'supplierName', 'supplierBillNumber'],
+    sortable: ['code', 'billDate', 'dueDate', 'grossHalalas', 'status', 'supplierName', 'createdAt'],
+    filterable: ['status', 'supplierId', 'purchaseOrderId'],
+    defaultSort: { column: 'dueDate', dir: 'asc' },
+    codeColumn: 'code',
+    present: (row) => {
+      const gross = count(row.grossHalalas)
+      const paid = count(row.paidHalalas)
+      const iso = (value: Date | string | null) => (value ? new Date(value).toISOString() : null)
+      return {
+        ...meta(row),
+        id: row.code,
+        code: row.code,
+        supplierId: row.supplierId,
+        supplier: row.supplierName,
+        supplierBillNumber: row.supplierBillNumber,
+        supplierVatNumber: row.supplierVatNumber ?? null,
+        billDate: row.billDate,
+        dueDate: row.dueDate,
+        purchaseOrderId: row.purchaseOrderId ?? null,
+        purchaseOrderCode: row.purchaseOrderCode ?? null,
+        expenseAccountCode: row.expenseAccountCode,
+        status: row.status,
+        netHalalas: count(row.netHalalas),
+        vatHalalas: count(row.vatHalalas),
+        grossHalalas: gross,
+        paidHalalas: paid,
+        balanceHalalas: gross - paid,
+        accrualClearedHalalas: count(row.accrualClearedHalalas),
+        net: sarString(row.netHalalas),
+        vat: sarString(row.vatHalalas),
+        gross: sarString(row.grossHalalas),
+        balance: sarString(gross - paid),
+        postedAt: iso(row.postedAt),
+        voidedAt: iso(row.voidedAt),
+        voidReason: row.voidReason ?? null,
+        notes: row.notes ?? null,
+      }
+    },
+  }),
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  /* The technician punch ledger (`drizzle/0039_time_clock.sql`). Read-only
+   * through the generic router — deliberately NOT `writable`: a generic POST
+   * or PATCH would accept client-supplied times. Rows are born from
+   * `POST /time-clock/clock-in` and move only through the punch, correct and
+   * void routes in `routes/time-clock.ts`, which own the server clock, the
+   * lifecycle and the audit reason. What the generic router does give, for
+   * free and under the same RLS: the scoped list (own rows for a technician,
+   * the branch for a manager, the org for hr/owner), the detail read (another
+   * person's entry is a 404), and the `x`-gated export. `user_id` — the
+   * punching principal — is the own-scope anchor and is not presented. */
+  define({
+    key: 'timeClockEntries',
+    path: 'time-clock/entries',
+    table: s.timeClockEntries,
+    module: 'timeclock',
+    entity: 'time_clock_entry',
+    search: ['technicianName', 'note'],
+    sortable: ['clockInAt', 'workDate', 'workedMinutes', 'status', 'createdAt'],
+    filterable: ['technicianId', 'status', 'workDate'],
+    defaultSort: { column: 'clockInAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      technicianId: row.technicianId,
+      technicianName: row.technicianName,
+      workDate: isoDay(row.workDate),
+      clockInAt: isoInstant(row.clockInAt),
+      clockOutAt: row.clockOutAt ? isoInstant(row.clockOutAt) : null,
+      onBreakSince: row.breakStartedAt ? isoInstant(row.breakStartedAt) : null,
+      breakMinutes: count(row.breakMinutes),
+      workedMinutes: row.workedMinutes == null ? null : Number(row.workedMinutes),
+      status: row.status,
+      note: row.note ?? '',
+      corrected: Number(row.correctionCount ?? 0) > 0,
+      correctedAt: row.correctedAt ? isoInstant(row.correctedAt) : null,
+      correctionReason: row.correctionReason ?? null,
+      originalClockInAt: row.originalClockInAt ? isoInstant(row.originalClockInAt) : null,
+      originalClockOutAt: row.originalClockOutAt ? isoInstant(row.originalClockOutAt) : null,
+    }),
+  }),
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+
+  /* Staff schedules — one shift per row, the roster `StaffScheduling.tsx`
+   * reads a day at a time (`?filter[workDate]=YYYY-MM-DD`). Gated on the
+   * existing `technicians` module: owner, manager and test schedule
+   * (`vcedax`), hr too (`vcedx`), and the floor roles read. A manager's
+   * `branch` scope confines them to their own branch's roster by RLS, which is
+   * "a branch manager edits their branch" with no code of its own. A
+   * technician (`own` scope) reads only *published* shifts — `r_published` in
+   * `drizzle/0040`.
+   *
+   * `startTime`/`endTime` are formatted here from the stored minutes;
+   * `overnight` says the end falls on the next day, so `22:00 – 06:00` is not
+   * read as a shift that ends before it starts. */
+  define({
+    key: 'staffSchedules',
+    path: 'staff-schedules',
+    table: s.staffSchedules,
+    module: 'technicians',
+    entity: 'staff_schedule',
+    search: ['employeeName', 'roleLabel', 'bay'],
+    sortable: ['workDate', 'startMinute', 'employeeName', 'createdAt'],
+    filterable: ['workDate', 'employeeId', 'published'],
+    defaultSort: { column: 'workDate', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      employeeId: row.employeeId,
+      employeeName: row.employeeName,
+      /* ISO, not `dateUS`: the day picker holds a `YYYY-MM-DD`, sends it as
+       * `filter[workDate]`, and compares rows against it — a display string
+       * here would be one more format to parse back. */
+      workDate: String(row.workDate),
+      startMinute: row.startMinute,
+      endMinute: row.endMinute,
+      startTime: minuteLabel(row.startMinute),
+      endTime: minuteLabel(row.endMinute),
+      overnight: row.endMinute > 1440,
+      roleLabel: row.roleLabel ?? null,
+      bay: row.bay ?? null,
+      published: row.published,
+      publishedAt: row.publishedAt ? new Date(row.publishedAt as string | Date).toISOString() : null,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  /* The criteria a review is rated against — organisation configuration,
+   * org-wide (the writer stores `branchId` NULL, so every branch reads the same
+   * list). Under `hr`: owner and hr write, manager, accountant and superadmin
+   * read. Nothing is provisioned for a new tenant; the demo seed adds four. */
+  define({
+    key: 'performanceCriteria',
+    path: 'performance/criteria',
+    table: s.performanceCriteria,
+    module: 'hr',
+    entity: 'performance_criterion',
+    search: ['code', 'label', 'labelAr'],
+    sortable: ['sort', 'code', 'createdAt'],
+    filterable: ['active'],
+    defaultSort: { column: 'sort', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      label: row.label,
+      labelAr: row.labelAr ?? null,
+      description: row.description ?? null,
+      sort: row.sort,
+      active: row.active,
+    }),
+  }),
+
+  /* Performance reviews under the new `performance` module (owner, hr and test
+   * everything; manager `vce`; nobody else). The two moves — submit and
+   * acknowledge — are `routes/performance-reviews.ts`, never a PATCH. The
+   * employee reviewed reads their own through `GET /performance-reviews/mine`,
+   * which needs no module grant; this list is the management view.
+   *
+   * `averageRating` is derived here from the stored ratings and never stored,
+   * and is null — not 0 — while nothing is rated. `employeeUserId` is not
+   * presented: it is the join the policies use, not something a screen needs. */
+  define({
+    key: 'performanceReviews',
+    path: 'performance-reviews',
+    table: s.performanceReviews,
+    module: 'performance',
+    entity: 'performance_review',
+    search: ['employeeName', 'reviewerName'],
+    sortable: ['periodEnd', 'employeeName', 'status', 'createdAt'],
+    filterable: ['status', 'employeeId', 'reviewerId'],
+    defaultSort: { column: 'periodEnd', dir: 'desc' },
+    writable: true,
+    present: (row) => presentPerformanceReview(row),
+  }),
+
+  /* ── end pack U ── */
+
 ]
+
+/* ── BLK-013 pack T: time & attendance ── */
+/** A `timestamptz` as ISO-8601. The driver hands back a `Date` from a drizzle
+ *  select and a string from raw SQL; both are normalised here. */
+function isoInstant(value: unknown): string {
+  return new Date(value as string | Date).toISOString()
+}
+
+/** A `date` column as `YYYY-MM-DD`. Drizzle's default `date` mode is already
+ *  that string; a `Date` (raw SQL through another driver path) is cut to it. */
+function isoDay(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  return String(value).slice(0, 10)
+}
+
+/** A JSON-array text column as a real array. Unparseable or missing content
+ *  yields `[]` rather than throwing — a register row whose capabilities blob
+ *  was hand-edited in SQL must still list. */
+function parseJsonArray(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map(String)
+  if (typeof value !== 'string' || value.trim() === '') return []
+  try {
+    const parsed: unknown = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed.map(String) : []
+  } catch {
+    return []
+  }
+}
+/* ── end pack T ── */
 
 const BY_KEY = new Map(COLLECTIONS.map((c) => [c.key, c]))
 const BY_PATH = new Map(COLLECTIONS.map((c) => [c.path, c]))
@@ -2079,4 +3268,43 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
    * theirs to see. Row visibility and column visibility are answering
    * different questions here, same as `customers`' phone/email above. */
   inspectionFindings: [{ ruleField: 'Inspection internal notes', rowKeys: ['internalNote'] }],
+  /* ── BLK-013 pack R: call center ── A caller's number is customer contact
+   * data wherever it appears. Defence in depth: no role the rule hides it from
+   * holds `callcenter:v` today, but a grant added later must not leak it. */
+  callLogs: [{ ruleField: 'Customer contact details', rowKeys: ['phone'] }],
+  /* ── end pack R ── */
 }
+
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+
+/** `510` → `'08:30'`; `1800` (06:00 the next day) → `'06:00'`. The row's
+ *  `overnight` flag says which day. */
+function minuteLabel(minute: number): string {
+  const m = ((minute % 1440) + 1440) % 1440
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+}
+
+/** One performance review as the wire carries it — shared by the collection and
+ *  the bespoke `routes/performance-reviews.ts`, so `/mine` and the management
+ *  list cannot present the same row two ways. */
+export function presentPerformanceReview(row: typeof s.performanceReviews.$inferSelect) {
+  const ratings = (row.ratings ?? {}) as Record<string, number>
+  return {
+    ...meta(row),
+    employeeId: row.employeeId,
+    employeeName: row.employeeName,
+    reviewerId: row.reviewerId,
+    reviewerName: row.reviewerName,
+    periodStart: String(row.periodStart),
+    periodEnd: String(row.periodEnd),
+    ratings,
+    averageRating: averageRating(ratings),
+    comments: row.comments ?? null,
+    employeeComment: row.employeeComment ?? null,
+    status: row.status,
+    submittedAt: row.submittedAt ? new Date(row.submittedAt as string | Date).toISOString() : null,
+    acknowledgedAt: row.acknowledgedAt ? new Date(row.acknowledgedAt as string | Date).toISOString() : null,
+  }
+}
+
+/* ── end pack U ── */

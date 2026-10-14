@@ -10,10 +10,11 @@ import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
 import { Panel } from '@/components/ui/FieldGrid'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { Checklist, countChecked, type ChecklistItem } from '@/components/ui/Checklist'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { RepositoryError, type DeliverySignoffChecklist } from '@/data/repository'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
@@ -56,6 +57,12 @@ type Signoff = RowOf<'deliverySignoffs'>
  *  signature on it isn't one. */
 export function WorkshopDelivery() {
   const { t, language } = usePreferences()
+  /* Action-level RBAC (S3-3): the sign-off upload, the checklist PATCH and the
+   * stage transition are all `jobcards:e` on the server. The capture and
+   * complete controls are hidden, not disabled, from a role without it —
+   * `stage.mayAdvance` still carries the live-API half of the check. */
+  const { can } = useSession()
+  const mayDeliver = can('jobcards', 'e')
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
@@ -96,6 +103,15 @@ export function WorkshopDelivery() {
   const vat = invoice?.taxHalalas != null ? invoice.taxHalalas / 100 : 0
   const grandTotal = invoice?.totalHalalas != null ? invoice.totalHalalas / 100 : invoice ? parseSar(invoice.amount) : 0
   const invoiceLoading = invoices.isLoading || (Boolean(invoice) && lines.isLoading)
+  /* A failed read of the invoice or its lines is not "no invoice yet" — and a
+   * summary over lines that did not load would total to nothing (BLK-013 pack
+   * U). Each read retries only itself. */
+  const invoiceFailed = invoices.isError || (Boolean(invoice) && lines.isError)
+  const invoiceError = invoices.error ?? lines.error
+  const retryInvoice = () => {
+    if (invoices.isError) void invoices.refetch()
+    if (lines.isError) void lines.refetch()
+  }
 
   const done = countChecked(DELIVERY_CHECKS, checked)
   const complete = done === DELIVERY_CHECKS.length
@@ -186,18 +202,26 @@ export function WorkshopDelivery() {
           <Panel icon="PenTool" title={t('Customer Signature')}>
             {signoffs.isLoading ? (
               <Loading label={t('Loading signature...')} />
+            ) : signoffs.isError ? (
+              <ErrorState
+                title={t('The signature could not be loaded')}
+                description={signoffs.error?.message}
+                onRetry={() => void signoffs.refetch()}
+              />
             ) : !signoff ? (
               <EmptyState
                 icon="PenTool"
                 title={t('No signature captured yet')}
                 description={t('The customer needs to sign before delivery can be completed.')}
                 action={
-                  <Button
-                    size="sm"
-                    onClick={() => navigate(`/workshop-signature?id=${encodeURIComponent(stage.job?.id ?? '')}`)}
-                  >
-                    {t('Capture Signature')}
-                  </Button>
+                  mayDeliver ? (
+                    <Button
+                      size="sm"
+                      onClick={() => navigate(`/workshop-signature?id=${encodeURIComponent(stage.job?.id ?? '')}`)}
+                    >
+                      {t('Capture Signature')}
+                    </Button>
+                  ) : undefined
                 }
               />
             ) : (
@@ -224,6 +248,12 @@ export function WorkshopDelivery() {
           <Panel icon="Receipt" title={t('Invoice Summary')}>
             {invoiceLoading ? (
               <Loading label={t('Loading invoice...')} />
+            ) : invoiceFailed ? (
+              <ErrorState
+                title={t('The invoice could not be loaded')}
+                description={invoiceError?.message}
+                onRetry={retryInvoice}
+              />
             ) : !invoice ? (
               <EmptyState
                 icon="ReceiptText"
@@ -271,10 +301,12 @@ export function WorkshopDelivery() {
           <Icon name="Printer" size={16} />
           {t('Print Delivery Note')}
         </Button>
-        <Button size="lg" onClick={() => void completeDelivery()} disabled={stageBusy(stage) || completing}>
-          <Icon name="CheckCircle" size={16} />
-          {completing || stage.status === 'saving' ? t('Saving...') : t('Complete Delivery')}
-        </Button>
+        {mayDeliver ? (
+          <Button size="lg" onClick={() => void completeDelivery()} disabled={stageBusy(stage) || completing}>
+            <Icon name="CheckCircle" size={16} />
+            {completing || stage.status === 'saving' ? t('Saving...') : t('Complete Delivery')}
+          </Button>
+        ) : null}
       </div>
     </div>
   )

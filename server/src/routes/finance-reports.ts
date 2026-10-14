@@ -21,7 +21,11 @@
  */
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { chartOfAccounts, invoices, journalEntries, journalLines } from '../db/schema'
+import { VAT_RATE_BPS } from '@salis/contract/rules'
+import { chartOfAccounts, creditNotes, debitNotes, invoices, journalEntries, journalLines } from '../db/schema'
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { supplierBills } from '../db/schema'
+/* ── end pack S ── */
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
@@ -59,6 +63,14 @@ function parseRange(request: FastifyRequest): DateRange {
     if (typeof value !== 'string' || !ISO_DATE.test(value)) {
       throw badRequest(`"${key}" must be a YYYY-MM-DD date.`, key)
     }
+    /* The shape is not enough: 2026-02-30 matches the pattern and used to
+     * reach Postgres as an invalid-date error — a 500 for a caller mistake. A
+     * real calendar date survives the round trip unchanged; one that does not
+     * is the caller's to fix. */
+    const parsed = new Date(`${value}T00:00:00Z`)
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+      throw badRequest(`"${key}" is not a real calendar date.`, key)
+    }
     return value
   }
   return { from: read('from'), to: read('to') }
@@ -71,6 +83,36 @@ function rangeOn(column: SQLWrapper, range: DateRange): SQL[] {
   if (range.from) parts.push(sql`${column} >= ${range.from}`)
   if (range.to) parts.push(sql`${column} <= ${range.to}`)
   return parts
+}
+
+/** The zone a VAT period's dates are read in. ZATCA filing periods are Saudi
+ *  calendar months or quarters, the Kingdom observes no daylight saving, and
+ *  the tax point is the invoice's issued_at — so "March" is 1 March 00:00 to
+ *  1 April 00:00 Riyadh time, not UTC. */
+const TAX_TIME_ZONE = 'Asia/Riyadh'
+
+/** The range predicate on a tax-point `timestamptz`, with the dates read as
+ *  Riyadh local days. Half-open — `>= from 00:00` and `< (to + 1) 00:00` — so
+ *  the whole `to` day is inside the period. (`rangeOn` compares a timestamp
+ *  with `<= 'YYYY-MM-DD'`, which is midnight at the *start* of that day and
+ *  drops almost all of it; it is left as it is for /invoices/summary, which
+ *  this change does not own.) Both bounds are constants, so the predicate
+ *  stays sargable on the column. */
+function taxPointRange(column: SQLWrapper, range: DateRange): SQL[] {
+  const parts: SQL[] = []
+  if (range.from) {
+    parts.push(sql`${column} >= ((${range.from}::date)::timestamp at time zone ${TAX_TIME_ZONE})`)
+  }
+  if (range.to) {
+    parts.push(sql`${column} < (((${range.to}::date) + 1)::timestamp at time zone ${TAX_TIME_ZONE})`)
+  }
+  return parts
+}
+
+/** A standard (B2B) note is not a tax document until ZATCA clears it: one
+ *  pending clearance or rejected is left out. Null (not onboarded) counts. */
+function notAwaitingClearance(column: SQLWrapper): SQL {
+  return sql`${column} is distinct from 'pending_clearance' and ${column} is distinct from 'rejected'`
 }
 
 function whereFrom(parts: SQL[]): SQL {
@@ -95,50 +137,59 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
       if (status) parts.push(sql`${invoices.status} = ${status}`)
       const where = whereFrom(parts)
 
-      /* One pass for the headline totals. Each `sum` is a bigint cast so the
-       * figure is exact integer halalas, never a float. `coalesce(...,0)` turns
-       * the empty-scope null into a zero. */
-      const [totals] = await rows<{
+      /* One pass, grouped by status; the headline totals are the sums of the
+       * status rows. It used to be two full scans of the window — one for
+       * the headline, one for the split — which on a 150k-invoice tenant was
+       * the slowest read in the RC3 load test (DEF-012). Each `sum` is a
+       * bigint cast so every figure is exact integer halalas, and the
+       * headline adds those exact integers (well inside 2^53), never floats.
+       *
+       * Outstanding is `total − paid − credit_applied` (S3-T4), the same
+       * balance the invoice presenter shows: a credit note against an unpaid
+       * portion reduces what the customer owes with no money moving, so
+       * `total − paid` would keep reporting a fully credited invoice as owed.
+       * `credited_halalas` is reported beside it so `invoiced` (gross, as
+       * issued) can be read net of credits without a second request. The
+       * split is computed in SQL for the same reason the headline is: the
+       * client must not re-derive it from rows it does not hold all of. */
+      const byStatus = await rows<{
+        status: string
         count: number
         invoiced: number
         subtotal: number
         vat: number
         discount: number
         paid: number
-        outstanding: number
-      }>(tx, sql`
-        select
-          count(*)::int                                                   as count,
-          coalesce(sum(${invoices.totalHalalas}), 0)::bigint              as invoiced,
-          coalesce(sum(${invoices.subtotalHalalas}), 0)::bigint           as subtotal,
-          coalesce(sum(${invoices.taxHalalas}), 0)::bigint                as vat,
-          coalesce(sum(${invoices.discountHalalas}), 0)::bigint           as discount,
-          coalesce(sum(${invoices.paidHalalas}), 0)::bigint               as paid,
-          coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas}), 0)::bigint as outstanding
-        from ${invoices}
-        where ${where}
-      `)
-
-      /* The same window, grouped by status, so a dashboard can show the split
-       * without a second round trip. Computed in SQL for the same reason the
-       * headline is: the client must not re-derive it from rows it does not
-       * hold all of. */
-      const byStatus = await rows<{
-        status: string
-        count: number
-        invoiced: number
+        credited: number
         outstanding: number
       }>(tx, sql`
         select
           ${invoices.status}                                              as status,
           count(*)::int                                                   as count,
           coalesce(sum(${invoices.totalHalalas}), 0)::bigint              as invoiced,
-          coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas}), 0)::bigint as outstanding
+          coalesce(sum(${invoices.subtotalHalalas}), 0)::bigint           as subtotal,
+          coalesce(sum(${invoices.taxHalalas}), 0)::bigint                as vat,
+          coalesce(sum(${invoices.discountHalalas}), 0)::bigint           as discount,
+          coalesce(sum(${invoices.paidHalalas}), 0)::bigint               as paid,
+          coalesce(sum(${invoices.creditedHalalas}), 0)::bigint           as credited,
+          coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
         from ${invoices}
         where ${where}
         group by ${invoices.status}
         order by ${invoices.status}
       `)
+      const total = (field: keyof (typeof byStatus)[number]) =>
+        byStatus.reduce((sum, row) => sum + num(row[field] as number), 0)
+      const totals = {
+        count: total('count'),
+        invoiced: total('invoiced'),
+        subtotal: total('subtotal'),
+        vat: total('vat'),
+        discount: total('discount'),
+        paid: total('paid'),
+        credited: total('credited'),
+        outstanding: total('outstanding'),
+      }
 
       return {
         range,
@@ -148,6 +199,7 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         vatHalalas: num(totals?.vat),
         discountHalalas: num(totals?.discount),
         paidHalalas: num(totals?.paid),
+        creditedHalalas: num(totals?.credited),
         outstandingHalalas: num(totals?.outstanding),
         byStatus: byStatus.map((row) => ({
           status: row.status,
@@ -160,15 +212,56 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
   })
 
   /* ------------------------------------------------- GET /accounting/tax/return
-   * TaxManagement's figure: output VAT collected over the period, at the
-   * configurable ZATCA rate (§A37). The collected amount is the *sum of the VAT
-   * that was actually charged* — each invoice's `taxHalalas`, itself computed at
-   * issue time by `computeInvoiceTotals` — not a fresh multiplication of a base
-   * by a rate here. The rate is echoed, read from configuration, so the
-   * consumer can show "output VAT at 15%" with the 15% coming from a setting and
-   * never from a literal in this file. Input VAT is not modelled (expenses carry
-   * no tax split), and the response says so rather than reporting a fabricated
-   * zero as if it were a reconciled figure. Gated on `accounting:v`. */
+   * TaxManagement's figure: output VAT for a filing period (§A37).
+   *
+   * - **Output VAT is the sum of what was charged** — each invoice's stored
+   *   `tax_halalas`, computed at issue by `computeInvoiceTotals` — never a base
+   *   multiplied by a rate here. A later rate change therefore cannot rewrite
+   *   a past period.
+   * - **The echoed rate is the contract constant** (`VAT_RATE_BPS`), because
+   *   that is the rate `computeInvoiceTotals` charged and invoices store no rate
+   *   of their own. It used to echo `env.VAT_RATE_BPS`, which invoice pricing
+   *   never reads: changing the env would have relabelled historical VAT with a
+   *   rate nobody was charged. `rateSource` says where it came from.
+   * - **The period is by tax point**: issued_at, read in Riyadh local dates,
+   *   half-open so the last day is whole. It used to filter created_at, so a
+   *   draft raised in March and issued in April landed in March's return.
+   * - **Input VAT is the VAT on posted supplier bills** (BLK-013, Batch 4
+   *   pack S). Until supplier bills existed nothing recorded a supplier
+   *   tax-invoice VAT amount and this was null with a reason. It is now the
+   *   sum of `vat_halalas` over supplier bills that are on the books —
+   *   posted, partially paid or paid — whose `bill_date` (the supplier tax
+   *   invoice's date, the input-tax point) falls in the period. `bill_date`
+   *   is a `date`, so the plain inclusive `rangeOn` comparison is the right
+   *   one; no time zone enters it. A draft has claimed nothing and a void
+   *   bill is excluded entirely — a return already filed for a voided bill's
+   *   period is an amendment question, recorded as a known gap in
+   *   CHART_OF_ACCOUNTS_MAPPING.md. Expenses recorded without a supplier bill
+   *   carry no VAT split and contribute none; `inputVatReason` says so. The
+   *   net payable is now computable: output VAT − input VAT.
+   * - **Credit notes net off at their own tax point** (S3-T4). An issued
+   *   credit note (ZATCA type 381) is a tax document in its own right: its
+   *   VAT is subtracted in the period its `issued_at` falls in — not the
+   *   original invoice's — and the invoice's own figures stay in the period
+   *   the invoice was issued in, whatever its status became. So an invoice
+   *   issued in March and credited in April reports its VAT in March and the
+   *   reversal in April, which is how the adjustment is filed and how the GL
+   *   posted it (Dr 2100 on the note's date). A period holding only credits
+   *   therefore reports a NEGATIVE output VAT; that is the true adjustment,
+   *   not an error, and it is not clamped. Only `issued` notes count: a draft
+   *   has reversed nothing and a cancelled note never issued (issued is
+   *   terminal). The gross invoice figures and the credit figures are both
+   *   echoed so the netting is auditable.
+   * - **Debit notes add at their own tax point**, as credit notes subtract:
+   *   an issued debit note (ZATCA 383) is output tax in the period its
+   *   `issued_at` falls in. A credit note that reverses a debit note is just
+   *   a credit note here, so a debit note and its full reversal net to zero.
+   * - **A standard (B2B) document counts once ZATCA has cleared it.** Until
+   *   then it is not a tax document (ZATCA Phase 2; the ledger posts it at
+   *   clearance too), so an invoice, credit note or debit note that is
+   *   pending clearance or was rejected contributes nothing. A document of an
+   *   org not onboarded to Phase 2 has no ZATCA status and always counts.
+   * Gated on `accounting:v`. */
   app.get('/accounting/tax/return', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'accounting', 'v')
@@ -176,11 +269,14 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
 
     return withTenant(deps.db, principal, async (tx) => {
       /* A draft invoice has charged nothing and a cancelled one has un-charged
-       * it, so neither contributes VAT to a return. Everything issued does. */
+       * it, so neither contributes VAT to a return. Everything issued does. An
+       * undated row (issued_at null) falls outside any dated period on its
+       * own; no extra `is not null` is added, so an undated-range return still
+       * counts every non-draft invoice as before. */
       const parts: SQL[] = [
         sql`${invoices.deletedAt} is null`,
-        sql`${invoices.status} not in ('draft', 'cancelled')`,
-        ...rangeOn(invoices.createdAt, range),
+        sql`${invoices.status} not in ('draft', 'cancelled', 'pending_clearance', 'rejected')`,
+        ...taxPointRange(invoices.issuedAt, range),
       ]
       const where = whereFrom(parts)
 
@@ -199,22 +295,106 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         where ${where}
       `)
 
-      const outputVat = num(row?.output_vat)
-      const inputVat = 0 // Not modelled: expenses carry no VAT split (see report).
+      /* The same period's issued credit notes, by the NOTE's tax point. The
+       * note stores its own subtotal/discount/tax/total, computed under the
+       * invoice lock at issue with the contract's exact money rules, so the
+       * subtraction is of what was actually reversed — never re-derived. */
+      const [credit] = await rows<{
+        count: number
+        taxable: number
+        output_vat: number
+        gross: number
+      }>(tx, sql`
+        select
+          count(*)::int                                                                  as count,
+          coalesce(sum(${creditNotes.subtotalHalalas} - ${creditNotes.discountHalalas}), 0)::bigint as taxable,
+          coalesce(sum(${creditNotes.taxHalalas}), 0)::bigint                            as output_vat,
+          coalesce(sum(${creditNotes.totalHalalas}), 0)::bigint                          as gross
+        from ${creditNotes}
+        where ${whereFrom([
+          sql`${creditNotes.deletedAt} is null`,
+          sql`${creditNotes.status} = 'issued'`,
+          notAwaitingClearance(creditNotes.zatcaStatus),
+          ...taxPointRange(creditNotes.issuedAt, range),
+        ])}
+      `)
+
+      /* And the period's issued debit notes, by the debit note's tax point. */
+      const [debit] = await rows<{
+        count: number
+        taxable: number
+        output_vat: number
+        gross: number
+      }>(tx, sql`
+        select
+          count(*)::int                                                                as count,
+          coalesce(sum(${debitNotes.subtotalHalalas} - ${debitNotes.discountHalalas}), 0)::bigint as taxable,
+          coalesce(sum(${debitNotes.taxHalalas}), 0)::bigint                           as output_vat,
+          coalesce(sum(${debitNotes.totalHalalas}), 0)::bigint                         as gross
+        from ${debitNotes}
+        where ${whereFrom([
+          sql`${debitNotes.deletedAt} is null`,
+          sql`${debitNotes.status} = 'issued'`,
+          notAwaitingClearance(debitNotes.zatcaStatus),
+          ...taxPointRange(debitNotes.issuedAt, range),
+        ])}
+      `)
+
+      /* ── BLK-013 pack S: accounts payable & refunds ──
+       * Input VAT: posted supplier bills by their own tax point, bill_date. */
+      const [input] = await rows<{ count: number; vat: string | number; net: string | number }>(tx, sql`
+        select
+          count(*)::int                                       as count,
+          coalesce(sum(${supplierBills.vatHalalas}), 0)::bigint as vat,
+          coalesce(sum(${supplierBills.netHalalas}), 0)::bigint as net
+        from ${supplierBills}
+        where ${whereFrom([
+          sql`${supplierBills.deletedAt} is null`,
+          sql`${supplierBills.status} in ('posted', 'partially_paid', 'paid')`,
+          ...rangeOn(supplierBills.billDate, range),
+        ])}
+      `)
+      const inputVatHalalas = num(input?.vat)
+      const outputVatHalalas = num(row?.output_vat) + num(debit?.output_vat) - num(credit?.output_vat)
+      /* ── end pack S ── */
 
       return {
         range,
-        /* The rate the figure is reported under, from configuration. */
-        rateBps: deps.env.VAT_RATE_BPS,
+        taxPoint: 'issuedAt' as const,
+        taxPointTimeZone: TAX_TIME_ZONE,
+        /* The rate tax_halalas was computed with at issue. Invoices store no
+         * rate, so this is the contract's standard rate — never the env. */
+        rateBps: VAT_RATE_BPS,
+        rateSource: 'contract-standard-rate' as const,
         invoiceCount: num(row?.count),
-        taxableSalesHalalas: num(row?.taxable),
-        grossSalesHalalas: num(row?.gross),
-        outputVatHalalas: outputVat,
-        /* Input VAT is not yet modelled; surfaced explicitly so a zero is read
-         * as "not tracked", not as "reconciled to nothing owed". */
-        inputVatModelled: false,
-        inputVatHalalas: inputVat,
-        netVatPayableHalalas: outputVat - inputVat,
+        /* Plus issued debit notes, net of issued credit notes, in the period
+         * (see the doc comment). */
+        taxableSalesHalalas: num(row?.taxable) + num(debit?.taxable) - num(credit?.taxable),
+        grossSalesHalalas: num(row?.gross) + num(debit?.gross) - num(credit?.gross),
+        outputVatHalalas,
+        /* The two halves the net figures above are made of. */
+        invoicedTaxableSalesHalalas: num(row?.taxable),
+        invoicedOutputVatHalalas: num(row?.output_vat),
+        creditNoteCount: num(credit?.count),
+        creditNoteTaxableHalalas: num(credit?.taxable),
+        creditNoteGrossHalalas: num(credit?.gross),
+        creditNoteVatHalalas: num(credit?.output_vat),
+        debitNoteCount: num(debit?.count),
+        debitNoteTaxableHalalas: num(debit?.taxable),
+        debitNoteGrossHalalas: num(debit?.gross),
+        debitNoteVatHalalas: num(debit?.output_vat),
+        /* ── BLK-013 pack S: accounts payable & refunds ──
+         * Input VAT is recorded now, on supplier bills (see the doc comment). */
+        inputVatModelled: true,
+        inputVatStatus: 'recorded' as const,
+        inputVatSource: 'supplier-bills-by-bill-date' as const,
+        inputVatReason:
+          'Input VAT is the VAT on posted supplier bills dated in the period. Expenses recorded without a supplier bill carry no VAT split and contribute none.',
+        inputVatHalalas,
+        supplierBillCount: num(input?.count),
+        inputTaxablePurchasesHalalas: num(input?.net),
+        netVatPayableHalalas: outputVatHalalas - inputVatHalalas,
+        /* ── end pack S ── */
       }
     })
   })

@@ -22,7 +22,7 @@
  */
 import { z } from 'zod'
 import { nonEmpty, ulid } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { appRow } from './common'
 
 /** OK → unsafe. Mirrors `declinedJobSeverity` plus the "nothing wrong" rung a
  *  health check needs that a declined job, by definition, never is. */
@@ -35,14 +35,14 @@ export type InspectionMediaKind = z.infer<typeof inspectionMediaKind>
 export const inspectionMediaStage = z.enum(['before', 'after'])
 export type InspectionMediaStage = z.infer<typeof inspectionMediaStage>
 
-/** The evidence stage, declared as the fixed lifecycle it is. A media row's
- *  stage is chosen at upload — the file records what the vehicle looked like
- *  before or after the work — and `inspectionMediaUpdate` deliberately accepts
- *  only annotation overlays, so no write can relabel evidence after the fact.
- *  Both rows are empty on purpose: that *is* the declaration, and it is what
- *  makes "evidence is never restaged" a stated rule rather than an accident of
- *  one schema. */
-export const INSPECTION_MEDIA_STAGE_TRANSITIONS: TransitionTable<InspectionMediaStage> = {
+/** The inspection-media stage (`checkTransition('inspectionMediaStage', …)`).
+ *
+ *  Fixed at upload: a photo is a before or an after photo and stays one, and
+ *  `inspectionMediaUpdate` carries no stage. Declared with no moves so the
+ *  registry says so, rather than listing it as an undeclared lifecycle. */
+export const INSPECTION_MEDIA_STAGE_TRANSITIONS: Readonly<
+  Record<InspectionMediaStage, readonly InspectionMediaStage[]>
+> = {
   before: [],
   after: [],
 }

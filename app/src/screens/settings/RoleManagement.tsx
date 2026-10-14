@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -96,8 +97,13 @@ export function RoleManagement() {
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Shield" title={t('Role Management')} subtitle={t('Roles and permission configuration')} />
 
+      {/* The staff read behind the Users column has its own states (BLK-013
+        * pack U): the roles themselves come from the matrix and always render;
+        * only the counts wait, fail or retry. */}
       {loadError ? (
-        <p className="text-sm text-salis-orange">{loadError}</p>
+        <ErrorState title={t('Could not load staff')} description={t(loadError)} onRetry={reload} />
+      ) : loading ? (
+        <Loading inline label="Loading staff counts..." />
       ) : null}
 
       <DataTable
@@ -105,7 +111,7 @@ export function RoleManagement() {
         columns={columns}
         rows={ROLE_ROWS}
         rowKey={(role) => role.id}
-        empty={t('No roles found')}
+        empty={<EmptyState icon="Shield" title={t('No roles found')} description={t('The permission matrix defines no roles.')} />}
         mobileCard={(role) => (
           <>
             <MobileCardHeader

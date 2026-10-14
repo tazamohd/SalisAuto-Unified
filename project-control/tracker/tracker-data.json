@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24",
+  "generatedAt": "2026-10-03",
   "domains": [
     {
       "id": "workshop",
@@ -749,33 +749,6 @@
           "category": "PRODUCT"
         },
         {
-          "name": "AI-Chatbot",
-          "route": "/ai-chatbot",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "AI-Chatbot-Assistant",
-          "route": "/ai-chatbot-assistant",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "AI-Service-Advisor",
-          "route": "/ai-service-advisor",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
           "name": "AIAnalytics",
           "route": "/aianalytics",
           "status": "built",
@@ -943,7 +916,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Neural-Network-Prediction",
@@ -952,7 +925,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "NotificationCenter",
@@ -1069,7 +1042,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Voice-Commands",
@@ -1078,7 +1051,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         }
       ]
     },
@@ -1120,6 +1093,15 @@
           "route": "/create-pin",
           "status": "built",
           "mobile": "designed",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "CustomerRegister",
+          "route": "/customer-register",
+          "status": "built",
+          "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
@@ -1394,6 +1376,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "CustomerPortal · Vehicles",
+          "route": "/customer-portal/vehicles",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "KioskCheckIn",
           "route": "/kiosk-check-in",
           "status": "built",
@@ -1514,7 +1505,7 @@
           "route": "/customer-app/insurance",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1673,6 +1664,15 @@
         {
           "name": "PublicPortal · Contact",
           "route": "/public-portal/contact",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "PublicPortal · FindGarage",
+          "route": "/find-a-garage",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,

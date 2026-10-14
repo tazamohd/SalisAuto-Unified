@@ -116,7 +116,7 @@ export function BankAccountManagement() {
             title={a.account}
             trailing={
               a.unmatched > 0 ? (
-                <Badge background="var(--tint-orange)" color="var(--salis-orange)">{a.unmatched}</Badge>
+                <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{a.unmatched}</Badge>
               ) : undefined
             }
           />

@@ -8,7 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { decodeJwt } from 'jose'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { PERMS, type RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
@@ -176,6 +176,12 @@ describe('POST /auth/login', () => {
   })
 
   it('locks out after repeated failures', async () => {
+    /* The lockout lives in `login_throttle` now (S4-T6), shared by every app
+     * on this database — so locking `owner@` here would leave every later
+     * owner sign-in in this file answering 429. A probe address is used
+     * instead (which also exercises the unknown-address path), and the table
+     * is cleared in `finally` so the 127.0.0.1 IP row does not linger either.
+     * `login-lockout.test.ts` covers the lockout in depth. */
     process.env.LOGIN_MAX_ATTEMPTS = '3'
     const isolated = await buildApp({ db: handle.db, env, otpTransport: memoryTransport() })
     await isolated.ready()
@@ -185,7 +191,7 @@ describe('POST /auth/login', () => {
           method: 'POST',
           url: '/api/v1/auth/login',
           headers: { 'content-type': 'application/json' },
-          payload: JSON.stringify({ email: 'owner@salisauto.sa', password: 'wrong' }),
+          payload: JSON.stringify({ email: 'lockout-probe@salisauto.sa', password: 'wrong' }),
         })
       expect((await attempt()).statusCode).toBe(401)
       expect((await attempt()).statusCode).toBe(401)
@@ -196,9 +202,29 @@ describe('POST /auth/login', () => {
     } finally {
       await isolated.close()
       delete process.env.LOGIN_MAX_ATTEMPTS
+      await withAuthPlane(handle.db, (tx) => tx.execute(sql`delete from login_throttle`))
     }
   })
 })
+
+/** Moves a rotated-out token's retirement a minute into the past.
+ *
+ *  Since DEF-003, the immediately previous token replayed within
+ *  `REFRESH_REUSE_GRACE_SECONDS` (default 10) of its rotation gets the same
+ *  successor back rather than revoking the family — that is what stops a
+ *  double page-load signing a real user out, and `refresh-grace.test.ts`
+ *  covers it. The tests below are about *genuine* reuse, a stolen copy
+ *  replayed later, so they place the replay outside the window instead of
+ *  weakening a single assertion. */
+async function outsideGraceWindow(refreshToken: string) {
+  const sid = (decodeJwt(refreshToken) as Record<string, string>).sid as string
+  await withAuthPlane(handle.db, (tx) =>
+    tx
+      .update(userSessions)
+      .set({ revokedAt: new Date(Date.now() - 60_000) })
+      .where(eq(userSessions.id, sid)),
+  )
+}
 
 describe('POST /auth/refresh — rotation and reuse detection', () => {
   it('rotates: the new token works and the presented one is spent', async () => {
@@ -216,6 +242,7 @@ describe('POST /auth/refresh — rotation and reuse detection', () => {
   it('kills the whole family when a rotated-out token comes back', async () => {
     const first = (await login('owner@salisauto.sa')).json()
     const second = (await post('/auth/refresh', { refreshToken: first.refreshToken })).json()
+    await outsideGraceWindow(first.refreshToken)
 
     // The stolen copy of the first token, replayed after it was rotated out.
     const replay = await post('/auth/refresh', { refreshToken: first.refreshToken })
@@ -232,6 +259,7 @@ describe('POST /auth/refresh — rotation and reuse detection', () => {
   it('audits the reuse as a security event', async () => {
     const first = (await login('owner@salisauto.sa')).json()
     await post('/auth/refresh', { refreshToken: first.refreshToken })
+    await outsideGraceWindow(first.refreshToken)
     await post('/auth/refresh', { refreshToken: first.refreshToken })
 
     const rows = await withAuthPlane(handle.db, async (tx) =>
@@ -778,8 +806,8 @@ describe('SSO, WebAuthn, social and TOTP', () => {
       ['/auth/biometric/enrol', /WEBAUTHN_RP_ID/],
       ['/auth/biometric/challenge', /WEBAUTHN_ORIGIN/],
       ['/auth/social/google', /not configured/],
-      ["/auth/2fa/enrol", /no adapter in this build/],
-      ["/auth/2fa/verify", /no adapter in this build/],
+      ["/auth/2fa/enrol", /AUTH_ENCRYPTION_KEY/],
+      ["/auth/2fa/verify", /AUTH_ENCRYPTION_KEY/],
     ]
     for (const [path, expected] of cases) {
       const response = await post(path, {})

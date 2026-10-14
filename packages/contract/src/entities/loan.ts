@@ -8,33 +8,35 @@
  */
 import { z } from 'zod'
 import { ulid } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { appRow } from './common'
 
 export const loanContractStatus = z.enum(['active', 'settled', 'defaulted', 'cancelled'])
 export type LoanContractStatus = z.infer<typeof loanContractStatus>
 
-/** The finance contract's lifecycle. A live contract ends once — paid through
- *  (`settled`), `defaulted`, or `cancelled` before drawdown completes — and no
- *  ending reopens: a restructured loan is a new contract, so the old row stays
- *  as the record of what was originally financed. */
-export const LOAN_CONTRACT_STATUS_TRANSITIONS: TransitionTable<LoanContractStatus> = {
+/** The loan-contract lifecycle (enforced by
+ *  `checkTransition('loanContract', …)` in `rules/transitions.ts`). No write
+ *  route exists yet; any future one must call `assertTransition`. Deliberately
+ *  conservative: a defaulted contract may still be settled, but there is no
+ *  cure path from defaulted back to active until a route and a test exist for
+ *  one. Settled and cancelled are final. */
+export const LOAN_CONTRACT_STATUS_TRANSITIONS: Readonly<Record<LoanContractStatus, readonly LoanContractStatus[]>> = {
   active: ['settled', 'defaulted', 'cancelled'],
   settled: [],
-  defaulted: [],
+  defaulted: ['settled'],
   cancelled: [],
 }
 
 export const loanRepaymentStatus = z.enum(['due', 'paid', 'overdue'])
 export type LoanRepaymentStatus = z.infer<typeof loanRepaymentStatus>
 
-/** One instalment's lifecycle. An instalment falls `due`, becomes `overdue`
- *  when its date passes, and either state ends at `paid` — the only way money
- *  owed stops being owed. Paid is terminal: an instalment is never un-paid,
- *  and a refund is a contract-level event, not a schedule edit. */
-export const LOAN_REPAYMENT_STATUS_TRANSITIONS: TransitionTable<LoanRepaymentStatus> = {
+/** The loan-repayment lifecycle (enforced by
+ *  `checkTransition('loanRepayment', …)` in `rules/transitions.ts`). No write
+ *  route exists yet; any future one must call `assertTransition`. An instalment
+ *  falls due, may go overdue, and is paid; a paid instalment is final. */
+export const LOAN_REPAYMENT_STATUS_TRANSITIONS: Readonly<Record<LoanRepaymentStatus, readonly LoanRepaymentStatus[]>> = {
   due: ['paid', 'overdue'],
-  overdue: ['paid'],
   paid: [],
+  overdue: ['paid'],
 }
 
 export const loanContractRow = appRow({

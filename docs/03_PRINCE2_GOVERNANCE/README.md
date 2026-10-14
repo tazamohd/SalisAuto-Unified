@@ -9,7 +9,7 @@
 
 # PRINCE2 governance
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 Project governance in PRINCE2 form, as views over the canonical registers.
 
@@ -18,6 +18,7 @@ Project governance in PRINCE2 form, as views over the canonical registers.
 | Document | Title | Kind |
 | --- | --- | --- |
 | [`OWNER_ACTIONS.md`](OWNER_ACTIONS.md) | Owner actions | authored |
+| [`PARALLEL_TRACKS.md`](PARALLEL_TRACKS.md) | Parallel tracks: Batches 5–13 | authored |
 | [`PRINCE2_REGISTER_VIEWS.md`](PRINCE2_REGISTER_VIEWS.md) | PRINCE2 register views | generated |
 
 ## Canonical registers

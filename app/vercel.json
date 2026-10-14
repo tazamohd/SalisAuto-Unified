@@ -28,6 +28,26 @@
       "destination": "/2030/ar/index.html"
     },
     {
+      "source": "/2030/ar/system",
+      "destination": "/2030/ar/system.html"
+    },
+    {
+      "source": "/2030/ar/grid",
+      "destination": "/2030/ar/grid.html"
+    },
+    {
+      "source": "/2030/ar/access",
+      "destination": "/2030/ar/access.html"
+    },
+    {
+      "source": "/2030/ar/origin",
+      "destination": "/2030/ar/origin.html"
+    },
+    {
+      "source": "/2030/ar/channel",
+      "destination": "/2030/ar/channel.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -38,7 +58,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         },
         {
           "key": "X-Frame-Options",

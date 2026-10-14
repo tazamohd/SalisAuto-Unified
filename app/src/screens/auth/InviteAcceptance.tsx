@@ -180,7 +180,7 @@ export function InviteAcceptance() {
     return (
       <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
         <div className={cardClass}>
-          <span className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-tint-orange text-salis-orange">
+          <span className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-tint-orange text-salis-orange-ink">
             <Icon name="AlertTriangle" size={22} />
           </span>
           <h2 className="font-display text-lg font-bold text-heading">{t('Invalid invitation')}</h2>
@@ -234,7 +234,7 @@ export function InviteAcceptance() {
             autoComplete="new-password"
             required
           />
-          {error ? <p className="text-xs text-salis-orange">{error}</p> : null}
+          {error ? <p className="text-xs text-salis-orange-ink">{error}</p> : null}
         </div>
 
         <div className="mt-4 flex gap-2.5">

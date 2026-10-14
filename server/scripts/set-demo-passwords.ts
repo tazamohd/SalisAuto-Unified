@@ -23,7 +23,7 @@ import { loadAuthConfig } from '../src/auth/config'
 import { checkPasswordPolicy, hashPassword } from '../src/auth/password'
 import { createDb } from '../src/db/client'
 import { users } from '../src/db/schema'
-import { loadEnv } from '../src/env'
+import { loadDotEnvFile, loadEnv } from '../src/env'
 import { DEMO_USERS } from './seed'
 import { DEMO_PASSWORD } from '@salis/contract'
 
@@ -32,15 +32,19 @@ import { DEMO_PASSWORD } from '@salis/contract'
 const DEFAULT_PASSWORD = DEMO_PASSWORD
 
 async function main(): Promise<void> {
-  const config = loadEnv()
-
-  if (config.NODE_ENV === 'production') {
+  /* Checked before `loadEnv()`, whose own production checks (JWT_SECRET
+   * length, PUBLIC_LEAD_ORG_ID) would otherwise fail first with a message that
+   * says nothing about why this script must not run here. `loadDotEnvFile()`
+   * first, so a production flag set only in `server/.env` is still seen. */
+  loadDotEnvFile()
+  if (process.env.NODE_ENV === 'production') {
     throw new Error(
       'set-demo-passwords refuses to run with NODE_ENV=production. This is a dev-only ' +
         'convenience for a locally seeded database, never for a real deployment — ' +
         'set NODE_ENV=development (or leave it unset) against a database you seeded yourself.',
     )
   }
+  const config = loadEnv()
 
   const password = process.argv[2] ?? DEFAULT_PASSWORD
   const failure = checkPasswordPolicy(password)
@@ -53,7 +57,7 @@ async function main(): Promise<void> {
      * `POST /auth/register`, which does enforce the policy. Both facts are
      * true at once, so both are said. */
     process.stderr.write(
-      `set-demo-passwords: warning — "${password}" fails this app's own password policy ` +
+      `set-demo-passwords: warning — the chosen password fails this app's own password policy ` +
         `(${failure.message}). Setting it anyway; a real account could never register with it.
 
 `,

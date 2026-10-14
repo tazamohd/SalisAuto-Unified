@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { BarList, CountBars, Donut } from '@/components/ui/Charts'
 import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -141,6 +141,19 @@ function useHeadlineFigures(fixture: ReturnType<typeof useLedgerTotals>) {
   }
 }
 
+/** The operational counts beside the ledger figures. A failed read of one of
+ *  them must not render as a count of zero, so screens fold these into their
+ *  loading and error gates; retry re-runs only the reads that failed. */
+function useCountReads(reads: readonly { isLoading: boolean; isError: boolean; error: Error | null; refetch: () => unknown }[]) {
+  const failed = reads.filter((read) => read.isError)
+  return {
+    isLoading: reads.some((read) => read.isLoading),
+    isError: failed.length > 0,
+    error: failed[0]?.error ?? null,
+    retry: () => failed.forEach((read) => void read.refetch()),
+  }
+}
+
 // ── Financial reports ───────────────────────────────────────────────────────
 export function FinancialReports() {
   const { t } = usePreferences()
@@ -183,6 +196,9 @@ export function FinancialReports() {
       .sort((a, b) => b.value - a.value)
   }, [totals.expenses])
 
+  /* Nothing recorded at all is said outright rather than left as a page of
+   * zeros that reads like a result (BLK-013 pack U). */
+  const nothingRecorded = accounts.length === 0 && invoices.length === 0 && expenses.length === 0
   if (isLoading) return <Loading label={t('Loading reports...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
@@ -190,6 +206,7 @@ export function FinancialReports() {
     return (
       <>
         <MobilePageHeader icon="TrendingUp" title={t('Financial Reports')} />
+        {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
         <StatRow stats={stats} />
         <Section title={t('Profit & Loss')} subtitle={t('Derived from the chart of accounts')}>
           <BarList
@@ -233,6 +250,7 @@ export function FinancialReports() {
         subtitle={t('Balance sheet, P&L, cash flow and trial balance')}
         actions={<ExportButtons />}
       />
+      {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
       <StatRow stats={stats} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -271,7 +289,7 @@ export function FinancialReports() {
             beats letting it pass silently into a statement. */}
         {Math.abs(totals.assets - (totals.liabilities + totals.equity)) > 0.005 ? (
           <p className="flex items-center gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body">
-            <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange" />
+            <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
             {t('Assets do not equal liabilities plus equity in the seeded ledger.')}
           </p>
         ) : null}
@@ -342,14 +360,14 @@ function ServerLedgerSummary() {
             <span>{row.label}</span>
             <Money
               sar={fromHalalas(row.halalas)}
-              className={row.warn ? 'font-semibold text-salis-orange' : row.strong ? 'font-bold' : ''}
+              className={row.warn ? 'font-semibold text-salis-orange-ink' : row.strong ? 'font-bold' : ''}
             />
           </div>
         ))}
       </div>
       {bs.balanced ? null : (
         <p className="mt-2 flex items-center gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body">
-          <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange" />
+          <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
           {t('The server confirms assets do not equal liabilities plus equity — the books are not tied off.')}
         </p>
       )}
@@ -385,6 +403,9 @@ export function FinancialStatements() {
     { label: 'Equity', value: totals.equity, strong: true },
   ]
 
+  /* Nothing recorded at all is said outright rather than left as a page of
+   * zeros that reads like a result (BLK-013 pack U). */
+  const nothingRecorded = accounts.length === 0 && invoices.length === 0 && expenses.length === 0
   if (isLoading) return <Loading label={t('Loading statements...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
@@ -392,6 +413,7 @@ export function FinancialStatements() {
     return (
       <>
         <MobilePageHeader icon="FileText" title={t('Financial Statements')} />
+        {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
         <Section title={t('Statement Summary')} subtitle={t('Figures derive from the chart of accounts')}>
           <div className="flex flex-col">
             {rows.map((row) => (
@@ -420,6 +442,7 @@ export function FinancialStatements() {
         subtitle={t('IFRS statements for the current period')}
         actions={<ExportButtons />}
       />
+      {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
       <Section title={t('Statement Summary')} subtitle={t('Figures derive from the chart of accounts')}>
         <div className="flex flex-col">
           {rows.map((row) => (
@@ -446,18 +469,26 @@ export function ExecutiveReports() {
   const { fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures(useLedgerTotals())
-  const { data: jobs = [] } = useCollection('jobs')
-  const { data: customers = [] } = useCollection('customers')
+  const jobsQuery = useCollection('jobs')
+  const customersQuery = useCollection('customers')
+  const jobs = jobsQuery.data ?? []
+  const customers = customersQuery.data ?? []
+  const counts = useCountReads([jobsQuery, customersQuery])
 
+  /* Nothing recorded at all is said outright rather than left as a page of
+   * zeros that reads like a result (BLK-013 pack U). */
+  const nothingRecorded = totals.accounts.length === 0 && totals.expenses.length === 0 && jobs.length === 0
   const hidePnl = fieldHidden('Branch P&L')
 
-  if (isLoading) return <Loading label={t('Loading reports...')} />
+  if (isLoading || counts.isLoading) return <Loading label={t('Loading reports...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  if (counts.isError) return <ErrorState description={counts.error?.message} onRetry={counts.retry} />
 
   if (isMobile) {
     return (
       <>
         <MobilePageHeader icon="BarChart3" title={t('Executive Reports')} />
+        {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
         <StatRow stats={[
           { label: 'Revenue', value: hidePnl ? '---' : formatSar(totals.revenue), caption: 'Period to date', highlight: true },
           { label: 'Net Profit', value: hidePnl ? '---' : formatSar(totals.profit), caption: 'Revenue less expenses', tone: 'info' },
@@ -489,6 +520,7 @@ export function ExecutiveReports() {
         subtitle={t('Board and CEO level KPIs')}
         actions={<ExportButtons />}
       />
+      {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
       <StatRow
         stats={[
           {
@@ -532,9 +564,14 @@ export function ExecutiveReports() {
 export function OperationalReports() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { data: jobs = [] } = useCollection('jobs')
-  const { data: appointments = [] } = useCollection('appointments')
-  const { data: technicians = [] } = useCollection('technicians')
+  const jobsQuery = useCollection('jobs')
+  const appointmentsQuery = useCollection('appointments')
+  const techniciansQuery = useCollection('technicians')
+  const counts = useCountReads([jobsQuery, appointmentsQuery, techniciansQuery])
+
+  const jobs = useMemo(() => jobsQuery.data ?? [], [jobsQuery.data])
+  const appointments = appointmentsQuery.data ?? []
+  const technicians = useMemo(() => techniciansQuery.data ?? [], [techniciansQuery.data])
 
   const byStatus = useMemo(() => {
     const map = new Map<string, number>()
@@ -545,15 +582,37 @@ export function OperationalReports() {
     }))
   }, [jobs])
 
+  /* Nothing recorded at all is said outright rather than left as a page of
+   * zeros that reads like a result (BLK-013 pack U). */
+  const nothingRecorded = jobs.length === 0 && appointments.length === 0
   const techRows = useMemo(
     () => technicians.map((tech) => ({ label: tech.name, value: tech.jobs })),
     [technicians],
+  )
+
+  if (counts.isLoading) return <Loading label={t('Loading reports...')} />
+  if (counts.isError) return <ErrorState description={counts.error?.message} onRetry={counts.retry} />
+
+  const jobsByStatus = jobs.length === 0 ? (
+    <EmptyState
+      icon="ClipboardList"
+      title={t('No job cards yet')}
+      description={t('Job cards appear here once a vehicle is checked in. Start with a walk-in or convert an approved estimate.')}
+    />
+  ) : (
+    <CountBars rows={byStatus} total={Math.max(1, jobs.length)} />
+  )
+  const technicianLoad = technicians.length === 0 ? (
+    <EmptyState icon="Users" title={t('No technicians yet')} description={t('Add technicians to assign work.')} />
+  ) : (
+    <CountBars rows={techRows} />
   )
 
   if (isMobile) {
     return (
       <>
         <MobilePageHeader icon="ClipboardList" title={t('Operational Reports')} />
+        {nothingRecorded ? <NothingToReport description={t('No job cards or appointments are recorded yet, so every count here is zero.')} /> : null}
         <StatRow
           stats={[
             { label: 'Job Cards', value: jobs.length, caption: 'In this period', highlight: true },
@@ -562,10 +621,10 @@ export function OperationalReports() {
           ]}
         />
         <Section title={t('Jobs by Status')}>
-          <CountBars rows={byStatus} total={Math.max(1, jobs.length)} />
+          {jobsByStatus}
         </Section>
         <Section title={t('Technician Load')}>
-          <CountBars rows={techRows} />
+          {technicianLoad}
         </Section>
       </>
     )
@@ -579,6 +638,7 @@ export function OperationalReports() {
         subtitle={t('Workshop throughput, bookings and technician load')}
         actions={<ExportButtons />}
       />
+      {nothingRecorded ? <NothingToReport description={t('No job cards or appointments are recorded yet, so every count here is zero.')} /> : null}
       <StatRow
         stats={[
           { label: 'Job Cards', value: jobs.length, caption: 'In this period', highlight: true },
@@ -593,11 +653,11 @@ export function OperationalReports() {
       />
 
       <Section title={t('Jobs by Status')} subtitle={t('Current distribution')}>
-        <CountBars rows={byStatus} total={Math.max(1, jobs.length)} />
+        {jobsByStatus}
       </Section>
 
       <Section title={t('Technician Load')} subtitle={t('Active jobs per technician')}>
-        <CountBars rows={techRows} />
+        {technicianLoad}
       </Section>
     </>
   )
@@ -608,7 +668,9 @@ export function BIDashboard() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures(useLedgerTotals())
-  const { data: jobs = [] } = useCollection('jobs')
+  const jobsQuery = useCollection('jobs')
+  const jobs = useMemo(() => jobsQuery.data ?? [], [jobsQuery.data])
+  const counts = useCountReads([jobsQuery])
 
   const bySvc = useMemo(() => {
     const map = new Map<string, number>()
@@ -616,19 +678,32 @@ export function BIDashboard() {
     return [...map.entries()].map(([label, value]) => ({ label, value }))
   }, [jobs])
 
-  if (isLoading) return <Loading label={t('Loading dashboard...')} />
+  /* Nothing recorded at all is said outright rather than left as a page of
+   * zeros that reads like a result (BLK-013 pack U). */
+  const nothingRecorded = totals.accounts.length === 0 && totals.expenses.length === 0 && jobs.length === 0
+  if (isLoading || counts.isLoading) return <Loading label={t('Loading dashboard...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+  if (counts.isError) return <ErrorState description={counts.error?.message} onRetry={counts.retry} />
+
+  const noJobs = (
+    <EmptyState
+      icon="PieChart"
+      title={t('No job cards yet')}
+      description={t('Job cards appear here once a vehicle is checked in. Start with a walk-in or convert an approved estimate.')}
+    />
+  )
 
   if (isMobile) {
     return (
       <>
         <MobilePageHeader icon="PieChart" title={t('BI Dashboard')} />
+        {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
         <StatRow stats={[
           { label: 'Revenue', value: formatSar(totals.revenue), caption: 'Period to date', highlight: true },
           { label: 'Receivable', value: formatSar(totals.receivable), caption: 'Outstanding', tone: 'warning' },
         ]} />
         <Section title={t('Jobs by Service')}>
-          <Donut segments={bySvc} centerValue={String(jobs.length)} centerLabel="jobs" />
+          {jobs.length === 0 ? noJobs : <Donut segments={bySvc} centerValue={String(jobs.length)} centerLabel="jobs" />}
         </Section>
         <Section title={t('Ledger Composition')}>
           <BarList rows={[
@@ -651,6 +726,7 @@ export function BIDashboard() {
         subtitle={t('Cross-module analytics')}
         actions={<ExportButtons />}
       />
+      {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
       <StatRow
         stats={[
           { label: 'Revenue', value: formatSar(totals.revenue), caption: 'Period to date', highlight: true },
@@ -661,11 +737,13 @@ export function BIDashboard() {
       />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Section title={t('Jobs by Service')}>
-          <Donut
-            segments={bySvc}
-            centerValue={String(jobs.length)}
-            centerLabel="jobs"
-          />
+          {jobs.length === 0 ? noJobs : (
+            <Donut
+              segments={bySvc}
+              centerValue={String(jobs.length)}
+              centerLabel="jobs"
+            />
+          )}
         </Section>
         <Section title={t('Ledger Composition')}>
           <BarList
@@ -680,5 +758,17 @@ export function BIDashboard() {
         </Section>
       </div>
     </>
+  )
+}
+
+/** The empty state for a report with nothing recorded behind it (BLK-013 pack
+ *  U). The figures still render — they are real zeros — but a page of zeros
+ *  reads like a result, so this says why they are zero. */
+function NothingToReport({ description }: { description: string }) {
+  const { t } = usePreferences()
+  return (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <EmptyState icon="BarChart3" title={t('Nothing to report on yet')} description={description} />
+    </div>
   )
 }

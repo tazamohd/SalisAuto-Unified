@@ -13,7 +13,7 @@ import { WORKSHOP_STAGES, WorkflowStepper } from '@/components/ui/WorkflowSteppe
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
 
 /** The job card as one record: who, what vehicle, which stage, what it costs.
@@ -40,11 +40,13 @@ export function JobCardDetail() {
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
 
-  const jobs = useCollection('jobs')
+  /* Fetched by the id the link carries — the server resolves the job's code
+   * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
+   * page 1 of 25: a job card past it was "not found" after a reload
+   * (DEF-002). No id shows the first job, as the design does. */
   const requested = params.get('id')
-
-  const rows = (jobs.data ?? []) as readonly JobRow[]
-  const job = requested ? rows.find((row) => row.id === requested) : rows[0]
+  const jobs = useRecord('jobs', requested)
+  const job = jobs.data as JobRow | undefined
 
   /* The links the API models: an invoice names its job card, a line names its
    * invoice. Both are server-side filters rather than a list fetched and sieved
@@ -54,9 +56,14 @@ export function JobCardDetail() {
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
   const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
 
-  const customers = useCollection('customers')
-  const vehicles = useCollection('vehicles')
-  const technicians = useCollection('technicians')
+  /* The customer and vehicle are named on the job, not linked by id, so they
+   * are searched on the server by the customer's name (customers search
+   * `name`, vehicles `ownerName`) at the page-size ceiling and matched exactly
+   * below. The technician is linked by id and fetched by it. */
+  const byCustomer = { q: job?.cust ?? '', pageSize: MAX_PAGE_SIZE }
+  const customers = useCollection('customers', byCustomer, { enabled: Boolean(job?.cust) })
+  const vehicles = useCollection('vehicles', byCustomer, { enabled: Boolean(job?.cust) })
+  const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
 
   if (jobs.isLoading) return <Loading label="Loading job card..." />
 
@@ -94,9 +101,7 @@ export function JobCardDetail() {
     (row) => row.make === job.veh && row.owner === job.cust
   )
   const technician = job.assignedTechId
-    ? (technicians.data as readonly TechnicianRow[] | undefined)?.find(
-        (row) => row._id === job.assignedTechId
-      )
+    ? (technicians.data as TechnicianRow | undefined)
     : undefined
 
   const hideContact = fieldHidden('Customer contact details')
@@ -231,7 +236,15 @@ function MobileLayout({
           <Stat label={t('Check-In')} value={<CreatedAt value={job._createdAt} short />} />
           <Stat
             label={t('Odometer Reading')}
-            value={vehicle ? <span dir="ltr">{vehicle.mileage}</span> : NOT_RECORDED}
+            value={
+              job.odometerKm !== null && job.odometerKm !== undefined ? (
+                <span dir="ltr">{formatKm(job.odometerKm)}</span>
+              ) : vehicle ? (
+                <span dir="ltr">{vehicle.mileage}</span>
+              ) : (
+                NOT_RECORDED
+              )
+            }
           />
         </div>
 
@@ -282,7 +295,11 @@ function MobileStageStrip({ current }: { current: string }) {
   const currentIndex = WORKSHOP_STAGES.indexOf(current as (typeof WORKSHOP_STAGES)[number])
 
   return (
-    <ol className="flex list-none items-center overflow-x-auto border-b border-border bg-card px-4 py-2">
+    <ol
+      aria-label={t('Progress')}
+      tabIndex={0}
+      className="flex list-none items-center overflow-x-auto border-b border-border bg-card px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue"
+    >
       {WORKSHOP_STAGES.map((stage, index) => {
         const isCurrent = index === currentIndex
         const isDone = index < currentIndex
@@ -351,7 +368,7 @@ function CustomerPanel({
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-heading">{job.cust}</p>
           {hideContact ? (
-            <p className="mt-0.5 text-xs text-faint" title={t('Hidden for your role')}>
+            <p className="mt-0.5 text-xs text-muted" title={t('Hidden for your role')}>
               —
             </p>
           ) : (
@@ -365,7 +382,17 @@ function CustomerPanel({
       <div className="grid grid-cols-2 gap-2.5">
         <Cell label={t('Vehicle')} value={job.veh} />
         <Cell label={t('Plate')} value={vehicle?.plate ?? NOT_RECORDED} code />
-        <Cell label={t('Odometer Reading')} value={vehicle?.mileage ?? NOT_RECORDED} code />
+        {/* The card's own check-in reading first; the vehicle record's latest
+            known mileage only for a card opened before the reading was taken. */}
+        <Cell
+          label={t('Odometer Reading')}
+          value={
+            job.odometerKm !== null && job.odometerKm !== undefined
+              ? formatKm(job.odometerKm)
+              : (vehicle?.mileage ?? NOT_RECORDED)
+          }
+          code
+        />
         {/* The design's fourth cell is Fuel Level. Check-In captures it, no
             column stores it, and inventing "3/4" here would be exactly the
             fabricated data this rebuild exists to remove — so the cell carries
@@ -553,6 +580,12 @@ function halalas(value: number | undefined): number {
 }
 
 const NOT_RECORDED = '—'
+
+/** `42180` → `42,180 km` — the same shape the vehicle record's `mileage` string
+ *  already has, so the two readings sit in the same cell without a seam. */
+function formatKm(value: number): string {
+  return `${value.toLocaleString('en-US')} km`
+}
 
 function Cell({
   label,

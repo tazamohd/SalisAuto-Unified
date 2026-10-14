@@ -8,7 +8,7 @@
 
 # INTEGRATIONS ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 5 tables
 
 ### INTEGRATIONS
 
@@ -59,6 +59,10 @@ erDiagram
     varchar licence
     date expires_on
     varchar expires_label
+    integer seats
+    integer seats_in_use
+    bigint annual_cost_halalas
+    varchar subscription_status
   }
   integrations {
     varchar id PK

@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
 import { Loading, EmptyState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useRecord, type RowOf } from '@/data/useCollection'
 import {
   fetchEstimateLines,
   RepositoryError,
@@ -35,10 +35,13 @@ export function EstimatePrint() {
   const { t, rtl } = usePreferences()
   const [params] = useSearchParams()
 
-  const estimates = useCollection('estimates')
   const id = params.get('id')
-  const rows = (estimates.data ?? []) as readonly Estimate[]
-  const estimate = id ? rows.find((e) => e.id === id || e._id === id) : rows[0]
+  /* Fetched by the id the link carries (the server resolves `EST-…` codes
+   * and ULIDs), not found in `useCollection('estimates')` — page 1 of 25,
+   * where an estimate past row 25 was "not found" after a reload (DEF-002).
+   * No id shows the first estimate, as the design does. */
+  const estimates = useRecord('estimates', id)
+  const estimate = estimates.data as Estimate | undefined
   const ref = estimate?._id ?? estimate?.id
 
   const lines = useQuery<{ rows: EstimateLineRow[] }, RepositoryError>({
@@ -152,7 +155,7 @@ export function EstimatePrint() {
           <tbody>
             {lineRows.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-3 py-4 text-center text-xs text-faint">
+                <td colSpan={6} className="px-3 py-4 text-center text-xs text-muted">
                   {t('No line items to show')}
                 </td>
               </tr>
@@ -161,11 +164,11 @@ export function EstimatePrint() {
                 const lineTotal = line.qty * line.unitPriceHalalas
                 return (
                   <tr key={line.id} className="border-b border-border">
-                    <td className="px-3 py-2.5 text-xs text-faint">{index + 1}</td>
+                    <td className="px-3 py-2.5 text-xs text-muted">{index + 1}</td>
                     <td className="px-3 py-2.5 text-heading">
                       {rtl && line.descriptionAr ? line.descriptionAr : line.description}
                       {line.partSku && (
-                        <span className="ms-1.5 font-mono text-[10px] text-faint" dir="ltr">
+                        <span className="ms-1.5 font-mono text-[10px] text-muted" dir="ltr">
                           {line.partSku}
                         </span>
                       )}
@@ -206,7 +209,7 @@ export function EstimatePrint() {
             <span>{t('Estimated Total')}</span>
             <Money sar={amount} className="font-bold" />
           </div>
-          <p className="text-[10px] text-faint">
+          <p className="text-[10px] text-muted">
             {t('VAT is included and computed server-side at the ZATCA rate.')}
           </p>
         </div>

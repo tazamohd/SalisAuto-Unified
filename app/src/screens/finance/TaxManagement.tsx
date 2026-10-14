@@ -257,10 +257,31 @@ function TaxReturnPanel({ from, to }: { from: string; to: string }) {
           </p>
           <p className="text-[11px] text-muted">{t('Net of discount, the VAT base')}</p>
         </Card>
+        {/* ── BLK-013 pack S: input VAT is recorded on supplier bills now. When
+         * the server says so, show its figure and the net payable it computed;
+         * against an older server (or a payload without the figure) the
+         * "Not modelled" card below stays, unchanged. */}
+        {r.inputVatStatus === 'recorded' && r.inputVatHalalas != null && r.netVatPayableHalalas != null ? (
+          <Card className="flex flex-col gap-1 rounded-lg p-4">
+            <p className="text-[11px] font-medium text-muted">{t('Input VAT')}</p>
+            <p className="mt-1 text-[18px] font-bold text-heading" dir="ltr">
+              {formatSar(fromHalalas(r.inputVatHalalas))}
+            </p>
+            <p className="text-[11px] text-muted">
+              {t('Net VAT payable')}:{' '}
+              <span className="font-semibold text-heading" dir="ltr">
+                {formatSar(fromHalalas(r.netVatPayableHalalas))}
+              </span>
+            </p>
+            <p className="text-[11px] text-muted">
+              {t('From posted supplier bills dated in the period. Expenses recorded without a supplier bill carry no VAT split.')}
+            </p>
+          </Card>
+        ) : (
         <Card className="flex flex-col gap-1 rounded-lg p-4">
           <p className="text-[11px] font-medium text-muted">{t('Input VAT')}</p>
           <p className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-heading">
-            <Icon name="Info" size={15} className="text-salis-orange" />
+            <Icon name="Info" size={15} className="text-salis-orange-ink" />
             {t('Not modelled')}
           </p>
           <p className="text-[11px] text-muted">
@@ -269,6 +290,8 @@ function TaxReturnPanel({ from, to }: { from: string; to: string }) {
             )}
           </p>
         </Card>
+        )}
+        {/* ── end pack S ── */}
       </div>
     </div>
   )

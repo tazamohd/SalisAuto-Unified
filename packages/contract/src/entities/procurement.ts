@@ -14,18 +14,20 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty, ulid } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { appRow } from './common'
 
 /* ------------------------------------------------------------- enumerations */
 
 export const supplierStatus = z.enum(['active', 'inactive'])
 export type SupplierStatus = z.infer<typeof supplierStatus>
 
-/** A vendor directory entry is active or inactive, and either way round is
- *  reversible — a supplier who returns comes back. Deactivation is the
- *  directory's soft "we no longer buy from this one"; it is not a lifecycle
- *  end, and a hard removal is the generic router's delete, not a status. */
-export const SUPPLIER_STATUS_TRANSITIONS: TransitionTable<SupplierStatus> = {
+/** The supplier lifecycle (enforced by `checkTransition('supplier', …)`).
+ *
+ *  A directory status, not a workflow: a supplier is switched off and on again
+ *  as the relationship changes, so neither state is final. The table still
+ *  names both, so a stored status it does not recognise (a legacy import)
+ *  fails closed rather than being edited around. */
+export const SUPPLIER_STATUS_TRANSITIONS: Readonly<Record<SupplierStatus, readonly SupplierStatus[]>> = {
   active: ['inactive'],
   inactive: ['active'],
 }
@@ -39,15 +41,17 @@ export const requisitionStatus = z.enum([
 ])
 export type RequisitionStatus = z.infer<typeof requisitionStatus>
 
-/** The request-to-buy pipeline, matching `routes/procurement.ts` gate for
- *  gate: drafted, `submitted` for decision, then `approved` (ceiling and
- *  segregation of duties checked) or `rejected` with a reason. An approved
- *  requisition ends at `ordered` — the purchase order raised from it marks it
- *  so it cannot be raised twice. A draft is withdrawn by deletion or edited in
- *  place; it is never *rejected*, because a rejection is a decision about a
- *  request that was actually made, and `rejected` and `ordered` are ends. */
-export const REQUISITION_STATUS_TRANSITIONS: TransitionTable<RequisitionStatus> = {
-  draft: ['submitted'],
+/** The requisition lifecycle (F-022; enforced by
+ *  `checkTransition('requisition', …)` in `rules/transitions.ts`).
+ *
+ *  Every move is a named action; the requisition PATCH carries no status.
+ *  Submit takes a draft to submitted. Approve takes a submitted requisition to
+ *  approved, behind the procurement ceiling and segregation of duties. Reject
+ *  (with a reason) takes a draft or a submitted one to rejected. Raising a
+ *  purchase order from an approved requisition marks it ordered, so it cannot
+ *  be raised twice. Rejected and ordered are final. */
+export const REQUISITION_STATUS_TRANSITIONS: Readonly<Record<RequisitionStatus, readonly RequisitionStatus[]>> = {
+  draft: ['submitted', 'rejected'],
   submitted: ['approved', 'rejected'],
   approved: ['ordered'],
   rejected: [],
@@ -67,15 +71,17 @@ export const purchaseOrderStatus = z.enum([
 ])
 export type PurchaseOrderStatus = z.infer<typeof purchaseOrderStatus>
 
-/** The purchase order's lifecycle. A draft is `approved` (ceiling and
- *  segregation of duties checked) and may then be `sent` to the supplier; a
- *  sent or approved order `receives` stock line by line — `receiving` while
- *  any line is short, `received` when every line has met its ordered quantity,
- *  which one complete receipt may reach from any receivable state — and a
- *  fully received order is `closed`. Approval is the money gate and nothing
- *  moves before it: the receiving route refuses a draft outright. */
-export const PURCHASE_ORDER_STATUS_TRANSITIONS: TransitionTable<PurchaseOrderStatus> = {
-  draft: ['approved', 'sent'],
+/** The purchase-order lifecycle (F-022; enforced by
+ *  `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`).
+ *
+ *  Approve takes a draft to approved, behind the ceiling and segregation of
+ *  duties. Receiving books quantities against the lines and moves the order to
+ *  receiving (some lines short) or received (every line met). A further partial
+ *  receipt of a receiving order is a same-state repeat, which the guard allows.
+ *  No route writes sent or closed yet; both are declared so the lifecycle is
+ *  complete, and closed is the only final state. */
+export const PURCHASE_ORDER_STATUS_TRANSITIONS: Readonly<Record<PurchaseOrderStatus, readonly PurchaseOrderStatus[]>> = {
+  draft: ['approved'],
   approved: ['sent', 'receiving', 'received'],
   sent: ['receiving', 'received'],
   receiving: ['received'],
@@ -248,6 +254,10 @@ export const purchaseOrderRow = appRow({
   /** Who raised the order and who approved it — the SOD row check pair. */
   submittedBy: ulid.nullable(),
   approvedBy: ulid.nullable(),
+  /** When it was approved and when its last outstanding line arrived — both
+   *  derived from the transition, never accepted as input. */
+  approvedAt: z.string().nullable(),
+  receivedAt: z.string().nullable(),
 })
 export type PurchaseOrderRow = z.infer<typeof purchaseOrderRow>
 

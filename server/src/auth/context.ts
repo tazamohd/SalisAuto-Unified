@@ -9,7 +9,7 @@
  *  scope, and it is deliberately small and deliberately loud about it. Three
  *  rules hold for anything using it:
  *
- *  1. Only `src/auth/**` may call it. `tests/isolation-plane.test.ts` fails if
+ *  1. Only `src/auth/**` may call it. `tests/isolation.test.ts ('the authentication plane does not widen anything')` fails if
  *     another module imports it.
  *  2. Every query inside it is keyed by a value the caller *proved* — an email
  *     plus a password that verified, or a session id out of a JWT we signed.

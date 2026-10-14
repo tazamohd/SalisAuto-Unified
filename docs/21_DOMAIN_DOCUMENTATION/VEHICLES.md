@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-05
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 5 screens, 9 API endpoints and 1 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 17 screens, 16 API endpoints and 1 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -32,7 +32,7 @@ This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughpu
 | accountant | all | SAR 25,000 | `vehicles:v` |
 | frontdesk | branch | may not approve | `vehicles:vce` |
 | callcenter | all | may not approve | `vehicles:v` |
-| customer | self | may not approve | `vehicles:v` |
+| customer | self | may not approve | `vehicles:vc` |
 | test | all | unlimited | `vehicles:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
@@ -41,7 +41,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `vehicles` | 18 | yes | yes | yes | yes | — |
+| `vehicles` | 22 | yes | yes | yes | yes | — |
 
 ### Relationships
 
@@ -57,15 +57,22 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 9 |
-| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 9 |
+| GET | `/api/v1/ai/predict/maintenance` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicle-health` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 14 |
+| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 13 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | 1 |
-| GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 1 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 1 |
-| GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 4 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 3 |
 | POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | generated | — | 1 |
-| POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | 1 |
-| GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 2 |
+| POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | 2 |
+| GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 4 |
+| POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 1 |
+| GET | `/api/v1/vin/decodes` | vehicles:v | generated | — | 1 |
+| GET | `/api/v1/vin/decodes/:id` | vehicles:v | generated | — | 1 |
+| POST | `/api/v1/vin/decodes/:id/save-to-vehicle` | vehicles:e | explicit | — | 1 |
+| GET | `/api/v1/vin/decodes/export` | vehicles:x | generated | — | 1 |
+| GET | `/api/v1/vin/decodes/summary` | vehicles:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -75,7 +82,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ### `VEHICLE_STATUS_TRANSITIONS` (vehicle)
 
-**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
+**Declared transition table** — 3 states, 6 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
@@ -84,7 +91,12 @@ stateDiagram-v2
   service --> active
   service --> inactive
   inactive --> active
+  inactive --> service
 ```
+
+### `vinCheckDigitStatus` (vin)
+
+**State set only** — states: `valid`, `invalid`, `not_applicable`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -95,19 +107,34 @@ stateDiagram-v2
 | D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
 | D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
-| F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
+| F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
+| F-024 | `/vehicle-health-monitoring` | app | yes | yes | yes | yes | verified | yes |
+| F-025 | `/vehicle-tracking` | app | **mock** | — | — | — | verified | yes |
+| F-026 | `/vehicle-storage` | app | yes | yes | yes | yes | verified | yes |
+| F-027 | `/vin-decoder` | app | yes | yes | yes | yes | verified | yes |
+| F-029 | `/fleet-tracking` | app | **mock** | — | — | — | verified | yes |
+| F-030 | `/tire-management` | app | yes | yes | yes | yes | verified | yes |
+| F-031 | `/loaner-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-034 | `/telematics-integration` | app | **mock** | — | — | — | verified | yes |
+| F-036 | `/license-plate-recognition` | app | **mock** | — | — | — | verified | yes |
+| F-039 | `/predictive-maintenance` | app | yes | yes | yes | yes | verified | yes |
+| F-211 | `/blockchain-service-history` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
+- **5 of 17 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 lifecycle (`vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 3 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
+- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
+| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/vehicle-health.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/vin.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

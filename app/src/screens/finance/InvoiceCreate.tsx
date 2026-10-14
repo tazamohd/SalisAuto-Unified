@@ -16,12 +16,12 @@ import {
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
-import { PermissionDenied } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { useServerSearch } from '@/data/useServerSearch'
 import { isLive } from '@/data/repository'
 import {
   createInvoice,
@@ -108,7 +108,23 @@ export function InvoiceCreate() {
   const toast = useToast()
   const navigate = useNavigate()
   const { can } = useSession()
-  const { data: customers = [], isLoading: customersLoading } = useCollection('customers')
+  /* The customer field is a combobox searched on the server (DEF-008): the
+   * typed name goes out as `q` against `/customers`, which searches name, phone
+   * and email across every customer. It used to offer — and resolve the
+   * customer's id against — the newest 200 customers only, so an older
+   * customer in a larger shop was billed by name alone, unlinked from their
+   * record. The typed text stays the value: a walk-in needs no record. */
+  const [customerTerm, setCustomerTerm] = useState('')
+  const {
+    rows: customers,
+    searching: customersSearching,
+    isError: customersFailed,
+    error: customersError,
+    refetch: refetchCustomers,
+  } = useServerSearch('customers', customerTerm)
+  /** The customer chosen from the suggestions, until the name is edited away
+   *  from theirs. */
+  const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(null)
   const [saved, setSaved] = useState<InvoiceResult | null>(null)
   const [issuing, setIssuing] = useState(false)
 
@@ -176,7 +192,7 @@ export function InvoiceCreate() {
         const created = await createInvoice(
           {
             customerName: values.customerName.trim(),
-            ...customerIdFor(customers, values.customerName),
+            ...customerIdFor(pickedCustomer, customers, values.customerName),
             dueDate: values.dueDate,
             lines: values.lines.map(toLineInput),
             ...(values.discount.trim()
@@ -324,9 +340,20 @@ export function InvoiceCreate() {
                 <Field
                   name="customerName"
                   label="Customer"
+                  kind="combobox"
                   required
                   placeholder={t('Ahmed Al-Rashid')}
                   readOnly={Boolean(saved)}
+                  options={customers.map((customer) => ({
+                    value: customer._id ?? customer.name,
+                    label: customer.name,
+                    hint: customer.phone,
+                  }))}
+                  onSearch={setCustomerTerm}
+                  searching={customersSearching}
+                  onPick={(option) =>
+                    setPickedCustomer(option.value !== option.label ? { name: option.label, id: option.value } : null)
+                  }
                 />
                 <Field
                   name="dueDate"
@@ -360,21 +387,33 @@ export function InvoiceCreate() {
                   readOnly={Boolean(saved)}
                 />
               </div>
-              {customersLoading && !saved ? (
-                <p className="mt-3 text-xs text-muted">{t('Loading customers...')}</p>
-              ) : customers.length > 0 && !saved ? (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {customers.slice(0, 6).map((customer) => (
-                    <button
-                      key={customer.name}
-                      type="button"
-                      onClick={() => form.setValue('customerName', customer.name)}
-                      className="cursor-pointer rounded-full border border-border bg-inset px-2.5 py-1 text-xs text-body hover:border-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-                    >
-                      {customer.name}
-                    </button>
-                  ))}
-                </div>
+              {/* The picker's honest states (BLK-013 pack U): a failed customer
+                * search must not look like a registry with nobody in it. The
+                * field above still takes a typed name either way. */}
+              {customersSearching && !saved ? (
+                <Loading inline label={t('Searching customers…')} />
+              ) : customersFailed && !saved ? (
+                <ErrorState
+                  title={t("Couldn't load customers")}
+                  description={[
+                    t('Invoices saved now are not linked to the customer register. Retry before saving to link this one.'),
+                    customersError?.message,
+                  ].filter(Boolean).join(' ')}
+                  onRetry={() => void refetchCustomers()}
+                />
+              ) : !saved && customersSearching && customerTerm.trim() === '' && customers.length === 0 ? (
+                /* The first, unfiltered read is still on its way: the
+                 * register is unknown, not empty. */
+                <Loading inline label="Loading customers..." className="mt-3" />
+              ) : !saved && !customersSearching && customerTerm.trim() === '' && customers.length === 0 ? (
+                /* The unfiltered read answered with nobody: the register is
+                 * empty, not the search (a term with no match is the
+                 * combobox's own "No results found"). */
+                <EmptyState
+                  icon="Users"
+                  title={t('No customers yet')}
+                  description={t('This invoice will save without a customer link. Add the customer under Customers to link the ones after it.')}
+                />
               ) : null}
             </Panel>
 
@@ -501,7 +540,7 @@ export function InvoiceCreate() {
               {form.errors.lines && (form.submitted || form.touched.lines) ? (
                 <p
                   role="alert"
-                  className="border-t border-border px-5 py-2.5 text-[13px] text-salis-orange"
+                  className="border-t border-border px-5 py-2.5 text-[13px] text-salis-orange-ink"
                 >
                   {t(form.errors.lines)}
                 </p>
@@ -553,7 +592,7 @@ export function InvoiceCreate() {
                   : t('A preview. The server prices the invoice when the draft is saved.')}
               </p>
               {saved && drift(saved, provisional) ? (
-                <p className="text-[11px] leading-[1.5] text-salis-orange">
+                <p className="text-[11px] leading-[1.5] text-salis-orange-ink">
                   {t(
                     'The preview and the server disagree about this invoice. The server’s figures are shown; the difference is a defect worth reporting.'
                   )}
@@ -696,11 +735,17 @@ function dueInDays(days: number): string {
 }
 
 /** The customer's server id, when the register knows one. Without it the API
- *  still takes the name — an invoice to a walk-in is a real invoice. */
+ *  still takes the name — an invoice to a walk-in is a real invoice.
+ *
+ *  The suggestion the user chose wins, as long as the field still carries that
+ *  customer's name; otherwise an exact name match among the server's current
+ *  matches for the typed name. */
 function customerIdFor(
+  picked: { name: string; id: string } | null,
   customers: readonly { name: string; _id?: string }[],
   name: string
 ): { customerId?: string } {
+  if (picked && picked.name === name.trim()) return { customerId: picked.id }
   const match = customers.find((customer) => customer.name === name.trim())
   return match?._id ? { customerId: match._id } : {}
 }

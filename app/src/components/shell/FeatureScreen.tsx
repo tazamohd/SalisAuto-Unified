@@ -122,7 +122,7 @@ export function StatCard({ label, value, caption, highlight, tone, icon }: Stat)
   const valueColor = highlight
     ? 'text-white'
     : tone === 'warning'
-      ? 'text-salis-orange'
+      ? 'text-salis-orange-ink'
       : tone === 'info'
         ? 'text-salis-blue'
         : 'text-heading'

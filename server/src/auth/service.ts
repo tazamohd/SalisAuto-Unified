@@ -16,11 +16,31 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, isNull, ne } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { roleId, type RoleId } from '@salis/contract'
+import {
+  ORGANIZATION_KIND_META,
+  defaultServicesFor,
+  ROLE_IDS,
+  roleId,
+  scopeOf,
+  type OrganizationKind,
+  type PublicGarage,
+  type PublicGarageQuery,
+  type RoleId,
+} from '@salis/contract'
 import { writeAudit } from '../audit/audit'
-import { branches, customers, organizations, technicians, users } from '../db/schema'
+import {
+  branches,
+  customers,
+  deviceTokens,
+  notificationPreferences,
+  organizations,
+  services,
+  technicians,
+  userMfa,
+  users,
+} from '../db/schema'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
@@ -55,10 +75,17 @@ import {
   revokeSession,
   type DeviceSummary,
 } from './sessions'
-import { InvalidRefreshToken, hashSecret, type TokenSigner } from './tokens'
+import { InvalidRefreshToken, digestsMatch, hashSecret, type TokenSigner } from './tokens'
 
 export class AuthFailure extends Error {
-  readonly code: 'invalid_credentials' | 'account_disabled' | 'session_invalid' | 'reuse_detected'
+  readonly code:
+    | 'invalid_credentials'
+    | 'account_disabled'
+    | 'session_invalid'
+    | 'reuse_detected'
+    /* ── BLK-013 pack Q: platform administration ── */
+    | 'organization_suspended'
+    /* ── end pack Q ── */
   constructor(code: AuthFailure['code'], message: string) {
     super(message)
     this.name = 'AuthFailure'
@@ -95,6 +122,19 @@ export interface AuthenticatedUser {
 
 /** The only role permitted to act as another one. */
 const SWITCHABLE_BASE_ROLE: RoleId = 'test'
+
+/** Roles the test account may act as: every role in the matrix whose data
+ *  scope stays inside one tenant. Derived from `ROLE_META`, not listed by hand,
+ *  so a role later given `platform` scope drops out automatically rather than
+ *  waiting for someone to remember this list. `superadmin` is also named
+ *  explicitly, as a second and independent reason to refuse it: acting as it
+ *  used to mint a `platform`-scope token, and `app_scope() = 'platform'` is the
+ *  branch every row-level policy bypasses on — the test account became a
+ *  cross-tenant reader (S0-T4). `test` itself stays in the list (scope `all`),
+ *  because acting as `test` is how the account returns to itself. */
+export const SWITCHABLE_TARGET_ROLES: readonly RoleId[] = ROLE_IDS.filter(
+  (role) => role !== 'superadmin' && scopeOf(role) !== 'platform',
+)
 
 export class RegistrationRefused extends Error {
   readonly code: 'email_taken' | 'weak_password' | 'unknown_garage'
@@ -163,45 +203,208 @@ export interface TokenPair {
   sessionId: string
 }
 
+/** Sign-in step one succeeded and a second factor is owed. No session exists
+ *  yet; `mfaToken` is a five-minute ticket `POST /auth/2fa/verify` redeems. */
+export interface MfaChallenge {
+  mfaRequired: true
+  mfaToken: string
+  methods: ('totp' | 'recovery_code')[]
+}
+
+/** How a session was opened, for the audit row. */
+export type SignInMethod = 'password' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
+
 export interface RequestFacts {
   ip?: string
   userAgent?: string
   requestId?: string
 }
 
-/** Brute-force throttle.
+/** What a sign-in attempt is counted against. `account` is the normalised
+ *  email string; `ip` is the source address when the request has one. */
+export interface ThrottleKeys {
+  account: string
+  ip?: string
+}
+
+/** Brute-force lockout, shared by every API instance through `login_throttle`
+ *  (migration 0033). It replaced an in-process Map keyed on `email|ip`, which
+ *  granted `LOGIN_MAX_ATTEMPTS` per instance, forgot everything on restart,
+ *  and was reset for the same account simply by rotating the source IP.
  *
- *  In-process, and honestly so: with more than one API instance an attacker
- *  gets `LOGIN_MAX_ATTEMPTS` per instance rather than in total. It is a
- *  speed bump on top of the per-IP rate limiter, not a distributed lockout;
- *  moving it to the database or to Redis is a deliberate future step, recorded
- *  rather than implied. */
+ *  Two independent counters per attempt:
+ *
+ *  - **account** — the normalised email *string*, never `users.id`. If only
+ *    existing users could be locked, a 429 would tell an attacker which
+ *    addresses exist, which is exactly what the identical-failure rule in the
+ *    header comment refuses to do. An unknown address locks exactly like a
+ *    known one. The lock holds regardless of source IP.
+ *  - **ip** — a separate, larger budget (`LOGIN_IP_MAX_ATTEMPTS`) across all
+ *    emails, so spraying many accounts from one host is throttled too.
+ *
+ *  Every attempt is *reserved* against both counters before the password is
+ *  verified (`reserve`), so the lock bounds a parallel burst, not just a
+ *  sequential one. A successful sign-in then clears the *account* counter and
+ *  refunds only its own IP reservation. Clearing the IP counter outright would
+ *  let an attacker holding one valid account reset their own IP bucket
+ *  between guesses at other people's.
+ *
+ *  Trade-off, stated: anyone can lock a known address out for
+ *  `LOGIN_LOCKOUT_SECONDS` by failing against it. That denial is bounded by the
+ *  lockout length and is the price of a lock that cannot be dodged by changing
+ *  IP; the per-route rate limiter still caps how fast anyone can do it.
+ *
+ *  Every read and write happens on the auth plane: the table is FORCE RLS with
+ *  a platform-scope-only policy, so no tenant route can see or clear it. Time
+ *  comes from the database's `now()`, never the app instance's clock, so clock
+ *  skew between instances cannot shorten or stretch a lock. Keys are stored as
+ *  `sha256(kind:value)`. The reservation runs identically for known and
+ *  unknown addresses, before the user lookup, so it adds no timing signal; the
+ *  dummy-hash path in `verifyPassword` is untouched. */
 export class LoginThrottle {
-  private readonly failures = new Map<string, { count: number; until: number }>()
+  /** Failures older than this stop counting. The in-process version forgot on
+   *  restart; now that state persists, occasional typos spread over days must
+   *  not accumulate into a lockout. At least the lockout length, so a window
+   *  never closes before the lock it produced expires. */
+  private readonly windowSeconds: number
 
-  constructor(private readonly config: AuthConfig) {}
-
-  check(key: string, now = Date.now()): void {
-    const entry = this.failures.get(key)
-    if (!entry) return
-    if (entry.until > now) {
-      throw new LockedOut(Math.ceil((entry.until - now) / 1000))
-    }
-    if (entry.until !== 0 && entry.until <= now) this.failures.delete(key)
+  constructor(
+    private readonly db: Database,
+    private readonly config: AuthConfig,
+  ) {
+    this.windowSeconds = Math.max(900, config.LOGIN_LOCKOUT_SECONDS)
   }
 
-  fail(key: string, now = Date.now()): void {
-    const entry = this.failures.get(key) ?? { count: 0, until: 0 }
-    entry.count += 1
-    if (entry.count >= this.config.LOGIN_MAX_ATTEMPTS) {
-      entry.until = now + this.config.LOGIN_LOCKOUT_SECONDS * 1000
-      entry.count = 0
+  private subjects(keys: ThrottleKeys): { kind: 'account' | 'ip'; hash: string; max: number }[] {
+    const out: { kind: 'account' | 'ip'; hash: string; max: number }[] = [
+      { kind: 'account', hash: hashSecret(`account:${keys.account}`), max: this.config.LOGIN_MAX_ATTEMPTS },
+    ]
+    if (keys.ip) {
+      out.push({ kind: 'ip', hash: hashSecret(`ip:${keys.ip}`), max: this.config.LOGIN_IP_MAX_ATTEMPTS })
     }
-    this.failures.set(key, entry)
+    return out
   }
 
-  succeed(key: string): void {
-    this.failures.delete(key)
+  /** Reserves one attempt against every key *before* the password is looked
+   *  at, and throws `LockedOut` if any key is already over budget.
+   *
+   *  Why reserve rather than check-then-count: the first version read the lock
+   *  state with a plain SELECT, verified the password, and only then recorded
+   *  the failure. argon2 queues on a small libuv threadpool, so every request
+   *  already in flight when the count crossed the limit had passed the check
+   *  and still had its guess evaluated. An attacker bursting N parallel
+   *  requests across rotated IPs got N guesses per lockout cycle instead of
+   *  `LOGIN_MAX_ATTEMPTS`. Here the check and the count are one statement per
+   *  key, serialised on the row's lock, so at most `max` attempts per window
+   *  ever reach `verifyPassword` — however many arrive at once, on however
+   *  many instances.
+   *
+   *  Every attempt counts as a failure until proven otherwise; `succeed()`
+   *  settles the books for the ones that were not. Row semantics per upsert:
+   *
+   *  - currently locked: `failures` is forced to `max + 1` — the marker for
+   *    "refused" — and the lock is left alone. Refusals never extend a lock, or
+   *    hammering a locked account would keep it locked forever;
+   *  - lock expired, or window closed: start again from 1;
+   *  - otherwise `failures + 1`, capped at `max + 1`. Reaching `max` sets the
+   *    lock: the `max`-th attempt is still admitted (it is the last guess in
+   *    the budget) and everything after it is refused.
+   *
+   *  An attempt is admitted iff the returned `failures <= max` for every key.
+   *  A refusal throws inside the transaction, which rolls the whole reservation
+   *  back: a request refused on its IP does not also burn a slot of the
+   *  account's budget (or vice versa), and the `max + 1` marker never persists.
+   *
+   *  Keys are always taken in the same order (account, then ip), so two
+   *  reservations cannot deadlock on each other's rows. The statement runs
+   *  identically for known and unknown addresses, before the user lookup, so
+   *  it adds no timing signal. */
+  async reserve(keys: ThrottleKeys): Promise<void> {
+    const window = this.windowSeconds
+    const lockout = this.config.LOGIN_LOCKOUT_SECONDS
+    await withAuthPlane(this.db, async (tx) => {
+      let retryAfter = 0
+      for (const subject of this.subjects(keys)) {
+        /* postgres-js sends parameters untyped, hence the explicit casts.
+         * `locked` is tested first in every CASE, so `fresh` is only consulted
+         * for a row with no lock in force. */
+        const locked = sql`(t.locked_until is not null and t.locked_until > now())`
+        const fresh = sql`(t.locked_until is not null
+          or t.window_started_at <= now() - ${window}::int * interval '1 second')`
+        const next = sql`(case when ${fresh} then 1 else t.failures + 1 end)`
+        const rows = (await tx.execute(sql`
+          insert into login_throttle as t
+            (kind, subject_hash, failures, window_started_at, locked_until, updated_at)
+          values (
+            ${subject.kind}, ${subject.hash}, 1, now(),
+            case when 1 >= ${subject.max}::int then now() + ${lockout}::int * interval '1 second' end,
+            now())
+          on conflict (kind, subject_hash) do update set
+            failures = case
+              when ${locked} then ${subject.max}::int + 1
+              else least(${next}, ${subject.max}::int + 1) end,
+            window_started_at = case
+              when ${locked} then t.window_started_at
+              when ${fresh} then now()
+              else t.window_started_at end,
+            locked_until = case
+              when ${locked} then t.locked_until
+              when ${next} >= ${subject.max}::int then now() + ${lockout}::int * interval '1 second'
+              else null end,
+            updated_at = now()
+          returning failures,
+            ceil(extract(epoch from (locked_until - now())))::int as retry_after
+        `)) as unknown as { failures: number; retry_after: number | null }[]
+        const row = rows[0]
+        if (row && Number(row.failures) > subject.max) {
+          retryAfter = Math.max(retryAfter, Number(row.retry_after ?? 1), 1)
+        }
+      }
+      /* Thrown inside the transaction on purpose: see the rollback note above. */
+      if (retryAfter > 0) throw new LockedOut(retryAfter)
+
+      /* Opportunistic pruning, so the table does not grow without bound under
+       * a spray of one-off addresses. Probabilistic rather than on every
+       * attempt: it is housekeeping, not a correctness property. */
+      if (Math.random() < 0.01) {
+        await tx.execute(sql`
+          delete from login_throttle
+           where updated_at < now() - interval '1 day'
+             and (locked_until is null or locked_until < now())
+        `)
+      }
+    })
+  }
+
+  /** Settles a reservation that turned out to be a successful sign-in.
+   *
+   *  - account: the row is deleted — a correct password forgives the typos
+   *    before it, as the in-process version did;
+   *  - ip: exactly this attempt's reservation is refunded, never more. Net of
+   *    reserve + refund, a success leaves the IP count where it was, which is
+   *    the rule the class comment states: an attacker's own valid account must
+   *    not launder their IP between guesses at other people's. If this attempt
+   *    was the one that reached `max` (so it set the lock), the refund brings
+   *    the count back under budget and lifts that lock — nothing else could
+   *    have been admitted while it held, so no other attempt's lock is lifted.
+   *
+   *  Both in one transaction, same key order as `reserve`. */
+  async succeed(keys: ThrottleKeys): Promise<void> {
+    const account = hashSecret(`account:${keys.account}`)
+    const ip = keys.ip ? hashSecret(`ip:${keys.ip}`) : null
+    const max = this.config.LOGIN_IP_MAX_ATTEMPTS
+    await withAuthPlane(this.db, async (tx) => {
+      await tx.execute(sql`delete from login_throttle where kind = 'account' and subject_hash = ${account}`)
+      if (ip) {
+        await tx.execute(sql`
+          update login_throttle
+             set failures = greatest(failures - 1, 0),
+                 locked_until = case when failures - 1 < ${max}::int then null else locked_until end,
+                 updated_at = now()
+           where kind = 'ip' and subject_hash = ${ip}
+        `)
+      }
+    })
   }
 }
 
@@ -211,6 +414,11 @@ export interface AuthDeps {
   signer: TokenSigner
   transport: OtpTransport
   throttle: LoginThrottle
+  /** Whether `POST /auth/switch-role` is served at all. Off in production
+   *  (`buildAuth` passes `NODE_ENV !== 'production'`): the test account is a
+   *  development and QA instrument, and a deployment that happens to carry one
+   *  must not also carry the means to change what it is. */
+  allowRoleSwitch: boolean
 }
 
 type UserRow = typeof users.$inferSelect
@@ -230,10 +438,20 @@ function toUser(row: UserRow): AuthenticatedUser {
    * value is a data defect, and the safe reading of a defect is the account's
    * own role rather than a guess. A stored acting role is honoured only for the
    * one account allowed to have set it, so a value written into this column for
-   * any other user grants nothing. */
+   * any other user grants nothing. And only when it is still an allowed target:
+   * a stored acting role outside `SWITCHABLE_TARGET_ROLES` — `superadmin`
+   * written before that rule existed, or a row restored from another database —
+   * is read as the account's own role. Not honoured, and not thrown on either:
+   * the same safe reading of a defect. Without this, fixing `switchRole` alone
+   * would leave such a row minting platform-scope tokens on every login and
+   * refresh. */
   const acting = row.actingRole ? roleId.safeParse(row.actingRole) : null
   const effective =
-    acting?.success && parsed.data === SWITCHABLE_BASE_ROLE ? acting.data : parsed.data
+    acting?.success &&
+    parsed.data === SWITCHABLE_BASE_ROLE &&
+    SWITCHABLE_TARGET_ROLES.includes(acting.data)
+      ? acting.data
+      : parsed.data
   return {
     id: row.id,
     email: row.email,
@@ -257,6 +475,33 @@ function principalOf(user: AuthenticatedUser): Principal {
   })
 }
 
+
+/* ── BLK-013 pack Q: platform administration ── */
+/** Refuses a session for a tenant the platform has suspended (or that no
+ *  longer exists). Called where a token is minted — `openSession` (login,
+ *  register, role switch) and `refresh` — so suspension stops every way back
+ *  in, not only the front door. Runs under the session principal: `p_self`
+ *  admits the user's own organization row and no other, so this cannot be
+ *  pointed at somebody else's tenant.
+ *
+ *  In `login` it runs only after the password verified and the throttle was
+ *  settled: the tenant's state is disclosed only to someone who proved the
+ *  credential, and a suspended tenant's users are not also rate-locked for
+ *  the attempts they make while it is suspended. */
+async function assertOrganizationActive(tx: Tx, orgId: string): Promise<void> {
+  const [org] = await tx
+    .select({ status: organizations.status, deletedAt: organizations.deletedAt })
+    .from(organizations)
+    .where(eq(organizations.id, orgId))
+    .limit(1)
+  if (!org || org.deletedAt || org.status !== 'active') {
+    throw new AuthFailure(
+      'organization_suspended',
+      'This organization is suspended. Contact the platform administrator.',
+    )
+  }
+}
+/* ── end pack Q ── */
 
 /** A URL-safe, unique-in-the-database slug for a newly registered tenant.
  *
@@ -283,7 +528,7 @@ async function uniqueSlug(tx: Tx, orgName: string, email: string): Promise<strin
 }
 
 export function createAuthService(deps: AuthDeps) {
-  const { db, config, signer, transport, throttle } = deps
+  const { db, config, signer, transport, throttle, allowRoleSwitch } = deps
 
   /** Issues a token pair and the session row behind it. */
   async function openSession(
@@ -305,11 +550,14 @@ export function createAuthService(deps: AuthDeps) {
       branchId: user.branchId,
     })
     return withTenant(db, principal, async (tx) => {
+      /* ── BLK-013 pack Q ── */
+      await assertOrganizationActive(tx, user.orgId)
+      /* ── end pack Q ── */
       await createSession(tx, principal, {
         id: sessionId,
         familyId,
         secretHash: refresh.secretHash,
-        expiresAt: new Date(Date.now() + signer.refreshTokenTtlSeconds * 1000),
+        expiresAt: refresh.expiresAt,
         userAgent: facts.userAgent ?? null,
         ip: facts.ip ?? null,
       })
@@ -332,36 +580,70 @@ export function createAuthService(deps: AuthDeps) {
     })
   }
 
+  async function startSession(
+    user: AuthenticatedUser,
+    facts: RequestFacts,
+    method: SignInMethod,
+  ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    const tokens = await openSession(user, facts)
+    await withTenant(db, principalOf(user), async (tx) => {
+      await writeAudit(tx, {
+        actor: principalOf(user),
+        action: 'create',
+        entity: 'session',
+        entityId: tokens.sessionId,
+        after: { event: 'login', method },
+        ...facts,
+      })
+    })
+    return { tokens, user }
+  }
+
   return {
     /** `POST /auth/login`. */
     async login(
       input: { email: string; password: string; orgSlug?: string },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
       const email = input.email.trim().toLowerCase()
-      const throttleKey = `${email}|${facts.ip ?? 'no-ip'}`
-      throttle.check(throttleKey)
+      /* Reserved before the user lookup and identically for every address, so
+       * the lockout adds no signal about which addresses exist. Reserving (not
+       * merely checking) is what bounds a parallel burst: see
+       * `LoginThrottle.reserve`. From here on this attempt is already counted
+       * as a failure; only `throttle.succeed` below settles it otherwise. */
+      const throttleKeys: ThrottleKeys = { account: email, ip: facts.ip }
+      await throttle.reserve(throttleKeys)
 
       /* The one query that genuinely spans tenants: an email address does not
        * say which organization it belongs to. Everything after this runs under
        * the user's own tenant context. */
-      const candidates = await withAuthPlane(db, async (tx) =>
-        tx
+      const matched = await withAuthPlane(db, async (tx) => {
+        const rows = await tx
           .select()
           .from(users)
-          .where(and(eq(users.email, email), isNull(users.deletedAt))),
-      )
-
-      const matched = input.orgSlug
-        ? candidates.filter((row) => row.orgId === input.orgSlug)
-        : candidates
+          .where(and(eq(users.email, email), isNull(users.deletedAt)))
+        if (!input.orgSlug) return rows
+        /* The hint is the organization's public slug (`organizations.slug`),
+         * never its id. It was
+         * once compared against `org_id`, so it could never match and a user
+         * whose address exists in two tenants could never sign in at all.
+         * Slugs are stored lower-case (`uniqueSlug`), so the hint is too. A
+         * slug that names nothing leaves no candidate, which falls through to
+         * the same timing-equal `invalid_credentials` as an unknown address. */
+        const slug = input.orgSlug.trim().toLowerCase()
+        const orgs = await tx
+          .select({ id: organizations.id })
+          .from(organizations)
+          .where(and(eq(organizations.slug, slug), isNull(organizations.deletedAt)))
+        const ids = new Set(orgs.map((org) => org.id))
+        return rows.filter((row) => ids.has(row.orgId))
+      })
 
       if (matched.length > 1) {
         /* The unique index is (org_id, email), so one address can legitimately
          * exist in two tenants. Guessing which one is meant would sign the user
          * into the wrong organization, which is a tenancy breach dressed as a
          * convenience. */
-        throttle.fail(throttleKey)
         throw new AuthFailure(
           'invalid_credentials',
           'That email address exists in more than one organization. Sign in from your organization’s address.',
@@ -371,16 +653,14 @@ export function createAuthService(deps: AuthDeps) {
       const row = matched[0]
       const ok = await verifyPassword(input.password, row?.passwordHash ?? null, config)
       if (!row || !ok) {
-        throttle.fail(throttleKey)
         throw new AuthFailure('invalid_credentials', 'That email or password is not correct.')
       }
       if (row.status !== 'active') {
-        throttle.fail(throttleKey)
         throw new AuthFailure('account_disabled', 'This account is not active.')
       }
 
       const user = toUser(row)
-      throttle.succeed(throttleKey)
+      await throttle.succeed(throttleKeys)
 
       /* Cost parameters can be raised without a migration: a hash made under
        * weaker settings is upgraded the moment its owner proves they know the
@@ -392,18 +672,53 @@ export function createAuthService(deps: AuthDeps) {
         })
       }
 
-      const tokens = await openSession(user, facts)
-      await withTenant(db, principalOf(user), async (tx) => {
-        await writeAudit(tx, {
-          actor: principalOf(user),
-          action: 'create',
-          entity: 'session',
-          entityId: tokens.sessionId,
-          after: { event: 'login' },
-          ...facts,
-        })
-      })
-      return { tokens, user }
+      /* A confirmed TOTP enrolment makes the password step one of two. No
+       * session is opened here — only a short ticket naming the user, which
+       * `redeemSecondFactor` turns into one after the code checks out. */
+      const [enrolled] = await withAuthPlane(db, (tx) =>
+        tx
+          .select({ id: userMfa.id })
+          .from(userMfa)
+          .where(
+            and(
+              eq(userMfa.userId, user.id),
+              eq(userMfa.orgId, user.orgId),
+              isNotNull(userMfa.totpConfirmedAt),
+              isNull(userMfa.deletedAt),
+            ),
+          )
+          .limit(1),
+      )
+      if (enrolled) {
+        return {
+          mfaRequired: true,
+          mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId }),
+          methods: ['totp', 'recovery_code'],
+        }
+      }
+
+      return startSession(user, facts, 'password')
+    },
+
+    /** Opens a session for a user whose identity another factor has already
+     *  proved — a TOTP code on an MFA ticket, a passkey assertion, an SSO
+     *  callback. Re-reads the row so a disabled account or a changed role is
+     *  honoured, exactly as a password sign-in would. */
+    async startVerifiedSession(
+      target: { userId: string; orgId: string },
+      facts: RequestFacts,
+      method: SignInMethod,
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      const [row] = await withAuthPlane(db, (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.id, target.userId), eq(users.orgId, target.orgId), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (!row) throw new AuthFailure('invalid_credentials', 'That account no longer exists.')
+      if (row.status !== 'active') throw new AuthFailure('account_disabled', 'This account is not active.')
+      return startSession(toUser(row), facts, method)
     },
 
     /** `POST /auth/register` — a brand-new organization and its first user.
@@ -426,9 +741,16 @@ export function createAuthService(deps: AuthDeps) {
      *  answer identically for known and unknown addresses.
      */
     async register(
-      input: { name: string; email: string; password: string; phone?: string; organizationName?: string },
+      input: {
+        name: string
+        email: string
+        password: string
+        phone?: string
+        organizationName?: string
+        organizationKind?: OrganizationKind
+      },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser; organizationKind: OrganizationKind }> {
       const email = input.email.trim().toLowerCase()
       const name = input.name.trim()
       const policy = checkPasswordPolicy(input.password)
@@ -449,17 +771,23 @@ export function createAuthService(deps: AuthDeps) {
         )
       }
 
-      const orgName = input.organizationName?.trim() || `${name}’s Workshop`
+      /* The kind is presentation, not authority (see `ORGANIZATION_KINDS`):
+       * it names the business in the default name and is stored on the row,
+       * and the registrant is the `owner` of that row whatever it is. */
+      const kind: OrganizationKind = input.organizationKind ?? 'garage'
+      const orgName = input.organizationName?.trim() || `${name}’s ${ORGANIZATION_KIND_META[kind].noun}`
       const passwordHash = await hashPassword(input.password, config)
       const orgId = ulid()
       const branchId = ulid()
       const userId = ulid()
+      const defaultServices = defaultServicesFor(kind)
 
       const created = await withAuthPlane(db, async (tx) => {
         await tx.insert(organizations).values({
           id: orgId,
           name: orgName,
           slug: await uniqueSlug(tx, orgName, email),
+          kind,
           plan: 'starter',
           status: 'active',
         })
@@ -487,6 +815,24 @@ export function createAuthService(deps: AuthDeps) {
             updatedBy: userId,
           })
           .returning()
+        /* A garage opens with the design's eight services, so its first
+         * booking has a list to pick from; see `DEFAULT_GARAGE_SERVICES`.
+         * Org-wide (no branch), so every branch's picker reads them. In the
+         * same transaction as the organization: a workshop with no services
+         * is a half-registered one. */
+        if (defaultServices.length > 0) {
+          await tx.insert(services).values(
+            defaultServices.map((service) => ({
+              id: ulid(),
+              orgId,
+              branchId: null,
+              icon: service.icon,
+              label: service.label,
+              createdBy: userId,
+              updatedBy: userId,
+            })),
+          )
+        }
         return toUser(row as UserRow)
       })
 
@@ -498,7 +844,7 @@ export function createAuthService(deps: AuthDeps) {
           action: 'create',
           entity: 'organization',
           entityId: orgId,
-          after: { event: 'registered', name: orgName, branchId },
+          after: { event: 'registered', name: orgName, kind, branchId, defaultServices: defaultServices.length },
           ...facts,
         })
         await writeAudit(tx, {
@@ -513,7 +859,7 @@ export function createAuthService(deps: AuthDeps) {
           ...facts,
         })
       })
-      return { tokens, user: created }
+      return { tokens, user: created, organizationKind: kind }
     },
 
     /** A customer signing themselves up at a named garage.
@@ -575,14 +921,32 @@ export function createAuthService(deps: AuthDeps) {
       )
       if (!garage) throw refuseGarage()
 
-      const taken = await withAuthPlane(db, async (tx) =>
+      const [taken] = await withAuthPlane(db, async (tx) =>
         tx
-          .select({ id: users.id })
+          .select({
+            id: users.id,
+            role: users.role,
+            status: users.status,
+            orgId: users.orgId,
+            customerId: users.customerId,
+          })
           .from(users)
           .where(and(eq(users.email, email), isNull(users.deletedAt)))
           .limit(1),
       )
-      if (taken.length > 0) {
+      /* A registration that never finished is restarted, not refused. The
+       * person mistyped their number, closed the tab before the code came, or
+       * went back to pick another garage; "that address already has an
+       * account" would strand them, since the pending account can neither
+       * sign in nor be recovered. Nothing about a pending account is proven —
+       * the code never came back — so nothing of the old attempt is kept:
+       * the name, phone, password and garage are the ones sent now, and a
+       * fresh code goes to the number sent now. The address stays the same
+       * person's by the same measure it ever was (nobody has proven it), the
+       * per-destination cooldown still bounds how often a code goes out, and
+       * an `active` account is refused exactly as before. */
+      const pendingAgain = taken && taken.role === 'customer' && taken.status === 'pending' ? taken : null
+      if (taken && !pendingAgain) {
         throw new RegistrationRefused(
           'email_taken',
           'That email address already has an account. Sign in instead, or use password recovery.',
@@ -591,42 +955,76 @@ export function createAuthService(deps: AuthDeps) {
       }
 
       const passwordHash = await hashPassword(input.password, config)
-      const userId = ulid()
-      const customerId = ulid()
+      const userId = pendingAgain?.id ?? ulid()
+      /* The customer row stays when the garage does; a different garage gets
+       * its own row, since a customer belongs to one organization. */
+      const keepCustomer = Boolean(pendingAgain && pendingAgain.orgId === garage.id && pendingAgain.customerId)
+      const customerId = keepCustomer ? (pendingAgain?.customerId as string) : ulid()
+      const now = new Date()
 
       const issued = await withAuthPlane(db, async (tx) => {
-        await tx.insert(customers).values({
-          id: customerId,
-          orgId: garage.id,
-          branchId: garage.branchId,
-          name,
-          phone,
-          type: 'individual',
-          createdBy: userId,
-          updatedBy: userId,
-        })
-        await tx.insert(users).values({
-          id: userId,
-          orgId: garage.id,
-          branchId: garage.branchId,
-          email,
-          name,
-          role: 'customer',
-          customerId,
-          passwordHash,
-          /* Not `active`. `login` refuses anything else, so the account cannot
-           * be used before the code below is verified. */
-          status: 'pending',
-          createdBy: userId,
-          updatedBy: userId,
-        })
+        if (pendingAgain?.customerId && !keepCustomer) {
+          await tx
+            .update(customers)
+            .set({ deletedAt: now, updatedAt: now, updatedBy: userId })
+            .where(eq(customers.id, pendingAgain.customerId))
+        }
+        if (keepCustomer) {
+          await tx
+            .update(customers)
+            .set({ name, phone, branchId: garage.branchId, updatedAt: now, updatedBy: userId })
+            .where(eq(customers.id, customerId))
+        } else {
+          await tx.insert(customers).values({
+            id: customerId,
+            orgId: garage.id,
+            branchId: garage.branchId,
+            name,
+            phone,
+            type: 'individual',
+            createdBy: userId,
+            updatedBy: userId,
+          })
+        }
+        if (pendingAgain) {
+          await tx
+            .update(users)
+            .set({
+              orgId: garage.id,
+              branchId: garage.branchId,
+              name,
+              customerId,
+              passwordHash,
+              status: 'pending',
+              updatedAt: now,
+              updatedBy: userId,
+            })
+            .where(eq(users.id, userId))
+        } else {
+          await tx.insert(users).values({
+            id: userId,
+            orgId: garage.id,
+            branchId: garage.branchId,
+            email,
+            name,
+            role: 'customer',
+            customerId,
+            passwordHash,
+            /* Not `active`. `login` refuses anything else, so the account cannot
+             * be used before the code below is verified. */
+            status: 'pending',
+            createdBy: userId,
+            updatedBy: userId,
+          })
+        }
         /* Inside the same transaction: a challenge issued against a
          * registration that then failed to write would leave a code in the
-         * table for an account that does not exist. */
+         * table for an account that does not exist — and a restart refused
+         * by the cooldown changes nothing. */
         return issueChallenge(tx, { channel: 'sms', destination: phone }, config)
       })
 
-      await transport.send({ channel: 'sms', destination: phone, code: issued.code })
+      await transport.send({ channel: 'sms', destination: phone, code: issued.code, purpose: 'registration' })
 
       const principal: Principal = {
         userId,
@@ -640,12 +1038,12 @@ export function createAuthService(deps: AuthDeps) {
       await withTenant(db, principal, async (tx) => {
         await writeAudit(tx, {
           actor: principal,
-          action: 'create',
+          action: pendingAgain ? 'update' : 'create',
           entity: 'customer',
           entityId: customerId,
           /* The phone number is the OTP destination and is on the row already;
            * it is not repeated into the log. */
-          after: { event: 'self_registered', name, email, userId },
+          after: { event: pendingAgain ? 'self_registration_restarted' : 'self_registered', name, email, userId },
           ...facts,
         })
       })
@@ -742,7 +1140,7 @@ export function createAuthService(deps: AuthDeps) {
       const issued = await withAuthPlane(db, (tx) =>
         issueChallenge(tx, { channel: 'sms', destination }, config),
       )
-      await transport.send({ channel: 'sms', destination, code: issued.code })
+      await transport.send({ channel: 'sms', destination, code: issued.code, purpose: 'registration' })
     },
 
     /** `GET /admin/staff` — the organization's own accounts, for the Users &
@@ -821,11 +1219,22 @@ export function createAuthService(deps: AuthDeps) {
 
       const requestedBranchId = input.branchId?.trim() || principal.branchId || null
       if (requestedBranchId) {
+        /* The branch must be one of *this* org's (DEF-010). RLS alone does not
+         * say so for a platform principal — a superadmin sees every tenant's
+         * branches — and the user row below is always stamped with
+         * `principal.orgId`, so without the org predicate another tenant's
+         * branch id would pass and pair a foreign branch with this org. */
         const [branch] = await withTenant(db, principal, async (tx) =>
           tx
             .select({ id: branches.id })
             .from(branches)
-            .where(and(eq(branches.id, requestedBranchId), isNull(branches.deletedAt)))
+            .where(
+              and(
+                eq(branches.id, requestedBranchId),
+                eq(branches.orgId, principal.orgId),
+                isNull(branches.deletedAt),
+              ),
+            )
             .limit(1),
         )
         if (!branch) {
@@ -1017,7 +1426,16 @@ export function createAuthService(deps: AuthDeps) {
         tx
           .select()
           .from(customers)
-          .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
+          /* This org's customer only (DEF-010): a platform principal's RLS
+           * admits every tenant's, and the login below is stamped with
+           * `principal.orgId`. */
+          .where(
+            and(
+              eq(customers.id, customerId),
+              eq(customers.orgId, principal.orgId),
+              isNull(customers.deletedAt),
+            ),
+          )
           .limit(1),
       )
       if (!customer) {
@@ -1108,15 +1526,32 @@ export function createAuthService(deps: AuthDeps) {
      *  The acting role is written to the user row rather than minted into a
      *  token, so every later request re-reads it: the switch survives a refresh
      *  and is revoked by one, and the audit log records who switched, from what
-     *  to what, and when. */
+     *  to what, and when.
+     *
+     *  Two further rules bound it. The target must be a tenant-scoped role
+     *  (`SWITCHABLE_TARGET_ROLES`): `superadmin`, or any role whose data scope
+     *  is `platform`, is refused, because its scope is the one every row-level
+     *  policy bypasses on. And the endpoint is off entirely in production
+     *  (`allowRoleSwitch`), refused before the request is even parsed. Both
+     *  refusals are `RoleSwitchRefused`, so both are a 403. */
     async switchRole(
       principal: Principal,
       role: string,
       facts: RequestFacts,
     ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      if (!allowRoleSwitch) {
+        throw new RoleSwitchRefused('Role switching is disabled in production.')
+      }
       const target = roleId.safeParse(role)
       if (!target.success) {
         throw new RoleSwitchRefused(`"${role}" is not a role this system defines.`)
+      }
+      if (!SWITCHABLE_TARGET_ROLES.includes(target.data)) {
+        /* Refused on the target before the account is even read: whoever is
+         * asking, no account may act as a role that reaches past its tenant. */
+        throw new RoleSwitchRefused(
+          `Acting as "${target.data}" is not permitted: its data scope reaches beyond this organization.`,
+        )
       }
 
       const [row] = await withTenant(db, { ...principal, scope: 'own' }, async (tx) =>
@@ -1196,10 +1631,69 @@ export function createAuthService(deps: AuthDeps) {
       const secretHash = hashSecret(claims.secret)
 
       const outcome = await withTenant(db, principal, async (tx) => {
+        /* ── BLK-013 pack Q: before `judge`, so a suspended tenant's refresh is
+         * the clear 401 and never read as token reuse. Nothing is written. ── */
+        await assertOrganizationActive(tx, user.orgId)
+        /* ── end pack Q ── */
         const session = await loadSession(tx, claims.sessionId)
-        const verdict = judge(session, secretHash)
+        const verdict = judge(session, secretHash, new Date(), config.REFRESH_REUSE_GRACE_SECONDS)
 
-        if (verdict.kind === 'reused') {
+        if (verdict.kind === 'rotated_recently' && verdict.session.replacedBy) {
+          /* DEF-003's idempotent rotation. A second request racing the first
+           * blocks on the first one's `FOR UPDATE` and, under READ COMMITTED,
+           * re-reads this row already retired — so it lands here rather than
+           * minting a second successor. */
+          const successor = await loadSession(tx, verdict.session.replacedBy)
+          const now = new Date()
+          /* The last condition is what makes the grace safe to grant: the
+           * successor's digest must be the one *this* token derives. A row
+           * rotated before derived secrets existed fails it and is treated as
+           * reuse, as it always was. */
+          if (
+            successor &&
+            !successor.revokedAt &&
+            !successor.replacedBy &&
+            successor.expiresAt.getTime() > now.getTime() &&
+            successor.familyId === verdict.session.familyId &&
+            digestsMatch(
+              successor.refreshTokenHash,
+              hashSecret(signer.deriveSuccessorSecret(claims.secret, successor.id)),
+            )
+          ) {
+            /* Same secret, same iat (recovered from the stored expiry), same
+             * claims: the byte-identical refresh token the first response
+             * carried. The access token is signed fresh; it is a short-lived
+             * bearer credential and any valid one is as good as another. */
+            const replayed = await signer.signRefreshToken(
+              {
+                sessionId: successor.id,
+                familyId: successor.familyId,
+                userId: user.id,
+                orgId: user.orgId,
+                branchId: user.branchId,
+              },
+              {
+                secret: signer.deriveSuccessorSecret(claims.secret, successor.id),
+                issuedAtSeconds: Math.round(successor.expiresAt.getTime() / 1000) - signer.refreshTokenTtlSeconds,
+              },
+            )
+            await writeAudit(tx, {
+              actor: principal,
+              action: 'update',
+              entity: 'session',
+              entityId: successor.id,
+              after: {
+                event: 'refresh_rotation_replayed',
+                familyId: successor.familyId,
+                replayedSessionId: verdict.session.id,
+              },
+              ...facts,
+            })
+            return { kind: 'rotated' as const, sessionId: successor.id, refreshToken: replayed.token }
+          }
+        }
+
+        if (verdict.kind === 'reused' || verdict.kind === 'rotated_recently') {
           /* The whole family goes. See the module comment in `sessions.ts`:
            * one refresh is the most a stolen token can buy, and the theft
            * becomes visible because the real user is signed out. */
@@ -1222,18 +1716,25 @@ export function createAuthService(deps: AuthDeps) {
         if (verdict.kind !== 'valid') return { kind: verdict.kind }
 
         const nextId = newSessionId()
-        const refreshed = await signer.signRefreshToken({
-          sessionId: nextId,
-          familyId: verdict.session.familyId,
-          userId: user.id,
-          orgId: user.orgId,
-          branchId: user.branchId,
-        })
+        /* The successor's secret is derived from the presented one (see
+         * `tokens.ts`), and its expiry is the signer's own, whole-second `exp`
+         * — together they let the grace path above rebuild this exact token
+         * without it ever being stored. */
+        const refreshed = await signer.signRefreshToken(
+          {
+            sessionId: nextId,
+            familyId: verdict.session.familyId,
+            userId: user.id,
+            orgId: user.orgId,
+            branchId: user.branchId,
+          },
+          { secret: signer.deriveSuccessorSecret(claims.secret, nextId) },
+        )
         await createSession(tx, principal, {
           id: nextId,
           familyId: verdict.session.familyId,
           secretHash: refreshed.secretHash,
-          expiresAt: new Date(Date.now() + signer.refreshTokenTtlSeconds * 1000),
+          expiresAt: refreshed.expiresAt,
           userAgent: facts.userAgent ?? verdict.session.userAgent,
           ip: facts.ip ?? verdict.session.ip,
         })
@@ -1473,8 +1974,12 @@ export function createAuthService(deps: AuthDeps) {
 
     /** `POST /auth/request-otp` — the issuing half of `verify-otp`. */
     async requestOtp(input: {
-      channel: Exclude<OtpChannel, 'reset'>
+      /* Login channels only. The route's zod already says so; the type now
+       * does too, so no caller can mint an unbound 'approval' (or 'invite')
+       * row through the public request path. */
+      channel: Extract<OtpChannel, 'email' | 'sms'>
       destination: string
+      locale?: 'ar' | 'en'
     }): Promise<{ cooldownSeconds: number; transport: string }> {
       const challenge = await withAuthPlane(db, async (tx) =>
         issueChallenge(tx, { channel: input.channel, destination: input.destination }, config),
@@ -1483,6 +1988,8 @@ export function createAuthService(deps: AuthDeps) {
         channel: input.channel,
         destination: input.destination,
         code: challenge.code,
+        purpose: 'verification',
+        locale: input.locale,
       })
       return { cooldownSeconds: config.OTP_RESEND_SECONDS, transport: transport.name }
     },
@@ -1589,7 +2096,217 @@ export function createAuthService(deps: AuthDeps) {
       })
       return { ok: true }
     },
+
+    /** `POST /auth/delete-account` — the account holder deletes their own
+     *  account (App Store Guideline 5.1.1(v); Google Play's account-deletion
+     *  policy).
+     *
+     *  **What goes:** the ability to sign in and everything that identifies
+     *  the person *as an account* — every session, every push device and
+     *  preference, the password, and the name and email on the `users` row,
+     *  which is overwritten rather than kept behind a flag. `status` becomes
+     *  `deleted`, which `login` already refuses.
+     *
+     *  **What stays, and why:** the row's id and role, so the audit trail —
+     *  append-only by design — still resolves "who did this" to *a* deleted
+     *  account rather than to nothing. And the workshop's own business
+     *  records: a portal customer's `customers` row, their vehicles and their
+     *  invoices belong to the workshop (the controller under the DPA), and a
+     *  tax invoice is a record the workshop must keep. Unlinking
+     *  `customer_id` is what severs the account from them.
+     *
+     *  **Refused** for the last active owner of an organization: deleting
+     *  them would leave a tenant nobody can administer. They transfer
+     *  ownership first.
+     *
+     *  Re-authenticates with the current password — a stolen access token
+     *  alone must not be able to erase an account. */
+    async deleteAccount(
+      principal: Principal,
+      input: { password: string },
+      facts: RequestFacts,
+    ): Promise<
+      | { ok: true; sessionsRevoked: number; devicesRemoved: number }
+      | { ok: false; code: 'invalid_credentials' | 'last_owner' | 'gone'; reason: string }
+    > {
+      const [row] = await withTenant(db, principal, async (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (!row) return { ok: false, code: 'gone', reason: 'This account no longer exists.' }
+
+      const verified = await verifyPassword(input.password, row.passwordHash, config)
+      if (!verified) {
+        return { ok: false, code: 'invalid_credentials', reason: 'That password is incorrect.' }
+      }
+
+      return withTenant(db, principal, async (tx) => {
+        if (row.role === 'owner') {
+          /* Serialises owner departures per organization (same pattern as
+           * `integrations/messaging.ts`). Without it two owners deleting at
+           * once each see the other still active under READ COMMITTED, both
+           * pass the check below, and the tenant is left with no owner. With
+           * it the second waits for the first to commit; its count — a fresh
+           * snapshot, taken after the lock — then sees the first one gone and
+           * refuses. Released with the transaction. */
+          await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`owner-departure:${principal.orgId}`}))`)
+          /* Read under the caller's own context: an owner's scope is the whole
+           * organization, so every other owner is visible here. */
+          const others = await tx
+            .select({ id: users.id })
+            .from(users)
+            .where(
+              and(
+                eq(users.role, 'owner'),
+                eq(users.status, 'active'),
+                isNull(users.deletedAt),
+                ne(users.id, principal.userId),
+              ),
+            )
+            .limit(1)
+          if (others.length === 0) {
+            return {
+              ok: false as const,
+              code: 'last_owner' as const,
+              reason:
+                'You are the only owner of this workshop. Make another user an owner before deleting your account.',
+            }
+          }
+        }
+
+        /* Own-scope tables (`drizzle/0029`): readable and deletable by this
+         * principal and nobody else, which is exactly who is asking. */
+        const devices = await tx.delete(deviceTokens).returning({ id: deviceTokens.id })
+        await tx.delete(notificationPreferences)
+        const sessionsRevoked = await revokeAllSessions(tx, principal)
+
+        await tx
+          .update(users)
+          .set({
+            /* Unique per org, so it cannot collide, and `.invalid` can never
+             * receive mail. The original address is free to register again. */
+            email: `deleted+${row.id.toLowerCase()}@deleted.invalid`,
+            name: 'Deleted user',
+            nameAr: null,
+            passwordHash: null,
+            customerId: null,
+            actingRole: null,
+            status: 'deleted',
+            deletedAt: new Date(),
+            updatedBy: principal.userId,
+          })
+          .where(eq(users.id, principal.userId))
+
+        /* No name, email or phone in the entry — recording what was erased
+         * must not re-record it. */
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'delete',
+          entity: 'user',
+          entityId: principal.userId,
+          after: {
+            event: 'account_deleted',
+            sessionsRevoked,
+            devicesRemoved: devices.length,
+            wasCustomerAccount: row.customerId !== null,
+          },
+          ...facts,
+        })
+        return { ok: true as const, sessionsRevoked, devicesRemoved: devices.length }
+      })
+    },
+
+    /** `GET /public/garages` — the directory a visitor registers from.
+     *
+     *  Spans tenants on purpose, which is why it lives here: a visitor with no
+     *  account has no tenant, exactly like a login. What crosses the line is
+     *  the shop front — the garage's name and each pinned branch's name,
+     *  address, phone and pin — and nothing else; only active, undeleted
+     *  organizations and only branches that chose to be found (a pin is the
+     *  opt-in). Nearest first when the caller gave a point, else by name.
+     *  The whole listed set is read and ranked here rather than paged in SQL:
+     *  it is a few hundred rows at most for years, and a bounding box would be
+     *  an optimisation nobody has needed yet. */
+    async listGarages(query: PublicGarageQuery): Promise<PublicGarage[]> {
+      const rows = await withAuthPlane(db, async (tx) =>
+        tx
+          .select({
+            garageId: organizations.id,
+            name: organizations.name,
+            nameAr: organizations.nameAr,
+            branchId: branches.id,
+            branchName: branches.name,
+            branchNameAr: branches.nameAr,
+            city: branches.city,
+            address: branches.address,
+            phone: branches.phone,
+            latMicro: branches.latMicro,
+            lngMicro: branches.lngMicro,
+          })
+          .from(branches)
+          .innerJoin(organizations, eq(organizations.id, branches.orgId))
+          .where(
+            and(
+              isNull(branches.deletedAt),
+              isNotNull(branches.latMicro),
+              isNotNull(branches.lngMicro),
+              eq(organizations.status, 'active'),
+              isNull(organizations.deletedAt),
+            ),
+          )
+          .limit(1000),
+      )
+      const needle = query.q?.trim().toLowerCase() ?? ''
+      const origin =
+        query.lat !== undefined && query.lng !== undefined ? { lat: query.lat, lng: query.lng } : null
+      const listed: PublicGarage[] = []
+      for (const row of rows) {
+        if (row.latMicro === null || row.lngMicro === null) continue
+        const haystack = [row.name, row.nameAr, row.branchName, row.branchNameAr, row.city]
+          .filter((part): part is string => Boolean(part))
+          .join(' ')
+          .toLowerCase()
+        if (needle && !haystack.includes(needle)) continue
+        const lat = row.latMicro / 1_000_000
+        const lng = row.lngMicro / 1_000_000
+        listed.push({
+          garageId: row.garageId,
+          branchId: row.branchId,
+          name: row.name,
+          nameAr: row.nameAr ?? null,
+          branchName: row.branchName,
+          branchNameAr: row.branchNameAr ?? null,
+          city: row.city ?? null,
+          address: row.address ?? null,
+          phone: row.phone ?? null,
+          lat,
+          lng,
+          distanceKm: origin ? Math.round(haversineKm(origin, { lat, lng }) * 10) / 10 : null,
+        })
+      }
+      listed.sort((a, b) =>
+        origin
+          ? (a.distanceKm ?? 0) - (b.distanceKm ?? 0) || a.name.localeCompare(b.name)
+          : a.name.localeCompare(b.name) || a.branchName.localeCompare(b.branchName),
+      )
+      return listed.slice(0, query.limit)
+    },
   }
+}
+
+/** Great-circle distance between two points, in kilometres. Good to a few
+ *  metres over a city, which is all "nearest garage" needs. */
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const toRad = (degrees: number) => (degrees * Math.PI) / 180
+  const earthKm = 6371
+  const dLat = toRad(b.lat - a.lat)
+  const dLng = toRad(b.lng - a.lng)
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2
+  return 2 * earthKm * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
 export type AuthService = ReturnType<typeof createAuthService>

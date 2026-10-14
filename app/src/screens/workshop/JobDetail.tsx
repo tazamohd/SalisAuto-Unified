@@ -17,7 +17,7 @@ import { useToast } from '@/components/ui/Toast'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useDelete, type RowOf } from '@/data/useCollection'
+import { useCollection, useDelete, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { RepositoryError } from '@/data/repository'
 import { JobCardForm } from './JobCardForm'
 import { railIndexFor, type JobRow } from './stages'
@@ -44,20 +44,22 @@ export function JobDetail() {
   const toast = useToast()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const jobs = useCollection('jobs')
+  const jobId = params.get('id')
+  /* Fetched by the id the link carries (the server resolves the code), not
+   * found in `useCollection('jobs')` — page 1 of 25, where a card past row 25
+   * was "not found" after a reload (DEF-002). No id shows the first card. */
+  const jobs = useRecord('jobs', jobId)
   const remove = useDelete('jobs')
   const [editing, setEditing] = useState(false)
 
-  const jobId = params.get('id')
-  const rows = (jobs.data ?? []) as readonly JobRow[]
-  const job = jobId ? rows.find((row) => row.id === jobId) : rows[0]
+  const job = jobs.data as JobRow | undefined
 
   /* The two links the API models: an invoice names its job card, a line names
    * its invoice. Filtered server-side; an empty id matches nothing. */
   const invoices = useCollection('invoices', { filter: { jobCardId: job?._id ?? '' } })
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
   const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
-  const technicians = useCollection('technicians')
+  const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
 
   if (jobs.isLoading) {
     return <Loading label="Loading job card..." />
@@ -92,9 +94,7 @@ export function JobDetail() {
 
   const hideCosts = fieldHidden('Part cost / margin')
   const technician = job.assignedTechId
-    ? (technicians.data as readonly TechnicianRow[] | undefined)?.find(
-        (row) => row._id === job.assignedTechId
-      )
+    ? (technicians.data as TechnicianRow | undefined)
     : undefined
   const parts = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'part')
 
@@ -234,7 +234,7 @@ export function JobDetail() {
                     <span className="min-w-0 truncate text-body">{part.desc}</span>
                     {/* Part prices follow the same redaction rule as the totals. */}
                     {hideCosts ? (
-                      <span className="text-faint">—</span>
+                      <span className="text-muted">—</span>
                     ) : (
                       <Money sar={part.unit} className="flex-shrink-0 text-muted" />
                     )}

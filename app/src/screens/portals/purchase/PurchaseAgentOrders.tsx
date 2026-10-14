@@ -23,7 +23,7 @@ const STATUS_STYLES: Record<PurchaseOrder['status'], { bg: string; fg: string }>
   draft: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   approved: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   sent: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue)' },
-  receiving: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  receiving: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   received: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   closed: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
 }
@@ -46,7 +46,7 @@ export function PurchaseAgentOrders() {
   const kpis = [
     { label: t('Total Orders'), value: orders.length.toString(), icon: 'ShoppingCart', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Sent'), value: orders.filter((o) => o.status === 'sent').length.toString(), icon: 'Send', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Receiving'), value: orders.filter((o) => o.status === 'receiving').length.toString(), icon: 'Truck', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Receiving'), value: orders.filter((o) => o.status === 'receiving').length.toString(), icon: 'Truck', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Received'), value: orders.filter((o) => o.status === 'received').length.toString(), icon: 'PackageCheck', bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   ]
 

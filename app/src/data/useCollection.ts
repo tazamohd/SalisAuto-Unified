@@ -8,6 +8,7 @@
  *  rejected.
  */
 import {
+  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
@@ -66,38 +67,199 @@ export const queryKeys = {
   all: (key: CollectionKey) => [key] as const,
 }
 
-/** Reads a collection through the repository seam.
+/** Options for the list hooks. Both are optional, so every two-argument call
+ *  site is unchanged.
+ *
+ *  - `enabled`: hold the read until its input exists (a panel keyed on a
+ *    record's name waits for the record).
+ *  - `keepPrevious`: keep showing the previous page while the next page or
+ *    search result loads, instead of flashing a loading state — the paged
+ *    list pattern (`StaffDirectory`, `Customers`). */
+export interface ListOptions {
+  enabled?: boolean
+  keepPrevious?: boolean
+}
+
+/** Reads **page 1** of a collection through the repository seam.
  *
  *  `const { data: jobs = [] } = useCollection('jobs')`
  *
  *  Returns the rows, not the pagination envelope, because that is what every
  *  call site wants and what they were written against. `usePagedCollection`
- *  exposes the envelope for a screen that paginates. */
-export function useCollection<K extends CollectionKey>(key: K, query?: Query) {
+ *  exposes the envelope for a screen that paginates.
+ *
+ *  **This is one page of a paged API, not the collection.** With no
+ *  `pageSize` the server sends its default of 25 rows (the demo fixture sends
+ *  everything, which is why the difference never shows without a live API).
+ *  So it must never be used to resolve a route parameter: a record past row 25
+ *  is simply absent, and a detail screen that `.find()`s its id in these rows
+ *  answers "not found" after a reload (DEF-002). Resolve a record with
+ *  `useRecord` / `useEntity`, and search with the `q` parameter so the server
+ *  searches every row. */
+export function useCollection<K extends CollectionKey>(key: K, query?: Query, opts?: ListOptions) {
   return useQuery<Paged<RowOf<K>>, RepositoryError, readonly RowOf<K>[]>({
     queryKey: queryKeys.list(key, query),
     queryFn: () =>
       (repository[key] as Collection<RowOf<K>>).list(query) as Promise<Paged<RowOf<K>>>,
     select: (paged) => paged.rows,
+    enabled: opts?.enabled ?? true,
+    ...(opts?.keepPrevious ? { placeholderData: keepPreviousData } : {}),
   })
 }
 
 /** The same read, keeping the `{ rows, page }` envelope. */
-export function usePagedCollection<K extends CollectionKey>(key: K, query?: Query) {
+export function usePagedCollection<K extends CollectionKey>(key: K, query?: Query, opts?: ListOptions) {
   return useQuery<Paged<RowOf<K>>, RepositoryError>({
     queryKey: queryKeys.list(key, query),
     queryFn: () =>
       (repository[key] as Collection<RowOf<K>>).list(query) as Promise<Paged<RowOf<K>>>,
+    enabled: opts?.enabled ?? true,
+    ...(opts?.keepPrevious ? { placeholderData: keepPreviousData } : {}),
   })
+}
+
+/** Errors that are the server's final answer about a record. Retrying them
+ *  three times with backoff (TanStack's default, which the app client keeps)
+ *  only delays a "not found" screen by seconds and sends the same refused
+ *  request again. A network failure or a 5xx is still retried. */
+const FINAL_ERRORS: ReadonlySet<string> = new Set([
+  'not_found',
+  'forbidden',
+  'unauthenticated',
+  'bad_request',
+  'validation_failed',
+])
+
+type RetryRule = (failureCount: number, error: RepositoryError) => boolean
+
+/** Never retries a final answer; otherwise defers to whatever the
+ *  QueryClient's defaults say (3 in the app, `false` in the test harness), so
+ *  a per-query rule does not quietly override the client's policy. */
+function useRetryRule(): RetryRule {
+  const fallback = useQueryClient().getDefaultOptions().queries?.retry
+  return (failureCount, error) => {
+    if (error instanceof RepositoryError && FINAL_ERRORS.has(error.code)) return false
+    if (typeof fallback === 'boolean') return fallback
+    if (typeof fallback === 'number') return failureCount < fallback
+    if (typeof fallback === 'function') return Boolean(fallback(failureCount, error))
+    return failureCount < 3
+  }
 }
 
 /** One record by id — the ULID, or the business code the design shows. */
 export function useEntity<K extends CollectionKey>(key: K, id: string | undefined) {
+  const retry = useRetryRule()
   return useQuery<RowOf<K>, RepositoryError>({
     queryKey: queryKeys.entity(key, id ?? ''),
     queryFn: () => (repository[key] as Collection<RowOf<K>>).get(id as string),
     enabled: Boolean(id),
+    retry,
   })
+}
+
+export interface RecordOptions<K extends CollectionKey> {
+  /** The field a link may name the record by instead of its id — a
+   *  customer's `name`, a vehicle's `plate`. Used only when the id lookup
+   *  answers `not_found`: several collections (customers, vehicles, leads,
+   *  fleets) have no business-code column on the server, the demo fixtures
+   *  carry no id at all, and the design links by `?name=` / `?plate=`. */
+  naturalKey?: (row: RowOf<K>) => string | undefined
+}
+
+export interface RecordResult<TRow> {
+  data: TRow | undefined
+  isLoading: boolean
+  isError: boolean
+  error: RepositoryError | null
+  refetch: () => void
+}
+
+/** The record a detail screen's route parameter names — fetched, never
+ *  searched for in a page of a list (DEF-002).
+ *
+ *  1. `ref` goes to `GET /:collection/:ref`, which the server resolves by
+ *     ULID or business code.
+ *  2. If the server says `not_found` (or `bad_request`: the ref is not a
+ *     shape it accepts) and the caller gave a `naturalKey`, the server is
+ *     searched with `q = ref` at the page-size ceiling and the exact match on
+ *     the natural key is taken. This keeps `?name=` / `?plate=` links working
+ *     on every row, not only the first 25.
+ *  3. With no `ref` at all, the first row of page 1 — the design's own
+ *     "no id, show the first record" behaviour. That read shares its cache
+ *     with `useCollection(key)`.
+ *
+ *  A miss with no natural key is not an error: `data` is undefined and
+ *  `isError` false, so the screen shows its own "not found" state rather than
+ *  "couldn't load". Every cache key used here sits under `[key]`, so the
+ *  mutation hooks' `invalidateQueries(queryKeys.all(key))` refetches it. */
+export function useRecord<K extends CollectionKey>(
+  key: K,
+  ref: string | null | undefined,
+  opts?: RecordOptions<K>,
+): RecordResult<RowOf<K>> {
+  const retry = useRetryRule()
+  const collection = repository[key] as Collection<RowOf<K>>
+  const id = ref || undefined
+  const naturalKey = opts?.naturalKey
+
+  const byId = useQuery<RowOf<K>, RepositoryError>({
+    queryKey: queryKeys.entity(key, id ?? ''),
+    queryFn: () => collection.get(id as string),
+    enabled: Boolean(id),
+    retry,
+  })
+  const missed = byId.error?.code === 'not_found' || byId.error?.code === 'bad_request'
+
+  const byNameQuery: Query = { q: id ?? '', pageSize: MAX_PAGE_SIZE }
+  const byName = useQuery<Paged<RowOf<K>>, RepositoryError, RowOf<K> | undefined>({
+    queryKey: queryKeys.list(key, byNameQuery),
+    queryFn: () => collection.list(byNameQuery) as Promise<Paged<RowOf<K>>>,
+    enabled: Boolean(id && naturalKey && missed),
+    select: (paged) => paged.rows.find((row) => naturalKey?.(row) === id),
+    retry,
+  })
+
+  const first = useQuery<Paged<RowOf<K>>, RepositoryError, RowOf<K> | undefined>({
+    queryKey: queryKeys.list(key),
+    queryFn: () => collection.list(undefined) as Promise<Paged<RowOf<K>>>,
+    enabled: !id,
+    select: (paged) => paged.rows[0],
+  })
+
+  if (!id) {
+    return {
+      data: first.data,
+      isLoading: first.isLoading,
+      isError: first.isError,
+      error: first.error,
+      refetch: () => void first.refetch(),
+    }
+  }
+  if (byId.data !== undefined) {
+    return { data: byId.data, isLoading: false, isError: false, error: null, refetch: () => void byId.refetch() }
+  }
+  if (missed && naturalKey) {
+    return {
+      data: byName.data,
+      isLoading: byName.isPending,
+      isError: byName.isError,
+      error: byName.error,
+      refetch: () => {
+        void byId.refetch()
+        void byName.refetch()
+      },
+    }
+  }
+  if (missed) {
+    return { data: undefined, isLoading: false, isError: false, error: null, refetch: () => void byId.refetch() }
+  }
+  return {
+    data: undefined,
+    isLoading: byId.isLoading,
+    isError: byId.isError,
+    error: byId.error,
+    refetch: () => void byId.refetch(),
+  }
 }
 
 /** Every cached list for a collection, captured before an optimistic write so

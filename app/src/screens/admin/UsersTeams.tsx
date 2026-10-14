@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { EmptyState } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -34,9 +34,9 @@ interface Team {
 
 const ROLE_TONES: Record<string, [string, string]> = {
   blue: ['rgba(10,94,215,.15)', 'var(--salis-blue)'],
-  sky: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  sky: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   slate: ['var(--tint-neutral)', 'var(--text-muted)'],
-  orange: ['var(--tint-orange)', 'var(--salis-orange)'],
+  orange: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   navy: ['var(--tint-navy)', 'var(--salis-navy)'],
 }
 
@@ -64,7 +64,7 @@ const LIVE_ROLE_TONE: Record<string, keyof typeof ROLE_TONES> = {
 
 const LIVE_STATUS_STYLES: Record<string, [string, string]> = {
   active: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange)'],
+  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   disabled: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -84,8 +84,8 @@ const FIXTURE_TEAMS: Team[] = [
 
 const TEAM_ICON_BG: Record<string, [string, string]> = {
   blue: ['var(--tint-blue)', 'var(--salis-blue)'],
-  sky: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
-  orange: ['var(--tint-orange)', 'var(--salis-orange)'],
+  sky: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
+  orange: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 export function UsersTeams() {
@@ -261,10 +261,15 @@ export function UsersTeams() {
             />
           </div>
 
+          {/* A failed read is an error with a retry, not an empty directory
+            * (BLK-013 pack U); the first read shows a loading state rather
+            * than an empty table. */}
           {loadError ? (
             <div className="p-4 sm:p-6">
-              <EmptyState icon="AlertCircle" title={t('Could not load staff')} description={loadError} />
+              <ErrorState title={t('Could not load staff')} description={t(loadError)} onRetry={reloadStaff} />
             </div>
+          ) : loadingUsers && !liveUsers ? (
+            <Loading label="Loading staff..." />
           ) : (
             <DataTable
               caption="Users list"

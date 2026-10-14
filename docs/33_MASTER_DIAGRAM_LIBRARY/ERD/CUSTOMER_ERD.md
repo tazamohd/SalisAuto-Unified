@@ -8,7 +8,7 @@
 
 # CUSTOMER ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-05 · 5 tables
 
 ### CUSTOMER
 
@@ -46,6 +46,10 @@ erDiagram
     varchar id PK
     varchar plate
     varchar make_model
+    varchar vehicle_brand
+    varchar vehicle_series
+    varchar vehicle_model
+    integer vehicle_year
     varchar customer_id FK
     varchar owner_name
     varchar vin
@@ -71,6 +75,7 @@ erDiagram
     varchar job_card_id FK
     varchar customer_id FK
     varchar customer_name
+    varchar source
   }
   fleets |o--o{ customers : "fleet_id"
   customers |o--o{ vehicles : "customer_id"

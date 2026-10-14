@@ -16,7 +16,8 @@ import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useDelete, type RowOf } from '@/data/useCollection'
+import { vehicleStatus } from '@contract'
+import { useDelete, type RowOf } from '@/data/useCollection'
 import {
   EstimateStatusBadge,
   FleetContractBadge,
@@ -28,6 +29,7 @@ import { TechnicianFormModal } from './TechnicianFormModal'
 import { VehicleFormModal } from './VehicleForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { derived, rowId } from './writes'
+import { NoMatches, RowActions, useRegistryPage } from './registry-shared'
 
 /** The designed registry screens: customers, vehicles, estimates, technicians
  *  and fleets. Each is a filtered table on desktop and the designed card list
@@ -35,91 +37,6 @@ import { derived, rowId } from './writes'
  *
  *  Column headers are the design's own (`Vehicles Count`, `Estimate #`,
  *  `Make & Model`), so the Arabic dictionary already carries translations. */
-
-/** The row-level actions column every writable registry carries.
- *
- *  Edit and delete are separate grants in the matrix (`e` and `d`), and only
- *  the owner and the manager hold `d` on customers and vehicles — an advisor or
- *  a front-desk user can add and correct records but not remove them. The
- *  buttons follow that rather than showing a control the server would refuse. */
-function RowActions({
-  onEdit,
-  onDelete,
-  label,
-}: {
-  onEdit?: () => void
-  onDelete?: () => void
-  /** The record's own name, so the two icon buttons are distinguishable to a
-   *  screen reader in a table of twenty identical pairs. */
-  label: string
-}) {
-  const { t } = usePreferences()
-  if (!onEdit && !onDelete) return null
-  return (
-    <div className="flex items-center justify-end gap-1">
-      {onEdit ? (
-        <button
-          type="button"
-          aria-label={`${t('Edit')} ${label}`}
-          onClick={(event) => {
-            event.stopPropagation()
-            onEdit()
-          }}
-          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted transition-colors duration-150 hover:bg-inset hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-        >
-          <Icon name="Pencil" size={15} />
-        </button>
-      ) : null}
-      {onDelete ? (
-        <button
-          type="button"
-          aria-label={`${t('Delete')} ${label}`}
-          onClick={(event) => {
-            event.stopPropagation()
-            onDelete()
-          }}
-          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted transition-colors duration-150 hover:bg-inset hover:text-salis-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-        >
-          <Icon name="Trash2" size={15} />
-        </button>
-      ) : null}
-    </div>
-  )
-}
-
-/** Small helper for the search-filter every registry uses. */
-function useSearch<TRow>(rows: readonly TRow[], fields: (row: TRow) => (string | number)[]) {
-  const [query, setQuery] = useState('')
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return rows
-    return rows.filter((row) =>
-      fields(row).some((value) => String(value).toLowerCase().includes(needle))
-    )
-  }, [rows, query, fields])
-  return { query, setQuery, filtered }
-}
-
-function NoMatches({ query, icon, title, description, action }: {
-  query: string
-  icon: string
-  title: string
-  description: string
-  /** Offered only when the list is genuinely empty — a search that matched
-   *  nothing is fixed by changing the search, not by creating a record. */
-  action?: ReactNode
-}) {
-  const { t } = usePreferences()
-  return query ? (
-    <EmptyState
-      icon="SearchX"
-      title={t('No results')}
-      description={t('Nothing matches the current filters.')}
-    />
-  ) : (
-    <EmptyState icon={icon} title={t(title)} description={t(description)} action={action} />
-  )
-}
 
 // ── Customers ───────────────────────────────────────────────────────────────
 /** `email` is typed on `Repository` itself now (F-020). */
@@ -146,8 +63,19 @@ export function Customers() {
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const toast = useToast()
-  const { data: customers = [], isLoading, isError, error, refetch } = useCollection('customers')
-  const { query, setQuery, filtered } = useSearch(customers, (c) => [c.name, c.phone])
+  /* Searched and paged on the server (DEF-002): name, phone and email across
+   * every row. See `useRegistryPage`. */
+  const {
+    query,
+    setQuery,
+    rows: filtered,
+    total,
+    pagination,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useRegistryPage('customers')
   const remove = useDelete('customers')
 
   /** `undefined` is closed, `null` is "create", a row is "edit that row". The
@@ -204,6 +132,7 @@ export function Customers() {
             rows={filtered}
             rowKey={(c) => rowId(c) ?? c.name}
             loading={isLoading}
+            pagination={pagination}
             onRowClick={(c) => navigate(`/customer-detail?id=${encodeURIComponent(rowId(c) ?? c.name)}`)}
             mobileCard={(c) => (
               <>
@@ -272,7 +201,7 @@ export function Customers() {
           title="Export Customers"
           description="Export customer records to a file"
           columns={CUSTOMER_EXPORT_COLUMNS}
-          totalRows={filtered.length}
+          totalRows={total}
           onExport={async () => { /* server-side export */ }}
           className="mb-4"
         />
@@ -299,6 +228,7 @@ export function Customers() {
           rows={filtered}
           rowKey={(c) => rowId(c) ?? c.name}
           loading={isLoading}
+          pagination={pagination}
           onRowClick={(c) =>
             navigate(`/customer-detail?id=${encodeURIComponent(rowId(c) ?? c.name)}`)
           }
@@ -387,39 +317,61 @@ export function Vehicles() {
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const toast = useToast()
-  const { data: vehicles = [], isLoading, isError, error, refetch } = useCollection('vehicles')
-  const { query, setQuery, filtered: searched } = useSearch(vehicles, (v) => [v.plate, v.make, v.owner])
+  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
+  /* Status is filtered on the server (`filter[status]`, one of the vehicle
+   * statuses), so it narrows every row rather than the page on screen. The
+   * server matches one value per field, so the status group is single-choice:
+   * picking a second status replaces the first. */
+  const status = activeFilters.find((f) => f.groupId === 'status')?.value
+  const serverFilter = useMemo(() => (status ? { status } : undefined), [status])
+  const {
+    query,
+    setQuery,
+    rows: searched,
+    pagination,
+    firstPage,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useRegistryPage('vehicles', serverFilter)
   const remove = useDelete('vehicles')
 
   const [form, setForm] = useState<Vehicle | null | undefined>(undefined)
   const [doomed, setDoomed] = useState<Vehicle | undefined>(undefined)
   const [showFilters, setShowFilters] = useState(false)
-  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
 
   const filterGroups = useMemo<FilterGroup[]>(() => {
-    const statuses = [...new Set(vehicles.map((v) => v.status))].filter(Boolean)
-    const makes = [...new Set(vehicles.map((v) => (v.make ?? '').split(' ')[0]))].filter(Boolean)
+    const makes = [...new Set(searched.map((v) => (v.make ?? '').split(' ')[0]))].filter(Boolean)
     return [
-      { id: 'status', label: 'Status', icon: 'Activity', options: statuses },
+      { id: 'status', label: 'Status', icon: 'Activity', options: vehicleStatus.options },
       { id: 'make', label: 'Make', icon: 'Car', options: makes },
     ]
-  }, [vehicles])
+  }, [searched])
 
+  const selectFilter = (groupId: string, value: string) => {
+    setActiveFilters((prev) => [
+      ...prev.filter((f) => groupId !== 'status' || f.groupId !== 'status'),
+      { groupId, value },
+    ])
+    if (groupId === 'status') firstPage()
+  }
+  const removeFilter = (groupId: string, value: string) => {
+    setActiveFilters((prev) => prev.filter((f) => f.groupId !== groupId || f.value !== value))
+    if (groupId === 'status') firstPage()
+  }
+  const clearFilters = () => {
+    setActiveFilters([])
+    firstPage()
+  }
+
+  /* Make has no column of its own on the server (it is the first word of
+   * `makeModel`, which the search box already reaches), so the make chips
+   * narrow the page on screen; their options are the makes on that page. */
   const filtered = useMemo(() => {
-    if (activeFilters.length === 0) return searched
-    const groups = new Map<string, string[]>()
-    for (const f of activeFilters) {
-      const arr = groups.get(f.groupId) ?? []
-      arr.push(f.value)
-      groups.set(f.groupId, arr)
-    }
-    return searched.filter((v) => {
-      for (const [groupId, values] of groups) {
-        const field = groupId === 'status' ? v.status : (v.make ?? '').split(' ')[0]
-        if (!values.includes(field)) return false
-      }
-      return true
-    })
+    const makes = activeFilters.filter((f) => f.groupId === 'make').map((f) => f.value)
+    if (makes.length === 0) return searched
+    return searched.filter((v) => makes.includes((v.make ?? '').split(' ')[0]))
   }, [searched, activeFilters])
 
   const mayEdit = can('vehicles', 'e')
@@ -474,7 +426,13 @@ export function Vehicles() {
             inputSize="sm"
             className="flex-1"
           />
-          <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowFilters(!showFilters)}
+            aria-label={t('Filters')}
+            aria-expanded={showFilters}
+          >
             <Icon name="SlidersHorizontal" size={14} />
             {activeFilters.length > 0 ? `(${activeFilters.length})` : null}
           </Button>
@@ -483,9 +441,9 @@ export function Vehicles() {
           <AdvancedFilters
             groups={filterGroups}
             active={activeFilters}
-            onSelect={(groupId, value) => setActiveFilters((prev) => [...prev, { groupId, value }])}
-            onRemove={(groupId, value) => setActiveFilters((prev) => prev.filter((f) => f.groupId !== groupId || f.value !== value))}
-            onClear={() => setActiveFilters([])}
+            onSelect={selectFilter}
+            onRemove={removeFilter}
+            onClear={clearFilters}
           />
         ) : null}
         {isError ? (
@@ -499,6 +457,7 @@ export function Vehicles() {
             rows={filtered}
             rowKey={(v) => rowId(v) ?? v.plate}
             loading={isLoading}
+            pagination={pagination}
             onRowClick={(v) => navigate(`/vehicle-detail?id=${encodeURIComponent(rowId(v) ?? v.plate)}`)}
             mobileCard={(v) => (
               <>
@@ -563,7 +522,7 @@ export function Vehicles() {
         search={{ value: query, onChange: setQuery }}
         actions={
           <>
-            <Button variant="outline" size="md" onClick={() => setShowFilters(!showFilters)}>
+            <Button variant="outline" size="md" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}>
               <Icon name="SlidersHorizontal" size={16} />
               {t('Filters')}
               {activeFilters.length > 0 ? ` (${activeFilters.length})` : null}
@@ -582,9 +541,9 @@ export function Vehicles() {
         <AdvancedFilters
           groups={filterGroups}
           active={activeFilters}
-          onSelect={(groupId, value) => setActiveFilters((prev) => [...prev, { groupId, value }])}
-          onRemove={(groupId, value) => setActiveFilters((prev) => prev.filter((f) => f.groupId !== groupId || f.value !== value))}
-          onClear={() => setActiveFilters([])}
+          onSelect={selectFilter}
+          onRemove={removeFilter}
+          onClear={clearFilters}
         />
       ) : null}
 
@@ -599,6 +558,7 @@ export function Vehicles() {
           rows={filtered}
           rowKey={(v) => rowId(v) ?? v.plate}
           loading={isLoading}
+          pagination={pagination}
           onRowClick={(v) => navigate(`/vehicle-detail?id=${encodeURIComponent(rowId(v) ?? v.plate)}`)}
           mobileCard={(v) => (
             <>
@@ -680,8 +640,17 @@ export function Estimates() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { data: estimates = [], isLoading, isError, error, refetch } = useCollection('estimates')
-  const { query, setQuery, filtered } = useSearch(estimates, (e) => [e.id, e.cust, e.veh])
+  /* Server-searched on code, customer and vehicle, and paged (DEF-008). */
+  const {
+    query,
+    setQuery,
+    rows: filtered,
+    pagination,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useRegistryPage('estimates')
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
 
@@ -705,6 +674,7 @@ export function Estimates() {
           rows={filtered}
           rowKey={(e) => e.id}
           loading={isLoading}
+          pagination={pagination}
           onRowClick={(e) => navigate(`/estimate-detail?id=${encodeURIComponent(e.id)}`)}
           mobileCard={(e) => (
             <>
@@ -742,6 +712,7 @@ export function Estimates() {
         rows={filtered}
         rowKey={(e) => e.id}
         loading={isLoading}
+        pagination={pagination}
         onRowClick={(e) => navigate(`/estimate-detail?id=${encodeURIComponent(e.id)}`)}
         mobileCard={(e) => (
           <>
@@ -773,15 +744,24 @@ export function Technicians() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const { data: techs = [], isLoading, isError, error, refetch } = useCollection('technicians')
-  const { query, setQuery, filtered } = useSearch(techs, (x) => [x.name, x.specialty])
+  /* Server-searched on name and specialty, and paged (DEF-008). */
+  const {
+    query,
+    setQuery,
+    rows: filtered,
+    pagination,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useRegistryPage('technicians')
   const [techForm, setTechForm] = useState(false)
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
 
   const rating = (value: string): ReactNode => (
     <span className="inline-flex items-center gap-1">
-      <Icon name="Star" size={13} className="text-salis-orange" />
+      <Icon name="Star" size={13} className="text-salis-orange-ink" />
       <span className="font-mono text-[13px]" dir="ltr">{value}</span>
     </span>
   )
@@ -822,6 +802,7 @@ export function Technicians() {
           rows={filtered}
           rowKey={(x) => x.name}
           loading={isLoading}
+          pagination={pagination}
           mobileCard={(x) => (
             <>
               <MobileCardHeader title={x.name} trailing={rating(x.rating)} />
@@ -865,6 +846,7 @@ export function Technicians() {
         rows={filtered}
         rowKey={(x) => x.name}
         loading={isLoading}
+        pagination={pagination}
         mobileCard={(x) => (
           <>
             <MobileCardHeader title={x.name} trailing={rating(x.rating)} />
@@ -897,8 +879,8 @@ export function FleetManagement() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { data: fleets = [], isLoading } = useCollection('fleets')
-  const { query, setQuery, filtered } = useSearch(fleets, (f) => [f.name])
+  /* Server-searched on name and contact, and paged (DEF-008). */
+  const { query, setQuery, rows: filtered, pagination, isLoading } = useRegistryPage('fleets')
   const [fleetForm, setFleetForm] = useState(false)
 
   const contractBadge = (value: string) => <FleetContractBadge value={value} />
@@ -920,6 +902,7 @@ export function FleetManagement() {
           rows={filtered}
           rowKey={(f) => f.name}
           loading={isLoading}
+          pagination={pagination}
           onRowClick={(f) => navigate(`/fleet-contract?name=${encodeURIComponent(f.name)}`)}
           mobileCard={(f) => (
             <>
@@ -954,6 +937,7 @@ export function FleetManagement() {
         rows={filtered}
         rowKey={(f) => f.name}
         loading={isLoading}
+        pagination={pagination}
         onRowClick={(f) => navigate(`/fleet-contract?name=${encodeURIComponent(f.name)}`)}
         mobileCard={(f) => (
           <>

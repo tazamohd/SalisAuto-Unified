@@ -21,25 +21,38 @@ import { registerBankRoutes } from './routes/bank'
 import { registerCollectionRoutes } from './routes/collections'
 import { registerCrmRoutes } from './routes/crm'
 import { registerEstimateRoutes } from './routes/estimates'
+import { registerExpenseRoutes } from './routes/expenses'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
 import { registerObdRoutes } from './routes/obd'
 import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
 import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
+import { registerFinanceStatementRoutes } from './routes/finance-statements'
+import { registerBudgetRoutes } from './routes/budgets'
+import { registerBiReportRoutes } from './routes/bi-reports'
 import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
 import { registerSubscriptionRoutes } from './routes/subscription'
+import { registerPortalRoutes } from './routes/portal'
+import { registerOrgDecisionsRoutes } from './routes/org-decisions'
+import { registerOrgAdminRoutes } from './routes/org-admin'
 import { registerSupportReportRoutes } from './routes/support-reports'
+import { registerComplianceReportRoutes } from './routes/compliance-reports'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
+import { registerMetrics } from './observability/plugin'
 import { registerInsuranceClaimRoutes } from './routes/insurance-claims'
+import { registerInsuranceCaseRoutes } from './routes/insurance-incidents'
 import { registerInspectionRoutes } from './routes/inspection'
 import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
+import { registerReorderRoutes } from './routes/reorder'
+import { registerProcurementReportRoutes } from './routes/procurement-reports'
+import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicApprovalRoutes } from './routes/public-approval'
@@ -52,27 +65,118 @@ import { registerDeliveryRoutes } from './routes/delivery'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
+// ── BLK-013 wave 2 · pack AD ──
+import { registerVinRoutes } from './routes/vin'
+import { registerTowingRoutes } from './routes/towing'
+import { registerVehicleHealthRoutes } from './routes/vehicle-health'
+import { registerEstimateVideoRoutes } from './routes/estimate-videos'
+import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
+import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
+/* ── BLK-013 pack P: settings ── */
+import { registerOrgSettingsRoutes } from './routes/org-settings'
+/* ── end pack P ── */
+/* ── BLK-013 pack Q: platform administration ── */
+import { registerPlatformRoutes } from './routes/platform'
+/* ── end pack Q ── */
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { registerPayablesRoutes } from './routes/payables'
+/* ── end pack S ── */
+/* ── BLK-013 pack T: time & attendance ── */
+import { registerTimeClockRoutes } from './routes/time-clock'
+import { registerTechnicianProfileRoutes } from './routes/technician-profile'
+/* ── end pack T ── */
+import { registerAiRoutes } from './routes/ai'
+import { AutomationEngine } from './ai/automation'
+import { loadAiConfig, type AiConfig } from './ai/config'
+import { anthropicModelClient, type ModelClient } from './ai/model-client'
+import type { AutomationEvent } from '@salis/contract'
 import { bearerToken, createVerifier } from './security/principal'
-import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
+/* ── end pack U ── */
+/* ── a6-defects/DEF-010 ── */
+import { registerPlatformReadAudit } from './audit/platform-reads'
+/* ── end ── */
+import { buildAuth, isPublicAuthPath, loadAuthConfig, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
-import { loadIntegrationConfig } from './integrations/config'
+import { loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
+import type { FatooraClient } from './zatca/fatoora'
+import { ZatcaService } from './zatca/service'
+import { registerZatcaRoutes } from './routes/zatca'
+import { debitReversalHandlers, registerDebitNoteRoutes, registerDebitReversalRoutes } from './routes/debit-notes'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
-import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
-import { createLocalMediaStore } from './storage/media'
+import {
+  createMessageLedger,
+  createSmsSender,
+  messagingTransportFor,
+  unifonicClient,
+  type MessagingTransport,
+} from './integrations/messaging'
+import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
+import { liveOtpTransport } from './integrations/otp-delivery'
+import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
+import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
+import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+import { mediaStoreFor, storageStatus } from './storage/media'
+import { pushTransportFor, type PushTransport } from './notify/push'
+import { registerPushRoutes } from './routes/push'
+import { createNotifier } from './notify/events'
+// ── BLK-013 wave 2 · pack AC ──
+import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
+// ── MVP-12 · Quality Control (F-045) ──
+import { registerQualityControlRoutes } from './routes/quality-control'
+import { visionScorerFor, type VisionScorer } from './integrations/vision'
 import {
   startApprovalReminderScheduler,
   type ApprovalReminderScheduler,
 } from './jobs/approval-link-reminders'
 import type { Database } from './db/client'
 import type { Env } from './env'
+// ── BLK-013 wave 2 · pack AH1 ──
+import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
+import { registerCustomerAppRoutes } from './routes/customer-app'
+import { registerBackupDrillRoutes } from './routes/backup-drills'
+import { registerDataImportRoutes } from './routes/data-import'
+// ── BLK-013 wave 2 · pack AG ──
+import { registerLoyaltyRoutes } from './routes/loyalty'
+import { registerReferralRoutes } from './routes/referrals'
+import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
+import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+import { registerChatRoutes } from './routes/chat'
+// ── BLK-013 wave 2 · pack AH2 ──
+import { createLocalDocumentStore } from './storage/documents'
+import { registerDocumentRoutes } from './routes/documents'
+import { registerDocumentTemplateRoutes } from './routes/document-templates'
+import { registerFranchiseRoutes } from './routes/franchise'
+import { registerWorkshopToolRoutes } from './routes/workshop-tools'
+/* ── BLK-013 pack R: call center ── */
+import { registerCallCenterRoutes } from './routes/call-center'
+/* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
  *
  *  The authentication routes are the other entry: `isPublicAuthPath` keeps that
  *  list beside the handlers it describes rather than duplicating it here, where
  *  the two copies would drift. Everything else — including `/auth/me` and the
- *  device list — is authenticated by default. */
-const PUBLIC_PATHS = new Set(['/health', '/ready', '/api/v1/public/leads'])
+ *  device list — is authenticated by default.
+ *
+ *  `/metrics` is listed but is not public: it authenticates itself against
+ *  `METRICS_TOKEN` (src/observability/plugin.ts) and answers the not-found
+ *  envelope to anyone without it — including when metrics are disabled — so
+ *  its existence is not disclosed. Without the entry the JWT hook would answer
+ *  401 first, which both confirms the endpoint and rejects the scraper's
+ *  non-JWT bearer. */
+const PUBLIC_PATHS = new Set([
+  '/health',
+  '/ready',
+  '/metrics',
+  '/api/v1/public/leads',
+  /* Provider webhooks. The provider has no access token; each handler
+   * authenticates the delivery by its signature over the raw body instead,
+   * and refuses before parsing when it does not verify. */
+  '/api/v1/webhooks/payments/moyasar',
+  '/api/v1/webhooks/messaging/unifonic',
+])
 
 /** Prefixes that are public whatever path follows.
  *
@@ -184,7 +288,55 @@ export interface AppDeps {
    *  otherwise it comes from `MESSAGING_TRANSPORT`, whose default refuses
    *  rather than pretending a campaign was dispatched. */
   messagingTransport?: MessagingTransport
+  /** Overrides the push transport. Only the test suite passes one; otherwise
+   *  it comes from `PUSH_TRANSPORT`, whose default writes the inbox row and
+   *  reports every push as skipped. */
+  pushTransport?: PushTransport
+  /** Overrides the integration environment (`integrations/config.ts`). Only
+   *  the test suite passes one, to switch ZATCA to the local Fatoora mock
+   *  without mutating `process.env` under other suites. */
+  integrationConfig?: IntegrationConfig
+  /** Overrides the Fatoora client. Only the test suite passes one. */
+  fatooraClient?: FatooraClient
+  /** Overrides the payment gateway. Only the test suite passes one; otherwise
+   *  it comes from `PAYMENT_GATEWAY`, whose default refuses with 503. */
+  paymentGateway?: PaymentGateway
+  /** Overrides the transactional email sender. Only the test suite passes
+   *  one; otherwise it comes from `EMAIL_TRANSPORT`, default refusing. */
+  emailSender?: EmailSender
+  // ── BLK-013 wave 2 · pack AH1 ──
+  /** Overrides the payment tokeniser. Only the test suite passes one;
+   *  otherwise it comes from `PAYMENT_TOKENISER_TRANSPORT`, whose default
+   *  refuses rather than pretending a card was saved. */
+  paymentTokeniser?: PaymentTokeniser
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Overrides the QC vision scorer. Only the test suite passes one; otherwise
+   *  it comes from `VISION_QC_TRANSPORT`, whose default refuses rather than
+   *  inventing a defect score (§40). */
+  visionScorer?: VisionScorer
+  /** Overrides the model provider. Only the test suite passes one (a scripted
+   *  mock); otherwise the client is built from `ANTHROPIC_API_KEY`, and with
+   *  no key every model call answers 503 (docs/AI_GOVERNANCE.md §3.5). */
+  modelClient?: ModelClient
+  /** Overrides the AI configuration read from the environment. */
+  aiConfig?: AiConfig
 }
+
+/** Successful writes that are automation events (AI3), and where the event's
+ *  subject id is found: the created row's `id`, or the route's `:id`. */
+const AUTOMATION_TRIGGERS: readonly {
+  method: string
+  url: string
+  event: AutomationEvent
+  subject: 'body' | 'param'
+}[] = [
+  { method: 'POST', url: '/api/v1/jobs', event: 'job.created', subject: 'body' },
+  { method: 'POST', url: '/api/v1/jobs/:id/transition', event: 'job.stage_changed', subject: 'param' },
+  { method: 'POST', url: '/api/v1/appointments', event: 'appointment.created', subject: 'body' },
+  { method: 'POST', url: '/api/v1/estimates', event: 'estimate.created', subject: 'body' },
+  { method: 'POST', url: '/api/v1/inventory/:id/movement', event: 'part.low_stock', subject: 'param' },
+  { method: 'POST', url: '/api/v1/inventory/:id/reservation', event: 'part.low_stock', subject: 'param' },
+]
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -192,15 +344,23 @@ declare module 'fastify' {
      *  test can use the same service the routes use rather than a second one
      *  built from different configuration. */
     auth: AuthModule
+    /** The automation engine, so a test or a graceful shutdown can `drain()`
+     *  the evaluations queued after responses. */
+    automation: AutomationEngine
   }
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: loggerOptions(deps.env.LOG_LEVEL),
-    /** Trust the proxy only for the client IP, which the rate limiter and the
-     *  audit log need. */
-    trustProxy: true,
+    /** Whose `X-Forwarded-For` to believe — `env.TRUST_PROXY`, false unless
+     *  configured. With false, `request.ip` is the socket peer, so a spoofed
+     *  header can neither mint a fresh rate-limit bucket per request nor forge
+     *  the IP the audit log and session rows record. A deployment behind a
+     *  reverse proxy MUST set it to the proxy's address(es)/CIDR(s) (a hop
+     *  count is refused at boot — see `env.ts`); otherwise every client shares the proxy's IP, and with it one
+     *  rate-limit bucket per organization. */
+    trustProxy: deps.env.TRUST_PROXY,
   })
 
   /** This process serves JSON and nothing else — no HTML, no static files, no
@@ -271,31 +431,102 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     audience: deps.env.JWT_AUDIENCE,
   })
 
-  const auth = buildAuth({ db: deps.db, env: deps.env, transport: deps.otpTransport })
-  app.decorate('auth', auth)
-
   /* The external-integration adapters. All default to refusing (§40): the OBD
-   * bridge, the OTP/estimate-signature SMS transport (`auth.transport`, above)
-   * and the campaign-dispatch messaging transport are EXTERNAL_DEPENDENCY, and
-   * a test overrides them with a mock rather than the app pretending they are
-   * live. */
-  const integrationConfig = loadIntegrationConfig()
+   * bridge, the OTP/estimate-signature transport (`auth.transport`, below),
+   * campaign messaging, email and the payment gateway are
+   * EXTERNAL_DEPENDENCY, live only with every credential present, and a test
+   * overrides them with a mock rather than the app pretending they are live. */
+  const integrationConfig = deps.integrationConfig ?? loadIntegrationConfig()
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
-  const messagingTransport = deps.messagingTransport ?? messagingTransportFor(integrationConfig)
-  const mediaStore = createLocalMediaStore(deps.env.MEDIA_STORAGE_DIR)
+  const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
+  const unifonic = integrationConfig.messagingConfigured ? unifonicClient(integrationConfig) : null
+  const messagingTransport =
+    deps.messagingTransport ??
+    messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
+  const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
+  const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
+  const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
+
+  /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
+   * Unifonic, email codes and recovery links by SMTP — each only when its own
+   * provider is configured. */
+  const liveTransport = liveOtpTransport({
+    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger) : null,
+    email: emailSender,
+    integration: integrationConfig,
+    auth: loadAuthConfig(),
+  })
+  const auth = buildAuth({ db: deps.db, env: deps.env, transport: deps.otpTransport, liveTransport })
+  app.decorate('auth', auth)
+  const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
+  const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
+  /* ZATCA Phase 2. Constructed in every deployment; with ZATCA_MODE=off (the
+   * default) it signs nothing and every onboarding route answers 503. */
+  const zatca = new ZatcaService(integrationConfig, deps.db, app.log, deps.fatooraClient)
+  app.addHook('onClose', async () => zatca.close())
 
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
     if (PUBLIC_PATHS.has(path)) return
     if (PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix))) return
-    if (isPublicAuthPath(path, API_PREFIX)) return
+    if (isPublicAuthPath(path, API_PREFIX)) {
+      /* Public, but a signed-in caller is still recognised: enrolling a second
+       * factor is public-listed so an unconfigured deployment can answer 503
+       * first, and then needs to know who is enrolling. A bad token here is
+       * simply no principal — never a failure of a public route. */
+      if (request.headers.authorization) {
+        request.principal = await verifier.verify(bearerToken(request.headers.authorization)).catch(() => undefined)
+      }
+      return
+    }
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
+  })
+
+  const aiConfig = deps.aiConfig ?? loadAiConfig()
+  const modelClient = deps.modelClient ?? anthropicModelClient(aiConfig.apiKey)
+  const automation = new AutomationEngine(deps.db, app.log)
+  app.decorate('automation', automation)
+  /* Evaluations queued after a response must finish before the pool closes,
+   * or they are lost without a run record and die on a closed connection. */
+  app.addHook('onClose', async () => {
+    await automation.drain()
   })
 
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)
+    /* AI3: a successful write that is an automation event is queued for
+     * evaluation after this response. Never awaited, never able to fail it. */
+    if (reply.statusCode >= 200 && reply.statusCode < 300 && request.principal) {
+      const trigger = AUTOMATION_TRIGGERS.find(
+        (t) => t.method === request.method && t.url === request.routeOptions.url,
+      )
+      if (trigger) {
+        let subjectId: string | undefined
+        if (trigger.subject === 'param') {
+          subjectId = (request.params as { id?: string } | undefined)?.id
+        } else if (typeof payload === 'string') {
+          try {
+            /* Presented rows carry the ULID as `_id`; `id` is often the
+             * human code (`EST-0001`). */
+            const body = JSON.parse(payload) as { _id?: string; id?: string }
+            subjectId = body._id ?? body.id
+          } catch {
+            subjectId = undefined
+          }
+        }
+        if (subjectId) automation.emit(request.principal, trigger.event, subjectId)
+      }
+    }
     return payload
   })
+
+  /* ── a6-defects/DEF-010 ── */
+  /* A superadmin's reads through tenant endpoints are recorded in the audit
+   * log of each organization whose rows they returned. Here, on the root
+   * instance and before the API context is registered, so every route
+   * inherits it. */
+  registerPlatformReadAudit(app, deps.db)
+  /* ── end ── */
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof ApiError) {
@@ -358,6 +589,61 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         },
       })
     }
+    /* ── BLK-013 pack U: staff scheduling & reviews ── */
+    /* 23P01 exclusion_violation. The first exclusion constraint in the schema is
+     * `staff_schedules_no_overlap` (drizzle/0040): the database's guarantee that
+     * one employee's shifts never overlap, across branches the writer's own
+     * check cannot see. It is a clash with an existing row, so 409 like a
+     * unique violation, not a 500. */
+    if (driverCode === '23P01') {
+      const name = driver?.constraint_name ?? driver?.constraint ?? ''
+      reply.code(409)
+      return reply.send({
+        error: {
+          code: 'conflict',
+          message:
+            name === 'staff_schedules_no_overlap'
+              ? 'That shift overlaps another shift for the same employee.'
+              : 'That conflicts with an existing record.',
+          ...(name === 'staff_schedules_no_overlap' ? { field: 'startMinute' } : {}),
+          requestId: request.id,
+        },
+      })
+    }
+    /* 23514 check_violation, for two named constraints only. Linking an employee to a
+     * login re-copies it onto their open reviews (the
+     * `employees_user_link_to_reviews` trigger, drizzle/0040); when that login
+     * is the reviewer of one of them, `performance_reviews_no_self_review`
+     * refuses the copy and with it the link. That is a rule the caller can act
+     * on, so 422 — every other CHECK falls through to the 500 it was before. */
+    if (driverCode === '23514') {
+      const name = driver?.constraint_name ?? driver?.constraint ?? ''
+      if (name === 'performance_reviews_no_self_review') {
+        reply.code(422)
+        return reply.send({
+          error: {
+            code: 'rule_violated',
+            message: 'That login is the reviewer of an open review of this employee, and nobody reviews themselves.',
+            field: 'userId',
+            requestId: request.id,
+          },
+        })
+      }
+      /* `employees_no_self_link` (drizzle/0040): the caller's own login is the
+       * old or the new value of the link. Someone else moves it. */
+      if (name === 'employees_no_self_link') {
+        reply.code(422)
+        return reply.send({
+          error: {
+            code: 'rule_violated',
+            message: 'You cannot link or unlink the employee record tied to your own login; another HR officer or the owner does that.',
+            field: 'userId',
+            requestId: request.id,
+          },
+        })
+      }
+    }
+    /* ── end pack U ── */
     /* F-018: Fastify itself raises 4xx errors — an empty or malformed JSON
      * body, an oversized payload, an unsupported media type, the rate
      * limiter's 429. Only 429 used to be honoured; everything else fell
@@ -402,25 +688,45 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   })
 
   registerHealthRoutes(app, { db: deps.db })
+  /* Before the prefixed API registration below: the metrics `onResponse` hook
+   * lives on the root instance, and the child context only inherits root hooks
+   * that exist when it is registered. METRICS_TOKEN is read from process.env
+   * (loadEnv has already folded server/.env into it); it belongs in env.ts's
+   * schema eventually. */
+  registerMetrics(app, { token: process.env.METRICS_TOKEN, production: deps.env.NODE_ENV === 'production' })
   await app.register(
     async (api) => {
       registerAuth(api, auth)
       registerCollectionRoutes(api, { db: deps.db })
-      registerInvoiceRoutes(api, { db: deps.db })
+      /* A credit note is issued and refunded at one URL whichever document it
+       * corrects; one that reverses a debit note is served by the debit-note
+       * router's handlers. */
+      registerInvoiceRoutes(api, { db: deps.db, notifier, zatca, debitReversal: debitReversalHandlers({ db: deps.db, zatca }) })
+      registerZatcaRoutes(api, { db: deps.db, zatca })
+      registerDebitNoteRoutes(api, { db: deps.db, zatca })
+      registerDebitReversalRoutes(api, { db: deps.db, zatca })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
+      registerFinanceStatementRoutes(api, { db: deps.db })
+      registerBudgetRoutes(api, { db: deps.db })
+      registerBiReportRoutes(api, { db: deps.db })
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })
       registerAiReportRoutes(api, { db: deps.db })
       registerSupportReportRoutes(api, { db: deps.db })
+      registerComplianceReportRoutes(api, { db: deps.db })
       registerOrganizationRoutes(api, { db: deps.db, env: deps.env })
       registerSecurityRoutes(api, { db: deps.db, authConfig: auth.config })
       registerSubscriptionRoutes(api, { db: deps.db })
+      registerOrgDecisionsRoutes(api, { db: deps.db })
+      /* Administration (BLK-013 wave 2, pack AH). */
+      registerOrgAdminRoutes(api, { db: deps.db, env: deps.env })
+      registerPortalRoutes(api, { db: deps.db })
       registerEstimateRoutes(api, { db: deps.db })
       registerApprovalLinkRoutes(api, {
         db: deps.db,
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
       })
-      registerWorkshopRoutes(api, { db: deps.db })
+      registerWorkshopRoutes(api, { db: deps.db, notifier })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       registerCannedJobRoutes(api, { db: deps.db })
@@ -430,20 +736,108 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
-      registerObdRoutes(api, { db: deps.db, bridge: obdBridge, messaging: messagingTransport, config: integrationConfig })
-      registerEstimateOtpRoutes(api, { db: deps.db })
-      registerInventoryRoutes(api, { db: deps.db })
+      registerObdRoutes(api, {
+        db: deps.db,
+        bridge: obdBridge,
+        messaging: messagingTransport,
+        push: pushTransport,
+        config: integrationConfig,
+        extraStatuses: () => [
+          paymentsStatus(integrationConfig, paymentGateway),
+          emailStatus(integrationConfig, emailSender),
+          storageStatus(integrationConfig, mediaStore),
+        ],
+      })
+      registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+      const messagingDeps = { db: deps.db, config: integrationConfig, ledger: messageLedger, email: emailSender }
+      registerMessagingRoutes(api, messagingDeps)
+      /* Webhooks in their own encapsulated scope: the raw-body parser they
+       * need for signature checks must not replace the JSON parser anywhere
+       * else. */
+      await api.register(async (hooks) => {
+        captureRawBody(hooks)
+        registerPaymentWebhooks(hooks, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+        registerMessagingWebhooks(hooks, messagingDeps)
+      })
+      registerEstimateOtpRoutes(api, { db: deps.db, notifier })
+      registerInventoryRoutes(api, { db: deps.db, notifier })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })
       registerInsuranceClaimRoutes(api, { db: deps.db })
+      /* ── NS7 insurance cases ── */
+      registerInsuranceCaseRoutes(api, { db: deps.db })
+      /* ── end NS7 ── */
       registerPayrollRoutes(api, { db: deps.db })
+      registerExpenseRoutes(api, { db: deps.db })
       registerLeaveRoutes(api, { db: deps.db })
       registerProcurementRoutes(api, { db: deps.db })
       registerPartsNetworkRoutes(api, { db: deps.db })
+      registerReorderRoutes(api, { db: deps.db })
+      registerProcurementReportRoutes(api, { db: deps.db })
+      registerPredictiveRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
+      registerPushRoutes(api, { db: deps.db, push: pushTransport })
+      registerAiRoutes(api, { db: deps.db, config: aiConfig, model: modelClient, automation, root: app })
       registerProductReportRoutes(api, { db: deps.db })
+      /* ── BLK-013 pack S: accounts payable & refunds ── */
+      registerPayablesRoutes(api, { db: deps.db })
+      /* ── end pack S ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      // ── BLK-013 wave 2 · pack AH1 ──
+      registerCustomerAppRoutes(api, {
+        db: deps.db,
+        tokeniser: deps.paymentTokeniser ?? paymentTokeniserFor(integrationConfig),
+        config: integrationConfig,
+      })
+      registerBackupDrillRoutes(api, { db: deps.db })
+      registerDataImportRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AG ──
+      registerLoyaltyRoutes(api, { db: deps.db })
+      registerReferralRoutes(api, { db: deps.db })
+      registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      registerChatRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AD ──
+      registerVinRoutes(api, { db: deps.db })
+      registerTowingRoutes(api, { db: deps.db })
+      registerVehicleHealthRoutes(api, { db: deps.db })
+      registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
+      registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
+      registerOemSubscriptionRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AH2 ──
+      registerDocumentTemplateRoutes(api)
+      registerDocumentRoutes(api, {
+        db: deps.db,
+        documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
+      })
+      registerFranchiseRoutes(api, { db: deps.db })
+      registerWorkshopToolRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AC ──
+      registerWorkshopOpsRoutes(api, {
+        db: deps.db,
+        mediaStore,
+        vision: deps.visionScorer ?? visionScorerFor(integrationConfig),
+        config: integrationConfig,
+      })
+      // ── MVP-12 · Quality Control (F-045) ──
+      registerQualityControlRoutes(api, { db: deps.db })
+      /* ── BLK-013 pack P: settings ── */
+      registerOrgSettingsRoutes(api, { db: deps.db })
+      /* ── end pack P ── */
+      /* ── BLK-013 pack Q: platform administration ── */
+      registerPlatformRoutes(api, { db: deps.db })
+      /* ── end pack Q ── */
+      /* ── BLK-013 pack R: call center ── */
+      registerCallCenterRoutes(api, { db: deps.db })
+      /* ── end pack R ── */
+      /* ── BLK-013 pack T: time & attendance ── */
+      registerTimeClockRoutes(api, { db: deps.db })
+      registerTechnicianProfileRoutes(api, { db: deps.db })
+      /* ── end pack T ── */
+      /* ── BLK-013 pack U: staff scheduling & reviews ── */
+      registerPerformanceReviewRoutes(api, { db: deps.db })
+      /* ── end pack U ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
@@ -460,6 +854,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       db: deps.db,
       transport: auth.transport,
       log: app.log,
+      publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
     })
     app.addHook('onClose', async () => {
       reminders.stop()

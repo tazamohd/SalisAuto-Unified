@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-05",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -56,16 +56,20 @@
     "portalcustomer",
     "portalsupplier",
     "portalprocure",
-    "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
-    ",\r\n  ",
-    ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
-    ",\r\n  ",
-    ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
+    "insurance",
+    "ai",
+    "aiadmin",
+    "admin",
     "departments",
     "settings",
     "superadmin",
     "audit",
-    "network"
+    "network",
+    "compliance",
+    "quality",
+    "safety",
+    "timeclock",
+    "performance"
   ],
   "dataScopes": [
     "platform",
@@ -304,11 +308,11 @@
     }
   ],
   "totals": {
-    "modules": 33,
+    "modules": 37,
     "roles": 15,
-    "cells": 495,
-    "granted": 216,
-    "denied": 279
+    "cells": 555,
+    "granted": 258,
+    "denied": 297
   },
   "matrix": {
     "dashboard": {
@@ -410,7 +414,7 @@
       "callcenter": "v",
       "procurement": "",
       "supplier": "",
-      "customer": "v",
+      "customer": "vc",
       "test": "vcedax"
     },
     "inventory": {
@@ -665,7 +669,7 @@
       "callcenter": "v",
       "procurement": "",
       "supplier": "",
-      "customer": "vx",
+      "customer": "vcex",
       "test": "vcedax"
     },
     "portalsupplier": {
@@ -698,6 +702,74 @@
       "frontdesk": "",
       "callcenter": "",
       "procurement": "vx",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "insurance": {
+      "owner": "vax",
+      "superadmin": "v",
+      "manager": "vx",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "vcedax",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "ai": {
+      "owner": "vcedax",
+      "superadmin": "vcedax",
+      "manager": "vce",
+      "advisor": "v",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "v",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "aiadmin": {
+      "owner": "vcedax",
+      "superadmin": "vcedax",
+      "manager": "",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "admin": {
+      "owner": "vcedax",
+      "superadmin": "vcedax",
+      "manager": "v",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
       "supplier": "",
       "customer": "",
       "test": "vcedax"
@@ -784,6 +856,91 @@
       "callcenter": "",
       "procurement": "vcedax",
       "supplier": "vce",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "compliance": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "vce",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "quality": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "vce",
+      "advisor": "",
+      "technician": "",
+      "qc": "vce",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "safety": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "vce",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "v",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "timeclock": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "vcex",
+      "advisor": "",
+      "technician": "vc",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "vex",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "performance": {
+      "owner": "vcedax",
+      "superadmin": "",
+      "manager": "vce",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "vcedax",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
       "customer": "",
       "test": "vcedax"
     }
@@ -1665,9 +1822,10 @@
     {
       "module": "vehicles",
       "role": "customer",
-      "grant": "v",
+      "grant": "vc",
       "actions": [
-        "view"
+        "view",
+        "create"
       ],
       "denied": false
     },
@@ -3687,9 +3845,11 @@
     {
       "module": "portalcustomer",
       "role": "customer",
-      "grant": "vx",
+      "grant": "vcex",
       "actions": [
         "view",
+        "create",
+        "edit",
         "export"
       ],
       "denied": false
@@ -3959,529 +4119,520 @@
       "denied": false
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "owner",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "vax",
+      "actions": [
+        "view",
+        "approve",
+        "export"
+      ],
+      "denied": false
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "superadmin",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "manager",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "vx",
+      "actions": [
+        "view",
+        "export"
+      ],
+      "denied": false
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "advisor",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "technician",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "qc",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "parts",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "accountant",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "hr",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "frontdesk",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "callcenter",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "procurement",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "supplier",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "customer",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+      "module": "insurance",
       "role": "test",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
     },
     {
-      "module": ",\r\n  ",
+      "module": "ai",
       "role": "owner",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
     },
     {
-      "module": ",\r\n  ",
+      "module": "ai",
       "role": "superadmin",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "ai",
+      "role": "manager",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "ai",
+      "role": "advisor",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "ai",
+      "role": "technician",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "ai",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
+      "role": "accountant",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "ai",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "ai",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "aiadmin",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "aiadmin",
+      "role": "superadmin",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "aiadmin",
       "role": "manager",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "advisor",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "technician",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "qc",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "parts",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "accountant",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "hr",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "frontdesk",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "callcenter",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "procurement",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "supplier",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "customer",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  ",
+      "module": "aiadmin",
       "role": "test",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "owner",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "superadmin",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "manager",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "advisor",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "technician",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "qc",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "parts",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "accountant",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "hr",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "frontdesk",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "callcenter",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "procurement",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "supplier",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "customer",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+      "module": "admin",
       "role": "test",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "owner",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "superadmin",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "manager",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "advisor",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "technician",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "qc",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "parts",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "accountant",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "hr",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "frontdesk",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "callcenter",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "procurement",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "supplier",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "customer",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  ",
-      "role": "test",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "owner",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "superadmin",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "manager",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "advisor",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "technician",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "qc",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "parts",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "accountant",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "hr",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "frontdesk",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "callcenter",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "procurement",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "supplier",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "customer",
-      "grant": "",
-      "actions": [],
-      "denied": true
-    },
-    {
-      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
-      "role": "test",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
     },
     {
       "module": "departments",
@@ -5126,6 +5277,650 @@
     },
     {
       "module": "network",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "compliance",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "compliance",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "compliance",
+      "role": "manager",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "compliance",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "quality",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "quality",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "quality",
+      "role": "manager",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "quality",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "qc",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "quality",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "safety",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "safety",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "safety",
+      "role": "manager",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "safety",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "hr",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "safety",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "manager",
+      "grant": "vcex",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "technician",
+      "grant": "vc",
+      "actions": [
+        "view",
+        "create"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "hr",
+      "grant": "vex",
+      "actions": [
+        "view",
+        "edit",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "performance",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "performance",
+      "role": "superadmin",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "manager",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "performance",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "hr",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "performance",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
       "role": "test",
       "grant": "vcedax",
       "actions": [

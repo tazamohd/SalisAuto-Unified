@@ -13,15 +13,28 @@
  *  `isPublicAuthPath` is exported for `app.ts`, so the list of paths that skip
  *  authentication is written once, next to the handlers it describes, instead
  *  of drifting apart in two files.
+ *
+ *  **Refresh-token transport** (`AUTH_REFRESH_TRANSPORT`). In `body` mode (the
+ *  default) every endpoint that issues a pair — login, register, refresh and
+ *  switch-role — returns `refreshToken` in the JSON, exactly as it always has.
+ *  In `cookie` mode the same four set it as an httpOnly, SameSite=Strict cookie
+ *  (`cookies.ts`) and the JSON stops carrying it; refresh and logout read it
+ *  from the cookie. CSRF in cookie mode is two layers: SameSite=Strict, and
+ *  `x-salis-csrf: 1` required on refresh and logout — a custom header forces a
+ *  CORS preflight, which only an origin in `CORS_ORIGINS` passes. `sendTokens`
+ *  is the one place the two shapes are decided, so no issuing endpoint can
+ *  forget the cookie.
  */
 import { z } from 'zod'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   PERMS,
   ROLE_META,
+  organizationKind,
   publicCustomerRegister,
   publicCustomerResend,
   publicCustomerVerify,
+  publicGarageQuery,
   type ModuleId,
 } from '@salis/contract'
 import { badRequest } from '../http/errors'
@@ -30,6 +43,15 @@ import { GRANT_ACTIONS, describeAction } from '../security/actions'
 import { ceilingHalalas } from '../security/approvals'
 import { requirePermission } from '../security/permissions'
 import type { AuthConfig } from './config'
+import {
+  REFRESH_COOKIE,
+  REFRESH_CSRF_HEADER,
+  REFRESH_CSRF_VALUE,
+  clearRefreshCookie,
+  readCookie,
+  refreshCookie,
+  secureFor,
+} from './cookies'
 import { ProviderNotConfigured, providerStatus, type Providers } from './providers'
 import { ResendTooSoon, TransportUnavailable } from './otp'
 import {
@@ -41,7 +63,9 @@ import {
   StaffCreationRefused,
   STAFF_ROLES,
   type AuthService,
+  type AuthenticatedUser,
   type RequestFacts,
+  type TokenPair,
 } from './service'
 
 const PUBLIC_AUTH_PATHS = [
@@ -57,6 +81,7 @@ const PUBLIC_AUTH_PATHS = [
   '/auth/2fa/verify',
   '/auth/biometric/enrol',
   '/auth/biometric/challenge',
+  '/auth/biometric/verify',
   '/auth/sso/start',
   '/auth/sso/callback',
   '/auth/providers',
@@ -68,6 +93,9 @@ const PUBLIC_AUTH_PATHS = [
   '/public/customers/register',
   '/public/customers/verify-otp',
   '/public/customers/resend-otp',
+  /* The garage directory a visitor registers from — read-only, and the only
+   * public read; `service.listGarages` says what it exposes. */
+  '/public/garages',
 ] as const
 
 /* `/auth/invite/:token` (preview) and `/auth/invite/:token/accept` are public
@@ -105,11 +133,19 @@ const registerBody = z.object({
    * column for it, so it is not stored as though it were one. */
   phone: z.string().trim().min(3).max(40).optional(),
   organizationName: z.string().trim().min(1).max(200).optional(),
+  /** What the registrant is registering: a garage unless they say otherwise.
+   *  Not a role — every kind's first user is the `owner` of its own tenant. */
+  organizationKind: organizationKind.optional(),
 })
 
 const switchRoleBody = z.object({ role: z.string().trim().min(1).max(32) })
 
 const refreshBody = z.object({ refreshToken: z.string().min(10).max(4096) })
+/** Cookie mode: the token is the cookie. A body token is still accepted once,
+ *  as the migration path for a client that switched over holding a token in
+ *  `localStorage` — the response moves it into the cookie and never returns it
+ *  in the body again. */
+const refreshBodyOptional = z.object({ refreshToken: z.string().min(10).max(4096).optional() })
 const forgotBody = z.object({ email: z.string().trim().min(3).max(254) })
 const resetBody = z.object({
   token: z.string().min(10).max(512),
@@ -118,11 +154,15 @@ const resetBody = z.object({
 const requestOtpBody = z.object({
   channel: z.enum(['email', 'sms']),
   destination: z.string().trim().min(3).max(254),
+  locale: z.enum(['ar', 'en']).optional(),
 })
 const verifyOtpBody = z.object({
   destination: z.string().trim().min(3).max(254),
   otp: z.string().trim().regex(/^\d{6}$/, 'A one-time code is six digits.'),
 })
+/** Re-authentication for account deletion: the password, and nothing that
+ *  could be replayed from a request log to mean anything else. */
+const deleteAccountBody = z.object({ password: z.string().min(1).max(200) })
 const revokeAllBody = z.object({ keepCurrent: z.boolean().optional(), sessionId: z.string().optional() })
 
 const updateProfileBody = z.object({
@@ -145,7 +185,7 @@ const inviteAcceptBody = z.object({
   password: z.string().min(1).max(200),
 })
 
-function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
+export function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
   const parsed = schema.safeParse(body ?? {})
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
@@ -154,7 +194,7 @@ function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
   return parsed.data
 }
 
-function facts(request: FastifyRequest): RequestFacts {
+export function facts(request: FastifyRequest): RequestFacts {
   const meta = metaOf(request)
   return { ip: meta.ip, userAgent: meta.userAgent, requestId: meta.requestId }
 }
@@ -165,7 +205,7 @@ function facts(request: FastifyRequest): RequestFacts {
  *  and would work, the dependency behind it does not. The body keeps the
  *  `{error:{code,message}}` envelope every other route uses so a client parses
  *  it the same way. */
-function unavailable(reply: FastifyReply, request: FastifyRequest, message: string) {
+export function unavailable(reply: FastifyReply, request: FastifyRequest, message: string) {
   request.log.warn({ path: request.url }, message)
   return reply.code(503).send({
     error: {
@@ -180,10 +220,79 @@ export interface AuthRouteDeps {
   service: AuthService
   config: AuthConfig
   providers: Providers
+  /** `NODE_ENV === 'production'`: the refresh cookie is then `Secure` even on
+   *  a loopback host. */
+  production: boolean
 }
 
 export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): void {
-  const { service, config, providers } = deps
+  const { service, config, providers, production } = deps
+  const cookieMode = config.AUTH_REFRESH_TRANSPORT === 'cookie'
+  const cookiePath = config.AUTH_REFRESH_COOKIE_PATH
+
+  function setRefreshCookie(request: FastifyRequest, reply: FastifyReply, token: string) {
+    reply.header(
+      'set-cookie',
+      refreshCookie({
+        value: token,
+        maxAgeSeconds: config.refreshTokenTtlSeconds,
+        path: cookiePath,
+        secure: secureFor(request, production),
+      }),
+    )
+  }
+
+  function clearCookie(request: FastifyRequest, reply: FastifyReply) {
+    reply.header('set-cookie', clearRefreshCookie({ path: cookiePath, secure: secureFor(request, production) }))
+  }
+
+  /** The one responder for every endpoint that issues a token pair. Body mode
+   *  is byte-for-byte the shape these endpoints always returned; cookie mode
+   *  moves `refreshToken` into the cookie and leaves it out of the JSON. */
+  function sendTokens(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    status: number,
+    tokens: TokenPair,
+    user: AuthenticatedUser,
+    extra: Record<string, unknown> = {},
+  ) {
+    if (cookieMode) {
+      setRefreshCookie(request, reply, tokens.refreshToken)
+      return reply.code(status).send({
+        accessToken: tokens.accessToken,
+        expiresIn: tokens.expiresIn,
+        tokenType: tokens.tokenType,
+        user: presentUser(user),
+        ...extra,
+      })
+    }
+    return reply.code(status).send({
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      expiresIn: tokens.expiresIn,
+      tokenType: tokens.tokenType,
+      user: presentUser(user),
+      ...extra,
+    })
+  }
+
+  /** Cookie mode's refresh and logout: the CSRF header, then the token from
+   *  the cookie or (once, for migration) the body. Returns null after sending
+   *  the 403 when the header is missing. */
+  function cookieModeToken(
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): { token: string | undefined } | null {
+    if (request.headers[REFRESH_CSRF_HEADER] !== REFRESH_CSRF_VALUE) {
+      void reply.code(403).send({
+        error: { code: 'forbidden', message: 'Missing CSRF header.', requestId: request.id },
+      })
+      return null
+    }
+    const body = parse(refreshBodyOptional, request.body)
+    return { token: readCookie(request.headers.cookie, REFRESH_COOKIE) ?? body.refreshToken }
+  }
 
   /* Sign-in and one-time-code endpoints get their own budget. The global
    * limiter keys on `orgId:ip`, and on these routes there is no `orgId` yet —
@@ -200,14 +309,14 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/auth/login', veryStrictLimit, async (request, reply) => {
     const body = parse(loginBody, request.body)
     try {
-      const { tokens, user } = await service.login(body, facts(request))
-      return reply.code(200).send({
-        accessToken: tokens.accessToken,
-        refreshToken: tokens.refreshToken,
-        expiresIn: tokens.expiresIn,
-        tokenType: tokens.tokenType,
-        user: presentUser(user),
-      })
+      const result = await service.login(body, facts(request))
+      if ('mfaRequired' in result) {
+        /* 200 with no tokens: the password was right, the sign-in is not
+         * finished. The client shows the code prompt and posts the ticket to
+         * `/auth/2fa/verify`. */
+        return reply.code(200).send(result)
+      }
+      return sendTokens(request, reply, 200, result.tokens, result.user)
     } catch (error) {
       return authFailureReply(reply, request, error)
     }
@@ -216,14 +325,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/auth/register', veryStrictLimit, async (request, reply) => {
     const body = parse(registerBody, request.body)
     try {
-      const { tokens, user } = await service.register(body, facts(request))
-      return reply.code(201).send({
-        accessToken: tokens.accessToken,
-        refreshToken: tokens.refreshToken,
-        expiresIn: tokens.expiresIn,
-        tokenType: tokens.tokenType,
-        user: presentUser(user),
-      })
+      const { tokens, user, organizationKind } = await service.register(body, facts(request))
+      /* The kind rides along so the client can land the new owner on the
+       * screen their kind of business exists for, without a second request. */
+      return sendTokens(request, reply, 201, tokens, user, { organizationKind })
     } catch (error) {
       if (error instanceof RegistrationRefused) {
         /* 409 for a taken address, 400 for a password the policy refuses: the
@@ -243,26 +348,47 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   })
 
   app.post('/auth/refresh', strictLimit, async (request, reply) => {
-    const body = parse(refreshBody, request.body)
-    try {
-      const { tokens, user } = await service.refresh(body.refreshToken, facts(request))
-      return reply.code(200).send({
-        accessToken: tokens.accessToken,
-        refreshToken: tokens.refreshToken,
-        expiresIn: tokens.expiresIn,
-        tokenType: tokens.tokenType,
-        user: presentUser(user),
+    if (!cookieMode) {
+      const body = parse(refreshBody, request.body)
+      try {
+        const { tokens, user } = await service.refresh(body.refreshToken, facts(request))
+        return sendTokens(request, reply, 200, tokens, user)
+      } catch (error) {
+        return authFailureReply(reply, request, error)
+      }
+    }
+
+    const presented = cookieModeToken(request, reply)
+    if (!presented) return reply
+    if (!presented.token) {
+      clearCookie(request, reply)
+      return reply.code(401).send({
+        error: { code: 'unauthenticated', message: 'No session to refresh. Sign in again.', requestId: request.id },
       })
+    }
+    try {
+      const { tokens, user } = await service.refresh(presented.token, facts(request))
+      return sendTokens(request, reply, 200, tokens, user)
     } catch (error) {
+      /* A dead credential should not keep riding along on every auth call. */
+      if (error instanceof AuthFailure) clearCookie(request, reply)
       return authFailureReply(reply, request, error)
     }
   })
 
   app.post('/auth/logout', strictLimit, async (request, reply) => {
-    const body = parse(refreshBody, request.body)
-    await service.logout(body.refreshToken, facts(request))
-    /* Always 204. Whether the token was already invalid is not the caller's
-     * business and is an oracle if reported. */
+    if (!cookieMode) {
+      const body = parse(refreshBody, request.body)
+      await service.logout(body.refreshToken, facts(request))
+      /* Always 204. Whether the token was already invalid is not the caller's
+       * business and is an oracle if reported. */
+      return reply.code(204).send()
+    }
+    const presented = cookieModeToken(request, reply)
+    if (!presented) return reply
+    if (presented.token) await service.logout(presented.token, facts(request))
+    /* Always cleared and always 204, for the same reason as body mode. */
+    clearCookie(request, reply)
     return reply.code(204).send()
   })
 
@@ -372,7 +498,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
    * in this file, not `routes/public.ts`, because they need the auth service,
    * the OTP transport and the rate limiters that are already here — and
    * because everything that opens a session or issues a credential belongs in
-   * `src/auth/**`, which is the boundary `tests/isolation-plane.test.ts`
+   * `src/auth/**`, which is the boundary `tests/isolation.test.ts ('the authentication plane does not widen anything')`
    * enforces.
    *
    * The security posture is `routes/public.ts`'s, with one deliberate
@@ -417,6 +543,20 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       return authFailureReply(reply, request, error)
     }
   })
+
+  /* The directory a visitor registers from. Read-only, no principal, and
+   * answers only the shop front (see `service.listGarages`). Rate-limited
+   * like the other public routes — a directory is browsed, not hammered — but
+   * more generously than a credential endpoint, since a map pans. */
+  app.get(
+    '/public/garages',
+    { config: { rateLimit: { max: config.LOGIN_RATE_LIMIT_PER_MINUTE * 6, timeWindow: '1 minute' } } },
+    async (request) => {
+      const query = parse(publicGarageQuery, request.query)
+      const garages = await service.listGarages(query)
+      return { garages }
+    },
+  )
 
   app.post('/public/customers/verify-otp', veryStrictLimit, async (request, reply) => {
     const body = parse(publicCustomerVerify, request.body)
@@ -474,40 +614,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     }
 
   app.post(
-    '/auth/sso/start',
-    refuse(() => providers.sso.start({ orgSlug: '', redirectUri: '' })),
-  )
-  app.post(
-    '/auth/sso/callback',
-    refuse(() => providers.sso.callback({ code: '', state: '' })),
-  )
-  app.post(
-    '/auth/biometric/enrol',
-    refuse(() => providers.webauthn.enrolOptions({ userId: '', userName: '' })),
-  )
-  app.post(
-    '/auth/biometric/challenge',
-    refuse(() => providers.webauthn.challengeOptions({ userId: '' })),
-  )
-  app.post(
     '/auth/social/:provider',
     refuse(() => providers.social.exchange({ provider: '', idToken: '' })),
   )
-  app.post('/auth/2fa/enrol', async (request, reply) =>
-    unavailable(
-      reply,
-      request,
-      'TOTP enrolment has no adapter in this build: the user record carries no enrolment store. ' +
-        'No secret was generated.',
-    ),
-  )
-  app.post('/auth/2fa/verify', async (request, reply) =>
-    unavailable(
-      reply,
-      request,
-      'TOTP verification has no adapter in this build: nothing has been enrolled, so nothing can be verified.',
-    ),
-  )
+  /* SSO, WebAuthn and TOTP are registered by `factor-routes.ts`. */
 
   /* ------------------------------------------------------- authenticated */
 
@@ -555,19 +665,34 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     return { ok: true }
   })
 
+  /** Deletes the caller's own account. Like `change-password`, every session
+   *  dies on success, this one included, so the client signs itself out
+   *  after a 200. 409 for the last owner of an organization — a state the
+   *  caller can fix — rather than 403, which would read as "not allowed". */
+  app.post('/auth/delete-account', veryStrictLimit, async (request, reply) => {
+    const principal = principalOf(request)
+    const body = parse(deleteAccountBody, request.body)
+    const result = await service.deleteAccount(principal, { password: body.password }, facts(request))
+    if (!result.ok) {
+      const status = result.code === 'last_owner' ? 409 : result.code === 'gone' ? 404 : 400
+      return reply.code(status).send({
+        error: {
+          code: result.code === 'last_owner' ? 'conflict' : result.code === 'gone' ? 'not_found' : 'invalid_credentials',
+          message: result.reason,
+          field: result.code === 'invalid_credentials' ? 'password' : undefined,
+          requestId: request.id,
+        },
+      })
+    }
+    return { deleted: true, sessionsRevoked: result.sessionsRevoked, devicesRemoved: result.devicesRemoved }
+  })
+
   app.post('/auth/switch-role', async (request, reply) => {
     const principal = principalOf(request)
     const body = parse(switchRoleBody, request.body)
     try {
       const { tokens, user } = await service.switchRole(principal, body.role, facts(request))
-      return reply.code(200).send({
-        accessToken: tokens.accessToken,
-        refreshToken: tokens.refreshToken,
-        expiresIn: tokens.expiresIn,
-        tokenType: tokens.tokenType,
-        user: presentUser(user),
-        entitlements: entitlementsFor(user.role),
-      })
+      return sendTokens(request, reply, 200, tokens, user, { entitlements: entitlementsFor(user.role) })
     } catch (error) {
       if (error instanceof RoleSwitchRefused) {
         return reply.code(403).send({
@@ -692,7 +817,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   })
 }
 
-function presentUser(user: {
+export function presentUser(user: {
   id: string
   email: string
   name: string
@@ -745,7 +870,7 @@ function entitlementsFor(role: string) {
   }
 }
 
-function authFailureReply(reply: FastifyReply, request: FastifyRequest, error: unknown) {
+export function authFailureReply(reply: FastifyReply, request: FastifyRequest, error: unknown) {
   if (error instanceof LockedOut) {
     reply.header('retry-after', String(error.retryAfterSeconds))
     return reply.code(429).send({

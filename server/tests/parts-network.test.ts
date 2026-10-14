@@ -25,6 +25,9 @@ import type { RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
+import { eq } from 'drizzle-orm'
+import { withAuthPlane } from '../src/auth/context'
+import { users } from '../src/db/schema'
 import { resetDatabase, SEED } from './harness'
 
 let handle: DbHandle
@@ -69,7 +72,20 @@ function req(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, bearer: s
 const PROCUREMENT = '01JPNETPROCURE00000000001X'
 const PARTS = '01JPNETPARTS0000000000001X'
 const TECH = '01JPNETTECH00000000000001X'
+/** A supplier-role token for a user id no `users` row carries. Since 0032 a
+ *  supplier is narrowed to the supplier its login *is* (`users.supplier_id`,
+ *  `r_external`), so this principal is the unlinked, fail-closed case. */
 const SUPPLIER = '01JPNETSUPPLIER000000001X1'
+
+/** The seeded supplier login (supplier@aljazira.sa), linked to Al Jazira Auto
+ *  Parts, which is also network member NWM-0001. */
+async function linkedSupplierId(): Promise<string> {
+  const [row] = await withAuthPlane(handle.db, (tx) =>
+    tx.select({ id: users.id }).from(users).where(eq(users.email, 'supplier@aljazira.sa')).limit(1),
+  )
+  if (!row) throw new Error('the seed carries no supplier login')
+  return row.id
+}
 const NEIGHBOUR = '01JPNETNEIGHBOUR00000001X1'
 
 /** The procurement role holds `network: vcedax` — the widest set any business
@@ -273,9 +289,20 @@ describe('parts network requests', () => {
     expect(closed.statusCode, closed.body).toBe(200)
     expect((closed.json() as { closedAt: string | null }).closedAt).not.toBeNull()
 
-    /* Reopening clears the stale date rather than leaving it behind. */
+    /* A closed request is final (`PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`):
+     * reopening it is refused, and the refusal writes nothing, so `closedAt`
+     * survives. A need that comes back is a new request. */
     const reopened = await req('PATCH', `/parts-network/requests/${id}`, bearer, { status: 'open' })
-    expect((reopened.json() as { closedAt: string | null }).closedAt).toBeNull()
+    expect(reopened.statusCode, reopened.body).toBe(422)
+    const error = (reopened.json() as { error: { code: string; field?: string; message: string } }).error
+    expect(error.code).toBe('rule_violated')
+    expect(error.field).toBe('status')
+    expect(error.message).toContain('closed is final')
+    const reread = await req('GET', `/parts-network/requests/${id}`, bearer)
+    expect(reread.statusCode, reread.body).toBe(200)
+    const row = reread.json() as { status: string; closedAt: string | null }
+    expect(row.status).toBe('closed')
+    expect(row.closedAt).not.toBeNull()
   })
 
   it('ignores a client-supplied quotationCount or closedAt', async () => {
@@ -604,7 +631,9 @@ describe('parts network RBAC', () => {
   it('lets a supplier quote but not delete or accept', async () => {
     const procurement = await asProcurement()
     const { requestId, cheapId } = await seedContested(procurement)
-    const bearer = await tokenFor({ role: 'supplier', sub: SUPPLIER })
+    /* The linked supplier login: since 0032 a supplier acts as the supplier
+     * it is, and an unlinked one (below) has no member entry to quote as. */
+    const bearer = await tokenFor({ role: 'supplier', sub: await linkedSupplierId() })
 
     /* `supplier` holds `network: vce`. Quoting is a create. */
     const quote = await req('POST', '/parts-network/quotations', bearer, {
@@ -615,6 +644,21 @@ describe('parts network RBAC', () => {
     })
     expect(quote.statusCode, quote.body).toBe(201)
     const quoteId = (quote.json() as { _id: string })._id
+    /* Filed as the supplier's own directory entry, under a code of its own
+     * shape — the supplier cannot see, so cannot count, the workshop's. */
+    const filed = quote.json() as { code: string; memberName: string }
+    expect(filed.code).toMatch(/^NQT-EXT-/)
+    expect(filed.memberName).toBe('Al Jazira Auto Parts')
+
+    /* An unlinked supplier login is refused rather than quoting as nobody. */
+    const unlinked = await tokenFor({ role: 'supplier', sub: SUPPLIER })
+    const refused = await req('POST', '/parts-network/quotations', unlinked, {
+      requestId,
+      memberName: 'Al Jazira Auto Parts',
+      unitPriceHalalas: 7000,
+      qtyAvailable: 5,
+    })
+    expect(refused.statusCode, refused.body).toBe(403)
 
     /* No `d`, and no `a`. */
     expect((await req('DELETE', `/parts-network/quotations/${quoteId}`, bearer)).statusCode).toBe(403)

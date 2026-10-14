@@ -19,8 +19,11 @@ import {
   roleMeta,
 } from '@/data/rbac'
 import type { Action, NavGroup, Role, RoleId } from '@/data/types'
+import { isOrganizationKind, type OrganizationKind } from '@/data/organization-kinds'
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
+import { disablePush } from '@/lib/push'
+import { withRefreshLock } from './refresh-lock'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 import {
   activeDemoAccount,
@@ -51,17 +54,39 @@ import {
  *
  *  **Where the tokens live.** The access token is held in memory only — it is
  *  never written to storage, so it does not survive a tab close and cannot be
- *  read out of `localStorage` later. The refresh token *is* persisted, because
- *  "stay signed in" is not otherwise implementable in a SPA, and that is a
- *  real exposure to XSS. Two things bound it: the token names a session row the
- *  server can revoke, and presenting a rotated-out token kills the whole family
- *  and is audited. Moving it to an httpOnly cookie is the durable fix and is
- *  recorded as outstanding rather than implied by silence.
+ *  read out of `localStorage` later. Where the refresh token lives is decided
+ *  by the *server's* response, not by a build flag (`AUTH_REFRESH_TRANSPORT`,
+ *  S4-T9):
+ *
+ *  - **Body transport** (the server default). The response carries
+ *    `refreshToken` and it is persisted in `localStorage`, because "stay signed
+ *    in" is not otherwise implementable in a SPA — a real exposure to XSS,
+ *    bounded by the token naming a revocable session row and by reuse
+ *    detection killing the whole family.
+ *  - **Cookie transport.** The response carries no `refreshToken`; the server
+ *    set it as an httpOnly cookie no script can read. Nothing secret is
+ *    stored: only `salis-refresh-mode = cookie`, a hint that a cookie session
+ *    may exist (the cookie itself is unreadable), so a reload knows to try.
+ *    Every auth call already sends `credentials: 'include'`.
+ *
+ *  **One refresh at a time (DEF-003).** Every full page load spends the
+ *  rotating token on mount. `renew` is single-flight within a tab (a ref-held
+ *  promise, so StrictMode's double effect joins one request) and serialised
+ *  across tabs by a Web Lock (`refresh-lock.ts`), inside which the stored token
+ *  is re-read so a tab that waited uses the one the previous tab stored. The
+ *  lost-response case — the page that sent the request is gone before the
+ *  answer arrives — cannot be fixed on the client at all; the server's reuse
+ *  grace window covers it.
  */
 
 /** Persisted refresh token. Deliberately not added to `STORAGE_KEYS`, which
  *  belongs to another agent's module. */
 const REFRESH_KEY = 'salis-refresh'
+
+/** Cookie transport's non-secret hint: `'cookie'` when the server keeps the
+ *  refresh token in an httpOnly cookie, so this tab cannot see it but a reload
+ *  should still try `/auth/refresh`. Never holds a token. */
+const REFRESH_MODE_KEY = 'salis-refresh-mode'
 
 /** Demo mode's *account* role, as opposed to the role it is currently acting
  *  as. They differ only for the all-access `test` identity, which is the one
@@ -108,15 +133,26 @@ export type RegisterInput = {
   password: string
   phone?: string
   organizationName?: string
+  /** What is being registered — garage, fleet operator, insurance company,
+   *  spare parts store or supplier. Omitted means garage. Not a role: every
+   *  kind's first account is the `owner` of its own tenant. */
+  organizationKind?: OrganizationKind
 }
 
 export type RegisterResult =
-  | { ok: true; role: RoleId }
+  | { ok: true; role: RoleId; organizationKind: OrganizationKind }
   | { ok: false; message: string; field?: string }
 
 export type SwitchRoleResult = { ok: true; role: RoleId } | { ok: false; message: string }
 
 export type UpdateProfileResult = { ok: true } | { ok: false; message: string }
+
+/** `POST /auth/delete-account`. `reason` names the two refusals the screen
+ *  words itself (so they are translated): a wrong password, and being the
+ *  organization's last owner. Anything else carries the server's message. */
+export type DeleteAccountResult =
+  | { ok: true }
+  | { ok: false; message: string; reason?: 'password' | 'last_owner' }
 
 export type ChangePasswordResult =
   | { ok: true }
@@ -169,6 +205,10 @@ interface SessionValue {
    *  as `revokeAllDevices` ending its own session when the current device is
    *  among those revoked. */
   changePassword: (currentPassword: string, newPassword: string) => Promise<ChangePasswordResult>
+  /** Delete the signed-in account, confirmed with its password. On success
+   *  the server has already revoked every session, so this signs out locally
+   *  too. Demo builds have no account to delete and say so. */
+  deleteAccount: (password: string) => Promise<DeleteAccountResult>
   /** Create an account from scratch and sign in as it. */
   register: (input: RegisterInput) => Promise<RegisterResult>
   /** Live mode. The role in the success case comes from the server's response,
@@ -200,22 +240,30 @@ function authUrl(path: string): string {
 
 interface TokenResponse {
   accessToken: string
-  refreshToken: string
+  /** Absent under the server's cookie transport: the token is then an httpOnly
+   *  cookie this code never sees. */
+  refreshToken?: string
   expiresIn: number
   user: SessionUser
 }
 
 async function authFetch(
   path: string,
-  init: RequestInit & { token?: string } = {},
+  init: RequestInit & { token?: string; csrf?: boolean } = {},
 ): Promise<{ ok: boolean; status: number; body: unknown }> {
-  const headers = new Headers(init.headers)
+  const { token, csrf, ...rest } = init
+  const headers = new Headers(rest.headers)
   headers.set('accept', 'application/json')
-  if (init.body) headers.set('content-type', 'application/json')
-  if (init.token) headers.set('authorization', `Bearer ${init.token}`)
+  if (rest.body) headers.set('content-type', 'application/json')
+  if (token) headers.set('authorization', `Bearer ${token}`)
+  /* The server's cookie transport refuses refresh and logout without it: a
+   * custom header forces a CORS preflight that only allowed origins pass. Sent
+   * in body mode too, where it is ignored, so switching the server over needs
+   * no client release. */
+  if (csrf) headers.set('x-salis-csrf', '1')
   let response: Response
   try {
-    response = await fetch(authUrl(path), { ...init, headers, credentials: 'include' })
+    response = await fetch(authUrl(path), { ...rest, headers, credentials: 'include' })
   } catch {
     return { ok: false, status: 0, body: null }
   }
@@ -276,6 +324,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (renewTimer.current) clearTimeout(renewTimer.current)
     renewTimer.current = null
     clearStored(REFRESH_KEY)
+    clearStored(REFRESH_MODE_KEY)
     setUser(null)
     setStatus(next)
   }, [])
@@ -288,7 +337,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   /** Applies a token pair and schedules the next renewal. */
   const adopt = useCallback((tokens: TokenResponse) => {
     accessTokenRef.current = tokens.accessToken
-    writeStored(REFRESH_KEY, tokens.refreshToken)
+    if (tokens.refreshToken) {
+      /* Body transport: unchanged. */
+      writeStored(REFRESH_KEY, tokens.refreshToken)
+      clearStored(REFRESH_MODE_KEY)
+    } else {
+      /* Cookie transport: the token is in an httpOnly cookie. Any copy a
+       * body-mode session left behind is deleted — the server has just moved
+       * it into the cookie — and only the non-secret hint is kept. */
+      clearStored(REFRESH_KEY)
+      writeStored(REFRESH_MODE_KEY, 'cookie')
+    }
     setUser(tokens.user)
     setStatus('authenticated')
     if (renewTimer.current) clearTimeout(renewTimer.current)
@@ -296,27 +355,48 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     renewTimer.current = setTimeout(() => void renewRef.current(), delay)
   }, [])
 
+  /* The refresh in flight in this tab, if any. A ref rather than module state:
+   * StrictMode's simulated unmount/remount keeps refs, so its double effect
+   * joins one request — and module state would leak between test renders and
+   * between two providers on one page. */
+  const inflight = useRef<Promise<RenewOutcome> | null>(null)
+
   /** Exchanges the stored refresh token. Rotating, so the stored value is
-   *  replaced every time — a refresh token is spent by using it. */
-  const renew = useCallback(async (): Promise<RenewOutcome> => {
-    const refreshToken = readStored(REFRESH_KEY)
-    if (!refreshToken) return 'none'
-    const result = await authFetch('/refresh', {
-      method: 'POST',
-      body: JSON.stringify({ refreshToken }),
+   *  replaced every time — a refresh token is spent by using it. Single-flight:
+   *  a second caller while one is running gets the same promise. */
+  const renew = useCallback((): Promise<RenewOutcome> => {
+    if (inflight.current) return inflight.current
+    const run = withRefreshLock(async (): Promise<RenewOutcome> => {
+      /* Read *inside* the lock: a tab that waited for another tab's refresh
+       * must present the token that tab just stored, not the one it spent. */
+      const refreshToken = readStored(REFRESH_KEY)
+      const cookieSession = readStored(REFRESH_MODE_KEY) === 'cookie'
+      if (!refreshToken && !cookieSession) return 'none'
+      const result = await authFetch('/refresh', {
+        method: 'POST',
+        /* A stored token is sent even under cookie transport: that is the
+         * one-time move of a body-mode token into the cookie. */
+        body: JSON.stringify(refreshToken ? { refreshToken } : {}),
+        csrf: true,
+      })
+      if (result.status === 0) {
+        /* A network failure is not a revocation. Ending the session on one would
+         * sign people out every time a train goes into a tunnel. The stored token
+         * is left alone so the next attempt can still use it. */
+        return 'offline'
+      }
+      if (!result.ok) {
+        clearSession('expired')
+        return 'expired'
+      }
+      adopt(result.body as TokenResponse)
+      return 'ok'
     })
-    if (result.status === 0) {
-      /* A network failure is not a revocation. Ending the session on one would
-       * sign people out every time a train goes into a tunnel. The stored token
-       * is left alone so the next attempt can still use it. */
-      return 'offline'
-    }
-    if (!result.ok) {
-      clearSession('expired')
-      return 'expired'
-    }
-    adopt(result.body as TokenResponse)
-    return 'ok'
+    const shared = run.finally(() => {
+      inflight.current = null
+    })
+    inflight.current = shared
+    return shared
   }, [adopt, clearSession])
 
   useEffect(() => {
@@ -389,11 +469,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     if (LIVE) {
+      /* Take this phone off the push registry while the access token that
+       * authorises it still exists — a shared workshop device must stop
+       * receiving the previous user's alerts. Fire and forget, like logout. */
+      void disablePush({ apiUrl: API_URL, accessToken: accessTokenRef.current })
       const refreshToken = readStored(REFRESH_KEY)
-      if (refreshToken) {
+      const cookieSession = readStored(REFRESH_MODE_KEY) === 'cookie'
+      if (refreshToken || cookieSession) {
         /* Fire and forget: the local session ends whether or not the server is
-         * reachable, and the token is spent server-side when it is. */
-        void authFetch('/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) })
+         * reachable, and the token is spent server-side when it is. Under
+         * cookie transport the body is empty; the cookie is the token, and the
+         * server clears it. */
+        void authFetch('/logout', {
+          method: 'POST',
+          body: JSON.stringify(refreshToken ? { refreshToken } : {}),
+          csrf: true,
+        })
       }
       clearSession('anonymous')
       return
@@ -510,6 +601,37 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [clearSession],
   )
 
+  const deleteAccount = useCallback(
+    async (password: string): Promise<DeleteAccountResult> => {
+      if (!LIVE) return { ok: false, message: 'This demo has no account to delete.' }
+      if (!accessTokenRef.current) return { ok: false, message: 'You are not signed in.' }
+      const result = await authFetch('/delete-account', {
+        method: 'POST',
+        body: JSON.stringify({ password }),
+        token: accessTokenRef.current,
+      })
+      if (!result.ok) {
+        const body = result.body as { error?: { field?: string } } | null
+        return {
+          ok: false,
+          message:
+            result.status === 0
+              ? 'The server could not be reached.'
+              : errorMessage(result.body, 'Your account could not be deleted.'),
+          reason:
+            body?.error?.field === 'password' ? 'password' : result.status === 409 ? 'last_owner' : undefined,
+        }
+      }
+      /* The server removed this device's push registration with the account;
+       * this stops the platform delivering to it and forgets the token. No
+       * access token is passed — there is no server row left to delete. */
+      void disablePush({ apiUrl: API_URL, accessToken: null })
+      clearSession('anonymous')
+      return { ok: true }
+    },
+    [clearSession],
+  )
+
   const register = useCallback(
     async (input: RegisterInput): Promise<RegisterResult> => {
       if (!LIVE) {
@@ -517,6 +639,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           name: input.name,
           email: input.email,
           organizationName: input.organizationName,
+          organizationKind: input.organizationKind,
         })
         if (!outcome.ok) return { ok: false, message: outcome.message, field: outcome.field }
         /* Signed in immediately, as the live path does: an account created by a
@@ -528,7 +651,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setDemoRole(outcome.account.role)
         setDemoBaseRole(outcome.account.role)
         setDemoSignedIn(true)
-        return { ok: true, role: outcome.account.role }
+        return {
+          ok: true,
+          role: outcome.account.role,
+          organizationKind: outcome.account.organizationKind ?? 'garage',
+        }
       }
 
       const result = await authFetch('/register', {
@@ -546,9 +673,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           field: body?.error?.field,
         }
       }
-      const tokens = result.body as TokenResponse
+      const tokens = result.body as TokenResponse & { organizationKind?: unknown }
       adopt(tokens)
-      return { ok: true, role: isRoleId(tokens.user?.role) ? tokens.user.role : REGISTERED_ROLE }
+      /* The server echoes the kind it stored (`POST /auth/register`), which is
+       * the one the form sent or `garage`; it is read back rather than assumed
+       * so the landing screen follows what was actually recorded. */
+      const echoed = tokens.organizationKind
+      return {
+        ok: true,
+        role: isRoleId(tokens.user?.role) ? tokens.user.role : REGISTERED_ROLE,
+        organizationKind: isOrganizationKind(echoed) ? echoed : (input.organizationKind ?? 'garage'),
+      }
     },
     [adopt],
   )
@@ -618,6 +753,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       switchRole,
       updateProfile,
       changePassword,
+      deleteAccount,
       register,
       signInWithPassword,
       signOut,
@@ -638,6 +774,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     switchRole,
     updateProfile,
     changePassword,
+    deleteAccount,
     register,
     rtl,
     signedIn,

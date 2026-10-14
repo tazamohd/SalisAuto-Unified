@@ -35,7 +35,10 @@ export type ModuleId =
   | 'accounting' | 'hr' | 'technicians' | 'crm' | 'callcenter' | 'reports'
   | 'approvals' | 'kiosk' | 'execreports' | 'portaltech' | 'portalcustomer'
   | 'portalsupplier' | 'portalprocure' | 'ai' | 'admin' | 'settings'
-  | 'audit' | 'network'
+  | 'audit' | 'network' | 'compliance' | 'quality' | 'safety'
+  /* ── BLK-013 pack T: time & attendance ── */
+  | 'timeclock'
+  /* ── end pack T ── */
 
 /** v=view, c=create, e=edit, d=delete, a=approve, x=export.
  *

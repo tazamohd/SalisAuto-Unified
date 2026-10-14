@@ -3,7 +3,7 @@ import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/F
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar } from '@/components/ui/Money'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -142,6 +142,35 @@ export function BalanceSheet() {
     return <ErrorState description={trialBalance.error?.message} onRetry={() => void trialBalance.refetch()} />
   }
 
+  /* The read answered, and no asset, liability or equity account carries a
+   * balance — including the case of no accounts at all. Three sections of
+   * SAR 0.00 and a "Balanced" badge would be a statement about nothing, so
+   * say that nothing has been posted. Both the lines and the server's own
+   * totals must be zero: a non-zero figure is never hidden behind this. */
+  const nothingPosted =
+    bs.assetsHalalas === 0 &&
+    bs.liabilitiesHalalas === 0 &&
+    bs.equityHalalas === 0 &&
+    [...assets, ...liabilities, ...equity].every((item) => item.amountHalalas === 0)
+  if (nothingPosted) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        {isMobile ? (
+          <MobilePageHeader icon="FileText" title={t('Balance Sheet')} subtitle={t('Accounting')} />
+        ) : (
+          <FeatureHeader icon="FileText" title={t('Balance Sheet')} subtitle={t('Assets, liabilities and equity with totals')} />
+        )}
+        <Card className="rounded-2xl p-6">
+          <EmptyState
+            icon="FileText"
+            title="No balances posted yet"
+            description="No asset, liability or equity account carries a balance. The balance sheet fills in once journal entries post to them."
+          />
+        </Card>
+      </div>
+    )
+  }
+
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
@@ -178,7 +207,7 @@ export function BalanceSheet() {
         ))}
         {!balanced ? (
           <div className="flex items-center gap-2 rounded-lg border border-salis-orange/30 bg-salis-orange/[.06] px-4 py-3 text-[13px] text-body">
-            <Icon name="AlertTriangle" size={16} className="flex-shrink-0 text-salis-orange" />
+            <Icon name="AlertTriangle" size={16} className="flex-shrink-0 text-salis-orange-ink" />
             {t('Assets do not equal liabilities plus equity.')}
           </div>
         ) : null}
@@ -194,7 +223,7 @@ export function BalanceSheet() {
 
       {!balanced && (
         <div className="flex items-center gap-2 rounded-lg border border-salis-orange/30 bg-salis-orange/[.06] px-4 py-3 text-[13px] text-body">
-          <Icon name="AlertTriangle" size={16} className="flex-shrink-0 text-salis-orange" />
+          <Icon name="AlertTriangle" size={16} className="flex-shrink-0 text-salis-orange-ink" />
           {t('Assets do not equal liabilities plus equity.')}
         </div>
       )}
@@ -240,9 +269,9 @@ export function BalanceSheet() {
             <Icon
               name={balanced ? 'CheckCircle2' : 'AlertTriangle'}
               size={18}
-              className={balanced ? 'text-salis-blue' : 'text-salis-orange'}
+              className={balanced ? 'text-salis-blue' : 'text-salis-orange-ink'}
             />
-            <span className={`font-action text-sm font-semibold ${balanced ? 'text-salis-blue' : 'text-salis-orange'}`}>
+            <span className={`font-action text-sm font-semibold ${balanced ? 'text-salis-blue' : 'text-salis-orange-ink'}`}>
               {balanced ? t('Balanced') : t('Unbalanced')}
             </span>
           </div>

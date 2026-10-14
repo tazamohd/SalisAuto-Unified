@@ -59,7 +59,7 @@ function BalanceCell({ invoice }: { invoice: Invoice }) {
   return (
     <Money
       sar={fromHalalas(money.balanceHalalas)}
-      className={money.balanceHalalas > 0 ? 'font-semibold text-salis-orange' : 'font-semibold text-salis-blue'}
+      className={money.balanceHalalas > 0 ? 'font-semibold text-salis-orange-ink' : 'font-semibold text-salis-blue'}
     />
   )
 }
@@ -74,9 +74,9 @@ export function ClientPortalInvoices() {
 
   const kpis = [
     { label: t('Total Invoices'), value: total === undefined ? UNKNOWN : String(total), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Amount Due'), value: UNKNOWN, icon: 'AlertCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Amount Due'), value: UNKNOWN, icon: 'AlertCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Total Paid'), value: UNKNOWN, icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Overdue'), value: String(overdue), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Overdue'), value: String(overdue), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   const columns: Column<Invoice>[] = [

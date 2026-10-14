@@ -111,15 +111,16 @@ describe('Inventory tabs each show their own content', () => {
     expect(screen.getByRole('columnheader', { name: /shortfall/i })).toBeInTheDocument()
   })
 
-  it('says outright that no auto-reorder rule can exist yet, rather than showing the parts table', async () => {
+  it('points to Parts Auto-Reorder for the rules, rather than showing the parts table again', async () => {
     const user = userEvent.setup()
     renderWithProviders(<Inventory api={null} />)
     await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
 
     await openTab(user, /auto-reorder/i)
 
-    expect(screen.getByText(/no auto-reorder rules exist yet/i)).toBeInTheDocument()
-    expect(screen.getByText(/no table, no endpoint/i)).toBeInTheDocument()
+    expect(screen.getByText(/manage reorder rules on parts auto-reorder/i)).toBeInTheDocument()
+    expect(screen.getByText(/drafts requisitions for the parts that are due/i)).toBeInTheDocument()
+    expect(screen.getByText(/at or below their reorder points/i)).toBeInTheDocument()
     for (const part of PARTS) expect(screen.queryByText(part.name)).not.toBeInTheDocument()
   })
 

@@ -100,7 +100,7 @@ export async function issueLink(
   now = new Date(),
 ): Promise<IssuedLink> {
   const [estimate] = await tx
-    .select({ id: estimates.id, version: estimates.version })
+    .select({ id: estimates.id, version: estimates.version, customerId: estimates.customerId })
     .from(estimates)
     .where(and(eq(estimates.id, estimateId), isNull(estimates.deletedAt)))
     .limit(1)
@@ -138,7 +138,10 @@ export async function issueLink(
     branchId: principal.branchId,
     estimateId: estimate.id,
     estimateVersion: estimate.version,
-    customerId: principal.userId,
+    /* The customer the link is *for* — the estimate's own customer, never the
+     * staff member issuing it (that is `createdBy`). The reminder worker and
+     * the staff banner both read this column as a `customers.id`. */
+    customerId: estimate.customerId,
     tokenHash,
     expiresAt,
     createdBy: principal.userId,
@@ -172,7 +175,7 @@ export async function revokeLink(
         isNull(approvalLinks.deletedAt),
       ),
     )
-    .returning({ id: approvalLinks.id })
+    .returning({ id: approvalLinks.id, estimateVersion: approvalLinks.estimateVersion })
 
   if (!link) return null
 
@@ -182,10 +185,10 @@ export async function revokeLink(
     branchId: principal.branchId,
     approvalLinkId: link.id,
     estimateId,
-    /* The estimateVersion is whatever was bound — re-read it from the link we
-     * just revoked would need a second query, and the same version is what the
-     * audit trail needs to keep coherent with the link row. */
-    estimateVersion: 0,
+    /* The version the revoked link was bound to, read back from the UPDATE's
+     * RETURNING — the same version the link row carries, so the evidence and
+     * the link agree about which revision of the estimate was withdrawn. */
+    estimateVersion: link.estimateVersion,
     signatureShape: 'typed',
     fullName: null,
     action: 'revoked',
@@ -194,7 +197,7 @@ export async function revokeLink(
     updatedBy: principal.userId,
   })
 
-  return link
+  return { id: link.id }
 }
 
 export interface LoadedLink {

@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty, ulid } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { appRow } from './common'
 
 export const declinedJobReasonCategory = z.enum([
   'cost',
@@ -40,19 +40,20 @@ export const declinedJobStatus = z.enum([
 ])
 export type DeclinedJobStatus = z.infer<typeof declinedJobStatus>
 
-/** The follow-up pipeline. The open states (declined → scheduled → contacted →
- *  reconsidering) may move freely among themselves, because a follow-up
- *  conversation does not proceed in a straight line — a customer who was
- *  contacted can ask to be called again next month. Resolution is one of the
- *  three `resolvedAt` states. `approved_later` keeps one door open: the same
- *  customer who approved later may change their mind again, which reopens the
- *  row as `reconsidering` and clears `resolvedAt` (the writer derives it). A
- *  permanent decline and an expiry close the record for good. */
-export const DECLINED_JOB_STATUS_TRANSITIONS: TransitionTable<DeclinedJobStatus> = {
+/** The declined-job follow-up lifecycle (enforced by
+ *  `checkTransition('declinedJob', …)` in `rules/transitions.ts`).
+ *
+ *  `declined` is the birth state — only the estimate decline action enters it,
+ *  so nothing moves back into it. The active follow-up states
+ *  (`follow_up_scheduled`, `contacted`, `reconsidering`) move freely among
+ *  themselves and on to a resolution. `approved_later` may fall back to
+ *  `reconsidering` (a customer who changes their mind again).
+ *  `permanently_declined` and `expired` are final. */
+export const DECLINED_JOB_STATUS_TRANSITIONS: Readonly<Record<DeclinedJobStatus, readonly DeclinedJobStatus[]>> = {
   declined: ['follow_up_scheduled', 'contacted', 'reconsidering', 'approved_later', 'permanently_declined', 'expired'],
   follow_up_scheduled: ['contacted', 'reconsidering', 'approved_later', 'permanently_declined', 'expired'],
   contacted: ['follow_up_scheduled', 'reconsidering', 'approved_later', 'permanently_declined', 'expired'],
-  reconsidering: ['follow_up_scheduled', 'contacted', 'approved_later', 'permanently_declined'],
+  reconsidering: ['follow_up_scheduled', 'contacted', 'approved_later', 'permanently_declined', 'expired'],
   approved_later: ['reconsidering'],
   permanently_declined: [],
   expired: [],

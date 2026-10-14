@@ -15,6 +15,10 @@ test.describe('CRM Lead Conversion (Golden Path 10)', () => {
 
   test('lead detail loads with contact and deal info', async ({ page }) => {
     await gotoReady(page, '/lead-detail')
+    // The lead comes from the fixture repository after the network is idle, so
+    // the screen can still say "Loading..." when `networkidle` resolves (it did
+    // on CI's mobile project once in a run). Wait for the lead itself.
+    await expect(page.getByText('Tariq Al-Dosari').first()).toBeVisible()
     const text = await bodyText(page)
     expect(text).toContain('Tariq Al-Dosari')
     expect(text).toContain('Contact Information')

@@ -6,7 +6,9 @@
  *   2. The public route loads the estimate by token.
  *   3. The customer requests and verifies an OTP.
  *   4. The customer signs and POSTs `/sign`.
- *   5. The estimate flips to `approved`; a second `/sign` returns 410 `link_used`.
+ *   5. The customer's acceptance is recorded on the estimate — its status is
+ *      left for staff `/approve` (ceiling + SoD) — and a second `/sign`
+ *      returns 410 `link_used`.
  *
  *  SMS is the `memoryTransport` so the test can read the code off the in-process
  *  store. The harness wires it before `buildApp`, exactly as a real
@@ -61,9 +63,9 @@ function inSeedOrg<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
 
 /** A brand-new estimate in `sent`, for one test's exclusive use.
  *
- *  Signing flips an estimate to `approved`, and an approved estimate refuses
- *  a fresh approval link — so a suite that shared one seeded row would pass
- *  or fail on test order. Each test gets its own. */
+ *  Signing consumes the estimate's link and records the customer's signature
+ *  on it — so a suite that shared one seeded row would pass or fail on test
+ *  order. Each test gets its own. */
 async function freshSentEstimate(): Promise<{ id: string; code: string }> {
   const id = ulid()
   const code = `EST-${id.slice(-10)}`
@@ -131,16 +133,17 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
     const code = transport.codeFor(template.phone)
     expect(code).toMatch(/^\d{6}$/)
 
-    /* 4. Verify the code. */
+    /* 4. Verify the code — against the challenge the request returned, which
+     *    is what binds the code to this estimate (DEF-004). */
     const verify = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/public/estimates/${encodeURIComponent(issued.token)}/verify-otp`,
-      payload: { code },
+      payload: { challengeId, code },
     })
     expect(verify.statusCode, verify.body).toBe(200)
     const verified = verify.json() as { verified: boolean; challengeId: string }
     expect(verified.verified).toBe(true)
-    void challengeId // referenced for the request body below
+    expect(verified.challengeId).toBe(challengeId)
 
     /* 5. Sign. */
     const sign = await harness.app.inject({
@@ -157,7 +160,9 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
     expect(sign.statusCode, sign.body).toBe(200)
     const signed = sign.json() as { action: string; estimateStatus: string; evidenceId: string }
     expect(signed.action).toBe('approve')
-    expect(signed.estimateStatus).toBe('approved')
+    /* The customer's acceptance, not the shop's approval: the status waits for
+     * staff `/approve`, which still runs its ceiling and SoD checks. */
+    expect(signed.estimateStatus).toBe('sent')
 
     /* 6. A second sign attempt is refused with 410 link_used. */
     const second = await harness.app.inject({
@@ -176,9 +181,8 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
     const error = second.json() as { error: { code: string } }
     expect(error.error.code).toBe('link_used')
 
-    /* 7. Re-issuing supersedes the prior link. This runs on its own estimate:
-     *    the one above is `approved` now, and an approved estimate refuses a
-     *    fresh link — which is the product rule, not a bug to work around. */
+    /* 7. Re-issuing supersedes the prior link. This runs on its own estimate,
+     *    so the assertion does not depend on what the sign above left behind. */
     const supersede = await freshSentEstimate()
     const first = await harness.app.inject({
       method: 'POST',

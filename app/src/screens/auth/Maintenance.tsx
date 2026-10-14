@@ -49,7 +49,7 @@ export function Maintenance() {
           </div>
         </div>
 
-        <p className="text-xs text-faint">
+        <p className="text-xs text-muted">
           {t('Need help?')}{' '}
           <a
             href="mailto:support@salisauto.com"

@@ -5,7 +5,7 @@
  *  third 8-hour tick would land after expiry, so the cap is the count of
  *  *useful* reminders.
  *
- *  Two rules the worker enforces:
+ *  Five rules the worker enforces:
  *
  *  - It refuses to claim "reminder sent" for a message the transport did not
  *    deliver. The default transport throws `TransportUnavailable`; the worker
@@ -14,23 +14,43 @@
  *  - It is bounded. The active index on `approval_links` (drizzle 0014) is
  *    `WHERE used_at IS NULL`, and the query also bounds `expires_at > now()`
  *    so the loop never scans consumed or expired rows.
+ *  - The first reminder waits a full interval from the link's *creation*, and
+ *    each later one a full interval from the previous reminder
+ *    (`coalesce(last_reminder_at, created_at)`). A fresh link is not nagged on
+ *    the next tick.
+ *  - Discovery is cross-tenant, and runs under one narrow, named grant: the
+ *    `approval-reminder-job` principal (scope `external`), which drizzle 0075
+ *    lets *read* `approval_links` and nothing else — it can write nothing, and
+ *    reads no other table. Every candidate is then processed under its own
+ *    org's tenant context, where the phone is resolved and the row updated.
+ *  - The link in the SMS works. Only the token's hash is stored, so the worker
+ *    cannot reconstruct the customer's original URL; it **rotates** the token
+ *    instead — mints a fresh one, stores its hash in place of the old one and
+ *    sends the new URL. The expiry is *not* moved, so a reminder never extends
+ *    the approval window, and the link stays single-credential: the URL in
+ *    the latest SMS is the one that works, and any earlier URL for the same
+ *    link stops working (404, like any unknown token). The rotation and the
+ *    reminder bookkeeping commit only if the provider accepted the message;
+ *    a failed send rolls them back and the old URL stays live.
  *
  *  The worker runs as an in-process `setInterval` started by `buildApp`. It is
  *  a single-process scheduler — sufficient for the demo and test environments.
  *  A multi-replica deployment would move this to a job-runner; the same query
  *  runs unchanged.
  */
+import { randomBytes } from 'node:crypto'
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyBaseLogger } from 'fastify'
 import type { OtpTransport } from '../auth/otp'
 import { TransportUnavailable } from '../auth/otp'
 import type { Database } from '../db/client'
-import { approvalLinks } from '../db/schema'
-import { customers } from '../db/schema'
-import { withTenant } from '../db/tenant'
+import { approvalLinks, customers, estimates } from '../db/schema'
+import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import {
   APPROVAL_MAX_REMINDERS,
   APPROVAL_REMINDER_INTERVAL_HOURS,
+  APPROVAL_TOKEN_BYTES,
+  hashToken,
 } from '../services/approval-link-service'
 
 /** The tick cadence. A 15-minute interval is the longest gap during which a
@@ -42,14 +62,31 @@ export interface ReminderDeps {
   db: Database
   transport: OtpTransport
   log: FastifyBaseLogger
+  /** The customer-facing page, minus the token — the same base the issue
+   *  route builds its URL from (`APPROVAL_LINK_URL_BASE`). */
+  publicUrlBase: string
+}
+
+/** The discovery principal. Scope `external` with this exact user id is what
+ *  drizzle 0075's `r_external` on `approval_links` admits for reads — and
+ *  `approval_links` is the only table that admits it, so this context sees
+ *  link rows across tenants and nothing else; its `WITH CHECK` admits no
+ *  writes. The user id is not a ULID, so no signed-in request can carry it.
+ *  The org id is a placeholder no tenant has: every other table's `p_tenant`
+ *  matches nothing under it. */
+export const reminderDiscoveryPrincipal: Principal = {
+  userId: 'approval-reminder-job',
+  orgId: '00000000000000000000000000',
+  branchId: null,
+  role: 'customer',
+  scope: 'external',
+  name: 'approval reminder discovery',
 }
 
 interface Candidate {
   id: string
   orgId: string
-  customerPhone: string | null
   expiresAt: Date
-  lastReminderAt: Date | null
   reminderCount: number
   estimateId: string
 }
@@ -67,40 +104,44 @@ function buildBody(input: { linkUrl: string; hoursLeft: number }): string {
 }
 
 async function findCandidates(deps: ReminderDeps): Promise<Candidate[]> {
-  /* The query joins through `customers` to resolve the destination phone. A
-   * missing phone is a soft skip — the link still expires on schedule, the
-   * customer just won't get a reminder. */
-  const rows = await deps.db
-    .select({
-      id: approvalLinks.id,
-      orgId: approvalLinks.orgId,
-      expiresAt: approvalLinks.expiresAt,
-      lastReminderAt: approvalLinks.lastReminderAt,
-      reminderCount: approvalLinks.reminderCount,
-      estimateId: approvalLinks.estimateId,
-      customerPhone: customers.phone,
-    })
-    .from(approvalLinks)
-    .leftJoin(customers, and(eq(customers.id, approvalLinks.customerId), isNull(customers.deletedAt)))
-    .where(
-      and(
-        isNull(approvalLinks.usedAt),
-        isNull(approvalLinks.deletedAt),
-        sql`${approvalLinks.expiresAt} > now()`,
-        sql`${approvalLinks.reminderCount} < ${APPROVAL_MAX_REMINDERS}`,
-        sql`(${approvalLinks.lastReminderAt} is null or ${approvalLinks.lastReminderAt} <= now() - interval '${sql.raw(String(APPROVAL_REMINDER_INTERVAL_HOURS))} hours')`,
+  /* Only `approval_links` is read here — the phone is resolved per candidate,
+   * under that candidate's own org, because no other table is visible to the
+   * discovery principal (and must not be). */
+  return withTenant(deps.db, reminderDiscoveryPrincipal, async (tx) =>
+    tx
+      .select({
+        id: approvalLinks.id,
+        orgId: approvalLinks.orgId,
+        expiresAt: approvalLinks.expiresAt,
+        reminderCount: approvalLinks.reminderCount,
+        estimateId: approvalLinks.estimateId,
+      })
+      .from(approvalLinks)
+      .where(
+        and(
+          isNull(approvalLinks.usedAt),
+          isNull(approvalLinks.deletedAt),
+          sql`${approvalLinks.expiresAt} > now()`,
+          sql`${approvalLinks.reminderCount} < ${APPROVAL_MAX_REMINDERS}`,
+          /* The first reminder is due one interval after the link was
+           * created, each later one an interval after the previous. */
+          sql`coalesce(${approvalLinks.lastReminderAt}, ${approvalLinks.createdAt}) <= now() - make_interval(hours => ${APPROVAL_REMINDER_INTERVAL_HOURS})`,
+        ),
       ),
-    )
+  )
+}
 
-  return rows.map((row) => ({
-    id: row.id,
-    orgId: row.orgId,
-    customerPhone: row.customerPhone ?? null,
-    expiresAt: row.expiresAt,
-    lastReminderAt: row.lastReminderAt,
-    reminderCount: row.reminderCount,
-    estimateId: row.estimateId,
-  }))
+/** The customer's phone, resolved through the estimate — the authoritative
+ *  customer link (a link row issued before the `customer_id` fix carries the
+ *  issuing staff member's id there, not a customer's). */
+async function customerPhone(tx: Tx, estimateId: string): Promise<string | null> {
+  const [row] = await tx
+    .select({ phone: customers.phone })
+    .from(estimates)
+    .innerJoin(customers, and(eq(customers.id, estimates.customerId), isNull(customers.deletedAt)))
+    .where(and(eq(estimates.id, estimateId), isNull(estimates.deletedAt)))
+    .limit(1)
+  return row?.phone ?? null
 }
 
 /** One tick of the worker. Iterates candidates and sends a reminder to each
@@ -118,45 +159,63 @@ export async function runApprovalReminderTick(deps: ReminderDeps): Promise<{ can
   let skipped = 0
   let failed = 0
 
-  for (const candidate of candidates) {
-    if (!candidate.customerPhone) {
-      skipped += 1
-      continue
-    }
+  const base = deps.publicUrlBase.replace(/\/$/, '')
 
-    /* The link URL is reconstructed from `APPROVAL_LINK_URL_BASE` and the
-     * link's id; the customer-facing URL is opaque to the worker, so the
-     * base lives in config and we just compose. The token itself is never
-     * logged or passed through this worker — it is hashed at issue and
-     * only the customer knows the plaintext. We *do not* mint a fresh token
-     * for the reminder; that would let an intercepted SMS extend the
-     * approval window. The customer still uses the original token. */
-    const linkUrl = `${process.env.APPROVAL_LINK_URL_BASE ?? ''}?id=${encodeURIComponent(candidate.id)}`
+  for (const candidate of candidates) {
     const hoursLeft = Math.max(0, Math.floor((candidate.expiresAt.getTime() - Date.now()) / 3_600_000))
-    const body = buildBody({ linkUrl, hoursLeft })
 
     try {
-      await withTenant(deps.db, { userId: 'job-approval-reminder', orgId: candidate.orgId, branchId: null, role: 'owner', scope: 'all', name: 'approval reminder' }, async (tx) => {
-        await transport.notify!({ channel: 'sms', destination: candidate.customerPhone!, body })
-        await tx
+      const outcome = await withTenant(deps.db, systemPrincipal(candidate.orgId, 'job-approval-reminder'), async (tx) => {
+        const phone = await customerPhone(tx, candidate.estimateId)
+        /* A missing phone is a soft skip — the link still expires on
+         * schedule, the customer just won't get a reminder. */
+        if (!phone) return { kind: 'skipped' as const }
+
+        /* Rotate the credential (see the header). The guard on `used_at`,
+         * `expires_at` and the reminder count makes a concurrent tick — or a
+         * sign that landed since discovery — a clean no-op rather than a
+         * second reminder or a rotated token on a consumed link. */
+        const token = randomBytes(APPROVAL_TOKEN_BYTES).toString('base64url')
+        const [rotated] = await tx
           .update(approvalLinks)
           .set({
+            tokenHash: hashToken(token),
             lastReminderAt: sql`now()`,
             reminderCount: sql`${approvalLinks.reminderCount} + 1`,
           })
-          .where(eq(approvalLinks.id, candidate.id))
+          .where(
+            and(
+              eq(approvalLinks.id, candidate.id),
+              isNull(approvalLinks.usedAt),
+              sql`${approvalLinks.expiresAt} > now()`,
+              eq(approvalLinks.reminderCount, candidate.reminderCount),
+            ),
+          )
+          .returning({ id: approvalLinks.id })
+        if (!rotated) return { kind: 'skipped' as const }
+
+        const linkUrl = `${base}?token=${encodeURIComponent(token)}`
+        /* Inside the transaction on purpose: if the provider refuses, the
+         * throw rolls the rotation back and the customer's current URL keeps
+         * working. The token itself is never logged. */
+        await transport.notify!({ channel: 'sms', destination: phone, body: buildBody({ linkUrl, hoursLeft }) })
+        return { kind: 'sent' as const, phone }
       })
+
+      if (outcome.kind === 'skipped') {
+        skipped += 1
+        continue
+      }
       sent += 1
       deps.log.info(
-        { linkId: candidate.id, destination: lastThree(candidate.customerPhone), hoursLeft },
+        { linkId: candidate.id, destination: lastThree(outcome.phone), hoursLeft },
         'approval reminder sent',
       )
     } catch (error) {
+      failed += 1
       if (error instanceof TransportUnavailable) {
-        failed += 1
         deps.log.warn({ linkId: candidate.id, reason: error.message }, 'approval reminder transport unavailable')
       } else {
-        failed += 1
         deps.log.error({ err: error, linkId: candidate.id }, 'approval reminder failed')
       }
     }

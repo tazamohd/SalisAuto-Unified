@@ -38,20 +38,18 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
+import { nextDocumentCode } from '../db/document-sequences'
 import {
   IDEMPOTENCY_HEADER,
   idempotencyKey as idempotencyKeySchema,
-  PURCHASE_ORDER_STATUS_TRANSITIONS,
   purchaseOrderApproveBody,
   purchaseOrderCreate,
   purchaseOrderReceiveBody,
   purchaseOrderUpdate,
-  REQUISITION_STATUS_TRANSITIONS,
   requisitionApproveBody,
   requisitionCreate,
   requisitionUpdate,
 } from '@salis/contract'
-import { canTransitionState } from '@salis/contract'
 import {
   checkPurchaseOrderApprovable,
   checkReceive,
@@ -81,6 +79,7 @@ import {
   requirePermission,
 } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 const MODULE = 'procurement'
 
@@ -118,7 +117,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           id,
           orgId: principal.orgId,
           branchId: principal.branchId,
-          code: await nextCode(tx, requisitions, 'REQ'),
+          code: await nextCode(tx, 'REQ'),
           requesterName: input.requesterName,
           department: input.department ?? null,
           priority: input.priority ?? 'normal',
@@ -198,10 +197,12 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadRequisition(tx, id, { forUpdate: true })
-      if (before.status !== 'draft') {
-        throw conflict('Only a draft requisition can be submitted.')
-      }
-      assertRequisitionMove(before.status, 'submitted')
+      /* Submitting twice is a 409 (it already happened; reload). Any other
+       * non-draft state is a 422 from the lifecycle table
+       * (`REQUISITION_STATUS_TRANSITIONS`); see `rules/transitions.ts` for the
+       * 409/422 split every lifecycle route follows. */
+      if (before.status === 'submitted') throw conflict('This requisition is already submitted.')
+      assertTransition('requisition', before.status, 'submitted', { allowSame: false })
       const after = await updateRow(tx, requisitions, before, {
         status: 'submitted',
         submittedBy: principal.userId,
@@ -229,12 +230,10 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadRequisition(tx, id, { forUpdate: true })
+      /* Approving twice is a 409; draft, rejected and ordered cannot reach
+       * approved and are a 422 from the lifecycle table. */
       if (before.status === 'approved') throw conflict('This requisition is already approved.')
-      if (before.status === 'rejected') throw conflict('This requisition was rejected.')
-      if (before.status !== 'submitted') {
-        throw conflict('A requisition must be submitted before it can be approved.')
-      }
-      assertRequisitionMove(before.status, 'approved')
+      assertTransition('requisition', before.status, 'approved', { allowSame: false })
 
       /* Ceiling first (against the estimated total), then segregation of duties —
        * the same order as the estimate approval. */
@@ -270,11 +269,11 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadRequisition(tx, id, { forUpdate: true })
-      if (before.status === 'approved') throw conflict('An approved requisition cannot be rejected.')
-      if (before.status === 'ordered') throw conflict('An ordered requisition cannot be rejected.')
-      /* A draft is withdrawn (deleted or edited), not rejected — a rejection is
-       * a decision about a request that was actually made. */
-      assertRequisitionMove(before.status, 'rejected')
+      /* Rejecting twice is a 409 (it used to be accepted, writing a second
+       * reject audit row); approved and ordered cannot reach rejected and are
+       * a 422 from the lifecycle table. */
+      if (before.status === 'rejected') throw conflict('This requisition is already rejected.')
+      assertTransition('requisition', before.status, 'rejected', { allowSame: false })
       const after = await updateRow(tx, requisitions, before, {
         status: 'rejected',
         updatedBy: principal.userId,
@@ -352,7 +351,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           id,
           orgId: principal.orgId,
           branchId: principal.branchId,
-          code: await nextCode(tx, purchaseOrders, 'PO'),
+          code: await nextCode(tx, 'PO'),
           supplierId: input.supplierId ?? null,
           supplierName,
           requisitionId,
@@ -374,7 +373,9 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
       if (requisitionId) {
         const requisition = await loadRequisition(tx, requisitionId, { forUpdate: true })
-        assertRequisitionMove(requisition.status, 'ordered')
+        /* Backstop: the approved check above (422 on `requisitionId`) is what
+         * a caller meets; this cannot fire for legal data. */
+        assertTransition('requisition', requisition.status, 'ordered')
         await updateRow(tx, requisitions, requisition, {
           status: 'ordered',
           updatedBy: principal.userId,
@@ -458,10 +459,12 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadPurchaseOrder(tx, id, { forUpdate: true })
+      /* Approving twice is a 409 with the guard's own words; any other
+       * non-draft state is a 422 from the lifecycle table. */
       const notApprovable = checkPurchaseOrderApprovable(before.status)
-      if (notApprovable) throw conflict(notApprovable.message)
-      if (!canTransitionState(PURCHASE_ORDER_STATUS_TRANSITIONS, before.status, 'approved')) {
-        throw ruleViolated(`A ${before.status} purchase order cannot be approved.`)
+      if (notApprovable) {
+        if (before.status === 'approved') throw conflict(notApprovable.message)
+        assertTransition('purchaseOrder', before.status, 'approved', { allowSame: false })
       }
 
       /* The invariant: a purchase order cannot exceed the approver's ceiling.
@@ -518,12 +521,15 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       const replay = await findReplay(tx, { orgId: principal.orgId, key, endpoint, requestHash })
       if (replay) return replay
 
+      /* After the replay lookup, so an idempotent retry still returns the
+       * stored response even if the order has moved on since. Approved, sent
+       * and receiving (a further partial receipt, a same-state move) may
+       * receive; draft, received and closed are a 422 from the lifecycle
+       * table — its sentence says why, where the old "Approve it first" was
+       * wrong for an order already received. */
       const order = await loadPurchaseOrder(tx, id, { forUpdate: true })
-      if (!['approved', 'sent', 'receiving'].includes(order.status)) {
-        throw ruleViolated(
-          `A ${order.status} purchase order cannot receive stock. Approve it first.`,
-        )
-      }
+      assertTransition('purchaseOrder', order.status, 'receiving')
+
       /* An over-receipt is only allowed when it is explicitly approved AND the
        * caller holds procurement approval authority — never silent (§5b). */
       if (input.overReceiptApproved && !hasPermission(principal, MODULE, 'a')) {
@@ -583,6 +589,11 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           .update(purchaseOrderLines)
           .set({ receivedQty: line.receivedQty + receipt.qty, updatedBy: principal.userId })
           .where(eq(purchaseOrderLines.id, line.id))
+        /* Keep the locked snapshot current. A body may name the same line more
+         * than once; each entry must be checked against — and added to — what
+         * the entries before it received, or 6 + 6 against 10 ordered passes
+         * the over-receipt check twice, stocks 12 and records 6. */
+        byId.set(line.id, { ...line, receivedQty: line.receivedQty + receipt.qty })
 
         const lineValue = receipt.qty * line.unitPriceHalalas
 
@@ -663,13 +674,17 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           ),
         )
       const complete = after.every((line) => line.receivedQty >= line.qty)
-      /* PR-14: the declared table governs where receiving may land the order. */
-      const landing = complete ? 'received' : 'receiving'
-      if (!canTransitionState(PURCHASE_ORDER_STATUS_TRANSITIONS, order.status, landing)) {
-        throw ruleViolated(`A ${order.status} purchase order cannot move to ${landing}.`)
-      }
+      const nextStatus = complete ? 'received' : 'receiving'
+      /* Backstop against the table; the entry check above already admitted
+       * the order, so legal data cannot trip it. */
+      assertTransition('purchaseOrder', order.status, nextStatus)
+      /* `receivedAt` (BLK-013 wave 2) is the moment the order finished
+       * arriving — derived from this transition, never posted — so the
+       * lead-time report can read order → receipt. Set once: a later approved
+       * over-receipt on a received order does not move it. */
       const updated = await updateRow(tx, purchaseOrders, order, {
-        status: landing,
+        status: nextStatus,
+        ...(complete && !order.receivedAt ? { receivedAt: sql`now()` } : {}),
         updatedBy: principal.userId,
       })
 
@@ -777,21 +792,11 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
 /* --------------------------------------------------------------- helpers */
 
-/** PR-14: the requisition's declared table governs. A move it does not list is
- *  refused as a rule violation (422) — the complement to the state-specific
- *  conflict messages above, so no route can invent a move the contract never
- *  declared. */
-function assertRequisitionMove(from: string, to: 'submitted' | 'approved' | 'rejected' | 'ordered'): void {
-  if (!canTransitionState(REQUISITION_STATUS_TRANSITIONS, from, to)) {
-    throw ruleViolated(`A ${from} requisition cannot move to ${to}.`, 'status')
-  }
-}
-
 type RequisitionRow = typeof requisitions.$inferSelect
 type PurchaseOrderRow = typeof purchaseOrders.$inferSelect
 type SupplierRow = typeof suppliers.$inferSelect
 
-async function insertRequisitionLines(
+export async function insertRequisitionLines(
   tx: Tx,
   principal: { orgId: string; branchId: string | null; userId: string },
   requisitionId: string,
@@ -924,13 +929,10 @@ async function updateRow<T extends { id: string; version: number }>(
   return after as unknown as T
 }
 
-/** The next `PREFIX-0001` within the tenant. Counted so two rows never collide
- *  on the unique `(org_id, code)` index. */
-async function nextCode(
-  tx: Tx,
-  table: typeof requisitions | typeof purchaseOrders,
-  prefix: string,
-): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(table)
-  return `${prefix}-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+/** The next `REQ-NNNN` / `PO-NNNN` in the organization, from the org-wide
+ *  `document_sequences` counter, so two rows never collide on the unique
+ *  `(org_id, code)` index — which a branch-narrowed `count(*)` under RLS, or
+ *  two concurrent requests, used to make them do. */
+export async function nextCode(tx: Tx, prefix: 'REQ' | 'PO'): Promise<string> {
+  return nextDocumentCode(tx, prefix, { yearly: false })
 }

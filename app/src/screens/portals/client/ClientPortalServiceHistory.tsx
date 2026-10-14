@@ -1,6 +1,6 @@
 import { StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Loading, ErrorState } from '@/components/ui/States'
+import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -46,7 +46,13 @@ export function ClientPortalServiceHistory() {
         columns={columns}
         rows={completed}
         rowKey={(j) => j.id}
-        empty={<p className="py-8 text-center text-sm text-muted">{t('No completed service yet')}</p>}
+        empty={
+          <EmptyState
+            icon="History"
+            title={t('No completed service yet')}
+            description={t('Completed and delivered job cards will appear here.')}
+          />
+        }
         mobileCard={(j) => (
           <>
             <MobileCardHeader title={t((j.svc ?? '').replace(/_/g, ' '))} trailing={<StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />} />

@@ -18,7 +18,7 @@ import { extractRelationships } from './extract-relationships.mjs'
 import { extractApi, extractCollections } from './extract-api.mjs'
 import { extractRbac } from './extract-rbac.mjs'
 import { extractRules, extractStateMachines } from './extract-rules.mjs'
-import { extractTests } from './extract-tests.mjs'
+import { apiPathsMatch, extractTests, normalizeApiPath } from './extract-tests.mjs'
 import { extractSecurity } from './extract-security.mjs'
 import { detectStaleness } from './staleness.mjs'
 import { sourceStamp } from './stamp.mjs'
@@ -42,10 +42,10 @@ const CAPABILITIES = [
   { id: 'CAP-PROCUREMENT', name: 'Procurement', modules: ['procurement'], objective: 'OBJ-MARGIN' },
   { id: 'CAP-BILLING', name: 'Invoicing and payments', modules: ['invoices', 'payments'], objective: 'OBJ-CASH' },
   { id: 'CAP-ACCOUNTING', name: 'Accounting and finance', modules: ['accounting', 'insurance'], objective: 'OBJ-CASH' },
-  { id: 'CAP-HR', name: 'HR and payroll', modules: ['hr', 'technicians'], objective: 'OBJ-CAPACITY' },
+  { id: 'CAP-HR', name: 'HR and payroll', modules: ['hr', 'technicians', 'performance'], objective: 'OBJ-CAPACITY' },
   { id: 'CAP-CRM', name: 'CRM and sales', modules: ['crm', 'callcenter'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-REPORTING', name: 'Reporting and analytics', modules: ['reports', 'execreports'], objective: 'OBJ-VISIBILITY' },
-  { id: 'CAP-GOVERNANCE', name: 'Approvals and governance', modules: ['approvals', 'audit'], objective: 'OBJ-CONTROL' },
+  { id: 'CAP-GOVERNANCE', name: 'Approvals, governance and compliance', modules: ['approvals', 'audit', 'compliance', 'quality', 'safety'], objective: 'OBJ-CONTROL' },
   { id: 'CAP-PORTALS', name: 'Portals and channels', modules: ['portaltech', 'portalcustomer', 'portalsupplier', 'portalprocure', 'kiosk'], domains: ['portals'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-AI', name: 'AI and automation', modules: ['ai', 'aiadmin'], objective: 'OBJ-THROUGHPUT' },
   { id: 'CAP-PLATFORM', name: 'Administration and platform', modules: ['admin', 'departments', 'settings', 'superadmin', 'dashboard', 'network', 'ungated', 'platform'], domains: ['admin'], objective: 'OBJ-CONTROL' },
@@ -61,6 +61,14 @@ const CAPABILITIES = [
   { id: 'CAP-DESIGNSYSTEM', name: 'Design system and reference surfaces', modules: [], domains: ['ui', 'featuremap'], objective: 'OBJ-VISIBILITY' },
 ]
 
+/* ── BLK-013 pack T: time & attendance ── */
+// `timeclock` (the technician punch ledger, attendance summary and policy) is
+// workforce capacity, so it joins CAP-HR beside 'hr' and 'technicians'. Pushed
+// here rather than edited into the literal above so parallel packs touching the
+// map merge as appends, not as conflicting edits to one line.
+CAPABILITIES.find((capability) => capability.id === 'CAP-HR').modules.push('timeclock')
+/* ── end pack T ── */
+
 const OBJECTIVES = [
   { id: 'OBJ-THROUGHPUT', name: 'Increase workshop throughput', benefit: 'More jobs completed per bay per day' },
   { id: 'OBJ-MARGIN', name: 'Protect parts and labour margin', benefit: 'Cost visibility and controlled procurement' },
@@ -70,6 +78,51 @@ const OBJECTIVES = [
   { id: 'OBJ-VISIBILITY', name: 'Give owners operational visibility', benefit: 'Decisions on current numbers' },
   { id: 'OBJ-CONTROL', name: 'Keep financial control auditable', benefit: 'Approvals, segregation of duties, audit trail' },
 ]
+
+/** One measured answer to "how many screens are wired", from the registry
+ *  entries themselves rather than from the STATUS.json rollup.
+ *
+ *  The gap report used to read `statusTotals.mockOnly` as "screens still to
+ *  connect". That held while every unwired product screen carried MOCK_ONLY;
+ *  once build-registry.mjs split NO_BACKEND (honest gap state, no collection
+ *  yet) and CONTENT_ONLY (auth, public, identity and native-build pages that
+ *  read no collection by design) out of it, mockOnly fell to 0 while 241 of
+ *  435 screens were still unwired, and the report printed "connect the
+ *  remaining 0 screens" beside a table showing 194 of 435 wired. Both numbers
+ *  now come from one pass over one list.
+ *
+ *  The buckets are disjoint by construction in build-registry.mjs's flag pass:
+ *  MOCK_ONLY, NO_BACKEND and CONTENT_ONLY each need PRODUCT && rendered and are
+ *  mutually exclusive on contentSurface/noBackend; PLACEHOLDER needs PRODUCT &&
+ *  !rendered; REFERENCE_ONLY and EXTERNAL_DEPENDENCY are not PRODUCT. So they
+ *  add up to notWired exactly, and `unclassified` is non-zero only when the
+ *  registry grows a flag this function has not been taught — which the report
+ *  then says, rather than silently losing screens. */
+function screenWiring(screens) {
+  const has = (e, flag) => (e.flags ?? []).includes(flag)
+  const total = screens.length
+  const wired = screens.filter((e) => e.dataBacked).length
+  const unwired = screens.filter((e) => !e.dataBacked)
+  const n = (pred) => unwired.filter(pred).length
+  const w = {
+    total,
+    wired,
+    notWired: total - wired,
+    mockOnly: n((e) => has(e, 'MOCK_ONLY')),
+    noBackend: n((e) => has(e, 'NO_BACKEND')),
+    contentOnly: n((e) => has(e, 'CONTENT_ONLY')),
+    placeholder: n((e) => has(e, 'PLACEHOLDER')),
+    referenceOnly: n((e) => e.category === 'REFERENCE_ONLY'),
+    externalDependency: n((e) => e.category === 'EXTERNAL_DEPENDENCY'),
+  }
+  // toConnect is the real outstanding product work; byDesign reads no
+  // collection and never will. Keep them apart: "connect the remaining 241"
+  // would be as wrong as "connect the remaining 0".
+  w.toConnect = w.mockOnly + w.noBackend
+  w.byDesign = w.contentOnly + w.referenceOnly + w.externalDependency
+  w.unclassified = w.notWired - w.toConnect - w.byDesign - w.placeholder
+  return w
+}
 
 export function buildModel() {
   const { entities, unparsed } = extractEntities()
@@ -116,9 +169,29 @@ export function buildModel() {
   }
 
   // endpoint → capability, tests
+  //
+  // Matching is on the normalised path — `/api/v1` stripped, parameters and
+  // literal ids wildcarded on both sides — and on the HTTP method where the
+  // spec's call site states one (lib/extract-tests.mjs). A touch with no
+  // visible method matches on path alone. The previous bare `endsWith`
+  // comparison both over-matched (`/jobs` claimed `/portal/jobs`) and, far
+  // worse, under-matched: any test path built from a template or containing a
+  // ULID never matched anything, which is how 888 of 1175 endpoints read as
+  // untested. The count is derived, not targeted: a test reaching an endpoint
+  // through a golden path or a wrapper that hides the path still does not
+  // match, so whatever remains still over-reports and is still real.
   for (const endpoint of api) {
     endpoint.capability = moduleOf.get(endpoint.domain) ?? null
-    endpoint.tests = tests.filter((t) => t.touchesPaths.some((p) => endpoint.path.endsWith(p) || p === endpoint.path.replace('/api/v1', ''))).map((t) => t.id)
+    const norm = normalizeApiPath(endpoint.path)
+    endpoint.tests = norm
+      ? tests
+          .filter((t) =>
+            (t.touches ?? []).some(
+              (touch) => (!touch.method || touch.method === endpoint.method) && apiPathsMatch(touch.norm, norm),
+            ),
+          )
+          .map((t) => t.id)
+      : []
   }
 
   // capability → everything under it
@@ -168,6 +241,7 @@ export function buildModel() {
     screens,
     screenTotals: screenRegistry.totals ?? {},
     statusTotals: status.totals ?? {},
+    wiring: screenWiring(screens),
     goldenPaths,
     releaseGates,
     risks,

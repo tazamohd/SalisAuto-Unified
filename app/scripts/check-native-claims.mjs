@@ -17,9 +17,14 @@
  *    - every **gap** must name a plugin that is *not* installed, so the page
  *      cannot keep apologising for something that has since been built.
  *
+ *  It also holds the native projects to what the installed plugins need: the
+ *  camera permission and its purpose strings in Arabic and English, each
+ *  claimed plugin actually imported by the app, and no signing material or
+ *  signing password committed anywhere under android/ or ios/ (MB1, MB3).
+ *
  *  Run: node scripts/check-native-claims.mjs   (npm run check-native)
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -88,11 +93,14 @@ const minSdk = variables.match(/minSdkVersion\s*=\s*(\d+)/)?.[1]
 if (minSdk !== said.android.minimumRaw) {
   note(`Android minimum: the page says API ${said.android.minimumRaw}, variables.gradle says ${minSdk}`)
 }
-const versionName = appGradle.match(/versionName\s+"([^"]+)"/)?.[1]
+/* The committed defaults. CI overrides both from the tag and the run number
+ * (`scripts/mobile-version.mjs`); what a local build — and this page — carries
+ * is the default. */
+const versionName = appGradle.match(/defaultVersionName\s*=\s*"([^"]+)"/)?.[1]
 if (versionName !== said.android.version) {
   note(`Android version: the page says ${said.android.version}, build.gradle says ${versionName}`)
 }
-const versionCode = appGradle.match(/versionCode\s+(\d+)/)?.[1]
+const versionCode = appGradle.match(/defaultVersionCode\s*=\s*(\d+)/)?.[1]
 if (versionCode !== said.android.build) {
   note(`Android build: the page says ${said.android.build}, build.gradle says ${versionCode}`)
 }
@@ -163,6 +171,31 @@ for (const plugin of said.capabilityPlugins ?? []) {
     note(`capability claims ${plugin}, which is not a dependency — the page promises what is not there`)
   }
 }
+/* Installed is not the same as used. A plugin in package.json that nothing in
+ * src/ imports is a capability the page would advertise and the app would never
+ * exercise, so each one must be imported somewhere — statically or through the
+ * lazy `import('…')` that keeps a heavy plugin out of the entry chunk. */
+const sourceFiles = []
+const walkSrc = (dir) => {
+  for (const name of readdirSync(join(APP, dir))) {
+    const relative = `${dir}/${name}`
+    if (statSync(join(APP, relative)).isDirectory()) walkSrc(relative)
+    else if (/\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name)) sourceFiles.push(read(relative))
+  }
+}
+walkSrc('src')
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+const imported = (plugin) => {
+  const pattern = new RegExp(`(from\\s+|import\\(\\s*)'${escape(plugin)}'`)
+  return sourceFiles.some((source) => pattern.test(source))
+}
+for (const plugin of new Set(said.capabilityPlugins ?? [])) {
+  if (plugin === null || !installed.has(plugin)) continue
+  if (!imported(plugin)) {
+    note(`capability claims ${plugin}, which is installed but imported nowhere in src/ — nothing uses it`)
+  }
+}
+
 for (const plugin of said.gapPlugins ?? []) {
   if (installed.has(plugin)) {
     note(
@@ -170,6 +203,97 @@ for (const plugin of said.gapPlugins ?? []) {
         'move the entry from GAPS to CAPABILITIES'
     )
   }
+}
+
+// ── Camera permissions, in both languages ───────────────────────────────────
+
+/* The camera and barcode plugins cannot work without the OS permission, and on
+ * iOS a missing purpose string is an App Store rejection and a crash on first
+ * use. The purpose string is also what the user reads when deciding, so it has
+ * to exist in Arabic as well as English. */
+const usesCamera = installed.has('@capacitor/camera') || installed.has('@capacitor/barcode-scanner')
+if (usesCamera) {
+  const keys = ['NSCameraUsageDescription']
+  if (installed.has('@capacitor/camera')) keys.push('NSPhotoLibraryUsageDescription', 'NSPhotoLibraryAddUsageDescription')
+  for (const key of keys) {
+    if (!plist.includes(`<key>${key}</key>`)) note(`iOS: ${key} is missing from Info.plist — the camera cannot be used`)
+  }
+  for (const [locale, script] of [['en', /[A-Za-z]/], ['ar', /[\u0600-\u06FF]/]]) {
+    let strings = ''
+    try {
+      strings = read(`ios/App/App/${locale}.lproj/InfoPlist.strings`)
+    } catch {
+      note(`iOS: ${locale}.lproj/InfoPlist.strings is missing — the camera prompt has no ${locale} copy`)
+      continue
+    }
+    for (const key of keys) {
+      const value = strings.match(new RegExp(`"${key}"\\s*=\\s*"([^"]+)"`))?.[1]
+      if (!value || !script.test(value)) note(`iOS: ${locale}.lproj/InfoPlist.strings has no ${locale} ${key}`)
+    }
+    if (!pbxproj.includes(`path = ${locale}.lproj/InfoPlist.strings;`)) {
+      note(`iOS: ${locale}.lproj/InfoPlist.strings is not in the Xcode project, so it is never bundled`)
+    }
+  }
+  if (!/knownRegions = \([^)]*\bar,/.test(pbxproj)) note('iOS: Arabic (ar) is not a known region of the Xcode project')
+  if (!/<uses-permission android:name="android\.permission\.CAMERA"/.test(manifest)) {
+    note('Android: the CAMERA permission is not declared — the camera and scanner cannot be used')
+  }
+}
+
+// ── Location permissions, in both languages ────────────────────────────────
+
+/* Find a Garage's "Near me" calls the browser geolocation API. Inside the
+ * native shells that call is refused unless the OS permission is declared,
+ * and on iOS the purpose string must exist (in Arabic too, for the same
+ * reason as the camera's). Android needs COARSE and FINE together: Capacitor's
+ * WebView asks for both, and before Android 12 it refuses unless both are
+ * granted. Keyed on the source rather than a plugin, because no plugin is
+ * involved. */
+const srcFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? srcFiles(join(dir, e.name)) : /\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) ? [join(dir, e.name)] : []
+  )
+const usesLocation = srcFiles(join(APP, 'src')).some((f) => readFileSync(f, 'utf8').includes('navigator.geolocation.'))
+if (usesLocation) {
+  const key = 'NSLocationWhenInUseUsageDescription'
+  if (!plist.includes(`<key>${key}</key>`)) note(`iOS: ${key} is missing from Info.plist — "Near me" is refused`)
+  for (const [locale, script] of [['en', /[A-Za-z]/], ['ar', /[\u0600-\u06FF]/]]) {
+    let strings = ''
+    try {
+      strings = read(`ios/App/App/${locale}.lproj/InfoPlist.strings`)
+    } catch {
+      continue
+    }
+    const value = strings.match(new RegExp(`"${key}"\\s*=\\s*"([^"]+)"`))?.[1]
+    if (!value || !script.test(value)) note(`iOS: ${locale}.lproj/InfoPlist.strings has no ${locale} ${key}`)
+  }
+  for (const perm of ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION']) {
+    if (!new RegExp(`<uses-permission android:name="android\\.permission\\.${perm}"`).test(manifest)) {
+      note(`Android: ${perm} is not declared — "Near me" is refused in the app`)
+    }
+  }
+}
+
+// ── Signing material stays out of the repository ────────────────────────────
+
+/* Keys, certificates and provisioning profiles come from CI secrets
+ * (.github/workflows/mobile.yml). One committed here is a leaked key, and a
+ * password literal in build.gradle is the same thing in a different file. */
+const SIGNING_FILE = /\.(jks|keystore|p12|pfx|mobileprovision|p8|cer)$/i
+const signingFiles = []
+const walkNative = (dir) => {
+  for (const name of readdirSync(join(APP, dir))) {
+    if (['node_modules', 'build', '.gradle', 'Pods', 'DerivedData', 'public'].includes(name)) continue
+    const relative = `${dir}/${name}`
+    if (statSync(join(APP, relative)).isDirectory()) walkNative(relative)
+    else if (SIGNING_FILE.test(name)) signingFiles.push(relative)
+  }
+}
+walkNative('android')
+walkNative('ios')
+for (const file of signingFiles) note(`signing material is committed: ${file} — it belongs in a CI secret`)
+if (/(storePassword|keyPassword)\s*[=(]?\s*['"]/.test(appGradle)) {
+  note('android/app/build.gradle carries a signing password literal — read it from the environment')
 }
 
 /** The fabrications that were there before, so they cannot come back by hand.

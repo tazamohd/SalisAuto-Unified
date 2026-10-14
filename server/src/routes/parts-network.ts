@@ -33,13 +33,9 @@
 import { and, eq, isNull, ne } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import {
-  acceptQuotationBody,
-  canTransitionState,
-  PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS,
-  PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS,
-} from '@salis/contract'
+import { acceptQuotationBody } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
+import { nextDocumentCode } from '../db/document-sequences'
 import { partsNetworkOrders, partsNetworkQuotations, partsNetworkRequests } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, notFound, ruleViolated } from '../http/errors'
@@ -47,6 +43,7 @@ import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 function def(key: 'partsNetworkQuotations' | 'partsNetworkOrders') {
   const found = collectionByKey(key)
@@ -71,11 +68,12 @@ async function loadQuotation(tx: Tx, ref: string) {
   return row
 }
 
-/** The next `NOR-0001` within the tenant, counted the same way
- *  `writers.ts` counts every other parts-network code. */
+/** The next `NOR-NNNN` in the organization. The same org-wide
+ *  `document_sequences` counter `writers.ts` nextPartsNetworkCode('order')
+ *  draws from — both number `parts_network_orders`, so they must share one
+ *  series or they collide on its `(org_id, code)` index. */
 async function nextOrderCode(tx: Tx): Promise<string> {
-  const rows = await tx.select({ id: partsNetworkOrders.id }).from(partsNetworkOrders)
-  return `NOR-${String(rows.length + 1).padStart(4, '0')}`
+  return nextDocumentCode(tx, 'NOR', { yearly: false })
 }
 
 export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps): void {
@@ -94,12 +92,8 @@ export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps
       if (quotation.status !== 'pending') {
         throw ruleViolated(`Quotation ${quotation.code} is ${quotation.status} and cannot be accepted.`)
       }
-      /* PR-14: the declared tables govern all three moves this acceptance
-       * performs — the quotation to `accepted`, the siblings to `rejected`,
-       * and the request to `ordered`. */
-      if (!canTransitionState(PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS, quotation.status, 'accepted')) {
-        throw ruleViolated(`A ${quotation.status} quotation cannot be accepted.`, 'status')
-      }
+      /* The message above keeps its words; the table is the one rule. */
+      assertTransition('partsNetworkQuotation', quotation.status, 'accepted', { allowSame: false })
 
       const [req] = await tx
         .select()
@@ -112,9 +106,7 @@ export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps
       if (req.status === 'ordered' || req.status === 'closed' || req.status === 'cancelled') {
         throw ruleViolated(`Request ${req.code} is ${req.status} and is no longer being sourced.`)
       }
-      if (!canTransitionState(PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS, req.status, 'ordered')) {
-        throw ruleViolated(`A ${req.status} request cannot move to ordered.`, 'status')
-      }
+      assertTransition('partsNetworkRequest', req.status, 'ordered')
 
       /* Default to what the request asked for; a caller may order fewer, never
        * more than the quoting member said they have. The quantity is the only

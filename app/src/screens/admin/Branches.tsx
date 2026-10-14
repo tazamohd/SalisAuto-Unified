@@ -6,9 +6,11 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useCollection } from '@/data/useCollection'
 import { isLive, type BranchRow } from '@/data/repository'
+import { BranchForm } from './BranchForm'
 
 interface FixtureBranch {
   name: string
@@ -23,14 +25,14 @@ interface FixtureBranch {
 
 const STATUS_PILL: Record<string, [string, string]> = {
   active: ['var(--tint-blue)', 'var(--salis-blue)'],
-  setup: ['var(--tint-orange)', 'var(--salis-orange)'],
+  setup: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 const ICON_BG: Record<string, [string, string]> = {
   blue: ['var(--tint-blue)', 'var(--salis-blue)'],
-  sky: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  sky: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   navy: ['var(--tint-navy)', 'var(--salis-navy)'],
-  orange: ['var(--tint-orange)', 'var(--salis-orange)'],
+  orange: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 const FIXTURE_BRANCHES: FixtureBranch[] = [
@@ -43,7 +45,12 @@ const FIXTURE_BRANCHES: FixtureBranch[] = [
 export function Branches() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
+  const { can } = useSession()
   const [q, setQ] = useState('')
+  /* A card opens its branch for editing — address, phone and the pin that
+   * lists it on the public map. Keyed on the id so each opens fresh. */
+  const [editing, setEditing] = useState<BranchRow | null>(null)
+  const mayEdit = isLive && can('dashboard', 'e')
 
   const liveQuery = useCollection('branches')
   const liveBranches = (liveQuery.data ?? []) as readonly BranchRow[]
@@ -113,7 +120,7 @@ export function Branches() {
             {filteredLive.map((b) => (
               <Card
                 key={b._id ?? b.name}
-                className="cursor-pointer p-5 transition-all hover:border-salis-blue/[.3] hover:shadow-lg"
+                className="p-5 transition-all hover:border-salis-blue/[.3] hover:shadow-lg"
               >
                 <div className="mb-3.5 flex items-center gap-2.5">
                   <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-tint-blue">
@@ -129,6 +136,20 @@ export function Branches() {
                   >
                     {t(b.isMain ? 'Main' : 'Active')}
                   </Badge>
+                </div>
+                {b.address ? <p className="m-0 mb-2 text-xs text-body">{b.address}</p> : null}
+                <div className="flex items-center gap-2">
+                  <span className="flex items-center gap-1 text-[11px] text-muted">
+                    <Icon name={b.latMicro !== null ? 'MapPin' : 'Map'} size={12} />
+                    {t(b.latMicro !== null ? 'On the public map' : 'Not on the map yet')}
+                  </span>
+                  <span className="flex-1" />
+                  {mayEdit ? (
+                    <Button variant="subtle" size="sm" onClick={() => setEditing(b)}>
+                      <Icon name="Pencil" size={13} />
+                      {t('Edit')}
+                    </Button>
+                  ) : null}
                 </div>
               </Card>
             ))}
@@ -194,6 +215,10 @@ export function Branches() {
           })}
         </div>
       )}
+
+      {editing ? (
+        <BranchForm key={editing._id} open branch={editing} onClose={() => setEditing(null)} />
+      ) : null}
     </div>
   )
 }

@@ -9,13 +9,15 @@
 
 # Legal and compliance
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 ZATCA, VAT, privacy, retention — system requirements, not legal advice.
 
 ## In this section
 
-_No document has been written in this section yet. Until one is, the material listed below is the section’s content._
+| Document | Title | Kind |
+| --- | --- | --- |
+| [`ZATCA_PHASE2_DESIGN.md`](ZATCA_PHASE2_DESIGN.md) | ZATCA Phase 2 (Integration Phase) — design | authored |
 
 ## Canonical registers
 

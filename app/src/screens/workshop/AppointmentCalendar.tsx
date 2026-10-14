@@ -21,7 +21,13 @@ import type { Appointment } from './schedule'
  *  not see a button that would 403.
  *
  *  Month view is deliberately absent: the design implements only day and week,
- *  and a Month tab with nothing behind it would be a placeholder. */
+ *  and a Month tab with nothing behind it would be a placeholder.
+ *
+ *  A read that returns no appointments at all says so in place of the grid:
+ *  an empty week would look the same as "nothing booked this week" and leave
+ *  the reader paging back and forth looking for bookings that do not exist.
+ *  The navigation and the create button stay, so booking the first one is
+ *  one click away. */
 export function AppointmentCalendar() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
@@ -30,6 +36,12 @@ export function AppointmentCalendar() {
   const [view, setView] = useState<'day' | 'week'>('week')
   const [cursor, setCursor] = useState(() => new Date())
   const [booking, setBooking] = useState(false)
+  /* A booking on the grid opens for editing — and, once the car is here, for
+   * opening its job card (the form's "Open Job Card"). Keyed on the id so the
+   * form's state starts fresh for each record. */
+  const [editing, setEditing] = useState<Appointment | null>(null)
+  const canEdit = can('appointments', 'e')
+  const select = canEdit ? (appt: Appointment) => setEditing(appt) : undefined
 
   const rows = (appointments.data ?? []) as readonly Appointment[]
 
@@ -46,6 +58,14 @@ export function AppointmentCalendar() {
     day: 'numeric',
     year: 'numeric',
   }).format(cursor)
+
+  const noneBooked = (
+    <EmptyState
+      icon="CalendarX"
+      title={t('No appointments booked yet')}
+      description={t('Appointments appear on this calendar as soon as one is booked.')}
+    />
+  )
 
   if (isMobile) {
     return (
@@ -81,15 +101,19 @@ export function AppointmentCalendar() {
         ) : appointments.isLoading ? (
           <Card className="p-6"><Loading label="Loading appointments..." /></Card>
         ) : rows.length === 0 ? (
-          <EmptyState
-            icon="Calendar"
-            title={t('No appointments')}
-            description={t('Nothing is booked yet — schedule one to see it here.')}
-          />
+          <Card className="p-6">{noneBooked}</Card>
         ) : (
-          <CalendarGrid appointments={rows} date={cursor} view={view} />
+          <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} />
         )}
         <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+        {editing ? (
+          <AppointmentForm
+            key={editing._id ?? `${editing.cust}-${editing.time}`}
+            open
+            existingRecord={editing}
+            onClose={() => setEditing(null)}
+          />
+        ) : null}
       </div>
     )
   }
@@ -171,16 +195,20 @@ export function AppointmentCalendar() {
           <Loading label="Loading appointments..." />
         </Card>
       ) : rows.length === 0 ? (
-        <EmptyState
-          icon="Calendar"
-          title={t('No appointments')}
-          description={t('Nothing is booked yet — schedule one to see it here.')}
-        />
+        <Card className="p-6">{noneBooked}</Card>
       ) : (
-        <CalendarGrid appointments={rows} date={cursor} view={view} />
+        <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} />
       )}
 
       <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+      {editing ? (
+        <AppointmentForm
+          key={editing._id ?? `${editing.cust}-${editing.time}`}
+          open
+          existingRecord={editing}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
     </div>
   )
 }

@@ -9,7 +9,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 One document per business domain, to a single standard.
 
@@ -20,12 +20,13 @@ One document per business domain, to a single standard.
 | [`ACCOUNTING.md`](ACCOUNTING.md) | Domain — Accounting and finance | generated |
 | [`AI.md`](AI.md) | Domain — AI and automation | generated |
 | [`BILLING.md`](BILLING.md) | Domain — Invoicing and payments | generated |
+| [`CHART_OF_ACCOUNTS_MAPPING.md`](CHART_OF_ACCOUNTS_MAPPING.md) | Chart of accounts mapping: business event -> ledger | authored |
 | [`CRM.md`](CRM.md) | Domain — CRM and sales | generated |
 | [`CUSTOMERAPP.md`](CUSTOMERAPP.md) | Domain — Customer mobile application | generated |
 | [`CUSTOMERS.md`](CUSTOMERS.md) | Domain — Customer management | generated |
 | [`DESIGNSYSTEM.md`](DESIGNSYSTEM.md) | Domain — Design system and reference surfaces | generated |
 | [`DOMAIN_INDEX.md`](DOMAIN_INDEX.md) | Domain documentation | generated |
-| [`GOVERNANCE.md`](GOVERNANCE.md) | Domain — Approvals and governance | generated |
+| [`GOVERNANCE.md`](GOVERNANCE.md) | Domain — Approvals, governance and compliance | generated |
 | [`HR.md`](HR.md) | Domain — HR and payroll | generated |
 | [`IDENTITY.md`](IDENTITY.md) | Domain — Identity and access | generated |
 | [`INVENTORY.md`](INVENTORY.md) | Domain — Parts and inventory | generated |

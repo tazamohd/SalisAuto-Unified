@@ -30,6 +30,23 @@ import { FleetTracking } from '../workshop/FleetTracking'
 import { TowingAssistance } from '../workshop/TowingAssistance'
 import { LoanerVehicles } from '../fleet/LoanerVehicles'
 import { TowingServices } from '../fleet/TowingServices'
+// ── BLK-013 wave 2 · pack AD ──
+import { VinDecoder } from '../workshop/VinDecoder'
+import { VehicleHealthMonitoring } from '../workshop/VehicleHealthMonitoring'
+import { DiagnosticsObdHub } from '../workshop/DiagnosticsObdHub'
+import { VideoEstimates } from '../workshop/VideoEstimates'
+import { RoutingOptimizer } from '../workshop/RoutingOptimizer'
+import { OemSoftwareSubscriptions } from '../admin/OemSoftwareSubscriptions'
+// ── BLK-013 wave 2 · pack AC ──
+import { ServiceBayDashboard } from '../workshop-ops/ServiceBayDashboard'
+import { ComputerVisionQC } from '../workshop-ops/ComputerVisionQC'
+import { QualityControl } from '../workshop-ops/QualityControl'
+import { VehicleChecklist } from '../workshop-ops/VehicleChecklist'
+import { DigitalVehicleWalkaround } from '../workshop-ops/DigitalVehicleWalkaround'
+import { ServiceTemplates } from '../workshop-ops/ServiceTemplates'
+import { TireManagement } from '../workshop-ops/TireManagement'
+import { VehicleStorage } from '../workshop-ops/VehicleStorage'
+import { LiveServiceTracking } from '../workshop-ops/LiveServiceTracking'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -54,4 +71,26 @@ export const SCREENS: DomainScreens = {
   // real implementations, alongside the Fleet-Tracking / Towing-Assistance family.
   'Loaner-Vehicles': LoanerVehicles,
   'Towing-Services': TowingServices,
+  // ── BLK-013 wave 2 · pack AD ──
+  // Feature-map screens graduated from the generic kit (their FeatureDefs are
+  // removed from screens/feature/definitions.ts) onto real collections.
+  'VIN-Decoder': VinDecoder,
+  'Vehicle-Health-Monitoring': VehicleHealthMonitoring,
+  'Diagnostics-OBD-Hub': DiagnosticsObdHub,
+  'Video-Estimates': VideoEstimates,
+  'Routing-Optimizer': RoutingOptimizer,
+  'OEM-Software-Subscriptions': OemSoftwareSubscriptions,
+  // ── BLK-013 wave 2 · pack AC ──
+  // Workshop operations A graduated from the feature kit to real screens
+  // (Loaner-Vehicles above was already mapped; it now reads real data too).
+  'Service-Bay-Dashboard': ServiceBayDashboard,
+  'Computer-Vision-QC': ComputerVisionQC,
+  // MVP-15 (F-045): was a feature-kit screen with fixed zero tiles.
+  'Quality-Control': QualityControl,
+  'Vehicle-Checklist': VehicleChecklist,
+  'Digital-Vehicle-Walkaround': DigitalVehicleWalkaround,
+  'Service-Templates': ServiceTemplates,
+  'Tire-Management': TireManagement,
+  'Vehicle-Storage': VehicleStorage,
+  'Live-Service-Tracking': LiveServiceTracking,
 }

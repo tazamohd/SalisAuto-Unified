@@ -5,9 +5,25 @@
  *  literal**, and an integration with no credentials in this deployment reports
  *  itself unconfigured rather than pretending to work.
  *
- *  Every key here is documented in `server/.env.example` with no value beside it.
+ *  Every provider follows one three-state idiom:
+ *
+ *   - `unconfigured` (the default) — the route refuses with 503 and names the
+ *     keys that are missing;
+ *   - `mock` — the development/test transport, deterministic, and it flags
+ *     every response `mock: true`;
+ *   - live (`moyasar`, `unifonic`, `smtp`, `s3`) — reached only when every
+ *     credential the adapter needs is present in the environment. Selecting a
+ *     live value with a credential missing does **not** fall back to the mock:
+ *     it stays unconfigured, and the status surface names what is missing.
+ *
+ *  Every key here is documented in `server/.env.example` with no value beside it
+ *  and in `docs/17_API_INTEGRATION/PROVIDERS.md` with its go-live steps.
  */
 import { z } from 'zod'
+
+/** Positive integer with a default — for limits and TTLs, which are not
+ *  secrets and deserve a sane figure when a deployment forgets them. */
+const count = (fallback: number, max = 1_000_000) => z.coerce.number().int().min(1).max(max).default(fallback)
 
 const schema = z.object({
   /** The OBD bridge — the on-prem service that actually talks to a scan tool in
@@ -16,28 +32,239 @@ const schema = z.object({
    *  scan result would be diagnosing a car that was never read. `mock` is the
    *  development/test transport and says so on every response. There is
    *  deliberately no `live` value: a live bridge needs an adapter this repo does
-   *  not ship, so even a populated URL stays unconfigured rather than faked. */
+   *  not ship (deferred), so even a populated URL stays unconfigured. */
   OBD_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
-  /** What a live bridge would need. Empty means unconfigured; the status
-   *  endpoint names these as the missing keys. */
   OBD_BRIDGE_URL: z.string().default(''),
   OBD_BRIDGE_TOKEN: z.string().default(''),
-  /** The campaign-dispatch transport — the SMS/WhatsApp provider a "Send"
-   *  action on a marketing campaign would call. Same idiom as `OBD_TRANSPORT`:
-   *  `unconfigured` (default) refuses, `mock` is the development/test
-   *  transport and flags every response `mock: true`. There is no `live`
-   *  value because a live provider needs an adapter this repo does not ship. */
-  MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+
+  /* ---------------------------------------------------------- V: payments */
+
+  /** The card-payment gateway. `moyasar` is the live adapter and needs every
+   *  `MOYASAR_*` credential below plus `PAYMENT_CALLBACK_URL`. */
+  PAYMENT_GATEWAY: z.enum(['unconfigured', 'mock', 'moyasar']).default('unconfigured'),
+  /** Where the customer's browser lands after a hosted checkout or a 3-D Secure
+   *  challenge. The frontend reads the gateway's `id` off the query string and
+   *  asks the API to confirm; nothing is captured on the redirect alone. */
+  PAYMENT_CALLBACK_URL: z.string().default(''),
+  /** The one currency this deployment charges in. */
+  PAYMENT_CURRENCY: z.string().length(3).default('SAR'),
+  /** Moyasar's API root. Not a secret; overridable so the contract tests can
+   *  point the live adapter at a local HTTP mock. */
+  MOYASAR_API_BASE: z.string().default('https://api.moyasar.com/v1'),
+  MOYASAR_SECRET_KEY: z.string().default(''),
+  /** Handed to the browser for Moyasar.js card tokenisation — a card number
+   *  never touches this API. Publishable, but still per-account, so it comes
+   *  from the environment too. */
+  MOYASAR_PUBLISHABLE_KEY: z.string().default(''),
+  MOYASAR_WEBHOOK_SECRET: z.string().default(''),
+  /** How a webhook proves it came from Moyasar. `hmac` (default): an
+   *  HMAC-SHA256 of the raw body under `MOYASAR_WEBHOOK_SECRET` in the
+   *  `x-moyasar-signature` header. `secret_token`: Moyasar's dashboard scheme,
+   *  where the same secret is echoed in the body's `secret_token`. Either way a
+   *  capture re-reads the payment from the API before any money is recorded. */
+  MOYASAR_WEBHOOK_VERIFY: z.enum(['hmac', 'secret_token']).default('hmac'),
+
+  /* --------------------------------------------------------- W: messaging */
+
+  /** The SMS/WhatsApp provider for campaign dispatch and — through
+   *  `OTP_TRANSPORT=live` in `auth/config.ts` — for one-time codes.
+   *  `unifonic` is the live adapter. */
+  MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock', 'unifonic']).default('unconfigured'),
+  /** Unifonic's REST root for SMS (e.g. `https://el.cloud.unifonic.com`). */
   MESSAGING_PROVIDER_URL: z.string().default(''),
+  /** Unifonic `AppSid`. */
   MESSAGING_PROVIDER_TOKEN: z.string().default(''),
+  /** Push notifications (MB2). Unlike the two above there *is* a `live`
+   *  value, because this repo ships the adapters: FCM HTTP v1 for Android and
+   *  APNs (token-based, HTTP/2) for iOS, in `src/notify/push.ts`. `live` with a
+   *  platform's credentials missing leaves that platform unconfigured — it
+   *  never falls back to the mock. `unconfigured` (default) writes the inbox
+   *  row and reports every push as skipped; `mock` records what it would have
+   *  sent and flags `mock: true`. */
+  PUSH_TRANSPORT: z.enum(['unconfigured', 'mock', 'live']).default('unconfigured'),
+  /** FCM HTTP v1 — a Firebase service account: the project id, the account's
+   *  client email and its PEM private key (`\n` escapes are accepted, which is
+   *  how most secret stores hold a multi-line key). */
+  FCM_PROJECT_ID: z.string().default(''),
+  FCM_CLIENT_EMAIL: z.string().default(''),
+  FCM_PRIVATE_KEY: z.string().default(''),
+  /** APNs token-based auth — the .p8 key's id, the team id and the key PEM.
+   *  The bundle id is the APNs topic and is not a secret, so it has the
+   *  shipped app id as its default. */
+  APNS_KEY_ID: z.string().default(''),
+  APNS_TEAM_ID: z.string().default(''),
+  APNS_PRIVATE_KEY: z.string().default(''),
+  APNS_BUNDLE_ID: z.string().default('com.salisauto.app'),
+  APNS_ENVIRONMENT: z.enum(['production', 'sandbox']).default('production'),
+  /** ZATCA Phase 2 (`src/zatca`). `off` (default) refuses every onboarding
+   *  and signing action, and invoices issue exactly as before — Phase-1 QR,
+   *  no clearance. `mock` talks to the local Fatoora mock (`npm run
+   *  zatca:mock`, and the test suite); `sandbox`, `simulation` and
+   *  `production` are ZATCA's three Fatoora environments. An org still signs
+   *  nothing until an admin has onboarded its EGS unit in that environment. */
+  ZATCA_MODE: z.enum(['off', 'mock', 'sandbox', 'simulation', 'production']).default('off'),
+  /** Overrides the Fatoora base URL for the mode — required for `mock`
+   *  (where the mock listens), optional otherwise. */
+  ZATCA_API_BASE: z.string().default(''),
+  /** 32 bytes, base64: seals each org's EGS private key and CSID secrets at
+   *  rest (`src/zatca/keys.ts`). The only ZATCA secret the process reads,
+   *  and it is never logged. Empty means ZATCA is unconfigured. */
+  ZATCA_KEY_ENCRYPTION_KEY: z.string().default(''),
+  /** Per-call timeout for Fatoora requests. */
+  ZATCA_HTTP_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(15_000),
+  /** The approved alphanumeric sender name registered with the CST. */
+  MESSAGING_SENDER_ID: z.string().default(''),
+  /** Shared secret the delivery-report webhook is HMAC-signed with. */
+  MESSAGING_WEBHOOK_SECRET: z.string().default(''),
+  /** Unifonic's WhatsApp Business API root and its credentials. WhatsApp is
+   *  optional on top of SMS: with these empty, a WhatsApp send refuses and SMS
+   *  keeps working. */
+  WHATSAPP_PROVIDER_URL: z.string().default(''),
+  WHATSAPP_PUBLIC_ID: z.string().default(''),
+  WHATSAPP_SECRET: z.string().default(''),
+  /** The pre-approved WhatsApp template names. WhatsApp refuses free text to a
+   *  number that has not messaged first, so an OTP there is always a template. */
+  WHATSAPP_OTP_TEMPLATE: z.string().default('salis_otp'),
+  WHATSAPP_CAMPAIGN_TEMPLATE: z.string().default('salis_campaign'),
+  /** Which channel a one-time code to a phone goes out on. `whatsapp` needs
+   *  the WhatsApp credentials; without them codes fall back to SMS. */
+  OTP_SMS_CHANNEL: z.enum(['sms', 'whatsapp']).default('sms'),
+  /** Messages any one number may be sent per rolling hour, across OTP and
+   *  campaigns. The OTP resend throttle is per destination per minute; this is
+   *  the ceiling above it that stops a number being used to run up a bill. */
+  MESSAGING_PER_NUMBER_PER_HOUR: count(5, 1000),
+  /** The language a message goes out in when the caller does not say. */
+  MESSAGING_DEFAULT_LOCALE: z.enum(['ar', 'en']).default('ar'),
+
+  /* ------------------------------------------------------ X: email, files */
+
+  /** Transactional email — invites, password resets, receipts. */
+  EMAIL_TRANSPORT: z.enum(['unconfigured', 'mock', 'smtp']).default('unconfigured'),
+  SMTP_HOST: z.string().default(''),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  /** `true` for implicit TLS (465); `false` upgrades with STARTTLS. */
+  SMTP_SECURE: z.enum(['true', 'false']).default('false'),
+  /** Refuse to send over a connection that did not upgrade to TLS. On by
+   *  default; the contract tests' local SMTP mock is the only thing that turns
+   *  it off. */
+  SMTP_REQUIRE_TLS: z.enum(['true', 'false']).default('true'),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASSWORD: z.string().default(''),
+  /** `"SALIS AUTO" <no-reply@example.sa>` — must be a domain the SMTP relay is
+   *  authorised (SPF/DKIM) to send for. */
+  EMAIL_FROM: z.string().default(''),
+  /** The web app's public origin, for the links in invite/reset emails. */
+  APP_PUBLIC_URL: z.string().default(''),
+
+  /** Where uploaded evidence (`storage/media.ts`) is kept. `local` is the
+   *  existing on-disk store under `MEDIA_STORAGE_DIR`; `s3` is any
+   *  S3-compatible object store. */
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  S3_ENDPOINT: z.string().default(''),
+  S3_REGION: z.string().default('us-east-1'),
+  S3_BUCKET: z.string().default(''),
+  S3_ACCESS_KEY_ID: z.string().default(''),
+  S3_SECRET_ACCESS_KEY: z.string().default(''),
+  /** Path-style addressing (`endpoint/bucket/key`) — what MinIO and most
+   *  S3-compatible stores need. AWS itself works either way. */
+  S3_FORCE_PATH_STYLE: z.enum(['true', 'false']).default('true'),
+  /** Namespaces this deployment's objects in a shared bucket; the org id is
+   *  the per-tenant prefix beneath it. */
+  S3_KEY_PREFIX: z.string().default('media/'),
+  /** `AES256` or `aws:kms` to request server-side encryption on every put;
+   *  empty leaves it to the bucket's default policy. */
+  S3_SERVER_SIDE_ENCRYPTION: z.enum(['', 'AES256', 'aws:kms']).default(''),
+  /** Lifetime of a signed download URL, in seconds. Short: the URL is a
+   *  bearer credential for one object. */
+  S3_SIGNED_URL_TTL_SECONDS: count(300, 3600),
+
+  // ── BLK-013 wave 2 · pack AH1 ──
+  /** The card tokeniser behind the customer app wallet. Same idiom again:
+   *  `unconfigured` (default) refuses with a 503 naming the keys below, `mock`
+   *  is the development/test transport and flags every response `mock: true`,
+   *  and there is no `live` value because no provider adapter ships here. No
+   *  card data ever passes through this server either way — only the
+   *  provider's opaque token reference is stored. */
+  PAYMENT_TOKENISER_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+  PAYMENT_TOKENISER_URL: z.string().default(''),
+  PAYMENT_TOKENISER_KEY: z.string().default(''),
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Automated QC vision scoring (`integrations/vision.ts`). Same idiom as
+   *  `OBD_TRANSPORT`: `unconfigured` (default) refuses with 503, `mock` is the
+   *  development/test transport, flags every response `mock: true` and scores
+   *  nothing. No `live` value — no model adapter ships in this repo. */
+  VISION_QC_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+  VISION_QC_MODEL_URL: z.string().default(''),
+  VISION_QC_MODEL_TOKEN: z.string().default(''),
 })
 
 export interface IntegrationConfig extends z.infer<typeof schema> {
   /** True only when a real bridge is wired — never true today, because no live
    *  adapter exists. Recorded so the status surface has one honest answer. */
   obdConfigured: boolean
-  /** Same honest-false as `obdConfigured`, for the messaging transport. */
+  /** True when `MESSAGING_TRANSPORT=unifonic` and every SMS credential is set. */
   messagingConfigured: boolean
+  /** True when `PUSH_TRANSPORT=live` *and* that platform's credentials are
+   *  all present. A live adapter exists, so unlike the two above this can be
+   *  true. */
+  fcmConfigured: boolean
+  apnsConfigured: boolean
+  /** True when ZATCA Phase 2 can sign and submit: a mode other than `off`,
+   *  a valid key-encryption key, and a base URL. */
+  zatcaConfigured: boolean
+  /** The keys a ZATCA deployment is missing, by name, never by value. */
+  zatcaMissing: string[]
+  // ── BLK-013 wave 2 · pack AH1 ──
+  /** Same honest-false, for the payment tokeniser. */
+  paymentTokeniserConfigured: boolean
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Same honest-false as `obdConfigured`, for vision scoring. */
+  visionConfigured: boolean
+  /** True when WhatsApp credentials are also present. */
+  whatsappConfigured: boolean
+  /** True when `PAYMENT_GATEWAY=moyasar` and every credential is present. */
+  paymentsConfigured: boolean
+  /** True when `EMAIL_TRANSPORT=smtp` and host + sender are present. */
+  emailConfigured: boolean
+  /** True when `STORAGE_DRIVER=s3` and bucket + credentials are present. */
+  s3Configured: boolean
+  /** Keys a selected live provider is still missing, per provider. Empty when
+   *  configured or when the provider is not selected as live. */
+  missing: { payments: string[]; messaging: string[]; whatsapp: string[]; email: string[]; s3: string[] }
+}
+
+export const PAYMENT_KEYS = [
+  'MOYASAR_SECRET_KEY',
+  'MOYASAR_PUBLISHABLE_KEY',
+  'MOYASAR_WEBHOOK_SECRET',
+  'PAYMENT_CALLBACK_URL',
+] as const
+export const MESSAGING_KEYS = [
+  'MESSAGING_PROVIDER_URL',
+  'MESSAGING_PROVIDER_TOKEN',
+  'MESSAGING_SENDER_ID',
+  'MESSAGING_WEBHOOK_SECRET',
+] as const
+export const WHATSAPP_KEYS = ['WHATSAPP_PROVIDER_URL', 'WHATSAPP_PUBLIC_ID', 'WHATSAPP_SECRET'] as const
+export const EMAIL_KEYS = ['SMTP_HOST', 'EMAIL_FROM', 'APP_PUBLIC_URL'] as const
+export const S3_KEYS = ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const
+
+function missingOf(value: Record<string, unknown>, keys: readonly string[]): string[] {
+  return keys.filter((key) => !String(value[key] ?? '').trim())
+}
+
+/** Fatoora's published base URLs. */
+export const FATOORA_BASE = {
+  sandbox: 'https://gw-fatoora.zatca.gov.sa/e-invoicing/developer-portal',
+  simulation: 'https://gw-fatoora.zatca.gov.sa/e-invoicing/simulation',
+  production: 'https://gw-fatoora.zatca.gov.sa/e-invoicing/core',
+} as const
+
+/** The Fatoora base URL in force, or '' when there is none. */
+export function zatcaBaseUrl(config: Pick<IntegrationConfig, 'ZATCA_MODE' | 'ZATCA_API_BASE'>): string {
+  if (config.ZATCA_API_BASE) return config.ZATCA_API_BASE.replace(/\/+$/, '')
+  if (config.ZATCA_MODE === 'off' || config.ZATCA_MODE === 'mock') return ''
+  return FATOORA_BASE[config.ZATCA_MODE]
 }
 
 export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): IntegrationConfig {
@@ -47,11 +274,45 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     throw new Error(`Invalid integration environment: ${detail}`)
   }
   const value = parsed.data
+  const zatcaMissing: string[] = []
+  if (value.ZATCA_MODE !== 'off') {
+    if (!/^[A-Za-z0-9+/]{43}=$/.test(value.ZATCA_KEY_ENCRYPTION_KEY.trim())) zatcaMissing.push('ZATCA_KEY_ENCRYPTION_KEY')
+    if (!zatcaBaseUrl(value)) zatcaMissing.push('ZATCA_API_BASE')
+  }
+  const payments = missingOf(value, PAYMENT_KEYS)
+  const messaging = missingOf(value, MESSAGING_KEYS)
+  const whatsapp = missingOf(value, WHATSAPP_KEYS)
+  const email = missingOf(value, EMAIL_KEYS)
+  const s3 = missingOf(value, S3_KEYS)
   return {
     ...value,
+    zatcaConfigured: value.ZATCA_MODE !== 'off' && zatcaMissing.length === 0,
+    zatcaMissing,
     /* A live bridge would need the URL and token *and* a live adapter. The
      * adapter does not exist, so this is false regardless — the honest state. */
     obdConfigured: false,
-    messagingConfigured: false,
+    messagingConfigured: value.MESSAGING_TRANSPORT === 'unifonic' && messaging.length === 0,
+    whatsappConfigured:
+      value.MESSAGING_TRANSPORT === 'unifonic' && messaging.length === 0 && whatsapp.length === 0,
+    paymentsConfigured: value.PAYMENT_GATEWAY === 'moyasar' && payments.length === 0,
+    emailConfigured: value.EMAIL_TRANSPORT === 'smtp' && email.length === 0,
+    s3Configured: value.STORAGE_DRIVER === 's3' && s3.length === 0,
+    missing: {
+      payments: value.PAYMENT_GATEWAY === 'moyasar' ? payments : [],
+      messaging: value.MESSAGING_TRANSPORT === 'unifonic' ? messaging : [],
+      whatsapp: value.MESSAGING_TRANSPORT === 'unifonic' ? whatsapp : [],
+      email: value.EMAIL_TRANSPORT === 'smtp' ? email : [],
+      s3: value.STORAGE_DRIVER === 's3' ? s3 : [],
+    },
+    fcmConfigured:
+      value.PUSH_TRANSPORT === 'live' &&
+      Boolean(value.FCM_PROJECT_ID && value.FCM_CLIENT_EMAIL && value.FCM_PRIVATE_KEY),
+    apnsConfigured:
+      value.PUSH_TRANSPORT === 'live' &&
+      Boolean(value.APNS_KEY_ID && value.APNS_TEAM_ID && value.APNS_PRIVATE_KEY && value.APNS_BUNDLE_ID),
+    // ── BLK-013 wave 2 · pack AH1 ──
+    paymentTokeniserConfigured: false,
+    // ── BLK-013 wave 2 · pack AC ──
+    visionConfigured: false,
   }
 }

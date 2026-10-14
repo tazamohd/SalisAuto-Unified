@@ -1,0 +1,758 @@
+import { request } from './http'
+import { type OrgTaxProfile, reportUrl } from './apis-core'
+import { API_URL } from './active'
+import type { OrgDecisionRow } from './accessors'
+
+/* One slice of `../repository.ts`, the module every importer uses. BLK-013
+ * wave 2 packs AA, AH and AJ: statements, budgets, BI, portals, org decisions
+ * editor, pricing. */
+
+/* ------------------------------------------ BLK-013 wave 2 — pack AA (Finance/BI)
+ *
+ * Period financial statements, budgets and BI aggregates. Live only, like
+ * `financeReports`: each is a server computation over the posted ledger, and a
+ * mock that invented one would be the fabrication these seams refuse. A screen
+ * reads them when `isLive` and names the gap otherwise. */
+
+/** How a report's period was resolved. `fiscal` when the organization has set
+ *  `finance.fiscalYearStartMonth` (D-001), `calendar` when a year was asked
+ *  for without it, `range` for explicit dates, `all` for no bound. */
+export interface StatementPeriod {
+  from: string | null
+  to: string | null
+  basis: 'all' | 'range' | 'fiscal' | 'calendar'
+  year: number | null
+  fiscalYearStartMonth: number | null
+  fiscalYearDecision: string
+  currentYear: number
+}
+
+/** `?year=` or `?from=&to=`; omit all three for all time. */
+export interface PeriodQuery {
+  from?: string
+  to?: string
+  year?: number
+}
+
+export interface LedgerAccount {
+  code: string
+  name: string
+  type: string
+  carriedHalalas: number
+  openingHalalas: number
+  debitHalalas: number
+  creditHalalas: number
+  movementHalalas: number
+  closingHalalas: number
+}
+
+export interface LedgerClassTotals {
+  carriedHalalas: number
+  openingHalalas: number
+  movementHalalas: number
+  closingHalalas: number
+}
+
+export type LedgerClass = 'Assets' | 'Liabilities' | 'Equity' | 'Revenue' | 'Expense'
+
+/** `GET /accounting/reports/statements`. */
+export interface FinancialStatements {
+  period: StatementPeriod
+  carriedBalancesIncluded: boolean
+  carriedHalalas: number
+  accounts: LedgerAccount[]
+  classes: Record<LedgerClass, LedgerClassTotals>
+  unclassified: string[]
+  balanceSheet: {
+    asOf: string | null
+    assetsHalalas: number
+    liabilitiesHalalas: number
+    equityHalalas: number
+    unclosedEarningsHalalas: number
+    liabilitiesEquityAndEarningsHalalas: number
+    differenceHalalas: number
+    balanced: boolean
+  }
+  profitAndLoss: { revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }
+  movementCheck: {
+    assetsHalalas: number
+    liabilitiesHalalas: number
+    equityHalalas: number
+    netIncomeHalalas: number
+    differenceHalalas: number
+    balanced: boolean
+  }
+  periodClosesTracked: boolean
+}
+
+export interface CashFlowLine {
+  code: string
+  name: string
+  type: string
+  inflowHalalas: number
+  outflowHalalas: number
+  netHalalas: number
+  entryCount: number
+}
+
+/** `GET /accounting/reports/cash-flow` — direct method. */
+export interface CashFlowReport {
+  period: StatementPeriod
+  method: 'direct'
+  carriedBalancesIncluded: boolean
+  cashAccounts: { code: string; name: string }[]
+  byClass: { type: string; inflowHalalas: number; outflowHalalas: number; netHalalas: number }[]
+  byAccount: CashFlowLine[]
+  totals: { inflowHalalas: number; outflowHalalas: number; netHalalas: number }
+  reconciliation: {
+    openingCashHalalas: number
+    closingCashHalalas: number
+    changeHalalas: number
+    netFlowHalalas: number
+    differenceHalalas: number
+    reconciled: boolean
+  }
+  activityClassificationTracked: boolean
+}
+
+export interface AccountActivityLine {
+  accountCode: string
+  entryCode: string
+  entryDate: string
+  ref: string | null
+  narration: string | null
+  debitHalalas: number
+  creditHalalas: number
+  balanceHalalas: number
+}
+
+/** `GET /accounting/reports/account-activity?type=`. */
+export interface AccountActivityReport {
+  period: StatementPeriod
+  type: LedgerClass
+  carriedBalancesIncluded: boolean
+  accounts: LedgerAccount[]
+  totals: { openingHalalas: number; debitHalalas: number; creditHalalas: number; closingHalalas: number }
+  lines: AccountActivityLine[]
+  truncated: boolean
+  lineLimit: number
+  partnerAccountsTracked: boolean
+}
+
+export interface FinanceStatementsApi {
+  statements(query?: PeriodQuery): Promise<FinancialStatements>
+  cashFlow(query?: PeriodQuery): Promise<CashFlowReport>
+  accountActivity(type: LedgerClass, query?: PeriodQuery): Promise<AccountActivityReport>
+}
+
+function periodParams(query: PeriodQuery = {}): Record<string, string | undefined> {
+  return {
+    from: query.from,
+    to: query.to,
+    year: query.year === undefined ? undefined : String(query.year),
+  }
+}
+
+export function createFinanceStatementsApi(baseUrl: string): FinanceStatementsApi {
+  return {
+    async statements(query = {}) {
+      return request<FinancialStatements>(reportUrl(baseUrl, 'accounting/reports/statements', periodParams(query)))
+    },
+    async cashFlow(query = {}) {
+      return request<CashFlowReport>(reportUrl(baseUrl, 'accounting/reports/cash-flow', periodParams(query)))
+    },
+    async accountActivity(type, query = {}) {
+      return request<AccountActivityReport>(
+        reportUrl(baseUrl, 'accounting/reports/account-activity', { ...periodParams(query), type }),
+      )
+    },
+  }
+}
+
+export const financeStatements: FinanceStatementsApi | null = API_URL ? createFinanceStatementsApi(API_URL) : null
+
+/* ----------------------------------------------------------------- budgets */
+
+export type BudgetStatus = 'draft' | 'submitted' | 'approved' | 'closed'
+
+export interface BudgetRow {
+  id: string
+  code: string
+  accountCode: string
+  accountName: string | null
+  accountType: string | null
+  periodStart: string
+  periodEnd: string
+  amountHalalas: number
+  status: BudgetStatus
+  notes: string | null
+  submittedBy: string | null
+  submittedAt: string | null
+  approvedBy: string | null
+  approvedAt: string | null
+  closedBy: string | null
+  closedAt: string | null
+  version: number
+  createdAt: string | null
+  /** Posted movement on the account over the budget's own period. */
+  actualHalalas?: number
+  varianceHalalas?: number
+}
+
+/** `GET /budgets`. */
+export interface BudgetList {
+  period: StatementPeriod
+  actualsScope: 'organization' | 'branch'
+  rows: BudgetRow[]
+  totals: {
+    count: number
+    byStatus: { status: string; count: number; amountHalalas: number }[]
+    approvedBudgetHalalas: number
+    approvedActualHalalas: number
+  }
+}
+
+export interface BudgetCreateInput {
+  accountCode: string
+  periodStart: string
+  periodEnd: string
+  amountHalalas: number
+  notes?: string
+}
+
+export interface BudgetsApi {
+  list(query?: PeriodQuery): Promise<BudgetList>
+  create(input: BudgetCreateInput): Promise<BudgetRow>
+  update(id: string, patch: { amountHalalas?: number; notes?: string | null; version: number }): Promise<BudgetRow>
+  transition(id: string, to: BudgetStatus, reason?: string): Promise<BudgetRow>
+}
+
+export function createBudgetsApi(baseUrl: string): BudgetsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list(query = {}) {
+      return request<BudgetList>(reportUrl(baseUrl, 'budgets', periodParams(query)))
+    },
+    async create(input) {
+      return request<BudgetRow>(`${root}/budgets`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async update(id, patch) {
+      return request<BudgetRow>(`${root}/budgets/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      })
+    },
+    async transition(id, to, reason) {
+      return request<BudgetRow>(`${root}/budgets/${encodeURIComponent(id)}/transition`, {
+        method: 'POST',
+        body: JSON.stringify(reason ? { to, reason } : { to }),
+      })
+    },
+  }
+}
+
+export const budgetsApi: BudgetsApi | null = API_URL ? createBudgetsApi(API_URL) : null
+
+/* ---------------------------------------------------------- BI aggregates */
+
+export interface BiMonth {
+  month: string
+  revenueHalalas: number
+  expenseHalalas: number
+  netIncomeHalalas: number
+  invoiceCount: number
+  invoicedHalalas: number
+  jobsOpened: number
+}
+
+export interface BiBranch {
+  branchId: string | null
+  branchName: string | null
+  revenueHalalas: number
+  expenseHalalas: number
+  netIncomeHalalas: number
+}
+
+/** `GET /bi/reports/overview`. */
+export interface BiOverview {
+  period: StatementPeriod
+  ledger: { revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }
+  invoices: { count: number; invoicedHalalas: number; paidHalalas: number; outstandingHalalas: number }
+  jobs: { opened: number; byStatus: { status: string; count: number }[] }
+  customers: { total: number; addedInPeriod: number }
+  appointments: { scheduledInPeriod: number }
+  monthly: BiMonth[]
+  byBranch: BiBranch[]
+  completionDatesTracked: boolean
+}
+
+/** `GET /bi/reports/profit`. */
+export interface ProfitReport {
+  period: StatementPeriod
+  revenueHalalas: number
+  expenseHalalas: number
+  netIncomeHalalas: number
+  marginBps: number | null
+  accounts: { code: string; name: string; type: string; amountHalalas: number; shareOfRevenueBps: number | null }[]
+  byMonth: { month: string; revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }[]
+  byBranch: BiBranch[]
+}
+
+export interface HeatCell {
+  weekday: number
+  hour: number
+  count: number
+  invoicedHalalas?: number
+}
+
+export interface BranchMonthCell {
+  branchId: string | null
+  branchName: string | null
+  month: string
+  count: number
+  invoicedHalalas?: number
+}
+
+/** `GET /bi/reports/heatmap`. */
+export interface HeatmapReport {
+  period: StatementPeriod
+  timeZone: string
+  timeZoneConfigured: boolean
+  timeZoneDecision: string
+  weekdayHour: { jobsOpened: HeatCell[]; invoicesRaised: HeatCell[] }
+  branchMonth: { jobsOpened: BranchMonthCell[]; invoicesRaised: BranchMonthCell[] }
+}
+
+export interface KpiFigure {
+  key: string
+  unit: 'halalas' | 'count' | 'bps' | 'tenths'
+  actual: number | null
+  parts: Record<string, number>
+  settingKey: string
+  decision: string
+  target: number | null
+  targetConfigured: boolean
+}
+
+/** `GET /bi/reports/kpis?month=YYYY-MM`. */
+export interface KpiReport {
+  month: string
+  period: { from: string; to: string }
+  kpis: KpiFigure[]
+}
+
+export interface CustomerValueRow {
+  customerId: string | null
+  name: string
+  invoiceCount: number
+  invoicedHalalas: number
+  paidHalalas: number
+  jobCards: number
+  firstInvoiceOn: string
+  lastInvoiceOn: string
+  lastInvoiceEverOn: string
+  lapsing: boolean | null
+}
+
+/** `GET /crm/reports/customer-value`. */
+export interface CustomerValueReport {
+  period: StatementPeriod
+  ltvModelled: boolean
+  lapse: { days: number | null; configured: boolean; decision: string; cutoff: string | null }
+  counted: {
+    customers: number
+    invoicedHalalas: number
+    repeatCustomers: number
+    topDecileCustomers: number
+    topDecileInvoicedHalalas: number
+    lapsing: number | null
+  }
+  rows: CustomerValueRow[]
+  rowLimit: number
+}
+
+export interface BiReportsApi {
+  overview(query?: PeriodQuery): Promise<BiOverview>
+  profit(query?: PeriodQuery): Promise<ProfitReport>
+  heatmap(query?: PeriodQuery): Promise<HeatmapReport>
+  kpis(month?: string): Promise<KpiReport>
+  customerValue(query?: PeriodQuery): Promise<CustomerValueReport>
+}
+
+export function createBiReportsApi(baseUrl: string): BiReportsApi {
+  return {
+    async overview(query = {}) {
+      return request<BiOverview>(reportUrl(baseUrl, 'bi/reports/overview', periodParams(query)))
+    },
+    async profit(query = {}) {
+      return request<ProfitReport>(reportUrl(baseUrl, 'bi/reports/profit', periodParams(query)))
+    },
+    async heatmap(query = {}) {
+      return request<HeatmapReport>(reportUrl(baseUrl, 'bi/reports/heatmap', periodParams(query)))
+    },
+    async kpis(month) {
+      return request<KpiReport>(reportUrl(baseUrl, 'bi/reports/kpis', { month }))
+    },
+    async customerValue(query = {}) {
+      return request<CustomerValueReport>(reportUrl(baseUrl, 'crm/reports/customer-value', periodParams(query)))
+    },
+  }
+}
+
+export const biReports: BiReportsApi | null = API_URL ? createBiReportsApi(API_URL) : null
+
+/* ------------------------------------------------------------------ portals */
+
+/** The self-service portals' own data (BLK-013 wave 2, pack AE), live only.
+ *  `server/src/routes/portal.ts` answers every call with the caller's own rows
+ *  — the customer, technician or supplier the login *is* — narrowed by the
+ *  database's `r_self` / `r_own` / `r_external` policies. Staff who can open a
+ *  portal screen to preview it are refused 403 there: they have no rows of
+ *  their own in a portal. */
+export interface PortalPrefs {
+  recorded: boolean
+  phone?: string | null
+  preferredLanguage: 'ar' | 'en' | null
+  notifySms: boolean
+  notifyEmail: boolean
+  notifyWhatsapp: boolean
+}
+
+export interface PortalProfilePatch {
+  phone?: string
+  preferredLanguage?: 'ar' | 'en' | null
+  notifySms?: boolean
+  notifyEmail?: boolean
+  notifyWhatsapp?: boolean
+}
+
+export interface CustomerPortalProfile {
+  customer: { id: string; name: string; phone: string; email: string | null } | null
+  prefs: PortalPrefs
+}
+
+export interface CustomerReminders {
+  intervalDays: number | null
+  /** The `[D]` id the interval records (project-control/DECISIONS.md). */
+  decision: string
+  mileageTracked: false
+  appointments: Array<{ id: string; date: string; time: string; service: string | null; vehicle: string | null; plate: string | null; status: string }>
+  vehicles: Array<{
+    id: string
+    plate: string
+    makeModel: string
+    lastServiceOn: string | null
+    dueOn: string | null
+    state: 'not_configured' | 'no_service_recorded' | 'overdue' | 'upcoming'
+  }>
+}
+
+export interface PortalMessage {
+  id: string
+  feedbackId: string | null
+  jobCardId: string | null
+  jobCode: string | null
+  authorKind: 'customer' | 'staff'
+  authorName: string
+  body: string
+  createdAt: string | null
+}
+
+export interface CustomerSummary {
+  counts: {
+    activeJobs: number
+    readyJobs: number
+    estimatesAwaiting: number
+    estimatesAwaitingHalalas: number
+    invoicesOutstanding: number
+    outstandingHalalas: number
+    upcomingAppointments: number
+  }
+  jobs: Array<{ id: string; code: string; vehicle: string; status: string; stage: string; updatedAt: string | null }>
+  nextAppointment: { date: string; time: string; service: string | null } | null
+  latestReplies: PortalMessage[]
+}
+
+export interface CustomerReviews {
+  reviews: Array<{ id: string; rating: number; comment: string | null; jobCardId: string | null; jobCode: string | null; vehicle: string | null; createdAt: string | null }>
+  reviewable: Array<{ id: string; code: string; vehicle: string; status: string }>
+}
+
+export interface TechnicianParts {
+  lines: Array<{
+    source: 'estimate' | 'invoice'
+    documentCode: string
+    documentStatus: string
+    jobId: string
+    jobCode: string
+    vehicle: string
+    jobStatus: string
+    description: string
+    partSku: string | null
+    qty: number
+  }>
+  networkRequests: Array<{ code: string; status: string; partName: string; partSku: string | null; qty: number; jobCode: string; vehicle: string }>
+}
+
+export interface TechnicianDocumentation {
+  jobs: Array<{
+    id: string
+    code: string
+    vehicle: string
+    service: string
+    status: string
+    procedures: Array<{ id: string; code: string; title: string; titleAr: string | null; category: string | null; make: string | null; mins: number | null; steps: number | null; tsb: boolean; media: string | null }>
+  }>
+  procedureCount: number
+}
+
+export interface TechnicianSoftware {
+  tools: Array<{ id: string; brand: string; tool: string; status: string; protocol: string | null; licence: string | null; expiresOn: string | null; expired: boolean | null; forMyJobs: string[] }>
+}
+
+export interface SupplierOverview {
+  supplier: { id: string; code: string; name: string; nameAr: string | null; status: string } | null
+  purchaseOrders: Array<{ id: string; code: string; status: string; totalHalalas: number; orderedAt: string | null; expectedAt: string | null; lines: number; qty: number; receivedQty: number }>
+  ordersByStatus: Array<{ status: string; orders: number; totalHalalas: number }>
+  openRequests: Array<{ id: string; code: string; partName: string; partNumber: string | null; qty: number; urgency: string; status: string; neededBy: string | null; addressedToYou: boolean }>
+  quotations: Array<{ id: string; code: string; requestCode: string | null; partName: string | null; unitPriceHalalas: number; qtyAvailable: number; status: string; createdAt: string | null }>
+}
+
+export interface PortalApi {
+  customerProfile(): Promise<CustomerPortalProfile>
+  updateCustomerProfile(patch: PortalProfilePatch): Promise<CustomerPortalProfile>
+  customerReminders(): Promise<CustomerReminders>
+  customerSummary(): Promise<CustomerSummary>
+  customerReviews(): Promise<CustomerReviews>
+  createReview(body: { jobCardId: string; rating: number; comment?: string }): Promise<{ id: string }>
+  customerMessages(): Promise<{ messages: PortalMessage[]; truncated: boolean }>
+  sendMessage(body: { body: string; feedbackId?: string; jobCardId?: string }): Promise<PortalMessage>
+  technicianParts(): Promise<TechnicianParts>
+  technicianDocumentation(): Promise<TechnicianDocumentation>
+  technicianSoftware(): Promise<TechnicianSoftware>
+  supplierOverview(): Promise<SupplierOverview>
+}
+
+export function createPortalApi(baseUrl: string): PortalApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async customerProfile() {
+      return request<CustomerPortalProfile>(`${root}/portal/customer/profile`)
+    },
+    async updateCustomerProfile(patch) {
+      return request<CustomerPortalProfile>(`${root}/portal/customer/profile`, { method: 'PATCH', body: JSON.stringify(patch) })
+    },
+    async customerReminders() {
+      return request<CustomerReminders>(`${root}/portal/customer/reminders`)
+    },
+    async customerSummary() {
+      return request<CustomerSummary>(`${root}/portal/customer/summary`)
+    },
+    async customerReviews() {
+      return request<CustomerReviews>(`${root}/portal/customer/reviews`)
+    },
+    async createReview(body) {
+      return request<{ id: string }>(`${root}/portal/customer/reviews`, { method: 'POST', body: JSON.stringify(body) })
+    },
+    async customerMessages() {
+      return request<{ messages: PortalMessage[]; truncated: boolean }>(`${root}/portal/customer/messages`)
+    },
+    async sendMessage(body) {
+      return request<PortalMessage>(`${root}/portal/customer/messages`, { method: 'POST', body: JSON.stringify(body) })
+    },
+    async technicianParts() {
+      return request<TechnicianParts>(`${root}/portal/technician/parts`)
+    },
+    async technicianDocumentation() {
+      return request<TechnicianDocumentation>(`${root}/portal/technician/documentation`)
+    },
+    async technicianSoftware() {
+      return request<TechnicianSoftware>(`${root}/portal/technician/software`)
+    },
+    async supplierOverview() {
+      return request<SupplierOverview>(`${root}/portal/supplier/overview`)
+    },
+  }
+}
+
+/** Null on the fixtures, with no mock: a portal shows one real person's own
+ *  records, and a fixture person's would be the fabrication the portal's
+ *  row-level narrowing exists to rule out. */
+export const portalApi: PortalApi | null = API_URL ? createPortalApi(API_URL) : null
+
+/* ------------------------------------------ BLK-013 wave 2 — pack AH */
+
+/* Administration & platform. Every accessor below is live-only (`null` on the
+ * fixtures, with no mock): an organization profile, a platform tenant list, a
+ * backup log, a template or a stored document invented for a demo build would
+ * be presented as the organization's own, which is the fabrication this seam
+ * refuses. */
+
+/** The typed input the settings editor renders for one catalog key, derived
+ *  server-side from the key's own schema (`describeOrgDecisionInput`). */
+export type OrgDecisionInputSpec =
+  | {
+      kind: 'integer'
+      min: number | null
+      max: number | null
+      unit: 'halalas' | 'bps' | 'tenths' | 'days' | 'minutes' | 'month' | 'count'
+    }
+  | { kind: 'text'; format: 'timeZone' | 'plain'; maxLength: number | null }
+  | { kind: 'json' }
+
+/** `GET /org-decisions` rows as the settings editor reads them: the catalog
+ *  row plus whether this caller may edit it and how. */
+export interface OrgDecisionEditorRow extends OrgDecisionRow {
+  editable: boolean
+  input: OrgDecisionInputSpec
+}
+
+export interface OrgDecisionsEditorApi {
+  list(): Promise<{ rows: OrgDecisionEditorRow[] }>
+  set(key: string, value: unknown): Promise<OrgDecisionEditorRow>
+  /** Back to "not configured" — the only honest undo of a decision. */
+  clear(key: string): Promise<OrgDecisionEditorRow>
+}
+
+export function createOrgDecisionsEditorApi(baseUrl: string): OrgDecisionsEditorApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<{ rows: OrgDecisionEditorRow[] }>(`${root}/org-decisions`)
+    },
+    async set(key, value) {
+      return request<OrgDecisionEditorRow>(`${root}/org-decisions/${encodeURIComponent(key)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ value }),
+      })
+    },
+    async clear(key) {
+      return request<OrgDecisionEditorRow>(`${root}/org-decisions/${encodeURIComponent(key)}`, { method: 'DELETE' })
+    },
+  }
+}
+
+export const orgDecisionsEditor: OrgDecisionsEditorApi | null = API_URL ? createOrgDecisionsEditorApi(API_URL) : null
+
+/** The organization's own profile: `GET /organization` to read it, `PATCH
+ *  /organization` (`admin:e`) to record its name and registration numbers. */
+export interface OrganizationProfilePatch {
+  name?: string
+  nameAr?: string | null
+  vatNumber?: string | null
+  crNumber?: string | null
+}
+
+export interface OrganizationProfileApi {
+  profile(): Promise<OrgTaxProfile>
+  saveProfile(patch: OrganizationProfilePatch): Promise<OrgTaxProfile>
+}
+
+export function createOrganizationProfileApi(baseUrl: string): OrganizationProfileApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async profile() {
+      return request<OrgTaxProfile>(`${root}/organization`)
+    },
+    async saveProfile(patch) {
+      return request<OrgTaxProfile>(`${root}/organization`, { method: 'PATCH', body: JSON.stringify(patch) })
+    },
+  }
+}
+
+export const organizationProfile: OrganizationProfileApi | null = API_URL ? createOrganizationProfileApi(API_URL) : null
+
+/* ---------------------------------------------- pricing read models (AJ) */
+
+/** Pricing read models (BLK-013 wave 2, pack AJ;
+ *  `server/src/routes/predictive.ts`). There is no trained model: each response
+ *  names the deterministic method it ran (`method`) and echoes every
+ *  organization setting it ran on with its `[D]` decision, so a screen can
+ *  state the method and say "not configured" instead of guessing. Live only —
+ *  a suggestion computed from fixtures would be the invention these screens
+ *  exist to avoid. (Forecasting and recommendation are batch 8's.) */
+export interface PredictiveSetting<V = unknown> {
+  key: string
+  decision: string
+  configured: boolean
+  value: V | null
+}
+
+export interface PredictivePage<T> {
+  page: { page: number; pageSize: number; total: number; totalPages: number }
+  rows: T[]
+}
+
+export interface PricingRow {
+  _id: string
+  sku: string
+  name: string
+  version: number
+  priceHalalas: number
+  costHalalas: number | null
+  marginBps: number | null
+  invoiced: {
+    lines: number
+    qty: number
+    minUnitPriceHalalas: number | null
+    maxUnitPriceHalalas: number | null
+    lastUnitPriceHalalas: number | null
+    lastInvoicedAt: string | null
+  }
+  position: 'below' | 'within' | 'above' | null
+  suggestedPriceHalalas: number | null
+}
+
+export interface PricingReport extends PredictivePage<PricingRow> {
+  method: string
+  costVisible: boolean
+  bandConfigured: boolean
+  invertedBand: boolean
+  settings: { min: PredictiveSetting<number>; max: PredictiveSetting<number> }
+  summary: {
+    parts: number
+    costRecorded: number | null
+    invoicedParts: number
+    below: number | null
+    within: number | null
+    above: number | null
+  }
+  mayChangePrice: boolean
+}
+
+export interface PriceHistory {
+  part: { _id: string; sku: string; name: string; priceHalalas: number }
+  invoicesVisible: boolean
+  total: number
+  history: { invoiceCode: string | null; status: string; at: string | null; qty: number; unitPriceHalalas: number }[]
+}
+
+export interface PredictiveApi {
+  pricing(query?: { q?: string; page?: number; pageSize?: number; position?: string }): Promise<PricingReport>
+  priceHistory(partId: string): Promise<PriceHistory>
+}
+
+function predictivePageQuery(query: { q?: string; page?: number; pageSize?: number } = {}) {
+  return {
+    q: query.q,
+    page: query.page === undefined ? undefined : String(query.page),
+    pageSize: query.pageSize === undefined ? undefined : String(query.pageSize),
+  }
+}
+
+export function createPredictiveApi(baseUrl: string): PredictiveApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async pricing(query = {}) {
+      return request<PricingReport>(
+        reportUrl(baseUrl, 'predictive/pricing', { ...predictivePageQuery(query), position: query.position }),
+      )
+    },
+    async priceHistory(partId) {
+      return request<PriceHistory>(`${root}/predictive/pricing/${encodeURIComponent(partId)}/history`)
+    },
+  }
+}
+
+/** Null on the fixtures, with no mock: see the interface comment above. */
+export const predictiveApi: PredictiveApi | null = API_URL ? createPredictiveApi(API_URL) : null

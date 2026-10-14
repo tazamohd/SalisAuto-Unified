@@ -87,7 +87,7 @@ function HeroStage({ t }: { t: T }) {
         <ol className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1.5 p-0 text-[11px] text-muted">
           {stages.map((stage, i) => (
             <li key={stage} className="list-none">
-              <span dir="ltr" className="font-mono text-[10px] text-faint">
+              <span dir="ltr" className="font-mono text-[10px] text-muted">
                 {String(i + 1).padStart(2, '0')}
               </span>{' '}
               {stage}

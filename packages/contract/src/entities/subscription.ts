@@ -12,7 +12,6 @@
  */
 import { z } from 'zod'
 import { nonEmpty } from '../primitives'
-import type { TransitionTable } from './common'
 
 export const subscriptionRequestDirection = z.enum(['upgrade', 'downgrade'])
 export type SubscriptionRequestDirection = z.infer<typeof subscriptionRequestDirection>
@@ -20,12 +19,17 @@ export type SubscriptionRequestDirection = z.infer<typeof subscriptionRequestDir
 export const subscriptionRequestStatus = z.enum(['pending', 'approved', 'rejected'])
 export type SubscriptionRequestStatus = z.infer<typeof subscriptionRequestStatus>
 
-/** The plan request's lifecycle. A tenant files; the platform side decides —
- *  which is why no review endpoint exists in the tenant-facing API yet (see
- *  `routes/subscription.ts`): the tenant does not approve its own plan
- *  change. Approved and rejected are the decisions, and neither reopens; a
- *  rejected tenant files a new request. */
-export const SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS: TransitionTable<SubscriptionRequestStatus> = {
+/** The subscription-request lifecycle (enforced by
+ *  `checkTransition('subscriptionRequest', …)` in `rules/transitions.ts`).
+ *
+ *  A request is filed `pending` and decided once by the platform. No write
+ *  path decides it today; the platform review endpoint, when it is built, must
+ *  call `assertTransition('subscriptionRequest', …)` rather than re-derive
+ *  this. Both decisions are final: a tenant who wants a different plan files a
+ *  new request. */
+export const SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS: Readonly<
+  Record<SubscriptionRequestStatus, readonly SubscriptionRequestStatus[]>
+> = {
   pending: ['approved', 'rejected'],
   approved: [],
   rejected: [],

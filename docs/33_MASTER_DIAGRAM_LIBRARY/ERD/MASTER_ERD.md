@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -25,8 +25,12 @@ erDiagram
     varchar slug
     varchar cr_number
     varchar vat_number
+    varchar kind
     varchar plan
     varchar status
+    text status_reason
+    timestamptz status_changed_at
+    varchar status_changed_by
   }
   branches {
     varchar id PK
@@ -34,6 +38,10 @@ erDiagram
     varchar name_ar
     varchar city
     boolean is_main
+    varchar address
+    varchar phone
+    integer lat_micro
+    integer lng_micro
   }
   users {
     varchar id PK
@@ -43,6 +51,7 @@ erDiagram
     varchar role
     varchar acting_role
     varchar customer_id FK
+    varchar supplier_id FK
     text password_hash
     varchar status
     timestamptz last_login_at
@@ -64,6 +73,10 @@ erDiagram
     varchar id PK
     varchar plate
     varchar make_model
+    varchar vehicle_brand
+    varchar vehicle_series
+    varchar vehicle_model
+    integer vehicle_year
     varchar customer_id FK
     varchar owner_name
     varchar vin
@@ -79,14 +92,14 @@ erDiagram
     varchar customer_name
     varchar vehicle_id FK
     varchar vehicle_label
+    varchar vehicle_brand
+    varchar vehicle_series
+    varchar vehicle_model
+    integer vehicle_year
+    integer odometer_km
     varchar service
     varchar status
     varchar stage
-    varchar priority
-    varchar assigned_tech_id FK
-    text complaint
-    varchar qc_passed_by
-    varchar appointment_id FK
   }
   estimates {
     varchar id PK
@@ -141,6 +154,7 @@ erDiagram
     integer reorder_level
     boolean backorderable
     varchar zone_code
+    boolean customer_visible
   }
   purchase_orders {
     varchar id PK
@@ -168,6 +182,7 @@ erDiagram
     date hire_date
     varchar status
     bigint salary_halalas
+    varchar user_id FK
   }
   organizations ||--o{ branches : "org_id"
   organizations ||--o{ users : "org_id"
@@ -202,4 +217,5 @@ erDiagram
   branches |o--o{ purchase_orders : "branch_id"
   organizations ||--o{ employees : "org_id"
   branches |o--o{ employees : "branch_id"
+  users |o--o{ employees : "user_id"
 ```

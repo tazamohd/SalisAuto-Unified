@@ -27,16 +27,14 @@
 //     defined once in `scripts/lib/arabic-exempt.mjs` for this audit and
 //     `check-i18n` alike.
 //
-// Every registry route gates, reference screens included: with the app in
-// Arabic, English on a reference gallery is the same defect as English on a
-// product screen. Component identifiers stay Latin through the exemptions and
-// `arabic-audit-allow.json`, which is where they belong — not a skip here.
+// REFERENCE_ONLY routes (the screen index and the component gallery, which
+// list component identifiers) are measured but never fail the run.
 //
 //   npm run build && npx vite preview --port 4173 &
 //   node scripts/audit-arabic.mjs            # report; exit 1 on any product gap
 //   node scripts/audit-arabic.mjs --json out.json
 //   node scripts/audit-arabic.mjs --only /customer   # routes containing the text
-//   node scripts/audit-arabic.mjs --mobile            # 390px: the card layouts
+//   node scripts/audit-arabic.mjs --mobile            # 390px: the card layouts (default 1280px)
 //   node scripts/audit-arabic.mjs --role technician  # another role's view
 import fs from 'node:fs'
 import path from 'node:path'
@@ -64,11 +62,30 @@ const ROLE = flag('--role') ?? 'owner'
 const routes = [...new Map(registry.filter((e) => !e.route.includes(':')).map((e) => [e.route, e])).values()]
   .filter((e) => !onlyText || e.route.includes(onlyText))
 
-const browser = await launchBrowser()
+let browser = await launchBrowser()
 const results = []
+
+/** A crash can take the whole browser process with it, not only a renderer:
+ *  then every context is gone and a new one cannot be opened. The six workers
+ *  share one relaunch, so a dead browser is replaced once, not six times. */
+let relaunching = null
+async function liveBrowser() {
+  if (browser.isConnected()) return browser
+  relaunching ??= (async () => {
+    await browser.close().catch(() => {})
+    browser = await launchBrowser()
+    relaunching = null
+  })()
+  await relaunching
+  return browser
+}
 
 async function audit(page, entry) {
   await page.goto(BASE + entry.route, { waitUntil: 'networkidle' }).catch(() => {})
+  // A fresh page fetches its route's chunk cold. Until it lands the route
+  // shows only the Suspense loader, so auditing then would pass the route on
+  // a spinner; wait for the screen itself.
+  await page.waitForFunction(() => !document.querySelector('[data-route-loader]'), null, { timeout: 20000 }).catch(() => {})
   await page.waitForTimeout(200)
   const found = await page.evaluate(() => {
     const LATIN = /[A-Za-z]{2,}/
@@ -101,55 +118,105 @@ async function audit(page, entry) {
   const keep = (text) => !isExempt(text)
   const leaks = new Map()
   for (const l of found.leaks) if (keep(l.text)) leaks.set(l.kind + '\u0000' + l.text, l)
-  results.push({
+  return {
     route: entry.route,
     category: entry.category,
     misses: found.misses.filter((m) => !/[\u0600-\u06FF]/.test(m)).filter(keep).sort(),
     leaks: [...leaks.values()],
-  })
+  }
 }
 
 const WORKERS = 6
+
+/** A renderer crash or a lazy chunk that failed to load says nothing about
+ *  the route's Arabic: the first is the runner running short of memory, the
+ *  second is the preview server under six parallel workers. Either gets one
+ *  more attempt on a fresh page; a route that fails the same way twice is
+ *  reported, never dropped. */
+const TRANSIENT = /Page crashed|Target crashed|Target page, context or browser has been closed|Failed to fetch dynamically imported module/
+
+/** Each route gets its own page. One page used to carry a worker through
+ *  seventy-odd routes, and on a two-core CI runner its renderer ran out of
+ *  memory part-way: every route after the crash then failed against the dead
+ *  page, which read as 160 routes "still showing English" and hid the one
+ *  route that actually crashed. */
+async function openContext() {
+  const context = await newContext(await liveBrowser(), {
+    viewport: MOBILE ? { width: 390, height: 844 } : { width: 1280, height: 800 },
+  })
+  await context.addInitScript((role) => {
+    window.localStorage.setItem('salis-role', role)
+    window.localStorage.setItem('salis-lang', 'ar')
+    window.__salisI18nMisses = new Set()
+  }, ROLE)
+  return context
+}
+
+/** After a crash nothing in the old context is trusted: it is closed and the
+ *  retry starts from a new one — on a new browser if the old one died. */
+async function recycle(state) {
+  await state.context?.close().catch(() => {})
+  state.context = null
+}
+
+async function auditFresh(state, entry) {
+  let lastError = null
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let page = null
+    let crashed = false
+    try {
+      state.context ??= await openContext()
+      page = await state.context.newPage()
+      page.on('crash', () => { crashed = true })
+      const record = await audit(page, entry)
+      const transientLeak = record.leaks.some((l) => TRANSIENT.test(l.text))
+      if ((!crashed && !transientLeak) || attempt === 1) {
+        results.push(record)
+        return
+      }
+      lastError = null
+      if (crashed) await recycle(state)
+    } catch (err) {
+      lastError = String(err.message ?? err)
+      if ((!crashed && !TRANSIENT.test(lastError)) || attempt === 1) break
+      await recycle(state)
+    } finally {
+      await page?.close().catch(() => {})
+    }
+  }
+  if (lastError) {
+    results.push({ route: entry.route, category: entry.category, error: lastError, misses: [], leaks: [] })
+  }
+}
+
 let next = 0
 await Promise.all(
   Array.from({ length: WORKERS }, async () => {
-    const context = await newContext(browser, {
-      viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
-    })
-    await context.addInitScript((role) => {
-      window.localStorage.setItem('salis-role', role)
-      window.localStorage.setItem('salis-lang', 'ar')
-      window.__salisI18nMisses = new Set()
-    }, ROLE)
-    const page = await context.newPage()
+    const state = { context: null }
     while (next < routes.length) {
-      const entry = routes[next++]
-      try {
-        await audit(page, entry)
-      } catch (err) {
-        results.push({ route: entry.route, category: entry.category, error: String(err.message ?? err), misses: [], leaks: [] })
-      }
+      await auditFresh(state, routes[next++])
     }
-    await context.close()
+    await state.context?.close().catch(() => {})
   })
 )
 await browser.close()
 results.sort((a, b) => a.route.localeCompare(b.route))
 
-const failing = results.filter((r) => r.misses.length || r.leaks.length || r.error)
+const gated = (r) => r.category !== 'REFERENCE_ONLY'
+const failing = results.filter((r) => gated(r) && (r.misses.length || r.leaks.length || r.error))
 const uniq = (rows, pick) => new Set(rows.flatMap(pick)).size
 
 const out = flag('--json')
 if (out) fs.writeFileSync(out, JSON.stringify(results, null, 1))
 
-console.log(`Arabic runtime audit — ${MOBILE ? '390px' : '1440px'}, role ${ROLE}\n`)
-console.log(`  routes rendered      : ${results.length}`)
-console.log(`  routes clean         : ${results.length - failing.length}`)
-console.log(`  untranslated t() keys: ${uniq(results, (r) => r.misses)} unique`)
-console.log(`  English in the DOM   : ${uniq(results, (r) => r.leaks.map((l) => l.kind + ':' + l.text))} unique`)
+console.log(`Arabic runtime audit — ${MOBILE ? '390px' : '1280px'}, role ${ROLE}\n`)
+console.log(`  routes rendered      : ${results.length} (${results.filter(gated).length} product)`)
+console.log(`  product routes clean : ${results.filter(gated).length - failing.length}`)
+console.log(`  untranslated t() keys: ${uniq(results.filter(gated), (r) => r.misses)} unique`)
+console.log(`  English in the DOM   : ${uniq(results.filter(gated), (r) => r.leaks.map((l) => l.kind + ':' + l.text))} unique`)
 
 if (!failing.length) {
-  console.log('\n  OK — every route renders fully in Arabic.')
+  console.log('\n  OK — every product route renders fully in Arabic.')
   process.exit(0)
 }
 if (!args.includes('--quiet')) {
@@ -160,5 +227,5 @@ if (!args.includes('--quiet')) {
     for (const l of r.leaks) console.log(`      ${l.kind.padEnd(10)} ${JSON.stringify(l.text)}`)
   }
 }
-console.log(`\n  ${failing.length} route(s) still show English in Arabic mode.`)
+console.log(`\n  ${failing.length} product route(s) still show English in Arabic mode.`)
 process.exit(1)

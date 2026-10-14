@@ -16,6 +16,7 @@ import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 function fleetDef() {
   const def = collectionByKey('fleets')
@@ -38,6 +39,11 @@ export function registerFleetRoutes(app: FastifyInstance, deps: RouteDeps): void
 
     const updated = await withTenant(deps.db, principal, async (tx) => {
       const before = await loadFleet(tx, id)
+      /* Renewal is the one way into `active`, from any state — reviving an
+       * expired contract is its core use. Renewing an active contract early is
+       * a same-state move and allowed. The table still refuses a legacy or
+       * corrupt stored status rather than renewing around it. */
+      assertTransition('fleetContract', before.contractStatus, 'active')
 
       /* PR-14: renewal is the declared way back to `active` — from the
        * negotiation window, a suspension, or a lapse. A contract that is

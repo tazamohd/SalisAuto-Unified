@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty, phone } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { appRow } from './common'
 
 export const fleetContractType = z.enum(['standard', 'premium', 'enterprise', 'custom'])
 export type FleetContractType = z.infer<typeof fleetContractType>
@@ -15,13 +15,18 @@ export type FleetContractType = z.infer<typeof fleetContractType>
 export const fleetContractStatus = z.enum(['active', 'renewal', 'expired', 'suspended'])
 export type FleetContractStatus = z.infer<typeof fleetContractStatus>
 
-/** The service contract's lifecycle. `renewal` is the negotiation window a
- *  live contract enters as its end approaches; `POST /fleets/:id/renew` is the
- *  way back to `active` — from `renewal`, from `suspended`, or from `expired`
- *  (a lapsed contract can still be won back). `suspended` holds the account
- *  without ending it. Every state can reach `expired`, because a contract ends
- *  when its term does, whatever it was doing. */
-export const FLEET_CONTRACT_STATUS_TRANSITIONS: TransitionTable<FleetContractStatus> = {
+/** The fleet-contract lifecycle (enforced by
+ *  `checkTransition('fleetContract', …)`, on the `contractStatus` column).
+ *
+ *  `active` is entered only by `POST /fleets/:id/renew`, which moves the term
+ *  forward and records the new value — a contract never becomes active again
+ *  without a term to be active for. That is why an expired contract has a way
+ *  out (renewal is exactly the cure for expiry) and why no state is final. An
+ *  edit may flag a contract for renewal, suspend it, or record that it
+ *  expired. */
+export const FLEET_CONTRACT_STATUS_TRANSITIONS: Readonly<
+  Record<FleetContractStatus, readonly FleetContractStatus[]>
+> = {
   active: ['renewal', 'expired', 'suspended'],
   renewal: ['active', 'expired', 'suspended'],
   suspended: ['active', 'expired'],

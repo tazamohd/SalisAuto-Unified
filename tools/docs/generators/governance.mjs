@@ -60,6 +60,8 @@ export function generateGovernance(model) {
           ['Rendering', `${t.rendered ?? '—'} of ${t.capabilities ?? '—'}`, '`STATUS.json`'],
           ['Wired to the API', `${t.dataBacked ?? '—'} of ${t.capabilities ?? '—'}`, '`STATUS.json`'],
           ['Reading design fixtures', `${t.mockOnly ?? '—'} of ${t.capabilities ?? '—'}`, '`STATUS.json`'],
+          ['Product screens still to connect', `${model.wiring.toConnect} of ${model.wiring.total}`, '`MASTER_REGISTRY.json`'],
+          ['Screens with no backend collection (BLK-013)', `${model.wiring.noBackend}`, '`BLOCKERS.json` / `MASTER_REGISTRY.json`'],
           ['End-to-end covered', `${t.e2eCovered ?? '—'} of ${t.capabilities ?? '—'}`, '`STATUS.json`'],
           ['Golden paths passing', `${t.goldenPathsPassing ?? '—'} of ${t.goldenPaths ?? '—'}`, '`GOLDEN_PATHS.json`'],
           ['Arabic verified', `${t.arabicVerified ?? '—'} of ${t.capabilities ?? '—'}`, '`STATUS.json`'],
@@ -75,7 +77,7 @@ export function generateGovernance(model) {
       '',
       '## The one number that matters most',
       '',
-      `**${t.mockOnly ?? '—'} of ${t.capabilities ?? '—'} screens still read design fixtures rather than the API.** Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.`,
+      `**${model.wiring.toConnect} of ${model.wiring.total} product screens are still not connected to the API** (${model.wiring.noBackend} with no backend collection, ${model.wiring.mockOnly} on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.`,
       '',
       '## Open blockers',
       '',
@@ -83,6 +85,26 @@ export function generateGovernance(model) {
         ? table(['ID', 'Severity', 'Title', 'What to do', 'Owner'], blockers.map((b) => [b.id, b.severity, b.title, b.detail ?? '—', b.owner ?? '—']))
         : '_None open._',
       '',
+      ...(() => {
+        const blk = blockers.find((b) => b.id === 'BLK-013')
+        const screens = blk?.screens ?? []
+        if (!blk) return []
+        return [
+          '## BLK-013 — per-screen inventory',
+          '',
+          `**${screens.length || blk.inventoryCount || model.wiring.noBackend} product screens** still have no backend collection. ` +
+            `Inventory source: \`${blk.inventorySource ?? 'project-control/MASTER_REGISTRY.json flags:NO_BACKEND'}\`. ` +
+            'The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.',
+          '',
+          screens.length
+            ? table(
+                ['Screen ID', 'Name', 'Route', 'Surface', 'Module', 'Domain', 'Purpose'],
+                screens.map((s) => [s.screenId, s.name, `\`${s.route ?? '—'}\``, s.surface, s.module ?? '—', s.domain ?? '—', (s.purpose ?? '—').replace(/\|/g, '\\|')]),
+              )
+            : `_Inventory not attached to the blocker object; the count is ${model.wiring.noBackend}. Re-run \`npm run registry\` in \`app/\`._`,
+          '',
+        ]
+      })(),
       '## Open risks',
       '',
       openRisks.length

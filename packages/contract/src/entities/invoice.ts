@@ -3,27 +3,118 @@
  *  `total = subtotal + tax − discount`, with VAT computed at the ZATCA rate by
  *  the server. The client may display a total; the server decides it. */
 import { z } from 'zod'
-import { halalas, isoDate, isoDateTime, nonEmpty, ulid, vatNumber } from '../primitives'
-import { appRow, TransitionTable } from './common'
+import { halalas, isoDate, isoDateTime, lineQuantity, nonEmpty, ulid, vatNumber } from '../primitives'
+import { appRow } from './common'
 
-export const invoiceStatus = z.enum(['draft', 'unpaid', 'partial', 'paid', 'overdue', 'cancelled'])
+export const invoiceStatus = z.enum([
+  'draft',
+  'pending_clearance',
+  'rejected',
+  'unpaid',
+  'partial',
+  'paid',
+  'overdue',
+  'cancelled',
+  'credited',
+])
 export type InvoiceStatus = z.infer<typeof invoiceStatus>
 
-/** The invoice's lifecycle — the tax document whose issue is hashed into the
- *  ZATCA chain. A draft is issued (`unpaid`) or cancelled; once issued the row
- *  is immutable and the only moves left are the payment-derived ones:
- *  `partial` as money arrives, `paid` when the balance reaches zero, `overdue`
- *  when the due date passes with money still outstanding. `paid` and
- *  `cancelled` are terminal — money is never un-taken, and a cancelled
- *  document is referenced by nothing. */
-export const INVOICE_STATUS_TRANSITIONS: TransitionTable<InvoiceStatus> = {
-  draft: ['unpaid', 'cancelled'],
-  unpaid: ['partial', 'paid', 'overdue'],
-  partial: ['paid', 'overdue'],
-  overdue: ['partial', 'paid'],
+/** The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by
+ *  `checkTransition('invoice', …)` in `rules/transitions.ts`).
+ *
+ *  - draft to unpaid is `POST /invoices/:id/issue`: the ZATCA hash chain, the
+ *    QR and the ledger posting all happen there, so no edit may perform it.
+ *  - draft to cancelled is a plain `PATCH` (the finance screen cancels a draft
+ *    by patching its status). Once issued, an invoice is never cancelled here:
+ *    that is a credit note, and the issued row stays immutable.
+ *  - unpaid, partial and overdue to partial or paid are the payment moves made
+ *    by `settleInvoice` (payments and receipts), after `checkPayment`.
+ *  - to overdue is reserved for an ageing job. No route performs it yet;
+ *    seeded overdue rows exist, and payments against them must keep working.
+ *  - unpaid, partial and overdue to credited is `POST /credit-notes/:id/issue`
+ *    when the issued credit notes together reach the invoice total
+ *    (`applyCreditToInvoice`). A partial credit moves no status; it lowers
+ *    the balance through `creditAppliedHalalas`. If the credit and the
+ *    payments together settle the invoice without a full credit, the move is
+ *    to paid instead (the same edge a payment takes).
+ *  - paid, cancelled and credited are final. A paid invoice stays paid when it
+ *    is credited, partly or fully: its credit becomes refundable on the credit
+ *    note, and `creditedHalalas` shows the reversal.
+ *
+ *  ZATCA Phase 2 (`docs/26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md` §8) joins
+ *  the authority into this table where it gates money:
+ *
+ *  - draft to pending_clearance is issue for a **standard** (B2B) document
+ *    of an onboarded org: the invoice is signed and chained, but it is not a
+ *    tax invoice until ZATCA clears it, so it takes no payment, carries no QR
+ *    on the wire and posts nothing to the ledger yet.
+ *  - pending_clearance to unpaid is the clearance response (the ledger
+ *    posting happens then); pending_clearance to rejected is a clearance
+ *    refusal. A transport failure is neither: the invoice stays pending and
+ *    the durable queue retries it.
+ *  - rejected to cancelled voids it. A rejected invoice is a submission
+ *    failure, not a customer's refusal, and it is not final: it is cancelled
+ *    (it never reached the ledger) and the corrected supply is invoiced anew,
+ *    under the next ICV — resubmitting the identical signed document would
+ *    only be refused again.
+ *  - a **simplified** (B2C) document is shareable at the point of sale and
+ *    reported within 24 hours, so its issue is draft to unpaid, as before;
+ *    its reporting runs on `zatcaStatus`, which payments do not wait for.
+ *
+ *  `cleared` and `reported` are facts about the authority, not about money,
+ *  so they live on `zatcaStatus` (`INVOICE_ZATCA_TRANSITIONS`), declared
+ *  here beside this table and enforced by the same `checkTransition`. A
+ *  cleared invoice is `unpaid` + `zatcaStatus = cleared`: putting `cleared`
+ *  in this column would have to be un-set by the first payment, and a B2C
+ *  invoice paid before it is reported could never record that it was. */
+export const INVOICE_STATUS_TRANSITIONS: Readonly<Record<InvoiceStatus, readonly InvoiceStatus[]>> = {
+  draft: ['unpaid', 'pending_clearance', 'cancelled'],
+  pending_clearance: ['unpaid', 'rejected'],
+  rejected: ['cancelled'],
+  unpaid: ['partial', 'paid', 'overdue', 'credited'],
+  partial: ['paid', 'overdue', 'credited'],
+  overdue: ['partial', 'paid', 'credited'],
   paid: [],
   cancelled: [],
+  credited: [],
 }
+
+/** Where a signed document stands with the authority (`invoices.zatca_status`
+ *  and `credit_notes.zatca_status`). Null on a document issued without a
+ *  Phase-2 CSID (not onboarded: Phase-1 QR only). */
+export const zatcaStatus = z.enum(['pending_clearance', 'cleared', 'pending_reporting', 'reported', 'rejected'])
+export type ZatcaStatus = z.infer<typeof zatcaStatus>
+
+/** Clearance and reporting outcomes are final: a cleared or reported document
+ *  is the authority's record, and a rejected one is corrected by a new
+ *  document, never by re-deciding this one. A transport failure is not a
+ *  transition — the queue retries from the pending state. pending_clearance
+ *  to reported is the one cross-over: when the authority switches clearance
+ *  off (Fatoora answers 303), a standard document is reported instead. */
+export const INVOICE_ZATCA_TRANSITIONS: Readonly<Record<ZatcaStatus, readonly ZatcaStatus[]>> = {
+  pending_clearance: ['cleared', 'reported', 'rejected'],
+  pending_reporting: ['reported', 'rejected'],
+  cleared: [],
+  reported: [],
+  rejected: [],
+}
+
+/** A ZATCA document profile: standard (B2B, cleared) or simplified (B2C,
+ *  reported). A buyer VAT number makes an invoice standard. */
+export const zatcaProfile = z.enum(['standard', 'simplified'])
+export type ZatcaProfileId = z.infer<typeof zatcaProfile>
+
+/** The buyer's national address — required on a standard (B2B) document. */
+export const buyerAddress = z.object({
+  street: nonEmpty.max(200),
+  buildingNumber: z.string().regex(/^\d{4}$/, 'a building number is four digits'),
+  district: nonEmpty.max(120),
+  city: nonEmpty.max(120),
+  postalCode: z.string().regex(/^\d{5}$/, 'a postal code is five digits'),
+  country: z.string().regex(/^[A-Z]{2}$/).default('SA'),
+  additionalNumber: z.string().regex(/^\d{4}$/).nullable().optional(),
+})
+export type BuyerAddress = z.infer<typeof buyerAddress>
 
 export const invoiceLineKind = z.enum(['part', 'labour', 'fee'])
 
@@ -31,7 +122,8 @@ export const invoiceLineCreate = z.object({
   description: nonEmpty.max(300),
   descriptionAr: z.string().max(300).optional(),
   kind: invoiceLineKind,
-  qty: z.number().min(0.01).max(100_000),
+  /** Exact to three decimals — see `lineQuantity` and `drizzle/0030`. */
+  qty: lineQuantity,
   /** Net unit price in halalas. VAT is never sent by the client. */
   unitPriceHalalas: halalas,
   partSku: z.string().max(64).optional(),
@@ -48,16 +140,15 @@ export const invoiceCreate = z.object({
   lines: z.array(invoiceLineCreate).min(1).max(500),
   discountHalalas: halalas.default(0),
   buyerVatNumber: vatNumber.optional(),
+  buyerAddress: buyerAddress.optional(),
   notes: z.string().max(2000).optional(),
 })
 
 /** An issued invoice is immutable — the server refuses a patch to one with 409
- *  rather than accepting the fields it happens to allow. `status` is not in
- *  this shape at all: issuing (`POST /invoices/:id/issue`), cancelling
- *  (`POST /invoices/:id/cancel`) and the payment route are the only writers of
- *  the lifecycle, and a patch that could set `status` directly would be a
- *  second, ungated opinion about where a tax document stands. */
-export const invoiceUpdate = invoiceCreate.partial()
+ *  rather than accepting the fields it happens to allow. */
+export const invoiceUpdate = invoiceCreate.partial().extend({
+  status: z.enum(['draft', 'cancelled']).optional(),
+})
 
 export type InvoiceCreate = z.infer<typeof invoiceCreate>
 export type InvoiceUpdate = z.infer<typeof invoiceUpdate>
@@ -75,6 +166,12 @@ export const invoiceRow = appRow({
   discountHalalas: z.number().int().min(0),
   totalHalalas: z.number().int().min(0),
   paidHalalas: z.number().int().min(0),
+  /** Σ issued credit-note totals against this invoice. */
+  creditedHalalas: z.number().int().min(0),
+  /** The part of `creditedHalalas` that reduced the receivable (the rest was
+   *  refundable, because it had already been paid). */
+  creditAppliedHalalas: z.number().int().min(0),
+  /** `total − paid − creditApplied`. */
   balanceHalalas: z.number().int(),
   issuedAt: isoDateTime.nullable(),
   qrCode: z.string().nullable(),
@@ -83,6 +180,14 @@ export const invoiceRow = appRow({
    *  null for an invoice with neither behind it: a parts sale, a fee. */
   jobCardId: ulid.nullable(),
   estimateId: ulid.nullable(),
+  /** ZATCA Phase 2: where the signed document stands with the authority, its
+   *  profile, UUID and chain position. All null for a Phase-1 invoice. The
+   *  QR above is null while a standard invoice awaits clearance or was
+   *  rejected — it is not shareable until cleared. */
+  zatcaStatus: zatcaStatus.nullable().optional(),
+  zatcaProfile: zatcaProfile.nullable().optional(),
+  zatcaUuid: z.string().nullable().optional(),
+  icv: z.number().int().nullable().optional(),
 })
 
 export type InvoiceRow = z.infer<typeof invoiceRow>

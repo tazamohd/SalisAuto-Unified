@@ -1,7 +1,7 @@
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Loading, ErrorState } from '@/components/ui/States'
+import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { Money, parseSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -28,8 +28,8 @@ export function PurchaseAgentInventory() {
 
   const statusStyle: Record<string, { bg: string; fg: string }> = {
     'In Stock': { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    'Low Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-    'Out of Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    'Low Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    'Out of Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   }
 
   const totalUnits = parts.reduce((sum, p) => sum + p.stock, 0)
@@ -38,9 +38,9 @@ export function PurchaseAgentInventory() {
 
   const kpis = [
     { label: t('Total SKUs'), value: parts.length.toLocaleString(), icon: 'Package', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Units on Hand'), value: totalUnits.toLocaleString(), icon: 'Boxes', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Units on Hand'), value: totalUnits.toLocaleString(), icon: 'Boxes', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Inventory Value'), value: `${(totalValue / 1000).toFixed(0)}K SAR`, icon: 'DollarSign', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Low Stock Alerts'), value: String(lowStockCount), icon: 'AlertTriangle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Low Stock Alerts'), value: String(lowStockCount), icon: 'AlertTriangle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   const columns: Column<Part>[] = [
@@ -70,6 +70,7 @@ export function PurchaseAgentInventory() {
         columns={columns}
         rows={parts}
         rowKey={(p) => p.sku}
+        empty={<EmptyState icon="Package" title={t('No parts in stock records')} description={t('Parts appear here once they are added to inventory.')} />}
         mobileCard={(p) => (
           <>
             <MobileCardHeader title={p.name} trailing={<Badge background={statusStyle[statusOf(p)].bg} color={statusStyle[statusOf(p)].fg}>{t(statusOf(p))}</Badge>} />

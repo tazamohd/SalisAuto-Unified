@@ -1,0 +1,183 @@
+{
+  "updatedAt": "2026-10-05",
+  "policy": {
+    "ratifiedAt": "2026-09-25",
+    "ratifiedBy": "repository owner (instruction of 2026-09-25 to adopt standard practice for the release-gate severity mapping)",
+    "purpose": "The defect ledger release gates RB-01 and RB-02 read. A defect is something wrong with what exists. Scope that is not built yet (BLOCKERS.json, e.g. BLK-013) is not a defect and is not graded here.",
+    "scale": {
+      "P0": "Critical. Personal-data exposure or breach, cross-tenant access, authentication bypass, financial or inventory corruption, data loss, or production down. Stop-ship; fix or contain immediately.",
+      "P1": "High. A core workflow broken with no workaround, a security weakness that is exploitable but not yet exploited, or a wrong financial or tax figure. Blocks release.",
+      "P2": "Medium. Degraded behaviour with a workaround, or a non-core feature broken. Does not block release; scheduled.",
+      "P3": "Low. Cosmetic, copy, or minor UX. Backlog."
+    },
+    "mapping": {
+      "FINDINGS.json and BLOCKERS.json": "Graded by project-control/SEVERITY_MAPPING.json, the owner's separately ratified mapping (BLOCKER→P0, CRITICAL→P1; any other severity is ungraded, not cleared). This ledger does not re-map them.",
+      "DEFECTS.json": "Graded directly on the P0–P3 scale above when each defect is recorded."
+    },
+    "howToRecord": "Add an entry with id DEF-NNN, severity P0–P3, status open|closed, opened date, a title, the evidence path, and closeWhen (the observable condition that closes it). Closing requires closedAt and closedBy. Never delete an entry."
+  },
+  "defects": [
+    {
+      "id": "DEF-001",
+      "severity": "P0",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "Production-shaped database dump (370 user rows with password hashes, phones, addresses, vehicles) published in the public repository",
+      "evidence": "docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md",
+      "closeWhen": "The repository is private or the file is purged from every ref, GitHub Support has confirmed cached views and PR refs are cleared, the source database's affected credentials are reset, and the PDPL notification decision is recorded.",
+      "closedAt": "2026-10-01",
+      "closedBy": "tazamohd (repository owner), recorded by release-gate work in session 2026-10-01",
+      "resolution": "Closed on the owner's explicit decisions, not on an agent's assumption. (1) Repository privacy: `tazamohd/SalisAuto-Unified` is private — verified against the GitHub API on 2026-10-01 (`private: true`, `visibility: private`); the dump is absent from the `main` tip (contents API 404; not in the working tree). (2) History purge / GitHub Support: the blob remains in git history and Support has NOT confirmed cached views or PR refs purged. The repository owner accepted this residual risk on 2026-10-01 because the repository is private and the tip is clean; a full `git filter-repo` purge and a GitHub Support 'Remove sensitive data' ticket remain recommended follow-ups, not gate conditions under this acceptance. (3) Affected credentials: ROT-001 resolved as GMS decommissioned; ROT-002, ROT-003 and ROT-004 confirmed rotated/reset by the owner on 2026-10-01 (`project-control/SECRET_ROTATION_LOG.json`). (4) PDPL notification decision: the data controller decided on 2026-10-01 to notify SDAIA of INC-2026-09-25-01; the decision is recorded in `docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md` (§ Notification decision). Filing reference to be added when the authority acknowledgement exists."
+    },
+    {
+      "id": "DEF-002",
+      "severity": "P1",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "Detail screens resolve records from the first list page only: a customer, job card or vehicle past row 25 of its collection is not found after a reload (CustomerDetail, JobCardDetail, useJobStage, Customers search)",
+      "evidence": "app/src/data/useCollection.ts (page 1, pageSize 25); found by the live-API e2e lane (Batch 2 pack E)",
+      "closeWhen": "Detail screens fetch by id (useEntity / GET /:collection/:id) and search queries the server; a live e2e creates >25 records and opens the last one after a reload.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in 08a00ca4 (app) and cbc905e9 (live e2e). Detail screens resolve their route parameter with useRecord (GET /:collection/:id, with a server q-search fallback on a natural key for ?name=/?plate= links): CustomerDetail, JobCardDetail, useJobStage (all workshop stage screens), WorkshopCheckIn, JobDetail, JobCardPrint, TechnicianPortalJobDetail, EstimateDetail, EstimatePrint, VehicleDetail, FleetContract, LeadDetail, CustomerFeedback. The Customers registry and CustomersList search and page on the server (q + page, real total). VehicleForm and InvoiceCreate customer pickers read the newest 200. Proof: app/tests/component/deep-record-resolution.test.tsx (repository mocked as the server pages: 11 of 13 cases fail on the previous screens) and app/e2e/live/deep-page.spec.ts (creates 30 customers and 30 job cards, proves the 30th is off page 1 via the API, opens it by id after a reload and finds it by server search; fails against the previous app/src, passes on a fresh and on a grown database). Follow-ups, not part of this defect: client-side useSearch on the Vehicles/Estimates/Technicians/Fleets registries and FleetContract's vehicles panel still read page 1."
+    },
+    {
+      "id": "DEF-003",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "Reloading while the on-mount /auth/refresh is in flight spends the rotating refresh token the client never stores; the next load trips reuse detection and shows Session Expired (two quick F5 presses)",
+      "evidence": "app/src/providers/SessionProvider.tsx (refresh on mount); server/src/auth/sessions.ts reuse detection; found by Batch 2 pack E",
+      "closeWhen": "Refresh is single-flight across loads (or a short reuse grace window for the immediately previous token) with a test reproducing the double reload.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack N",
+      "resolution": "Fixed on both sides. Server: idempotent rotation. The immediately previous refresh token of a family, replayed within REFRESH_REUSE_GRACE_SECONDS (default 10) of its rotation while its successor is live, gets the byte-identical successor token back instead of revoking the family. The successor secret is HMAC-derived, so nothing usable is stored. Replays after the window, from two hops back, or after logout still revoke the family (commit dd604384; server/tests/refresh-grace.test.ts). Client: renew() is single-flight within a tab, so StrictMode's double effect joins one request, and serialised across tabs through a Web Lock with the stored token re-read inside the lock (commit d3b42b6e; app/tests/session-refresh.test.tsx). The double reload with a lost refresh response is reproduced in app/e2e/live/session-reload.spec.ts (commit 7c573fc7). On the local CI replica it passes with reuse_detected = 0, and it fails with REFRESH_REUSE_GRACE_SECONDS=0, so it detects the defect. A development-mode StrictMode live build is not feasible without changing vite.live.config.ts, so StrictMode is proven by the unit test."
+    },
+    {
+      "id": "DEF-004",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "Estimate-approval OTP challenges are not bound to an estimate or purpose: a code issued for estimate A verifies estimate B for the same phone, and approval codes share the 'sms' channel with login codes",
+      "evidence": "server/src/auth/otp.ts verifyChallenge (phone + channel only); found by Batch 2 pack I",
+      "closeWhen": "Request returns a challengeId bound to (purpose, estimate id); verify requires and checks it; approval uses its own channel; tests cover cross-estimate and cross-purpose reuse.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in 84386746, with the columns and CHECKs in migration 0034 (ddff8cb2). Approval codes are 'approval'-channel rows bound to (purpose 'estimate_approval', estimate id); POST /estimates/:id/verify-approval-otp requires { challengeId, code } and verifyBoundChallenge matches id + channel + purpose + subject + phone, counting no attempt on a mismatch. verifyChallenge (login) now requires purpose IS NULL and, with no channel, searches only email/sms, which also closes the unauthenticated POST /auth/verify-otp path that could spend or burn an approval code. CustomerApproval sends the challengeId. Proof: server/tests/estimate-otp.test.ts describe 'DEF-004: a code is bound to its estimate and its purpose' (cross-estimate 410 and not burned; legacy body 400; approval code refused by /auth/verify-otp and verifyChallenge; login code refused as an approval and still logs in; binding not updatable by the app role, 42501)."
+    },
+    {
+      "id": "DEF-005",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "Seed writes chart_of_accounts with the main branch's branch_id under a branch-restricted policy, so a second-branch manager cannot see account 1100 and cannot issue invoices or take payments",
+      "evidence": "server/scripts/seed.ts; found by Batch 2 pack F",
+      "closeWhen": "Chart of accounts is org-level (branch_id null or no r_branch policy) and a branch-2 manager issues and settles an invoice in a test.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in ddff8cb2. Migration 0034 lifts chart_of_accounts rows to branch_id NULL under a locally raised platform scope and adds CHECK chart_of_accounts_org_level (branch_id IS NULL); r_branch (which admits NULL) and p_tenant are unchanged, so org isolation holds. seed.ts writes org-level rows; the Batch-2 workaround in server/tests/document-numbering.test.ts is removed. Proof: server/tests/coa-org-level.test.ts (a branch-2 manager reads account 1100, then creates, issues and settles an invoice, with the journal lines on branch 2; a branch-stamped account is refused with 23514; another org sees 404 / 0 rows). Consequence: a branch-2 manager can read org-wide account balances, as a main-branch manager already could."
+    },
+    {
+      "id": "DEF-006",
+      "severity": "P3",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "The live e2e 'invoice is paid' assertion matches the always-rendered 'Paid' summary label, so it cannot fail on status",
+      "evidence": "app/e2e/live/invoice-paid.spec.ts vs InvoiceDetail.tsx SummaryRow; Batch 2 review finding",
+      "closeWhen": "The spec asserts the status badge / API status and is shown to fail against an unpaid invoice.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in cbc905e9. app/e2e/live/invoice-paid.spec.ts reads the invoice back through GET /api/v1/invoices/:code (status 'paid', balanceHalalas 0), asserts 'Unpaid' (status badge and status stat) is absent, and keeps the no-'Record payment' check. Negative run with the payment step removed (not committed) failed as required: \"Error: the server status / Expected: \\\"paid\\\" / Received: \\\"unpaid\\\"\" at expectSettled (invoice-paid.spec.ts:32)."
+    },
+    {
+      "id": "DEF-007",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "POST /estimates/:id/invoice copies the estimate's jobCardId but never runs checkInvoiceable, and POST /invoices/:id/issue does not check the job stage, so an invoice can be raised from an estimate against a job that has not reached delivery (the DF-002 rule is bypassed on that path)",
+      "evidence": "server/src/routes/estimates.ts (estimate→invoice), server/src/routes/invoices.ts create-path DF-002 block; reported by Batch 3 pack K, cited in ADR-011",
+      "closeWhen": "The estimate→invoice path runs the same checkInvoiceable guard as invoice create when a job card is linked, with a test that refuses a pre-delivery job.",
+      "closedAt": "2026-09-26",
+      "closedBy": "Batch 4 pack S",
+      "resolution": "Fixed in 21b28fbb. POST /estimates/:id/invoice lives in server/src/routes/invoices.ts (not estimates.ts as the evidence said); it now runs assertJobInvoiceable — the same checkInvoiceable guard POST /invoices uses, extracted into one helper both routes call — whenever the estimate carries a jobCardId, right after the approved-status check and before any insert. server/tests/estimate-invoice-stage.test.ts: an approved estimate against a job at 'checkin' (and at 'diagnosis', 'repair', 'qc') is refused 422 rule_violated, field jobCardId, 'A job must reach delivery before it can be invoiced.', with no invoice row written and no INV number consumed; at 'delivery' and 'invoiced' it is raised 201. Negative run with the call removed (not committed): 2 of 4 cases failed as required. Not changed: POST /invoices/:id/issue still does not re-check the stage (the title's second clause) — closeWhen does not require it, and adding it would refuse issuing existing drafts, so it is left as a separate product decision."
+    },
+    {
+      "id": "DEF-008",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "Vehicles, Estimates, Technicians and Fleets registries still search client-side over the first page, and the vehicle-owner and invoice-customer pickers cover only the newest 200 customers, so older records cannot be found by search in larger shops",
+      "evidence": "Batch 3 pack DX deferred list (useSearch over page 1; createdAt:desc limit 200)",
+      "closeWhen": "Those registries search server-side (q param) with pagination, and the pickers are server-searched comboboxes; tests with more rows than one page.",
+      "closedAt": "2026-09-26",
+      "closedBy": "Track A6 (a6-defects)",
+      "resolution": "Fixed in 8c5f303e. Vehicles, Estimates, Technicians and Fleets (and Customers, via the shared useRegistryPage hook in app/src/screens/registry/Registries.tsx) send q, page and pageSize 25 to the server and render a pager; the client-side useSearch over page 1 is gone, and the Vehicles status chip is a server filter[status]. The server already honoured q and paging for these collections (no server change). The vehicle-owner picker (VehicleForm, searchselect with onSearch) and the invoice Customer field (InvoiceCreate, ARIA combobox) search /customers with a debounced q via app/src/data/useServerSearch.ts; the createdAt:desc limit-200 reads are removed. Proof: server/tests/registry-search-paging.test.ts (30 rows per collection, more than the 25-row default page; q on each displayed column finds row 30, which is not on page 1; paging metadata exact) — 18/22 fail with the four collections' search columns emptied; app/tests/component/server-search-registries.test.tsx (30-row registries; 250 customers with the target the 7th oldest, outside the newest 200) — all 12 fail on the pre-fix screens, e.g. \"Unable to find an accessible element with the role \\\"combobox\\\" and name /Customer/\". Not closed here: the Vehicles Make chips still narrow the current page only (no make column server-side), and FleetContract's vehicles panel reads page 1 (DEF-002 follow-up)."
+    },
+    {
+      "id": "DEF-009",
+      "severity": "P3",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "journal_entries has no database unique index on (org_id, source, source_id); replay protection for GL postings is application-level only (row lock + status guard + existing-entry check)",
+      "evidence": "Batch 3 pack M deferred list; proposed partial unique index in docs/21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md",
+      "closeWhen": "A migration adds the partial unique index (WHERE source IS NOT NULL AND deleted_at IS NULL) after verifying existing data, with a test that a duplicate posting is refused by the database.",
+      "closedAt": "2026-09-26",
+      "closedBy": "Track A6 (a6-defects)",
+      "resolution": "Fixed in 22053baf with migration 0048_journal_source_unique (A6 reserved range). A DO block first reports any (org_id, source, source_id) posted more than once — under a locally raised platform scope, as in 0031, so FORCE RLS cannot make it pass having checked nothing — then CREATE UNIQUE INDEX journal_entries_source_uniq ON journal_entries (org_id, source, source_id) WHERE source IS NOT NULL AND deleted_at IS NULL, the same predicate alreadyPosted uses. Every writer posts at most once per (source, sourceId) (invoice, payment, goods_receipt, credit_note, credit_note_refund, payroll_run, expense_approval/payment, insurance_claim_approval/settlement), verified by review; the seeded ledger passes. Proof: server/tests/journal-source-unique.test.ts — a direct duplicate and a second postJournalEntry for one source are refused with 23505 on journal_entries_source_uniq and roll back whole; manual, soft-deleted and other-tenant rows are unaffected; the migration's report raises on a planted duplicate. Without the migration 5/6 fail, e.g. \"expected null to be 'journal_entries_source_uniq'\"."
+    },
+    {
+      "id": "DEF-010",
+      "severity": "P1",
+      "status": "closed",
+      "opened": "2026-09-26",
+      "title": "The platform operator (superadmin, scope platform) reads every tenant through ordinary tenant endpoints without a platform audit row, and its writes through them are audited under its HOME organization (writeAudit stamps actor.orgId), so the target tenant's before/after data becomes readable by the home organization's owner, manager and accountant in /audit-log",
+      "evidence": "server/tests/isolation.test.ts 'documents the one role that does cross tenants, deliberately' (superadmin GET of another tenant's customer is 200); server/src/audit/audit.ts writeAudit (orgId: input.actor.orgId); BLK-013 pack Q audits only /platform/* (server/src/audit/platform.ts, org_id NULL)",
+      "closeWhen": "Either tenant routes confine a platform principal to orgId = principal.orgId (cross-tenant work only through /platform/*), or every platform-scope write through a tenant route is audited via writePlatformAudit (org_id NULL) and every platform-scope cross-tenant read is audited; with a test that a superadmin write to another tenant leaves no row in the home tenant's /audit-log.",
+      "closedAt": "2026-09-26",
+      "closedBy": "Track A6 (a6-defects)",
+      "resolution": "Fixed in 27151819 and 6a4aa6a1. Writes: writeAudit files a platform actor's row under the org that owns the record (server/src/audit/target.ts: orgId/branchId from the row, else a lookup of the entity by id, id first, then business code), never the home org unless the record is the home org's; tenant actors are unchanged and pay no extra query. Reads: server/src/audit/platform-reads.ts, an onSend hook for platform GET/HEAD on /api/v1 tenant paths (not /auth, /public), writes one 'read' row per org whose rows were returned, under that org, carrying only that org's ids and the query parameter names (never values); record sub-resources are attributed by lookup (a code several tenants share is filed with each, ambiguous_code); aggregates go to the actor's org with route and parameter names only. It runs before the response is sent, so an unauditable read fails. A platform CSV export writes one export row per org with its own count. createStaffUser and grantCustomerPortalAccess pin the branch/customer to the caller's org. Proof: server/tests/platform-audit.test.ts (17 tests) — on the base commit 9 of the first 13 fail, e.g. \"expected '01JAAAAAAAAAAAAAAAAAAAAAA1' to be '01JBBBBBBBBBBBBBBBBBBBBBB2'\" and a cross-tenant branch staff create answering 201; the 4 review-fix tests fail on 27151819. The remaining 4 pin unchanged tenant behaviour. Against the closeWhen above: the owner chose the target-org option (A6 instruction, confirmed by the owner on 2026-09-26 over pack Q's NULL-org alternative) (writes 'audited under the TARGET org without leaking into the home org's audit log'), so tenant-route platform acts are filed with the tenant whose data they touched rather than as NULL-org rows; the home tenant's /audit-log shows none of them (asserted through the endpoint in platform-audit.test.ts). /platform/* keeps pack Q's writePlatformAudit and is excluded from the read hook. Known limit: custom aggregate/list GETs outside the generic collection router are filed under the actor's org rather than per tenant."
+    },
+    {
+      "id": "DEF-011",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-10-05",
+      "title": "The web app's Content-Security-Policy allows style-src 'unsafe-inline' (ZAP 10055, Medium), so an HTML-injection bug anywhere would also allow CSS injection",
+      "evidence": "RC1 DAST baseline scan of the built app (zap-baseline.py against vite preview, 2026-10-05): alert 10055 on /, /cookie-policy, /privacy-policy, /public-portal/, /terms-conditions. The policy is set in app/vercel.json and the root vercel.json. script-src carries no 'unsafe-inline', so script injection is still refused; the gap is defence in depth against CSS-based exfiltration and UI redress. 138 inline style={{...}} attributes in app/src/**/*.tsx depend on the allowance today.",
+      "closeWhen": "style-src no longer carries 'unsafe-inline' for elements (at most style-src-attr 'unsafe-inline' while inline style attributes remain, or none once they are gone), the app renders unchanged in the Playwright suites under the new policy, and the DAST_TRIAGE.json entry for 10055 is removed so the scan fails if it returns.",
+      "closedAt": "2026-10-05",
+      "closedBy": "Batch 13 V11",
+      "resolution": "The app's policy is now style-src 'self'; style-src-elem 'self'; style-src-attr 'unsafe-inline' (app/security-headers.mjs → root vercel.json and nginx.conf via gen:headers; app/vercel.json by hand). Inline style ATTRIBUTES (React style props, the noscript fallback) still need the allowance; style ELEMENTS are now refused unless they come from the built CSS, which closes the injected-<style> CSS-exfiltration route. The one inline <style> element in the source (RouteLoader's spinner keyframes) moved to src/styles/index.css. Proof: e2e/security-headers.spec.ts and e2e/native-capture.spec.ts 22/22 under the new policy; npm run smoke (fails on any console error, which a CSP violation is) passes on all 435 routes; ZAP baseline re-scan: alert 10055 gone, and its DAST_TRIAGE entry removed. The marketing site (sites/salisauto) keeps its own policy and was not in scope."
+    },
+    {
+      "id": "DEF-012",
+      "severity": "P3",
+      "status": "open",
+      "opened": "2026-10-05",
+      "title": "At production-like volume the main list and summary endpoints scan whole tables: one user waits 0.5–1.7 s per page, and twenty concurrent users wait 8–38 s (customers, vehicles, estimates, invoices, invoices/summary, appointments)",
+      "evidence": "RC3 load test against salis_drill_scale (scale-drill-dataset.ts --factor 1: 50k customers, 75k vehicles, 150k estimates/invoices/appointments, 1.6 GB): the Batch 12 run of project-control/LOAD_TEST.json at 86237936e (concurrency 20: p95 customers 8.2 s, vehicles 14.2 s, estimates 30.8 s, invoices 30.3 s, invoices/summary 31.2 s, appointments 38.1 s) and docs/30_RELEASE_CERTIFICATION/evidence/2026-10-05/LOAD_TEST.scaled.c1.json (concurrency 1: p95 0.5–1.7 s). The same endpoints on seed volume answer in under 60 ms at p95 (LOAD_TEST.seed-volume.c20.json). EXPLAIN ANALYZE of the customers list as salis_app: Parallel Seq Scan + top-N sort, ~195 ms per query, because no index covers (org_id, <default sort column>) — the registry lists default to createdAt asc (startMinute for appointments) — so every page reads the tenant's whole table, and the RLS predicates are evaluated per row. jobs and inventory stayed fast only because the scaler did not grow those tables. Grading: Graded P2 because the system stays correct and a single user is served in under 2 s; the modelled tenant (a 10-branch group, about three years) is a [D] sizing proposal. If the owner's first go-live tenant is that size, the RC3 recommendation is to treat this as release-blocking and fix it before cutover. | Batch 13 V14 (2026-10-05): migration 0078 rewrote every RLS policy to evaluate the app_*() context once per statement ((SELECT app_org()) InitPlans; estimates count 440 ms → 33 ms) and added list indexes matching the default sorts with the RLS columns INCLUDEd (page queries 150–550 ms → under 1 ms); /invoices/summary now scans once instead of twice. Re-run on the same 1.6 GB database (LOAD_TEST.json): concurrency 1 — all ten PASS (p95 6–103 ms); concurrency 20 — nine of ten PASS (p95 45–384 ms, from 8–38 s; LOAD_TEST.json at 5d0534857), and /invoices/summary is 589 ms against the proposed 500 ms budget: a full aggregate over 133k invoices, 40 ms alone, queueing on a 4-core host under 20 concurrent repeats. Regraded P3: correct, single-user fast, one aggregate endpoint slightly over a proposed threshold under sustained load. Remaining: cache or incrementally maintain the summary, or ratify a higher budget for aggregate reads.",
+      "closeWhen": "Each listed endpoint's query uses an index on the tenant key plus its default sort (or its summary is computed incrementally), each change backed by an EXPLAIN in the PR (Batch 13 V14), and a re-run of server/scripts/load-test.ts against a database built by scale-drill-dataset.ts meets the LOAD_TEST.json thresholds for all ten endpoints."
+    },
+    {
+      "id": "DEF-013",
+      "severity": "P3",
+      "status": "open",
+      "opened": "2026-10-05",
+      "title": "Wrong Arabic translations on user-facing labels: \"Welcome\" → «ماذا حدث» (\"what happened\"), \"Decline\" → «انخفاض» (\"decrease\"), \"Title\" (job title) → «العنوان» (\"address/heading\"), \"Auto Financing\" → «التمويل التلقائي للسيارات» (\"automatic financing\")",
+      "evidence": "Found while writing the RC2 UAT scripts (docs/27_TESTING_VALIDATION/UAT/README.md, observations). Verified in source: app/src/data/ar-overrides.ts:4336 (\"Welcome\"), :4048 (\"Title\"), :758 (\"Auto Financing\"); app/src/data/generated/ar.ts:282 (\"Decline\", no override). The i18n gates check that a key is translated, not that the translation is right, so all pass. The UAT scripts state the correct expected Arabic, so a tester fails those steps until fixed. Labels reached through a variable in t() (e.g. Mark Repair Complete, Pass Quality Check, Receive Stock, Consume) may also render in English in Arabic mode; the UAT pack marks them \"(AR label: see screen)\". | Fixed in source 2026-10-05 (Batch 13 V11): Welcome → «مرحبًا», Decline → «رفض» (override), Auto Financing → «تمويل السيارات», and Staff Directory's job-title labels now use the existing \"Job Title\" key («المسمى الوظيفي») so document titles keep «العنوان». Pinned by app/src/data/ar-def013.test.ts. Left open only for the Arabic-speaking owner representative's review that closeWhen names [H].",
+      "closeWhen": "The four entries carry correct Arabic (Welcome → «مرحبًا», Decline → «رفض», job Title → «المسمى الوظيفي» where it labels a role, Auto Financing → «تمويل السيارات»), reviewed by an Arabic-speaking owner representative, and a test pins them."
+    },
+    {
+      "id": "DEF-090",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-09-26",
+      "title": "Workshop-Calendar renders a hardcoded bay schedule: useSlots() returns eight invented slots (JC-2026-0481..0484, named vehicles) in every build, live included, and the Occupied/Available Slots KPIs are computed from them",
+      "evidence": "app/src/screens/workshop/WorkshopCalendar.tsx useSlots(); found by BLK-013 pack U while adding the screen's empty state. check-no-fake does not flag it because the rows are a useMemo literal, not a marker.",
+      "closeWhen": "The bay grid and its KPIs are derived from a real source (appointments or job cards carrying a bay and a time) or the screen shows an honest gap state; a component test pins that no literal slot renders on a live build.",
+      "closedAt": "2026-10-01",
+      "closedBy": "NS2 workshop calendar honesty",
+      "resolution": "Replaced the hardcoded useSlots() fixture with live collections. WorkshopCalendar now reads serviceBays (bay columns), appointments (open bookings with bay + time placed on the hour grid), and jobs (Active Jobs KPI only — job cards carry no scheduled minute). Occupied/Available Slots KPIs are computed from those appointment cells; when there are no bays and no bookings the screen shows an honest gap state instead of a floor plan, and cancelled/no-show appointments are never placed. Roles that can open the jobcards-mapped screen but cannot view appointments get an explicit note rather than an invented grid. Proof: app/tests/component/workshop-calendar-honesty.test.tsx (5 tests) — live data renders real appointment vehicle/customer/time and never the JC-2026-0481..0484 literals; empty and cancelled paths show gap states; Occupied Slots tracks the appointment rows."
+    }
+  ]
+}

@@ -10,6 +10,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { P } from '../lib/paths.mjs'
+import { statesGuard } from '../lib/extract-api.mjs'
 import { DOCUMENTATION_FINDINGS } from '../lib/findings.mjs'
 import { REQUIRED, SECTIONS } from '../lib/structure.mjs'
 import { ACTIONS, classify, targetSection } from '../lib/migration.mjs'
@@ -415,9 +416,20 @@ export function generateControl(model, requirements, trace) {
   // ── Gap report ──────────────────────────────────────────────────────────
   const thin = docs.filter((d) => !d.substantive && !d.archived)
   const untestedEndpoints = model.api.filter((e) => !(e.tests ?? []).length)
-  const noPermission = model.api.filter((e) => !e.authentication.startsWith('None') && (!e.permissionModule || String(e.permissionModule).startsWith('(')))
+  // statesGuard recognises the named helper guards (requirePlatformOperator,
+  // requireAnyPermission, requireCustomer, refuseNonStaff) as well as
+  // requirePermission, so this list is endpoints with NO stated gate — not
+  // endpoints guarded by a helper the parser used to be blind to.
+  const noPermission = model.api.filter((e) => !e.authentication.startsWith('None') && !statesGuard(e))
   const stateSetOnly = model.stateMachines.filter((m) => !m.transitionsDeclared)
-  const baseline = trace.baseline
+  const declaredMachines = model.stateMachines.filter((m) => m.transitionsDeclared)
+  // Every screen-wiring number in this report reads `w`, one pass over the
+  // MASTER_REGISTRY entries (see screenWiring in lib/model.mjs). Mixing the
+  // STATUS.json rollup into prose is how this report once said "connect the
+  // remaining 0 screens" under a table showing 194 of 435 wired.
+  const w = model.wiring
+  const wiringDrift =
+    model.statusTotals.dataBacked !== undefined && model.statusTotals.dataBacked !== w.wired
 
   write(
     join(dir, 'DOCUMENTATION_GAP_REPORT.md'),
@@ -443,9 +455,10 @@ export function generateControl(model, requirements, trace) {
           ['Endpoints documented', `${model.api.length} of ${model.api.length}`],
           ['Endpoints with a linked test', `${model.api.length - untestedEndpoints.length} of ${model.api.length}`],
           ['Business rules documented', `${model.rules.length}, each naming its enforcing function`],
-          ['Lifecycles with a declared transition table', `${model.stateMachines.length - stateSetOnly.length} of ${model.stateMachines.length}`],
+          ['Lifecycles with a declared transition table', `${declaredMachines.length} of ${model.stateMachines.length}`],
           ['Screens registered and mapped to a capability', `${model.screens.length} of ${model.screens.length}`],
-          ['Screens wired to the live API', `${model.statusTotals.dataBacked ?? '?'} of ${model.statusTotals.capabilities ?? model.screens.length}`],
+          ['Screens wired to the live API', `${w.wired} of ${w.total}`],
+          ['Product screens still to connect (no backend collection, or reading fixtures)', `${w.toConnect} of ${w.total}`],
           ['Test suites catalogued', `${model.tests.length} containing ${model.tests.reduce((s, t) => s + t.caseCount, 0)} cases`],
           ['Capabilities with no linked test suite', trace.untracedCapabilities],
           ['Canonical registers at least 3 days behind the newest', `${model.staleness.stale.length} of ${model.staleness.registers.length}`],
@@ -453,6 +466,12 @@ export function generateControl(model, requirements, trace) {
         ],
       ),
       '',
+      // Reported, not thrown: the generators describe the registers they are
+      // given. A mismatch means STATUS.json and MASTER_REGISTRY.json came from
+      // different runs, and the reader needs to know which number to distrust.
+      ...(wiringDrift
+        ? [`**STATUS.json reports ${model.statusTotals.dataBacked} wired but MASTER_REGISTRY.json entries give ${w.wired}; the two registers were generated at different times. Re-run \`npm run registry\`.**`, '']
+        : []),
       '## What is not verified',
       '',
       '**No document in this set is marked VERIFIED, and that is deliberate.**',
@@ -467,28 +486,38 @@ export function generateControl(model, requirements, trace) {
       '',
       `${model.relationships.inferredCount} of ${model.relationships.relationships.length} relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.`,
       '',
-      stateSetOnly.length === 0
-        ? '### 2. Every lifecycle declares its legal transitions\n'
-        : '### 2. One lifecycle in eighteen declares its legal transitions\n',
+      `### 2. ${declaredMachines.length} of ${model.stateMachines.length} lifecycles declare their legal transitions`,
       '',
-      stateSetOnly.length === 0
-        ? `All ${model.stateMachines.length} lifecycles that move money or stock declare their legal transitions as machine-readable tables in \`packages/contract/src/entities/*.ts\`, bound to the executable \`checkLifecycleTransition\` guard and enforced at every write site — the generic collection router and the bespoke transition routes alike. PR-14 is met on this evidence.`
-        : `\`jobCard.JOB_STAGE_TRANSITIONS\` has a transition table a single guard enforces. The other ${stateSetOnly.length} lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in \`docs/12_UML_BPMN_MODELS/STATE_MACHINES.md\`.`,
+      declaredMachines.length
+        ? `${declaredMachines.map((m) => `\`${m.entity}.${m.name}\``).join(', ')} ${declaredMachines.length === 1 ? 'has a transition table' : 'have transition tables'} that a guard enforces. The other ${stateSetOnly.length} lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in \`docs/12_UML_BPMN_MODELS/STATE_MACHINES.md\`.`
+        : `No lifecycle declares a transition table; all ${stateSetOnly.length} declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in \`docs/12_UML_BPMN_MODELS/STATE_MACHINES.md\`.`,
       '',
       `### 3. ${noPermission.length} authenticated endpoints state no permission guard in the handler`,
       '',
       noPermission.length
-        ? table(['Method', 'Path', 'Declared in'], noPermission.slice(0, 40).map((e) => [e.method, `\`${e.path}\``, `\`${e.source}\``])) +
-          '\n\nSome of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.'
+        ? // Every row, not a sample: a truncated gap table once hid the 41st
+          // endpoint (`GET /security/summary`) while the heading counted it.
+          table(['Method', 'Path', 'Declared in'], noPermission.map((e) => [e.method, `\`${e.path}\``, `\`${e.source}\``])) +
+          '\n\nThe named helper guards (`requirePlatformOperator`, `requireAnyPermission`, the customer-app helpers, `refuseNonStaff`) are recognised and excluded, so each row above states no gate this parser can find in the handler. An endpoint may still guard through a `preHandler` the parser does not follow; each needs a human to confirm whether it is deliberate.'
         : '_None._',
       '',
-      `### 4. ${untestedEndpoints.length} endpoints have no test matched to them by path`,
+      `### 4. ${untestedEndpoints.length} endpoints have no test matched to them`,
       '',
-      'Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.',
+      'Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.',
       '',
-      `### 5. ${model.statusTotals.mockOnly ?? '?'} screens read design fixtures rather than the API`,
+      `### 5. ${w.notWired} of ${w.total} screens are not wired to the live API`,
       '',
-      `Measured in \`project-control/STATUS.json\`, not asserted here. Every screen renders and every screen has a content assertion — and ${model.statusTotals.mockOnly ?? '?'} of ${model.statusTotals.capabilities ?? '?'} are not yet connected to live data.`,
+      [
+        `Measured per screen in \`project-control/MASTER_REGISTRY.json\` (the same run writes the \`STATUS.json\` rollup), not asserted here.`,
+        `Of those, ${w.noBackend} are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013).`,
+        `${w.mockOnly} still render design fixtures (MOCK_ONLY, BLK-004).`,
+        `The other ${w.byDesign} are unwired by design: ${w.contentOnly} content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), ${w.referenceOnly} reference-only and ${w.externalDependency} waiting on an external service.`,
+        w.placeholder ? `${w.placeholder} are placeholders that do not render yet.` : null,
+        w.unclassified ? `${w.unclassified} fit none of these buckets, which means the registry flags changed and this report needs a new bucket.` : null,
+        `${model.statusTotals.contentAsserted ?? '?'} of ${w.total} have a content assertion.`,
+      ]
+        .filter(Boolean)
+        .join(' '),
       '',
       '## Implementation findings surfaced by documenting the system',
       '',
@@ -546,17 +575,9 @@ export function generateControl(model, requirements, trace) {
       '',
       '## Gaps in the documentation itself',
       '',
-      baseline
-        ? [
-            '### Requirements: baseline stated, sign-off open',
-            '',
-            `The requirements baseline exists — \`project-control/REQUIREMENTS_BASELINE.json\`, ${baseline.needs.length} business needs each quoting the workspace document that states them, traced through objectives to capabilities in [the traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md). What remains open is the human step: the needs are stated but not yet countersigned by the product owner, and the eight functional domain documents they cite are still marked Draft.`,
-          ].join('\n')
-        : [
-            '### Requirements are as-built, not as-elicited',
-            '',
-            'The requirements catalogue is reverse-engineered from the implementation and says so on every row. There is no elicited, stakeholder-signed requirements baseline in this workspace, so the question "did we build what the business asked for" cannot be answered from these documents. Closing that needs a business analyst and a stakeholder, not a generator.',
-          ].join('\n'),
+      '### Requirements are as-built, not as-elicited',
+      '',
+      'The generated requirements catalogue is reverse-engineered from the implementation and says so on every row. The elicited baseline is imported separately as `project-control/REQUIREMENTS_BASELINE.json` — Approved PRD `SA-REQ-PRD-001` and SRS `SA-REQ-SRS-001` traced to capabilities, golden paths and tests with disposition marks — and PR-15 in the release generator decides from that artefact. What remains open: the eight functional FR narratives are still Draft, owner countersignature is PENDING, and the catalogue itself is still as-built.',
       '',
       '### Market and financial claims need evidence',
       '',
@@ -580,16 +601,14 @@ export function generateControl(model, requirements, trace) {
       '## Recommended next actions, in order',
       '',
       [
-        baseline
-          ? '1. **Have the product owner sign the requirements baseline.** The needs are stated and traced; the signature is what turns "stated" into "agreed", and the functional documents it cites are still Draft.'
-          : '1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.',
-        stateSetOnly.length === 0
-          ? '2. **Keep the declared transition tables enforced.** Every lifecycle declares its legal transitions and `checkLifecycleTransition` refuses an undeclared move; a new lifecycle ships with its table, its entry in `LIFECYCLE_TRANSITIONS`, and a test that walks it, or PR-14 fails again.'
-          : `2. **Declare transition tables for the remaining ${stateSetOnly.length} lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.`,
+        '1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.',
+        `2. **Declare transition tables for the remaining ${stateSetOnly.length} lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.`,
         `3. **Confirm the ${noPermission.length} endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).`,
-        `4. **Drive the ${untestedEndpoints.length} path-unmatched endpoints down**, starting with the write endpoints that move money or stock.`,
+        `4. **Drive the ${untestedEndpoints.length} test-unmatched endpoints down**, starting with the write endpoints that move money or stock.`,
         '5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application\'s job and why.',
-        `6. **Connect the remaining ${model.statusTotals.mockOnly ?? '?'} screens to the API**, which is the bulk of the product work still outstanding.`,
+        w.toConnect > 0
+          ? `6. **Connect the remaining ${w.toConnect} product screens to the API** (${w.noBackend} with no backend collection, ${w.mockOnly} still on design fixtures). This is the bulk of the product work still outstanding. The other ${w.byDesign} unwired screens read no collection by design.`
+          : `6. **Every product screen that reads data is wired to the API.** The ${w.byDesign} unwired screens read no collection by design.`,
         '7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.',
       ].join('\n'),
       '',

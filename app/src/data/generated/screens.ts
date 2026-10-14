@@ -3,7 +3,8 @@
 import type { ScreenMeta } from '../types'
 
 /** Every designed screen with its canonical route. Parsed from
- *  handoff/SCREEN_MAP.md — 214 screens.
+ *  handoff/SCREEN_MAP.md — 211 screens (three AI chatbot screens retired
+ *  into `AIAssistant` in batch 8).
  *
  *  Two entries are hand-added rather than ported, for the same reason: no
  *  design source exists for either capability, so there was nothing for
@@ -52,24 +53,6 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/ai-automation",
     "hasMobile": false,
     "purpose": "AI-driven workshop automation rules"
-  },
-  {
-    "name": "AI-Chatbot",
-    "route": "/ai-chatbot",
-    "hasMobile": false,
-    "purpose": "Customer-facing AI chatbot"
-  },
-  {
-    "name": "AI-Chatbot-Assistant",
-    "route": "/ai-chatbot-assistant",
-    "hasMobile": false,
-    "purpose": "Staff-facing AI chatbot assistant"
-  },
-  {
-    "name": "AI-Service-Advisor",
-    "route": "/ai-service-advisor",
-    "hasMobile": false,
-    "purpose": "AI-assisted service advisor recommendations"
   },
   {
     "name": "AIAnalytics",
@@ -312,6 +295,18 @@ export const SCREENS: readonly ScreenMeta[] = [
     "purpose": null
   },
   {
+    "name": "CustomerPortal.Vehicles",
+    "route": "/customer-portal/vehicles",
+    "hasMobile": false,
+    "purpose": "The customer's own vehicles, and adding one"
+  },
+  {
+    "name": "CustomerRegister",
+    "route": "/customer-register",
+    "hasMobile": false,
+    "purpose": "Car-owner sign-up with the garage picked on the map"
+  },
+  {
     "name": "Customers",
     "route": "/customers",
     "hasMobile": true,
@@ -334,12 +329,6 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/dashboard",
     "hasMobile": true,
     "purpose": "Role-adaptive KPI home"
-  },
-  {
-    "name": "DeclinedJobs",
-    "route": "/declined-jobs",
-    "hasMobile": false,
-    "purpose": "Track declined estimate lines for advisor follow-up and recovered revenue"
   },
   {
     "name": "Departments",
@@ -808,6 +797,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/public-portal/contact",
     "hasMobile": false,
     "purpose": "Public website — Contact"
+  },
+  {
+    "name": "PublicPortal.FindGarage",
+    "route": "/find-a-garage",
+    "hasMobile": false,
+    "purpose": "Public garage directory on a map, for car owners"
   },
   {
     "name": "PublicPortal.CRM",

@@ -12,11 +12,11 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-10-05
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 3 screens, 28 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 15 screens, 28 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -56,34 +56,34 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:v | generated | — | 2 |
-| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 2 |
-| GET | `/api/v1/procurement/purchase-orders/:id` | procurement:v | generated | — | 1 |
-| PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | 1 |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 1 |
-| GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 1 |
-| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | 1 |
-| GET | `/api/v1/procurement/purchase-orders/export` | procurement:x | generated | — | 1 |
+| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 5 |
+| GET | `/api/v1/procurement/purchase-orders/:id` | procurement:v | generated | — | 3 |
+| PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | 2 |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 3 |
+| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 4 |
+| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | 4 |
+| GET | `/api/v1/procurement/purchase-orders/export` | procurement:x | generated | — | 3 |
+| GET | `/api/v1/procurement/reports/summary` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions` | procurement:v | generated | — | 2 |
-| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 2 |
-| GET | `/api/v1/procurement/requisitions/:id` | procurement:v | generated | — | 1 |
-| PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | explicit | — | 1 |
+| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 3 |
+| GET | `/api/v1/procurement/requisitions/:id` | procurement:v | generated | — | 3 |
+| PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | explicit | — | 2 |
 | POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 1 |
-| GET | `/api/v1/procurement/requisitions/:id/history` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/requisitions/:id/lines` | procurement:v | explicit | — | 1 |
+| GET | `/api/v1/procurement/requisitions/:id/lines` | procurement:v | explicit | — | 2 |
 | POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 1 |
-| POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 1 |
-| GET | `/api/v1/procurement/requisitions/export` | procurement:x | generated | — | 1 |
-| GET | `/api/v1/procurement/suppliers` | procurement:v | generated | — | 1 |
-| POST | `/api/v1/procurement/suppliers` | procurement:c | generated | — | 1 |
+| POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 2 |
+| GET | `/api/v1/procurement/requisitions/export` | procurement:x | generated | — | 3 |
+| GET | `/api/v1/procurement/suppliers` | procurement:v | generated | — | 2 |
+| POST | `/api/v1/procurement/suppliers` | procurement:c | generated | — | 5 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:d | generated | — | 1 |
 | GET | `/api/v1/procurement/suppliers/:id` | procurement:v | generated | — | 1 |
-| PATCH | `/api/v1/procurement/suppliers/:id` | procurement:e | generated | — | 1 |
-| GET | `/api/v1/procurement/suppliers/:id/history` | procurement:v | explicit | — | 1 |
+| PATCH | `/api/v1/procurement/suppliers/:id` | procurement:e | generated | — | 2 |
 | POST | `/api/v1/procurement/suppliers/bulk-delete` | procurement:d | generated | — | 1 |
 | POST | `/api/v1/procurement/suppliers/bulk-update` | procurement:e | generated | — | 1 |
 | GET | `/api/v1/procurement/suppliers/export` | procurement:x | generated | — | 1 |
+| GET | `/api/v1/procurement/tasks` | procurement:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -96,15 +96,40 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
-_No lifecycle in the contract belongs to this domain._
+### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
+
+**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> posted
+  draft --> void
+  posted --> partially_paid
+  posted --> paid
+  posted --> void
+  partially_paid --> paid
+```
+
 
 ## Screens
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-PurchaseOrder | `/purchase-order` | app | yes | yes | yes | yes | verified | yes |
+| F-056 | `/parts-auto-reorder` | app | yes | yes | yes | yes | verified | yes |
+| F-060 | `/automated-reordering` | app | yes | yes | yes | yes | verified | yes |
+| F-068 | `/suppliers` | app | yes | yes | yes | yes | verified | yes |
+| F-069 | `/purchase-orders` | app | yes | yes | yes | yes | verified | yes |
+| F-079 | `/purchase-agent-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-080 | `/purchase-agent-tasks` | app | yes | yes | yes | yes | verified | yes |
+| F-081 | `/purchase-agent-quotations` | app | yes | yes | yes | yes | verified | yes |
 | F-082 | `/purchase-agent-payments` | app | yes | yes | yes | yes | verified | yes |
+| F-083 | `/purchase-agent-delivery` | app | yes | yes | yes | yes | verified | yes |
+| F-084 | `/purchase-agent-orders` | app | yes | yes | yes | yes | verified | yes |
 | F-085 | `/purchase-agent-suppliers` | app | yes | yes | yes | yes | verified | yes |
+| F-086 | `/purchase-agent-inventory` | app | yes | yes | yes | yes | verified | yes |
+| F-088 | `/purchase-agent-tracking` | app | yes | yes | yes | yes | verified | yes |
+| F-089 | `/purchase-agent-reports` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
@@ -115,7 +140,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/procurement.ts`, `server/src/routes/history.ts` |
+| Endpoints and guards | `server/src/routes/procurement-reports.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/procurement.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/procurement.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

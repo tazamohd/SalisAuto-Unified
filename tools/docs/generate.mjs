@@ -6,6 +6,7 @@
  *  fails when the checked-in output differs, so forgetting to run it is caught
  *  rather than discovered months later by a reader acting on a stale number.
  */
+import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { buildModel } from './lib/model.mjs'
 import { written } from './lib/write.mjs'
@@ -88,11 +89,23 @@ export function run() {
   )
 }
 
-/* `process.argv[1]` is a Windows path with backslashes; `import.meta.url` is a
- * file URL. Comparing them raw never matches on win32, which made the
- * documented `node tools/docs/generate.mjs` a silent no-op there. Normalise
- * through `pathToFileURL` so the entry point runs where it is run. */
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+/** True when this file is the process entrypoint.
+ *
+ *  `import.meta.url === \`file://${process.argv[1]}\`` fails on Windows: the
+ *  URL uses forward slashes and an absolute drive path, while argv[1] may be
+ *  relative or use backslashes. That left `node tools/docs/generate.mjs`
+ *  exiting 0 without generating anything — a silent no-op that docs:check then
+ *  reported as 143 stale files. pathToFileURL normalises both sides. */
+function isEntryPoint() {
+  if (!process.argv[1]) return false
+  try {
+    return import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+  } catch {
+    return false
+  }
+}
+
+if (isEntryPoint()) {
   const { model, trace, controlStats, release, passes, firstPassChanged } = run()
   log('')
   log('  SALIS AUTO — documentation generation')

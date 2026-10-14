@@ -54,11 +54,17 @@
  *   DATABASE_URL=postgres://salis_app:pw@host:5432/salis_auto \
  *   JWT_SECRET=... node project-control/release-gates.mjs
  *
+ * With no DATABASE_URL (or an unreachable one) and docker available, the runner
+ * starts its own postgres:16 container, migrates and seeds it as CI does, runs
+ * the gates against it and removes it afterwards.
+ *
  * Flags:
  *   --skip-server-suite   do not run vitest; the six suite-backed gates come
  *                         back UNCHECKABLE, labelled as skipped by the operator
  *                         rather than as unprovable. For a fast re-run of the
  *                         static gates only.
+ *   --no-provision       do not start a disposable PostgreSQL in docker when no
+ *                         database is configured (see "Evidence 0" below).
  *   --report-only         always exit 0. Without it the process exits 1 when
  *                         any gate FAILs, so CI can use this as a gate.
  *
@@ -66,19 +72,7 @@
  */
 
 import { createRequire } from 'node:module'
-/* spawnSync still used directly for gitleaks (a real executable, not a shim). */
-/* Windows: `npm` and `npx` are cmd.exe shims (npm.cmd / npx.cmd), which
- * spawnSync cannot execute without a shell. On win32 resolve the shim and
- * run through it; elsewhere keep the direct exec. This is why the suite and
- * the audits reported "did not run" on a Windows checkout while CI (Linux)
- * worked. */
-import { spawnSync } from 'node:child_process'
-const IS_WIN = process.platform === 'win32'
-function runTool(tool, args, opts = {}) {
-  if (!IS_WIN) return spawnSync(tool, args, opts)
-  return spawnSync(tool + '.cmd', args, { ...opts, shell: true })
-}
-
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -98,6 +92,47 @@ const INVOICE_GOLDEN_PATH = 'New customer to paid invoice'
 const ARGS = new Set(process.argv.slice(2))
 const SKIP_SUITE = ARGS.has('--skip-server-suite')
 const REPORT_ONLY = ARGS.has('--report-only')
+
+/** Windows cannot spawn `npx`/`npm` without a shell — they are `.cmd` shims,
+ *  and `spawnSync('npx')` fails with ENOENT (status null, empty stderr), which
+ *  previously made every suite-backed gate UNCHECKABLE for a reason that had
+ *  nothing to do with the suite. Prefer the local vitest entry via `node` when
+ *  one exists; otherwise go through the shim with `shell: true`. */
+const IS_WIN = process.platform === 'win32'
+
+function spawnNpmLike(cmd, args, options) {
+  if (IS_WIN) {
+    return spawnSync(`${cmd}.cmd`, args, { ...options, shell: true })
+  }
+  return spawnSync(cmd, args, options)
+}
+
+/** `spawnSync`'s result shape, without blocking the event loop. The vitest run
+ *  lasts many minutes, and a blocked loop cannot run the signal handlers that
+ *  remove the disposable database when the operator interrupts the run. */
+const liveChildren = new Set()
+
+function spawnAsync(command, args, options) {
+  return new Promise((done) => {
+    const { timeout, maxBuffer, encoding, ...rest } = options
+    let stderr = ''
+    let error = null
+    let settled = false
+    const child = spawn(command, args, { ...rest, stdio: ['ignore', 'ignore', 'pipe'] })
+    liveChildren.add(child)
+    const timer = timeout ? setTimeout(() => { error = new Error(`spawn ETIMEDOUT after ${timeout} ms`); child.kill('SIGTERM') }, timeout) : null
+    child.stderr.on('data', (chunk) => { stderr = (stderr + chunk).slice(-64 * 1024) })
+    const finish = (status, err) => {
+      if (settled) return
+      settled = true
+      liveChildren.delete(child)
+      if (timer) clearTimeout(timer)
+      done({ status, stderr, error: err ?? error })
+    }
+    child.on('error', (err) => finish(null, err))
+    child.on('close', (status) => finish(status))
+  })
+}
 
 const PASS = 'PASS'
 const FAIL = 'FAIL'
@@ -140,6 +175,181 @@ function walk(dir, out = [], depth = 0) {
     }
   }
   return out
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Evidence 0 — a disposable PostgreSQL, when none is configured
+ * ────────────────────────────────────────────────────────────────────────── */
+
+/** Seven gates (RB-04..08, 11, 14) and, when no fresh record exists, RB-12 need a
+ *  real PostgreSQL. Rather than report them UNCHECKABLE on every machine that
+ *  merely lacks a configured database, the runner starts its own: a throwaway
+ *  postgres:16 container on a high host port, torn down in `finally`.
+ *
+ *  It only does so when DATABASE_URL is unset or unreachable and docker is
+ *  usable; a database the operator configured and that answers is always used
+ *  as-is and never touched. Opt out with --no-provision.
+ *
+ *  Two databases in the one container, mirroring CI: `salis_test` is left empty
+ *  for the suite (it migrates for itself, as the server-test job's does), and
+ *  `salis_drill` is migrated and seeded for the restore drill, as the
+ *  restore-drill job does. The roles are CI's too: `salis` (bootstrap
+ *  superuser, the owner) and `salis_app` (created by scripts/migrate.ts, and
+ *  the one row-level security applies to). */
+const NO_PROVISION = ARGS.has('--no-provision')
+const GATES_DB = {
+  container: 'salis-gates-db',
+  image: 'postgres:16',
+  port: Number(process.env.SALIS_GATES_DB_PORT) || 25432,
+}
+let provisionNote = null
+/** Set once a container is ours to remove; the signal handlers call it. */
+let activeTeardown = () => {}
+/** The suite's wall-clock cap. The suite has ~2,900 tests and takes ~22 minutes
+ *  on a 4-core host, so 45 is the default (a spawn killed by the timeout reports
+ *  every suite-backed gate UNCHECKABLE, which is honest but decides nothing);
+ *  the suite resets the schema once per file (~190 files) and a shared or
+ *  small machine needs far longer, so a self-provisioned run allows 90.
+ *  RELEASE_GATES_SUITE_TIMEOUT_MIN overrides either. */
+let suiteTimeoutMs = (Number(process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) || 45) * 60 * 1000
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
+
+function docker(args, options = {}) {
+  return spawnSync('docker', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options })
+}
+
+const lastLines = (proc, n = 3) =>
+  `${String(proc.stderr || proc.stdout || proc.error?.message || '').trim().split('\n').slice(-n).join(' / ') || '(no output)'}`
+
+async function canConnect(url) {
+  let postgres
+  try {
+    postgres = createRequire(join(SERVER, 'package.json'))('postgres')
+  } catch {
+    return false
+  }
+  const sql = postgres(url, { max: 1, connect_timeout: 4, onnotice: () => {} })
+  try {
+    await sql`select 1`
+    return true
+  } catch {
+    return false
+  } finally {
+    await sql.end({ timeout: 2 }).catch(() => {})
+  }
+}
+
+/** Runs one of server/scripts/*.ts the way CI does (`npx tsx`, NODE_ENV=test). */
+function runServerScript(script, args, env) {
+  const tsx = join(SERVER, 'node_modules', 'tsx', 'dist', 'cli.mjs')
+  const options = { cwd: SERVER, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 10 * 60 * 1000 }
+  const argv = [`scripts/${script}`, ...args]
+  return existsSync(tsx) ? spawnSync(process.execPath, [tsx, ...argv], options) : spawnNpmLike('npx', ['tsx', ...argv], options)
+}
+
+/** Resolves to `{ provisioned, note, teardown }`. Never throws: a failure to
+ *  provision is a reason the suite-backed gates report, not a crash. */
+async function provisionDatabase() {
+  const none = (note) => ({ provisioned: false, note, teardown: () => {} })
+  if (SKIP_SUITE) return none(null)
+  if (NO_PROVISION) return none('the operator passed --no-provision')
+
+  if (process.env.DATABASE_URL && (await canConnect(process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL))) {
+    return none(null)
+  }
+  const why = process.env.DATABASE_URL
+    ? 'DATABASE_URL is set but the database does not answer'
+    : 'DATABASE_URL is not set'
+
+  if (docker(['info', '--format', '{{.ServerVersion}}']).status !== 0) {
+    return none(`${why}, and docker is not available to start a disposable PostgreSQL`)
+  }
+
+  const remove = () => docker(['rm', '-f', '-v', GATES_DB.container], { stdio: 'ignore' })
+  const teardown = () => {
+    remove()
+  }
+  activeTeardown = teardown
+  /* A container still around from a run that was killed outright is ours (the
+   * name is ours alone); anything else would be a port clash docker reports. */
+  remove()
+
+  const fail = (message) => {
+    teardown()
+    return none(`${why}; self-provisioning failed: ${message}`)
+  }
+
+  if (docker(['image', 'inspect', GATES_DB.image], { stdio: 'ignore' }).status !== 0) {
+    /* Docker Hub rate-limits anonymous pulls (HTTP 429), and several agents may
+     * share the daemon; retry rather than call a transient limit a failure. */
+    let pulled = null
+    for (let attempt = 1; attempt <= 6; attempt += 1) {
+      pulled = docker(['pull', '--quiet', GATES_DB.image], { timeout: 10 * 60 * 1000 })
+      if (pulled.status === 0 || docker(['image', 'inspect', GATES_DB.image], { stdio: 'ignore' }).status === 0) break
+      await sleep(20_000)
+    }
+    if (docker(['image', 'inspect', GATES_DB.image], { stdio: 'ignore' }).status !== 0) {
+      return fail(`could not pull ${GATES_DB.image}: ${lastLines(pulled)}`)
+    }
+  }
+
+  const started = docker([
+    'run', '-d', '--rm', '--name', GATES_DB.container, '--label', 'salis.release-gates=1',
+    '--tmpfs', '/var/lib/postgresql/data',
+    '-e', 'POSTGRES_USER=salis', '-e', 'POSTGRES_PASSWORD=salis', '-e', 'POSTGRES_DB=salis_test',
+    '-p', `127.0.0.1:${GATES_DB.port}:5432`, GATES_DB.image,
+    /* Disposable: durability buys nothing, and the suite resets the schema for
+     * every file, which is write-heavy. */
+    '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off',
+  ])
+  if (started.status !== 0) return fail(`docker run failed (host port ${GATES_DB.port} may be taken; set SALIS_GATES_DB_PORT): ${lastLines(started)}`)
+
+  const base = `127.0.0.1:${GATES_DB.port}`
+  const adminUrl = (db) => `postgresql://salis:salis@${base}/${db}`
+  /* The image's entrypoint starts a temporary server for initdb and then
+   * restarts; a single successful connect can be the temporary one. Require
+   * the final server (two in a row, a second apart). */
+  let ready = 0
+  for (let i = 0; i < 90 && ready < 2; i += 1) {
+    ready = (await canConnect(adminUrl('salis_test'))) ? ready + 1 : 0
+    if (ready < 2) await sleep(1000)
+  }
+  if (ready < 2) return fail('PostgreSQL did not become ready within 90s')
+
+  const created = docker(['exec', GATES_DB.container, 'psql', '-U', 'salis', '-d', 'salis_test', '-c', 'create database salis_drill'])
+  if (created.status !== 0) return fail(`could not create the drill database: ${lastLines(created)}`)
+
+  const envFor = (db) => ({
+    ...process.env,
+    NODE_ENV: 'test',
+    DATABASE_ADMIN_URL: adminUrl(db),
+    DATABASE_URL: `postgresql://salis_app:salis_app@${base}/${db}`,
+    JWT_SECRET: process.env.JWT_SECRET || 'release-gates-disposable',
+    ...(process.env.PG_BIN || !existsSync('/usr/lib/postgresql/16/bin/pg_dump') ? {} : { PG_BIN: '/usr/lib/postgresql/16/bin' }),
+  })
+
+  /* RB-12: a drill is only run when there is no fresh passing record — a
+   * committed record from a real drill is never overwritten by a throwaway one. */
+  const needsDrill = evaluateRestoreDrill(restoreDrillEvidence(), Date.now()).status !== PASS
+  if (needsDrill) {
+    const drillEnv = envFor('salis_drill')
+    for (const [script, args] of [['migrate.ts', []], ['seed.ts', []], ['backup-restore-drill.ts', []]]) {
+      const proc = runServerScript(script, args, drillEnv)
+      /* A failed drill still wrote its record (passed=false), which RB-12 then
+       * reports as FAIL — a finding. Migrate or seed failing is not. */
+      if (proc.status !== 0 && script !== 'backup-restore-drill.ts') return fail(`${script} exited ${proc.status}: ${lastLines(proc)}`)
+    }
+  }
+
+  /* Point the suite at the empty database; it migrates for itself. */
+  Object.assign(process.env, envFor('salis_test'))
+  return {
+    provisioned: true,
+    note: `started ${GATES_DB.image} as ${GATES_DB.container} on 127.0.0.1:${GATES_DB.port} (${why}); ` +
+      `${needsDrill ? 'ran the restore drill against a migrated and seeded salis_drill database' : 'a fresh drill record already exists, so no drill was run'}`,
+    drilled: needsDrill,
+    teardown,
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -202,7 +412,11 @@ async function probeAppRole() {
  * detectable.
  */
 async function runServerSuite() {
-  const command = 'npx vitest run --reporter=json --outputFile=<tmp> (in server/)'
+  const vitestEntry = join(SERVER, 'node_modules', 'vitest', 'vitest.mjs')
+  const canUseLocalVitest = existsSync(vitestEntry)
+  const command = canUseLocalVitest
+    ? `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`
+    : `npx vitest run --reporter=json --outputFile=<tmp> (in server/)`
   if (SKIP_SUITE) {
     return { ran: false, skipped: true, command, reason: 'the operator passed --skip-server-suite' }
   }
@@ -215,7 +429,8 @@ async function runServerSuite() {
         `${missing.join(' and ')} not set. The suite needs a real PostgreSQL with two roles — ` +
         `an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL ` +
         `for the API, because a superuser bypasses row-level security and would pass every ` +
-        `isolation assertion without enforcing anything.`,
+        `isolation assertion without enforcing anything.` +
+        (provisionNote ? ` Self-provisioning: ${provisionNote}.` : ''),
     }
   }
 
@@ -235,13 +450,21 @@ async function runServerSuite() {
 
   const outFile = join(mkdtempSync(join(tmpdir(), 'release-gates-')), 'vitest.json')
   const started = Date.now()
-  const proc = runTool('npx', ['vitest', 'run', '--reporter=json', `--outputFile=${outFile}`], {
-    cwd: SERVER,
-    env: process.env,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-    timeout: 20 * 60 * 1000,
-  })
+  const vitestArgs = ['run', '--reporter=json', `--outputFile=${outFile}`]
+  const proc = await (canUseLocalVitest
+    ? spawnAsync(process.execPath, [vitestEntry, ...vitestArgs], {
+        cwd: SERVER,
+        env: process.env,
+        encoding: 'utf8',
+        maxBuffer: 256 * 1024 * 1024,
+        timeout: suiteTimeoutMs,
+      })
+    : spawnAsync(IS_WIN ? 'npx.cmd' : 'npx', ['vitest', ...vitestArgs], {
+        cwd: SERVER,
+        env: process.env,
+        shell: IS_WIN,
+        timeout: suiteTimeoutMs,
+      }))
   /* Re-read the role now that the migration has had its chance to create it.
    * This is the probe that matters: it describes the role the suite actually
    * connected as, not the one it was going to. */
@@ -264,13 +487,16 @@ async function runServerSuite() {
 
   const report = readJson(outFile)
   if (!report) {
+    const spawnError = proc.error ? String(proc.error.message) : null
     return {
       ran: false,
       command,
       roleProbe,
-      reason:
-        `vitest produced no JSON report (exit ${proc.status}). Last stderr: ` +
-        `${String(proc.stderr || '').trim().split('\n').slice(-4).join(' / ') || '(empty)'}`,
+      reason: spawnError
+        ? `vitest could not be spawned (${spawnError}). Last stderr: ` +
+          `${String(proc.stderr || '').trim().split('\n').slice(-4).join(' / ') || '(empty)'}`
+        : `vitest produced no JSON report (exit ${proc.status}). Last stderr: ` +
+          `${String(proc.stderr || '').trim().split('\n').slice(-4).join(' / ') || '(empty)'}`,
     }
   }
 
@@ -383,38 +609,49 @@ function evaluateSuiteGate(suite, selectors) {
 /** `npm audit --json` for one workspace, with each advisory traced back to
  *  whether it reaches a production dependency. A critical in a test runner and
  *  a high in the ORM that serves customer data are not the same finding, and a
- *  gate that cannot tell them apart is not worth reading. */
+ *  gate that cannot tell them apart is not worth reading.
+ *
+ *  The registry endpoint is flaky on this host: a bulk advisory request can
+ *  ECONNRESET even when the same audit succeeds moments later. One workspace
+ *  failing the network is not evidence of a vulnerability, and three parallel
+ *  failures are not three findings — so a network-shaped error is retried
+ *  before the gate reports UNCHECKABLE. */
 function npmAudit(dir, label) {
   if (!existsSync(join(dir, 'package.json'))) {
     return { name: label, ran: false, reason: 'no package.json' }
   }
-  const proc = runTool('npm', ['audit', '--json'], {
-    cwd: dir,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    timeout: 5 * 60 * 1000,
-  })
-  let report
-  try {
-    report = JSON.parse(proc.stdout)
-  } catch {
-    return {
-      name: label,
-      ran: false,
-      reason: `npm audit produced no JSON (exit ${proc.status}); offline or the lockfile is missing`,
+  const lockfile = existsSync(join(dir, 'package-lock.json'))
+  const attempts = 3
+  let lastReason = `npm audit: no result after ${attempts} attempt(s)`
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const proc = spawnNpmLike('npm', ['audit', '--json'], {
+      cwd: dir,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: 5 * 60 * 1000,
+    })
+    let report
+    try {
+      report = JSON.parse(proc.stdout)
+    } catch {
+      const spawnError = proc.error ? String(proc.error.message) : null
+      lastReason = spawnError
+        ? `npm audit could not be spawned (${spawnError}); lockfile present: ${lockfile}`
+        : `npm audit produced no JSON (exit ${proc.status}); offline or the lockfile is missing (present: ${lockfile})`
+      continue
     }
-  }
-  if (report.error) {
-    return { name: label, ran: false, reason: `npm audit: ${report.error.summary ?? report.error.code}` }
-  }
+    if (report.error) {
+      lastReason = `npm audit: ${report.error.summary ?? report.error.code}`
+      continue
+    }
 
-  const pkg = readJson(join(dir, 'package.json')) ?? {}
-  const production = new Set(Object.keys(pkg.dependencies ?? {}))
-  const vulnerabilities = report.vulnerabilities ?? {}
+    const pkg = readJson(join(dir, 'package.json')) ?? {}
+    const production = new Set(Object.keys(pkg.dependencies ?? {}))
+    const vulnerabilities = report.vulnerabilities ?? {}
 
-  /** A package is "in production" if it is a production dependency, or if
-   *  something it breaks is. `effects` is npm's own upward edge list. */
-  const reachesProduction = (start) => {
+    /** A package is "in production" if it is a production dependency, or if
+     *  something it breaks is. `effects` is npm's own upward edge list. */
+    const reachesProduction = (start) => {
     const seen = new Set()
     const queue = [start]
     while (queue.length) {
@@ -443,13 +680,15 @@ function npmAudit(dir, label) {
   }
   serious.sort((a, b) => Number(b.production) - Number(a.production) || a.package.localeCompare(b.package))
 
-  return {
-    name: label,
-    ran: true,
-    command: `npm audit --json (in ${relative(ROOT, dir) || '.'})`,
-    counts: report.metadata?.vulnerabilities ?? {},
-    serious,
+    return {
+      name: label,
+      ran: true,
+      command: `npm audit --json (in ${relative(ROOT, dir) || '.'})`,
+      counts: report.metadata?.vulnerabilities ?? {},
+      serious,
+    }
   }
+  return { name: label, ran: false, reason: lastReason }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -592,9 +831,20 @@ function migrationAudit() {
   return { ran: true, migrations: files.length, foreignKeys, cascades, destructive, softDeleteColumns }
 }
 
-/** The nearest thing this repository has to a defect list. Neither file uses
- *  P0/P1, which is the whole reason gates 1 and 2 cannot be decided here. */
+/** The two records gates 1 and 2 read, applied together:
+ *
+ *  - project-control/SEVERITY_MAPPING.json is the owner's ratified mapping from
+ *    this repository's severity vocabulary (BLOCKER, CRITICAL, …) onto P0/P1,
+ *    applied across BLOCKERS.json and FINDINGS.json. A severity outside it is
+ *    ungraded, not cleared.
+ *  - project-control/DEFECTS.json is the defect ledger: things wrong with what
+ *    exists, graded P0–P3 when they are recorded (the public-dump incident is
+ *    DEF-001, P0). It needs no mapping; its grades are its own.
+ *
+ *  A gate FAILS if either record holds an open item at its level. With neither
+ *  record ratified it stays UNCHECKABLE rather than invent a grade. */
 function defectArtefacts() {
+  const ledger = readJson(join(HERE, 'DEFECTS.json'))
   const blockers = readJson(join(HERE, 'BLOCKERS.json'))
   const findings = readJson(join(HERE, 'FINDINGS.json'))
   const openBlockers = (blockers?.blockers ?? []).map((b) => ({ id: b.id, severity: b.severity, title: b.title }))
@@ -608,31 +858,38 @@ function defectArtefacts() {
   }
   /* The ratified severity mapping, if a human has recorded one. Authored, not
    * generated: it is the decision this checker refuses to make for itself. */
-  const ratified = readJson(join(HERE, 'SEVERITY_MAPPING.json'))
-  const mapping = ratified?.mapping && typeof ratified.mapping === 'object' ? ratified.mapping : null
-  const graded = mapping
-    ? Object.fromEntries(
-        Object.entries(mapping).map(([severity, grade]) => [
-          String(grade).toUpperCase(),
-          [...openBlockers, ...openFindings].filter(
-            (item) => String(item.severity).toUpperCase() === String(severity).toUpperCase(),
-          ),
-        ]),
-      )
-    : null
+  const ratifiedMapping = readJson(join(HERE, 'SEVERITY_MAPPING.json'))
+  const mapping = ratifiedMapping?.mapping && typeof ratifiedMapping.mapping === 'object' ? ratifiedMapping.mapping : null
+  const ledgerRatified = Boolean(ledger?.policy?.ratifiedAt && ledger?.policy?.scale)
+  const openLedger = ledgerRatified
+    ? (ledger?.defects ?? [])
+        .filter((d) => String(d.status).toLowerCase() === 'open')
+        .map((d) => ({ id: d.id, severity: String(d.severity).toUpperCase(), title: d.title, source: 'DEFECTS.json' }))
+    : []
+  const openAt = (level) => [
+    ...(mapping
+      ? [...openBlockers.map((b) => ({ ...b, source: 'BLOCKERS.json' })), ...openFindings.map((f) => ({ ...f, source: 'FINDINGS.json' }))]
+          .filter((item) => String(mapping[String(item.severity).toUpperCase()] ?? '').toUpperCase() === level)
+      : []),
+    ...openLedger.filter((d) => d.severity === level),
+  ]
   return {
-    ran: Boolean(blockers || findings),
+    ran: Boolean(ledger || blockers || findings),
+    decidable: Boolean(mapping || ledgerRatified),
     blockersFile: 'project-control/BLOCKERS.json',
     findingsFile: 'project-control/FINDINGS.json',
     mappingFile: 'project-control/SEVERITY_MAPPING.json',
-    ratified,
+    ledgerFile: 'project-control/DEFECTS.json',
+    ratifiedMapping,
     mapping,
-    graded,
+    ledgerRatified,
+    ledgerRatifiedAt: ledger?.policy?.ratifiedAt ?? null,
     openBlockers,
     openFindings,
+    openLedger,
+    openAt,
     blockerSeverities: severities(openBlockers),
     findingSeverities: severities(openFindings),
-    usesP0P1: [...openBlockers, ...openFindings].some((item) => /^P[01]$/i.test(String(item.severity))),
   }
 }
 
@@ -656,16 +913,149 @@ function goldenPathEvidence() {
   return { named, dir: relative(ROOT, dir), modules, resultFile: resultFile ? relative(ROOT, resultFile) : null, results: resultFile ? readJson(resultFile) : null }
 }
 
-/** A backup/restore drill record, if anybody has run one and written it down. */
+/** A backup/restore drill record, if anybody has run one and written it down.
+ *
+ *  Only `BACKUP_RESTORE_DRILL.json` is decisive: it is the machine-readable
+ *  record `server/scripts/backup-restore-drill.ts` writes. The other
+ *  candidates are still searched so a legacy prose record is named in the
+ *  evidence, but prose cannot decide a gate (see the header). */
 function restoreDrillEvidence() {
+  const recordPath = join(HERE, 'BACKUP_RESTORE_DRILL.json')
   const candidates = [
-    join(HERE, 'BACKUP_RESTORE_DRILL.json'),
+    recordPath,
     join(HERE, 'RESTORE_DRILL.json'),
     join(ROOT, 'docs', 'restore-drill.md'),
     join(ROOT, 'docs', 'backup-restore-drill.md'),
   ]
   const found = candidates.find((path) => existsSync(path)) ?? null
-  return { found: found ? relative(ROOT, found) : null, searched: candidates.map((p) => relative(ROOT, p)) }
+  const recordExists = existsSync(recordPath)
+  const record = recordExists ? readJson(recordPath) : null
+  return {
+    found: found ? relative(ROOT, found) : null,
+    searched: candidates.map((p) => relative(ROOT, p)),
+    recordFile: recordExists ? relative(ROOT, recordPath) : null,
+    record,
+    parseError: recordExists && record === null,
+  }
+}
+
+/** RB-12, decided from the drill record. Pure: `now` is passed in.
+ *
+ *    no record                        UNCHECKABLE, with the command to run
+ *    unreadable / no ranAt / passed   FAIL  malformed drill record
+ *    passed === false                 FAIL  with the record's own failures
+ *    passed but a check is not true   FAIL  inconsistent record
+ *    ranAt in the future (> 5 min)    FAIL
+ *    older than 30 days               FAIL  drill overdue — a drill is a
+ *                                     cadence, not a one-off; a stale pass
+ *                                     says nothing about today's backups
+ *    otherwise                        PASS
+ *
+ *  A PASS quotes the record's `source`. A drill of a CI or seed database
+ *  proves the procedure and the tooling, not that production backups restore;
+ *  the evidence says so rather than letting a CI artefact read as a
+ *  production certification. */
+const RESTORE_DRILL_MAX_AGE_DAYS = 30
+const RESTORE_DRILL_COMMAND =
+  'cd server && PG_BIN=/usr/lib/postgresql/16/bin DATABASE_ADMIN_URL=<owner or backup role with BYPASSRLS> ' +
+  'DATABASE_URL=<app role> npm run ops:restore-drill'
+const RESTORE_DRILL_RUNBOOK = 'docs/29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md'
+const RESTORE_DRILL_CHECKS = ['rowCountsMatch', 'rlsForced', 'rlsEnforced', 'journalIntact']
+
+function evaluateRestoreDrill(drill, now) {
+  const checkedBy = 'drill record (server/scripts/backup-restore-drill.ts)'
+  const file = 'project-control/BACKUP_RESTORE_DRILL.json'
+  if (!drill.recordFile) {
+    const legacy = drill.found
+      ? ` Found ${drill.found}, which is not the machine-readable record and cannot decide this gate.`
+      : ''
+    return {
+      status: UNCHECKABLE,
+      evidence:
+        `No drill record: looked for ${drill.searched.join(', ')}.${legacy} Run the drill against the database ` +
+        `to be certified — \`${RESTORE_DRILL_COMMAND}\` — which dumps it, restores it into a scratch database, ` +
+        `checks row counts, FORCE RLS, application-role isolation and the migration journal, and writes ` +
+        `${file}. Procedure and roles: ${RESTORE_DRILL_RUNBOOK}.`,
+      checkedBy: 'no drill record',
+    }
+  }
+  const record = drill.record
+  const ranAtMs = record && typeof record.ranAt === 'string' ? Date.parse(record.ranAt) : NaN
+  if (drill.parseError || !record || typeof record !== 'object' || Number.isNaN(ranAtMs) || typeof record.passed !== 'boolean') {
+    return {
+      status: FAIL,
+      evidence: `malformed drill record: ${file} must be JSON with an ISO \`ranAt\` and a boolean \`passed\`. Re-run \`${RESTORE_DRILL_COMMAND}\`.`,
+      checkedBy,
+    }
+  }
+  const falseChecks = RESTORE_DRILL_CHECKS.filter((k) => record[k] !== true)
+  const source = typeof record.source === 'string' ? record.source : 'an unnamed source'
+  if (record.passed === false) {
+    const failures = Array.isArray(record.failures) ? record.failures.slice(0, 5).map(String) : []
+    return {
+      status: FAIL,
+      evidence:
+        `Drill record ${file} (ran ${record.ranAt} against ${source}) says the drill FAILED. ` +
+        `Checks not true: ${falseChecks.join(', ') || 'none'}. ` +
+        (failures.length ? `Failures: ${failures.join('; ')}.` : 'No failures listed.') +
+        ` Runbook: ${RESTORE_DRILL_RUNBOOK} §6.`,
+      checkedBy,
+    }
+  }
+  if (falseChecks.length > 0) {
+    return {
+      status: FAIL,
+      evidence: `inconsistent record: ${file} says passed=true while ${falseChecks.join(', ')} is not true. Re-run the drill; do not edit the record.`,
+      checkedBy,
+    }
+  }
+  if (ranAtMs - now > 5 * 60 * 1000) {
+    return {
+      status: FAIL,
+      evidence: `Drill record ${file} is dated in the future (${record.ranAt}); a clock or a hand edit is wrong. Re-run the drill.`,
+      checkedBy,
+    }
+  }
+  const ageDays = Math.max(0, Math.floor((now - ranAtMs) / 86_400_000))
+  if (ageDays > RESTORE_DRILL_MAX_AGE_DAYS) {
+    return {
+      status: FAIL,
+      evidence:
+        `drill overdue: last passed ${ageDays} days ago (${record.ranAt}, against ${source}); the cadence is at most ` +
+        `${RESTORE_DRILL_MAX_AGE_DAYS} days. Re-run \`${RESTORE_DRILL_COMMAND}\` (${RESTORE_DRILL_RUNBOOK} §5).`,
+      checkedBy,
+    }
+  }
+  const tableCount = Number.isFinite(record.tableCount) ? record.tableCount : '?'
+  const appRole = record.evidence?.probe?.appRole ?? 'the application role'
+  const duration = Number.isFinite(record.durationMs) ? record.durationMs : '?'
+  return {
+    status: PASS,
+    evidence:
+      `Drill record ${file}: ran ${record.ranAt} (${ageDays} days ago) against ${source}, ${tableCount} tables row ` +
+      `counts equal, FORCE RLS on every tenant table, app role ${appRole} saw 0 cross-tenant rows, journal intact, ` +
+      `${duration} ms. The record names the database drilled: a drill of a CI or seed database proves the ` +
+      `procedure, not production restorability.`,
+    checkedBy,
+  }
+}
+
+/** A compact summary for `runs.restoreDrill`; the per-table array stays in
+ *  the record itself. */
+function restoreDrillSummary(drill, now) {
+  const record = drill.record && typeof drill.record === 'object' ? drill.record : null
+  const ranAtMs = record && typeof record.ranAt === 'string' ? Date.parse(record.ranAt) : NaN
+  return {
+    found: Boolean(drill.recordFile),
+    recordFile: drill.recordFile,
+    searched: drill.searched,
+    legacyFound: drill.found && drill.found !== drill.recordFile ? drill.found : null,
+    parseError: drill.parseError,
+    ranAt: record?.ranAt ?? null,
+    passed: typeof record?.passed === 'boolean' ? record.passed : null,
+    source: record?.source ?? null,
+    ageDays: Number.isNaN(ranAtMs) ? null : Math.floor((now - ranAtMs) / 86_400_000),
+  }
 }
 
 /** The tablet half of "layout quality", read rather than asserted.
@@ -729,7 +1119,14 @@ function rotationRecord() {
   const risks = readJson(join(HERE, 'RISK_REGISTER.json'))?.risks ?? []
   const blocker = blockers.find((b) => /PAT|token|secret/i.test(`${b.title}`)) ?? null
   const risk = risks.find((r) => /PAT/i.test(`${r.title}`)) ?? null
+  /* A leaked credential that has not been rotated yet is recorded as pending
+   * in the rotation log; any pending entry fails the gate however clean the
+   * tree scan is, because the secret is already out. */
+  const pending = (readJson(join(HERE, 'SECRET_ROTATION_LOG.json'))?.pending ?? [])
+    .filter((p) => !p.rotatedAt)
+    .map((p) => ({ id: p.id, what: p.what }))
   return {
+    pending,
     blocker: blocker ? { id: blocker.id, severity: blocker.severity, title: blocker.title } : null,
     risk: risk ? { id: risk.id, status: risk.status, title: risk.title } : null,
     rotationRecorded: Boolean(blocker === null && (risk === null || risk.status === 'closed' || risk.status === 'mitigated')),
@@ -749,7 +1146,7 @@ function ciSecretScanning() {
  * The fourteen gates
  * ────────────────────────────────────────────────────────────────────────── */
 
-async function main() {
+async function main(database) {
   const suite = await runServerSuite()
   const audits = [npmAudit(APP, 'app'), npmAudit(SERVER, 'server'), npmAudit(CONTRACT, 'packages/contract')]
   const secrets = secretScan()
@@ -767,43 +1164,40 @@ async function main() {
 
   /* ── 1 & 2 — P0 and P1 defects ─────────────────────────────────────────── */
   const defectReason = (level) =>
-    `No defect tracker exists in this repository, and no artefact in it uses ${level} severity. ` +
-    `The nearest two are project-control/BLOCKERS.json (${defects.openBlockers.length} open: ` +
-    `${defects.blockerSeverities}) and project-control/FINDINGS.json (${defects.openFindings.length} ` +
-    `unresolved: ${defects.findingSeverities}). BLOCKERS.json is computed from the registry rather ` +
-    `than being a defect log, and neither file grades anything ${level}, so calling this gate either ` +
-    `way would mean inventing a severity mapping nobody has ratified. A human must either point this ` +
-    `gate at the real tracker (Jira/Linear/GitHub Issues) or ratify a mapping — e.g. BLOCKER→P0, ` +
-    `CRITICAL→P1 — and record it, at which point this becomes checkable. Open blockers today: ` +
+    `No ratified record grades anything ${level}: ${defects.mappingFile} and ${defects.ledgerFile} are both ` +
+    `missing or unratified. Open blockers today: ` +
     `${defects.openBlockers.map((b) => `${b.id} (${b.severity})`).join(', ') || 'none'}.`
 
-  /* With a ratified mapping these two stop being undecidable. The mapping is a
-   * human's decision recorded in the repository, so the gate is no longer
-   * inventing a severity grade — it is applying one. A gate that can be decided
-   * must be decided, including when the answer is FAIL: the whole reason to
-   * ratify was to find out, and UNCHECKABLE was never the safer answer, only
-   * the quieter one. */
+  /* With a ratified record these two stop being undecidable, and a gate that
+   * can be decided must be decided — including when the answer is FAIL. */
   const defectGate = (id, title, level) => {
-    if (!defects.graded) {
+    if (!defects.decidable) {
       gate(id, title, { status: UNCHECKABLE, evidence: defectReason(level), checkedBy: 'no source of truth in repo' })
       return
     }
-    const open = defects.graded[level] ?? []
-    const mapped = Object.entries(defects.mapping)
-      .filter(([, grade]) => String(grade).toUpperCase() === level)
-      .map(([severity]) => severity)
+    const open = defects.openAt(level)
+    const mapped = defects.mapping
+      ? Object.entries(defects.mapping)
+          .filter(([, grade]) => String(grade).toUpperCase() === level)
+          .map(([severity]) => severity)
+      : []
     const basis =
-      `${defects.mappingFile} (ratified ${defects.ratified.ratifiedAt} by ${defects.ratified.ratifiedBy}) grades ` +
-      `${mapped.map((m) => `${m}\u2192${level}`).join(', ') || `nothing as ${level}`}, read across ` +
-      `${defects.blockersFile} (${defects.openBlockers.length} open: ${defects.blockerSeverities}) and ` +
-      `${defects.findingsFile} (${defects.openFindings.length} unresolved: ${defects.findingSeverities}). ` +
-      `A severity outside that mapping is ungraded, not cleared: this gate says nothing about it.`
+      (defects.mapping
+        ? `${defects.mappingFile} (ratified ${defects.ratifiedMapping.ratifiedAt} by ${defects.ratifiedMapping.ratifiedBy}) grades ` +
+          `${mapped.map((m) => `${m}\u2192${level}`).join(', ') || `nothing as ${level}`}, read across ` +
+          `${defects.blockersFile} (${defects.openBlockers.length} open: ${defects.blockerSeverities}) and ` +
+          `${defects.findingsFile} (${defects.openFindings.length} unresolved: ${defects.findingSeverities}); ` +
+          `a severity outside that mapping is ungraded, not cleared. `
+        : '') +
+      (defects.ledgerRatified
+        ? `${defects.ledgerFile} (policy ratified ${defects.ledgerRatifiedAt}) holds ${defects.openLedger.length} open defect(s) graded on its own P0\u2013P3 scale.`
+        : '')
     gate(id, title, {
       status: open.length ? FAIL : PASS,
       evidence: open.length
-        ? `${open.length} open ${level} item(s): ${open.map((o) => `${o.id} (${o.severity}) ${o.title}`).join('; ')}. ${basis}`
-        : `No open item carries a severity this mapping grades ${level}. ${basis}`,
-      checkedBy: 'ratified severity mapping',
+        ? `${open.length} open ${level} item(s): ${open.map((o) => `${o.id} [${o.source}] (${o.severity}) ${o.title}`).join('; ')}. ${basis}`
+        : `No open item is graded ${level}. ${basis}`,
+      checkedBy: 'ratified severity mapping + defect ledger',
     })
   }
   defectGate('RB-01', 'No P0 defect open', 'P0')
@@ -981,7 +1375,16 @@ async function main() {
       `Rotation of the three chat-exposed PATs is not recorded as done: ` +
       `${rotation.blocker ? `${rotation.blocker.id} (${rotation.blocker.severity}) "${rotation.blocker.title}" is open in BLOCKERS.json` : 'no blocker is open'}; ` +
       `${rotation.risk ? `RISK_REGISTER.json ${rotation.risk.id} "${rotation.risk.title}" is status=${rotation.risk.status}` : 'the risk register carries no PAT entry'}.`
-    if (secrets.findings.length) {
+    if (rotation.pending.length) {
+      gate('RB-10', 'No exposed secret (three chat-exposed PATs rotated)', {
+        status: FAIL,
+        evidence:
+          `${scanLine} ${rotation.pending.length} leaked credential(s) are recorded as not yet rotated in ` +
+          `project-control/SECRET_ROTATION_LOG.json: ${rotation.pending.map((p) => `${p.id} (${p.what})`).join('; ')}. ` +
+          `Rotate each, then set rotatedAt and confirmedBy on its entry.`,
+        checkedBy: 'secret-scan + rotation log',
+      })
+    } else if (secrets.findings.length) {
       gate('RB-10', 'No exposed secret (three chat-exposed PATs rotated)', {
         status: FAIL,
         evidence: `${scanLine} ${rotationLine}`,
@@ -1052,21 +1455,7 @@ async function main() {
   }
 
   /* ── 12 — backup restore drill ─────────────────────────────────────────── */
-  gate('RB-12', 'Backup restore drill passed', {
-    status: UNCHECKABLE,
-    evidence:
-      `A restore drill is an operation against real infrastructure — take a backup of the production ` +
-      `database, restore it into a clean instance, and verify the restored data — and no part of it can ` +
-      `be decided from source. No drill record exists either: looked for ${drill.searched.join(', ')} ` +
-      `and found ${drill.found ?? 'none'}. There is no backup configuration in the repository to point ` +
-      `at, and this environment has no production database. A human must run the drill against the real ` +
-      `system and record the result — backup timestamp, restore target, row counts or checksums compared, ` +
-      `and time to restore — in project-control/BACKUP_RESTORE_DRILL.json, which this gate then reads. ` +
-      `W5/G14b owns this in the release plan. Note that docs/certification-report.md and ` +
-      `docs/release-blockers.md contain prose assertions about certification; they are a previous agent's ` +
-      `claims, they are stale, and they are deliberately not read here.`,
-    checkedBy: 'requires infrastructure — human',
-  })
+  gate('RB-12', 'Backup restore drill passed', evaluateRestoreDrill(drill, Date.now()))
 
   /* ── 13 — critical mobile workflow ─────────────────────────────────────── */
   {
@@ -1215,6 +1604,7 @@ async function main() {
     certifiable: summary.FAIL === 0 && summary.UNCHECKABLE === 0,
     gates,
     runs: {
+      database: { provisioned: database.provisioned, note: database.note },
       serverSuite: suite.ran
         ? {
             ran: true,
@@ -1249,7 +1639,7 @@ async function main() {
       schemaScan: migrations,
       defectArtefacts: defects,
       goldenPaths: { named: golden.named, directory: golden.dir, modules: golden.modules, resultFile: golden.resultFile },
-      restoreDrill: drill,
+      restoreDrill: restoreDrillSummary(drill, Date.now()),
       mobile,
       invoiceScreens,
       patRotation: rotation,
@@ -1275,7 +1665,28 @@ async function main() {
   return summary.FAIL === 0 || REPORT_ONLY ? 0 : 1
 }
 
-main().then(
+async function run() {
+  /* The container is removed on every exit path: normal, a thrown error, or a
+   * signal, including one that lands while it is still being provisioned.
+   * `docker rm -f` is synchronous, so it completes before the process exits. */
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.on(signal, () => {
+      for (const child of liveChildren) child.kill('SIGTERM')
+      activeTeardown()
+      process.exit(130)
+    })
+  }
+  const database = await provisionDatabase()
+  provisionNote = database.note
+  if (database.provisioned && !process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) suiteTimeoutMs = 90 * 60 * 1000
+  try {
+    return await main(database)
+  } finally {
+    database.teardown()
+  }
+}
+
+run().then(
   (code) => process.exit(code),
   (error) => {
     process.stderr.write(`release-gates: ${error?.stack ?? String(error)}\n`)

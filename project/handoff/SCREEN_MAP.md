@@ -5,7 +5,7 @@ Columns: **Name** (component / route), **Desktop** file, **Mobile** file (if any
 
 Legend: 🖥 desktop only · 📱 mobile only · 🖥📱 both.
 
-## Core (132 screens)
+## Core (129 screens)
 
 | Screen | Route | Files | Purpose |
 |---|---|---|---|
@@ -16,9 +16,6 @@ Legend: 🖥 desktop only · 📱 mobile only · 🖥📱 both.
 | **AIAnalytics** | `/aianalytics` | 🖥📱 `AIAnalytics.dc.html` · `AIAnalytics.Mobile.dc.html` | AI usage & cost analytics |
 | **AIAssistant** | `/aiassistant` | 🖥📱 `AIAssistant.dc.html` · `AIAssistant.Mobile.dc.html` | Conversational AI helper |
 | **AI-Automation** | `/ai-automation` | 🖥 `AI-Automation.dc.html` | AI-driven workshop automation rules |
-| **AI-Chatbot** | `/ai-chatbot` | 🖥 `AI-Chatbot.dc.html` | Customer-facing AI chatbot |
-| **AI-Chatbot-Assistant** | `/ai-chatbot-assistant` | 🖥 `AI-Chatbot-Assistant.dc.html` | Staff-facing AI chatbot assistant |
-| **AI-Service-Advisor** | `/ai-service-advisor` | 🖥 `AI-Service-Advisor.dc.html` | AI-assisted service advisor recommendations |
 | **AppointmentCalendar** | `/appointment-calendar` | 🖥📱 `AppointmentCalendar.dc.html` · `AppointmentCalendar.Mobile.dc.html` | Calendar view of bookings |
 | **Appointments** | `/appointments` | 🖥📱 `Appointments.dc.html` · `Appointments.Mobile.dc.html` | Booking list |
 | **ApprovalInbox** | `/approval-inbox` | 🖥 `ApprovalInbox.dc.html` | Approve/reject items above your delegated limit |
@@ -168,7 +165,7 @@ Legend: 🖥 desktop only · 📱 mobile only · 🖥📱 both.
 | **CustomerApp.ServiceTracking** | `/customer-app/service-tracking` | 🖥 `CustomerApp.ServiceTracking.dc.html` | Customer mobile app — ServiceTracking |
 | **CustomerApp.Wallet** | `/customer-app/wallet` | 🖥 `CustomerApp.Wallet.dc.html` | Customer mobile app — Wallet |
 
-## PublicPortal (39 screens)
+## PublicPortal (40 screens)
 
 | Screen | Route | Files | Purpose |
 |---|---|---|---|
@@ -186,6 +183,7 @@ Legend: 🖥 desktop only · 📱 mobile only · 🖥📱 both.
 | **PublicPortal.CustomerPortal** | `/public-portal/customer-portal` | 🖥 | Public website — Customer Portal product page |
 | **PublicPortal.FAQ** | `/public-portal/faq` | 🖥 `PublicPortal.FAQ.dc.html` | Public website — FAQ |
 | **PublicPortal.Features** | `/public-portal/features` | 🖥 | Public website — Features overview |
+| **PublicPortal.FindGarage** | `/find-a-garage` | 🖥 | Public website — find a workshop on the map and register with it |
 | **PublicPortal.Fleet** | `/public-portal/fleet` | 🖥 | Public website — Fleet Management product page |
 | **PublicPortal.GettingStarted** | `/public-portal/getting-started` | 🖥 | Public website — Getting started, onboarding walkthrough |
 | **PublicPortal.Industries** | `/public-portal/industries` | 🖥 | Public website — Industries served |

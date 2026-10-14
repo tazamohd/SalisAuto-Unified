@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-05
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 0 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 49 screens, 6 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -35,7 +35,7 @@ This domain serves the objective **OBJ-RETENTION** (Retain customers). It compri
 | callcenter | all | may not approve | `portalcustomer:v` `kiosk:v` |
 | procurement | all | SAR 20,000 | `portalsupplier:v` `portalprocure:vx` |
 | supplier | external | may not approve | `portalsupplier:vx` |
-| customer | self | may not approve | `portalcustomer:vx` |
+| customer | self | may not approve | `portalcustomer:vcex` |
 | test | all | unlimited | `portaltech:vcedax` `portalcustomer:vcedax` `portalsupplier:vcedax` `portalprocure:vcedax` `kiosk:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
@@ -48,7 +48,14 @@ _No entity is owned exclusively by this domain._
 
 ## API surface
 
-_No API endpoints. This domain is presentation-only._
+| Method | Path | Permission | Kind | Idempotent | Tests |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
+| PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
 
 ## Business rules
 
@@ -62,8 +69,20 @@ _No lifecycle in the contract belongs to this domain._
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D-CustomerApp.Appointments | `/customer-app/appointments` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Garage | `/customer-app/garage` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Home | `/customer-app/home` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Insurance | `/customer-app/insurance` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Loans | `/customer-app/loans` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Marketplace | `/customer-app/marketplace` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Notifications | `/customer-app/notifications` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Orders | `/customer-app/orders` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Profile | `/customer-app/profile` | customer-app | **mock** | yes | yes | yes | verified | yes |
+| D-CustomerApp.ServiceTracking | `/customer-app/service-tracking` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | verified | yes |
-| D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | — | verified | yes |
+| D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | yes | verified | yes |
+| D-CustomerPortal.Vehicles | `/customer-portal/vehicles` | portal | yes | yes | yes | yes | verified | yes |
 | D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | verified | yes |
 | D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
 | D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
@@ -73,10 +92,37 @@ _No lifecycle in the contract belongs to this domain._
 | D-SupplierPortal.Orders | `/supplier-portal/orders` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal | `/technician-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | verified | yes |
+| F-070 | `/vendor-supplier-portal` | app | yes | yes | yes | yes | verified | yes |
+| F-093 | `/technician-portal-parts` | app | yes | yes | yes | yes | verified | yes |
+| F-094 | `/technician-portal-documentation` | app | yes | yes | yes | yes | verified | yes |
+| F-095 | `/technician-portal-profile` | app | yes | yes | yes | yes | verified | yes |
+| F-097 | `/technician-portal-guides` | app | yes | yes | yes | yes | verified | yes |
+| F-098 | `/technician-portal-software` | app | yes | yes | yes | yes | verified | yes |
+| F-103 | `/technician-app-home` | app | yes | yes | yes | yes | verified | yes |
+| F-106 | `/technician-app-lookup` | app | yes | yes | yes | yes | verified | yes |
+| F-107 | `/technician-app-profile` | app | yes | yes | yes | yes | verified | yes |
+| F-108 | `/client-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-110 | `/client-portal-appointments` | app | yes | yes | yes | yes | verified | yes |
+| F-111 | `/client-portal-invoices` | app | yes | yes | yes | yes | verified | yes |
+| F-112 | `/client-portal-profile` | app | yes | yes | yes | yes | verified | yes |
+| F-113 | `/client-portal-service-history` | app | yes | yes | yes | yes | verified | yes |
+| F-114 | `/client-portal-live-tracking` | app | yes | yes | yes | yes | verified | yes |
+| F-115 | `/client-portal-reminders` | app | yes | yes | yes | yes | verified | yes |
+| F-116 | `/client-portal-review-chat` | app | yes | yes | yes | yes | verified | yes |
+| F-118 | `/customer-app-booking` | app | yes | yes | yes | yes | verified | yes |
+| F-119 | `/customer-app-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-120 | `/customer-app-payments` | app | yes | yes | yes | yes | verified | yes |
+| F-122 | `/portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-123 | `/portal-appointments` | app | yes | yes | yes | yes | verified | yes |
+| F-124 | `/portal-invoices` | app | yes | yes | yes | yes | verified | yes |
+| F-125 | `/portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-126 | `/portal-communications` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **2 of 11 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **3 of 49 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
@@ -84,7 +130,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | — |
+| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/chat.ts`, `server/src/routes/loyalty.ts`, `server/src/routes/technician-profile.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |
