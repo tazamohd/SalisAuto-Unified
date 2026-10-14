@@ -87,11 +87,9 @@ Stated here rather than left to be discovered.
 
 The consequences are real: an orphaned reference is possible and the database will not refuse it; nothing cascades; and a join that assumes a row exists has to handle its absence. This may well be the right trade for a system where deletes are soft and tenancy is enforced by policy, but **it is not recorded as a decision anywhere**. It should be an ADR, and the gap report lists writing one as an action.
 
-### 5.2 One lifecycle in eighteen declares its legal transitions
+### 5.2 Every lifecycle declares its legal transitions
 
-`jobCard.JOB_STAGE_TRANSITIONS` has a transition table that a single guard enforces for every caller. The other seventeen lifecycles — invoice, purchase order, requisition, insurance claim, loan, leave, payroll, estimate and the rest — declare a state enum and nothing more. Their legal moves are whatever the route handlers happen to check, which cannot be verified by reading one file.
-
-For a purchase order or an invoice that is a financial-control gap, not a documentation one.
+All twenty-nine lifecycles that move money or stock — job-card stages, invoices, purchase orders, requisitions, insurance claims, loans, payroll, estimates and the rest — now declare their legal transitions as machine-readable `TransitionTable`s in `packages/contract/src/entities/*.ts`, and the server refuses a move no table declares: `checkLifecycleTransition` (`rules/lifecycles.ts`) governs the generic collection router, and the bespoke transition routes check the same tables. The tables, their statements and their diagrams are generated into `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`. PR-14 is met on this evidence, and the gap report no longer counts it.
 
 ### 5.3 Most screens are not yet wired to the API
 
@@ -123,7 +121,7 @@ Within this repository's own scope, the open intents are:
 | Intent | Status |
 |---|---|
 | Foreign-key constraints, or an ADR recording why there are none | Decision not yet made |
-| Declared transition tables for the financial lifecycles | Not started |
+| Declared transition tables for the financial lifecycles | Done — 29 of 29 declared and enforced (PR-14) |
 | The fixture-backed screens connected to the API | In progress; the bulk of remaining product work |
 | Metrics, tracing and alerting | Not configured in this repository |
 | Horizontal scaling and a capacity model | No production deployment exists to model against |

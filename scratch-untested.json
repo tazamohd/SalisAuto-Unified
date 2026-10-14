@@ -1,0 +1,1590 @@
+[
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/coa/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/coa/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/coa/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/expenses/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/expenses/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/expenses/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/journal-entries/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/journal-entries/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/journal-entries/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/admin/departments/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/admin/departments/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/admin/departments/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/admin/departments/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/admin/departments/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/admin/departments/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/admin/departments/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/agents/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/agents/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/agents/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/conversations/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/conversations/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/conversations/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/appointments/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/appointments/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/appointments/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/appointments/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/appointments/:id/job-card"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/appointments/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/appointments/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/appointments/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/approvals/lines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/approvals/lines/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/approvals/lines/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/approvals/lines/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/invite/:token"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/invite/:token/accept"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/auth/sessions/:id"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/social/:provider"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/bank-statements/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/bank-statements/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/bank-statements/:id/match"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/bank-statements/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/branches/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/branches/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/branches/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/canned-jobs/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/canned-jobs/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/canned-jobs/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/canned-jobs/:id/lines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/canned-jobs/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/crm/campaigns/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/campaigns/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/crm/campaigns/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/campaigns/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/campaigns/:id/send"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/campaigns/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/campaigns/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/campaigns/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/crm/leads/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/leads/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/crm/leads/:id"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/leads/:id/convert"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/leads/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/leads/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/leads/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/leads/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/crm/opportunities/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/opportunities/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/crm/opportunities/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/opportunities/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/opportunities/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/opportunities/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/opportunities/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/segments/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/segments/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/segments/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/crm/tasks/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/tasks/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/crm/tasks/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/tasks/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/tasks/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/tasks/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/tasks/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/customer-feedback/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/customer-feedback/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/customer-feedback/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/customer-feedback/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/customer-feedback/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/customer-feedback/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/customer-feedback/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/customers/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/customers/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/customers/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/customers/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/customers/:id/portal-access"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/customers/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/dashboard-widgets/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/dashboard-widgets/:id/history"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/dashboard-widgets/:widgetKey"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/dashboard-widgets/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/declined-jobs/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/declined-jobs/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/declined-jobs/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/declined-jobs/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/declined-jobs/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/declined-jobs/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/declined-jobs/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/delivery-signoffs/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/delivery-signoffs/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/delivery-signoffs/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/delivery-signoffs/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/delivery-signoffs/:id/signature"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/delivery-signoffs/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/delivery-signoffs/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/delivery-signoffs/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/copies"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/copies/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/copies/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/copies/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/devices"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/devices/:id"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/diagnostics/devices/:id/clear-codes"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/devices/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/devices/:id/readings"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/diagnostics/devices/:id/rescan"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/devices/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/findings/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/findings/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/findings/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/labour"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/labour/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/labour/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/labour/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/parts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/parts/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/parts/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/parts/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/readings"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/readings/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/readings/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/readings/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/stages"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/stages/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/stages/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/stages/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/employees"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/employees"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/employees/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/employees/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/employees/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/employees/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/employees/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/employees/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/employees/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/equipment-warranties/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/equipment-warranties/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/equipment-warranties/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/equipment-warranties/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/equipment-warranties/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/equipment-warranties/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/equipment-warranties/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/estimates/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/estimates/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/estimates/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/estimates/:id/invoice"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/estimates/:id/issue-approval-link"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/estimates/:id/lines"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/estimates/:id/lines/:lineId/decline"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/estimates/:id/request-approval-otp"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/estimates/:id/revoke-approval-link"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/estimates/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/fleets/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/fleets/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/fleets/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/fleets/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/fleets/:id/renew"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/fleets/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/fleets/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/fleets/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/inspection-findings/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-findings/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/inspection-findings/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-findings/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-findings/:id/media"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-findings/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-findings/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-findings/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-media"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-media"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/inspection-media/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-media/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/inspection-media/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-media/:id/file"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-media/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-media/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-media/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-media/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-claims/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-claims/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/insurance-claims/:id/pay"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-claims/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-policies"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-policies/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-policies/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-policies/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/oem-tools"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/oem-tools/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/oem-tools/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/oem-tools/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/inventory/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inventory/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/inventory/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inventory/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inventory/:id/movement"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/inventory/:id/reservation"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inventory/:id/reservation"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inventory/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inventory/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inventory/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoice-lines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoice-lines/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoice-lines/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoice-lines/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoices/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/invoices/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoices/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/invoices/:id/issue"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoices/:id/lines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoices/export"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/job-cards/:id/delivery-signoff"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/jobs/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/jobs/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/jobs/:id"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/jobs/:id/assign"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/jobs/:id/health-check-report"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/jobs/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/jobs/:id/transition"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/jobs/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/jobs/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/jobs/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/dtc/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/dtc/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/dtc/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/procedures/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/procedures/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/procedures/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/leave-requests/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/leave-requests/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/leave-requests/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/leave-requests/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/leave-requests/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/leave-requests/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/leave-requests/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-contracts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-contracts/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-contracts/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-contracts/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-repayments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-repayments/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-repayments/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-repayments/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/notifications/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notifications/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/notifications/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notifications/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/notifications/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/notifications/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notifications/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/parts-network/members/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/members/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/parts-network/members/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/members/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/members/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/members/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/members/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/parts-network/orders/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/orders/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/parts-network/orders/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/orders/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/orders/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/orders/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/orders/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/parts-network/quotations/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/quotations/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/parts-network/quotations/:id"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/quotations/:id/accept"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/quotations/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/quotations/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/quotations/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/quotations/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/parts-network/requests/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/requests/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/parts-network/requests/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/requests/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/requests/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/requests/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/requests/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payments/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payments/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payments/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/payroll/lines/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/lines/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/payroll/lines/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/lines/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payroll/lines/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payroll/lines/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/lines/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/payroll/runs/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/runs/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/payroll/runs/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/runs/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payroll/runs/:id/post"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payroll/runs/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payroll/runs/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/runs/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/purchase-orders/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/procurement/purchase-orders/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/purchase-orders/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/purchase-orders/:id/lines"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/procurement/purchase-orders/:id/receive"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/purchase-orders/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/requisitions/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/procurement/requisitions/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/requisitions/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/requisitions/:id/lines"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/procurement/requisitions/:id/submit"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/requisitions/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/suppliers"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/procurement/suppliers"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/procurement/suppliers/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/suppliers/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/procurement/suppliers/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/suppliers/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/procurement/suppliers/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/procurement/suppliers/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/suppliers/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/public/estimates/:token"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/public/estimates/:token/request-otp"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/public/estimates/:token/verify-otp"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/receipts/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/receipts/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/receipts/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/saved-reports/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/saved-reports/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/saved-reports/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/saved-reports/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/saved-reports/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/saved-reports/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/saved-reports/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/services/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/services/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/services/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/support-tickets"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/support-tickets/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/support-tickets/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/support-tickets/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/technicians/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/technicians/:id/history"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/technicians/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/timesheets/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/timesheets/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/timesheets/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/timesheets/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/timesheets/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/timesheets/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/timesheets/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/training/courses/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/courses/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/training/courses/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/courses/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/training/courses/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/training/courses/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/courses/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/training/enrolments/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/enrolments/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/training/enrolments/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/enrolments/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/training/enrolments/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/training/enrolments/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/enrolments/export"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/vehicles/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/vehicles/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/vehicles/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/vehicles/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/vehicles/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/vehicles/bulk-update"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/warehouse-zones/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/warehouse-zones/:id"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/warehouse-zones/:id"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/warehouse-zones/:id/history"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/warehouse-zones/bulk-delete"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/warehouse-zones/bulk-update"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/warehouse-zones/export"
+ }
+]

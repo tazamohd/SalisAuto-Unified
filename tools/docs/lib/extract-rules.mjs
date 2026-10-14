@@ -104,8 +104,13 @@ export function extractStateMachines() {
         for (const to of targets) transitions.push({ from: row[1], to })
         if (targets.length === 0) transitions.push({ from: row[1], to: null })
       }
-      if (!transitions.length) continue
-      const states = [...new Set(transitions.flatMap((t) => [t.from, t.to]).filter(Boolean))]
+      // A table all of whose rows are empty declares a *fixed* lifecycle:
+      // the states are the keys, nothing moves, every state is terminal.
+      // Evidence that never restages (an inspection photo's before/after
+      // stage) is a declaration too, and a more interesting one than most.
+      const keys = [...m[2].matchAll(/(\w+)\s*:\s*\[/g)].map((row) => row[1])
+      if (!transitions.length && !keys.length) continue
+      const states = [...new Set(transitions.length ? transitions.flatMap((t) => [t.from, t.to]).filter(Boolean) : keys)]
       machines.push({
         kind: 'DECLARED_TRANSITION_TABLE',
         transitionsDeclared: true,
@@ -120,12 +125,11 @@ export function extractStateMachines() {
       })
     }
   }
-  // Status enums without a transition table. Only `jobCard` declares legal
-  // transitions; every other lifecycle is a set of states whose legal moves
-  // are enforced — where they are enforced at all — by a `check*` guard in
-  // `rules/` or a status test in a route handler. Recording them as states
-  // with `UNDECLARED` transitions is the accurate description, and the gap
-  // report counts them.
+  // Status enums without a transition table. PR-14 is met — every lifecycle
+  // declares its legal transitions now — so anything left here is a state
+  // set whose shape is not a lifecycle table at all (a deduped alias such as
+  // `leaveStatus`, which shares the timesheets' decision machine). The gap
+  // report counts what remains.
   for (const file of readdirSync(P.contractEntities).filter((f) => f.endsWith('.ts') && f !== 'index.ts')) {
     const abs = join(P.contractEntities, file)
     const source = readFileSync(abs, 'utf8')

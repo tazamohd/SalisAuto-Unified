@@ -112,7 +112,7 @@ export function generateRegistries(model) {
   writeJson(out('STATE_MACHINE_REGISTRY.json'), {
     ...meta(model, 'registries.mjs', ['packages/contract/src/entities/*.ts']),
     caveat:
-      'Only lifecycles marked DECLARED_TRANSITION_TABLE have machine-readable legal transitions. STATE_SET_ONLY entries have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.',
+      'Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.',
     totals: {
       machines: model.stateMachines.length,
       withDeclaredTransitions: model.stateMachines.filter((m) => m.transitionsDeclared).length,
