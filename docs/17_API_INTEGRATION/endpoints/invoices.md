@@ -29,16 +29,16 @@
 | GET | `/api/v1/invoice-lines/export` | invoices:x | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoices` | invoices:v | token | `invoices` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/invoices` | invoices:c | token | — | yes | 29 | `server/src/routes/invoices.ts` |
-| GET | `/api/v1/invoices/:id` | invoices:v | token | `invoices` | — | 15 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 6 | `server/src/routes/invoices.ts` |
+| GET | `/api/v1/invoices/:id` | invoices:v | token | `invoices` | — | 16 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 7 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/invoices.ts` |
 | POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | token | — | yes | 5 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | token | — | yes | 3 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/invoices/:id/issue` | invoices:e | token | — | — | 21 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | token | — | — | 5 | `server/src/routes/invoices.ts` |
-| GET | `/api/v1/invoices/export` | invoices:x | token | `invoices` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/invoices/summary` | invoices:v | token | — | — | 14 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/invoices/export` | invoices:x | token | `invoices` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/invoices/summary` | invoices:v | token | — | — | 15 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | token | — | — | 1 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
 | GET | `/api/v1/zatca/submissions` | invoices:v | token | — | — | 1 | `server/src/routes/zatca.ts` |

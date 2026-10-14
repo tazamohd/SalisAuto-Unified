@@ -22468,7 +22468,7 @@
         "POST /api/v1/estimates/:id/invoice raises a draft invoice from an approved estimate",
         "GET /api/v1/estimates/:id/lines returns the estimate lines",
         "POST /api/v1/invoices/:id/issue issues a draft invoice, then refuses a re-issue",
-        "POST /api/v1/invoices/:id/cancel cancels an unpaid invoice and refuses a re-cancel",
+        "PATCH /api/v1/invoices/:id cancels a draft, and refuses on an issued invoice",
         "GET /api/v1/invoices/:id/lines returns the invoice lines",
         "GET /api/v1/canned-jobs/:id/lines returns the canned-job template lines",
         "POST /api/v1/inventory/:id/movement books a stock movement with an idempotency key",
@@ -22552,8 +22552,8 @@
         },
         {
           "method": null,
-          "path": "/api/v1/invoices/:id/cancel",
-          "norm": "invoices/*/cancel"
+          "path": "/api/v1/invoices/:id",
+          "norm": "invoices/*"
         },
         {
           "method": null,
