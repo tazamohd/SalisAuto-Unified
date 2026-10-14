@@ -240,6 +240,40 @@ if (usesCamera) {
   }
 }
 
+// ── Location permissions, in both languages ────────────────────────────────
+
+/* Find a Garage's "Near me" calls the browser geolocation API. Inside the
+ * native shells that call is refused unless the OS permission is declared,
+ * and on iOS the purpose string must exist (in Arabic too, for the same
+ * reason as the camera's). Android needs COARSE and FINE together: Capacitor's
+ * WebView asks for both, and before Android 12 it refuses unless both are
+ * granted. Keyed on the source rather than a plugin, because no plugin is
+ * involved. */
+const srcFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? srcFiles(join(dir, e.name)) : /\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) ? [join(dir, e.name)] : []
+  )
+const usesLocation = srcFiles(join(APP, 'src')).some((f) => readFileSync(f, 'utf8').includes('navigator.geolocation.'))
+if (usesLocation) {
+  const key = 'NSLocationWhenInUseUsageDescription'
+  if (!plist.includes(`<key>${key}</key>`)) note(`iOS: ${key} is missing from Info.plist — "Near me" is refused`)
+  for (const [locale, script] of [['en', /[A-Za-z]/], ['ar', /[\u0600-\u06FF]/]]) {
+    let strings = ''
+    try {
+      strings = read(`ios/App/App/${locale}.lproj/InfoPlist.strings`)
+    } catch {
+      continue
+    }
+    const value = strings.match(new RegExp(`"${key}"\\s*=\\s*"([^"]+)"`))?.[1]
+    if (!value || !script.test(value)) note(`iOS: ${locale}.lproj/InfoPlist.strings has no ${locale} ${key}`)
+  }
+  for (const perm of ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION']) {
+    if (!new RegExp(`<uses-permission android:name="android\\.permission\\.${perm}"`).test(manifest)) {
+      note(`Android: ${perm} is not declared — "Near me" is refused in the app`)
+    }
+  }
+}
+
 // ── Signing material stays out of the repository ────────────────────────────
 
 /* Keys, certificates and provisioning profiles come from CI secrets

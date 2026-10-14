@@ -164,3 +164,22 @@ been reviewed by counsel:
   the workshop keeps the records it is required to keep. Counsel should confirm that
   the retention statement matches PDPL and ZATCA obligations. The anchor
   `#delete-account` is the web link given to Google Play.
+
+## Privacy Policy v1.3 (2026-10-03) — new clauses awaiting review
+
+Two clauses were added to `app/src/screens/public/PrivacyPolicy.tsx`, again
+describing what the code does, **not** reviewed by counsel:
+
+- **Finding a garage near you** (`#location`) — location is used only when the
+  user taps Near me, after the OS or browser asks; the position goes to
+  `GET /public/garages` to sort by distance and is not stored (the request log
+  drops the query string). The map tiles come from OpenStreetMap's tile
+  servers, which receive the visitor's IP address and the area shown: counsel
+  should confirm whether OSMF counts as a recipient for PDPL purposes and
+  whether the public tile servers' usage policy suits production traffic.
+- **Electronic invoices and ZATCA** (`#e-invoicing`) — tax invoices are reported
+  to or cleared by ZATCA through Fatoora, carrying the buyer's name, VAT number
+  and address on a standard (B2B) invoice, and possibly the buyer's name on a
+  simplified one (`server/src/zatca/ubl.ts`). Counsel should confirm the
+  wording of ZATCA's role (a public authority acting under its own mandate,
+  not a processor).

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-03",
+  "generatedAt": "2026-10-13",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -12,14 +12,14 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 4,
-    "dataBacked": 302,
+    "noBackend": 3,
+    "dataBacked": 303,
     "e2eCovered": 435,
     "contentAsserted": 435,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 306,
-    "hasErrorState": 300,
-    "hasEmptyState": 310,
+    "hasLoadingState": 307,
+    "hasErrorState": 301,
+    "hasEmptyState": 311,
     "hasSuccessState": 80,
     "axeSwept": 435,
     "successStateOwed": 0,
@@ -19204,19 +19204,21 @@
       "featureMapSource": "project/spec-shots/045-Quality-Control.png",
       "mobileType": "B-responsive",
       "purpose": "Final inspection process before vehicle delivery.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "workshop/qc/summary"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -19240,13 +19242,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-046",

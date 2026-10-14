@@ -1,16 +1,17 @@
 {
-  "generatedAt": "2026-10-03",
+  "generatedAt": "2026-10-13",
   "open": 1,
   "blockers": [
     {
       "id": "BLK-013",
       "severity": "HIGH",
-      "title": "4 rendered capabilities have no backend collection yet",
+      "title": "3 rendered capabilities have no backend collection yet",
       "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
       "owner": "05",
       "wave": "W3",
       "inventorySource": "project-control/MASTER_REGISTRY.json flags:NO_BACKEND",
-      "inventoryCount": 4,
+      "inventoryCount": 3,
+      "backendLandedCount": 0,
       "screens": [
         {
           "screenId": "F-202",
@@ -32,17 +33,6 @@
           "module": "ai",
           "domain": "featuremap",
           "purpose": null,
-          "owner": "08–17"
-        },
-        {
-          "screenId": "F-045",
-          "name": "Quality-Control",
-          "title": "Quality Control",
-          "route": "/quality-control",
-          "surface": "app",
-          "module": "jobcards",
-          "domain": "featuremap",
-          "purpose": "Final inspection process before vehicle delivery.",
           "owner": "08–17"
         },
         {

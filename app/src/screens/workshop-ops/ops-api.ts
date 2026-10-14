@@ -84,6 +84,46 @@ export interface QcResults {
   defectScoreTracked: boolean
 }
 
+export interface QcPerson {
+  id: string
+  name: string | null
+}
+
+/** One QC decision of `GET /workshop/qc/summary` (the server's `QcCheck`). */
+export interface QcCheck {
+  id: string
+  jobId: string
+  jobCode: string
+  vehicle: string
+  result: 'passed' | 'returned'
+  firstDecision: boolean
+  reason: string | null
+  inspector: (QcPerson & { role: string | null }) | null
+  technician: QcPerson | null
+  handedOverBy: QcPerson | null
+  handedOverAt: string | null
+  decidedAt: string
+  /** Whole minutes from hand-over into QC to the decision; null with no hand-over recorded. */
+  turnaroundMinutes: number | null
+}
+
+/** `GET /workshop/qc/summary` — one month of QC decisions in the org's time
+ *  zone. `firstTimePassPercent` and `avgTurnaroundMinutes` are null when there
+ *  is nothing to divide by; the screen shows that as no figure, never as 0. */
+export interface QcSummary {
+  period: { month: string; from: string; to: string; timeZone: string }
+  checks: number
+  passed: number
+  returned: number
+  firstDecisions: number
+  passedFirstTime: number
+  firstTimePassPercent: number | null
+  avgTurnaroundMinutes: number | null
+  turnaroundSampled: number
+  awaitingQc: number
+  recent: QcCheck[]
+}
+
 export interface VisionScore {
   photoId: string
   score: number | null
@@ -255,6 +295,7 @@ export interface OpsApi {
   bayBoard(): Promise<BayBoard>
   assignBay(jobId: string, bayId: string | null): Promise<unknown>
   qcResults(): Promise<QcResults>
+  qcSummary(): Promise<QcSummary>
   uploadQcPhoto(jobId: string, file: File, caption?: string): Promise<WorkshopPhotoRow>
   visionScore(photoId: string): Promise<VisionScore>
   checklistSummary(): Promise<ChecklistSummary>
@@ -280,6 +321,7 @@ export function createOpsApi(): OpsApi {
     bayBoard: () => send('GET', 'workshop/bays/board'),
     assignBay: (jobId, bayId) => send('PUT', `jobs/${id(jobId)}/bay`, { bayId }),
     qcResults: () => send('GET', 'workshop/qc/results'),
+    qcSummary: () => send('GET', 'workshop/qc/summary'),
     uploadQcPhoto: (jobId, file, caption) =>
       send('POST', `workshop/qc/${id(jobId)}/photos${captionQuery(caption)}`, undefined, photoForm(file)),
     visionScore: (photoId) => send('POST', `workshop/qc/photos/${id(photoId)}/vision-score`, {}),

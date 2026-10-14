@@ -1,0 +1,60 @@
+{
+  "sprint": "S0-proof-and-hardening",
+  "_comment": "Seed backlog. The first task is a trivial proof to run the whole loop end-to-end before fanning out. The rest are real gaps from project-control (STATUS.json, BLOCKERS.json, DEFECTS.json) as of 2026-10-03. Edit estimatedTokens/capabilities to match how your subscriptions actually perform. Run: node tools/orchestrator/bin/salis-fleet.mjs plan tools/orchestrator/sprints/sprint-0.json",
+  "tasks": [
+    {
+      "id": "task_proof_readme",
+      "title": "Proof task: add a one-line note to tools/orchestrator/README.md",
+      "description": "Smallest possible change to prove the full fleet loop (assign -> run -> static gates -> review -> commit -> push -> PR). Append a single line under a '## Proof runs' heading recording today's date.",
+      "capabilities": ["docs"],
+      "files": ["tools/orchestrator/README.md"],
+      "acceptance": ["README has a '## Proof runs' section", "exactly one new dated line added", "no other files changed"],
+      "estimatedTokens": 20000,
+      "priority": 1
+    },
+    {
+      "id": "task_blk013_emerging_tech",
+      "title": "Back Emerging-Technologies screen with its missing collection (BLK-013)",
+      "description": "One of 4 rendered capabilities with no backend collection yet (blocker BLK-013). Add the backend collection + wire the screen so it shows real data instead of the honest empty state. Follow the existing server route + Drizzle patterns; do NOT invent schema without checking packages/contract.",
+      "capabilities": ["backend", "db"],
+      "contextRefs": ["project-control/BLOCKERS.json", "packages/contract", "server"],
+      "files": ["server", "packages/contract"],
+      "acceptance": ["new collection follows the tenancy + RLS rules in the DB guard", "screen F-202 renders real data", "migration added via the repo's tooling, not by hand", "contract updated on both sides"],
+      "estimatedTokens": 400000,
+      "priority": 2
+    },
+    {
+      "id": "task_arabic_coverage",
+      "title": "Close the Arabic verification gap (28 capabilities owed)",
+      "description": "STATUS.json shows arabicVerified 407/435. Identify the 28 capabilities not Arabic-verified and add the missing translations + RTL verification so they pass the aria/RTL static gates.",
+      "capabilities": ["frontend", "i18n"],
+      "contextRefs": ["project-control/STATUS.json", "app/src"],
+      "files": ["app/src"],
+      "acceptance": ["arabicVerified reaches 435/435 in a fresh registry build", "RTL static gate passes", "translated aria-labels present"],
+      "estimatedTokens": 300000,
+      "priority": 3
+    },
+    {
+      "id": "task_mobile_responsive",
+      "title": "Promote 'responsive' mobile screens to 'designed' where owed",
+      "description": "tracker-data.json marks several screens mobile:'responsive' with mobileDone:false (e.g. ApprovalInbox, CustomerApproval, DiagnosticReport). Bring each to the designed mobile treatment used by sibling screens.",
+      "capabilities": ["frontend"],
+      "contextRefs": ["project-control/tracker/tracker-data.json", "app/src/pages"],
+      "files": ["app/src/pages"],
+      "acceptance": ["targeted screens render the designed mobile layout", "brand + RTL + aria static gates pass", "no placeholder content"],
+      "estimatedTokens": 350000,
+      "priority": 3
+    },
+    {
+      "id": "task_defects_triage",
+      "title": "Fix the top 3 open defects from DEFECTS.json",
+      "description": "There are 11 tracked defects. Fix the 3 highest-severity ones. One task per fix is better long-term, but this seed task proves the reviewer catching a bad change.",
+      "capabilities": ["frontend", "backend", "tests"],
+      "contextRefs": ["project-control/DEFECTS.json"],
+      "files": [],
+      "acceptance": ["each fix has a regression test", "defect entries updated", "all static gates pass"],
+      "estimatedTokens": 450000,
+      "priority": 2
+    }
+  ]
+}
