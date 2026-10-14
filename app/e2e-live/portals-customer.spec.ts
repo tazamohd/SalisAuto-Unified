@@ -58,13 +58,16 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
    * something to review. */
   const customerToken = await apiToken(page, CUSTOMER)
   const me = await apiGet<{ customer: { id: string } }>(page, customerToken, '/portal/customer/profile')
+  const manager = await apiToken(page, 'manager@salisauto.sa')
   const owner = await apiToken(page, 'owner@salisauto.sa')
   /* S3-T3 (88548c350) enforces the lifecycle: a job card opens at check-in,
    * and its stage moves only through POST /jobs/:id/transition — setting
    * `stage`/`status` on create is a 422 now. Walk the machine to delivery,
    * which projects the board status to completed (STATUS_FOR_STAGE,
-   * routes/workshop.ts). */
-  const job = (await send(page, 'POST', owner, '/jobs', {
+   * routes/workshop.ts). Segregation of duties treats transitions touching
+   * `repair` as repair work, so the owner drives through QC and the manager
+   * performs the separate QC-to-delivery handover. */
+  const job = (await send(page, 'POST', manager, '/jobs', {
     customerId: me.customer.id,
     customerName: 'Ahmed Al-Rashid',
     vehicleLabel: 'Toyota Camry 2022',
@@ -78,7 +81,6 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
    * (owner, through qc); a second actor who never touched `repair` signs the
    * quality handover (manager, who holds the `jobcards:a` that step
    * requires). */
-  const manager = await apiToken(page, 'manager@salisauto.sa')
   for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
     await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
   }

@@ -1,5 +1,29 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Notification event titles (server/src/notify/events.ts), 2026-10 ──
+  // Stored once in English on the row; NotificationCenter renders t(title).
+  "Job ready for delivery": "أمر عمل جاهز للتسليم",
+  "Customer approved an estimate": "وافق العميل على عرض سعر",
+  "Invoice paid in full": "سُددت الفاتورة بالكامل",
+  "Part at or below its reorder point": "قطعة عند حد إعادة الطلب أو دونه",
+
+  // ── Privacy Policy v1.3: location, map tiles, ZATCA e-invoicing (2026-10) ──
+  // Clause text reaches t() by variable through LegalDocument.
+  "Finding a garage near you":
+    "البحث عن ورشة بالقرب منك",
+  "Find a Garage can list garages by distance from you. Your location is used only when you tap Near me, after your browser or phone asks your permission. If you decline, you can choose a city instead.":
+    "يمكن لصفحة البحث عن ورشة ترتيب الورش حسب بُعدها عنك. لا نستخدم موقعك إلا عندما تضغط «بالقرب مني»، وبعد أن يطلب متصفحك أو هاتفك إذنك. وإن رفضت، يمكنك اختيار مدينة بدلاً من ذلك.",
+  "Your position is sent to SALIS AUTO only to sort the list. It is not stored, it is left out of our request logs, and it is not shared with any garage.":
+    "يُرسل موقعك إلى SALIS AUTO لترتيب القائمة فقط. لا نحفظه، ولا يُسجَّل في سجلات الطلبات لدينا، ولا نشاركه مع أي ورشة.",
+  "The map on that page loads its images from OpenStreetMap’s tile servers. Those servers receive your IP address and the area the map shows, and handle them under the OpenStreetMap Foundation’s own privacy policy.":
+    "تُحمَّل صور الخريطة في تلك الصفحة من خوادم OpenStreetMap. تتلقى هذه الخوادم عنوان IP الخاص بك والمنطقة التي تعرضها الخريطة، وتعالجهما وفق سياسة الخصوصية الخاصة بمؤسسة OpenStreetMap.",
+  "Electronic invoices and ZATCA":
+    "الفواتير الإلكترونية وهيئة الزكاة والضريبة والجمارك",
+  "When a workshop issues a tax invoice through SALIS AUTO, the invoice is reported to, or cleared by, the Zakat, Tax and Customs Authority (ZATCA) through its Fatoora platform, as Saudi e-invoicing regulation requires.":
+    "عندما تُصدر ورشة فاتورة ضريبية عبر SALIS AUTO، تُبلَّغ الفاتورة إلى هيئة الزكاة والضريبة والجمارك أو تُعتمد منها عبر منصة «فاتورة»، وفق ما تتطلبه لائحة الفوترة الإلكترونية في المملكة.",
+  "The invoice carries what the regulation asks for: the workshop’s details, the items and amounts, and for a business buyer their name, VAT number and address. A simplified invoice to an individual may include the buyer’s name. ZATCA processes this data as a government authority under Saudi law.":
+    "تتضمن الفاتورة ما تطلبه اللائحة: بيانات الورشة، والبنود والمبالغ، وللمشتري من المنشآت اسمه ورقمه الضريبي وعنوانه. وقد تتضمن الفاتورة المبسطة للأفراد اسم المشتري. وتعالج الهيئة هذه البيانات بصفتها جهة حكومية وفق الأنظمة السعودية.",
+
   // ── Privacy Policy v1.2: push notifications and account deletion (2026-09) ──
   // Clause text reaches t() by variable through LegalDocument.
   "Deleting your account": "حذف حسابك",
@@ -710,6 +734,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Culture": "الثقافة",
   "Innovation": "الابتكار",
   "Join the team building the future of automotive workshop management": "انضم إلى الفريق الذي يبني مستقبل إدارة ورش السيارات",
+  "Work on production automotive technology shaping the Saudi market": "اعمل على تقنيات سيارات تعمل فعلياً في الإنتاج وتشكّل السوق السعودي",
+  "Your work directly improves how Saudi workshops operate every day": "عملك يحسّن مباشرةً طريقة عمل الورش السعودية كل يوم",
   "An audit row for every change": "سجل تدقيق لكل تغيير",
   "Arabic and English, right to left throughout": "العربية والإنجليزية، مع دعم كامل للكتابة من اليمين إلى اليسار",
   "Fourteen roles, twenty-eight permission modules": "أربعة عشر دوراً وثمانية وعشرون وحدة صلاحيات",
@@ -914,7 +940,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Passed First Time": "اجتاز من المرة الأولى",
   "QC outcomes across jobs, technicians and branches": "نتائج فحص الجودة عبر المهام والفنيين والفروع",
   "Recent Checks": "أحدث الفحوصات",
-  "Repair to sign-off": "من الإصلاح حتى الاعتماد",
   "Returned to Repair": "أُعيد للإصلاح",
   "Right first time": "صحيح من المرة الأولى",
   "Connect to a quantum computing service to submit optimisation jobs.": "اتصل بخدمة حوسبة كمومية لإرسال مهام التحسين.",

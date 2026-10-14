@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SALIS Fleet</title>
+<style>
+  :root {
+    --bg:#0e1116; --panel:#171c24; --panel2:#1e252f; --border:#2a333f;
+    --text:#e6edf3; --muted:#8b98a9; --accent:#4f9cf9; --good:#3fb950;
+    --warn:#d29922; --bad:#f85149; --chip:#263040;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg:#f6f8fa; --panel:#fff; --panel2:#f0f3f6; --border:#d8dee4;
+      --text:#1f2328; --muted:#636c76; --accent:#0969da; --good:#1a7f37;
+      --warn:#9a6700; --bad:#cf222e; --chip:#eaeef2;
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; letter-spacing:.3px; }
+  header .meta { color:var(--muted); font-size:12px; }
+  .wrap { padding:16px 20px; max-width:1200px; margin:0 auto; }
+  .grid { display:grid; gap:14px; }
+  .cols { grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+  .panel { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .panel h2 { font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin:0 0 10px; }
+  .kpis { display:flex; gap:10px; flex-wrap:wrap; }
+  .kpi { background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; min-width:92px; }
+  .kpi b { font-size:20px; display:block; }
+  .kpi span { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+  .lane { background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; }
+  .lane .hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .lane .hd b { font-size:14px; }
+  .chip { display:inline-block; background:var(--chip); border:1px solid var(--border); border-radius:999px; padding:1px 8px; font-size:11px; color:var(--muted); margin:1px; }
+  .task { font-size:12.5px; padding:4px 0; border-top:1px solid var(--border); display:flex; justify-content:space-between; gap:8px; }
+  .task:first-of-type { border-top:none; }
+  .bar { height:8px; border-radius:6px; background:var(--panel2); overflow:hidden; border:1px solid var(--border); }
+  .bar > i { display:block; height:100%; background:var(--good); }
+  .bar.warn > i { background:var(--warn); } .bar.bad > i { background:var(--bad); }
+  .budget { margin-bottom:10px; }
+  .budget .top { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:3px; }
+  .budget .sub { color:var(--muted); font-size:11px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); }
+  th { color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+  .st { font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--border); }
+  .st.backlog{color:var(--muted)} .st.ready{color:var(--accent)} .st.assigned,.st.in_progress{color:var(--warn)}
+  .st.needs_review,.st.in_review{color:var(--accent)} .st.changes_requested{color:var(--bad)}
+  .st.approved,.st.pushed,.st.done{color:var(--good)} .st.blocked,.st.needs_human{color:var(--bad)}
+  .q { background:var(--panel2); border:1px solid var(--bad); border-radius:8px; padding:8px 10px; margin-bottom:8px; }
+  .q .k { color:var(--bad); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+  .ev { font-size:12px; color:var(--muted); padding:3px 0; border-top:1px dashed var(--border); }
+  .ev:first-child{border-top:none}
+  .muted{color:var(--muted)} .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .empty{color:var(--muted); font-style:italic; font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚗 SALIS Fleet</h1>
+  <span class="meta">store: <b id="store"></b> · permissions: <b id="perm"></b> · generated <span id="gen"></span></span>
+</header>
+<div class="wrap">
+  <div class="panel" style="margin-bottom:14px">
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="grid cols">
+    <div class="panel"><h2>Device lanes</h2><div id="lanes"></div></div>
+    <div class="panel"><h2>Subscription budgets</h2><div id="budgets"></div></div>
+    <div class="panel"><h2>Human queue</h2><div id="queue"></div></div>
+  </div>
+  <div class="panel" style="margin-top:14px"><h2>Waiting to schedule</h2><div id="waiting"></div></div>
+  <div class="grid cols" style="margin-top:14px">
+    <div class="panel" style="grid-column:1/-1"><h2>Tasks</h2><div id="tasks"></div></div>
+  </div>
+  <div class="panel" style="margin-top:14px"><h2>Activity</h2><div id="events"></div></div>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s==null?'':s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+$('store').textContent = D.store; $('perm').textContent = D.permissions;
+$('gen').textContent = new Date(D.generatedAt).toLocaleString();
+
+$('kpis').innerHTML = Object.entries(D.counts).map(([k,v]) =>
+  `<div class="kpi"><b>${v}</b><span>${esc(k)}</span></div>`).join('') || '<span class="empty">no tasks yet</span>';
+
+$('lanes').innerHTML = D.lanes.map(l => `
+  <div class="lane"><div class="hd"><b>${esc(l.id)}</b><span class="muted">${l.active.length}/${l.maxConcurrent}</span></div>
+  <div>${l.agents.map(a=>`<span class="chip">${esc(a)}</span>`).join('')}${l.reviewers.map(r=>`<span class="chip">👁 ${esc(r)}</span>`).join('')}</div>
+  ${l.active.map(t=>`<div class="task"><span>${esc(t.id)} · ${esc(t.title)}</span><span class="st ${t.status}">${esc(t.agent)}</span></div>`).join('') || '<div class="empty" style="margin-top:6px">idle</div>'}
+  </div>`).join('');
+
+$('budgets').innerHTML = D.budgets.map(b => {
+  const cls = b.pct>=90?'bad':b.pct>=70?'warn':'';
+  const blocked = b.blockedUntil && new Date(b.blockedUntil)>new Date();
+  return `<div class="budget"><div class="top"><span>${esc(b.label)} ${b.kind==='reviewer'?'👁':''}</span><span>${b.pct}%</span></div>
+  <div class="bar ${cls}"><i style="width:${Math.min(100,b.pct)}%"></i></div>
+  <div class="sub">${b.tokens.toLocaleString()}/${b.tokenBudget.toLocaleString()} tok · req ${b.requests}/${b.requestBudget} · ${blocked?('<span style="color:var(--bad)">blocked until '+new Date(b.blockedUntil).toLocaleTimeString()+'</span>'):('resets '+new Date(b.resetsAt).toLocaleTimeString())}</div></div>`;
+}).join('');
+
+$('queue').innerHTML = D.humanQueue.length ? D.humanQueue.map(q => `
+  <div class="q"><div class="k">${esc(q.kind)} · ${esc(q.taskId||'-')} · ${esc(q.agent||'')}</div>
+  <div>${esc(q.text)}</div><div class="muted mono" style="margin-top:4px">fleet answer ${esc(q.id)} "..."</div></div>`).join('')
+  : '<div class="empty">nothing waiting on a human 🎉</div>';
+
+$('waiting').innerHTML = D.waiting.length ? `<table><tr><th>task</th><th>pri</th><th>why not running</th></tr>${
+  D.waiting.map(w=>`<tr><td>${esc(w.id)} · ${esc(w.title)}</td><td>${w.priority}</td><td class="muted">${esc(w.reason)}</td></tr>`).join('')}</table>`
+  : '<div class="empty">queue clear</div>';
+
+$('tasks').innerHTML = D.tasks.length ? `<table><tr><th>id</th><th>title</th><th>sprint</th><th>status</th><th>device</th><th>agent</th><th>reviewer</th><th>PR</th></tr>${
+  D.tasks.map(t=>`<tr><td class="mono">${esc(t.id)}</td><td>${esc(t.title)}</td><td class="muted">${esc(t.sprint||'')}</td>
+  <td><span class="st ${t.status}">${esc(t.status)}</span></td><td>${esc(t.device||'')}</td><td>${esc(t.agent||'')}</td>
+  <td>${esc(t.reviewer||'')}</td><td>${t.pr?`<a href="${esc(t.pr)}">PR</a>`:''}</td></tr>`).join('')}</table>`
+  : '<div class="empty">no tasks</div>';
+
+$('events').innerHTML = D.events.map(e=>`<div class="ev">${new Date(e.at).toLocaleTimeString()} · <b>${esc(e.kind)}</b> ${esc(e.taskId||'')} ${esc(e.agent||e.by||'')} ${esc(e.summary||e.reason||'')}</div>`).join('') || '<div class="empty">no activity</div>';
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+# Quarterly restore drill at production-like size (Batch 13 V14).
+#
+# The per-push "Backup and restore drill" job in ci.yml proves the procedure on
+# the seed database, which restores in seconds and says nothing about how long
+# a real restore takes. This one grows a dedicated *_drill_scale database to the
+# RC3 sizing (scale-drill-dataset.ts: 50k customers, 150k invoices, 1.5M audit
+# rows, ~1.6 GB), drills it, and keeps the record — dump, restore and verify
+# timings with the size drilled — as an artifact, so RTO is measured every
+# quarter instead of assumed. ON_CALL.md §9 points here.
+#
+# What it is not: a drill of the production backup. That needs production
+# credentials, which never reach this repository's CI; it stays an owner [H]
+# action, recorded in project-control/BACKUP_RESTORE_DRILL.json when run.
+name: Quarterly restore drill
+
+on:
+  schedule:
+    # 03:17 UTC on the first day of January, April, July and October.
+    - cron: '17 3 1 1,4,7,10 *'
+  workflow_dispatch:
+
+jobs:
+  scaled-drill:
+    name: Scaled backup and restore drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: salis
+          POSTGRES_PASSWORD: salis
+          POSTGRES_DB: salis_drill_scale
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U salis"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_ADMIN_URL: postgresql://salis:salis@localhost:5432/salis_drill_scale
+      DATABASE_URL: postgresql://salis_app:salis_app@localhost:5432/salis_drill_scale
+      DRILL_SCALE_URL: postgresql://salis:salis@localhost:5432/salis_drill_scale
+      JWT_SECRET: ci-drill-secret
+      PG_BIN: /usr/lib/postgresql/16/bin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            packages/contract/package-lock.json
+            server/package-lock.json
+
+      - run: npm ci
+        working-directory: packages/contract
+
+      - run: npm ci
+        working-directory: server
+
+      - name: PostgreSQL 16 client
+        run: |
+          [ -x "$PG_BIN/pg_dump" ] || { sudo apt-get update && sudo apt-get install -y postgresql-client-16; }
+          "$PG_BIN/pg_dump" --version
+
+      - name: Migrate and seed
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: |
+          npx tsx scripts/migrate.ts
+          npx tsx scripts/seed.ts
+
+      - name: Grow to production-like size
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/scale-drill-dataset.ts
+
+      - name: Drill
+        working-directory: server
+        run: npx tsx scripts/backup-restore-drill.ts --out "$RUNNER_TEMP/BACKUP_RESTORE_DRILL.scaled.json"
+
+      - name: Upload the drill record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scaled-restore-drill
+          path: ${{ runner.temp }}/BACKUP_RESTORE_DRILL.scaled.json
+          retention-days: 400
+          if-no-files-found: warn

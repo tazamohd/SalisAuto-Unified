@@ -1,0 +1,121 @@
+{
+  "sprint": "S3-product-decisions",
+  "_comment": "Resolve the open product decisions flagged in DOCUMENTATION_FINDINGS + requirements gaps. Run: node tools/orchestrator/bin/salis-fleet.mjs plan tools/orchestrator/sprints/sprint-3-decisions.json",
+  "tasks": [
+    {
+      "id": "T-PAYROLL-POST",
+      "title": "Add a route to complete/post a payroll run to the GL",
+      "description": "DF-001 remaining: payroll posting still absent. Add the route + accounting posting that writes payroll to the general ledger, following existing posting patterns and guards.",
+      "capabilities": [
+        "backend",
+        "db"
+      ],
+      "preferredAgent": "minimax",
+      "contextRefs": [
+        "project-control/DOCUMENTATION_FINDINGS.json"
+      ],
+      "files": [
+        "server/src/routes/payroll.ts",
+        "server/src/accounting"
+      ],
+      "acceptance": [
+        "a payroll run can be posted to the GL",
+        "balanced journal entries created",
+        "guarded + tested"
+      ],
+      "estimatedTokens": 350000,
+      "priority": 3
+    },
+    {
+      "id": "T-CUSTAPPROVAL-WIRE",
+      "title": "Wire CustomerApproval to estimate->invoice + verify-approval-otp",
+      "description": "DF-007 remaining: wire the CustomerApproval screen to the estimate->invoice flow and the verify-approval-otp endpoint so customer approvals are real end to end.",
+      "capabilities": [
+        "frontend"
+      ],
+      "preferredAgent": "glm",
+      "contextRefs": [
+        "project-control/DOCUMENTATION_FINDINGS.json"
+      ],
+      "files": [
+        "app/src"
+      ],
+      "acceptance": [
+        "approval calls the real endpoints",
+        "OTP bound to the estimate/purpose",
+        "gates pass"
+      ],
+      "estimatedTokens": 150000,
+      "priority": 3
+    },
+    {
+      "id": "T-PR14-STATEMACHINES",
+      "title": "Declare legal transitions for 26 state-set-only machines",
+      "description": "BL-GAP-PR14: 26 of 73 state machines declare only a state set with no legal transitions. Add the transition rules in the contract so STATE_MACHINE_REGISTRY reflects legal moves.",
+      "capabilities": [
+        "backend",
+        "refactor"
+      ],
+      "preferredAgent": "glm",
+      "contextRefs": [
+        "project-control/STATE_MACHINE_REGISTRY.json"
+      ],
+      "files": [
+        "packages/contract",
+        "project-control/STATE_MACHINE_REGISTRY.json"
+      ],
+      "acceptance": [
+        "the 26 machines declare legal transitions",
+        "registry rebuild shows transitions",
+        "contract typechecks"
+      ],
+      "estimatedTokens": 350000,
+      "priority": 3
+    },
+    {
+      "id": "T-APPROVAL-PAYROLL",
+      "title": "Model payroll runs in the approval inbox (or pin as absent)",
+      "description": "DF-005 remaining: decide whether payroll runs appear in the approval inbox; implement or record the decision explicitly.",
+      "capabilities": [
+        "backend"
+      ],
+      "preferredAgent": "minimax",
+      "contextRefs": [
+        "project-control/DOCUMENTATION_FINDINGS.json"
+      ],
+      "files": [
+        "server/src/routes/approvals.ts",
+        "server/src/routes/payroll.ts"
+      ],
+      "acceptance": [
+        "decision implemented or documented in the finding",
+        "no dangling approval type"
+      ],
+      "estimatedTokens": 150000,
+      "priority": 4
+    },
+    {
+      "id": "T-INVOICE-NOJC",
+      "title": "Decide the invoice-without-job-card rule (parts-only/fee sales)",
+      "description": "DF-002 remaining: define whether an invoice can exist with no job card (e.g. parts-only or fee sales). Implement the rule + guard, or record the deliberate decision.",
+      "capabilities": [
+        "backend",
+        "refactor"
+      ],
+      "preferredAgent": "glm",
+      "contextRefs": [
+        "project-control/DOCUMENTATION_FINDINGS.json"
+      ],
+      "files": [
+        "server/src/routes/invoices.ts",
+        "packages/contract"
+      ],
+      "acceptance": [
+        "rule implemented + guarded, or decision recorded",
+        "tests cover the chosen path"
+      ],
+      "estimatedTokens": 150000,
+      "priority": 4
+    }
+  ]
+}
