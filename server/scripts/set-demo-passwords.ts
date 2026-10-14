@@ -57,7 +57,7 @@ async function main(): Promise<void> {
      * `POST /auth/register`, which does enforce the policy. Both facts are
      * true at once, so both are said. */
     process.stderr.write(
-      `set-demo-passwords: warning — "${password}" fails this app's own password policy ` +
+      `set-demo-passwords: warning — the chosen password fails this app's own password policy ` +
         `(${failure.message}). Setting it anyway; a real account could never register with it.
 
 `,

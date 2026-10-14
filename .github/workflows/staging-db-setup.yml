@@ -6,7 +6,9 @@
 # connections from the internet. The recipe is exactly the CI live-e2e lane's:
 # `scripts/migrate.ts` runs as the owner role and creates/grants `salis_app`
 # from DATABASE_URL's credentials; seed and set-demo-passwords run with
-# NODE_ENV=test (both refuse production by design).
+# NODE_ENV=test (both refuse production by design). Optional secret
+# STAGING_DEMO_PASSWORD sets the seeded accounts' password; without it they
+# have none (the public DEMO_PASSWORD is never applied to this database).
 #
 # Idempotence and safety: migrations are journal-driven, so a re-run applies
 # only what is missing. Seeding is NOT idempotent (fixed ids), so it is gated
@@ -82,18 +84,33 @@ jobs:
 
       # seed.ts is not idempotent (fixed ids), so it only runs into an empty
       # database. A seeded or in-use staging database is left exactly as it is.
+      # Passwords: the committed DEMO_PASSWORD ships in the public frontend
+      # bundle, and this database is reachable from the internet, so it is
+      # NEVER used here. Seeded accounts get a password only from the repository
+      # secret STAGING_DEMO_PASSWORD (set-demo-passwords.ts takes it as argv[2]
+      # and never prints it; GitHub also masks it). Without the secret the
+      # seeded accounts keep no password hash — nobody can sign in as them,
+      # which is the honest default. A re-run with the secret set rotates the
+      # demo accounts' passwords to it (and only those accounts).
       - name: Seed (only when the database is empty)
         working-directory: server
         env:
           NODE_ENV: test
+          STAGING_DEMO_PASSWORD: ${{ secrets.STAGING_DEMO_PASSWORD }}
         run: |
           orgs=$(psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -tAc "select count(*) from organizations")
           echo "organizations present: $orgs"
           if [ "$orgs" = "0" ]; then
             npx tsx scripts/seed.ts
-            npx tsx scripts/set-demo-passwords.ts
           else
             echo "Database already holds data; seed skipped (MVP-03 rule: never reset)."
+          fi
+          if [ -n "$STAGING_DEMO_PASSWORD" ]; then
+            npx tsx scripts/set-demo-passwords.ts "$STAGING_DEMO_PASSWORD"
+          else
+            echo "STAGING_DEMO_PASSWORD secret not set: demo-account passwords NOT set."
+            echo "Seeded accounts have no usable password (login returns 401). The public"
+            echo "DEMO_PASSWORD is deliberately never applied to this internet-facing database."
           fi
 
       # Every table carrying org_id must have row-level security ACTIVE and
@@ -147,6 +164,14 @@ jobs:
           select set_config('app.org_id', :'org', true),
                  set_config('app.scope', 'tenant', true);
           select 'with tenant context: ' || count(*) || ' customers readable' from customers;
+          -- A policy that denies everything must not pass: the organization
+          -- exists (checked above), so its customers must be readable.
+          do $$
+          begin
+            if (select count(*) from customers) = 0 then
+              raise exception 'no customers readable under tenant context — RLS denies everything, or the database holds no customers to prove the read path with';
+            end if;
+          end $$;
           commit;
           select 'without tenant context: ' || count(*) || ' customers readable' from customers;
           do $$
