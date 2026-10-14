@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 898,
-    "endpointsTotal": 898
+    "endpointsMapped": 897,
+    "endpointsTotal": 897
   },
   "capabilities": [
     {
@@ -67,7 +67,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 158,
+      "endpointCount": 157,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -146,7 +146,6 @@
         "API-ESTIMATES-GETID",
         "API-PATCH-ESTIMATES-ID",
         "API-POST-ESTIMATES-ID-APPROVE",
-        "API-GET-ESTIMATES-ID-HISTORY",
         "API-POST-ESTIMATES-ID-ISSUE-APPROVAL-LINK",
         "API-GET-ESTIMATES-ID-LINES",
         "API-POST-ESTIMATES-ID-LINES-LINEID-DECLINE",
@@ -184,7 +183,6 @@
         "API-JOBS-PATCHID",
         "API-POST-JOBS-ID-ASSIGN",
         "API-GET-JOBS-ID-HEALTH-CHECK-REPORT",
-        "API-GET-JOBS-ID-HISTORY",
         "API-POST-JOBS-ID-TRANSITION",
         "API-JOBS-POSTBULK-DELETE",
         "API-JOBS-POSTBULK-UPDATE",
@@ -226,7 +224,8 @@
         "API-TOWTRUCKS-POSTBULK-DELETE",
         "API-TOWTRUCKS-POSTBULK-UPDATE",
         "API-TOWTRUCKS-GETEXPORT",
-        "API-GET-VIDEO-ESTIMATES"
+        "API-GET-VIDEO-ESTIMATES",
+        "API-GET-WORKSHOP-QC-SUMMARY"
       ],
       "screenCount": 46,
       "screens": [
@@ -277,7 +276,7 @@
         "F-104",
         "F-207"
       ],
-      "dataBackedScreens": 44,
+      "dataBackedScreens": 45,
       "entities": [
         "appointments",
         "cannedJobs",

@@ -1,0 +1,25 @@
+SALIS AUTO · سلس أوتو
+
+
+{{section_label}}
+{{headline}}
+
+{{lead_paragraph}}
+
+{{cta_label}}: {{cta_url}}
+
+الشاشات المعروضة من المنتج الحقيقي على بيانات تجريبية. سلس أوتو في مرحلة ما قبل الإطلاق: مبني ومُختبَر، ولم يُشغَّل إنتاجيًا بعد.
+
+— {{section_1_title}}
+{{section_1_text}}
+
+— {{section_2_title}}
+{{section_2_text}}
+
+{{tip_title}}: {{tip_text}}
+
+—
+{{postal_address}}
+{{consent_reason}}
+إلغاء الاشتراك: {{unsubscribe_url}}
+إدارة التفضيلات: {{preferences_url}}

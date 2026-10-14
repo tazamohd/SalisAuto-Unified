@@ -7,13 +7,14 @@
        - project-control/FINDINGS.json
        - project-control/RELEASE_GATES.json
        - project-control/DEPENDENCIES.json
+       - project-control/tracker/SPRINTS.json
        - project-control/OWNERSHIP.json
        - project-control/STATUS.json
 -->
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Sources as of:** 2026-10-14
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -23,16 +24,16 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | --- | --- | --- |
 | Registered capabilities | 435 | `STATUS.json` |
 | Rendering | 435 of 435 | `STATUS.json` |
-| Wired to the API | 302 of 435 | `STATUS.json` |
+| Wired to the API | 303 of 435 | `STATUS.json` |
 | Reading design fixtures | 0 of 435 | `STATUS.json` |
-| Product screens still to connect | 4 of 435 | `MASTER_REGISTRY.json` |
-| Screens with no backend collection (BLK-013) | 4 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
+| Product screens still to connect | 3 of 435 | `MASTER_REGISTRY.json` |
+| Screens with no backend collection (BLK-013) | 3 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
 | End-to-end covered | 435 of 435 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 407 of 435 | `STATUS.json` |
 | Tablet verified | 435 of 435 | `STATUS.json` |
-| API endpoints | 898 | the route files |
-| Test cases | 5116 | the spec files |
+| API endpoints | 897 | the route files |
+| Test cases | 5533 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
@@ -40,23 +41,22 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## The one number that matters most
 
-**4 of 435 product screens are still not connected to the API** (4 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**3 of 435 product screens are still not connected to the API** (3 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
-| BLK-013 | HIGH | 4 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
+| BLK-013 | HIGH | 3 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
 
 ## BLK-013 — per-screen inventory
 
-**4 product screens** still have no backend collection. Inventory source: `project-control/MASTER_REGISTRY.json flags:NO_BACKEND`. The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.
+**3 product screens** still have no backend collection. Inventory source: `project-control/MASTER_REGISTRY.json flags:NO_BACKEND`. The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.
 
 | Screen ID | Name | Route | Surface | Module | Domain | Purpose |
 | --- | --- | --- | --- | --- | --- | --- |
 | F-202 | Emerging-Technologies | `/emerging-technologies` | app | ai | featuremap | — |
 | F-203 | NextGen-Technologies | `/next-gen-technologies` | app | ai | featuremap | — |
-| F-045 | Quality-Control | `/quality-control` | app | jobcards | featuremap | Final inspection process before vehicle delivery. |
 | D-WorkflowBuilder | WorkflowBuilder | `/workflow-builder` | app | aiadmin | ai | Visual workflow designer |
 
 ## Open risks
@@ -85,10 +85,10 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | RB-06 — No financial calculation corruption | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 33 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/estimate-money.test.ts, tests/finance-reports.tes |
 | RB-07 — No inventory corruption | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement. |
 | RB-08 — No authentication bypass | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 54 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/secu |
-| RB-09 — No critical security vulnerability | pass | `npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 5 high, 8 moderate, 0 low; server: 0 critical, 0 high, 6 moderate, 0 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critica |
-| RB-10 — No exposed secret (three chat-exposed PATs rotated) | pass | built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5605 files, 79.6 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, goog |
+| RB-09 — No critical security vulnerability | pass | `npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 5 high, 7 moderate, 0 low; server: 0 critical, 0 high, 4 moderate, 0 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critica |
+| RB-10 — No exposed secret (three chat-exposed PATs rotated) | pass | built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5470 files, 74.6 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, goog |
 | RB-11 — No major data loss path | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole |
-| RB-12 — Backup restore drill passed | pass | Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-10-05T14:25:47.447Z (0 days ago) against salis@localhost:5445/salis_drill_scale, 221 tables row counts equal, FORCE RLS on every tenant table, app role sal |
+| RB-12 — Backup restore drill passed | pass | Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-10-05T14:25:47.447Z (8 days ago) against salis@localhost:5445/salis_drill_scale, 221 tables row counts equal, FORCE RLS on every tenant table, app role sal |
 | RB-13 — No broken critical mobile workflow | pass | All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control/GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phon |
 | RB-14 — Invoice and payment workflows intact | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.t |
 
@@ -96,4 +96,30 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## Delivery waves
 
-_No wave plan recorded._
+| Wave | Name | Requires | Exit criterion |
+| --- | --- | --- | --- |
+| W0 | Reconnaissance | — | Registry, gap report, dependency graph, ownership and risk register exist and regenerate cleanly. |
+| W1 | Foundation | W0 | Primitives, server + schema + RLS, auth and authz, test harness — all stable and merged. |
+| W2 | Product | W1 | Every domain capability implemented against real endpoints. |
+| W3 | Hardening | W2 partial | Sweeps current with W2 — starts as soon as any capability is reviewable, not after the last one. |
+| W4 | Integration | W2, W3 | Full regression green; no regression carried forward. |
+| W5 | Certification | W4 | Every gate passes; certification report generated from the registry. |
+
+## Sprint plan
+
+| Sprint | Window | Focus | Groups | Tasks | Exit |
+| --- | --- | --- | --- | --- | --- |
+| S0 — Release evidence infrastructure | week 1 | Make the 10 uncheckable release gates decidable. Nothing else in the plan can claim progress against a gate with no artefact. | A, D | 4 | RELEASE_GATES.json shows 0 UNCHECKABLE after a full CI run; defect tracker exists; strict-ratchet baselines recorded. |
+| S1 — Backend fill I — finance and workshop-adjacent cluster | weeks 2-3 | First ~40 of the 115 BLK-013 capabilities. Backend is serial: B owns the shared registry/schema path; C prepares screens against contract schemas only; D writes tests as collections land. | B, C, D | 4 | Cluster capabilities DATA_BACKED; server suite green; no new registry flags. |
+| S2 — Backend fill II — fleet, insurance, loans, HR cluster | weeks 4-5 | Next ~40 capabilities: fleet, insurance, loans, HR. Greenfield schema slices; C continues screen preparation in parallel. | B, C, D | 4 | Cluster capabilities DATA_BACKED; RBAC lab green on new modules. |
+| S3 — Backend fill III — remaining capabilities and channel reads | weeks 6-7 | Final ~35 capabilities plus call-center, kiosk and portal reads. Closes BLK-013, the only open release blocker. | A, B, C, D | 4 | BLOCKERS.json open: 0 (PR-13 met); noBackend: 0 in STATUS.json. |
+| S4 — Frontend wiring sweep and state completion | weeks 8-9 | Wire the newly backed capabilities to live endpoints (the R-10 mock-to-API swap, with before/after behaviour diffs), complete loading/error/empty states, promote the 7 capabilities one rung below PRODUCTION_READY. | B, C, D | 5 | noBackend: 0 wired; loading 435/435, error 435/435, empty 435/435; no behaviour regressions found by D. |
+| S5 — Test and Arabic closeout | weeks 10-11 | Two parallel tracks: endpoint test coverage to full (PR-12) and Arabic certification to full (PR-10). | C, D | 2 | PR-12 and PR-10 both met with registry evidence. |
+| S6 — Lifecycles and business rules | week 12 | Declare the legal transitions of every money/stock lifecycle (PR-14) and bind them to the executable business rules. | B, C, D | 3 | PR-14 met: 29 of 29 lifecycles with declared transitions; integrity suite all-green. |
+| S7 — Hardening — performance, accessibility, security, strict gates | week 13 | Flip the ratchets to zero-gates and close performance, accessibility and security findings. | A, C, D | 3 | npm run gates green at --strict; no serious/critical axe findings; security suite green. |
+| S8 — Release operations — staging, drill, adapters | week 14 | Provision staging and run the backup/restore drill against real infrastructure. External dependencies are user-provisioned; the code ships complete at EXTERNAL_DEPENDENCY regardless. | A, B, C, D | 4 | Staging deployed; restore drill passed (RB-12); adapters finalised. |
+| S9 — Certification — production ready | week 15 | Close the last readiness criterion (PR-15 requirements baseline), run the final sweep, generate the certification report. | A, B, C, D | 5 | PRODUCTION READY: 15 of 15 readiness criteria; 22 certification categories >= 9.5; report generated. |
+| S10 — Store release and live integrations | weeks 16-17 | Ship the mobile apps to the stores and move integrations to live as the user provisions credentials. | A, B, C, D | 4 | Submissions lodged; integrations live or explicitly EXTERNAL_DEPENDENCY with the user's provisioning status recorded. |
+| S11 — Consolidation — completely done | weeks 18-19 | Repository disposition and the final convergence: every capability at the PRODUCTION_READY rung or an explicit external dependency. | A, B, C, D | 4 | COMPLETELY DONE: consolidation decided, parity confirmed, STATUS ladder converged, final evidence archived. |
+
+Task status: 3 done, 0 in progress, 43 pending of 46. The canonical state is `project-control/tracker/SPRINTS.json`; the sprint policy is [the sprint plan](SPRINT_PLAN.md). Session groups A–D own the work; their agent membership is in `project-control/OWNERSHIP.json`.

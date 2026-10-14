@@ -1,0 +1,105 @@
+{
+  "_notice": "FICTIONAL SAMPLE DATA. Every value below is a placeholder for layout testing. Replace with verified business information before any document is issued, printed or published. See data/README.md.",
+  "brand": {
+    "product_name_en": "SALIS AUTO",
+    "product_name_ar": "سلس أوتو",
+    "parent_company_en": "SALISCO",
+    "parent_company_ar": "ساليسكو",
+    "tagline_en": "Workshop management, built for Saudi workshops.",
+    "tagline_ar": "إدارة ورش السيارات، مصمَّمة للورش السعودية."
+  },
+  "legal": {
+    "legal_name_en": "SAMPLE LEGAL NAME — SALISCO Company (replace)",
+    "legal_name_ar": "اسم نظامي تجريبي — شركة ساليسكو (يُستبدل)",
+    "cr_number": "SAMPLE-CR-0000",
+    "vat_number": "SAMPLE-VAT-0000",
+    "cr_label_en": "CR No.",
+    "cr_label_ar": "رقم السجل التجاري",
+    "vat_label_en": "VAT No.",
+    "vat_label_ar": "الرقم الضريبي"
+  },
+  "contact": {
+    "address_en": "SAMPLE ADDRESS — Building 0000, Sample Street, Sample District, Riyadh 00000, Saudi Arabia",
+    "address_ar": "عنوان تجريبي — مبنى ٠٠٠٠، شارع المثال، حي المثال، الرياض ٠٠٠٠٠، المملكة العربية السعودية",
+    "address_short_en": "Sample District, Riyadh",
+    "address_short_ar": "حي المثال، الرياض",
+    "national_address": "SAMPLE-NA-0000",
+    "phone": "+966 00 000 0000",
+    "whatsapp": "+966 00 000 0001",
+    "email": "info@example.com",
+    "sales_email": "sales@example.com",
+    "website": "www.example.com",
+    "social_handle": "@example"
+  },
+  "bank": {
+    "bank_name_en": "SAMPLE BANK (replace)",
+    "bank_name_ar": "بنك تجريبي (يُستبدل)",
+    "iban": "SAMPLE-IBAN-0000",
+    "account_name_en": "SAMPLE ACCOUNT NAME"
+  },
+  "services": [
+    {"code": "SVC-01", "name_en": "Periodic maintenance", "name_ar": "الصيانة الدورية", "desc_en": "Oil and filter change, fluid top-up and a multi-point check.", "desc_ar": "تغيير الزيت والفلتر، وتعبئة السوائل، وفحص متعدد النقاط."},
+    {"code": "SVC-02", "name_en": "Computer diagnostics", "name_ar": "الفحص بالكمبيوتر", "desc_en": "Fault-code reading with a written findings report.", "desc_ar": "قراءة رموز الأعطال مع تقرير مكتوب بالنتائج."},
+    {"code": "SVC-03", "name_en": "Brakes and suspension", "name_ar": "الفرامل والتعليق", "desc_en": "Inspection, pad and disc replacement, alignment check.", "desc_ar": "فحص واستبدال الفحمات والأقراص، وفحص الميزان."},
+    {"code": "SVC-04", "name_en": "Air-conditioning service", "name_ar": "صيانة المكيّف", "desc_en": "Pressure test, leak check and refrigerant recharge.", "desc_ar": "اختبار الضغط، وكشف التسريب، وتعبئة غاز التبريد."}
+  ],
+  "appointment": {
+    "reference": "APT-SAMPLE-0001",
+    "date_en": "Sunday 15 November 2026",
+    "date_ar": "الأحد ١٥ نوفمبر ٢٠٢٦",
+    "time": "09:30",
+    "service_en": "Periodic maintenance",
+    "service_ar": "الصيانة الدورية",
+    "vehicle_en": "Sample vehicle — Toyota Camry 2022",
+    "vehicle_ar": "مركبة تجريبية — تويوتا كامري ٢٠٢٢",
+    "plate": "SAMPLE 0000",
+    "reminder_note_en": "Please arrive 10 minutes early and bring the vehicle registration.",
+    "reminder_note_ar": "يرجى الحضور قبل الموعد بعشر دقائق وإحضار استمارة المركبة."
+  },
+  "numbering": {
+    "invoice": "INV-SAMPLE-0001",
+    "quotation": "QUO-SAMPLE-0001",
+    "job_card": "JC-SAMPLE-0001",
+    "inspection": "INS-SAMPLE-0001",
+    "handover": "HO-SAMPLE-0001",
+    "warranty": "WAR-SAMPLE-0001",
+    "receipt": "RCP-SAMPLE-0001",
+    "voucher": "GV-SAMPLE-0001",
+    "loyalty": "LOY-SAMPLE-0001",
+    "format_note": "PREFIX-YEAR-SEQUENCE is suggested for live use (e.g. INV-2026-000123). Confirm the numbering policy with your accountant."
+  },
+  "currency": {"code": "SAR", "label_en": "SAR", "label_ar": "ر.س", "vat_rate": 0.15, "vat_rate_note": "15% is the standard Saudi VAT rate at the time of writing; confirm before issue."},
+  "warranty_sample_terms": {
+    "duration_en": "SAMPLE TERM: 6 months or 10,000 km, whichever comes first",
+    "duration_ar": "شرط تجريبي: ٦ أشهر أو ١٠٬٠٠٠ كم أيهما أسبق",
+    "scope_en": ["SAMPLE: Workmanship on the services listed on the invoice.", "SAMPLE: Parts supplied and fitted by the workshop, per the manufacturer's warranty."],
+    "scope_ar": ["عيّنة: جودة التنفيذ للخدمات المذكورة في الفاتورة.", "عيّنة: القطع التي وفّرتها الورشة وركّبتها، وفق ضمان الشركة المصنّعة."],
+    "exclusions_en": ["SAMPLE: Normal wear items (wiper blades, bulbs).", "SAMPLE: Damage from accidents, misuse or third-party repairs.", "SAMPLE: Customer-supplied parts."],
+    "exclusions_ar": ["عيّنة: القطع المستهلكة بالاستخدام العادي (المساحات، اللمبات).", "عيّنة: الأضرار الناتجة عن الحوادث أو سوء الاستخدام أو إصلاح طرف آخر.", "عيّنة: القطع المورّدة من العميل."],
+    "legal_note_en": "Sample terms only. Have warranty terms reviewed by a qualified legal adviser before use.",
+    "legal_note_ar": "شروط تجريبية فقط. يجب مراجعة شروط الضمان من مستشار قانوني مؤهل قبل الاستخدام."
+  },
+  "loyalty_sample": {
+    "programme_en": "SAMPLE loyalty card — no programme is live",
+    "programme_ar": "بطاقة ولاء تجريبية — لا يوجد برنامج مُفعَّل",
+    "benefit_en": "SAMPLE: Every 5th oil change — labour at no charge",
+    "benefit_ar": "عيّنة: كل تغيير زيت خامس — أجرة العمل مجانًا",
+    "stamps": 5,
+    "terms_en": "Sample terms. Replace with approved programme rules before printing.",
+    "terms_ar": "شروط تجريبية. تُستبدل بقواعد البرنامج المعتمدة قبل الطباعة."
+  },
+  "voucher_sample": {
+    "amount": "200",
+    "expiry_en": "SAMPLE expiry: 31 Dec 2026",
+    "expiry_ar": "انتهاء تجريبي: ٣١ ديسمبر ٢٠٢٦",
+    "terms_en": "SAMPLE TERMS: Single use. Not exchangeable for cash. Valid at the issuing branch only.",
+    "terms_ar": "شروط تجريبية: استخدام واحد. لا يُستبدل نقدًا. صالح في الفرع المُصدِر فقط."
+  },
+  "event_sample": {
+    "name_en": "SAMPLE EVENT — Automotive Aftermarket Expo",
+    "name_ar": "فعالية تجريبية — معرض ما بعد البيع للسيارات",
+    "dates_en": "SAMPLE DATES",
+    "dates_ar": "تواريخ تجريبية",
+    "booth": "Booth SAMPLE-00"
+  }
+}

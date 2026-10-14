@@ -6,6 +6,7 @@ import {
   type ChecklistSummary,
   type LoanerSummary,
   type QcResults,
+  type QcSummary,
   type ServiceTemplateSummary,
   type StorageSummary,
   type TyreSummary,
@@ -31,6 +32,7 @@ function live<T>(key: string, read: (api: NonNullable<typeof opsApi>) => Promise
 
 export const useBayBoard = () => useQuery<BayBoard, RepositoryError>(live('bay-board', (api) => api.bayBoard()))
 export const useQcResults = () => useQuery<QcResults, RepositoryError>(live('qc-results', (api) => api.qcResults()))
+export const useQcSummary = () => useQuery<QcSummary, RepositoryError>(live('qc-summary', (api) => api.qcSummary()))
 export const useChecklistSummary = () =>
   useQuery<ChecklistSummary, RepositoryError>(live('checklist-summary', (api) => api.checklistSummary()))
 export const useWalkaroundSummary = () =>

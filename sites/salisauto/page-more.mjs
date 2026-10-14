@@ -64,8 +64,8 @@ export const rolesPage = fieldHero({
       rolesTable + `<p class="note">${t('Amounts exclude VAT and are the defaults the product ships with. A request above a role’s ceiling is escalated to the next role that carries one, and the escalation is on the audit trail like any other change.', 'المبالغ لا تشمل الضريبة وهي الإعدادات الافتراضية التي يأتي بها المنتج. والطلب فوق سقف الدور يُصعَّد إلى الدور التالي الذي يحمل سقفاً، ويُسجَّل التصعيد في سجل التدقيق كأي تغيير آخر.')}</p>`) },
     { label: ['What an action means', 'ما معنى الإجراء'], panel: tpOne(
       'Five actions, and a permission is a pair of module and action.', 'خمسة إجراءات، والصلاحية زوج من وحدة وإجراء.',
-      'A role does not simply “have accounting”. It has view on accounting, or view and edit, or view, edit and approve. That is why the matrix is twenty-eight modules wide rather than a list of job titles.',
-      'الدور لا «يملك المحاسبة» ببساطة. بل يملك العرض على المحاسبة، أو العرض والتعديل، أو العرض والتعديل والاعتماد. ولهذا كانت المصفوفة بعرض ثمانٍ وعشرين وحدة لا قائمة مسميات وظيفية.',
+      'A role does not simply “have accounting”. It has view on accounting, or view and edit, or view, edit and approve. That is why the matrix is thirty-four modules wide rather than a list of job titles.',
+      'الدور لا «يملك المحاسبة» ببساطة. بل يملك العرض على المحاسبة، أو العرض والتعديل، أو العرض والتعديل والاعتماد. ولهذا كانت المصفوفة بعرض أربع وثلاثين وحدة لا قائمة مسميات وظيفية.',
       facts([
         ['View: the role can open the screen and read the rows in its scope.', 'عرض: يستطيع الدور فتح الشاشة وقراءة الصفوف في نطاقه.'],
         ['Create: it can add a new record, which writes its audit row like any change.', 'إنشاء: يستطيع إضافة سجل جديد، وهو ما يكتب سطر تدقيقه كأي تغيير.'],
@@ -77,9 +77,9 @@ export const rolesPage = fieldHero({
       'Where the role check happens.', 'أين يحدث فحص الدور.',
       'Not in the screen. The screen only reflects it.', 'ليس في الشاشة. الشاشة تعكسه فقط.',
       connect([
-        ['security.html', 'live', 'Shipping', 'متاح', 'Isolation first', 'العزل أولاً', 'The role is checked inside the workshop’s own isolated data, never across workshops.', 'يُفحص الدور داخل بيانات الورشة المعزولة، لا عبر الورش أبداً.'],
-        ['lifecycle.html', 'live', 'Shipping', 'متاح', 'Gates in the lifecycle', 'شروط دورة الورشة', 'Quality control cannot be signed by the technician who did the repair, whatever the role allows.', 'لا يوقّع مراقبة الجودة الفني الذي أجرى الإصلاح، مهما سمح الدور.'],
-        ['portals.html', 'live', 'Shipping', 'متاح', 'Portals are roles too', 'البوابات أدوار أيضاً', 'A supplier and a customer are roles with an external scope, not a separate system.', 'المورّد والعميل دوران بنطاق خارجي، لا نظام منفصل.'],
+        ['security.html', 'live', 'Built', 'مبني', 'Isolation first', 'العزل أولاً', 'The role is checked inside the workshop’s own isolated data, never across workshops.', 'يُفحص الدور داخل بيانات الورشة المعزولة، لا عبر الورش أبداً.'],
+        ['lifecycle.html', 'live', 'Built', 'مبني', 'Gates in the lifecycle', 'شروط دورة الورشة', 'Quality control cannot be signed by the technician who did the repair, whatever the role allows.', 'لا يوقّع مراقبة الجودة الفني الذي أجرى الإصلاح، مهما سمح الدور.'],
+        ['portals.html', 'live', 'Built', 'مبني', 'Portals are roles too', 'البوابات أدوار أيضاً', 'A supplier and a customer are roles with an external scope, not a separate system.', 'المورّد والعميل دوران بنطاق خارجي، لا نظام منفصل.'],
       ])) },
     { label: ['Questions', 'أسئلة'], panel: tpOne('', '', '', '', faq([
       ['Can I change a role’s approval ceiling?', 'هل أستطيع تغيير سقف اعتماد دور؟',
@@ -146,14 +146,14 @@ export const onboarding = fieldHero({
       'What the first week leaves behind.', 'ما يتركه الأسبوع الأول.',
       'Not a folder of slides.', 'لا مجلد شرائح.',
       connect([
-        ['resources/training/index.html', 'live', 'Shipping', 'متاح', 'The courses stay', 'الدورات تبقى', 'Role courses, assessments and the how-to guides remain readable after the week ends.', 'دورات الأدوار والتقييمات وأدلة الخطوات تبقى قابلة للقراءة بعد انتهاء الأسبوع.'],
-        ['roles.html', 'live', 'Shipping', 'متاح', 'People land in roles', 'الناس يستقرون في أدوار', 'Training is per role because access is per role. The two match by design.', 'التدريب بحسب الدور لأن الوصول بحسب الدور. والاثنان متطابقان بالتصميم.'],
-        ['support.html', 'live', 'Shipping', 'متاح', 'Then support carries it', 'ثم يحمله الدعم', 'Response times by tier take over once the week is done.', 'أزمنة الرد بحسب الخطة تتولى الأمر بعد انتهاء الأسبوع.'],
+        ['resources/training/index.html', 'live', 'Built', 'مبني', 'The courses stay', 'الدورات تبقى', 'Role courses, assessments and the how-to guides remain readable after the week ends.', 'دورات الأدوار والتقييمات وأدلة الخطوات تبقى قابلة للقراءة بعد انتهاء الأسبوع.'],
+        ['roles.html', 'live', 'Built', 'مبني', 'People land in roles', 'الناس يستقرون في أدوار', 'Training is per role because access is per role. The two match by design.', 'التدريب بحسب الدور لأن الوصول بحسب الدور. والاثنان متطابقان بالتصميم.'],
+        ['support.html', 'live', 'Built', 'مبني', 'Then support carries it', 'ثم يحمله الدعم', 'Response times by tier take over once the week is done.', 'أزمنة الرد بحسب الخطة تتولى الأمر بعد انتهاء الأسبوع.'],
       ])) },
     { label: ['Questions', 'أسئلة'], panel: tpOne('', '', '', '', faq([
       ['How long until we are actually running?', 'كم حتى نبدأ العمل فعلاً؟',
-       'Most workshops run their first job card within a day, because the import and the role setup happen before anyone signs in. The five-day plan runs alongside real work, not before it.',
-       'تُصدر معظم الورش أول بطاقة عمل خلال يوم، لأن الاستيراد وإعداد الأدوار يحدثان قبل أن يسجّل أحد الدخول. وتعمل خطة الأيام الخمسة بجانب العمل الحقيقي لا قبله.'],
+       'The plan is a first job card on the first day, because the import and the role setup happen before anyone signs in. The five-day plan runs alongside real work, not before it.',
+       'الخطة أن تصدر الورشة أول بطاقة عمل في اليوم الأول، لأن الاستيراد وإعداد الأدوار يحدثان قبل أن يسجّل أحد الدخول. وتعمل خطة الأيام الخمسة بجانب العمل الحقيقي لا قبله.'],
       ['Do you train in Arabic?', 'هل تدرّبون بالعربية؟',
        'Yes. The plan, the courses and the how-to guides exist in both languages, and a session is delivered in the language the room works in.',
        'نعم. الخطة والدورات وأدلة الخطوات موجودة باللغتين، وتُقدَّم الجلسة باللغة التي تعمل بها القاعة.'],
@@ -213,9 +213,9 @@ export const support = fieldHero({
       'Where support hands over.', 'أين يسلّم الدعم.',
       'A support answer usually ends on one of these pages.', 'إجابة الدعم تنتهي عادة على إحدى هذه الصفحات.',
       connect([
-        ['resources/index.html', 'live', 'Shipping', 'متاح', 'Training and guides', 'التدريب والأدلة', 'Courses, the manual, twenty-four how-to guides and the media kit.', 'الدورات والدليل وأربعة وعشرون دليل خطوات وعدة الوسائط.'],
-        ['roadmap.html', 'live', 'Shipping', 'متاح', 'Where it stands', 'أين يقف', 'If the answer is “not yet”, this page says so without a date.', 'إن كان الجواب «ليس بعد» فهذه الصفحة تقوله بلا تاريخ.'],
-        ['pricing.html', 'live', 'Shipping', 'متاح', 'What your tier includes', 'ما تشمله خطتك', 'Response time and uptime are tier lines, module by module.', 'زمن الرد والتوافر سطران في الخطة، وحدةً وحدة.'],
+        ['resources/index.html', 'live', 'Built', 'مبني', 'Training and guides', 'التدريب والأدلة', 'Courses, the manual, twenty-four how-to guides and the media kit.', 'الدورات والدليل وأربعة وعشرون دليل خطوات وعدة الوسائط.'],
+        ['roadmap.html', 'live', 'Built', 'مبني', 'Where it stands', 'أين يقف', 'If the answer is “not yet”, this page says so without a date.', 'إن كان الجواب «ليس بعد» فهذه الصفحة تقوله بلا تاريخ.'],
+        ['pricing.html', 'live', 'Built', 'مبني', 'What your tier includes', 'ما تشمله خطتك', 'Response time and uptime are tier lines, module by module.', 'زمن الرد والتوافر سطران في الخطة، وحدةً وحدة.'],
       ])) },
     { label: ['Questions', 'أسئلة'], panel: tpOne('', '', '', '', faq([
       ['Is support in Arabic?', 'هل الدعم بالعربية؟',
@@ -236,21 +236,21 @@ ${ctaEnd('Ask the awkward support question before you sign.', 'اسأل سؤال
 export const roadmap = fieldHero({
   crumb: ['Where it stands', 'أين يقف'], eyebrow: ['Where it stands', 'أين يقف'],
   h1: ['Status on every line, <span class="o">and no dates.</span>', 'الحالة على كل سطر، <span class="o">وبلا تواريخ.</span>'],
-  lede: ['A date we cannot keep is worse than no date. This page says what a workshop can sign in to today, what needs a provider connected at deployment, what is still a preview, and what is not built.',
-         'التاريخ الذي لا نستطيع الوفاء به أسوأ من غيابه. تقول هذه الصفحة ما تستطيع الورشة تسجيل الدخول إليه اليوم، وما يحتاج مزوّداً عند النشر، وما زال معاينة، وما لم يُبنَ.'],
+  lede: ['A date we cannot keep is worse than no date. This page says what is built and tested before launch, what needs a provider connected at deployment, what is still a preview, and what is not built.',
+         'التاريخ الذي لا نستطيع الوفاء به أسوأ من غيابه. تقول هذه الصفحة ما هو مبني ومُختبَر قبل الإطلاق، وما يحتاج مزوّداً عند النشر، وما زال معاينة، وما لم يُبنَ.'],
   mock: mockSignin,
-  status: ['<b>Four words, and each one means something.</b> Shipping, needs configuration, preview, planned. They are not interchangeable, and nothing on this site uses one where another is true.', '<b>أربع كلمات، ولكل منها معنى.</b> متاح، ويحتاج إعداداً، ومعاينة، ومخطط. وهي ليست مترادفة، ولا شيء في هذا الموقع يستخدم واحدة مكان أخرى.'],
+  status: ['<b>Four words, and each one means something.</b> Built, needs configuration, preview, planned. They are not interchangeable, and nothing on this site uses one where another is true.', '<b>أربع كلمات، ولكل منها معنى.</b> مبني، ويحتاج إعداداً، ومعاينة، ومخطط. وهي ليست مترادفة، ولا شيء في هذا الموقع يستخدم واحدة مكان أخرى.'],
 }) + `
 <section class="wrap" aria-labelledby="ship-h">
-  ${head2('ship-h', 'Shipping', 'متاح', 'What a workshop signs in to today.', 'ما تسجّل الورشة الدخول إليه اليوم.', 'All of it is described on its own page, with the screens it produces.', 'كل ذلك موصوف في صفحته، مع الشاشات التي ينتجها.')}
+  ${head2('ship-h', 'Built', 'مبني', 'Built and tested, ready for the first workshops.', 'مبني ومُختبَر، وجاهز لأول الورش.', 'All of it is described on its own page, with the screens it produces.', 'كل ذلك موصوف في صفحته، مع الشاشات التي ينتجها.')}
   ${ships([
-    ['live', 'Shipping', 'متاح', 'The six-stage lifecycle, with quality control signed by a second technician and each stage gated by the one before it.', 'دورة الورشة بمراحلها الست، بمراقبة جودة يوقّعها فني ثانٍ وكل مرحلة مشروطة بسابقتها.'],
-    ['live', 'Shipping', 'متاح', 'ZATCA Phase 2 e-invoicing: TLV QR, the hash chain, UBL 2.1 XML, immutability after issue and seven-year retention.', 'الفوترة الإلكترونية للمرحلة الثانية: رمز TLV، وسلسلة التجزئة، وXML بمعيار UBL 2.1، وعدم القابلية للتعديل بعد الإصدار، وحفظ سبع سنوات.'],
-    ['live', 'Shipping', 'متاح', 'Parts and inventory with reservation against job cards, automatic drafting below minimum, price comparison and valuation.', 'القطع والمخزون بالحجز على بطاقات العمل، والصياغة التلقائية دون الحد الأدنى، ومقارنة الأسعار والتقييم.'],
-    ['live', 'Shipping', 'متاح', 'Fleet accounts: contract terms, preventive maintenance, utilisation and cost per vehicle across branches.', 'حسابات الأساطيل: شروط العقد، والصيانة الوقائية، ونسبة الاستخدام والتكلفة لكل مركبة عبر الفروع.'],
-    ['live', 'Shipping', 'متاح', 'Four portals: customer, technician, supplier and fleet manager, all writing to the same records.', 'أربع بوابات: العميل، والفني، والمورّد، ومدير الأسطول، وكلها تكتب في السجلات نفسها.'],
-    ['live', 'Shipping', 'متاح', 'Accounting with the chart of accounts, journals from invoices and bank reconciliation; reports and branch comparison.', 'المحاسبة بدليل الحسابات، والقيود من الفواتير، والتسوية البنكية؛ والتقارير ومقارنة الفروع.'],
-    ['live', 'Shipping', 'متاح', 'Fourteen roles over twenty-eight permission modules, tenant isolation at the database level, and one audit row per change.', 'أربعة عشر دوراً على ثمانٍ وعشرين وحدة صلاحيات، وعزل كل مستأجر على مستوى قاعدة البيانات، وسطر تدقيق لكل تغيير.'],
+    ['live', 'Built', 'مبني', 'The six-stage lifecycle, with quality control signed by a second technician and each stage gated by the one before it.', 'دورة الورشة بمراحلها الست، بمراقبة جودة يوقّعها فني ثانٍ وكل مرحلة مشروطة بسابقتها.'],
+    ['cfg', 'Phase 2 pending onboarding', 'المرحلة الثانية بانتظار التسجيل', 'ZATCA e-invoicing: TLV QR, the hash chain, UBL 2.1 XML, immutability after issue and seven-year retention, built and tested. Phase 2 reporting goes live per workshop after Fatoora onboarding and its tax adviser’s sign-off.', 'الفوترة الإلكترونية: رمز TLV، وسلسلة التجزئة، وXML بمعيار UBL 2.1، وعدم القابلية للتعديل بعد الإصدار، وحفظ سبع سنوات، مبنية ومُختبَرة. ويُفعَّل إبلاغ المرحلة الثانية لكل ورشة بعد التسجيل في منصة فاتورة واعتماد مستشارها الضريبي.'],
+    ['live', 'Built', 'مبني', 'Parts and inventory with reservation against job cards, automatic drafting below minimum, price comparison and valuation.', 'القطع والمخزون بالحجز على بطاقات العمل، والصياغة التلقائية دون الحد الأدنى، ومقارنة الأسعار والتقييم.'],
+    ['live', 'Built', 'مبني', 'Fleet accounts: contract terms, preventive maintenance, utilisation and cost per vehicle across branches.', 'حسابات الأساطيل: شروط العقد، والصيانة الوقائية، ونسبة الاستخدام والتكلفة لكل مركبة عبر الفروع.'],
+    ['live', 'Built', 'مبني', 'Four portals: customer, technician, supplier and fleet manager, all writing to the same records.', 'أربع بوابات: العميل، والفني، والمورّد، ومدير الأسطول، وكلها تكتب في السجلات نفسها.'],
+    ['live', 'Built', 'مبني', 'Accounting with the chart of accounts, journals from invoices and bank reconciliation; reports and branch comparison.', 'المحاسبة بدليل الحسابات، والقيود من الفواتير، والتسوية البنكية؛ والتقارير ومقارنة الفروع.'],
+    ['live', 'Built', 'مبني', 'Fourteen roles over thirty-four permission modules, tenant isolation at the database level, and one audit row per change.', 'أربعة عشر دوراً على أربع وثلاثين وحدة صلاحيات، وعزل كل مستأجر على مستوى قاعدة البيانات، وسطر تدقيق لكل تغيير.'],
   ])}
 </section>
 <section class="band" aria-labelledby="cfg-h">
@@ -313,8 +313,8 @@ export const faqPage = fieldHero({
        'It is written for Arabic first and rendered right to left, with English beside it. Nothing behaves differently in one language than the other, and plates, identifiers and amounts stay Latin and isolated so they never reorder.',
        'كُتب للعربية أولاً ويُعرض من اليمين إلى اليسار، والإنجليزية بجانبه. ولا شيء يتصرف بلغة بخلاف الأخرى، وتبقى اللوحات والمعرّفات والمبالغ لاتينية ومعزولة فلا يُعاد ترتيبها أبداً.'],
       ['Can I restrict what each person sees?', 'هل أستطيع تقييد ما يراه كل شخص؟',
-       'Access is by role for each module and each action, across fourteen roles and twenty-eight modules, with a fixed approval ceiling per role.',
-       'الوصول بحسب الدور لكل وحدة ولكل إجراء، عبر أربعة عشر دوراً وثمانٍ وعشرين وحدة، بسقف اعتماد ثابت لكل دور.'],
+       'Access is by role for each module and each action, across fourteen roles and thirty-four modules, with a fixed approval ceiling per role.',
+       'الوصول بحسب الدور لكل وحدة ولكل إجراء، عبر أربعة عشر دوراً وأربع وثلاثين وحدة، بسقف اعتماد ثابت لكل دور.'],
       ['Is there an API?', 'هل توجد واجهة برمجية؟',
        'Read-only API access on Professional and full access on Enterprise. Starter has none.',
        'وصول برمجي للقراءة فقط في الاحترافية ووصول كامل في المؤسسات. ولا وصول في خطة البداية.'],
@@ -324,8 +324,8 @@ export const faqPage = fieldHero({
     ]))},
     { label: ['Compliance', 'الامتثال'], panel: tpOne('', '', '', '', faq([
       ['Is the e-invoicing really ZATCA Phase 2?', 'هل الفوترة الإلكترونية فعلاً من المرحلة الثانية؟',
-       'Every issued invoice carries the TLV QR, the hash chain to its predecessor, the UBL 2.1 XML and both VAT numbers, and is immutable after issue. Reporting to the Fatoora platform is configured for each workshop at deployment.',
-       'كل فاتورة صادرة تحمل رمز الاستجابة بترميز TLV، وسلسلة التجزئة إلى سابقتها، وملف XML بمعيار UBL 2.1، والرقمين الضريبيين، وتكون غير قابلة للتعديل بعد الإصدار. ويُهيَّأ الإبلاغ لمنصة فاتورة لكل ورشة عند النشر.'],
+       'Every issued invoice carries the TLV QR, the hash chain to its predecessor, the UBL 2.1 XML and both VAT numbers, and is immutable after issue. Reporting to the Fatoora platform is configured for each workshop at deployment. Phase 2 (clearance and reporting) is built and tested against a test environment; it goes live for a workshop only after Fatoora onboarding and sign-off by its tax adviser.',
+       'كل فاتورة صادرة تحمل رمز الاستجابة بترميز TLV، وسلسلة التجزئة إلى سابقتها، وملف XML بمعيار UBL 2.1، والرقمين الضريبيين، وتكون غير قابلة للتعديل بعد الإصدار. ويُهيَّأ الإبلاغ لمنصة فاتورة لكل ورشة عند النشر. والمرحلة الثانية (الاعتماد والإبلاغ) مبنية ومُختبَرة على بيئة اختبار، ولا تُفعَّل لأي ورشة إلا بعد التسجيل في منصة فاتورة واعتماد مستشارها الضريبي.'],
       ['Can I correct an invoice after issuing it?', 'هل أستطيع تصحيح فاتورة بعد إصدارها؟',
        'Not by editing it, and that is deliberate. A correction cancels the invoice and issues a new one that references it, so the chain and the audit trail both stay intact. Credit and debit notes are planned.',
        'ليس بتعديلها، وهذا مقصود. التصحيح يلغي الفاتورة ويصدر فاتورة جديدة تشير إليها، فتبقى السلسلة وسجل التدقيق سليمين. والإشعارات الدائنة والمدينة مخططة.'],
@@ -358,8 +358,8 @@ export const faqPage = fieldHero({
     ]))},
     { label: ['Starting and support', 'البدء والدعم'], panel: tpOne('', '', '', '', faq([
       ['How long does it take to get started?', 'كم يستغرق البدء؟',
-       'Most workshops run their first job card within a day. Onboarding imports your customers, vehicles and parts and sets up your roles before anyone signs in, and a five-day plan runs alongside real work.',
-       'تُصدر معظم الورش أول بطاقة عمل خلال يوم. يستورد الإعداد عملاءك ومركباتك وقطعك ويهيّئ أدوارك قبل أن يسجّل أحد الدخول، وتعمل خطة من خمسة أيام بجانب العمل الحقيقي.'],
+       'The plan is a first job card on the first day. Onboarding imports your customers, vehicles and parts and sets up your roles before anyone signs in, and a five-day plan runs alongside real work.',
+       'الخطة أن تصدر الورشة أول بطاقة عمل في اليوم الأول. يستورد الإعداد عملاءك ومركباتك وقطعك ويهيّئ أدوارك قبل أن يسجّل أحد الدخول، وتعمل خطة من خمسة أيام بجانب العمل الحقيقي.'],
       ['Do you train in Arabic?', 'هل تدرّبون بالعربية؟',
        'Yes. The plan, the courses and the how-to guides exist in both languages.',
        'نعم. الخطة والدورات وأدلة الخطوات موجودة باللغتين.'],
@@ -409,7 +409,7 @@ export const partners = fieldHero({
       'الشريك يتحدث باسم المنتج. وهذا هو سبب كون هذه شروطاً لا اقتراحات.',
       facts([
         ['Certified staff before you deliver an implementation on your own. The number depends on your tier and is in the agreement.', 'موظفون معتمدون قبل أن تنفّذ تطبيقاً بمفردك. والعدد يعتمد على مستواك وهو في الاتفاقية.'],
-        ['Say the status of a feature the way this site says it: shipping, needs configuration, preview, or planned. Never promise a date.', 'اذكر حالة الميزة كما يذكرها هذا الموقع: متاح، أو يحتاج إعداداً، أو معاينة، أو مخطط. ولا تعد بتاريخ أبداً.'],
+        ['Say the status of a feature the way this site says it: built, needs configuration, preview, or planned. Never promise a date.', 'اذكر حالة الميزة كما يذكرها هذا الموقع: متاح، أو يحتاج إعداداً، أو معاينة، أو مخطط. ولا تعد بتاريخ أبداً.'],
         ['Quote a number only with the baseline it was measured against, exactly as the proof band on this site does.', 'لا تقتبس رقماً إلا مع الأساس الذي قيس مقابله، تماماً كما يفعل شريط البراهين في هذا الموقع.'],
         ['Use the approved logo files and the brand palette without alteration.', 'استخدم ملفات الشعار المعتمدة ولوحة العلامة دون تغيير.'],
       ])) },
@@ -435,8 +435,8 @@ const FACT_ROWS = [
   ['Based in', 'المقر', 'Riyadh, Saudi Arabia', 'الرياض، السعودية'],
   ['Languages', 'اللغات', 'Arabic and English, right to left and left to right', 'العربية والإنجليزية، من اليمين ومن اليسار'],
   ['Domains', 'المجالات', 'Thirteen, on one record of the job', 'ثلاثة عشر، على سجل واحد للعمل'],
-  ['Access model', 'نموذج الوصول', 'Fourteen roles over twenty-eight permission modules', 'أربعة عشر دوراً على ثمانٍ وعشرين وحدة صلاحيات'],
-  ['Compliance', 'الامتثال', 'ZATCA Phase 2 e-invoicing: TLV QR, hash chain, UBL 2.1 XML, immutable after issue', 'الفوترة الإلكترونية للمرحلة الثانية: رمز TLV، وسلسلة التجزئة، وXML بمعيار UBL 2.1، وغير قابلة للتعديل بعد الإصدار'],
+  ['Access model', 'نموذج الوصول', 'Fourteen roles over thirty-four permission modules', 'أربعة عشر دوراً على أربع وثلاثين وحدة صلاحيات'],
+  ['E-invoicing', 'الفوترة الإلكترونية', 'ZATCA e-invoicing built and tested: TLV QR, hash chain, UBL 2.1 XML, immutable after issue. Phase 2 live per workshop after Fatoora onboarding', 'الفوترة الإلكترونية للمرحلة الثانية: رمز TLV، وسلسلة التجزئة، وXML بمعيار UBL 2.1، وغير قابلة للتعديل بعد الإصدار'],
   ['Deployment', 'النشر', 'In the browser, on desktop and phone. Nothing to install', 'في المتصفح، على الحاسوب والهاتف. لا شيء يُثبَّت'],
   ['Pricing', 'الأسعار', 'From SAR 999 a month, excluding VAT', 'من ٩٩٩ ريالاً شهرياً، دون الضريبة'],
 ];
@@ -456,18 +456,17 @@ export const press = fieldHero({
       'All three say the same thing at different sizes, and none of them claims anything the product pages do not.',
       'الثلاثة تقول الشيء نفسه بأحجام مختلفة، ولا واحد منها يدّعي شيئاً لا تدّعيه صفحات المنتج.',
       `<div style="display:grid;gap:16px;margin-top:24px">
-        ${core('<span class="t" style="font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)">' + t('About 30 words', 'نحو ٣٠ كلمة') + '</span><p style="margin-top:10px">' + t('SALIS AUTO is a workshop management platform built in Riyadh for Saudi workshops. It runs the job from check-in to invoice in Arabic and English, with ZATCA Phase 2 e-invoicing written by the same transaction that posts the sale.', 'SALIS AUTO منصة لإدارة ورش السيارات بُنيت في الرياض للورش السعودية. تدير العمل من الاستقبال إلى الفاتورة بالعربية والإنجليزية، مع فوترة إلكترونية للمرحلة الثانية تكتبها المعاملة نفسها التي ترحّل البيع.') + '</p>')}
-        ${core('<span class="t" style="font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)">' + t('About 50 words', 'نحو ٥٠ كلمة') + '</span><p style="margin-top:10px">' + t('SALIS AUTO is a workshop management platform built in Riyadh for Saudi workshops. Thirteen domains sit on one record of the job, from check-in through inspection, estimate, repair and quality control to delivery. ZATCA Phase 2 e-invoicing, Arabic and English throughout, fourteen roles over twenty-eight permission modules, and one audit row for every change.', 'SALIS AUTO منصة لإدارة ورش السيارات بُنيت في الرياض للورش السعودية. ثلاثة عشر مجالاً على سجل واحد للعمل، من الاستقبال مروراً بالفحص وعرض السعر والإصلاح ومراقبة الجودة حتى التسليم. فوترة إلكترونية للمرحلة الثانية، وعربية وإنجليزية في كل مكان، وأربعة عشر دوراً على ثمانٍ وعشرين وحدة صلاحيات، وسطر تدقيق لكل تغيير.') + '</p>')}
-        ${core('<span class="t" style="font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)">' + t('About 100 words', 'نحو ١٠٠ كلمة') + '</span><p style="margin-top:10px">' + t('SALIS AUTO is a workshop management platform built in Riyadh for Saudi workshops, and the shipping product of the SALISCO family. It carries the vehicle from check-in through inspection, estimate, repair and quality control to delivery on a single job card, where each stage is gated by the one before it and quality control is signed by a technician other than the one who did the repair.', 'SALIS AUTO منصة لإدارة ورش السيارات بُنيت في الرياض للورش السعودية، وهي المنتج المتاح من عائلة ساليسكو. تحمل المركبة من الاستقبال مروراً بالفحص وعرض السعر والإصلاح ومراقبة الجودة حتى التسليم على بطاقة عمل واحدة، حيث تشترط كل مرحلة سابقتها ويوقّع مراقبة الجودة فني غير الذي أجرى الإصلاح.') + '</p><p style="margin-top:12px">' + t('Four assumptions hold across all thirteen domains: Arabic written rather than translated, ZATCA Phase 2 e-invoicing generated by the transaction that posts the sale, money stored as integer halalas so totals reconcile, and one audit row per change carrying actor, before, after and request id. Access is granted across fourteen roles and twenty-eight permission modules, and each workshop is isolated at the database level.', 'أربعة افتراضات تسري عبر المجالات الثلاثة عشر: عربية تُكتب لا تُترجم، وفوترة إلكترونية للمرحلة الثانية تولدها المعاملة التي ترحّل البيع، ومال يُخزَّن هللات صحيحة فتتطابق المجاميع، وسطر تدقيق لكل تغيير يحمل الفاعل والقيمة قبل وبعد ورقم الطلب. ويُمنح الوصول عبر أربعة عشر دوراً وثمانٍ وعشرين وحدة صلاحيات، وكل ورشة معزولة على مستوى قاعدة البيانات.') + '</p>')}
+        ${core('<span class="t" style="font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)">' + t('About 30 words', 'نحو ٣٠ كلمة') + '</span><p style="margin-top:10px">' + t('SALIS AUTO is a workshop management platform built in Riyadh for Saudi workshops. It runs the job from check-in to invoice in Arabic and English, with the ZATCA e-invoice written by the same transaction that posts the sale. It is built, tested and pre-launch.', 'SALIS AUTO منصة لإدارة ورش السيارات بُنيت في الرياض للورش السعودية. تدير العمل من الاستقبال إلى الفاتورة بالعربية والإنجليزية، والفاتورة الإلكترونية تكتبها المعاملة نفسها التي ترحّل البيع. وهي مبنية ومُختبَرة وقبل الإطلاق.') + '</p>')}
+        ${core('<span class="t" style="font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)">' + t('About 50 words', 'نحو ٥٠ كلمة') + '</span><p style="margin-top:10px">' + t('SALIS AUTO is a workshop management platform built in Riyadh for Saudi workshops. Thirteen domains sit on one record of the job, from check-in through inspection, estimate, repair and quality control to delivery. ZATCA e-invoicing, Arabic and English throughout, fourteen roles over thirty-four permission modules, and one audit row for every change.', 'SALIS AUTO منصة لإدارة ورش السيارات بُنيت في الرياض للورش السعودية. ثلاثة عشر مجالاً على سجل واحد للعمل، من الاستقبال مروراً بالفحص وعرض السعر والإصلاح ومراقبة الجودة حتى التسليم. فوترة إلكترونية، وعربية وإنجليزية في كل مكان، وأربعة عشر دوراً على أربع وثلاثين وحدة صلاحيات، وسطر تدقيق لكل تغيير.') + '</p>')}
+        ${core('<span class="t" style="font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)">' + t('About 100 words', 'نحو ١٠٠ كلمة') + '</span><p style="margin-top:10px">' + t('SALIS AUTO is a workshop management platform built in Riyadh for Saudi workshops, and the first product of the SALISCO family, built, tested and pre-launch. It carries the vehicle from check-in through inspection, estimate, repair and quality control to delivery on a single job card, where each stage is gated by the one before it and quality control is signed by a technician other than the one who did the repair.', 'SALIS AUTO منصة لإدارة ورش السيارات بُنيت في الرياض للورش السعودية، وهي أول منتجات عائلة ساليسكو، مبنية ومُختبَرة وقبل الإطلاق. تحمل المركبة من الاستقبال مروراً بالفحص وعرض السعر والإصلاح ومراقبة الجودة حتى التسليم على بطاقة عمل واحدة، حيث تشترط كل مرحلة سابقتها ويوقّع مراقبة الجودة فني غير الذي أجرى الإصلاح.') + '</p><p style="margin-top:12px">' + t('Four assumptions hold across all thirteen domains: Arabic written rather than translated, ZATCA e-invoices generated by the transaction that posts the sale, money stored as integer halalas so totals reconcile, and one audit row per change carrying actor, before, after and request id. Access is granted across fourteen roles and thirty-four permission modules, and each workshop is isolated at the database level.', 'أربعة افتراضات تسري عبر المجالات الثلاثة عشر: عربية تُكتب لا تُترجم، وفواتير إلكترونية تولدها المعاملة التي ترحّل البيع، ومال يُخزَّن هللات صحيحة فتتطابق المجاميع، وسطر تدقيق لكل تغيير يحمل الفاعل والقيمة قبل وبعد ورقم الطلب. ويُمنح الوصول عبر أربعة عشر دوراً وأربع وثلاثين وحدة صلاحيات، وكل ورشة معزولة على مستوى قاعدة البيانات.') + '</p>')}
       </div>`) },
     { label: ['Taglines', 'الشعارات النصية'], panel: tpOne(
-      'Five, each with the thing it is for.', 'خمسة، لكل منها ما هو له.',
+      'Four, each with the thing it is for.', 'أربعة، لكل منها ما هو له.',
       'The first is the primary. The others are for a specific angle and should not be used as the main line.',
       'الأول هو الأساسي. والبقية لزاوية محددة ولا ينبغي استخدامها كسطر رئيسي.',
       facts([
         ['“Workshop Management. Saudi Standard.” — the primary line, used on the home page.', '«إدارة ورش السيارات. معيار سعودي.» — السطر الأساسي، المستخدم في الصفحة الرئيسية.'],
         ['“Every bay. Every branch. Every riyal.” — for multi-branch operations.', '«كل خليج. كل فرع. كل ريال.» — للعمليات متعددة الفروع.'],
-        ['“ZATCA-compliant from day one.” — for compliance coverage.', '«متوافق مع الهيئة من اليوم الأول.» — للتغطية المتعلقة بالامتثال.'],
         ['“Built for Saudi workshops.” — for market positioning.', '«مبني للورش السعودية.» — للتموضع في السوق.'],
         ['“From paper to platform.” — for digital transformation stories.', '«من الورق إلى المنصة.» — لقصص التحول الرقمي.'],
       ])) },
@@ -479,7 +478,7 @@ export const press = fieldHero({
         <thead><tr><th>${t('Field', 'الحقل')}</th><th>${t('Value', 'القيمة')}</th></tr></thead>
         <tbody>${FACT_ROWS.map(([k, ka, v, va]) => `<tr><td><b>${t(k, ka)}</b></td><td>${t(v, va)}</td></tr>`).join('')}</tbody>
       </table></div>
-      <p class="note">${t('The three results we publish — estimate approval from 48 hours to 4, an invoice at the counter from 15 minutes to 2, and workshop throughput up 25% — are measured across the workshops running SALIS AUTO, each against its own prior practice. Please carry the baseline with the number.', 'النتائج الثلاث التي ننشرها — اعتماد عرض السعر من ٤٨ ساعة إلى ٤، والفاتورة عند الكاونتر من ١٥ دقيقة إلى ٢، وإنتاجية الورشة بزيادة ٢٥٪ — مقاسة عبر الورش التي تشغّل SALIS AUTO، كل منها مقارنة بممارستها السابقة. فانقل الأساس مع الرقم من فضلك.')}</p>`) },
+      <p class="note">${t('We publish no measured results yet: no workshop runs SALIS AUTO in production. When results exist, each will carry its baseline and the workshops’ consent.', 'لا ننشر نتائج مقاسة بعد: لا تشغّل أي ورشة SALIS AUTO في الإنتاج. وحين توجد نتائج، سيحمل كل منها أساس قياسه وموافقة الورش.')}</p>`) },
     { label: ['Logo and assets', 'الشعار والأصول'], panel: tpOne(
       'Four logo files, and a short list of things not to do.', 'أربعة ملفات شعار، وقائمة قصيرة بما لا يُفعل.',
       'The Latin wordmark is custom lettering. The Arabic wordmark is a draft typeset in Noto Sans Arabic and is not approved for publication until a type designer has redrawn it.',

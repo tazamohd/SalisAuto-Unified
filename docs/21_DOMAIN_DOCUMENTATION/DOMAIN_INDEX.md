@@ -12,13 +12,13 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-10-14 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens |
 | --- | --- | --- | --- | --- | --- |
-| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 46 | 158 | 22 | 44 of 46 |
+| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 46 | 157 | 22 | 45 of 46 |
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 4 | 18 | 2 | 4 of 4 |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 17 | 16 | 2 | 12 of 17 |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 11 | 48 | 5 | 11 of 11 |

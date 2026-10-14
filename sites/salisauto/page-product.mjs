@@ -1,5 +1,5 @@
 // The product pages. Each opens on the field hero with its own mock and status line, then a five-tab
-// body: Overview, What ships today, Who it is for, How it connects, Questions. Page-specific sections
+// body: Overview, What is built, Who it is for, How it connects, Questions. Page-specific sections
 // follow the tabs where a page has more to show than a tab can hold.
 import { t, core, bez, tabs, facts, ships, roles, faq, connect, head2 } from './components.mjs';
 import { fieldHero, ctaEnd, domainsGrid, rail6 } from './blocks.mjs';
@@ -20,7 +20,7 @@ function body(o) {
 <section class="wrap" aria-label="${o.label}">
   ${tabs([
     { label: ['Overview', 'نظرة عامة'], panel: o.overview },
-    { label: ['What ships today', 'ما المتاح اليوم'], panel: `<div class="tp one"><div><h3>${t(o.shipsH[0], o.shipsH[1])}</h3><p class="lead">${t(o.shipsP[0], o.shipsP[1])}</p>${ships(o.ships)}</div></div>` },
+    { label: ['What is built', 'ما هو مبني'], panel: `<div class="tp one"><div><h3>${t(o.shipsH[0], o.shipsH[1])}</h3><p class="lead">${t(o.shipsP[0], o.shipsP[1])}</p>${ships(o.ships)}</div></div>` },
     { label: ['Who it is for', 'لمن هو'], panel: `<div class="tp wide"><div><h3>${t(o.whoH[0], o.whoH[1])}</h3><p class="lead">${t(o.whoP[0], o.whoP[1])}</p>${roles(o.who)}</div></div>` },
     { label: ['How it connects', 'كيف يتصل'], panel: `<div class="tp wide"><div><h3>${t(o.connectH[0], o.connectH[1])}</h3><p class="lead">${t(o.connectP[0], o.connectP[1])}</p>${connect(o.connect)}</div></div>` },
     { label: ['Questions', 'أسئلة'], panel: `<div class="tp one"><div>${faq(o.faq)}</div></div>` },
@@ -35,7 +35,7 @@ export const lifecycle = fieldHero({
   lede: ['Six stages, each gated by the one before. A technician cannot start a repair the customer has not approved, and quality control is signed by someone other than the technician who did the work.',
          'ست مراحل، كل واحدة مشروطة بسابقتها. لا يستطيع الفني بدء إصلاح لم يعتمده العميل، ويوقّع مراقبة الجودة شخص غير الفني الذي أنجز العمل.'],
   mock: mockBay,
-  status: ['<b>Shipping.</b> All six stages run today, with the gates enforced by the system rather than by a house rule.', '<b>متاح.</b> المراحل الست تعمل اليوم، والشروط يفرضها النظام لا قاعدة داخلية.'],
+  status: ['<b>Built and tested — pre-launch.</b> All six stages are built, with the gates enforced by the system rather than by a house rule.', '<b>مبني ومُختبَر — قبل الإطلاق.</b> المراحل الست مبنية، والشروط يفرضها النظام لا قاعدة داخلية.'],
 }) + body({
   label: 'The lifecycle',
   overview: tp('The gate is the point.', 'الشرط هو المقصد.',
@@ -44,14 +44,14 @@ export const lifecycle = fieldHero({
     mockEstimate,
     `<p style="margin-top:14px"><a class="more" href="#stages">${t('Read the six stages in order', 'اقرأ المراحل الست بالترتيب')} <span dir="ltr" aria-hidden="true">&rarr;</span></a></p>`),
   shipsH: ['Every stage, and what enforces it.', 'كل مرحلة، وما يفرضها.'],
-  shipsP: ['The status on each line is what a workshop can sign in to today.', 'الحالة على كل سطر هي ما تستطيع الورشة تسجيل الدخول إليه اليوم.'],
+  shipsP: ['The status on each line is what is built and tested before launch.', 'الحالة على كل سطر هي ما هو مبني ومُختبَر قبل الإطلاق اليوم.'],
   ships: [
-    ['live', 'Shipping', 'متاح', 'Check-in with plate, customer lookup by phone number, and photos that mark existing damage before the key changes hands.', 'استقبال باللوحة، وبحث عن العميل برقم الهاتف، وصور تحدد الأضرار القائمة قبل أن ينتقل المفتاح.'],
-    ['live', 'Shipping', 'متاح', 'Multi-point inspection with a severity on every item; flagged items become estimate lines with the photo attached.', 'فحص متعدد النقاط بدرجة خطورة لكل بند؛ والبنود المحددة تصبح بنود عرض سعر مع الصورة المرفقة.'],
-    ['cfg', 'Needs a provider', 'يحتاج مزوّداً', 'Estimate approval by SMS-verified signature from the customer’s phone. The code needs an SMS provider connected at deployment; until then the advisor records a phone approval with the caller’s number.', 'اعتماد عرض السعر بتوقيع موثّق برسالة نصية من هاتف العميل. يحتاج الرمز إلى مزوّد رسائل مربوط عند النشر؛ وحتى ذلك يسجّل المستشار اعتماداً هاتفياً برقم المتصل.'],
-    ['live', 'Shipping', 'متاح', 'The bay board with every bay, its job card, its amount and its status, and parts consumed from stock against the card.', 'لوحة الخلجان بكل خليج وبطاقة عمله ومبلغه وحالته، والقطع تُصرف من المخزون على البطاقة.'],
-    ['live', 'Shipping', 'متاح', 'Quality control signed by a second technician. A failed check returns the job to repair with the reason on the card.', 'مراقبة جودة يوقّعها فني ثانٍ. والفحص الفاشل يعيد المهمة إلى الإصلاح مع السبب على البطاقة.'],
-    ['live', 'Shipping', 'متاح', 'Delivery with the ZATCA invoice issued from the approved lines, immutable once issued.', 'تسليم بفاتورة الهيئة صادرة من البنود المعتمدة، غير قابلة للتعديل بعد الإصدار.'],
+    ['live', 'Built', 'مبني', 'Check-in with plate, customer lookup by phone number, and photos that mark existing damage before the key changes hands.', 'استقبال باللوحة، وبحث عن العميل برقم الهاتف، وصور تحدد الأضرار القائمة قبل أن ينتقل المفتاح.'],
+    ['live', 'Built', 'مبني', 'Multi-point inspection with a severity on every item; flagged items become estimate lines with the photo attached.', 'فحص متعدد النقاط بدرجة خطورة لكل بند؛ والبنود المحددة تصبح بنود عرض سعر مع الصورة المرفقة.'],
+    ['cfg', 'Needs a provider', 'يحتاج مزوّداً', 'Estimate approval from the customer’s phone with a one-time code and a signature. The code needs an SMS provider connected at deployment; until then the advisor records a phone approval with the caller’s number.', 'اعتماد عرض السعر من هاتف العميل برمز تحقق وتوقيع. يحتاج الرمز إلى مزوّد رسائل مربوط عند النشر؛ وحتى ذلك يسجّل المستشار اعتماداً هاتفياً برقم المتصل.'],
+    ['live', 'Built', 'مبني', 'The bay board with every bay, its job card, its amount and its status, and parts consumed from stock against the card.', 'لوحة الخلجان بكل خليج وبطاقة عمله ومبلغه وحالته، والقطع تُصرف من المخزون على البطاقة.'],
+    ['live', 'Built', 'مبني', 'Quality control signed by a second technician. A failed check returns the job to repair with the reason on the card.', 'مراقبة جودة يوقّعها فني ثانٍ. والفحص الفاشل يعيد المهمة إلى الإصلاح مع السبب على البطاقة.'],
+    ['live', 'Built', 'مبني', 'Delivery with the ZATCA invoice issued from the approved lines, immutable once issued.', 'تسليم بفاتورة الهيئة صادرة من البنود المعتمدة، غير قابلة للتعديل بعد الإصدار.'],
   ],
   whoH: ['Six stages, five people, one record.', 'ست مراحل، خمسة أشخاص، سجل واحد.'],
   whoP: ['Each of them touches the same job card rather than a copy of it.', 'كل منهم يلمس بطاقة العمل نفسها لا نسخة منها.'],
@@ -64,9 +64,9 @@ export const lifecycle = fieldHero({
   connectH: ['What the lifecycle writes into.', 'ما تكتب فيه دورة الورشة.'],
   connectP: ['A stage is not an island. Each one leaves rows the rest of the product reads.', 'المرحلة ليست جزيرة. كل واحدة تترك صفوفاً يقرؤها بقية المنتج.'],
   connect: [
-    ['zatca.html', 'live', 'Shipping', 'متاح', 'Delivery issues the e-invoice', 'التسليم يصدر الفاتورة الإلكترونية', 'The approved lines become the invoice, its QR and its place in the hash chain.', 'البنود المعتمدة تصبح الفاتورة ورمزها وموضعها في سلسلة التجزئة.'],
-    ['spare-parts.html', 'live', 'Shipping', 'متاح', 'Repair consumes stock', 'الإصلاح يصرف المخزون', 'A part below its minimum drafts a purchase request against the preferred supplier.', 'القطعة تحت حدها الأدنى تصوغ طلب شراء للمورّد المفضل.'],
-    ['customer-app.html', 'live', 'Shipping', 'متاح', 'The customer sees the stage', 'العميل يرى المرحلة', 'The same card, from the other side, with the estimate to approve.', 'البطاقة نفسها من الجهة الأخرى، ومعها عرض السعر للاعتماد.'],
+    ['zatca.html', 'live', 'Built', 'مبني', 'Delivery issues the e-invoice', 'التسليم يصدر الفاتورة الإلكترونية', 'The approved lines become the invoice, its QR and its place in the hash chain.', 'البنود المعتمدة تصبح الفاتورة ورمزها وموضعها في سلسلة التجزئة.'],
+    ['spare-parts.html', 'live', 'Built', 'مبني', 'Repair consumes stock', 'الإصلاح يصرف المخزون', 'A part below its minimum drafts a purchase request against the preferred supplier.', 'القطعة تحت حدها الأدنى تصوغ طلب شراء للمورّد المفضل.'],
+    ['customer-app.html', 'live', 'Built', 'مبني', 'The customer sees the stage', 'العميل يرى المرحلة', 'The same card, from the other side, with the estimate to approve.', 'البطاقة نفسها من الجهة الأخرى، ومعها عرض السعر للاعتماد.'],
   ],
   faq: [
     ['What happens when extra work is found mid-repair?', 'ماذا يحدث حين يُكتشف عمل إضافي أثناء الإصلاح؟',
@@ -87,7 +87,7 @@ export const lifecycle = fieldHero({
 <section class="wrap" aria-label="Stage by stage" style="padding-top:0" id="stages">
   <article class="stage" id="checkin"><div class="stage-text"><div class="stage-n" dir="ltr">01</div><h3>${t('Check-in', 'الاستقبال')}</h3><p>${t('The plate is typed once. The customer is found by phone number or created on the spot. Six photos and a walk-around mark existing damage before the key changes hands.', 'تُكتب اللوحة مرة واحدة. يُعثر على العميل برقم هاتفه أو يُنشأ فوراً. ست صور وجولة حول المركبة تحدد الأضرار القائمة قبل أن ينتقل المفتاح.')}</p><div class="gate">${t('Gate: plate, customer and photos before a bay is assigned.', 'الشرط: اللوحة والعميل والصور قبل إسناد خليج.')}</div></div>${mockCheckin}</article>
   <article class="stage flip" id="inspection"><div class="stage-text"><div class="stage-n" dir="ltr">02</div><h3>${t('Inspection', 'الفحص')}</h3><p>${t('A multi-point checklist with severity on each item. Flagged items become estimate lines automatically, with the photo attached, so nothing is retyped and nothing is forgotten.', 'قائمة فحص متعددة النقاط بدرجة خطورة لكل بند. تصبح البنود المحددة بنود عرض سعر تلقائياً مع الصورة المرفقة، فلا شيء يُعاد إدخاله ولا شيء يُنسى.')}</p><div class="gate">${t('Gate: every checklist item answered.', 'الشرط: الإجابة عن كل بنود القائمة.')}</div></div>${mockInspection}</article>
-  <article class="stage" id="estimate"><div class="stage-text"><div class="stage-n" dir="ltr">03</div><h3>${t('Estimate', 'عرض السعر')}</h3><p>${t('Itemised parts and labour with VAT, sent to the customer’s phone. They sign with an SMS-verified signature. The approval is on the job card with its timestamp, and the job moves to Repair on its own.', 'قطع وأجرة مفصّلة بالضريبة، تُرسل إلى هاتف العميل. يوقّع بتوقيع موثّق برسالة نصية. يُسجَّل الاعتماد على بطاقة العمل بوقته، وتنتقل المهمة إلى الإصلاح تلقائياً.')}</p><div class="gate">${t('Gate: customer signature, or the advisor records an approval by phone with the caller’s number.', 'الشرط: توقيع العميل، أو يسجّل المستشار اعتماداً هاتفياً برقم المتصل.')}</div></div>${mockEstimate}</article>
+  <article class="stage" id="estimate"><div class="stage-text"><div class="stage-n" dir="ltr">03</div><h3>${t('Estimate', 'عرض السعر')}</h3><p>${t('Itemised parts and labour with VAT, sent to the customer’s phone. They approve it there. The approval is on the job card with its timestamp, and the job moves to Repair on its own.', 'قطع وأجرة مفصّلة بالضريبة، تُرسل إلى هاتف العميل. يعتمده من هاتفه. يُسجَّل الاعتماد على بطاقة العمل بوقته، وتنتقل المهمة إلى الإصلاح تلقائياً.')}</p><div class="gate">${t('Gate: customer signature, or the advisor records an approval by phone with the caller’s number.', 'الشرط: توقيع العميل، أو يسجّل المستشار اعتماداً هاتفياً برقم المتصل.')}</div></div>${mockEstimate}</article>
   <article class="stage flip" id="repair"><div class="stage-text"><div class="stage-n" dir="ltr">04</div><h3>${t('Repair', 'الإصلاح')}</h3><p>${t('The bay board shows every bay, its job card, its amount and its status. Parts are consumed from stock against the job card; a part under minimum drafts a purchase request. The technician works from a phone.', 'تعرض لوحة الخلجان كل خليج وبطاقة عمله ومبلغه وحالته. تُصرف القطع من المخزون على بطاقة العمل؛ والقطعة دون الحد الأدنى تصوغ طلب شراء. يعمل الفني من هاتفه.')}</p><div class="gate">${t('Gate: approved estimate lines only. Extra work goes back to the customer as a supplement.', 'الشرط: بنود عرض السعر المعتمدة فقط. أي عمل إضافي يعود إلى العميل كملحق.')}</div></div>${mockBay}</article>
   <article class="stage" id="qc"><div class="stage-text"><div class="stage-n" dir="ltr">05</div><h3>${t('Quality control', 'مراقبة الجودة')}</h3><p>${t('A post-repair checklist signed by a second technician. Brake test, torque, road test, interior. A failed check sends the job back to Repair with the reason on the card.', 'قائمة فحص بعد الإصلاح يوقّعها فني ثانٍ. اختبار الفرامل، العزم، اختبار الطريق، المقصورة. الفحص الفاشل يعيد المهمة إلى الإصلاح مع السبب على البطاقة.')}</p><div class="gate">${t('Gate: the QC signer is not the repair technician. The rule is enforced, not requested.', 'الشرط: موقّع مراقبة الجودة ليس فني الإصلاح. القاعدة مفروضة، لا مطلوبة.')}</div></div>${mockQC}</article>
   <article class="stage flip" id="delivery"><div class="stage-text"><div class="stage-n" dir="ltr">06</div><h3>${t('Delivery', 'التسليم')}</h3><p>${t('The invoice is the sum of the approved lines. It is issued with the ZATCA QR and hash chain, the customer signs on the phone or at the counter, and the vehicle is released. The invoice cannot be edited afterwards: a correction cancels it and issues a new one that references it.', 'الفاتورة هي مجموع البنود المعتمدة. تصدر برمز الهيئة وسلسلة التجزئة، يوقّع العميل على الهاتف أو عند الكاونتر، وتُسلَّم المركبة. ولا تُعدَّل الفاتورة بعد ذلك: التصحيح يلغيها ويصدر فاتورة جديدة تشير إليها.')}</p><div class="gate">${t('Gate: QC signed and payment recorded or terms agreed.', 'الشرط: توقيع مراقبة الجودة وتسجيل الدفع أو الاتفاق على الأجل.')}</div></div>${mockInvoice}</article>
@@ -98,7 +98,7 @@ ${ctaEnd('See the six stages on your own jobs.', 'شاهد المراحل الس
 export const features = fieldHero({
   crumb: ['Thirteen domains', 'ثلاثة عشر مجالاً'], eyebrow: ['Thirteen domains', 'ثلاثة عشر مجالاً'],
   h1: ['Every module, <span class="o">one record</span> of the job.', 'كل الوحدات، <span class="o">سجل واحد</span> للعمل.'],
-  lede: ['Thirteen domains, fourteen roles, twenty-eight permission modules. The value is not the count. It is that none of them has a seam to reconcile with the others.',
+  lede: ['Thirteen domains, fourteen roles, thirty-four permission modules. The value is not the count. It is that none of them has a seam to reconcile with the others.',
          'ثلاثة عشر مجالاً، وأربعة عشر دوراً، وثمانٍ وعشرون وحدة صلاحيات. القيمة ليست في العدد، بل في أن أياً منها لا يحتاج إلى مطابقة مع غيره.'],
   mock: mockOwner, scene: 'orbit',
   sceneData: ` data-nodes='[["Workshop","الورشة",0],["Finance","المالية",1],["Parts","القطع",2],["Portals","البوابات",0]]'`,
@@ -112,8 +112,8 @@ export const features = fieldHero({
   shipsH: ['What each domain covers.', 'ما يغطيه كل مجال.'],
   shipsP: ['The full grid is below; these are the lines people ask about first.', 'الشبكة الكاملة أدناه؛ وهذه السطور هي ما يسأل عنه الناس أولاً.'],
   ships: [
-    ['live', 'Shipping', 'متاح', 'Workshop, registry, finance and accounting: job cards, bays, vehicles, customers, invoicing, payments, journals and bank reconciliation.', 'الورشة والسجل والمالية والمحاسبة: بطاقات العمل، والخلجان، والمركبات، والعملاء، والفوترة، والمدفوعات، والقيود، والتسوية البنكية.'],
-    ['live', 'Shipping', 'متاح', 'Parts and inventory, reports and analytics, administration with fourteen roles over twenty-eight modules, and the four portals.', 'القطع والمخزون، والتقارير والتحليلات، والإدارة بأربعة عشر دوراً على ثمانٍ وعشرين وحدة، والبوابات الأربع.'],
+    ['live', 'Built', 'مبني', 'Workshop, registry, finance and accounting: job cards, bays, vehicles, customers, invoicing, payments, journals and bank reconciliation.', 'الورشة والسجل والمالية والمحاسبة: بطاقات العمل، والخلجان، والمركبات، والعملاء، والفوترة، والمدفوعات، والقيود، والتسوية البنكية.'],
+    ['live', 'Built', 'مبني', 'Parts and inventory, reports and analytics, administration with fourteen roles over thirty-four modules, and the four portals.', 'القطع والمخزون، والتقارير والتحليلات، والإدارة بأربعة عشر دوراً على أربع وثلاثين وحدة، والبوابات الأربع.'],
     ['cfg', 'Needs a provider', 'يحتاج مزوّداً', 'CRM campaigns over SMS, email and WhatsApp, and the SMS one-time code, each need their provider connected at deployment.', 'حملات إدارة العملاء عبر الرسائل والبريد وواتساب، ورمز التحقق برسالة، كلها تحتاج مزوّدها مربوطاً عند النشر.'],
     ['cfg', 'Needs a provider', 'يحتاج مزوّداً', 'The AI platform — assistant, knowledge base, agents and smart scheduling — connects to an AI API at deployment. Until it is connected the assistant says so.', 'منصة الذكاء الاصطناعي — المساعد وقاعدة المعرفة والوكلاء والجدولة الذكية — تتصل بواجهة برمجية عند النشر. وحتى تُربط يقول المساعد ذلك.'],
     ['plan', 'Preview', 'معاينة', 'Inviting a user from Users and Teams is a preview: roles and approval ceilings are set per role and are fixed.', 'دعوة مستخدم من المستخدمين والفرق معاينة: الأدوار وسقوف الاعتماد تُحدَّد لكل دور وهي ثابتة.'],
@@ -129,9 +129,9 @@ export const features = fieldHero({
   connectH: ['Where a domain hands over.', 'أين يسلّم المجال.'],
   connectP: ['The hand-offs are rows in one database, not files between systems.', 'التسليمات صفوف في قاعدة بيانات واحدة، لا ملفات بين أنظمة.'],
   connect: [
-    ['lifecycle.html', 'live', 'Shipping', 'متاح', 'Workshop to finance', 'من الورشة إلى المالية', 'The approved lines are the invoice, and the invoice posts its journal.', 'البنود المعتمدة هي الفاتورة، والفاتورة ترحّل قيدها.'],
-    ['spare-parts.html', 'live', 'Shipping', 'متاح', 'Workshop to parts', 'من الورشة إلى القطع', 'Consumption, reservation and reorder all hang off the job card.', 'الصرف والحجز وإعادة الطلب كلها معلّقة على بطاقة العمل.'],
-    ['security.html', 'live', 'Shipping', 'متاح', 'Every domain to the audit trail', 'من كل مجال إلى سجل التدقيق', 'One audit row per change, written in the transaction that made it.', 'سطر تدقيق واحد لكل تغيير، يُكتب في المعاملة التي أحدثته.'],
+    ['lifecycle.html', 'live', 'Built', 'مبني', 'Workshop to finance', 'من الورشة إلى المالية', 'The approved lines are the invoice, and the invoice posts its journal.', 'البنود المعتمدة هي الفاتورة، والفاتورة ترحّل قيدها.'],
+    ['spare-parts.html', 'live', 'Built', 'مبني', 'Workshop to parts', 'من الورشة إلى القطع', 'Consumption, reservation and reorder all hang off the job card.', 'الصرف والحجز وإعادة الطلب كلها معلّقة على بطاقة العمل.'],
+    ['security.html', 'live', 'Built', 'مبني', 'Every domain to the audit trail', 'من كل مجال إلى سجل التدقيق', 'One audit row per change, written in the transaction that made it.', 'سطر تدقيق واحد لكل تغيير، يُكتب في المعاملة التي أحدثته.'],
   ],
   faq: [
     ['Do I pay for domains I do not use?', 'هل أدفع مقابل مجالات لا أستخدمها؟',
@@ -167,10 +167,10 @@ export const zatca = fieldHero({
   crumb: ['ZATCA Phase 2', 'الفوترة الإلكترونية'],
   eyebrow: ['هيئة الزكاة والضريبة والجمارك · ZATCA Phase 2', 'هيئة الزكاة والضريبة والجمارك · المرحلة الثانية'],
   h1: ['E-invoicing written by the <span class="o">same transaction</span> that posts the sale.', 'فوترة إلكترونية تكتبها <span class="o">المعاملة نفسها</span> التي ترحّل البيع.'],
-  lede: ['Compliance is not a module you switch on. Every issued invoice carries what Phase 2 requires, and it cannot be edited afterwards.',
-         'الامتثال ليس وحدة تُفعَّل. كل فاتورة صادرة تحمل ما تتطلبه المرحلة الثانية، ولا يمكن تعديلها بعد ذلك.'],
+  lede: ['E-invoicing is not a module you switch on. Every issued invoice carries the QR, the hash chain and the XML, and it cannot be edited afterwards.',
+         'الفوترة الإلكترونية ليست وحدة تُفعَّل. كل فاتورة صادرة تحمل رمز الاستجابة وسلسلة التجزئة وملف XML، ولا يمكن تعديلها بعد ذلك.'],
   mock: mockInvoice, scene: 'invoice',
-  status: ['<b>Plain statement of scope.</b> Data model, QR, hash chain, XML, immutability and retention are in the product. Reporting to the Fatoora platform is configured for each workshop at deployment.', '<b>بيان صريح للنطاق.</b> نموذج البيانات ورمز الاستجابة وسلسلة التجزئة وملف XML وعدم القابلية للتعديل والحفظ كلها في المنتج. ويُهيَّأ الإبلاغ لمنصة فاتورة لكل ورشة عند النشر.'],
+  status: ['<b>Plain statement of scope.</b> Data model, QR, hash chain, XML, immutability and retention are in the product. Reporting to the Fatoora platform is configured for each workshop at deployment. Phase 2 (clearance and reporting) is built and tested against a test environment; it goes live for a workshop only after Fatoora onboarding and sign-off by its tax adviser.', '<b>بيان صريح للنطاق.</b> نموذج البيانات ورمز الاستجابة وسلسلة التجزئة وملف XML وعدم القابلية للتعديل والحفظ كلها في المنتج. ويُهيَّأ الإبلاغ لمنصة فاتورة لكل ورشة عند النشر. والمرحلة الثانية (الاعتماد والإبلاغ) مبنية ومُختبَرة على بيئة اختبار، ولا تُفعَّل لأي ورشة إلا بعد التسجيل في منصة فاتورة واعتماد مستشارها الضريبي.'],
 }) + body({
   label: 'ZATCA Phase 2',
   overview: tp('The chain is the guarantee.', 'السلسلة هي الضمان.',
@@ -180,10 +180,10 @@ export const zatca = fieldHero({
   shipsH: ['What every issued invoice carries.', 'ما تحمله كل فاتورة صادرة.'],
   shipsP: ['Stated as scope, so nobody discovers a gap during an audit.', 'مذكور كنطاق، فلا يكتشف أحد فجوة أثناء التدقيق.'],
   ships: [
-    ['live', 'Shipping', 'متاح', 'A QR in TLV encoding: seller name, VAT number, timestamp, total with VAT and the VAT amount.', 'رمز استجابة بترميز TLV: اسم البائع، والرقم الضريبي، والوقت، والإجمالي بالضريبة، ومبلغ الضريبة.'],
-    ['live', 'Shipping', 'متاح', 'A hash that links each invoice to its predecessor, so an alteration breaks the chain visibly.', 'تجزئة تربط كل فاتورة بسابقتها، فيكسر أي تعديل السلسلة على نحو ظاهر.'],
-    ['live', 'Shipping', 'متاح', 'XML in the UBL 2.1 form, with both VAT numbers, and 15% VAT computed on the server rather than in the browser.', 'ملف XML بصيغة UBL 2.1، بالرقمين الضريبيين، وضريبة ١٥٪ تُحسب على الخادم لا في المتصفح.'],
-    ['live', 'Shipping', 'متاح', 'Immutable after issue, seven-year retention, and an export of up to 50,000 invoices with every ZATCA field.', 'غير قابلة للتعديل بعد الإصدار، وحفظ لسبع سنوات، وتصدير حتى ٥٠٬٠٠٠ فاتورة بكل حقول الهيئة.'],
+    ['live', 'Built', 'مبني', 'A QR in TLV encoding: seller name, VAT number, timestamp, total with VAT and the VAT amount.', 'رمز استجابة بترميز TLV: اسم البائع، والرقم الضريبي، والوقت، والإجمالي بالضريبة، ومبلغ الضريبة.'],
+    ['live', 'Built', 'مبني', 'A hash that links each invoice to its predecessor, so an alteration breaks the chain visibly.', 'تجزئة تربط كل فاتورة بسابقتها، فيكسر أي تعديل السلسلة على نحو ظاهر.'],
+    ['live', 'Built', 'مبني', 'XML in the UBL 2.1 form, with both VAT numbers, and 15% VAT computed on the server rather than in the browser.', 'ملف XML بصيغة UBL 2.1، بالرقمين الضريبيين، وضريبة ١٥٪ تُحسب على الخادم لا في المتصفح.'],
+    ['live', 'Built', 'مبني', 'Immutable after issue, seven-year retention, and an export of up to 50,000 invoices with every ZATCA field.', 'غير قابلة للتعديل بعد الإصدار، وحفظ لسبع سنوات، وتصدير حتى ٥٠٬٠٠٠ فاتورة بكل حقول الهيئة.'],
     ['cfg', 'Configured per workshop', 'يُهيَّأ لكل ورشة', 'Reporting to the Fatoora platform is set up for each workshop at deployment.', 'الإبلاغ إلى منصة فاتورة يُهيَّأ لكل ورشة عند النشر.'],
     ['plan', 'Planned', 'مخطط', 'Credit and debit notes. Today a correction cancels the invoice and issues a new one that references it.', 'الإشعارات الدائنة والمدينة. واليوم يلغي التصحيح الفاتورة ويصدر فاتورة جديدة تشير إليها.'],
   ],
@@ -198,9 +198,9 @@ export const zatca = fieldHero({
   connectH: ['Where the invoice comes from and goes.', 'من أين تأتي الفاتورة وإلى أين تذهب.'],
   connectP: ['It is never typed. It is assembled from rows that already exist.', 'لا تُكتب أبداً. بل تُجمَّع من صفوف موجودة أصلاً.'],
   connect: [
-    ['lifecycle.html', 'live', 'Shipping', 'متاح', 'From the approved lines', 'من البنود المعتمدة', 'Delivery turns the approved estimate into the invoice, with nothing retyped.', 'التسليم يحوّل عرض السعر المعتمد إلى فاتورة، دون إعادة إدخال شيء.'],
-    ['features.html', 'live', 'Shipping', 'متاح', 'To the journal', 'إلى القيد المحاسبي', 'Issuing an invoice posts its accounting entry in the same movement.', 'إصدار الفاتورة يرحّل قيدها المحاسبي في الحركة نفسها.'],
-    ['security.html', 'live', 'Shipping', 'متاح', 'Into the archive', 'إلى الأرشيف', 'Seven-year retention in an archive that can prove its own integrity.', 'حفظ لسبع سنوات في أرشيف يثبت سلامته بنفسه.'],
+    ['lifecycle.html', 'live', 'Built', 'مبني', 'From the approved lines', 'من البنود المعتمدة', 'Delivery turns the approved estimate into the invoice, with nothing retyped.', 'التسليم يحوّل عرض السعر المعتمد إلى فاتورة، دون إعادة إدخال شيء.'],
+    ['features.html', 'live', 'Built', 'مبني', 'To the journal', 'إلى القيد المحاسبي', 'Issuing an invoice posts its accounting entry in the same movement.', 'إصدار الفاتورة يرحّل قيدها المحاسبي في الحركة نفسها.'],
+    ['security.html', 'live', 'Built', 'مبني', 'Into the archive', 'إلى الأرشيف', 'Seven-year retention in an archive that can prove its own integrity.', 'حفظ لسبع سنوات في أرشيف يثبت سلامته بنفسه.'],
   ],
   faq: [
     ['Does this cover standard as well as simplified invoices?', 'هل يشمل هذا الفواتير القياسية والمبسطة؟',
@@ -222,21 +222,21 @@ export const parts = fieldHero({
   lede: ['Supplier catalogues with part-number cross-references, price comparison before the order is placed, purchase orders, receiving, and the supplier’s own portal to confirm and invoice.',
          'كتالوجات الموردين بمراجع أرقام القطع، ومقارنة الأسعار قبل إرسال الطلب، وأوامر الشراء، والاستلام، وبوابة المورّد للتأكيد والفوترة.'],
   mock: mockParts, scene: 'stock',
-  status: ['<b>Status.</b> Ships today inside SALIS AUTO for the workshop’s own purchasing. Access for buyers outside the workshop is planned, and is described as planned.', '<b>الحالة.</b> يعمل اليوم داخل SALIS AUTO لمشتريات الورشة نفسها. والوصول لمشترين من خارج الورشة مخطط، ويوصف بأنه مخطط.'],
+  status: ['<b>Status.</b> Built and tested inside SALIS AUTO for the workshop’s own purchasing; pre-launch. Access for buyers outside the workshop is planned, and is described as planned.', '<b>الحالة.</b> مبني ومُختبَر داخل SALIS AUTO لمشتريات الورشة نفسها؛ قبل الإطلاق. والوصول لمشترين من خارج الورشة مخطط، ويوصف بأنه مخطط.'],
 }) + body({
   label: 'Spare Parts',
   overview: tp('One order, not three copies of it.', 'طلب واحد، لا ثلاث نسخ منه.',
     'Minimum and maximum levels are held per part per location. Below the minimum, a purchase request is drafted against the preferred supplier and waits for a single approval. Parts are reserved against the job card when the estimate is approved, so a bay never opens on a part that is not on the shelf.',
     'الحدان الأدنى والأقصى محفوظان لكل قطعة في كل موقع. ودون الحد الأدنى يُصاغ طلب شراء للمورّد المفضل وينتظر اعتماداً واحداً. وتُحجز القطع على بطاقة العمل عند اعتماد عرض السعر، فلا يُفتح خليج على قطعة ليست على الرف.',
     mockParts),
-  shipsH: ['What runs today.', 'ما الذي يعمل اليوم.'],
+  shipsH: ['What is built.', 'ما هو مبني.'],
   shipsP: ['Purchasing for the workshop itself. Anything beyond that says so.', 'المشتريات للورشة نفسها. وما تجاوز ذلك يُذكر بوضوح.'],
   ships: [
-    ['live', 'Shipping', 'متاح', 'Minimum and maximum levels per part per location, with automatic drafting of the purchase request below the minimum.', 'حدان أدنى وأقصى لكل قطعة في كل موقع، مع صياغة تلقائية لطلب الشراء دون الحد الأدنى.'],
-    ['live', 'Shipping', 'متاح', 'Reservation against job cards on estimate approval, and consumption recorded against the card.', 'حجز على بطاقات العمل عند اعتماد عرض السعر، وتسجيل الصرف على البطاقة.'],
-    ['live', 'Shipping', 'متاح', 'Price comparison across suppliers with lead time, then a purchase order the supplier acknowledges in their portal.', 'مقارنة أسعار عبر الموردين مع مدة التوريد، ثم أمر شراء يؤكده المورّد في بوابته.'],
-    ['live', 'Shipping', 'متاح', 'Barcode and QR scanning in and out of stock from a phone, with a movement history per part.', 'مسح الباركود ورمز الاستجابة داخل المخزون وخارجه من الهاتف، مع سجل حركات لكل قطعة.'],
-    ['live', 'Shipping', 'متاح', 'FIFO or weighted-average valuation, and cost of goods carried on every invoice line.', 'تقييم بطريقة الوارد أولاً أو المتوسط المرجّح، وتكلفة البضاعة محمولة على كل بند فاتورة.'],
+    ['live', 'Built', 'مبني', 'Minimum and maximum levels per part per location, with automatic drafting of the purchase request below the minimum.', 'حدان أدنى وأقصى لكل قطعة في كل موقع، مع صياغة تلقائية لطلب الشراء دون الحد الأدنى.'],
+    ['live', 'Built', 'مبني', 'Reservation against job cards on estimate approval, and consumption recorded against the card.', 'حجز على بطاقات العمل عند اعتماد عرض السعر، وتسجيل الصرف على البطاقة.'],
+    ['live', 'Built', 'مبني', 'Price comparison across suppliers with lead time, then a purchase order the supplier acknowledges in their portal.', 'مقارنة أسعار عبر الموردين مع مدة التوريد، ثم أمر شراء يؤكده المورّد في بوابته.'],
+    ['live', 'Built', 'مبني', 'Barcode and QR scanning in and out of stock from a phone, with a movement history per part.', 'مسح الباركود ورمز الاستجابة داخل المخزون وخارجه من الهاتف، مع سجل حركات لكل قطعة.'],
+    ['live', 'Built', 'مبني', 'FIFO or weighted-average valuation, and cost of goods carried on every invoice line.', 'تقييم بطريقة الوارد أولاً أو المتوسط المرجّح، وتكلفة البضاعة محمولة على كل بند فاتورة.'],
     ['plan', 'Planned', 'مخطط', 'Buying access for parties outside the workshop.', 'وصول الشراء لأطراف من خارج الورشة.'],
   ],
   whoH: ['Four people around one shelf.', 'أربعة أشخاص حول رف واحد.'],
@@ -250,9 +250,9 @@ export const parts = fieldHero({
   connectH: ['What the shelf is joined to.', 'بماذا يرتبط الرف.'],
   connectP: ['Stock is not a separate ledger. It moves because a job card moved.', 'المخزون ليس دفتراً منفصلاً. يتحرك لأن بطاقة عمل تحركت.'],
   connect: [
-    ['lifecycle.html', 'live', 'Shipping', 'متاح', 'To the job card', 'إلى بطاقة العمل', 'Approval reserves the part; repair consumes it; the invoice carries its cost.', 'الاعتماد يحجز القطعة، والإصلاح يصرفها، والفاتورة تحمل تكلفتها.'],
-    ['portals.html', 'live', 'Shipping', 'متاح', 'To the supplier portal', 'إلى بوابة المورّد', 'The order is acknowledged, dispatched and invoiced without a phone call.', 'يُؤكَّد الطلب ويُشحن ويُفوتر دون مكالمة هاتفية.'],
-    ['features.html', 'live', 'Shipping', 'متاح', 'To accounting', 'إلى المحاسبة', 'Valuation and cost of goods land in the same ledger as the sale.', 'التقييم وتكلفة البضاعة تصلان الدفتر نفسه مع البيع.'],
+    ['lifecycle.html', 'live', 'Built', 'مبني', 'To the job card', 'إلى بطاقة العمل', 'Approval reserves the part; repair consumes it; the invoice carries its cost.', 'الاعتماد يحجز القطعة، والإصلاح يصرفها، والفاتورة تحمل تكلفتها.'],
+    ['portals.html', 'live', 'Built', 'مبني', 'To the supplier portal', 'إلى بوابة المورّد', 'The order is acknowledged, dispatched and invoiced without a phone call.', 'يُؤكَّد الطلب ويُشحن ويُفوتر دون مكالمة هاتفية.'],
+    ['features.html', 'live', 'Built', 'مبني', 'To accounting', 'إلى المحاسبة', 'Valuation and cost of goods land in the same ledger as the sale.', 'التقييم وتكلفة البضاعة تصلان الدفتر نفسه مع البيع.'],
   ],
   faq: [
     ['Does it order automatically?', 'هل يطلب تلقائياً؟',
@@ -274,7 +274,7 @@ export const fleet = fieldHero({
   lede: ['Fleet accounts group the vehicles under a contract, track the service level agreed, and report utilisation and cost per vehicle from the same job cards the workshop already writes.',
          'تجمع حسابات الأساطيل المركبات تحت العقد، وتتابع مستوى الخدمة المتفق عليه، وتقدّم نسبة الاستخدام والتكلفة لكل مركبة من بطاقات العمل نفسها التي تكتبها الورشة.'],
   mock: mockFleet,
-  status: ['<b>Status.</b> Ships today inside SALIS AUTO. A fleet-manager product of its own is planned.', '<b>الحالة.</b> يعمل اليوم داخل SALIS AUTO. ومنتج مستقل لمديري الأساطيل مخطط.'],
+  status: ['<b>Status.</b> Built and tested inside SALIS AUTO; pre-launch. A fleet-manager product of its own is planned.', '<b>الحالة.</b> مبني ومُختبَر داخل SALIS AUTO؛ قبل الإطلاق. ومنتج مستقل لمديري الأساطيل مخطط.'],
 }) + body({
   label: 'Fleet',
   overview: tp('Computed, not re-entered.', 'محسوبة، لا معادة الإدخال.',
@@ -284,11 +284,11 @@ export const fleet = fieldHero({
   shipsH: ['What a fleet account holds.', 'ماذا يحمل حساب الأسطول.'],
   shipsP: ['A contract is a customer with rules, inside the system.', 'العقد عميل له قواعد، داخل النظام.'],
   ships: [
-    ['live', 'Shipping', 'متاح', 'Contract terms per account: covered services, the service level agreed, the billing cycle, and the branches that may serve it.', 'شروط العقد لكل حساب: الخدمات المشمولة، ومستوى الخدمة المتفق عليه، ودورة الفوترة، والفروع التي يجوز لها الخدمة.'],
-    ['live', 'Shipping', 'متاح', 'Preventive maintenance by mileage and by date, with the next due date on every vehicle.', 'صيانة وقائية بالمسافة وبالتاريخ، مع موعد الاستحقاق التالي على كل مركبة.'],
-    ['live', 'Shipping', 'متاح', 'Utilisation and cost per vehicle and per kilometre, across branches, without exporting to a spreadsheet.', 'نسبة الاستخدام والتكلفة لكل مركبة ولكل كيلومتر، عبر الفروع، دون تصدير إلى جدول.'],
-    ['live', 'Shipping', 'متاح', 'Contract invoices carrying the same ZATCA e-invoice and audit trail as every other sale.', 'فواتير العقود تحمل الفاتورة الإلكترونية نفسها وسجل التدقيق نفسه ككل عملية بيع أخرى.'],
-    ['live', 'Shipping', 'متاح', 'A fleet-manager portal with vehicle status, the maintenance schedule and service-level compliance.', 'بوابة لمدير الأسطول بحالة المركبات وجدول الصيانة والالتزام بمستوى الخدمة.'],
+    ['live', 'Built', 'مبني', 'Contract terms per account: covered services, the service level agreed, the billing cycle, and the branches that may serve it.', 'شروط العقد لكل حساب: الخدمات المشمولة، ومستوى الخدمة المتفق عليه، ودورة الفوترة، والفروع التي يجوز لها الخدمة.'],
+    ['live', 'Built', 'مبني', 'Preventive maintenance by mileage and by date, with the next due date on every vehicle.', 'صيانة وقائية بالمسافة وبالتاريخ، مع موعد الاستحقاق التالي على كل مركبة.'],
+    ['live', 'Built', 'مبني', 'Utilisation and cost per vehicle and per kilometre, across branches, without exporting to a spreadsheet.', 'نسبة الاستخدام والتكلفة لكل مركبة ولكل كيلومتر، عبر الفروع، دون تصدير إلى جدول.'],
+    ['live', 'Built', 'مبني', 'Contract invoices carrying the same ZATCA e-invoice and audit trail as every other sale.', 'فواتير العقود تحمل الفاتورة الإلكترونية نفسها وسجل التدقيق نفسه ككل عملية بيع أخرى.'],
+    ['live', 'Built', 'مبني', 'A fleet-manager portal with vehicle status, the maintenance schedule and service-level compliance.', 'بوابة لمدير الأسطول بحالة المركبات وجدول الصيانة والالتزام بمستوى الخدمة.'],
     ['plan', 'Planned', 'مخطط', 'A standalone fleet product outside the workshop’s own account.', 'منتج أساطيل مستقل خارج حساب الورشة نفسها.'],
   ],
   whoH: ['Four readings of the same contract.', 'أربع قراءات للعقد نفسه.'],
@@ -302,9 +302,9 @@ export const fleet = fieldHero({
   connectH: ['What feeds the board.', 'ما الذي يغذّي اللوحة.'],
   connectP: ['Every figure on it is a sum of records made elsewhere in the product.', 'كل رقم عليها مجموع سجلات صُنعت في مواضع أخرى من المنتج.'],
   connect: [
-    ['lifecycle.html', 'live', 'Shipping', 'متاح', 'From the job cards', 'من بطاقات العمل', 'Days in service, work done and cost per vehicle come from the cards themselves.', 'أيام الخدمة والعمل المنجز وتكلفة المركبة تأتي من البطاقات نفسها.'],
-    ['zatca.html', 'live', 'Shipping', 'متاح', 'To contract invoices', 'إلى فواتير العقود', 'Billing a contract issues the same compliant e-invoice as any sale.', 'فوترة العقد تصدر الفاتورة الإلكترونية المتوافقة نفسها كأي بيع.'],
-    ['spare-parts.html', 'live', 'Shipping', 'متاح', 'To parts and cost', 'إلى القطع والتكلفة', 'Parts consumed on a contract vehicle carry into its cost per kilometre.', 'القطع المصروفة على مركبة عقد تنتقل إلى تكلفتها لكل كيلومتر.'],
+    ['lifecycle.html', 'live', 'Built', 'مبني', 'From the job cards', 'من بطاقات العمل', 'Days in service, work done and cost per vehicle come from the cards themselves.', 'أيام الخدمة والعمل المنجز وتكلفة المركبة تأتي من البطاقات نفسها.'],
+    ['zatca.html', 'live', 'Built', 'مبني', 'To contract invoices', 'إلى فواتير العقود', 'Billing a contract issues the same e-invoice as any sale.', 'فوترة العقد تصدر الفاتورة الإلكترونية نفسها كأي بيع.'],
+    ['spare-parts.html', 'live', 'Built', 'مبني', 'To parts and cost', 'إلى القطع والتكلفة', 'Parts consumed on a contract vehicle carry into its cost per kilometre.', 'القطع المصروفة على مركبة عقد تنتقل إلى تكلفتها لكل كيلومتر.'],
   ],
   faq: [
     ['Can one contract be served by several branches?', 'هل يمكن أن تخدم عدة فروع عقداً واحداً؟',
@@ -323,10 +323,10 @@ export const fleet = fieldHero({
 export const customer = fieldHero({
   crumb: ['Customer app', 'تطبيق العملاء'], eyebrow: ['Customer app', 'تطبيق العملاء'],
   h1: ['The customer approves <span class="o">from their phone.</span>', 'يعتمد العميل <span class="o">من هاتفه.</span>'],
-  lede: ['A mobile portal for the customer: the job’s stage, the estimate with its lines, an SMS-verified signature, service history and every invoice. The phone rings less, and when it does, it is not about status.',
-         'بوابة للعميل على الهاتف: مرحلة العمل، وعرض السعر ببنوده، وتوقيع موثّق برسالة نصية، وسجل الخدمة وكل فاتورة. يرن الهاتف أقل، وحين يرن لا يكون السؤال عن الحالة.'],
+  lede: ['A mobile portal for the customer: the job’s stage, the estimate with its lines and approval, service history and every invoice. The phone rings less, and when it does, it is not about status.',
+         'بوابة للعميل على الهاتف: مرحلة العمل، وعرض السعر ببنوده واعتماده، وسجل الخدمة وكل فاتورة. يرن الهاتف أقل، وحين يرن لا يكون السؤال عن الحالة.'],
   mock: mockPhone,
-  status: ['<b>Shipping, with one dependency.</b> The one-time code behind the signature needs an SMS provider connected at deployment.', '<b>متاح، بتبعية واحدة.</b> رمز التحقق خلف التوقيع يحتاج إلى مزوّد رسائل مربوط عند النشر.'],
+  status: ['<b>Built and tested — pre-launch, with one dependency.</b> The one-time code behind the signature needs an SMS provider connected at deployment.', '<b>مبني ومُختبَر — قبل الإطلاق، بتبعية واحدة.</b> رمز التحقق خلف التوقيع يحتاج إلى مزوّد رسائل مربوط عند النشر.'],
 }) + body({
   label: 'Customer app',
   overview: tp('The same job card, from the other side.', 'بطاقة العمل نفسها، من الجهة الأخرى.',
@@ -336,11 +336,11 @@ export const customer = fieldHero({
   shipsH: ['What the customer can do.', 'ما الذي يستطيع العميل فعله.'],
   shipsP: ['Everything here is theirs to see; nothing here is theirs to change except the approval.', 'كل ما هنا له أن يراه؛ ولا شيء هنا له أن يغيّره سوى الاعتماد.'],
   ships: [
-    ['live', 'Shipping', 'متاح', 'The live stage of the job, from check-in to delivery, with the time the vehicle is expected to be ready.', 'مرحلة العمل لحظياً، من الاستقبال إلى التسليم، مع الوقت المتوقع لجاهزية المركبة.'],
+    ['live', 'Built', 'مبني', 'The live stage of the job, from check-in to delivery, with the time the vehicle is expected to be ready.', 'مرحلة العمل لحظياً، من الاستقبال إلى التسليم، مع الوقت المتوقع لجاهزية المركبة.'],
     ['cfg', 'Needs a provider', 'يحتاج مزوّداً', 'The estimate, line by line with VAT, approved with an SMS one-time code and a drawn signature.', 'عرض السعر بنداً بنداً بالضريبة، يُعتمد برمز تحقق برسالة نصية وتوقيع مرسوم.'],
-    ['live', 'Shipping', 'متاح', 'Service history per vehicle, and reminders for the next service by mileage and by date.', 'سجل الخدمة لكل مركبة، وتذكيرات بالخدمة التالية بالمسافة وبالتاريخ.'],
-    ['live', 'Shipping', 'متاح', 'Every invoice with its QR, downloadable, with the payment status beside it.', 'كل فاتورة برمزها، قابلة للتنزيل، وحالة الدفع بجانبها.'],
-    ['live', 'Shipping', 'متاح', 'Direct messages to the service advisor, on the job itself rather than in a separate chat app.', 'رسائل مباشرة إلى مستشار الخدمة، على العمل نفسه لا في تطبيق دردشة منفصل.'],
+    ['live', 'Built', 'مبني', 'Service history per vehicle, and reminders for the next service by mileage and by date.', 'سجل الخدمة لكل مركبة، وتذكيرات بالخدمة التالية بالمسافة وبالتاريخ.'],
+    ['live', 'Built', 'مبني', 'Every invoice with its QR, downloadable, with the payment status beside it.', 'كل فاتورة برمزها، قابلة للتنزيل، وحالة الدفع بجانبها.'],
+    ['live', 'Built', 'مبني', 'Direct messages to the service advisor, on the job itself rather than in a separate chat app.', 'رسائل مباشرة إلى مستشار الخدمة، على العمل نفسه لا في تطبيق دردشة منفصل.'],
   ],
   whoH: ['Who benefits when the customer can see it.', 'من يستفيد حين يستطيع العميل الرؤية.'],
   whoP: ['The answer is usually the counter, not the customer.', 'الجواب عادة هو الكاونتر، لا العميل.'],
@@ -353,9 +353,9 @@ export const customer = fieldHero({
   connectH: ['What the app writes to.', 'إلى أين يكتب التطبيق.'],
   connectP: ['One approval, and three things move.', 'اعتماد واحد، وثلاثة أشياء تتحرك.'],
   connect: [
-    ['lifecycle.html', 'live', 'Shipping', 'متاح', 'To the job card', 'إلى بطاقة العمل', 'The approval opens the repair stage with its timestamp on the card.', 'الاعتماد يفتح مرحلة الإصلاح بوقته على البطاقة.'],
-    ['zatca.html', 'live', 'Shipping', 'متاح', 'To the invoice', 'إلى الفاتورة', 'The approved lines are what the invoice is made of.', 'البنود المعتمدة هي ما تتكوّن منه الفاتورة.'],
-    ['security.html', 'live', 'Shipping', 'متاح', 'To the audit trail', 'إلى سجل التدقيق', 'Actor, before, after and request id, for the approval like any other change.', 'الفاعل والقيمة قبل وبعد ورقم الطلب، للاعتماد كأي تغيير آخر.'],
+    ['lifecycle.html', 'live', 'Built', 'مبني', 'To the job card', 'إلى بطاقة العمل', 'The approval opens the repair stage with its timestamp on the card.', 'الاعتماد يفتح مرحلة الإصلاح بوقته على البطاقة.'],
+    ['zatca.html', 'live', 'Built', 'مبني', 'To the invoice', 'إلى الفاتورة', 'The approved lines are what the invoice is made of.', 'البنود المعتمدة هي ما تتكوّن منه الفاتورة.'],
+    ['security.html', 'live', 'Built', 'مبني', 'To the audit trail', 'إلى سجل التدقيق', 'Actor, before, after and request id, for the approval like any other change.', 'الفاعل والقيمة قبل وبعد ورقم الطلب، للاعتماد كأي تغيير آخر.'],
   ],
   faq: [
     ['Does the customer need to install an app?', 'هل يحتاج العميل إلى تثبيت تطبيق؟',
@@ -378,7 +378,7 @@ export const portals = fieldHero({
          'يعمل الفني من هاتفه بيد واحدة. ويؤكد المورّد الطلبات ويقدّم الفواتير دون مكالمة. كلاهما يكتب في بطاقات العمل والطلبات التي تملكها الورشة أصلاً.'],
   mock: mockTech, scene: 'orbit',
   sceneData: ` data-nodes='[["Technician","الفني",0],["Supplier","المورّد",1],["Customer","العميل",2],["Fleet manager","مدير الأسطول",0]]'`,
-  status: ['<b>Shipping.</b> Four portals run today: customer, technician, supplier and fleet manager. None of them holds a copy of the record.', '<b>متاح.</b> أربع بوابات تعمل اليوم: العميل، والفني، والمورّد، ومدير الأسطول. ولا واحدة منها تحمل نسخة من السجل.'],
+  status: ['<b>Built and tested — pre-launch.</b> Four portals are built: customer, technician, supplier and fleet manager. None of them holds a copy of the record.', '<b>مبني ومُختبَر — قبل الإطلاق.</b> أربع بوابات مبنية: العميل، والفني، والمورّد، ومدير الأسطول. ولا واحدة منها تحمل نسخة من السجل.'],
 }) + body({
   label: 'The portals',
   overview: tp('A portal is a view, not a copy.', 'البوابة عرض، لا نسخة.',
@@ -388,12 +388,12 @@ export const portals = fieldHero({
   shipsH: ['The four portals.', 'البوابات الأربع.'],
   shipsP: ['Each with its own role, its own screen, and the same underlying rows.', 'لكل منها دورها وشاشتها، والصفوف نفسها تحتها.'],
   ships: [
-    ['live', 'Shipping', 'متاح', 'Technician: my jobs in order, clock in and out, time per card estimated against actual, and inspection checklists with severity.', 'الفني: أعمالي بالترتيب، وتسجيل الحضور والانصراف، والوقت لكل بطاقة مقدّراً مقابل الفعلي، وقوائم الفحص بدرجات الخطورة.'],
-    ['live', 'Shipping', 'متاح', 'Technician: request a part or add a photo from the job screen; the advisor sees it on the card.', 'الفني: اطلب قطعة أو أضف صورة من شاشة العمل؛ فيراها المستشار على البطاقة.'],
-    ['live', 'Shipping', 'متاح', 'Supplier: publish and update the catalogue with part numbers and lead times.', 'المورّد: انشر الكتالوج وحدّثه بأرقام القطع ومدد التوريد.'],
-    ['live', 'Shipping', 'متاح', 'Supplier: acknowledge orders by a deadline, mark dispatch, submit the invoice against the order, and see payment status.', 'المورّد: أكّد الطلبات قبل الموعد، وسجّل الشحن، وقدّم الفاتورة على الطلب، واطّلع على حالة الدفع.'],
-    ['live', 'Shipping', 'متاح', 'Fleet manager: vehicle status, the maintenance schedule and service-level compliance.', 'مدير الأسطول: حالة المركبات، وجدول الصيانة، والالتزام بمستوى الخدمة.'],
-    ['live', 'Shipping', 'متاح', 'Customer: the stage, the estimate to approve, the service history and every invoice.', 'العميل: المرحلة، وعرض السعر للاعتماد، وسجل الخدمة، وكل فاتورة.'],
+    ['live', 'Built', 'مبني', 'Technician: my jobs in order, clock in and out, time per card estimated against actual, and inspection checklists with severity.', 'الفني: أعمالي بالترتيب، وتسجيل الحضور والانصراف، والوقت لكل بطاقة مقدّراً مقابل الفعلي، وقوائم الفحص بدرجات الخطورة.'],
+    ['live', 'Built', 'مبني', 'Technician: request a part or add a photo from the job screen; the advisor sees it on the card.', 'الفني: اطلب قطعة أو أضف صورة من شاشة العمل؛ فيراها المستشار على البطاقة.'],
+    ['live', 'Built', 'مبني', 'Supplier: publish and update the catalogue with part numbers and lead times.', 'المورّد: انشر الكتالوج وحدّثه بأرقام القطع ومدد التوريد.'],
+    ['live', 'Built', 'مبني', 'Supplier: acknowledge orders by a deadline, mark dispatch, submit the invoice against the order, and see payment status.', 'المورّد: أكّد الطلبات قبل الموعد، وسجّل الشحن، وقدّم الفاتورة على الطلب، واطّلع على حالة الدفع.'],
+    ['live', 'Built', 'مبني', 'Fleet manager: vehicle status, the maintenance schedule and service-level compliance.', 'مدير الأسطول: حالة المركبات، وجدول الصيانة، والالتزام بمستوى الخدمة.'],
+    ['live', 'Built', 'مبني', 'Customer: the stage, the estimate to approve, the service history and every invoice.', 'العميل: المرحلة، وعرض السعر للاعتماد، وسجل الخدمة، وكل فاتورة.'],
   ],
   whoH: ['Who is on the other side.', 'من على الجهة الأخرى.'],
   whoP: ['Nobody outside the workshop sees more than their own rows.', 'لا أحد من خارج الورشة يرى أكثر من صفوفه.'],
@@ -406,9 +406,9 @@ export const portals = fieldHero({
   connectH: ['Where the portals write.', 'أين تكتب البوابات.'],
   connectP: ['Three surfaces, one set of rows underneath.', 'ثلاثة أسطح، ومجموعة صفوف واحدة تحتها.'],
   connect: [
-    ['lifecycle.html', 'live', 'Shipping', 'متاح', 'The job card', 'بطاقة العمل', 'Tasks, time and photos from the technician land on the card itself.', 'المهام والوقت والصور من الفني تصل البطاقة نفسها.'],
-    ['spare-parts.html', 'live', 'Shipping', 'متاح', 'The purchase order', 'أمر الشراء', 'The supplier acknowledges and invoices against the order the workshop raised.', 'يؤكد المورّد ويفوتر على الطلب الذي أصدرته الورشة.'],
-    ['security.html', 'live', 'Shipping', 'متاح', 'Role and audit', 'الدور والتدقيق', 'A portal user is a role like any other, with the same audit row per change.', 'مستخدم البوابة دور كأي دور آخر، بسطر التدقيق نفسه لكل تغيير.'],
+    ['lifecycle.html', 'live', 'Built', 'مبني', 'The job card', 'بطاقة العمل', 'Tasks, time and photos from the technician land on the card itself.', 'المهام والوقت والصور من الفني تصل البطاقة نفسها.'],
+    ['spare-parts.html', 'live', 'Built', 'مبني', 'The purchase order', 'أمر الشراء', 'The supplier acknowledges and invoices against the order the workshop raised.', 'يؤكد المورّد ويفوتر على الطلب الذي أصدرته الورشة.'],
+    ['security.html', 'live', 'Built', 'مبني', 'Role and audit', 'الدور والتدقيق', 'A portal user is a role like any other, with the same audit row per change.', 'مستخدم البوابة دور كأي دور آخر، بسطر التدقيق نفسه لكل تغيير.'],
   ],
   faq: [
     ['Do suppliers see other suppliers’ prices?', 'هل يرى المورّدون أسعار غيرهم؟',
@@ -432,8 +432,8 @@ ${ctaEnd('See the portals on your own job cards.', 'شاهد البوابات ع
 export const security = fieldHero({
   crumb: ['Security and data', 'الأمان والبيانات'], eyebrow: ['Security and data', 'الأمان والبيانات'],
   h1: ['Your workshop’s data is <span class="o">isolated, not just filtered.</span>', 'بيانات ورشتك <span class="o">معزولة، لا مُرشَّحة فقط.</span>'],
-  lede: ['Isolation at the database level, fourteen roles over twenty-eight modules, an audit row for every change written in the same transaction, and a retention policy that outlives the invoice.',
-         'عزل على مستوى قاعدة البيانات، وأربعة عشر دوراً على ثمانٍ وعشرين وحدة، وسطر تدقيق لكل تغيير يُكتب في المعاملة نفسها، وسياسة حفظ تتجاوز عمر الفاتورة.'],
+  lede: ['Isolation at the database level, fourteen roles over thirty-four modules, an audit row for every change written in the same transaction, and a retention policy that outlives the invoice.',
+         'عزل على مستوى قاعدة البيانات، وأربعة عشر دوراً على أربع وثلاثين وحدة، وسطر تدقيق لكل تغيير يُكتب في المعاملة نفسها، وسياسة حفظ تتجاوز عمر الفاتورة.'],
   mock: mockAudit,
   status: ['<b>What this page is.</b> A plain description of the controls in the product, not a certification claim. Ask for anything here in writing before you sign.', '<b>ما هذه الصفحة.</b> وصف صريح للضوابط الموجودة في المنتج، لا ادعاء شهادة. اطلب أياً مما هنا كتابةً قبل التوقيع.'],
 }) + body({
@@ -445,12 +445,12 @@ export const security = fieldHero({
   shipsH: ['The controls, stated plainly.', 'الضوابط، مذكورة بوضوح.'],
   shipsP: ['Where something needs configuring at deployment, the line says so.', 'وحيث يحتاج شيء إلى إعداد عند النشر، يذكر السطر ذلك.'],
   ships: [
-    ['live', 'Shipping', 'متاح', 'Tenant isolation at the database level: a workshop’s rows are not reachable from another workshop’s session.', 'عزل كل مستأجر على مستوى قاعدة البيانات: صفوف الورشة غير قابلة للوصول من جلسة ورشة أخرى.'],
-    ['live', 'Shipping', 'متاح', 'Fourteen roles across twenty-eight permission modules, by module and by action, with approval ceilings fixed per role.', 'أربعة عشر دوراً عبر ثمانٍ وعشرين وحدة صلاحيات، بحسب الوحدة وبحسب الإجراء، وسقوف اعتماد ثابتة لكل دور.'],
-    ['live', 'Shipping', 'متاح', 'One audit row per change: actor, value before, value after and the request id, written in the same transaction as the change.', 'سطر تدقيق واحد لكل تغيير: الفاعل، والقيمة قبل، والقيمة بعد، ورقم الطلب، يُكتب في المعاملة نفسها مع التغيير.'],
-    ['live', 'Shipping', 'متاح', 'Password policy and session control, including expiry and revoking a device.', 'سياسة كلمات المرور والتحكم في الجلسات، بما فيه الانتهاء وإلغاء جهاز.'],
+    ['live', 'Built', 'مبني', 'Tenant isolation at the database level: a workshop’s rows are not reachable from another workshop’s session.', 'عزل كل مستأجر على مستوى قاعدة البيانات: صفوف الورشة غير قابلة للوصول من جلسة ورشة أخرى.'],
+    ['live', 'Built', 'مبني', 'Fourteen roles across thirty-four permission modules, by module and by action, with approval ceilings fixed per role.', 'أربعة عشر دوراً عبر أربع وثلاثين وحدة صلاحيات، بحسب الوحدة وبحسب الإجراء، وسقوف اعتماد ثابتة لكل دور.'],
+    ['live', 'Built', 'مبني', 'One audit row per change: actor, value before, value after and the request id, written in the same transaction as the change.', 'سطر تدقيق واحد لكل تغيير: الفاعل، والقيمة قبل، والقيمة بعد، ورقم الطلب، يُكتب في المعاملة نفسها مع التغيير.'],
+    ['live', 'Built', 'مبني', 'Password policy and session control, including expiry and revoking a device.', 'سياسة كلمات المرور والتحكم في الجلسات، بما فيه الانتهاء وإلغاء جهاز.'],
     ['cfg', 'Needs a provider', 'يحتاج مزوّداً', 'The SMS one-time code, used at sign-in and for estimate approval, needs an SMS provider connected at deployment.', 'رمز التحقق برسالة نصية، المستخدم عند تسجيل الدخول ولاعتماد عروض الأسعار، يحتاج مزوّد رسائل مربوطاً عند النشر.'],
-    ['live', 'Shipping', 'متاح', 'Daily backup with 14 to 30 days of restore points by tier, and seven-year retention for issued invoices and their XML.', 'نسخ احتياطي يومي بنقاط استعادة من ١٤ إلى ٣٠ يوماً بحسب الخطة، وحفظ لسبع سنوات للفواتير الصادرة وملفات XML.'],
+    ['live', 'Built', 'مبني', 'Daily backup with 14 to 30 days of restore points by tier, and seven-year retention for issued invoices and their XML.', 'نسخ احتياطي يومي بنقاط استعادة من ١٤ إلى ٣٠ يوماً بحسب الخطة، وحفظ لسبع سنوات للفواتير الصادرة وملفات XML.'],
   ],
   whoH: ['Who asks for this page.', 'من يسأل عن هذه الصفحة.'],
   whoP: ['Usually before the contract, occasionally during an audit.', 'عادة قبل العقد، وأحياناً أثناء تدقيق.'],
@@ -463,9 +463,9 @@ export const security = fieldHero({
   connectH: ['What these controls sit under.', 'تحت ماذا تجلس هذه الضوابط.'],
   connectP: ['They are not a module. They apply to every row in the product.', 'ليست وحدة. بل تسري على كل صف في المنتج.'],
   connect: [
-    ['zatca.html', 'live', 'Shipping', 'متاح', 'Fiscal documents', 'المستندات المالية', 'Immutable after issue, chained by hash, retained for seven years.', 'غير قابلة للتعديل بعد الإصدار، مسلسلة بالتجزئة، محفوظة سبع سنوات.'],
-    ['features.html', 'live', 'Shipping', 'متاح', 'Every domain', 'كل مجال', 'The same audit row and the same role check in all thirteen.', 'سطر التدقيق نفسه وفحص الدور نفسه في الثلاثة عشر جميعاً.'],
-    ['portals.html', 'live', 'Shipping', 'متاح', 'Everyone outside', 'كل من في الخارج', 'A portal user is a role, scoped to their own rows.', 'مستخدم البوابة دور، محصور بصفوفه هو.'],
+    ['zatca.html', 'live', 'Built', 'مبني', 'Fiscal documents', 'المستندات المالية', 'Immutable after issue, chained by hash, retained for seven years.', 'غير قابلة للتعديل بعد الإصدار، مسلسلة بالتجزئة، محفوظة سبع سنوات.'],
+    ['features.html', 'live', 'Built', 'مبني', 'Every domain', 'كل مجال', 'The same audit row and the same role check in all thirteen.', 'سطر التدقيق نفسه وفحص الدور نفسه في الثلاثة عشر جميعاً.'],
+    ['portals.html', 'live', 'Built', 'مبني', 'Everyone outside', 'كل من في الخارج', 'A portal user is a role, scoped to their own rows.', 'مستخدم البوابة دور، محصور بصفوفه هو.'],
   ],
   faq: [
     ['Where is the data hosted?', 'أين تُستضاف البيانات؟',
@@ -486,7 +486,7 @@ export const security = fieldHero({
   ${head2('iso-h', 'Three layers', 'ثلاث طبقات', 'Isolation, permission, and the record of what happened.', 'العزل، والصلاحية، وسجل ما حدث.', 'Each layer holds on its own. A failure in one is not a way through the next.', 'كل طبقة تصمد وحدها. والخلل في واحدة ليس منفذاً إلى التالية.')}
   <div class="iso">
     ${core('<div class="bar" aria-hidden="true"></div><span class="t">01</span><b>' + t('Isolation', 'العزل') + '</b><p>' + t('A workshop’s rows are separated at the database level, not filtered in the application. Another workshop’s session cannot reach them.', 'صفوف الورشة مفصولة على مستوى قاعدة البيانات، لا مرشَّحة في التطبيق. ولا تستطيع جلسة ورشة أخرى الوصول إليها.') + '</p>')}
-    ${core('<div class="bar" aria-hidden="true"></div><span class="t">02</span><b>' + t('Permission', 'الصلاحية') + '</b><p>' + t('Fourteen roles over twenty-eight modules, by module and by action, with approval ceilings fixed for each role rather than set per person.', 'أربعة عشر دوراً على ثمانٍ وعشرين وحدة، بحسب الوحدة وبحسب الإجراء، وسقوف اعتماد ثابتة لكل دور لا تُضبط لكل شخص.') + '</p>')}
+    ${core('<div class="bar" aria-hidden="true"></div><span class="t">02</span><b>' + t('Permission', 'الصلاحية') + '</b><p>' + t('Fourteen roles over thirty-four modules, by module and by action, with approval ceilings fixed for each role rather than set per person.', 'أربعة عشر دوراً على أربع وثلاثين وحدة، بحسب الوحدة وبحسب الإجراء، وسقوف اعتماد ثابتة لكل دور لا تُضبط لكل شخص.') + '</p>')}
     ${core('<div class="bar o" aria-hidden="true"></div><span class="t">03</span><b>' + t('The record', 'السجل') + '</b><p>' + t('One audit row per change, with actor, before, after and request id, written in the transaction that made the change.', 'سطر تدقيق واحد لكل تغيير، بالفاعل والقيمة قبل وبعد ورقم الطلب، يُكتب في المعاملة التي أحدثت التغيير.') + '</p>')}
   </div>
 </section>

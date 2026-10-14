@@ -42,6 +42,7 @@ DECLARE
   qual text;
   chk text;
   stmt text;
+  marker text;
 BEGIN
   FOR pol IN
     SELECT p.polname, c.relname,
@@ -52,8 +53,16 @@ BEGIN
       JOIN pg_namespace n ON n.oid = c.relnamespace
      WHERE n.nspname = 'public'
   LOOP
-    qual := regexp_replace(pol.qual, '(?<!SELECT )\m(app_(org|branch|user|scope|customer))\(\)', '(SELECT \1())', 'g');
-    chk := regexp_replace(pol.chk, '(?<!SELECT )\m(app_(org|branch|user|scope|customer))\(\)', '(SELECT \1())', 'g');
+    marker := '__already_wrapped_';
+    WHILE position(marker IN coalesce(pol.qual, '') || coalesce(pol.chk, '')) > 0 LOOP
+      marker := marker || '_';
+    END LOOP;
+    qual := regexp_replace(pol.qual, '(SELECT[[:space:]]+)app_(org|branch|user|scope|customer)\(\)', '\1' || marker || '\2__', 'gi');
+    qual := regexp_replace(qual, '\m(app_(org|branch|user|scope|customer))\(\)', '(SELECT \1())', 'g');
+    qual := regexp_replace(qual, marker || '(org|branch|user|scope|customer)__', 'app_\1()', 'g');
+    chk := regexp_replace(pol.chk, '(SELECT[[:space:]]+)app_(org|branch|user|scope|customer)\(\)', '\1' || marker || '\2__', 'gi');
+    chk := regexp_replace(chk, '\m(app_(org|branch|user|scope|customer))\(\)', '(SELECT \1())', 'g');
+    chk := regexp_replace(chk, marker || '(org|branch|user|scope|customer)__', 'app_\1()', 'g');
     IF qual IS DISTINCT FROM pol.qual OR chk IS DISTINCT FROM pol.chk THEN
       stmt := format('ALTER POLICY %I ON public.%I', pol.polname, pol.relname);
       IF qual IS NOT NULL THEN stmt := stmt || format(' USING (%s)', qual); END IF;

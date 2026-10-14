@@ -60,6 +60,7 @@ export const RULES = [
   { match: 'domains.md', action: 'UPDATE', target: '21_DOMAIN_DOCUMENTATION', why: 'Overlaps the generated domain documents; keep the rationale worth keeping.' },
   { match: 'AI_GOVERNANCE.md', action: 'MOVE', target: '26_LEGAL_COMPLIANCE', why: 'Governance of AI features — a compliance concern.' },
   { match: 'DOCS_INDEX.md', action: 'MERGE', target: '00_DOCUMENT_CONTROL/DOCS_INDEX.md', why: 'Older engineering index; fold any link the generated index lacks, then archive.' },
+  { match: 'AI_PROJECT_HANDOFF.md', action: 'KEEP', target: '00_DOCUMENT_CONTROL', why: 'AI-facing operating map over the generated registries. Orientation prose, not derived fact — when it and a registry disagree, the registry wins.' },
   { match: 'development.md', action: 'MERGE', target: '16_SYSTEM_DESIGN', why: 'Overlaps developer/local-development.md; the survivor stays in developer/.' },
   { match: 'brand-guidelines.md', action: 'KEEP', target: '20_UI_UX_EXPERIENCE', why: 'Brand rules, paired with brand-kit/ and the HTML brand boards.' },
   { match: 'server-request-lifecycle.sequence.json', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Diagram source for server-request-lifecycle.html.' },
@@ -145,6 +146,11 @@ export const RULES = [
   { match: 'unification/ARCHITECTURE_DECISIONS.md', action: 'UPDATE', target: '31_ARCHITECTURE_DECISIONS', why: 'Decisions from the consolidation; each still in force becomes an ADR.' },
   { match: 'unification/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Consolidation records dated 2026-06 to 2026-09-20; historical by nature.' },
   { match: 'research/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Tooling research, not product documentation.' },
+
+  // ── orchestration/ — the multi-device/multi-subscription dev fleet
+  { match: 'orchestration/ARCHITECTURE.md', action: 'MOVE', target: '29_OPERATIONS_DEVOPS', why: 'Documents how the fleet (tools/orchestrator/) coordinates contributors — an operations mechanism, not product architecture.' },
+  { match: 'orchestration/EVALUATION.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'A dated (2026-10-03) snapshot of the registries, used once to pick fleet work; point-in-time by nature.' },
+  { match: 'orchestration/PARKED.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Owner decision dated 2026-10-12 to park the fleet; a point-in-time record, not a living document.' },
 ]
 
 /** The rule for a legacy document path (relative to docs/), or null. */

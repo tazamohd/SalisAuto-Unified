@@ -9,7 +9,7 @@
 
 # Solution architecture
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 Master architecture, principles, constraints, risks — current versus target.
 
@@ -18,6 +18,7 @@ Master architecture, principles, constraints, risks — current versus target.
 | Document | Title | Kind |
 | --- | --- | --- |
 | [`MASTER_ARCHITECTURE.md`](MASTER_ARCHITECTURE.md) | Master architecture | authored |
+| [`SALIS_PLATFORM_TARGET_ARCHITECTURE.md`](SALIS_PLATFORM_TARGET_ARCHITECTURE.md) | Salis platform — target architecture | authored |
 
 ## Canonical registers
 

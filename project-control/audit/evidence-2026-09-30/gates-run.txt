@@ -1,0 +1,19 @@
+(node:45376) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+RB-01  No P0 defect open                                    PASS
+RB-02  No P1 defect open                                    PASS
+RB-03  No critical golden-path failure                      PASS
+RB-04  No cross-tenant access in the RBAC lab               PASS
+RB-05  No unauthorized financial operation                  PASS
+RB-06  No financial calculation corruption                  PASS
+RB-07  No inventory corruption                              PASS
+RB-08  No authentication bypass                             PASS
+RB-09  No critical security vulnerability                   PASS
+RB-10  No exposed secret (three chat-exposed PATs rotated)  PASS
+RB-11  No major data loss path                              PASS
+RB-12  Backup restore drill passed                          UNCHECKABLE
+RB-13  No broken critical mobile workflow                   PASS
+RB-14  Invoice and payment workflows intact                 PASS
+
+13 PASS · 0 FAIL · 1 UNCHECKABLE  →  project-control\RELEASE_GATES.json
+W5 certification requires 14 PASS. It is not certifiable while any gate is FAIL or UNCHECKABLE.

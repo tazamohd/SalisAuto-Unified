@@ -1,0 +1,9 @@
+# Regenerable outputs (the ZIP carries them): python3 scripts/build.py
+/exports/
+/previews/
+/scripts/node_modules/
+/qa/*.json
+/qa/*.png
+/qa/full-build.log
+__pycache__/
+.outline-*.svg

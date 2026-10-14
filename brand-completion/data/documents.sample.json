@@ -1,0 +1,71 @@
+{
+  "_notice": "FICTIONAL SAMPLE TRANSACTIONS for layout testing. Every generated document carries the watermark SAMPLE — NOT FOR ISSUE. These are not tax invoices.",
+  "watermark_en": "SAMPLE — NOT FOR ISSUE",
+  "watermark_ar": "عيّنة — غير صالحة للإصدار",
+  "date_en": "02 Oct 2026",
+  "date_ar": "٠٢ أكتوبر ٢٠٢٦",
+  "due_en": "16 Oct 2026",
+  "due_ar": "١٦ أكتوبر ٢٠٢٦",
+  "customer": {
+    "name_en": "Sample Customer — Abdulmohsen Placeholder Al-Verylongfamilyname",
+    "name_ar": "عميل تجريبي — عبدالمحسن بن عبدالرحمن بن سعد آل الاسم الطويل جدًا للاختبار",
+    "phone": "+966 50 000 0000",
+    "email": "customer.sample@example.com",
+    "vat_number": "SAMPLE-VAT-0001",
+    "address_en": "SAMPLE ADDRESS, Riyadh",
+    "address_ar": "عنوان تجريبي، الرياض"
+  },
+  "vehicle": {
+    "make_model_en": "Toyota Land Cruiser 2021 (sample)",
+    "make_model_ar": "تويوتا لاندكروزر ٢٠٢١ (عيّنة)",
+    "plate": "SAMPLE 0000",
+    "vin": "SAMPLEVIN00000000",
+    "mileage_km": "84,250",
+    "fuel_level": "1/2",
+    "colour_en": "White",
+    "colour_ar": "أبيض"
+  },
+  "concern_en": "Customer reports a grinding noise from the front wheels when braking, and the air conditioning blows warm air after 20 minutes of driving in traffic.",
+  "concern_ar": "يفيد العميل بوجود صوت احتكاك من العجلات الأمامية عند الفرملة، وبأن المكيّف يُخرج هواءً دافئًا بعد ٢٠ دقيقة من القيادة في الزحام.",
+  "requested_work_en": "Inspect and repair front brakes; diagnose and repair the air-conditioning system; periodic maintenance.",
+  "requested_work_ar": "فحص وإصلاح الفرامل الأمامية؛ تشخيص وإصلاح نظام التكييف؛ صيانة دورية.",
+  "technician_en": "Abdulrahman Placeholder Al-Longname (SAMPLE)",
+  "technician_ar": "عبدالرحمن آل الاسم الطويل التجريبي (عيّنة)",
+  "advisor_en": "Sara Example (SAMPLE)",
+  "advisor_ar": "سارة المثال (عيّنة)",
+  "status_en": "In repair",
+  "status_ar": "قيد الإصلاح",
+  "lines": [
+    {"type": "labour", "desc_en": "Front brake pads and discs — remove, machine-check, replace and road test", "desc_ar": "فحمات وأقراص الفرامل الأمامية — فك وفحص واستبدال وتجربة على الطريق", "qty": 1, "unit_price": "350.00", "discount": "0.00"},
+    {"type": "part", "desc_en": "Brake pad set, front (OEM-equivalent, sample part number SAMPLE-PN-0001)", "desc_ar": "طقم فحمات فرامل أمامية (مكافئ للأصلي، رقم قطعة تجريبي SAMPLE-PN-0001)", "qty": 1, "unit_price": "420.00", "discount": "20.00"},
+    {"type": "part", "desc_en": "Brake disc, front", "desc_ar": "قرص فرامل أمامي", "qty": 2, "unit_price": "385.50", "discount": "0.00"},
+    {"type": "labour", "desc_en": "Air-conditioning diagnosis: pressure test, leak detection with UV dye, and written findings", "desc_ar": "تشخيص المكيّف: اختبار الضغط، وكشف التسريب بالصبغة فوق البنفسجية، وتقرير مكتوب", "qty": 1, "unit_price": "180.00", "discount": "0.00"},
+    {"type": "part", "desc_en": "Refrigerant R-134a (per 100 g)", "desc_ar": "غاز تبريد R-134a (لكل ١٠٠ غرام)", "qty": 7, "unit_price": "18.00", "discount": "0.00"},
+    {"type": "labour", "desc_en": "Periodic maintenance — oil and filter change, fluid top-up, multi-point check", "desc_ar": "صيانة دورية — تغيير الزيت والفلتر، تعبئة السوائل، فحص متعدد النقاط", "qty": 1, "unit_price": "150.00", "discount": "15.00"},
+    {"type": "part", "desc_en": "Engine oil 5W-30, synthetic (litre)", "desc_ar": "زيت محرك 5W-30 صناعي (لتر)", "qty": 6, "unit_price": "38.75", "discount": "0.00"},
+    {"type": "part", "desc_en": "Oil filter", "desc_ar": "فلتر زيت", "qty": 1, "unit_price": "45.00", "discount": "0.00"}
+  ],
+  "inspection_items": [
+    {"area_en": "Front brakes", "area_ar": "الفرامل الأمامية", "result": "attention", "note_en": "Pads at 2 mm; discs scored", "note_ar": "الفحمات ٢ مم؛ الأقراص مخدوشة"},
+    {"area_en": "Rear brakes", "area_ar": "الفرامل الخلفية", "result": "ok", "note_en": "Pads at 6 mm", "note_ar": "الفحمات ٦ مم"},
+    {"area_en": "Tyres and pressures", "area_ar": "الإطارات والضغط", "result": "ok", "note_en": "Tread within limits", "note_ar": "النقشة ضمن الحدود"},
+    {"area_en": "Air conditioning", "area_ar": "التكييف", "result": "attention", "note_en": "Low pressure; leak suspected at condenser", "note_ar": "ضغط منخفض؛ يُشتبه بتسريب في المكثف"},
+    {"area_en": "Battery and charging", "area_ar": "البطارية والشحن", "result": "ok", "note_en": "12.6 V at rest", "note_ar": "١٢٫٦ فولت في وضع السكون"},
+    {"area_en": "Lights and indicators", "area_ar": "الأضواء والإشارات", "result": "ok", "note_en": "", "note_ar": ""},
+    {"area_en": "Fluids and leaks", "area_ar": "السوائل والتسريبات", "result": "ok", "note_en": "", "note_ar": ""},
+    {"area_en": "Suspension and steering", "area_ar": "التعليق والتوجيه", "result": "not_checked", "note_en": "Not in scope", "note_ar": "خارج النطاق"}
+  ],
+  "damage_marks": [
+    {"view": "front", "x": 0.30, "y": 0.70, "label_en": "Scratch, front bumper (existing)", "label_ar": "خدش، الصدام الأمامي (موجود مسبقًا)"},
+    {"view": "left", "x": 0.62, "y": 0.45, "label_en": "Dent, rear left door (existing)", "label_ar": "انبعاج، الباب الخلفي الأيسر (موجود مسبقًا)"}
+  ],
+  "receipt_items": [
+    {"desc_en": "Periodic maintenance", "desc_ar": "الصيانة الدورية", "qty": 1, "unit_price": "150.00"},
+    {"desc_en": "Engine oil 5W-30 (L)", "desc_ar": "زيت محرك 5W-30 (لتر)", "qty": 6, "unit_price": "38.75"},
+    {"desc_en": "Oil filter", "desc_ar": "فلتر زيت", "qty": 1, "unit_price": "45.00"},
+    {"desc_en": "Wiper blades — pair, long description test to check wrapping on a narrow 80 mm roll", "desc_ar": "مساحات زجاج — زوج، وصف طويل لاختبار التفاف النص على لفة ورق ضيقة بعرض ٨٠ مم", "qty": 1, "unit_price": "65.00"}
+  ],
+  "receipt_discount": "10.00",
+  "payment_method_en": "Card (sample)",
+  "payment_method_ar": "بطاقة (عيّنة)"
+}
