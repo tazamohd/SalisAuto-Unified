@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 522,
-    "cases": 5533,
+    "suites": 523,
+    "cases": 5559,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 276,
-      "UNIT_OR_API": 4048,
+      "UNIT_OR_API": 4074,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -2827,6 +2827,50 @@
         "returns the same mockRepository across repeated no-op calls"
       ],
       "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-SRC-LIB-VIN-TEST-TS",
+      "file": "app/src/lib/vin.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "normalizeVin",
+        "vinCheckDigit",
+        "vinCheckDigitRequired",
+        "checkVin",
+        "vinAcceptable"
+      ],
+      "cases": [
+        "upper-cases lower-case input",
+        "strips spaces and dashes",
+        "drops the leading 'I' of an 18-character read that is otherwise a valid VIN",
+        "keeps an 18-character 'I' read whose remaining 17 are not a valid VIN",
+        "returns a plain 17-character VIN unchanged",
+        "returns an empty string for empty or whitespace-only input",
+        "computes the numeric check digit of a real VIN",
+        "returns 'X' when the remainder is ten",
+        "ignores whatever sits in position 9",
+        "is false for Japanese and European WMIs",
+        "returns 'empty' for an empty or blank string",
+        "returns 'format' for fewer than 17 characters",
+        "returns 'format' for more than 17 characters",
+        "returns 'format' for an illegal character (I, O or Q)",
+        "returns 'verified' for a North American VIN with a correct position 9",
+        "returns 'verified' for a position 9 of 'X'",
+        "normalises before checking",
+        "returns 'verified' for a non-NA VIN whose position 9 happens to match",
+        "returns 'mismatch' with the recomputed digit when a North American VIN is altered",
+        "returns 'mismatch' for a China (L) VIN",
+        "returns 'unverified' for a non-NA/non-China VIN whose position 9 does not match",
+        "accepts empty input",
+        "accepts a verified VIN",
+        "accepts an unverified VIN",
+        "accepts a malformed VIN, leaving format to the contract",
+        "rejects only a mismatch"
+      ],
+      "caseCount": 26,
       "touches": [],
       "touchesRoles": []
     },
