@@ -1,0 +1,165 @@
+# MVP-03: set up and verify the staging database, from a GitHub runner.
+#
+# Manual-only. The staging Postgres credentials live in repository Actions
+# secrets (STAGING_DATABASE_ADMIN_URL, STAGING_DATABASE_URL) because cloud
+# agent sessions cannot read them; a runner can, and the staging host accepts
+# connections from the internet. The recipe is exactly the CI live-e2e lane's:
+# `scripts/migrate.ts` runs as the owner role and creates/grants `salis_app`
+# from DATABASE_URL's credentials; seed and set-demo-passwords run with
+# NODE_ENV=test (both refuse production by design).
+#
+# Idempotence and safety: migrations are journal-driven, so a re-run applies
+# only what is missing. Seeding is NOT idempotent (fixed ids), so it is gated
+# on the organizations table being empty. Nothing here drops, truncates or
+# resets anything, and no secret value is ever echoed.
+#
+# Done-when evidence (MVP-03), all printed in the run log:
+#   - every migration applied cleanly;
+#   - zero tenant tables (tables carrying org_id) without ACTIVE + FORCED
+#     row-level security and at least one policy;
+#   - seeded rows readable through psql as salis_app with the app's tenant
+#     context set, and the same query returning 0 rows without it.
+name: Staging DB setup (MVP-03)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-db-setup
+  cancel-in-progress: false
+
+jobs:
+  migrate-seed-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_ADMIN_URL: ${{ secrets.STAGING_DATABASE_ADMIN_URL }}
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+    steps:
+      - name: Config present
+        run: |
+          missing=""
+          [ -n "$DATABASE_ADMIN_URL" ] || missing="$missing STAGING_DATABASE_ADMIN_URL"
+          [ -n "$DATABASE_URL" ] || missing="$missing STAGING_DATABASE_URL"
+          if [ -n "$missing" ]; then
+            echo "Missing repository secret(s):$missing" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Connectivity (admin role)
+        run: |
+          psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -tA <<'SQL'
+          select version();
+          select current_database();
+          select count(*) || ' tables in public' from pg_tables where schemaname = 'public';
+          SQL
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix packages/contract
+          npm ci --prefix server
+
+      # migrate.ts runs as the owner and creates salis_app from DATABASE_URL's
+      # credentials, grants it, and revokes update/delete on audit_log — the
+      # same two-role arrangement as CI (ci.yml, server-test and live-e2e).
+      - name: Migrate
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/migrate.ts
+
+      # seed.ts is not idempotent (fixed ids), so it only runs into an empty
+      # database. A seeded or in-use staging database is left exactly as it is.
+      - name: Seed (only when the database is empty)
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: |
+          orgs=$(psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -tAc "select count(*) from organizations")
+          echo "organizations present: $orgs"
+          if [ "$orgs" = "0" ]; then
+            npx tsx scripts/seed.ts
+            npx tsx scripts/set-demo-passwords.ts
+          else
+            echo "Database already holds data; seed skipped (MVP-03 rule: never reset)."
+          fi
+
+      # Every table carrying org_id must have row-level security ACTIVE and
+      # FORCED with at least one policy. One gap fails the job.
+      - name: Verify RLS on tenant tables
+        run: |
+          psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          create temporary view tenant_tables as
+            select c.oid, c.relname
+            from pg_class c
+            join pg_namespace n on n.oid = c.relnamespace
+            join pg_attribute a on a.attrelid = c.oid and a.attname = 'org_id' and not a.attisdropped
+            where n.nspname = 'public' and c.relkind = 'r';
+          create temporary view rls_gaps as
+            select t.relname,
+                   c.relrowsecurity,
+                   c.relforcerowsecurity,
+                   (select count(*) from pg_policy p where p.polrelid = t.oid) as policies
+            from tenant_tables t
+            join pg_class c on c.oid = t.oid
+            where not c.relrowsecurity or not c.relforcerowsecurity
+               or not exists (select 1 from pg_policy p where p.polrelid = t.oid);
+          select (select count(*) from tenant_tables) as tenant_tables,
+                 (select count(*) from rls_gaps) as gaps;
+          select * from rls_gaps;
+          do $$
+          begin
+            if exists (select 1 from rls_gaps) then
+              raise exception 'RLS gap on one or more tenant tables';
+            end if;
+          end $$;
+          SQL
+
+      # The read path the whole product depends on: salis_app is a plain role
+      # (no superuser, no bypassrls); with the app's transaction-local tenant
+      # context (src/db/tenant.ts) seeded rows are readable, and without it
+      # the same query returns nothing.
+      - name: Verify read path as salis_app
+        run: |
+          org=$(psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -tAc "select id from organizations order by created_at limit 1")
+          if [ -z "$org" ]; then echo "no organization found to test against" >&2; exit 1; fi
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v org="$org" <<'SQL'
+          select rolname, rolsuper, rolbypassrls from pg_roles where rolname = current_user;
+          do $$
+          begin
+            if exists (select 1 from pg_roles where rolname = current_user and (rolsuper or rolbypassrls)) then
+              raise exception 'application role bypasses RLS — verification is meaningless';
+            end if;
+          end $$;
+          begin;
+          select set_config('app.org_id', :'org', true),
+                 set_config('app.scope', 'tenant', true);
+          select 'with tenant context: ' || count(*) || ' customers readable' from customers;
+          commit;
+          select 'without tenant context: ' || count(*) || ' customers readable' from customers;
+          do $$
+          begin
+            if (select count(*) from customers) <> 0 then
+              raise exception 'rows visible without tenant context — RLS not effective';
+            end if;
+          end $$;
+          SQL
+
+      - name: Evidence summary
+        run: |
+          echo "MVP-03 evidence recorded in this run's log:"
+          echo "  - migrations applied by scripts/migrate.ts (owner role)"
+          echo "  - RLS active+forced with policies on every org_id table (zero gaps)"
+          echo "  - salis_app: no superuser/bypassrls; reads seeded rows only under tenant context"
