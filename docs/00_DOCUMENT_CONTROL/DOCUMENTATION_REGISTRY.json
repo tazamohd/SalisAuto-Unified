@@ -4809,7 +4809,7 @@
     {
       "path": "marketing/media/shorts/17-salisco-family.md",
       "section": "marketing",
-      "bytes": 2086,
+      "bytes": 2118,
       "lines": 48,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4886,7 +4886,7 @@
     {
       "path": "marketing/media/video-scripts/04-customer-app-60s.md",
       "section": "marketing",
-      "bytes": 3879,
+      "bytes": 3916,
       "lines": 44,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4930,8 +4930,8 @@
     {
       "path": "marketing/press-kit.md",
       "section": "marketing",
-      "bytes": 20252,
-      "lines": 396,
+      "bytes": 20622,
+      "lines": 398,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -6591,7 +6591,7 @@
     {
       "path": "training/finance-course.md",
       "section": "training",
-      "bytes": 16023,
+      "bytes": 16062,
       "lines": 428,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
