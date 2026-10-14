@@ -20,10 +20,6 @@ function kindOf(z: ZodLike): string {
   return z?._def?.typeName ?? 'unknown'
 }
 
-function isZod(v: unknown): v is ZodLike {
-  return !!v && typeof v === 'object' && typeof (v as ZodLike)._def === 'object'
-}
-
 let counter = 0
 function uniq(prefix: string): string {
   counter += 1

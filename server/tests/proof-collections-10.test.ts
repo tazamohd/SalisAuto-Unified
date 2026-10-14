@@ -19,7 +19,6 @@ const rid = (path: string, part: string, value: string) => path.replace(`:${part
  *  zod's ulid schema rejects ids containing I, L, O or U before the 404 contract
  *  is ever reached, so the sentinel must itself be a valid ULID shape. */
 const MISSING = '01JDZZZZZZZZZZZZZZZZZZZZZZ'
-const BAYS = ["B1","B2","B3","B4","B5","B6","B7","B8","B9"]
 
 /** Resolves foreign-key parents at runtime — real rows, never invented ids:
  *  the first employee of the tenant, an open parts-network request, a payroll
@@ -57,33 +56,6 @@ beforeAll(async () => {
 })
 afterAll(teardownDb)
 
-/** Substitutes the __PARENT__ placeholders in a payload. */
-const withParents = (body: Record<string, unknown>) => {
-  const out: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(body)) {
-    out[k] = typeof v === 'string' && PARENT_IDS[v] ? PARENT_IDS[v] : v
-  }
-  return out
-}
-
-/** Enrolments are unique per (employee, course) and the employee is fixed, so
- *  each create takes the next course of the published pool. */
-const courseFor = (n: number) => PARENT_IDS.__COURSE_POOL__.split(',')[n % 12]
-
-/** Columns under a per-org unique index (schema.ts) — a bulk update writing
- *  one salted value to two rows would self-collide, so patches never carry
- *  them. */
-const UNIQUE_FIELDS = new Set([
-  'code', 'email', 'phone', 'plate', 'vin', 'sku', 'claimNumber',
-  'policyNumber', 'contractNumber', 'employeeNumber', 'warrantyNumber',
-  'widgetKey', 'period',
-])
-/** Scheduling/bay fields are excluded from bulk patches: pointing several
- *  bookings at one bay and time would legitimately trip the bay-free rule. */
-const SCHED_FIELDS = ['bay', 'scheduledDate', 'timeLabel', 'startMinute', 'durationMins', 'period']
-
-const insuranceClaimsBody = (_n: number) => ({})
-
 describe('collection proof: insurance-claims', () => {
   it('insuranceClaims: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/insurance-claims/:id', 'id', MISSING)).set(auth())
@@ -104,8 +76,6 @@ describe('collection proof: insurance-claims', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const dashboardWidgetsBody = (_n: number) => ({})
 
 describe('collection proof: dashboard-widgets', () => {
   it('dashboardWidgets: GET :id answers 404 for a missing row', async () => {
@@ -128,8 +98,6 @@ describe('collection proof: dashboard-widgets', () => {
   })
 })
 
-const aiAgentsBody = (_n: number) => ({})
-
 describe('collection proof: ai/agents', () => {
   it('aiAgents: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/ai/agents/:id', 'id', MISSING)).set(auth())
@@ -150,8 +118,6 @@ describe('collection proof: ai/agents', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const conversationsBody = (_n: number) => ({})
 
 describe('collection proof: ai/conversations', () => {
   it('conversations: GET :id answers 404 for a missing row', async () => {
@@ -174,8 +140,6 @@ describe('collection proof: ai/conversations', () => {
   })
 })
 
-const dtcCodesBody = (_n: number) => ({})
-
 describe('collection proof: kb/dtc', () => {
   it('dtcCodes: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/kb/dtc/:id', 'id', MISSING)).set(auth())
@@ -197,8 +161,6 @@ describe('collection proof: kb/dtc', () => {
   })
 })
 
-const kbProceduresBody = (_n: number) => ({})
-
 describe('collection proof: kb/procedures', () => {
   it('kbProcedures: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/kb/procedures/:id', 'id', MISSING)).set(auth())
@@ -219,8 +181,6 @@ describe('collection proof: kb/procedures', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const diagFindingsBody = (_n: number) => ({})
 
 describe('collection proof: diagnostics/findings', () => {
   it('diagFindings: GET :id answers 404 for a missing row', async () => {

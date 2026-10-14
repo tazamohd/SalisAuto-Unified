@@ -13,7 +13,7 @@
  *  body delivery-signoff.test.ts uses.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { api, EMAILS, login, rawInject, setupDb, teardownDb } from './helpers'
+import { api, EMAILS, login, setupDb, teardownDb } from './helpers'
 
 let token = ''
 const auth = () => ({ Authorization: `Bearer ${token}` })
@@ -193,26 +193,34 @@ describe('bespoke proof: document chain actions', () => {
     expect(again.status).toBe(409)
   })
 
-  it('POST /api/v1/invoices/:id/cancel cancels an unpaid invoice and refuses a re-cancel', async () => {
+  /** There is no dedicated cancel action: cancellation is the one status move
+   *  an edit may make (draft → cancelled, routes/invoices.ts PATCH handler).
+   *  An issued invoice is immutable and answers 409 — a credit note is the
+   *  only way back. */
+  it('PATCH /api/v1/invoices/:id cancels a draft, and refuses on an issued invoice', async () => {
     const invoices = await api.get('/api/v1/invoices').set(auth())
-    const unpaid = invoices.body.rows.find(
-      (r: { status: string }) => r.status === 'unpaid' || r.status === 'draft',
-    )
-    if (!unpaid) return
-    const res = await api.post(rid('/api/v1/invoices/:id/cancel', 'id', unpaid._id)).set(auth()).send({})
-    if (res.status === 200) {
-      const again = await api
-        .post(rid('/api/v1/invoices/:id/cancel', 'id', unpaid._id))
+    const draft = invoices.body.rows.find((r: { status: string }) => r.status === 'draft')
+    if (draft) {
+      const res = await api
+        .patch(rid('/api/v1/invoices/:id', 'id', draft._id))
         .set(auth())
-        .send({})
-      expect(again.status).toBe(409)
-    } else {
-      expect([409, 422]).toContain(res.status)
+        .send({ status: 'cancelled' })
+      expect(res.status, JSON.stringify(res.body)).toBe(200)
+    }
+    const issued = invoices.body.rows.find(
+      (r: { status: string }) => r.status === 'unpaid' || r.status === 'paid',
+    )
+    if (issued) {
+      const refused = await api
+        .patch(rid('/api/v1/invoices/:id', 'id', issued._id))
+        .set(auth())
+        .send({ status: 'cancelled' })
+      expect([409, 422]).toContain(refused.status)
     }
     const unknown = await api
-      .post(rid('/api/v1/invoices/:id/cancel', 'id', MISSING))
+      .patch(rid('/api/v1/invoices/:id', 'id', MISSING))
       .set(auth())
-      .send({})
+      .send({ status: 'cancelled' })
     expect(unknown.status).toBe(404)
   })
 

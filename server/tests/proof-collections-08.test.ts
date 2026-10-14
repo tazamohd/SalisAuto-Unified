@@ -19,7 +19,6 @@ const rid = (path: string, part: string, value: string) => path.replace(`:${part
  *  zod's ulid schema rejects ids containing I, L, O or U before the 404 contract
  *  is ever reached, so the sentinel must itself be a valid ULID shape. */
 const MISSING = '01JDZZZZZZZZZZZZZZZZZZZZZZ'
-const BAYS = ["B1","B2","B3","B4","B5","B6","B7","B8","B9"]
 
 /** Resolves foreign-key parents at runtime — real rows, never invented ids:
  *  the first employee of the tenant, an open parts-network request, a payroll
@@ -57,33 +56,6 @@ beforeAll(async () => {
 })
 afterAll(teardownDb)
 
-/** Substitutes the __PARENT__ placeholders in a payload. */
-const withParents = (body: Record<string, unknown>) => {
-  const out: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(body)) {
-    out[k] = typeof v === 'string' && PARENT_IDS[v] ? PARENT_IDS[v] : v
-  }
-  return out
-}
-
-/** Enrolments are unique per (employee, course) and the employee is fixed, so
- *  each create takes the next course of the published pool. */
-const courseFor = (n: number) => PARENT_IDS.__COURSE_POOL__.split(',')[n % 12]
-
-/** Columns under a per-org unique index (schema.ts) — a bulk update writing
- *  one salted value to two rows would self-collide, so patches never carry
- *  them. */
-const UNIQUE_FIELDS = new Set([
-  'code', 'email', 'phone', 'plate', 'vin', 'sku', 'claimNumber',
-  'policyNumber', 'contractNumber', 'employeeNumber', 'warrantyNumber',
-  'widgetKey', 'period',
-])
-/** Scheduling/bay fields are excluded from bulk patches: pointing several
- *  bookings at one bay and time would legitimately trip the bay-free rule. */
-const SCHED_FIELDS = ['bay', 'scheduledDate', 'timeLabel', 'startMinute', 'durationMins', 'period']
-
-const supportTicketsBody = (_n: number) => ({})
-
 describe('collection proof: support-tickets', () => {
   it('supportTickets: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/support-tickets/:id', 'id', MISSING)).set(auth())
@@ -104,8 +76,6 @@ describe('collection proof: support-tickets', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const obdDevicesBody = (_n: number) => ({})
 
 describe('collection proof: diagnostics/devices', () => {
   it('obdDevices: GET :id answers 404 for a missing row', async () => {
@@ -128,8 +98,6 @@ describe('collection proof: diagnostics/devices', () => {
   })
 })
 
-const obdReadingsBody = (_n: number) => ({})
-
 describe('collection proof: diagnostics/readings', () => {
   it('obdReadings: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/diagnostics/readings/:id', 'id', MISSING)).set(auth())
@@ -150,8 +118,6 @@ describe('collection proof: diagnostics/readings', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const oemToolsBody = (_n: number) => ({})
 
 describe('collection proof: integrations/oem-tools', () => {
   it('oemTools: GET :id answers 404 for a missing row', async () => {
@@ -174,8 +140,6 @@ describe('collection proof: integrations/oem-tools', () => {
   })
 })
 
-const integrationsBody = (_n: number) => ({})
-
 describe('collection proof: integrations', () => {
   it('integrations: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/integrations/:id', 'id', MISSING)).set(auth())
@@ -196,8 +160,6 @@ describe('collection proof: integrations', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const approvalLinesBody = (_n: number) => ({})
 
 describe('collection proof: approvals/lines', () => {
   it('approvalLines: GET :id answers 404 for a missing row', async () => {
@@ -220,8 +182,6 @@ describe('collection proof: approvals/lines', () => {
   })
 })
 
-const diagStagesBody = (_n: number) => ({})
-
 describe('collection proof: diagnostics/stages', () => {
   it('diagStages: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/diagnostics/stages/:id', 'id', MISSING)).set(auth())
@@ -242,8 +202,6 @@ describe('collection proof: diagnostics/stages', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const diagPartsBody = (_n: number) => ({})
 
 describe('collection proof: diagnostics/parts', () => {
   it('diagParts: GET :id answers 404 for a missing row', async () => {
@@ -266,8 +224,6 @@ describe('collection proof: diagnostics/parts', () => {
   })
 })
 
-const diagLabourBody = (_n: number) => ({})
-
 describe('collection proof: diagnostics/labour', () => {
   it('diagLabour: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/diagnostics/labour/:id', 'id', MISSING)).set(auth())
@@ -289,8 +245,6 @@ describe('collection proof: diagnostics/labour', () => {
   })
 })
 
-const diagCopiesBody = (_n: number) => ({})
-
 describe('collection proof: diagnostics/copies', () => {
   it('diagCopies: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/diagnostics/copies/:id', 'id', MISSING)).set(auth())
@@ -311,8 +265,6 @@ describe('collection proof: diagnostics/copies', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const requisitionsBody = (_n: number) => ({})
 
 describe('collection proof: procurement/requisitions', () => {
   it('requisitions: GET :id answers 404 for a missing row', async () => {
