@@ -539,7 +539,7 @@ describe('collection proof: training/enrolments', () => {
     const b = await api.post('/api/v1/training/enrolments').set(auth()).send(trainingEnrolmentsBody(7))
     expect(a.status).toBe(201)
     expect(b.status).toBe(201)
-    const patch = { ...trainingEnrolmentsBody(8) }
+    const patch: Record<string, unknown> = { ...trainingEnrolmentsBody(8) }
     for (const k of Object.keys(patch)) {
       if (UNIQUE_FIELDS.has(k) || SCHED_FIELDS.includes(k)) delete patch[k]
     }

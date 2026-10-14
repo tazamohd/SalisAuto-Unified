@@ -66,10 +66,6 @@ const withParents = (body: Record<string, unknown>) => {
   return out
 }
 
-/** Enrolments are unique per (employee, course) and the employee is fixed, so
- *  each create takes the next course of the published pool. */
-const courseFor = (n: number) => PARENT_IDS.__COURSE_POOL__.split(',')[n % 12]
-
 /** Columns under a per-org unique index (schema.ts) — a bulk update writing
  *  one salted value to two rows would self-collide, so patches never carry
  *  them. */
@@ -282,8 +278,6 @@ describe('collection proof: customers', () => {
   })
 })
 
-const estimatesBody = (_n: number) => ({})
-
 describe('collection proof: estimates', () => {
   it('estimates: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/estimates/:id', 'id', MISSING)).set(auth())
@@ -304,8 +298,6 @@ describe('collection proof: estimates', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const cannedJobsBody = (_n: number) => ({})
 
 describe('collection proof: canned-jobs', () => {
   it('cannedJobs: GET :id answers 404 for a missing row', async () => {
@@ -328,8 +320,6 @@ describe('collection proof: canned-jobs', () => {
   })
 })
 
-const invoicesBody = (_n: number) => ({})
-
 describe('collection proof: invoices', () => {
   it('invoices: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/invoices/:id', 'id', MISSING)).set(auth())
@@ -350,8 +340,6 @@ describe('collection proof: invoices', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const invoiceLinesBody = (_n: number) => ({})
 
 describe('collection proof: invoice-lines', () => {
   it('invoiceLines: GET :id answers 404 for a missing row', async () => {
@@ -374,8 +362,6 @@ describe('collection proof: invoice-lines', () => {
   })
 })
 
-const insurancePoliciesBody = (_n: number) => ({})
-
 describe('collection proof: insurance-policies', () => {
   it('insurancePolicies: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/insurance-policies/:id', 'id', MISSING)).set(auth())
@@ -397,8 +383,6 @@ describe('collection proof: insurance-policies', () => {
   })
 })
 
-const loanContractsBody = (_n: number) => ({})
-
 describe('collection proof: loan-contracts', () => {
   it('loanContracts: GET :id answers 404 for a missing row', async () => {
     const got = await api.get(rid('/api/v1/loan-contracts/:id', 'id', MISSING)).set(auth())
@@ -419,8 +403,6 @@ describe('collection proof: loan-contracts', () => {
     expect(String(csv.headers['content-disposition'])).toContain('attachment')
   })
 })
-
-const loanRepaymentsBody = (_n: number) => ({})
 
 describe('collection proof: loan-repayments', () => {
   it('loanRepayments: GET :id answers 404 for a missing row', async () => {
