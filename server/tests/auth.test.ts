@@ -806,8 +806,8 @@ describe('SSO, WebAuthn, social and TOTP', () => {
       ['/auth/biometric/enrol', /WEBAUTHN_RP_ID/],
       ['/auth/biometric/challenge', /WEBAUTHN_ORIGIN/],
       ['/auth/social/google', /not configured/],
-      ["/auth/2fa/enrol", /no adapter in this build/],
-      ["/auth/2fa/verify", /no adapter in this build/],
+      ["/auth/2fa/enrol", /AUTH_ENCRYPTION_KEY/],
+      ["/auth/2fa/verify", /AUTH_ENCRYPTION_KEY/],
     ]
     for (const [path, expected] of cases) {
       const response = await post(path, {})

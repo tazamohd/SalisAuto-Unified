@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "ranAt": "2026-10-03T01:37:34.872Z",
-  "source": "postgres@127.0.0.1:5432/salis_auto",
-  "target": "postgres@127.0.0.1:5432/salis_auto_drill_20261003013735_3028",
-  "durationMs": 2219,
-  "tableCount": 190,
+  "ranAt": "2026-10-05T14:25:47.447Z",
+  "source": "salis@localhost:5445/salis_drill_scale",
+  "target": "salis@localhost:5445/salis_drill_scale_drill_20261005142555_23975",
+  "durationMs": 35692,
+  "tableCount": 221,
   "tables": [
     {
       "table": "drizzle.__drizzle_migrations",
-      "source": 60,
-      "restored": 60,
+      "source": 79,
+      "restored": 79,
       "match": true
     },
     {
@@ -62,8 +62,14 @@
     },
     {
       "table": "public.appointments",
-      "source": 7,
-      "restored": 7,
+      "source": 150003,
+      "restored": 150003,
+      "match": true
+    },
+    {
+      "table": "public.approval_evidence",
+      "source": 0,
+      "restored": 0,
       "match": true
     },
     {
@@ -73,9 +79,21 @@
       "match": true
     },
     {
+      "table": "public.approval_links",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
       "table": "public.audit_log",
-      "source": 1,
-      "restored": 1,
+      "source": 1507939,
+      "restored": 1507939,
+      "match": true
+    },
+    {
+      "table": "public.auth_challenges",
+      "source": 0,
+      "restored": 0,
       "match": true
     },
     {
@@ -103,13 +121,13 @@
       "match": true
     },
     {
-      "table": "public.bi_dashboard_widgets",
+      "table": "public.bi_dashboard_widgets_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.bi_insights",
+      "table": "public.bi_insights_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -127,7 +145,25 @@
       "match": true
     },
     {
-      "table": "public.business_heatmap_cells",
+      "table": "public.budgets_ns_retired",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.business_heatmap_cells_ns_retired",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.calibration_equipment",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.calibration_records",
       "source": 0,
       "restored": 0,
       "match": true
@@ -157,13 +193,13 @@
       "match": true
     },
     {
-      "table": "public.capital_assets",
+      "table": "public.capital_assets_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.cash_flow_entries",
+      "table": "public.cash_flow_entries_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -193,31 +229,43 @@
       "match": true
     },
     {
-      "table": "public.client_profiles",
+      "table": "public.client_profiles_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.client_reminders",
+      "table": "public.client_reminders_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.client_review_chat",
+      "table": "public.client_review_chat_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.compliance_management",
+      "table": "public.compliance_management_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.contract_management",
+      "table": "public.compliance_obligations",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.contract_management_ns_retired",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.contracts",
       "source": 0,
       "restored": 0,
       "match": true
@@ -259,7 +307,7 @@
       "match": true
     },
     {
-      "table": "public.customer_ltv",
+      "table": "public.customer_ltv_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -272,8 +320,8 @@
     },
     {
       "table": "public.customers",
-      "source": 5,
-      "restored": 5,
+      "source": 50000,
+      "restored": 50000,
       "match": true
     },
     {
@@ -325,6 +373,12 @@
       "match": true
     },
     {
+      "table": "public.device_tokens",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
       "table": "public.diag_copies",
       "source": 5,
       "restored": 5,
@@ -356,8 +410,8 @@
     },
     {
       "table": "public.document_sequences",
-      "source": 11,
-      "restored": 11,
+      "source": 12,
+      "restored": 12,
       "match": true
     },
     {
@@ -379,13 +433,13 @@
       "match": true
     },
     {
-      "table": "public.dynamic_pricing",
+      "table": "public.dynamic_pricing_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.emerging_technologies",
+      "table": "public.emerging_technologies_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -397,13 +451,13 @@
       "match": true
     },
     {
-      "table": "public.environmental_compliance",
+      "table": "public.environmental_compliance_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.equipment_calibration",
+      "table": "public.equipment_calibration_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -428,8 +482,8 @@
     },
     {
       "table": "public.estimates",
-      "source": 3,
-      "restored": 3,
+      "source": 150000,
+      "restored": 150000,
       "match": true
     },
     {
@@ -457,6 +511,18 @@
       "match": true
     },
     {
+      "table": "public.gateway_payments",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.gateway_refunds",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
       "table": "public.idempotency_keys",
       "source": 0,
       "restored": 0,
@@ -475,9 +541,33 @@
       "match": true
     },
     {
+      "table": "public.insurance_case_events",
+      "source": 2,
+      "restored": 2,
+      "match": true
+    },
+    {
+      "table": "public.insurance_claim_supplements",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
       "table": "public.insurance_claims",
       "source": 2,
       "restored": 2,
+      "match": true
+    },
+    {
+      "table": "public.insurance_incident_parties",
+      "source": 2,
+      "restored": 2,
+      "match": true
+    },
+    {
+      "table": "public.insurance_incidents",
+      "source": 1,
+      "restored": 1,
       "match": true
     },
     {
@@ -487,13 +577,25 @@
       "match": true
     },
     {
-      "table": "public.integrations",
-      "source": 12,
-      "restored": 12,
+      "table": "public.insurance_providers",
+      "source": 4,
+      "restored": 4,
       "match": true
     },
     {
-      "table": "public.intelligent_price_optimizer",
+      "table": "public.insurance_repair_authorizations",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.integrations",
+      "source": 15,
+      "restored": 15,
+      "match": true
+    },
+    {
+      "table": "public.intelligent_price_optimizer_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -506,18 +608,18 @@
     },
     {
       "table": "public.invoice_lines",
-      "source": 6,
-      "restored": 6,
+      "source": 450000,
+      "restored": 450000,
       "match": true
     },
     {
       "table": "public.invoices",
-      "source": 9,
-      "restored": 9,
+      "source": 150003,
+      "restored": 150003,
       "match": true
     },
     {
-      "table": "public.iso_quality",
+      "table": "public.iso_quality_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -530,8 +632,8 @@
     },
     {
       "table": "public.journal_entries",
-      "source": 4,
-      "restored": 4,
+      "source": 300000,
+      "restored": 300000,
       "match": true
     },
     {
@@ -547,7 +649,7 @@
       "match": true
     },
     {
-      "table": "public.kpi_snapshots",
+      "table": "public.kpi_snapshots_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -590,12 +692,12 @@
     },
     {
       "table": "public.login_throttle",
-      "source": 0,
-      "restored": 0,
+      "source": 1,
+      "restored": 1,
       "match": true
     },
     {
-      "table": "public.loss_entries",
+      "table": "public.loss_entries_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -631,7 +733,19 @@
       "match": true
     },
     {
-      "table": "public.next_gen_technologies",
+      "table": "public.message_deliveries",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.next_gen_technologies_ns_retired",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.notification_preferences",
       "source": 0,
       "restored": 0,
       "match": true
@@ -667,6 +781,18 @@
       "match": true
     },
     {
+      "table": "public.org_decisions",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.org_identity_providers",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
       "table": "public.org_settings",
       "source": 0,
       "restored": 0,
@@ -685,7 +811,7 @@
       "match": true
     },
     {
-      "table": "public.partners_current_account",
+      "table": "public.partners_current_account_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -697,13 +823,13 @@
       "match": true
     },
     {
-      "table": "public.parts_availability",
+      "table": "public.parts_availability_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.parts_marketplace",
+      "table": "public.parts_marketplace_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -727,7 +853,7 @@
       "match": true
     },
     {
-      "table": "public.parts_network_quotes",
+      "table": "public.parts_network_quotes_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -746,8 +872,8 @@
     },
     {
       "table": "public.payments",
-      "source": 2,
-      "restored": 2,
+      "source": 150000,
+      "restored": 150000,
       "match": true
     },
     {
@@ -775,25 +901,37 @@
       "match": true
     },
     {
-      "table": "public.portal_activities",
+      "table": "public.portal_activities_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.portal_communications",
+      "table": "public.portal_communications_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.procurement_reports",
+      "table": "public.portal_contact_prefs",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.profit_reports",
+      "table": "public.portal_messages",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.procurement_reports_ns_retired",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.profit_reports_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -817,13 +955,19 @@
       "match": true
     },
     {
-      "table": "public.purchase_tasks",
+      "table": "public.purchase_tasks_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.quality_control",
+      "table": "public.quality_control_ns_retired",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.quality_nonconformities",
       "source": 0,
       "restored": 0,
       "match": true
@@ -848,8 +992,14 @@
     },
     {
       "table": "public.reorder_rules",
-      "source": 4,
-      "restored": 4,
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.reorder_rules_ns_retired",
+      "source": 0,
+      "restored": 0,
       "match": true
     },
     {
@@ -866,6 +1016,12 @@
     },
     {
       "table": "public.safety_incidents",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.safety_incidents_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -901,7 +1057,7 @@
       "match": true
     },
     {
-      "table": "public.shipments",
+      "table": "public.shipments_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -967,19 +1123,19 @@
       "match": true
     },
     {
-      "table": "public.technician_docs",
+      "table": "public.technician_docs_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.technician_parts",
+      "table": "public.technician_parts_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
-      "table": "public.technician_performance",
+      "table": "public.technician_performance_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -991,7 +1147,7 @@
       "match": true
     },
     {
-      "table": "public.technician_software",
+      "table": "public.technician_software_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -1069,9 +1225,21 @@
       "match": true
     },
     {
-      "table": "public.user_sessions",
+      "table": "public.user_identities",
       "source": 0,
       "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.user_mfa",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.user_sessions",
+      "source": 7939,
+      "restored": 7939,
       "match": true
     },
     {
@@ -1094,8 +1262,8 @@
     },
     {
       "table": "public.vehicles",
-      "source": 5,
-      "restored": 5,
+      "source": 75000,
+      "restored": 75000,
       "match": true
     },
     {
@@ -1111,7 +1279,25 @@
       "match": true
     },
     {
-      "table": "public.workflow_builder",
+      "table": "public.waste_disposals",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.webauthn_credentials",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.webhook_events",
+      "source": 0,
+      "restored": 0,
+      "match": true
+    },
+    {
+      "table": "public.workflow_builder_ns_retired",
       "source": 0,
       "restored": 0,
       "match": true
@@ -1156,7 +1342,7 @@
   "evidence": {
     "command": "cd server && npm run ops:restore-drill",
     "dumpFormat": "custom",
-    "dumpBytes": 1122909,
+    "dumpBytes": 59576136,
     "consistentSnapshot": true,
     "toolVersions": {
       "pgDump": "pg_dump (PostgreSQL) 16.13 (Ubuntu 16.13-0ubuntu0.24.04.1)",
@@ -1165,7 +1351,7 @@
       "targetServer": 16
     },
     "rls": {
-      "forcedTables": 185,
+      "forcedTables": 213,
       "notForced": [],
       "policyMismatches": []
     },
@@ -1174,17 +1360,24 @@
       "appRole": "salis_app",
       "superuser": false,
       "bypassRls": false,
-      "tablesProbed": 183,
+      "tablesProbed": 211,
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
       "observed": true
     },
     "journal": {
       "journalIntact": true,
-      "sourceEntries": 60,
-      "restoredEntries": 60,
-      "repoEntries": 60,
+      "sourceEntries": 79,
+      "restoredEntries": 79,
+      "repoEntries": 79,
       "matchesRepo": true
-    }
+    },
+    "timings": {
+      "dumpMs": 8167,
+      "restoreMs": 24369,
+      "verifyMs": 1960
+    },
+    "sourceDatabaseBytes": 1721728023,
+    "sourceRows": 2991317
   }
 }

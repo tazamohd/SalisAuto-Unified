@@ -246,3 +246,17 @@
     box-shadow: none !important;
   }
 }
+
+/* The route loader's spinner (components/shell/RouteLoader.tsx). It used to
+ * ship as an inline <style> element, which the CSP's style-src-elem 'self'
+ * refuses (DEF-011): style elements come from the built CSS only. */
+@keyframes route-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-route-loader] div {
+    animation: none;
+  }
+}

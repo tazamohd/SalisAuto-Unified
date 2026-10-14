@@ -1,112 +1,286 @@
-import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable, type Column } from '@/components/ui/DataTable'
+import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { ErrorState } from '@/components/ui/States'
 import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { complianceReports } from '@/data/repository'
+import { useCollection } from '@/data/useCollection'
+import { CONTRACT_TRANSITIONS, type ContractRow, type ContractStatus } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { rowId } from '../registry/writes'
+import { IsoDate, NotTrackedNote, Pill, ServerTotalsNote, TransitionActions, formatHalalas, type Tone } from '../compliance/shared'
+import { CONTRACT_TYPE_OPTIONS, ContractFormModal } from './ContractFormModal'
 
-type Row = RowOf<'contractManagement'>
+/** Contract Management (BLK-013 wave 2, pack AF).
+ *
+ *  Was an honest `GapCard`. It is now the register of the workshop's
+ *  agreements, `contracts` (`GET/POST/PATCH /contracts`), gated on the existing
+ *  `accounting` module — the accountant drafts and edits, owner and manager
+ *  read — so no cell of the RBAC matrix moves. A contract is drafted, signed
+ *  (active) and then expires or is terminated, by buttons that offer only the
+ *  moves `CONTRACT_TRANSITIONS` allows.
+ *
+ *  **Expiring is derived, from the contract's own terms.** A contract is
+ *  expiring when it is active and today is inside its recorded notice period
+ *  before its end date; it is "lapsed" when it is still marked active but its
+ *  end date has passed. A contract with no recorded notice period is never
+ *  called expiring — the server counts those separately, and nothing guesses a
+ *  period for them.
+ *
+ *  **Not a second home for contracts that already have one.** Fleet service
+ *  contracts live on each fleet account, loans and insurance policies in their
+ *  own registers; this register offers none of those types, and links to the
+ *  fleet one instead of copying it. The design's utilisation and SLA figures
+ *  are not shown: no contract records a spending cap or a service level. */
 
-const STATUS_TONE: Record<string, [string, string]> = {
-  active: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-  expired: ['var(--tint-neutral)', 'var(--text-muted)'],
-  cancelled: ['var(--tint-neutral)', 'var(--text-muted)'],
+const STATUS_TONE: Record<ContractStatus, Tone> = {
+  draft: 'neutral',
+  active: 'blue',
+  expired: 'navy',
+  terminated: 'navy',
 }
-
-function StatusBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = STATUS_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
+const STATUS_LABEL: Record<ContractStatus, string> = {
+  draft: 'Draft',
+  active: 'Active',
+  expired: 'Expired',
+  terminated: 'Terminated',
 }
-
-function Money({ halalas }: { halalas: number }) {
-  return <>{(halalas / 100).toLocaleString('en-SA', { minimumFractionDigits: 2 })}</>
+const MOVE_LABEL: Partial<Record<ContractStatus, string>> = {
+  active: 'Activate',
+  expired: 'Mark Expired',
+  terminated: 'Terminate',
 }
+const TYPE_LABEL: Record<string, string> = Object.fromEntries(CONTRACT_TYPE_OPTIONS.map((o) => [o.value, o.label]))
 
 export function ContractManagement() {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const isMobile = useIsMobile()
+  const { data: rows = [], isLoading, isError, error, refetch } = useCollection('contracts')
+  const [query, setQuery] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<ContractRow | null>(null)
 
-  if (!isLive) {
+  const mayCreate = can('accounting', 'c')
+  const mayEdit = can('accounting', 'e')
+  const summary = useQuery({
+    queryKey: ['compliance-report', 'contracts'],
+    queryFn: () => complianceReports!.contractsSummary(),
+    enabled: complianceReports !== null,
+  })
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    if (!needle) return rows
+    return rows.filter((r) =>
+      [r.code, r.title, r.counterpartyName].some((v) => (v ?? '').toLowerCase().includes(needle)),
+    )
+  }, [rows, query])
+
+  const s = summary.data
+  const stats: Stat[] | null = s
+    ? [
+        { label: 'Total Contracts', value: s.total, caption: `${s.active} ${t('active')}`, highlight: true },
+        { label: 'Total Contract Value', value: formatHalalas(s.activeValueHalalas), caption: 'Active contracts' },
+        { label: 'Expiring', value: s.expiring, caption: 'Inside their notice period', tone: 'warning' },
+        { label: 'Lapsed', value: s.lapsed, caption: 'Past their end date, still active', tone: 'warning' },
+      ]
+    : null
+
+  const columns: Column<ContractRow>[] = [
+    { header: 'Code', cell: (r) => r.code ?? '—', code: true },
+    { header: 'Contract', cell: (r) => r.title },
+    { header: 'Counterparty', cell: (r) => r.counterpartyName },
+    { header: 'Type', cell: (r) => t(TYPE_LABEL[r.contractType] ?? r.contractType) },
+    { header: 'Start', cell: (r) => <IsoDate value={r.startDate} /> },
+    {
+      header: 'End',
+      cell: (r) =>
+        r.endDate ? (
+          <span className="flex items-center gap-2">
+            <IsoDate value={r.endDate} />
+            {r.expiring ? <Pill tone="orange">{t('Expiring')}</Pill> : null}
+            {r.lapsed ? <Pill tone="orange">{t('Lapsed')}</Pill> : null}
+          </span>
+        ) : (
+          <span className="text-muted">{t('Open-ended')}</span>
+        ),
+    },
+    {
+      header: 'Value',
+      cell: (r) => (
+        <span dir="ltr" className="font-mono">
+          {formatHalalas(r.valueHalalas ?? 0)}
+        </span>
+      ),
+      className: 'text-end',
+    },
+    { header: 'Status', cell: (r) => <Pill tone={STATUS_TONE[r.status] ?? 'neutral'}>{t(STATUS_LABEL[r.status] ?? r.status)}</Pill> },
+    ...(mayEdit
+      ? [
+          {
+            header: 'Actions',
+            cell: (r: ContractRow) => (
+              <div className="flex flex-wrap items-center gap-2">
+                <TransitionActions
+                  collection="contracts"
+                  row={r}
+                  status={r.status}
+                  table={CONTRACT_TRANSITIONS}
+                  labels={MOVE_LABEL}
+                  rowLabel={r.title}
+                />
+                {r.status === 'draft' || r.status === 'active' ? (
+                  <Button size="sm" variant="subtle" onClick={() => setEditing(r)} aria-label={`${t('Edit')}: ${r.title}`}>
+                    <Icon name="Pencil" size={13} />
+                    {t('Edit')}
+                  </Button>
+                ) : null}
+              </div>
+            ),
+          },
+        ]
+      : []),
+  ]
+
+  if (isError) {
     return (
-      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="FileSignature" title={t('Contract Management')} subtitle={t('Track and manage service and supply contracts')} />
-        <Card className="p-4">
-          <EmptyState icon="FileSignature" title={t('No contracts')} description={t('Contract records are read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">contractManagement</span>
-          </p>
-        </Card>
-      </div>
+      <Card className="p-6">
+        <ErrorState description={error?.message} onRetry={() => void refetch()} />
+      </Card>
     )
   }
 
-  return <Live />
-}
+  const figures =
+    complianceReports === null ? (
+      <ServerTotalsNote endpoint="contracts/summary" />
+    ) : stats && s ? (
+      <>
+        <StatRow stats={stats} />
+        {s.noNoticeRecorded > 0 ? (
+          <NotTrackedNote>
+            {`${s.noNoticeRecorded} ${t('active contracts have no notice period recorded, so none of them can be called expiring.')}`}
+          </NotTrackedNote>
+        ) : null}
+        <NotTrackedNote>
+          {t('Utilisation and SLA compliance are not shown: no contract records a spending cap or a service level.')}
+        </NotTrackedNote>
+      </>
+    ) : null
 
-function Live() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  const elsewhere = (
+    <p className="m-0 flex flex-wrap items-center gap-1 text-[12.5px] text-muted">
+      <Icon name="Info" size={14} />
+      {t('Fleet service contracts are kept on each fleet account; loans and insurance policies have their own registers.')}{' '}
+      <Link to="/fleet-contract" className="font-semibold text-salis-blue hover:underline">
+        {t('Open Fleet Contracts')}
+      </Link>
+    </p>
+  )
 
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
+  const table = (
+    <DataTable
+      caption="Contracts"
+      columns={columns}
+      rows={filtered}
+      rowKey={(r, index) => rowId(r) ?? `${r.title}-${index}`}
+      loading={isLoading}
+      mobileCard={(r) => (
+        <>
+          <MobileCardHeader
+            title={r.title}
+            trailing={<Pill tone={STATUS_TONE[r.status] ?? 'neutral'}>{t(STATUS_LABEL[r.status] ?? r.status)}</Pill>}
+          />
+          <MobileCardRow label={t('Counterparty')} value={r.counterpartyName} />
+          <MobileCardRow label={t('End')}>
+            <IsoDate value={r.endDate} />
+            {r.expiring ? <Pill tone="orange">{t('Expiring')}</Pill> : null}
+          </MobileCardRow>
+          {mayEdit ? (
+            <MobileCardRow>
+              <div className="flex flex-wrap gap-2">
+                <TransitionActions
+                  collection="contracts"
+                  row={r}
+                  status={r.status}
+                  table={CONTRACT_TRANSITIONS}
+                  labels={MOVE_LABEL}
+                  rowLabel={r.title}
+                />
+              </div>
+            </MobileCardRow>
+          ) : null}
+        </>
+      )}
+      empty={
+        <EmptyState
+          icon="FileSignature"
+          title={t(rows.length === 0 ? 'No contracts recorded yet' : 'No contracts match the search')}
+          description={rows.length === 0 ? t('Draft each service, supply, lease or consulting agreement with its term and notice period.') : undefined}
+        />
+      }
+    />
+  )
 
-  const q = usePagedCollection('contractManagement', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
+  const newButton = mayCreate ? (
+    <Button size="md" onClick={() => setCreating(true)}>
+      <Icon name="Plus" size={16} />
+      {t('New Contract')}
+    </Button>
+  ) : null
 
-  const columns: Column<Row>[] = [
-    { header: t('Party'), cell: (r) => r.partyName },
-    { header: t('Type'), cell: (r) => t(r.contractType) },
-    { header: t('Value (SAR)'), cell: (r) => <Money halalas={r.valueHalalas} /> },
-    { header: t('Status'), cell: (r) => <StatusBadge value={r.status} /> },
-    { header: t('Start'), cell: (r) => r.startDate },
-  ]
+  const search = (
+    <Input
+      type="search"
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      placeholder={t('Code, contract or counterparty')}
+      aria-label={t('Search contracts')}
+      inputSize="sm"
+    />
+  )
 
-  const header = isMobile
-    ? <MobilePageHeader icon="FileSignature" title={t('Contracts')} subtitle={t('Service and supply contracts')} />
-    : <PageHeader icon="FileSignature" title={t('Contract Management')} subtitle={t('Track and manage service and supply contracts')} />
+  const modals = (
+    <>
+      {creating ? <ContractFormModal open onClose={() => setCreating(false)} /> : null}
+      {editing ? <ContractFormModal open onClose={() => setEditing(null)} existingRecord={editing} /> : null}
+    </>
+  )
 
-  if (q.error) {
+  if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        {header}
-        <ErrorState title={t('Failed to load contracts')} onRetry={() => q.refetch()} />
+        <MobilePageHeader icon="FileSignature" title={t('Contract Management')} subtitle={t('Track and manage service and supply contracts')} />
+        {newButton}
+        {modals}
+        {figures}
+        {elsewhere}
+        {search}
+        {table}
       </div>
     )
   }
 
   return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search contracts…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="FileSignature" title={t('No contracts')} description={t('No contract records found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={r.partyName} trailing={<StatusBadge value={r.status} />} />
-            <MobileCardRow label={t('Type')} value={t(r.contractType)} />
-            <MobileCardRow label={t('Value (SAR)')} value={(r.valueHalalas / 100).toLocaleString('en-SA', { minimumFractionDigits: 2 })} />
-            <MobileCardRow label={t('Start')} value={r.startDate} />
-          </Card>
-        )}
-      />
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeader icon="FileSignature" title={t('Contract Management')} subtitle={t('Track and manage service and supply contracts')} />
+        {newButton}
+      </div>
+      {modals}
+      {figures}
+      {elsewhere}
+      <div className="max-w-sm">{search}</div>
+      {table}
     </div>
   )
 }

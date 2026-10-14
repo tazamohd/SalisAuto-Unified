@@ -65,6 +65,7 @@ import { hasPermission, requirePermission } from '../security/permissions'
 import { ulid as ulidSchema } from '@salis/contract'
 import { issueChallenge, verifyBoundChallenge, ResendTooSoon, TransportUnavailable } from '../auth/otp'
 import type { RouteDeps } from './collections'
+import { events } from '../notify/events'
 
 /** The challenge id from the request's 202 is required: it is what binds the
  *  code to this estimate. A bare `{ code }` (the pre-DEF-004 body) is a 400,
@@ -177,7 +178,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
         /* Deliver via the auth module's transport — unconfigured by default, and
          * it throws rather than returning quietly. The code is never in the
          * response or the audit row. */
-        await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code })
+        await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
 
         await writeAudit(tx, {
           actor: principal,
@@ -215,8 +216,10 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       throw badRequest('Expected { challengeId, code }.', String(parsed.error.issues[0]?.path[0] ?? 'code'))
     }
     const { id } = request.params as { id: string }
+    /* Set once the signature is written; read only after the commit. */
+    let signed = null as { code: string; branchId: string | null } | null
 
-    return withTenant(deps.db, principal, async (tx) => {
+    const outcome = await withTenant(deps.db, principal, async (tx) => {
       const estimate = await loadEstimate(tx, id)
       if (asCustomer) requireOwnEstimate(principal, estimate)
       const phone = await customerPhone(tx, estimate.customerId)
@@ -252,7 +255,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
        * A second verification restamps the signature rather than conflicting:
        * the customer signing again is not an error, and the latest acceptance
        * is the one that stands. Every one of them is on the audit trail. */
-      const [signed] = await tx
+      const [stamp] = await tx
         .update(estimates)
         .set({
           customerSignedAt: sql`now()`,
@@ -262,7 +265,8 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
         })
         .where(eq(estimates.id, estimate.id))
         .returning({ signedAt: estimates.customerSignedAt })
-      if (!signed) throw notFound('Estimate')
+      if (!stamp) throw notFound('Estimate')
+      signed = { code: estimate.code, branchId: estimate.branchId }
 
       await writeAudit(tx, {
         actor: principal,
@@ -284,11 +288,24 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
         challengeId: verdict.challengeId,
         /* The signature as persisted, so the caller does not have to re-read
          * the estimate to know it landed. */
-        customerSignedAt: signed.signedAt?.toISOString() ?? null,
+        customerSignedAt: stamp.signedAt?.toISOString() ?? null,
         /* Named so a client cannot mistake the signature for the internal
          * approval: the estimate is still whatever it was. */
         estimateStatus: estimate.status,
       }
     })
+
+    /* The customer said yes: the advisor can start the work. Filed by the
+     * system after the commit — a customer principal cannot read, and so
+     * cannot file into, the staff notifications feed. */
+    if (signed) {
+      const { code, branchId } = signed
+      await deps.notifier?.emit(
+        { orgId: principal.orgId, branchId, actorUserId: principal.userId },
+        events.estimateSigned(code),
+        metaOf(request),
+      )
+    }
+    return outcome
   })
 }

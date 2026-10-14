@@ -21,7 +21,13 @@ import type { Appointment } from './schedule'
  *  not see a button that would 403.
  *
  *  Month view is deliberately absent: the design implements only day and week,
- *  and a Month tab with nothing behind it would be a placeholder. */
+ *  and a Month tab with nothing behind it would be a placeholder.
+ *
+ *  A read that returns no appointments at all says so in place of the grid:
+ *  an empty week would look the same as "nothing booked this week" and leave
+ *  the reader paging back and forth looking for bookings that do not exist.
+ *  The navigation and the create button stay, so booking the first one is
+ *  one click away. */
 export function AppointmentCalendar() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
@@ -38,17 +44,6 @@ export function AppointmentCalendar() {
   const select = canEdit ? (appt: Appointment) => setEditing(appt) : undefined
 
   const rows = (appointments.data ?? []) as readonly Appointment[]
-  /* An empty grid reads as "a quiet week"; nothing booked at all is worth
-   * saying outright, with the way to change it (BLK-013 pack U). */
-  const nothingBooked = rows.length === 0 ? (
-    <Card className="p-4">
-      <EmptyState
-        icon="CalendarX"
-        title={t('No appointments scheduled')}
-        description={t('Nothing is booked yet. New bookings appear on the grid as they are made.')}
-      />
-    </Card>
-  ) : null
 
   function shift(direction: -1 | 1) {
     setCursor((current) => {
@@ -63,6 +58,14 @@ export function AppointmentCalendar() {
     day: 'numeric',
     year: 'numeric',
   }).format(cursor)
+
+  const noneBooked = (
+    <EmptyState
+      icon="CalendarX"
+      title={t('No appointments booked yet')}
+      description={t('Appointments appear on this calendar as soon as one is booked.')}
+    />
+  )
 
   if (isMobile) {
     return (
@@ -97,8 +100,10 @@ export function AppointmentCalendar() {
             onRetry={() => void appointments.refetch()} />
         ) : appointments.isLoading ? (
           <Card className="p-6"><Loading label="Loading appointments..." /></Card>
+        ) : rows.length === 0 ? (
+          <Card className="p-6">{noneBooked}</Card>
         ) : (
-          nothingBooked ?? <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} />
+          <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} />
         )}
         <AppointmentForm open={booking} onClose={() => setBooking(false)} />
         {editing ? (
@@ -189,8 +194,10 @@ export function AppointmentCalendar() {
         <Card className="p-6">
           <Loading label="Loading appointments..." />
         </Card>
+      ) : rows.length === 0 ? (
+        <Card className="p-6">{noneBooked}</Card>
       ) : (
-        nothingBooked ?? <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} />
+        <CalendarGrid appointments={rows} date={cursor} view={view} onSelect={select} />
       )}
 
       <AppointmentForm open={booking} onClose={() => setBooking(false)} />

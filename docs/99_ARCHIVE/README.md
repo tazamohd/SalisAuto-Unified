@@ -9,7 +9,7 @@
 
 # Archive
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Sources as of:** 2026-10-13
 
 Superseded material, retained for history. Never current truth.
 
@@ -22,6 +22,14 @@ Superseded material, retained for history. Never current truth.
 | [`architecture.md`](architecture.md) | SALIS AUTO — Architecture Overview | historical |
 | [`ARCHIVE_LOG.md`](ARCHIVE_LOG.md) | Archive log | historical |
 | [`certification-report.md`](certification-report.md) | SALIS AUTO — W5 Certification Report | historical |
+| [`design-chats/chat1.md`](design-chats/chat1.md) | Continuation request | historical |
+| [`design-chats/chat2.md`](design-chats/chat2.md) | Unclear message | historical |
+| [`design-chats/chat3.md`](design-chats/chat3.md) | Finishing remaining batches efficiently | historical |
+| [`design-chats/chat4.md`](design-chats/chat4.md) | Deep review and feedback request | historical |
+| [`design-chats/chat5.md`](design-chats/chat5.md) | Continue task | historical |
+| [`design-chats/chat6.md`](design-chats/chat6.md) | Conti discussion | historical |
+| [`design-chats/chat7.md`](design-chats/chat7.md) | CRM, Finance, and Administration | historical |
+| [`design-chats/chat8.md`](design-chats/chat8.md) | Chat | historical |
 | [`documentation-index.md`](documentation-index.md) | SALIS AUTO -- Documentation Index | historical |
 | [`knowledge-base/reference/data-dictionary.md`](knowledge-base/reference/data-dictionary.md) | Data Dictionary | historical |
 | [`knowledge-base/reference/screen-catalog.md`](knowledge-base/reference/screen-catalog.md) | Screen Catalog | historical |
@@ -35,12 +43,15 @@ Superseded material, retained for history. Never current truth.
 
 | Document | Title | Disposition |
 | --- | --- | --- |
+| [`docs/orchestration/EVALUATION.md`](../orchestration/EVALUATION.md) | SALIS AUTO — project evaluation for the fleet | `ARCHIVE` |
+| [`docs/orchestration/PARKED.md`](../orchestration/PARKED.md) | SALIS Fleet — parked (2026-10-12) | `ARCHIVE` |
 | [`docs/research/image-to-code-skill-research.md`](../research/image-to-code-skill-research.md) | Image-to-Code Skill Research | `ARCHIVE` |
 | [`docs/unification/AUDIT_2026-06_RECONCILIATION.md`](../unification/AUDIT_2026-06_RECONCILIATION.md) | AUDIT 2026-06 RECONCILIATION — the Manus findings against the root server | `ARCHIVE` |
 | [`docs/unification/CONSOLIDATION_2026-09-20.md`](../unification/CONSOLIDATION_2026-09-20.md) | CONSOLIDATION 2026-09-20 — second sync of every tazamohd source into SalisAuto-Unified | `ARCHIVE` |
 | [`docs/unification/DOCUMENTATION_REVIEW_2026-09-20.md`](../unification/DOCUMENTATION_REVIEW_2026-09-20.md) | DOCUMENTATION REVIEW 2026-09-20 — every document read, summarised, contradictions listed | `ARCHIVE` |
 | [`docs/unification/EXECUTION_LEDGER.md`](../unification/EXECUTION_LEDGER.md) | EXECUTION_LEDGER | `ARCHIVE` |
 | [`docs/unification/FINAL_VERIFICATION.md`](../unification/FINAL_VERIFICATION.md) | FINAL_VERIFICATION | `ARCHIVE` |
+| [`docs/unification/HYGIENE_RUNBOOK_2026-09-26.md`](../unification/HYGIENE_RUNBOOK_2026-09-26.md) | Hygiene batch 11 — owner runbook | `ARCHIVE` |
 | [`docs/unification/MIGRATION_MAP.md`](../unification/MIGRATION_MAP.md) | MIGRATION_MAP | `ARCHIVE` |
 | [`docs/unification/scan/A-architecture.md`](../unification/scan/A-architecture.md) | A — Architecture & repository cartography (read-only scan) | `ARCHIVE` |
 | [`docs/unification/scan/B-data-security.md`](../unification/scan/B-data-security.md) | Agent B — Data model, multi-tenancy, security, Saudi compliance | `ARCHIVE` |

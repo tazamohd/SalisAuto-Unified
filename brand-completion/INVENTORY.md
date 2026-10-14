@@ -8,7 +8,7 @@ Classification: **Reusable** (used as-is) · **Needs correction** · **Missing**
 | Logo one-colour variants (EN) | `docs/brand-kit/logo-original/logo_en_mono-*.svg` | **Reusable** | Fill-only recolours of the original paths |
 | Arabic logo draft | `sites/salisauto/assets/logo-arabic-*.svg`, `docs/brand-kit/logo-original/logo_ar_*` | **Needs correction** | Wordmark reads «سلس اوتو»; approved name is «سلس أوتو» (#71). Traced draft awaiting a type designer. Not used |
 | Redrawn logo system | `docs/brand-kit/logo-redrawn/` | Reusable (alternate only) | Not the main logo; not used in this package |
-| SALISCO wordmark | `sites/salisco/salisco-wordmark.svg` | Reusable | Live Montserrat text; outline before print |
+| SALISCO wordmark | `brand/logo/salisco_wordmark.svg` | Reusable | Live Montserrat text; outline before print |
 | Colour tokens | `app/src/styles/tokens/colors.css` | **Reusable — source of truth** | Read at build time |
 | Typography tokens | `app/src/styles/tokens/typography.css`, `docs/brand-guidelines.md` | Reusable | Montserrat / Inter / Noto Sans Arabic / JetBrains Mono |
 | Product guidelines | `docs/brand-guidelines.md` | Reusable | Extended by `guidelines/BRAND_GUIDELINES.md` |

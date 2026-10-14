@@ -132,6 +132,7 @@ export function registerCannedJobRoutes(app: FastifyInstance, deps: RouteDeps): 
       if (parsed.data.category !== undefined) patch.category = parsed.data.category ?? null
       if (parsed.data.description !== undefined) patch.description = parsed.data.description ?? null
       if (parsed.data.active !== undefined) patch.active = parsed.data.active
+      if (parsed.data.customerVisible !== undefined) patch.customerVisible = parsed.data.customerVisible
 
       if (parsed.data.lines) {
         const { subtotalHalalas } = computeInvoiceTotals(

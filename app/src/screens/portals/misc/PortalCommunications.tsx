@@ -1,109 +1,136 @@
-import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { useState, type ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { Select } from '@/components/ui/Select'
+import { Textarea } from '@/components/ui/Textarea'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { portalApi, type CustomerSummary } from '@/data/repository'
+import { LiveOnlyNotice, NotTrackedNote, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
 
-type Row = RowOf<'portalCommunications'>
-
-const STATUS_TONE: Record<string, [string, string]> = {
-  sent: ['var(--tint-blue)', 'var(--salis-blue)'],
-  delivered: ['var(--tint-blue)', 'var(--salis-blue)'],
-  read: ['var(--tint-neutral)', 'var(--text-muted)'],
-  pending: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-  failed: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-}
-
-function StatusBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = STATUS_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
-}
-
+/* Portal Communications (BLK-013 wave 2, pack AE).
+ *
+ * The customer's conversation with the workshop: every message in their own
+ * thread (`portal_messages`, narrowed by `r_self` to the customer the login
+ * is), newest last, from `GET /portal/customer/messages`. The customer writes
+ * through `POST /portal/customer/messages`, optionally about one of their own
+ * jobs in the workshop; the service desk answers from the `crm` side. Replies
+ * about a review show here too, tagged, and in Reviews & Chat.
+ *
+ * Push notifications and SMS/e-mail delivery receipts are not shown: nothing
+ * records a message sent *to* a customer outside this thread. */
 export function PortalCommunications() {
   const { t } = usePreferences()
+  const client = useQueryClient()
+  const [body, setBody] = useState('')
+  const [jobCardId, setJobCardId] = useState('')
 
-  if (!isLive) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="MessageSquare" title={t('Communications')} subtitle={t('Messages, notifications, and alerts')} />
-        <Card className="p-4">
-          <EmptyState icon="MessageSquare" title={t('No messages')} description={t('Communication records are read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">portalCommunications</span>
-          </p>
-        </Card>
-      </div>
-    )
-  }
+  const messages = useQuery({
+    queryKey: ['portal', 'customer', 'messages'],
+    queryFn: () => portalApi!.customerMessages(),
+    enabled: portalApi !== null,
+  })
+  const summary = useQuery<CustomerSummary>({
+    queryKey: ['portal', 'customer', 'summary'],
+    queryFn: () => portalApi!.customerSummary(),
+    enabled: portalApi !== null,
+  })
+  const send = useMutation({
+    mutationFn: () => portalApi!.sendMessage({ body: body.trim(), ...(jobCardId ? { jobCardId } : {}) }),
+    onSuccess: () => {
+      setBody('')
+      setJobCardId('')
+      void client.invalidateQueries({ queryKey: ['portal', 'customer'] })
+    },
+  })
 
-  return <Live />
-}
+  const frame = (content: ReactNode) => (
+    <PortalPage icon="MessageSquare" title={t('Communications')} subtitle={t('Your conversation with the workshop')}>
+      {content}
+    </PortalPage>
+  )
 
-function Live() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/customer/messages" />)
+  if (messages.isError) return frame(<PortalLoadError error={messages.error} onRetry={() => void messages.refetch()} />)
+  if (messages.isLoading || !messages.data) return frame(<Loading />)
 
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
+  const jobs = summary.data?.jobs ?? []
 
-  const q = usePagedCollection('portalCommunications', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
-
-  const columns: Column<Row>[] = [
-    { header: t('Sender'), cell: (r) => r.sender },
-    { header: t('Recipient'), cell: (r) => r.recipient },
-    { header: t('Channel'), cell: (r) => t(r.channel) },
-    { header: t('Subject'), cell: (r) => r.subject },
-    { header: t('Status'), cell: (r) => <StatusBadge value={r.status} /> },
-  ]
-
-  const header = isMobile
-    ? <MobilePageHeader icon="MessageSquare" title={t('Communications')} subtitle={t('Messages & alerts')} />
-    : <PageHeader icon="MessageSquare" title={t('Communications')} subtitle={t('Messages, notifications, and alerts')} />
-
-  if (q.error) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        {header}
-        <ErrorState title={t('Failed to load messages')} onRetry={() => q.refetch()} />
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search messages…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="MessageSquare" title={t('No messages')} description={t('No communication records found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={r.subject ?? '—'} trailing={<StatusBadge value={r.status} />} />
-            <MobileCardRow label={t('Sender')} value={r.sender ?? '—'} />
-            <MobileCardRow label={t('Recipient')} value={r.recipient ?? '—'} />
-            <MobileCardRow label={t('Channel')} value={t(r.channel ?? '')} />
-          </Card>
+  return frame(
+    <>
+      <Card className="rounded-2xl p-6 shadow-sm">
+        <div className="mb-4 flex items-center gap-2">
+          <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="MessagesSquare" size={16} /></span>
+          <h2 className="text-sm font-semibold text-heading">{t('Messages')}</h2>
+        </div>
+        {messages.data.truncated ? (
+          <p className="mb-3 mt-0 text-[12.5px] text-muted">{t('Only the most recent messages are shown.')}</p>
+        ) : null}
+        {messages.data.messages.length === 0 ? (
+          <EmptyState icon="MessageSquare" title={t('No messages yet')} description={t('Write to the workshop below. Replies from the service desk appear here.')} />
+        ) : (
+          <ul className="m-0 grid list-none gap-2 p-0" aria-live="polite">
+            {messages.data.messages.map((m) => (
+              <li
+                key={m.id}
+                className={
+                  'max-w-[85%] rounded-xl px-3 py-2 text-[13px] ' +
+                  (m.authorKind === 'customer' ? 'ms-auto bg-tint-blue text-heading' : 'me-auto bg-inset text-heading')
+                }
+              >
+                <p className="m-0 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-muted">
+                  <span>{m.authorKind === 'staff' ? t('Service desk') : t('You')} · {m.authorName}</span>
+                  {m.jobCode ? <span dir="ltr" className="font-mono">{m.jobCode}</span> : null}
+                  {m.feedbackId ? <span>{t('About your review')}</span> : null}
+                </p>
+                <p className="m-0 whitespace-pre-wrap">{m.body}</p>
+                {m.createdAt ? (
+                  <p className="m-0 text-end font-mono text-[10.5px] text-muted" dir="ltr">{m.createdAt.slice(0, 16).replace('T', ' ')}</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
         )}
-      />
-    </div>
+      </Card>
+
+      <Card className="rounded-2xl p-6 shadow-sm">
+        <form
+          className="grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (body.trim()) send.mutate()
+          }}
+        >
+          <h2 className="m-0 text-sm font-semibold text-heading">{t('Write to the workshop')}</h2>
+          {jobs.length > 0 ? (
+            <label className="grid gap-1.5 text-sm text-muted">
+              {t('About')}
+              <Select value={jobCardId} onChange={(event) => setJobCardId(event.target.value)} aria-label={t('About')}>
+                <option value="">{t('General question')}</option>
+                {jobs.map((job) => (
+                  <option key={job.id} value={job.id}>{`${job.vehicle} · ${job.code}`}</option>
+                ))}
+              </Select>
+            </label>
+          ) : null}
+          <Textarea rows={3} value={body} onChange={(event) => setBody(event.target.value)} aria-label={t('Your message')} maxLength={2000} />
+          {send.isError ? (
+            <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(send.error, t('Your message could not be sent.'))}</p>
+          ) : null}
+          <div className="flex justify-end">
+            <Button type="submit" disabled={!body.trim() || send.isPending}>
+              <Icon name="Send" size={15} />
+              {t('Send message')}
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      <NotTrackedNote>
+        {t('Text messages, e-mails and push notifications sent to you are not listed here: nothing records a message delivered outside this conversation.')}
+      </NotTrackedNote>
+    </>,
   )
 }

@@ -131,7 +131,7 @@ export function errorText(error: unknown): { message: string; field?: string } |
 
 const TONE_BADGE = {
   blue: ['var(--tint-blue)', 'var(--salis-blue)'],
-  orange: ['var(--tint-orange)', 'var(--salis-orange)'],
+  orange: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   neutral: ['var(--tint-neutral)', 'var(--text-muted)'],
 } as const
 
@@ -189,7 +189,7 @@ export function NotLinkedNotice() {
   const { t } = usePreferences()
   return (
     <div className="flex items-start gap-3 rounded-lg border border-border bg-tint-orange px-4 py-3 text-[13px]">
-      <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+      <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
       <div>
         <p className="font-semibold text-heading">{t('Your account is not linked to a technician record')}</p>
         <p className="mt-0.5 text-muted">{t('Ask a manager to link your user to your technician record before clocking in.')}</p>
@@ -240,7 +240,7 @@ export function ClockStatusCard({
           <span
             aria-hidden
             className={`flex h-12 w-12 items-center justify-center rounded-full ${
-              entry?.status === 'on_break' ? 'bg-tint-orange text-salis-orange' : 'bg-tint-blue text-salis-blue'
+              entry?.status === 'on_break' ? 'bg-tint-orange text-salis-orange-ink' : 'bg-tint-blue text-salis-blue'
             }`}
           >
             <Icon name={entry?.status === 'on_break' ? 'Coffee' : 'Clock'} size={22} />
@@ -265,7 +265,7 @@ export function ClockStatusCard({
               </p>
             ) : null}
             {current.needsCorrection ? (
-              <p className="mt-1 text-[12.5px] font-semibold text-salis-orange">{t('Needs correction')}</p>
+              <p className="mt-1 text-[12.5px] font-semibold text-salis-orange-ink">{t('Needs correction')}</p>
             ) : null}
           </div>
         </div>
@@ -300,7 +300,7 @@ export function ClockStatusCard({
         ) : null}
       </div>
       {failure ? (
-        <p role="alert" className="mt-3 text-[13px] font-medium text-salis-orange">
+        <p role="alert" className="mt-3 text-[13px] font-medium text-salis-orange-ink">
           {failure.message}
         </p>
       ) : null}
@@ -358,6 +358,7 @@ export function EntriesTable({
   onCorrect,
   onVoid,
   caption,
+  empty,
 }: {
   rows: readonly TimeClockEntryRow[]
   loading: boolean
@@ -370,6 +371,10 @@ export function EntriesTable({
   onCorrect?: (row: TimeClockEntryRow) => void
   onVoid?: (row: TimeClockEntryRow) => void
   caption: string
+  /** What an answered read with no rows says. Each screen passes its own:
+   *  a technician's "you have not clocked in" is not a manager's "no one on
+   *  this filter has". Falls back to the neutral wording below. */
+  empty?: ReactNode
 }) {
   const { t } = usePreferences()
   if (error) return <ErrorState onRetry={onRetry} />
@@ -413,7 +418,7 @@ export function EntriesTable({
       columns={columns}
       rows={rows}
       rowKey={(r) => r._id ?? r.clockInAt}
-      empty={<EmptyState icon="Clock" title="No time entries recorded" description="Punches appear here once a shift is clocked in." />}
+      empty={empty ?? <EmptyState icon="Clock" title="No time entries recorded" description="Punches appear here once a shift is clocked in." />}
       mobileCard={(r) => (
         <>
           <MobileCardRow label={t('Date')} value={fmt.day(r.workDate)} />
@@ -559,7 +564,7 @@ export function CorrectionModal({
           <Textarea id="tc-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
         </FieldRow>
         {failure && !['clockInAt', 'clockOutAt', 'breakMinutes', 'reason'].includes(failure.field ?? '') ? (
-          <p role="alert" className="text-[13px] font-medium text-salis-orange">{failure.message}</p>
+          <p role="alert" className="text-[13px] font-medium text-salis-orange-ink">{failure.message}</p>
         ) : null}
       </div>
     </Modal>
@@ -626,7 +631,7 @@ function FieldRow({
       </label>
       {children}
       {error ? (
-        <p role="alert" className="text-[12.5px] font-medium text-salis-orange">
+        <p role="alert" className="text-[12.5px] font-medium text-salis-orange-ink">
           {error}
         </p>
       ) : null}

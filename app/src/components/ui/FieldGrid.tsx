@@ -67,7 +67,7 @@ export function ReadField({
     <div>
       <span className="font-action text-[11px] font-medium text-muted">{label}</span>
       {redacted ? (
-        <p className="mt-1 text-sm text-faint" title={t('Hidden for your role')}>
+        <p className="mt-1 text-sm text-muted" title={t('Hidden for your role')}>
           —
         </p>
       ) : (

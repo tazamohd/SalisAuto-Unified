@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { Card } from '@/components/ui/Card'
+import { EmptyState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { backupDrillsApi, type BackupDrillInput, type BackupDrills } from '@/data/repository'
-import { Card } from '@/components/ui/Card'
-import { EmptyState } from '@/components/ui/States'
 import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote } from './backup-drills'
 
 /** Backup & Export (BLK-013, pack AH1).
@@ -55,12 +55,15 @@ export function Backup() {
   const body = drills.data ? (
     <>
       <BlockerBanner drills={drills.data} />
+      {/* No drill on record is this screen's empty state, said here rather
+        * than left to the list: the blocker above says why it matters, this
+        * says what fills the list. */}
       {drills.data.drills.length === 0 ? (
         <Card className="p-4">
           <EmptyState
             icon="Database"
-            title={t('No restore drill recorded')}
-            description={t('Recorded drills appear here with their date, operator, backup, duration and outcome.')}
+            title="No restore drill recorded"
+            description="Recorded drills appear here with their date, operator, backup, duration and outcome."
           />
         </Card>
       ) : (

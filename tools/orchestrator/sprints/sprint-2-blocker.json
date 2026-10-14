@@ -1,0 +1,89 @@
+{
+  "sprint": "S2-blocker-blk013",
+  "_comment": "Close the only open blocker, BLK-013: 4 rendered screens with no backing collection. Run: node tools/orchestrator/bin/salis-fleet.mjs plan tools/orchestrator/sprints/sprint-2-blocker.json",
+  "tasks": [
+    {
+      "id": "T-BLK013-EMTECH",
+      "title": "Back Emerging-Technologies + NextGen-Technologies with collections",
+      "description": "BLK-013 (F-202 /emerging-technologies, F-203 /next-gen-technologies): add the backend collections + wire the screens to show real data instead of the honest empty state. Follow existing server route + Drizzle + tenancy/RLS patterns; update packages/contract on both sides. Do not invent schema without checking the contract.",
+      "capabilities": [
+        "backend",
+        "db",
+        "frontend"
+      ],
+      "preferredAgent": "commandcode",
+      "contextRefs": [
+        "project-control/BLOCKERS.json",
+        "packages/contract",
+        "server"
+      ],
+      "files": [
+        "server",
+        "packages/contract",
+        "app/src"
+      ],
+      "acceptance": [
+        "F-202 and F-203 render real data",
+        "collections follow tenancy + RLS rules (DB guard)",
+        "migration added via repo tooling",
+        "contract updated both sides"
+      ],
+      "estimatedTokens": 350000,
+      "priority": 2
+    },
+    {
+      "id": "T-BLK013-QC",
+      "title": "Back Quality-Control screen with its inspection/QC collection",
+      "description": "BLK-013 (F-045 /quality-control, 'Final inspection before delivery'): add the QC/inspection collection + wire the screen. Same tenancy/RLS + contract rules.",
+      "capabilities": [
+        "backend",
+        "db"
+      ],
+      "preferredAgent": "commandcode",
+      "contextRefs": [
+        "project-control/BLOCKERS.json",
+        "server"
+      ],
+      "files": [
+        "server",
+        "packages/contract",
+        "app/src"
+      ],
+      "acceptance": [
+        "F-045 renders real data",
+        "RLS + tenancy honoured",
+        "migration via tooling",
+        "contract updated"
+      ],
+      "estimatedTokens": 350000,
+      "priority": 2
+    },
+    {
+      "id": "T-BLK013-WFB",
+      "title": "Back WorkflowBuilder with persistence",
+      "description": "BLK-013 (D-WorkflowBuilder /workflow-builder, visual workflow designer): add persistence so saved workflows survive. Backend collection + contract + screen wiring.",
+      "capabilities": [
+        "backend",
+        "db",
+        "frontend"
+      ],
+      "preferredAgent": "commandcode",
+      "contextRefs": [
+        "project-control/BLOCKERS.json"
+      ],
+      "files": [
+        "server",
+        "packages/contract",
+        "app/src"
+      ],
+      "acceptance": [
+        "workflows persist and reload",
+        "RLS + tenancy honoured",
+        "migration via tooling",
+        "contract updated"
+      ],
+      "estimatedTokens": 350000,
+      "priority": 2
+    }
+  ]
+}

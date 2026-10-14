@@ -1,122 +1,197 @@
 import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { FeatureHeader } from '@/components/shell/FeatureScreen'
 import { Card } from '@/components/ui/Card'
-import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { Input } from '@/components/ui/Input'
+import { formatSar } from '@/components/ui/Money'
+import { EmptyState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { biReports, type KpiFigure } from '@/data/repository'
+import { fromHalalas } from '@/screens/finance/money'
+import { NotTrackedNote, ReportState, formatBps } from '@/screens/accounting/PeriodControls'
+import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
+import { useKpiReport } from './useBiReports'
 
-type Row = RowOf<'kPIDashboard'>
-
-const STATUS_TONE: Record<string, [string, string]> = {
-  on_track: ['var(--tint-blue)', 'var(--salis-blue)'],
-  exceeded: ['var(--tint-blue)', 'var(--salis-blue)'],
-  at_risk: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-  behind: ['var(--tint-neutral)', 'var(--text-muted)'],
+/** KPI Dashboard (BLK-013 wave 2, pack AA), from `GET /bi/reports/kpis`.
+ *
+ *  One month's key figures against the organization's own targets. Every
+ *  actual is derived — revenue from the posted ledger, job cards opened,
+ *  average invoice and collection rate from the invoices raised, average
+ *  rating from customer feedback, net margin from the ledger — and arrives with
+ *  the integers it is made of. Every target is an organization setting with no
+ *  default (D-010 … D-015): until one is set, its card says "target not
+ *  configured" and names the decision, rather than measuring the month against
+ *  a number this code chose. An actual with nothing to divide (no invoices, no
+ *  ratings, no revenue) is shown as a dash, not a zero. */
+const KPI_META: Record<string, { label: string; icon: string; caption: string }> = {
+  revenue: { label: 'Revenue', icon: 'Wallet', caption: 'Posted to the ledger this month' },
+  jobsOpened: { label: 'Job Cards Opened', icon: 'ClipboardList', caption: 'Opened this month' },
+  averageInvoice: { label: 'Average Invoice', icon: 'Receipt', caption: 'Invoiced value over invoices raised' },
+  collectionRate: { label: 'Collection Rate', icon: 'Banknote', caption: 'Paid over invoiced, for this month’s invoices' },
+  customerRating: { label: 'Customer Rating', icon: 'Star', caption: 'Average of feedback given this month' },
+  netMargin: { label: 'Net Margin', icon: 'TrendingUp', caption: 'Net income over revenue' },
 }
 
-const TREND_TONE: Record<string, [string, string]> = {
-  up: ['var(--tint-blue)', 'var(--salis-blue)'],
-  down: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-  stable: ['var(--tint-neutral)', 'var(--text-muted)'],
-  unknown: ['var(--tint-neutral)', 'var(--text-muted)'],
-}
-
-function StatusBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = STATUS_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value.replace(/_/g, ' '))}</Badge>
-}
-
-function TrendBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = TREND_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
+function formatValue(unit: KpiFigure['unit'], value: number | null): string {
+  if (value === null) return '—'
+  switch (unit) {
+    case 'halalas':
+      return formatSar(fromHalalas(value))
+    case 'bps':
+      return formatBps(value)
+    case 'tenths':
+      return (value / 10).toFixed(1)
+    default:
+      return String(value)
+  }
 }
 
 export function KPIDashboard() {
   const { t } = usePreferences()
+  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7))
+  const report = useKpiReport(month)
+  const data = report.data
 
-  if (!isLive) {
+  const header = (
+    <FeatureHeader
+      icon="Gauge"
+      title="KPI Dashboard"
+      subtitle="A month's key figures against the organization's targets"
+      actions={
+        biReports ? (
+          <label className="inline-flex items-center gap-2">
+            <span className="text-[12px] font-medium text-muted">{t('Month')}</span>
+            <Input
+              type="month"
+              inputSize="md"
+              dir="ltr"
+              aria-label={t('Reporting month')}
+              value={month}
+              onChange={(event) => event.target.value && setMonth(event.target.value)}
+            />
+          </label>
+        ) : null
+      }
+    />
+  )
+
+  if (biReports === null) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="Target" title={t('KPI Dashboard')} subtitle={t('Key performance indicators and targets')} />
-        <Card className="p-4">
-          <EmptyState icon="Target" title={t('No KPIs')} description={t('KPI data is read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">kPIDashboard</span>
-          </p>
-        </Card>
-      </div>
-    )
-  }
-
-  return <KPILive />
-}
-
-function KPILive() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
-
-  const q = usePagedCollection('kPIDashboard', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
-
-  const columns: Column<Row>[] = [
-    { header: t('KPI'), cell: (r) => r.kpiName },
-    { header: t('Category'), cell: (r) => r.category },
-    { header: t('Target'), cell: (r) => <span className="font-mono tabular-nums">{r.targetValue} {r.unit}</span> },
-    { header: t('Actual'), cell: (r) => <span className="font-mono tabular-nums">{r.actualValue} {r.unit}</span> },
-    { header: t('Status'), cell: (r) => <StatusBadge value={r.status} /> },
-    { header: t('Trend'), cell: (r) => <TrendBadge value={r.trend} /> },
-  ]
-
-  const header = isMobile
-    ? <MobilePageHeader icon="Target" title={t('KPIs')} subtitle={t('Key performance indicators')} />
-    : <PageHeader icon="Target" title={t('KPI Dashboard')} subtitle={t('Key performance indicators and targets')} />
-
-  if (q.error) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         {header}
-        <ErrorState title={t('Failed to load KPIs')} onRetry={() => q.refetch()} />
+        <ReportGap
+          icon="Gauge"
+          title="KPI Dashboard"
+          collection="GET /bi/reports/kpis"
+          detail="Each KPI is derived by the server and compared with the organization's configured target. This build has no API configured, so no figure is shown."
+        />
       </div>
     )
   }
+
+  const unset = data?.kpis.filter((k) => !k.targetConfigured) ?? []
+  /* A month with nothing recorded: every actual is zero, or a dash because
+   * there was nothing to divide. Tiles of zeros against targets would read as
+   * a month measured and missed; the month picker above stays so another can
+   * be chosen. Targets not configured are still named below. */
+  const quietMonth = data ? data.kpis.every((k) => k.actual === null || k.actual === 0) : false
 
   return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search KPIs…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="Target" title={t('No KPIs')} description={t('No KPI entries found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={r.kpiName} trailing={<StatusBadge value={r.status} />} />
-            <MobileCardRow label={t('Target')} value={`${r.targetValue} ${r.unit}`} />
-            <MobileCardRow label={t('Actual')} value={`${r.actualValue} ${r.unit}`} />
-            <MobileCardRow label={t('Trend')} value={<TrendBadge value={r.trend} />} />
-          </Card>
-        )}
+      <ReportState
+        isLoading={report.isLoading}
+        error={report.error}
+        onRetry={() => void report.refetch()}
+        label="Loading KPIs..."
       />
+      {data ? (
+        <>
+          <p className="m-0 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+            <Icon name="CalendarDays" size={14} className="text-salis-blue" />
+            {t('Month')}:{' '}
+            <span dir="ltr" translate="no" className="font-mono text-body">
+              {data.period.from} → {data.period.to}
+            </span>
+          </p>
+          <ServerTotalsNote endpoint="GET /bi/reports/kpis" />
+          {unset.length > 0 ? (
+            <NotTrackedNote title="Some targets are not configured">
+              {t('A target is the organization’s decision, so none is assumed. Each KPI without one shows its actual only, with the decision that would set it:')}{' '}
+              <span dir="ltr" translate="no" className="font-mono">
+                {unset.map((k) => k.decision).join(', ')}
+              </span>
+            </NotTrackedNote>
+          ) : null}
+          {quietMonth ? (
+            <Card className="p-6">
+              <EmptyState
+                icon="Gauge"
+                title="Nothing recorded in this month"
+                description="No revenue, job card, invoice or customer feedback falls in this month. Choose another month above."
+              />
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {data.kpis.map((kpi) => (
+                <KpiTile key={kpi.key} kpi={kpi} />
+              ))}
+            </div>
+          )}
+        </>
+      ) : null}
     </div>
+  )
+}
+
+function KpiTile({ kpi }: { kpi: KpiFigure }) {
+  const { t } = usePreferences()
+  const meta = KPI_META[kpi.key] ?? { label: kpi.key, icon: 'Target', caption: '' }
+  /* Progress towards a configured target, as drawn — the figure itself is the
+   * actual and the target, both shown. */
+  const progress =
+    kpi.targetConfigured && kpi.target !== null && kpi.target > 0 && kpi.actual !== null
+      ? Math.max(0, Math.min(1, kpi.actual / kpi.target))
+      : null
+  const met = kpi.targetConfigured && kpi.target !== null && kpi.actual !== null && kpi.actual >= kpi.target
+
+  return (
+    <Card className="flex flex-col gap-3 rounded-lg p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="m-0 text-[13px] font-medium text-muted">{t(meta.label)}</p>
+          <p className="m-0 mt-1.5 font-display text-[26px] font-black leading-none text-heading" dir="ltr">
+            {formatValue(kpi.unit, kpi.actual)}
+          </p>
+          {meta.caption ? <p className="m-0 mt-1.5 text-xs text-muted">{t(meta.caption)}</p> : null}
+        </div>
+        <span className="flex flex-shrink-0 text-salis-blue">
+          <Icon name={meta.icon} size={22} />
+        </span>
+      </div>
+      {kpi.targetConfigured ? (
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-[12px]">
+            <span className="text-muted">{t('Target')}</span>
+            <span dir="ltr" className={`font-mono font-semibold ${met ? 'text-salis-blue' : 'text-salis-orange'}`}>
+              {formatValue(kpi.unit, kpi.target)}
+            </span>
+          </div>
+          {progress !== null ? (
+            <span className="h-2 overflow-hidden rounded-full bg-inset">
+              <span
+                className={`block h-full rounded-full ${met ? 'bg-salis-blue' : 'bg-salis-orange'}`}
+                style={{ width: `${progress * 100}%` }}
+              />
+            </span>
+          ) : null}
+        </div>
+      ) : (
+        <p className="m-0 text-[12px] text-muted">
+          {t('Target not configured')}{' '}
+          <span dir="ltr" translate="no" className="font-mono">({kpi.decision})</span>
+        </p>
+      )}
+    </Card>
   )
 }

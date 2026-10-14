@@ -4,3 +4,9 @@
 "NSCameraUsageDescription" = "SALIS AUTO uses the camera to photograph a vehicle at check-in and inspection, and to scan part barcodes and VIN labels.";
 "NSPhotoLibraryUsageDescription" = "SALIS AUTO opens your photos only when you choose an existing picture to attach to an inspection.";
 "NSPhotoLibraryAddUsageDescription" = "SALIS AUTO saves a photo to your library only when you ask it to.";
+
+/* Why SALIS AUTO asks for location: Find a Garage's "Near me". Asked only
+   when the user taps it. The position goes to GET /public/garages to sort by
+   distance; the request log drops the query string, so it is not stored
+   (src/screens/public/FindGarage.tsx, server/src/logger.ts). */
+"NSLocationWhenInUseUsageDescription" = "SALIS AUTO uses your location only when you tap Near me in Find a Garage. It is sent to SALIS AUTO to sort garages by distance, and is not stored or shared with any garage.";

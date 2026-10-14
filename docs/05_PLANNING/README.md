@@ -9,7 +9,7 @@
 
 # Planning
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Sources as of:** 2026-10-05
 
 Roadmap, work breakdown, milestones, dependencies, release plan.
 

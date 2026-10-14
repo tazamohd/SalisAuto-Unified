@@ -1,106 +1,207 @@
-import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
+import { useEffect, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { Input } from '@/components/ui/Input'
+import { Select } from '@/components/ui/Select'
+import { Toggle } from '@/components/ui/Toggle'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { portalApi, type CustomerPortalProfile, type PortalProfilePatch } from '@/data/repository'
+import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
 
-type Row = RowOf<'clientProfiles'>
-
-const LANG_TONE: Record<string, [string, string]> = {
-  ar: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-  en: ['var(--tint-blue)', 'var(--salis-blue)'],
-}
-
-function LangBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = LANG_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
-}
-
+/* Client Portal — My Profile (BLK-013 wave 2, pack AE).
+ *
+ * Until now the screen showed the session's name and email and an honest gap
+ * for everything else. It now reads `GET /portal/customer/profile`: the
+ * customer record the login *is* (name, phone, email — the `customers` row
+ * `r_self` leaves visible, never one chosen by the browser) and the customer's
+ * own contact preferences. The customer may change exactly what is theirs to
+ * change — their phone, their language, the channels the workshop may use —
+ * through `PATCH /portal/customer/profile`. Name changes stay with
+ * `PATCH /auth/me`; the email is the sign-in identity.
+ *
+ * Membership tier, loyalty points, visit count and national ID are still not
+ * shown: nothing records them, and a tier invented here would be a fabrication. */
 export function ClientPortalProfile() {
   const { t } = usePreferences()
+  const { userName } = useSession()
+  const client = useQueryClient()
 
-  if (!isLive) {
+  const profile = useQuery<CustomerPortalProfile>({
+    queryKey: ['portal', 'customer', 'profile'],
+    queryFn: () => portalApi!.customerProfile(),
+    enabled: portalApi !== null,
+  })
+
+  const [phone, setPhone] = useState('')
+  const [language, setLanguage] = useState<'' | 'ar' | 'en'>('')
+  const [sms, setSms] = useState(false)
+  const [email, setEmail] = useState(false)
+  const [whatsapp, setWhatsapp] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  useEffect(() => {
+    const data = profile.data
+    if (!data) return
+    setPhone(data.customer?.phone ?? '')
+    setLanguage(data.prefs.preferredLanguage ?? '')
+    setSms(data.prefs.notifySms)
+    setEmail(data.prefs.notifyEmail)
+    setWhatsapp(data.prefs.notifyWhatsapp)
+  }, [profile.data])
+
+  const save = useMutation({
+    mutationFn: (patch: PortalProfilePatch) => portalApi!.updateCustomerProfile(patch),
+    onSuccess: (data) => {
+      client.setQueryData(['portal', 'customer', 'profile'], data)
+      setSaved(true)
+    },
+  })
+
+  if (portalApi === null) {
     return (
-      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="User" title={t('Client Profiles')} subtitle={t('Customer information and preferences')} />
-        <Card className="p-4">
-          <EmptyState icon="User" title={t('No profiles')} description={t('Client profiles are read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">clientProfiles</span>
-          </p>
-        </Card>
-      </div>
+      <PortalPage icon="User" title={t('My Profile')} subtitle={t('Account details and preferences')}>
+        <LiveOnlyNotice endpoint="portal/customer/profile" />
+      </PortalPage>
     )
   }
 
-  return <ProfilesLive />
-}
+  if (profile.isError) {
+    return (
+      <PortalPage icon="User" title={t('My Profile')} subtitle={t('Account details and preferences')}>
+        <PortalLoadError error={profile.error} onRetry={() => void profile.refetch()} />
+      </PortalPage>
+    )
+  }
 
-function ProfilesLive() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  if (profile.isLoading || !profile.data) {
+    return (
+      <PortalPage icon="User" title={t('My Profile')} subtitle={t('Account details and preferences')}>
+        <Loading />
+      </PortalPage>
+    )
+  }
 
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
+  const customer = profile.data.customer
+  if (!customer) {
+    return (
+      <PortalPage icon="User" title={t('My Profile')} subtitle={t('Account details and preferences')}>
+        <Card className="p-6">
+          <EmptyState
+            icon="UserMinus"
+            title={t('This account is not linked to a customer record')}
+            description={t('The workshop links your portal account to your customer record when it gives you access. Until then there is nothing of yours to show.')}
+          />
+        </Card>
+      </PortalPage>
+    )
+  }
 
-  const q = usePagedCollection('clientProfiles', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
+  const submit = () => {
+    setSaved(false)
+    const patch: PortalProfilePatch = {
+      preferredLanguage: language === '' ? null : language,
+      notifySms: sms,
+      notifyEmail: email,
+      notifyWhatsapp: whatsapp,
+    }
+    if (phone.trim() && phone.trim() !== customer.phone) patch.phone = phone.trim()
+    save.mutate(patch)
+  }
 
-  const columns: Column<Row>[] = [
-    { header: t('Name'), cell: (r) => r.fullName },
-    { header: t('Email'), cell: (r) => r.email ?? '—' },
-    { header: t('Phone'), cell: (r) => r.phone ?? '—' },
-    { header: t('Vehicles'), cell: (r) => <span className="font-mono tabular-nums">{r.vehicleCount}</span> },
-    { header: t('Language'), cell: (r) => <LangBadge value={r.preferredLanguage} /> },
+  const details = [
+    { key: 'name', label: t('Full Name'), value: customer.name || userName, icon: 'User' },
+    { key: 'email', label: t('Email'), value: customer.email ?? '—', icon: 'Mail' },
+    { key: 'phone', label: t('Phone'), value: customer.phone, icon: 'Phone' },
   ]
 
-  const header = isMobile
-    ? <MobilePageHeader icon="User" title={t('Profiles')} subtitle={t('Client profiles')} />
-    : <PageHeader icon="User" title={t('Client Profiles')} subtitle={t('Customer information and preferences')} />
-
-  if (q.error) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        {header}
-        <ErrorState title={t('Failed to load profiles')} onRetry={() => q.refetch()} />
-      </div>
-    )
-  }
-
   return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search profiles…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="User" title={t('No profiles')} description={t('No client profiles found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={r.fullName} trailing={<LangBadge value={r.preferredLanguage} />} />
-            <MobileCardRow label={t('Email')} value={r.email ?? '—'} />
-            <MobileCardRow label={t('Phone')} value={r.phone ?? '—'} />
-            <MobileCardRow label={t('Vehicles')} value={String(r.vehicleCount)} />
-          </Card>
-        )}
-      />
-    </div>
+    <PortalPage icon="User" title={t('My Profile')} subtitle={t('Account details and preferences')}>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card className="rounded-2xl p-6 shadow-sm">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="User" size={16} /></span>
+            <h2 className="text-sm font-semibold text-heading">{t('Personal Information')}</h2>
+          </div>
+          <dl className="grid gap-4">
+            {details.map((f) => (
+              <div key={f.key} className="flex items-center justify-between gap-3 border-b border-border/50 pb-3 last:border-0 last:pb-0">
+                <dt className="flex items-center gap-2 text-sm text-muted">
+                  <Icon name={f.icon} size={14} className="text-muted" />
+                  {f.label}
+                </dt>
+                <dd className="m-0 text-sm font-medium text-heading" dir={f.key === 'phone' ? 'ltr' : undefined}>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+
+        <Card className="rounded-2xl p-6 shadow-sm">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="SlidersHorizontal" size={16} /></span>
+            <h2 className="text-sm font-semibold text-heading">{t('Contact preferences')}</h2>
+          </div>
+          <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault()
+              submit()
+            }}
+          >
+            <label className="grid gap-1.5 text-sm text-muted">
+              {t('Phone')}
+              <Input
+                dir="ltr"
+                inputMode="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                aria-label={t('Phone')}
+              />
+            </label>
+            <label className="grid gap-1.5 text-sm text-muted">
+              {t('Preferred language')}
+              <Select value={language} onChange={(event) => setLanguage(event.target.value as '' | 'ar' | 'en')} aria-label={t('Preferred language')}>
+                <option value="">{t('Not stated')}</option>
+                <option value="ar">{t('Arabic')}</option>
+                <option value="en">{t('English')}</option>
+              </Select>
+            </label>
+            <div className="grid gap-3">
+              <p className="m-0 text-sm text-muted">{t('The workshop may contact me by')}</p>
+              <div className="flex items-center justify-between gap-3 text-sm text-heading">
+                <span>{t('SMS')}</span>
+                <Toggle on={sms} onToggle={() => setSms((v) => !v)} label={t('SMS')} />
+              </div>
+              <div className="flex items-center justify-between gap-3 text-sm text-heading">
+                <span>{t('Email')}</span>
+                <Toggle on={email} onToggle={() => setEmail((v) => !v)} label={t('Email')} />
+              </div>
+              <div className="flex items-center justify-between gap-3 text-sm text-heading">
+                <span>{t('WhatsApp')}</span>
+                <Toggle on={whatsapp} onToggle={() => setWhatsapp((v) => !v)} label={t('WhatsApp')} />
+              </div>
+            </div>
+            {save.isError ? (
+              <p role="alert" className="m-0 text-[13px] text-salis-orange">
+                {writeErrorMessage(save.error, t('Your changes could not be saved.'))}
+              </p>
+            ) : null}
+            {saved && !save.isPending ? (
+              <p role="status" className="m-0 text-[13px] text-salis-blue">{t('Your preferences were saved.')}</p>
+            ) : null}
+            <div className="flex justify-end">
+              <Button type="submit" disabled={save.isPending}>
+                <Icon name="Save" size={15} />
+                {t('Save changes')}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </div>
+    </PortalPage>
   )
 }

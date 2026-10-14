@@ -101,9 +101,9 @@ export function RoleManagement() {
         * pack U): the roles themselves come from the matrix and always render;
         * only the counts wait, fail or retry. */}
       {loadError ? (
-        <ErrorState title={t('Could not load staff')} description={loadError} onRetry={reload} />
+        <ErrorState title={t('Could not load staff')} description={t(loadError)} onRetry={reload} />
       ) : loading ? (
-        <Loading inline label="Counting staff per role..." />
+        <Loading inline label="Loading staff counts..." />
       ) : null}
 
       <DataTable

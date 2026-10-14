@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -100,6 +100,16 @@ export function TechnicianAppClock() {
   })
 
   const fmt = useClockFormat(current.data?.policy.timeZone)
+  /* A manager sees the branch's punches, so an answered, empty read means no
+   * one has clocked in; a technician's own empty list keeps the table's
+   * default wording. */
+  const noEntries = canCorrect ? (
+    <EmptyState
+      icon="Clock"
+      title="No time entries recorded"
+      description="Entries appear here as technicians clock in and out."
+    />
+  ) : undefined
   const nowMs = useServerClock(current.data?.serverNow)
 
   return (
@@ -141,6 +151,7 @@ export function TechnicianAppClock() {
         <h2 className="text-sm font-semibold text-heading">{t('Recent punches')}</h2>
         <EntriesTable
           caption="Recent punches"
+          empty={noEntries}
           rows={entries.data ?? []}
           loading={entries.isLoading}
           error={entries.isError}

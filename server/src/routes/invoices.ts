@@ -27,7 +27,7 @@ import {
   invoiceUpdate,
   paymentCreate,
   paymentMethod,
-  type PaymentMethod,
+  type CreditNoteRefundCreate,
 } from '@salis/contract'
 import {
   applyCreditToInvoice,
@@ -67,6 +67,7 @@ import { redact, requireApproval, requirePermission } from '../security/permissi
 import { count, meta, sarString } from '../present'
 import { assertTransition } from '../writers'
 import { presentRow, type RouteDeps } from './collections'
+import { events } from '../notify/events'
 import { pihOf, v1Hash } from '../zatca/chain'
 import { ZatcaService, creditNoteDocument, invoiceDocument, profileFor } from '../zatca/service'
 import { ZatcaTotalsError } from '../zatca/ubl'
@@ -819,6 +820,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
      * body 400 → key 400, the same order as procurement's receive route. A
      * payment without a key is one a timed-out retry can take twice. */
     const key = idempotencyKeyOf(request, 'Recording a payment')
+    /* Set only when this call — not a replay of it — settled the balance. */
+    let paidInFull = null as { code: string; branchId: string | null } | null
 
     const result = await withTenant(deps.db, principal, async (tx) =>
       once(
@@ -834,6 +837,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             note: input.note,
             via: 'payment',
           })
+          const invoice = settled.invoice as { status?: string; code?: string; branchId?: string | null } | null
+          if (invoice?.status === 'paid' && invoice.code) {
+            paidInFull = { code: invoice.code, branchId: invoice.branchId ?? null }
+          }
           return {
             payment: presentRow(PAYMENTS(), principal, settled.payment as Record<string, unknown>),
             invoice: settled.invoice
@@ -844,6 +851,14 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       ),
     )
 
+    if (paidInFull) {
+      const { code, branchId } = paidInFull
+      await deps.notifier?.emit(
+        { orgId: principal.orgId, branchId, actorUserId: principal.userId },
+        events.invoicePaid(code),
+        metaOf(request),
+      )
+    }
     reply.code(result.status)
     return result.body
   })
@@ -1351,104 +1366,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const result = await withTenant(deps.db, principal, async (tx) =>
       once(tx, request, { principal, endpoint: 'POST /credit-notes/:id/refund', status: 201, key }, async () => {
         const { id } = request.params as { id: string }
-        const { invoice, cn } = await lockCreditNoteAndInvoice(tx, id)
-        if (cn.status !== 'issued') {
-          throw ruleViolated(`Only an issued credit note can be refunded — ${cn.code} is ${cn.status}.`, 'status')
-        }
-        const remaining = cn.refundableHalalas - cn.refundedHalalas
-        if (remaining <= 0) {
-          throw ruleViolated(`${cn.code} has nothing left to refund.`, 'amountHalalas')
-        }
-        const amount = input.amountHalalas ?? remaining
-        if (amount > remaining) {
-          throw ruleViolated(
-            `${cn.code} has ${sarString(remaining)} left to refund; ${sarString(amount)} was requested.`,
-            'amountHalalas',
-          )
-        }
-
-        const [refundedRow] = await tx
-          .select({ total: sql<string | null>`coalesce(sum(${creditNoteRefunds.amountHalalas}), 0)` })
-          .from(creditNoteRefunds)
-          .where(and(eq(creditNoteRefunds.invoiceId, invoice.id), isNull(creditNoteRefunds.deletedAt)))
-        const refundedOnInvoice = Number(refundedRow?.total ?? 0)
-        const failure = checkRefund({
-          refundHalalas: amount,
-          collectedHalalas: invoice.paidHalalas - refundedOnInvoice,
-        })
-        /* The contract names its own argument; the body field is amountHalalas. */
-        if (failure) throw ruleViolated(failure.message, 'amountHalalas')
-
-        /* Money out, under the same ceiling as approvals, on the RUNNING
-         * total refunded against this invoice across all of its notes (read
-         * above under the invoice lock) plus this request — so neither
-         * several requests on one note nor several notes on one invoice can
-         * pay out more than the role could in one go. Above it, 403
-         * approval_required and nothing is written. */
-        requireApproval(principal, refundedOnInvoice + amount)
-
-        const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
-        const [refund] = await tx
-          .insert(creditNoteRefunds)
-          .values({
-            id: ulid(),
-            orgId: principal.orgId,
-            branchId: cn.branchId,
-            creditNoteId: cn.id,
-            invoiceId: invoice.id,
-            paidOn,
-            method: input.method,
-            reference: input.reference ?? null,
-            amountHalalas: amount,
-            note: input.note ?? null,
-            createdBy: principal.userId,
-            updatedBy: principal.userId,
-          })
-          .returning()
-        if (!refund) throw notFound('Refund')
-
-        const [after] = await tx
-          .update(creditNotes)
-          .set({ refundedHalalas: cn.refundedHalalas + amount, updatedBy: principal.userId })
-          .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
-          .returning()
-        if (!after) throw conflict('This credit note changed since you loaded it.')
-
-        /* Provisioned at issue whenever a note is refundable; ensured again
-         * here so a refund never depends on that history. */
-        await ensureCustomerRefundsAccount(tx, principal)
-        await postJournalEntry(tx, principal, {
-          entryDate: paidOn,
-          ref: cn.code,
-          narration: `Refund against credit note ${cn.code} (${invoice.code})`,
-          source: 'credit_note_refund',
-          sourceId: refund.id,
-          lines: [
-            { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, debitHalalas: amount },
-            { accountCode: ACCOUNT.cash, creditHalalas: amount },
-          ],
-        })
-
-        await writeAudit(tx, {
-          actor: principal,
-          action: 'pay',
-          entity: 'credit_note',
-          entityId: cn.id,
-          before: { refundedHalalas: cn.refundedHalalas },
-          after: { refundId: refund.id, refundedHalalas: after.refundedHalalas },
-          reason: input.note ?? 'refund',
-          ...metaOf(request),
-        })
-
-        return {
-          refund: presentRefund(refund),
-          creditNote: presentCreditNote(
-            principal,
-            after,
-            await creditNoteLinesOf(tx, cn.id),
-            await creditNoteRefundsOf(tx, cn.id),
-          ),
-        }
+        return recordCreditNoteRefund(tx, request, principal, id, input)
       }),
     )
 
@@ -1780,14 +1698,16 @@ type ReceiptRecord = typeof receipts.$inferSelect
  *  the row lock, so a payment committed a moment earlier cannot leave the
  *  figure stale. On a settled invoice that is zero and checkPayment refuses it
  *  ("must be greater than zero"); on a draft it refuses "must be issued". */
-async function settleInvoice(
+export async function settleInvoice(
   tx: Tx,
-  request: FastifyRequest,
+  request: FastifyRequest | null,
   principal: Principal,
   invoiceRef: string,
   input: {
     amountHalalas: number | 'balance'
-    method: PaymentMethod
+    /* Free text in the table; the routes narrow it to the contract's tender
+     * list, and a gateway capture records the card gateway. */
+    method: string
     paidOn?: string
     reference?: string
     note?: string
@@ -1907,7 +1827,7 @@ async function settleInvoice(
     before: { paidHalalas: invoice.paidHalalas, status: invoice.status },
     after: { paidHalalas: paid, status: updated?.status, paymentId },
     reason: input.note ?? null,
-    ...metaOf(request),
+    ...(request ? metaOf(request) : {}),
   })
   if (input.via === 'receipt') {
     /* The receipt keeps its own trail entry, as it had when it was raised
@@ -1918,11 +1838,128 @@ async function settleInvoice(
       entity: 'receipt',
       entityId: receipt.id,
       after: receipt,
-      ...metaOf(request),
+      ...(request ? metaOf(request) : {}),
     })
   }
 
   return { payment, invoice: updated, receipt }
+}
+
+/** Records a refund paid against an issued credit note: the remaining-refundable
+ *  and collected checks, the approval ceiling on the invoice's running refund
+ *  total, the `credit_note_refunds` row, and Dr Customer Refunds Payable /
+ *  Cr cash. Shared by `POST /credit-notes/:id/refund` (money paid back at the
+ *  counter) and the card-refund route in `routes/payments.ts`, which calls it
+ *  once the payment gateway has confirmed the refund, so both paths hold the
+ *  same invariants and post the same entry. The caller owns the transaction
+ *  and the idempotency guard. */
+export async function recordCreditNoteRefund(
+  tx: Tx,
+  request: FastifyRequest,
+  principal: Principal,
+  creditNoteRef: string,
+  /* `method` is free text here: the counter route has already narrowed it to
+   * the contract's tender list, and a card refund records the gateway. */
+  input: Omit<CreditNoteRefundCreate, 'method'> & { method: string },
+) {
+  const { invoice, cn } = await lockCreditNoteAndInvoice(tx, creditNoteRef)
+  if (cn.status !== 'issued') {
+    throw ruleViolated(`Only an issued credit note can be refunded — ${cn.code} is ${cn.status}.`, 'status')
+  }
+  const remaining = cn.refundableHalalas - cn.refundedHalalas
+  if (remaining <= 0) {
+    throw ruleViolated(`${cn.code} has nothing left to refund.`, 'amountHalalas')
+  }
+  const amount = input.amountHalalas ?? remaining
+  if (amount > remaining) {
+    throw ruleViolated(
+      `${cn.code} has ${sarString(remaining)} left to refund; ${sarString(amount)} was requested.`,
+      'amountHalalas',
+    )
+  }
+
+  const [refundedRow] = await tx
+    .select({ total: sql<string | null>`coalesce(sum(${creditNoteRefunds.amountHalalas}), 0)` })
+    .from(creditNoteRefunds)
+    .where(and(eq(creditNoteRefunds.invoiceId, invoice.id), isNull(creditNoteRefunds.deletedAt)))
+  const refundedOnInvoice = Number(refundedRow?.total ?? 0)
+  const failure = checkRefund({
+    refundHalalas: amount,
+    collectedHalalas: invoice.paidHalalas - refundedOnInvoice,
+  })
+  /* The contract names its own argument; the body field is amountHalalas. */
+  if (failure) throw ruleViolated(failure.message, 'amountHalalas')
+
+  /* Money out, under the same ceiling as approvals, on the RUNNING
+   * total refunded against this invoice across all of its notes (read
+   * above under the invoice lock) plus this request — so neither
+   * several requests on one note nor several notes on one invoice can
+   * pay out more than the role could in one go. Above it, 403
+   * approval_required and nothing is written. */
+  requireApproval(principal, refundedOnInvoice + amount)
+
+  const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
+  const [refund] = await tx
+    .insert(creditNoteRefunds)
+    .values({
+      id: ulid(),
+      orgId: principal.orgId,
+      branchId: cn.branchId,
+      creditNoteId: cn.id,
+      invoiceId: invoice.id,
+      paidOn,
+      method: input.method,
+      reference: input.reference ?? null,
+      amountHalalas: amount,
+      note: input.note ?? null,
+      createdBy: principal.userId,
+      updatedBy: principal.userId,
+    })
+    .returning()
+  if (!refund) throw notFound('Refund')
+
+  const [after] = await tx
+    .update(creditNotes)
+    .set({ refundedHalalas: cn.refundedHalalas + amount, updatedBy: principal.userId })
+    .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
+    .returning()
+  if (!after) throw conflict('This credit note changed since you loaded it.')
+
+  /* Provisioned at issue whenever a note is refundable; ensured again
+   * here so a refund never depends on that history. */
+  await ensureCustomerRefundsAccount(tx, principal)
+  await postJournalEntry(tx, principal, {
+    entryDate: paidOn,
+    ref: cn.code,
+    narration: `Refund against credit note ${cn.code} (${invoice.code})`,
+    source: 'credit_note_refund',
+    sourceId: refund.id,
+    lines: [
+      { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, debitHalalas: amount },
+      { accountCode: ACCOUNT.cash, creditHalalas: amount },
+    ],
+  })
+
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'pay',
+    entity: 'credit_note',
+    entityId: cn.id,
+    before: { refundedHalalas: cn.refundedHalalas },
+    after: { refundId: refund.id, refundedHalalas: after.refundedHalalas },
+    reason: input.note ?? 'refund',
+    ...metaOf(request),
+  })
+
+  return {
+    refund: presentRefund(refund),
+    creditNote: presentCreditNote(
+      principal,
+      after,
+      await creditNoteLinesOf(tx, cn.id),
+      await creditNoteRefundsOf(tx, cn.id),
+    ),
+  }
 }
 
 /* ------------------------------------------------------ credit-note helpers */
@@ -2082,7 +2119,7 @@ export async function loadCreditNote(
 /** Issue and refund take the invoice lock BEFORE the credit note's, the same
  *  order everywhere, so two of them on one invoice queue instead of
  *  deadlocking. The unlocked first read only finds the invoice id. */
-async function lockCreditNoteAndInvoice(
+export async function lockCreditNoteAndInvoice(
   tx: Tx,
   ref: string,
 ): Promise<{ invoice: InvoiceRow; cn: CreditNoteRecord }> {

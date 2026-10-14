@@ -12,11 +12,11 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-05
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 24 screens, 54 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 22 screens, 25 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
 
 
 ## Actors
@@ -51,60 +51,31 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/ai/agents` | ai:v | generated | — | 1 |
-| GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | **0** |
-| GET | `/api/v1/ai/agents/:id/history` | ai:v | explicit | — | **0** |
-| GET | `/api/v1/ai/agents/export` | ai:x | generated | — | **0** |
-| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | 1 |
+| GET | `/api/v1/ai/agents` | ai:v | generated | — | 2 |
+| GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | 1 |
+| GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 1 |
+| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 1 |
-| POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 2 |
-| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 2 |
-| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | — | 2 |
+| POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 3 |
+| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 3 |
+| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | — | 3 |
 | GET | `/api/v1/ai/automation/rules` | aiadmin:v | explicit | — | 1 |
 | POST | `/api/v1/ai/automation/rules` | aiadmin:c | explicit | — | 1 |
 | DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | explicit | — | 1 |
 | PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | explicit | — | 1 |
 | POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | explicit | — | 1 |
 | GET | `/api/v1/ai/automation/runs` | aiadmin:v | explicit | — | 1 |
-| GET | `/api/v1/ai/conversations` | ai:v | generated | — | 1 |
-| GET | `/api/v1/ai/conversations/:id` | ai:v | generated | — | **0** |
-| GET | `/api/v1/ai/conversations/:id/history` | ai:v | explicit | — | **0** |
-| GET | `/api/v1/ai/conversations/export` | ai:x | generated | — | **0** |
+| GET | `/api/v1/ai/conversations` | ai:v | generated | — | 2 |
+| GET | `/api/v1/ai/conversations/:id` | ai:v | generated | — | 1 |
+| GET | `/api/v1/ai/conversations/export` | ai:x | generated | — | 1 |
 | POST | `/api/v1/ai/explain` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/outputs` | aiadmin:v | explicit | — | 2 |
-| GET | `/api/v1/ai/price-optimizer` | ai:v | generated | — | 1 |
-| POST | `/api/v1/ai/price-optimizer` | ai:c | generated | — | 1 |
-| DELETE | `/api/v1/ai/price-optimizer/:id` | ai:d | generated | — | **0** |
-| GET | `/api/v1/ai/price-optimizer/:id` | ai:v | generated | — | **0** |
-| PATCH | `/api/v1/ai/price-optimizer/:id` | ai:e | generated | — | **0** |
-| GET | `/api/v1/ai/price-optimizer/:id/history` | ai:v | explicit | — | **0** |
-| POST | `/api/v1/ai/price-optimizer/bulk-delete` | ai:d | generated | — | **0** |
-| POST | `/api/v1/ai/price-optimizer/bulk-update` | ai:e | generated | — | **0** |
-| GET | `/api/v1/ai/price-optimizer/export` | ai:x | generated | — | **0** |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/settings` | ai:v | explicit | — | 1 |
 | PUT | `/api/v1/ai/settings` | aiadmin:e | explicit | — | 3 |
 | GET | `/api/v1/ai/templates` | ai:v | explicit | — | 1 |
 | POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 2 |
-| GET | `/api/v1/emerging/next-gen` | ai:v | generated | — | 1 |
-| POST | `/api/v1/emerging/next-gen` | ai:c | generated | — | 1 |
-| DELETE | `/api/v1/emerging/next-gen/:id` | ai:d | generated | — | **0** |
-| GET | `/api/v1/emerging/next-gen/:id` | ai:v | generated | — | **0** |
-| PATCH | `/api/v1/emerging/next-gen/:id` | ai:e | generated | — | **0** |
-| GET | `/api/v1/emerging/next-gen/:id/history` | ai:v | explicit | — | **0** |
-| POST | `/api/v1/emerging/next-gen/bulk-delete` | ai:d | generated | — | **0** |
-| POST | `/api/v1/emerging/next-gen/bulk-update` | ai:e | generated | — | **0** |
-| GET | `/api/v1/emerging/next-gen/export` | ai:x | generated | — | **0** |
-| GET | `/api/v1/emerging/technologies` | ai:v | generated | — | 1 |
-| POST | `/api/v1/emerging/technologies` | ai:c | generated | — | 1 |
-| DELETE | `/api/v1/emerging/technologies/:id` | ai:d | generated | — | **0** |
-| GET | `/api/v1/emerging/technologies/:id` | ai:v | generated | — | **0** |
-| PATCH | `/api/v1/emerging/technologies/:id` | ai:e | generated | — | **0** |
-| GET | `/api/v1/emerging/technologies/:id/history` | ai:v | explicit | — | **0** |
-| POST | `/api/v1/emerging/technologies/bulk-delete` | ai:d | generated | — | **0** |
-| POST | `/api/v1/emerging/technologies/bulk-update` | ai:e | generated | — | **0** |
-| GET | `/api/v1/emerging/technologies/export` | ai:x | generated | — | **0** |
 
 ## Business rules
 
@@ -135,32 +106,29 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-PromptLibrary | `/prompt-library` | app | yes | yes | yes | yes | verified | yes |
 | D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | yes | verified | yes |
 | D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | yes | verified | yes |
-| D-WorkflowBuilder | `/workflow-builder` | app | yes | yes | yes | yes | verified | yes |
-| F-067 | `/intelligent-price-optimizer` | app | yes | yes | yes | yes | verified | yes |
-| F-202 | `/emerging-technologies` | app | yes | yes | yes | yes | verified | yes |
-| F-203 | `/next-gen-technologies` | app | yes | yes | yes | yes | verified | yes |
+| D-WorkflowBuilder | `/workflow-builder` | app | **mock** | — | — | yes | verified | yes |
+| F-202 | `/emerging-technologies` | app | **mock** | — | — | yes | verified | yes |
+| F-203 | `/next-gen-technologies` | app | **mock** | — | — | yes | verified | yes |
 | F-204 | `/io-t-dashboard` | app | **mock** | — | — | — | verified | yes |
 | F-205 | `/edge-computing` | app | **mock** | — | — | — | verified | yes |
 | F-206 | `/digital-twin-viewer` | app | **mock** | — | — | — | verified | yes |
-| F-212 | `/smart-contracts` | app | **mock** | — | — | — | verified | yes |
+| F-209 | `/ar-overlay` | app | **mock** | — | — | — | verified | yes |
 | F-213 | `/quantum-computing` | app | **mock** | — | — | — | verified | yes |
-| F-214 | `/sustainable-energy-monitoring` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
-- **10 of 24 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **27 of 54 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **12 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **1 lifecycle (`pendingActionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **10 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **12 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/ai.ts`, `server/src/routes/ai-reports.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/ai.ts`, `server/src/routes/ai-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

@@ -1,114 +1,183 @@
-import { useState } from 'react'
-import { Badge } from '@/components/ui/Badge'
-import { Card } from '@/components/ui/Card'
+import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Search } from '@/components/ui/Search'
-import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { Card } from '@/components/ui/Card'
+import { formatSar } from '@/components/ui/Money'
+import { EmptyState } from '@/components/ui/States'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { biReports, type BiBranch, type ProfitReport } from '@/data/repository'
+import { fromHalalas } from '@/screens/finance/money'
+import {
+  formatBps,
+  PeriodNote,
+  PeriodPicker,
+  ReportState,
+  usePeriodChoice,
+} from '@/screens/accounting/PeriodControls'
+import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
+import { HalalasCell } from '@/screens/accounting/StatementViews'
+import { BarList } from './BiViews'
+import { useProfitReport } from './useBiReports'
 
-type Row = RowOf<'profitAnalysis'>
+/** Profit Analysis (BLK-013 wave 2, pack AA), from `GET /bi/reports/profit`.
+ *
+ *  The period's profit from the posted ledger, taken apart three ways: by
+ *  account (each revenue and expense account, with its share of revenue), by
+ *  month, and by the branch each line was posted in. The total is the same
+ *  one the Profit and Loss Account and `net-income-by-year` report for the same
+ *  dates. Margin and shares are the server's basis points — one division,
+ *  done there — and absent, not zero, when there is no revenue to divide by. */
+type ProfitAccount = ProfitReport['accounts'][number]
 
-const PERIOD_TONE: Record<string, [string, string]> = {
-  monthly: ['var(--tint-blue)', 'var(--salis-blue)'],
-  quarterly: ['rgba(249,115,22,.13)', 'var(--salis-orange)'],
-  yearly: ['var(--tint-neutral)', 'var(--text-muted)'],
-}
-
-function PeriodBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const [bg, fg] = PERIOD_TONE[value] ?? ['var(--tint-neutral)', 'var(--text-muted)']
-  return <Badge background={bg} color={fg}>{t(value)}</Badge>
-}
-
-function Money({ halalas }: { halalas: number }) {
-  const sar = (halalas / 100).toLocaleString('en-SA', { minimumFractionDigits: 2 })
-  return <span className="font-mono tabular-nums">{sar}</span>
+/** True when the period has nothing posted to a revenue or expense account.
+ *  Every total, account, month and branch figure must be zero, so a non-zero
+ *  one is never hidden behind the empty state — a 0.0% margin over nothing
+ *  would read like a period that broke even. */
+function nothingPosted(data: ProfitReport): boolean {
+  return (
+    data.revenueHalalas === 0 &&
+    data.expenseHalalas === 0 &&
+    data.netIncomeHalalas === 0 &&
+    data.accounts.every((a) => a.amountHalalas === 0) &&
+    data.byMonth.every((m) => m.revenueHalalas === 0 && m.expenseHalalas === 0 && m.netIncomeHalalas === 0) &&
+    data.byBranch.every((b) => b.revenueHalalas === 0 && b.expenseHalalas === 0 && b.netIncomeHalalas === 0)
+  )
 }
 
 export function ProfitAnalysis() {
   const { t } = usePreferences()
+  const { choice, setChoice, query } = usePeriodChoice()
+  const report = useProfitReport(query)
+  const data = report.data
 
-  if (!isLive) {
+  const header = (
+    <FeatureHeader
+      icon="TrendingUp"
+      title="Profit Analysis"
+      subtitle="Profit by account, month and branch, from the posted ledger"
+      actions={
+        biReports ? <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} /> : null
+      }
+    />
+  )
+
+  if (biReports === null) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="TrendingUp" title={t('Profit Analysis')} subtitle={t('Revenue, cost, and margin breakdown')} />
-        <Card className="p-4">
-          <EmptyState icon="TrendingUp" title={t('No data')} description={t('Profit data is read from the API.')} />
-          <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-            <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-            {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" translate="no" className="font-mono text-body">profitAnalysis</span>
-          </p>
-        </Card>
+        {header}
+        <ReportGap
+          icon="TrendingUp"
+          title="Profit Analysis"
+          collection="GET /bi/reports/profit"
+          detail="Profit is derived by the server from the posted ledger. This build has no API configured, so no figure is shown."
+        />
       </div>
     )
   }
 
-  return <ProfitLive />
-}
+  const stats: Stat[] = data
+    ? [
+        {
+          label: 'Net Income',
+          value: formatSar(fromHalalas(data.netIncomeHalalas)),
+          caption: 'Revenue less expense',
+          highlight: true,
+        },
+        { label: 'Net Margin', value: formatBps(data.marginBps), caption: 'Net income over revenue', tone: 'info' },
+        { label: 'Revenue', value: formatSar(fromHalalas(data.revenueHalalas)), caption: 'Posted in period' },
+        { label: 'Expense', value: formatSar(fromHalalas(data.expenseHalalas)), caption: 'Posted in period' },
+      ]
+    : []
 
-function ProfitLive() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-
-  const query: Record<string, string> = { page: String(page) }
-  if (search) query['filter[search]'] = search
-
-  const q = usePagedCollection('profitAnalysis', query, { keepPrevious: true })
-  const rows = (q.data?.rows ?? []) as Row[]
-  const total = q.data?.page?.total ?? 0
-
-  const columns: Column<Row>[] = [
-    { header: t('Period'), cell: (r) => r.period },
-    { header: t('Type'), cell: (r) => <PeriodBadge value={r.periodType} /> },
-    { header: t('Revenue'), cell: (r) => <Money halalas={r.revenueHalalas} /> },
-    { header: t('COGS'), cell: (r) => <Money halalas={r.cogsHalalas} /> },
-    { header: t('Gross Profit'), cell: (r) => <Money halalas={r.grossProfitHalalas} /> },
-    { header: t('Net Profit'), cell: (r) => <Money halalas={r.netProfitHalalas} /> },
-    { header: t('Margin'), cell: (r) => r.marginPct != null ? `${r.marginPct}%` : '—' },
+  const accountColumns: Column<ProfitAccount>[] = [
+    { header: 'Code', cell: (a) => a.code, code: true },
+    { header: 'Account', cell: (a) => <span className="font-medium text-heading">{a.name}</span> },
+    { header: 'Class', cell: (a) => t(a.type) },
+    { header: 'Amount', cell: (a) => <HalalasCell value={a.amountHalalas} strong />, className: 'text-end' },
+    {
+      header: 'Share Of Revenue',
+      cell: (a) => (
+        <span dir="ltr" className="font-mono">
+          {formatBps(a.shareOfRevenueBps)}
+        </span>
+      ),
+      className: 'text-end',
+    },
   ]
 
-  const header = isMobile
-    ? <MobilePageHeader icon="TrendingUp" title={t('Profit Analysis')} subtitle={t('Revenue, cost, and margin breakdown')} />
-    : <PageHeader icon="TrendingUp" title={t('Profit Analysis')} subtitle={t('Revenue, cost, and margin breakdown')} />
-
-  if (q.error) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        {header}
-        <ErrorState title={t('Failed to load profit data')} onRetry={() => q.refetch()} />
-      </div>
-    )
-  }
+  const branchColumns: Column<BiBranch>[] = [
+    { header: 'Branch', cell: (b) => <span className="font-medium text-heading">{b.branchName ?? t('No branch')}</span> },
+    { header: 'Revenue', cell: (b) => <HalalasCell value={b.revenueHalalas} />, className: 'text-end' },
+    { header: 'Expense', cell: (b) => <HalalasCell value={b.expenseHalalas} />, className: 'text-end' },
+    { header: 'Net Income', cell: (b) => <HalalasCell value={b.netIncomeHalalas} strong />, className: 'text-end' },
+  ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       {header}
-      <Search value={search} onChange={setSearch} placeholder={t('Search periods…')} className="w-60" />
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-        loading={q.isLoading}
-        empty={<EmptyState icon="TrendingUp" title={t('No profit data')} description={t('No profit entries found.')} />}
-        pagination={{ page, total, pageSize: 25, onPageChange: setPage }}
-        mobileCard={(r) => (
-          <Card key={r.id} className="p-3">
-            <MobileCardHeader title={r.period} trailing={<PeriodBadge value={r.periodType} />} />
-            <MobileCardRow label={t('Revenue')} value={<Money halalas={r.revenueHalalas} />} />
-            <MobileCardRow label={t('Net Profit')} value={<Money halalas={r.netProfitHalalas} />} />
-            <MobileCardRow label={t('Margin')} value={r.marginPct != null ? `${r.marginPct}%` : '—'} />
-          </Card>
-        )}
+      <ReportState
+        isLoading={report.isLoading}
+        error={report.error}
+        onRetry={() => void report.refetch()}
+        label="Loading profit analysis..."
       />
+      {data ? (
+        <>
+          <PeriodNote period={data.period} />
+          <ServerTotalsNote endpoint="GET /bi/reports/profit" />
+          {nothingPosted(data) ? (
+            <Card className="p-6">
+              <EmptyState
+                icon="TrendingUp"
+                title="No revenue or expenses posted in this period"
+                description="Profit is read from journal entries posted to revenue and expense accounts. Choose another period above."
+              />
+            </Card>
+          ) : (
+            <>
+              <StatRow stats={stats} />
+              <Section title="By account" subtitle="Each revenue and expense account's movement in the period">
+                <DataTable
+                  caption="Profit by account"
+                  columns={accountColumns}
+                  rows={data.accounts}
+                  rowKey={(a) => a.code}
+                  mobileCard={(a) => (
+                    <>
+                      <MobileCardHeader title={`${a.code} · ${a.name}`} trailing={<HalalasCell value={a.amountHalalas} strong />} />
+                      <MobileCardRow label={t('Share Of Revenue')} value={formatBps(a.shareOfRevenueBps)} />
+                    </>
+                  )}
+                />
+              </Section>
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <Section title="By month">
+                  <BarList
+                    caption="Net income by month"
+                    rows={data.byMonth.map((m) => ({
+                      key: m.month,
+                      label: <span dir="ltr" className="font-mono">{m.month}</span>,
+                      value: m.netIncomeHalalas,
+                    }))}
+                    format={(v) => <HalalasCell value={v} />}
+                  />
+                </Section>
+                <Section title="By branch">
+                  <DataTable
+                    caption="Profit by branch"
+                    columns={branchColumns}
+                    rows={data.byBranch}
+                    rowKey={(b) => b.branchId ?? 'none'}
+                    mobileCard={(b) => (
+                      <MobileCardHeader title={b.branchName ?? t('No branch')} trailing={<HalalasCell value={b.netIncomeHalalas} strong />} />
+                    )}
+                  />
+                </Section>
+              </div>
+            </>
+          )}
+        </>
+      ) : null}
     </div>
   )
 }

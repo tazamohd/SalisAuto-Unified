@@ -22,7 +22,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     )
 
   return (
-    <aside className="flex h-full w-sidebar flex-shrink-0 flex-col border-e border-border bg-sidebar">
+    <aside data-shell-nav="sidebar" className="flex h-full w-sidebar flex-shrink-0 flex-col border-e border-border bg-sidebar">
       <div className="p-3 pb-1">
         <div className="flex items-center gap-2 rounded border border-border bg-inset p-2">
           <Avatar name={userName} size={28} />
@@ -96,7 +96,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <NavLink
           to="/logout-confirmation"
           onClick={onNavigate}
-          className="flex h-8 items-center gap-2 rounded-md px-2 py-1.5 font-action text-xs font-medium text-salis-orange no-underline transition-all duration-200 hover:bg-salis-orange hover:text-white"
+          className="flex h-8 items-center gap-2 rounded-md px-2 py-1.5 font-action text-xs font-medium text-salis-orange-ink no-underline transition-all duration-200 hover:bg-salis-orange-ink hover:text-white"
         >
           <Icon name="LogOut" size={16} />
           <span>{t('Logout')}</span>

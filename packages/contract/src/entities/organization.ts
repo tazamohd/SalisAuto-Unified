@@ -46,6 +46,34 @@ export const ORGANIZATION_KIND_META: Readonly<
   supplier: { label: 'Supplier', noun: 'Supply', home: '/supplier-portal' },
 }
 
+/** The services a garage opens with.
+ *
+ *  Registration used to create the organization, its main branch and the
+ *  owner and nothing else, and the `services` collection is read-only through
+ *  the generic router — so a new garage's booking form had a service list with
+ *  nothing in it. These eight are the design's own service picker (the same
+ *  list the demo seed carries and the job card's `jobService` enum names), one
+ *  row each, org-wide, written in the registration transaction. The icon is a
+ *  lucide name, as the `services` table stores it.
+ *
+ *  Only a garage gets them: a fleet operator, insurer, parts store or
+ *  supplier is not a workshop, and its booking form takes a typed service
+ *  until it sets up a list of its own. */
+export const DEFAULT_GARAGE_SERVICES: readonly { icon: string; label: string }[] = [
+  { icon: 'Wrench', label: 'Maintenance' },
+  { icon: 'Cog', label: 'Repair' },
+  { icon: 'SearchCheck', label: 'Diagnostics' },
+  { icon: 'ClipboardCheck', label: 'Inspection' },
+  { icon: 'CircleDot', label: 'Tire Service' },
+  { icon: 'Car', label: 'Body & Paint' },
+  { icon: 'Wind', label: 'AC Service' },
+  { icon: 'Droplets', label: 'Oil Change' },
+]
+
+export function defaultServicesFor(kind: OrganizationKind): readonly { icon: string; label: string }[] {
+  return kind === 'garage' ? DEFAULT_GARAGE_SERVICES : []
+}
+
 /** The organization lifecycle (enforced by
  *  `checkTransition('organization', …)` in `rules/transitions.ts`, and by the
  *  CHECK constraint in `drizzle/0036_platform_admin.sql`).

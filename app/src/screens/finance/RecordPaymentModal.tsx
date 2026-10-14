@@ -271,7 +271,7 @@ export function RecordPaymentModal({
               sar={fromHalalas(settled.balanceHalalas)}
               className={
                 settled.balanceHalalas > 0
-                  ? 'font-bold text-salis-orange'
+                  ? 'font-bold text-salis-orange-ink'
                   : 'font-bold text-salis-blue'
               }
             />
@@ -282,7 +282,7 @@ export function RecordPaymentModal({
         </div>
       ) : blocked ? (
         <p role="alert" className="flex items-start gap-2.5 text-[13px] text-body">
-          <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+          <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
           {t(blocked)}
         </p>
       ) : (

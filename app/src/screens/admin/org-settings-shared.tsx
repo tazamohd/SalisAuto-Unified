@@ -90,7 +90,7 @@ export function SourceBadge({ source }: { source: SettingSource }) {
   if (source === 'org') {
     return <Badge background="var(--tint-neutral)" color="var(--text-muted)">{t('Inherited from organization')}</Badge>
   }
-  return <Badge background="var(--tint-orange)" color="var(--salis-orange)">{t('Not set')}</Badge>
+  return <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{t('Not set')}</Badge>
 }
 
 /** D3: nothing reads these values yet — say so rather than imply delivery,
@@ -109,7 +109,7 @@ export function RecordedNotice() {
 export function FieldError({ id, message }: { id: string; message: string | null }) {
   if (!message) return null
   return (
-    <p id={id} role="alert" className="mt-1 text-[12px] text-salis-orange">
+    <p id={id} role="alert" className="mt-1 text-[12px] text-salis-orange-ink">
       {message}
     </p>
   )

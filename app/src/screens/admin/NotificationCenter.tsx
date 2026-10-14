@@ -34,8 +34,8 @@ type Notification = RowOf<'notifications'>
 const CATEGORY_PALETTE: Record<string, readonly [string, string]> = {
   job: ['var(--tint-blue)', 'var(--salis-blue)'],
   appointment: ['var(--tint-navy)', 'var(--salis-navy)'],
-  invoice: ['var(--tint-orange)', 'var(--salis-orange)'],
-  stock: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  invoice: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
+  stock: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   system: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -51,7 +51,7 @@ const CATEGORY_LABEL: Record<string, string> = {
  *  tint (navy) so it still reads as more urgent than a plain warning. */
 const SEVERITY_PALETTE: Record<string, readonly [string, string]> = {
   info: ['var(--tint-blue)', 'var(--salis-blue)'],
-  warning: ['var(--tint-orange)', 'var(--salis-orange)'],
+  warning: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   critical: ['var(--tint-navy)', 'var(--salis-navy)'],
 }
 
@@ -81,9 +81,12 @@ export function NotificationCenter() {
     const needle = query.trim().toLowerCase()
     if (!needle) return notifications
     return notifications.filter(
-      (n) => n.title.toLowerCase().includes(needle) || n.message.toLowerCase().includes(needle),
+      (n) =>
+        n.title.toLowerCase().includes(needle) ||
+        t(n.title).toLowerCase().includes(needle) ||
+        n.message.toLowerCase().includes(needle),
     )
-  }, [notifications, query])
+  }, [notifications, query, t])
 
   const totals = useMemo(() => {
     let unread = 0
@@ -140,7 +143,7 @@ export function NotificationCenter() {
     if (!id) return
     const agreed = await confirm({
       title: t('Dismiss Notification?'),
-      description: notification.title,
+      description: t(notification.title),
       icon: 'Trash2',
       confirmLabel: t('Dismiss'),
       destructive: true,
@@ -150,7 +153,7 @@ export function NotificationCenter() {
     setBusyId(id)
     try {
       await remove.mutateAsync({ id })
-      toast.show({ title: t('Notification dismissed'), description: notification.title })
+      toast.show({ title: t('Notification dismissed'), description: t(notification.title) })
     } catch (cause) {
       toast.show({
         title: t('Could not dismiss notification'),
@@ -187,7 +190,7 @@ export function NotificationCenter() {
       header: 'Notification',
       cell: (n) => (
         <div className="flex flex-col gap-0.5">
-          <span className={n.read ? 'text-body' : 'font-semibold text-heading'}>{n.title}</span>
+          <span className={n.read ? 'text-body' : 'font-semibold text-heading'}>{t(n.title)}</span>
           <span className="text-[12px] text-muted">{n.message}</span>
         </div>
       ),
@@ -250,7 +253,7 @@ export function NotificationCenter() {
         return (
           <>
             <MobileCardHeader
-              title={n.title}
+              title={t(n.title)}
               trailing={
                 n.read ? null : <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Unread')}</Badge>
               }

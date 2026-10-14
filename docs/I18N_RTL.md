@@ -79,7 +79,7 @@ worse test hygiene than making it explicit — which is exactly what broke
 
 **Scope.** This default applies to the SALIS AUTO SPA (`app/`) only — the
 product this document and its gates cover. Other surfaces in this monorepo
-(`apps-v2/`, `legacy/*`, `platform/super-app/`, the marketing sites under
+(`legacy/salis-gms/`, `platform/super-app/`, the marketing sites under
 `site/` and `sites/*`) are separate codebases with their own deployment and,
 for the static bilingual site, their own SEO-significant canonical-URL and
 `hreflang` structure; changing their default language is a distinct decision

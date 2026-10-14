@@ -22,12 +22,15 @@
  *                        no 'unsafe-inline' is needed. This is the directive
  *                        that actually stops an injected script, so it is the
  *                        one worth not weakening.
- *    style-src           'unsafe-inline' is here under protest: 95 source files
- *                        use React's `style={{…}}`, which emits a style
- *                        attribute, and the noscript fallback in index.html is
- *                        inline too. Attribute styles cannot carry a nonce.
- *                        Narrow it to style-src-elem 'self' once the inline
- *                        style props are gone.
+ *    style-src           'self' for elements, 'unsafe-inline' for attributes
+ *                        only (DEF-011). React's `style={{…}}` (138 sites) and
+ *                        the noscript fallback in index.html emit style
+ *                        ATTRIBUTES, which cannot carry a nonce, so
+ *                        style-src-attr keeps 'unsafe-inline'. Style ELEMENTS
+ *                        come only from the build's CSS files, so
+ *                        style-src-elem is 'self': an injected <style> block —
+ *                        the CSS-exfiltration route — is refused. Drop the
+ *                        attribute allowance once the inline props are gone.
  *    font-src 'self'     Inter and Poppins are self-hosted under /fonts. No
  *                        Google Fonts, no external host of any kind.
  *    img-src             'self' plus data: — no data: URI survives the build
@@ -60,7 +63,9 @@ export const SECURITY_HEADERS = {
     // that comes with it. Until then this is pinned to one host, and the
     // pin in scenes.ts (r128) should carry an SRI hash.
     "script-src 'self' https://cdnjs.cloudflare.com",
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self'",
+    "style-src-elem 'self'",
+    "style-src-attr 'unsafe-inline'",
     // The garage directory (`screens/public/FindGarage.tsx`) draws its map
     // from OpenStreetMap's tile servers — images only, no script and no
     // connect, so this is the only directive the map needs. A production

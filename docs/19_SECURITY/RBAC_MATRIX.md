@@ -7,9 +7,9 @@
 
 # RBAC matrix
 
-**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-10-05
 
-34 modules × 15 roles = 510 cells, of which 244 carry at least one grant.
+37 modules × 15 roles = 555 cells, of which 258 carry at least one grant.
 
 ## Grant alphabet
 
@@ -50,7 +50,7 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | kiosk | v | v | v | v | · | · | · | · | · | vcex | v | · | · | · | vcedax |
 | execreports | vx | vx | vx | · | · | · | · | vx | · | · | · | · | · | · | vcedax |
 | portaltech | v | v | v | v | vx | vx | · | · | · | · | · | · | · | · | vcedax |
-| portalcustomer | vce | v | vce | vce | · | · | · | · | · | vce | vce | · | · | vx | vcedax |
+| portalcustomer | v | v | v | v | · | · | · | · | · | v | v | · | · | vcex | vcedax |
 | portalsupplier | v | v | v | · | · | · | v | · | · | · | · | v | vx | · | vcedax |
 | portalprocure | v | v | v | · | · | · | v | v | · | · | · | vx | · | · | vcedax |
 | insurance | vax | v | vx | · | · | · | · | vcedax | · | · | · | · | · | · | vcedax |
@@ -62,6 +62,9 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | superadmin | vcedax | vcedax | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 | audit | vx | vx | vx | · | · | · | · | vx | · | · | · | · | · | · | vcedax |
 | network | vcedax | v | vcedx | · | · | · | vced | · | · | · | · | vcedax | vce | · | vcedax |
+| compliance | vcedax | v | vce | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| quality | vcedax | v | vce | · | · | vce | · | · | · | · | · | · | · | · | vcedax |
+| safety | vcedax | v | vce | · | · | · | · | · | v | · | · | · | · | · | vcedax |
 | timeclock | vcedax | v | vcex | · | vc | · | · | · | vex | · | · | · | · | · | vcedax |
 | performance | vcedax | · | vce | · | · | · | · | · | vcedax | · | · | · | · | · | vcedax |
 

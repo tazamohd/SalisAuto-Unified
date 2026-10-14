@@ -252,7 +252,7 @@ function LeaveDetail({ request, onClose }: { request: LeaveRequestRow; onClose: 
               <Button
                 variant="outline"
                 size="sm"
-                className="border-salis-orange/[.4] text-salis-orange hover:bg-salis-orange/[.07]"
+                className="border-salis-orange/[.4] text-salis-orange-ink hover:bg-salis-orange/[.07]"
                 onClick={() => void reject()}
                 disabled={busy !== null || !reason.trim()}
               >

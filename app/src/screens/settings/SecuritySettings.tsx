@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
@@ -41,6 +41,19 @@ export function SecuritySettings() {
       ]
     : []
 
+  /* `activeSessions` is the one figure here read from rows rather than from
+   * configuration, and it can be zero: every `user_sessions` row the caller's
+   * role can see is revoked or expired, while this page still opened on an
+   * access token that has not run out. A bare "0" beside the policy reads
+   * like a broken counter, so say what it means. */
+  const noLiveSessions = summary.data?.activeSessions === 0 ? (
+    <EmptyState
+      icon="KeyRound"
+      title="No live sessions on record"
+      description="No unrevoked, unexpired sign-in session is visible to your role. The policy above is enforced all the same."
+    />
+  ) : null
+
   const Body =
     securityApi === null ? (
       <p className="flex items-start gap-1.5 text-[11px] text-muted">
@@ -64,6 +77,7 @@ export function SecuritySettings() {
         {rows.map((s) => (
           <MobileCardRow key={s.label} label={s.label} value={<span dir="ltr">{s.value}</span>} />
         ))}
+        {noLiveSessions}
       </MobileCard>
     ) : (
       <div className="grid gap-4">
@@ -78,6 +92,7 @@ export function SecuritySettings() {
             </span>
           </div>
         ))}
+        {noLiveSessions}
       </div>
     )
 

@@ -1,5 +1,52 @@
 {
-  "generatedAt": "2026-10-03",
-  "open": 0,
-  "blockers": []
+  "generatedAt": "2026-10-13",
+  "open": 1,
+  "blockers": [
+    {
+      "id": "BLK-013",
+      "severity": "HIGH",
+      "title": "3 rendered capabilities have no backend collection yet",
+      "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
+      "owner": "05",
+      "wave": "W3",
+      "inventorySource": "project-control/MASTER_REGISTRY.json flags:NO_BACKEND",
+      "inventoryCount": 3,
+      "backendLandedCount": 0,
+      "screens": [
+        {
+          "screenId": "F-202",
+          "name": "Emerging-Technologies",
+          "title": "Emerging Technologies",
+          "route": "/emerging-technologies",
+          "surface": "app",
+          "module": "ai",
+          "domain": "featuremap",
+          "purpose": null,
+          "owner": "08–17"
+        },
+        {
+          "screenId": "F-203",
+          "name": "NextGen-Technologies",
+          "title": "NextGen Technologies",
+          "route": "/next-gen-technologies",
+          "surface": "app",
+          "module": "ai",
+          "domain": "featuremap",
+          "purpose": null,
+          "owner": "08–17"
+        },
+        {
+          "screenId": "D-WorkflowBuilder",
+          "name": "WorkflowBuilder",
+          "title": "WorkflowBuilder",
+          "route": "/workflow-builder",
+          "surface": "app",
+          "module": "aiadmin",
+          "domain": "ai",
+          "purpose": "Visual workflow designer",
+          "owner": "15"
+        }
+      ]
+    }
+  ]
 }

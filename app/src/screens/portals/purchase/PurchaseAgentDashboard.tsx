@@ -23,7 +23,7 @@ const STATUS_STYLES: Record<PurchaseOrder['status'], { bg: string; fg: string }>
   draft: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   approved: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   sent: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue)' },
-  receiving: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  receiving: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   received: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   closed: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
 }
@@ -53,8 +53,8 @@ export function PurchaseAgentDashboard() {
 
   const kpis = [
     { label: t('Open Orders'), value: loading ? '…' : String(open.length), icon: 'ShoppingCart', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Open Order Value'), value: loading ? '…' : `SAR ${openValue.toLocaleString('en-US')}`, icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-    { label: t('Pending Approvals'), value: loading ? '…' : String(requisitions.data?.length ?? 0), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Open Order Value'), value: loading ? '…' : `SAR ${openValue.toLocaleString('en-US')}`, icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Pending Approvals'), value: loading ? '…' : String(requisitions.data?.length ?? 0), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Active Suppliers'), value: loading ? '…' : String(suppliers.data?.length ?? 0), icon: 'Users', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
 

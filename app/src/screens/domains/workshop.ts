@@ -40,6 +40,7 @@ import { OemSoftwareSubscriptions } from '../admin/OemSoftwareSubscriptions'
 // ── BLK-013 wave 2 · pack AC ──
 import { ServiceBayDashboard } from '../workshop-ops/ServiceBayDashboard'
 import { ComputerVisionQC } from '../workshop-ops/ComputerVisionQC'
+import { QualityControl } from '../workshop-ops/QualityControl'
 import { VehicleChecklist } from '../workshop-ops/VehicleChecklist'
 import { DigitalVehicleWalkaround } from '../workshop-ops/DigitalVehicleWalkaround'
 import { ServiceTemplates } from '../workshop-ops/ServiceTemplates'
@@ -84,6 +85,8 @@ export const SCREENS: DomainScreens = {
   // (Loaner-Vehicles above was already mapped; it now reads real data too).
   'Service-Bay-Dashboard': ServiceBayDashboard,
   'Computer-Vision-QC': ComputerVisionQC,
+  // MVP-15 (F-045): was a feature-kit screen with fixed zero tiles.
+  'Quality-Control': QualityControl,
   'Vehicle-Checklist': VehicleChecklist,
   'Digital-Vehicle-Walkaround': DigitalVehicleWalkaround,
   'Service-Templates': ServiceTemplates,
