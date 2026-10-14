@@ -4,7 +4,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
-const ASSETS = path.resolve(DIR, '../../../../app/public/assets');
+const assetRoots = [
+  path.resolve(DIR, '../../../../app/public/assets'),
+  path.resolve(DIR, '../../../../sites/salisauto/assets'),
+  path.resolve(DIR, '../../../../tools/brand-identity/templates/assets/logo'),
+];
 const OUT = path.join(DIR, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -17,10 +21,18 @@ else {
   const t = { durs: data.base, starts, lead: 0.45, leadFirst: 0.9, total: acc };
   timing = { en: t, ar: t };
 }
-const svg = f => 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(ASSETS, f)).toString('base64');
+function asset(name, fallback) {
+  for (const root of assetRoots) {
+    const file = path.join(root, name);
+    if (fs.existsSync(file)) return file;
+  }
+  if (fallback) return asset(fallback);
+  throw new Error(`Missing brand asset: ${name}`);
+}
+const svg = (name, fallback) => 'data:image/svg+xml;base64,' + fs.readFileSync(asset(name, fallback)).toString('base64');
 const logos = {
-  enDark: svg('logo-reversed-white.svg'), enLight: svg('logo-full-colour.svg'),
-  arDark: svg('logo-arabic-reversed-white.svg'), arLight: svg('logo-arabic-full-colour.svg'),
+  enDark: svg('logo-reversed-white.svg', 'logo_en_reversed.svg'), enLight: svg('logo-full-colour.svg', 'logo_en_full-colour.svg'),
+  arDark: svg('logo-arabic-reversed-white.svg', 'logo_ar_reversed.svg'), arLight: svg('logo-arabic-full-colour.svg', 'logo_ar_full-colour.svg'),
 };
 const films = [
   ['salis-pitch-brand-en.mp4', 'Command deck · English', 'English voiceover · EN captions'],

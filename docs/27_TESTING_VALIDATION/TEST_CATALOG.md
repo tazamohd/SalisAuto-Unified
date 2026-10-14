@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-13
+**Status:** GENERATED · **Sources as of:** 2026-10-14
 
-509 spec files containing 5125 test cases.
+522 spec files containing 5532 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 398 | 3640 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 411 | 4047 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 22 | 317 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 200 | 2481 |
+| server | 213 | 2888 |
 | app | 258 | 2243 |
 | browser | 51 | 401 |
 
@@ -497,6 +497,19 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/procurement-receive-regression.test.ts` | INVENTORY_INTEGRITY | 1 | owner, procurement |
 | `server/tests/procurement-writes.test.ts` | INVENTORY_INTEGRITY | 20 | procurement, owner, parts |
 | `server/tests/procurement.test.ts` | INVENTORY_INTEGRITY | 11 | owner, procurement, manager, technician |
+| `server/tests/proof-actions-1.test.ts` | UNIT_OR_API | 16 | qc |
+| `server/tests/proof-actions-2.test.ts` | UNIT_OR_API | 22 | — |
+| `server/tests/proof-actions-3.test.ts` | UNIT_OR_API | 13 | qc |
+| `server/tests/proof-collections-01.test.ts` | UNIT_OR_API | 38 | — |
+| `server/tests/proof-collections-02.test.ts` | UNIT_OR_API | 34 | — |
+| `server/tests/proof-collections-03.test.ts` | UNIT_OR_API | 40 | — |
+| `server/tests/proof-collections-04.test.ts` | UNIT_OR_API | 40 | — |
+| `server/tests/proof-collections-05.test.ts` | UNIT_OR_API | 40 | — |
+| `server/tests/proof-collections-06.test.ts` | UNIT_OR_API | 40 | — |
+| `server/tests/proof-collections-07.test.ts` | UNIT_OR_API | 37 | — |
+| `server/tests/proof-collections-08.test.ts` | UNIT_OR_API | 33 | — |
+| `server/tests/proof-collections-09.test.ts` | UNIT_OR_API | 33 | — |
+| `server/tests/proof-collections-10.test.ts` | UNIT_OR_API | 21 | — |
 | `server/tests/public-leads-scope.test.ts` | UNIT_OR_API | 2 | callcenter, owner |
 | `server/tests/public-principal.test.ts` | UNIT_OR_API | 6 | — |
 | `server/tests/push-notifications.test.ts` | UNIT_OR_API | 28 | advisor, owner, customer, test |

@@ -37,4 +37,5 @@ export {
   FlowSpec,
   ScreenIndex,
   RBACSpec,
+  deriveGroupLabel,
 } from './specs'

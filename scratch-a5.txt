@@ -1,0 +1,35 @@
+npm notice run @salis/server@0.1.0 npx
+npm notice run vitest run tests/proof-actions-1.test.ts
+
+ RUN  v4.1.11 C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/server
+
+ ❯ tests/proof-actions-1.test.ts (29 tests | 29 skipped) 6264ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/proof-actions-1.test.ts [ tests/proof-actions-1.test.ts ]
+Error: write CONNECTION_CLOSED localhost:55432
+ ❯ Socket.closed node_modules/postgres/src/connection.js:457:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of null (reading 'write')
+ ❯ Immediate.nextWrite node_modules/postgres/src/connection.js:255:22
+ ❯ processImmediate node:internal/timers:504:21
+
+This error originated in "tests/proof-actions-1.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  29 skipped (29)
+     Errors  1 error
+   Start at  16:06:19
+   Duration  8.92s (transform 1.28s, setup 0ms, import 2.30s, tests 6.26s, environment 0ms)
+

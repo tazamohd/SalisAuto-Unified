@@ -64,19 +64,27 @@ test('Reviews & Chat rates a finished job and writes on the review’s thread', 
    * and its stage moves only through POST /jobs/:id/transition — setting
    * `stage`/`status` on create is a 422 now. Walk the machine to delivery,
    * which projects the board status to completed (STATUS_FOR_STAGE,
-   * routes/workshop.ts). Segregation of duties forbids whoever moved the job
-   * into repair from also passing its quality check, so the manager moves
-   * the work and the owner — someone else — passes QC. */
+   * routes/workshop.ts). Segregation of duties treats transitions touching
+   * `repair` as repair work, so the owner drives through QC and the manager
+   * performs the separate QC-to-delivery handover. */
   const job = (await send(page, 'POST', manager, '/jobs', {
     customerId: me.customer.id,
     customerName: 'Ahmed Al-Rashid',
     vehicleLabel: 'Toyota Camry 2022',
     service: 'oil_change',
   })) as { _id: string; id: string }
+  /* Segregation of duties, enforced over the audit trail (security/sod.ts):
+   * "Perform repair" attaches to any transition with `repair` on either side
+   * — so whoever drives `estimate → repair` OR `repair → qc` has performed
+   * the repair, and the quality gate (`qc → delivery`,
+   * routes/workshop.ts) refuses them. One actor owns the whole repair
+   * (owner, through qc); a second actor who never touched `repair` signs the
+   * quality handover (manager, who holds the `jobcards:a` that step
+   * requires). */
   for (const to of ['inspection', 'estimate', 'repair', 'qc']) {
-    await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to })
+    await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to })
   }
-  await send(page, 'POST', owner, `/jobs/${job._id}/transition`, { to: 'delivery' })
+  await send(page, 'POST', manager, `/jobs/${job._id}/transition`, { to: 'delivery' })
 
   await signInLive(page, CUSTOMER)
   await page.goto('/client-portal-review-chat')

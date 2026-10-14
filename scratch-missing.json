@@ -1,0 +1,2788 @@
+[
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/coa/:id",
+  "domain": "accounting",
+  "module": null,
+  "table": "chartOfAccounts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/coa/:id/history",
+  "domain": "accounting",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/coa/export",
+  "domain": "accounting",
+  "module": null,
+  "table": "chartOfAccounts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/expenses/:id",
+  "domain": "accounting",
+  "module": null,
+  "table": "expenses"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/expenses/:id/history",
+  "domain": "accounting",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/expenses/export",
+  "domain": "accounting",
+  "module": null,
+  "table": "expenses"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/journal-entries/:id",
+  "domain": "accounting",
+  "module": null,
+  "table": "journalEntries"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/journal-entries/:id/history",
+  "domain": "accounting",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/accounting/journal-entries/export",
+  "domain": "accounting",
+  "module": null,
+  "table": "journalEntries"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/admin/departments/:id",
+  "domain": "departments",
+  "module": null,
+  "table": "departments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/admin/departments/:id",
+  "domain": "departments",
+  "module": null,
+  "table": "departments"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/admin/departments/:id",
+  "domain": "departments",
+  "module": null,
+  "table": "departments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/admin/departments/:id/history",
+  "domain": "departments",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/admin/departments/bulk-delete",
+  "domain": "departments",
+  "module": null,
+  "table": "departments"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/admin/departments/bulk-update",
+  "domain": "departments",
+  "module": null,
+  "table": "departments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/admin/departments/export",
+  "domain": "departments",
+  "module": null,
+  "table": "departments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/agents/:id",
+  "domain": "ai",
+  "module": null,
+  "table": "aiAgents"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/agents/:id/history",
+  "domain": "ai",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/agents/export",
+  "domain": "ai",
+  "module": null,
+  "table": "aiAgents"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/conversations/:id",
+  "domain": "ai",
+  "module": null,
+  "table": "conversations"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/conversations/:id/history",
+  "domain": "ai",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ai/conversations/export",
+  "domain": "ai",
+  "module": null,
+  "table": "conversations"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/appointments/:id",
+  "domain": "appointments",
+  "module": null,
+  "table": "appointments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/appointments/:id",
+  "domain": "appointments",
+  "module": null,
+  "table": "appointments"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/appointments/:id",
+  "domain": "appointments",
+  "module": null,
+  "table": "appointments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/appointments/:id/history",
+  "domain": "appointments",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/appointments/:id/job-card",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/appointments/bulk-delete",
+  "domain": "appointments",
+  "module": null,
+  "table": "appointments"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/appointments/bulk-update",
+  "domain": "appointments",
+  "module": null,
+  "table": "appointments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/appointments/export",
+  "domain": "appointments",
+  "module": null,
+  "table": "appointments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/approvals/lines",
+  "domain": "approvals",
+  "module": null,
+  "table": "approvalLines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/approvals/lines/:id",
+  "domain": "approvals",
+  "module": null,
+  "table": "approvalLines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/approvals/lines/:id/history",
+  "domain": "approvals",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/approvals/lines/export",
+  "domain": "approvals",
+  "module": null,
+  "table": "approvalLines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/invite/:token",
+  "domain": "auth",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/invite/:token/accept",
+  "domain": "auth",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/auth/sessions/:id",
+  "domain": "auth",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/social/:provider",
+  "domain": "auth",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/bank-statements/:id",
+  "domain": "accounting",
+  "module": null,
+  "table": "bankStatements"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/bank-statements/:id/history",
+  "domain": "accounting",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/bank-statements/:id/match",
+  "domain": "accounting",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/bank-statements/export",
+  "domain": "accounting",
+  "module": null,
+  "table": "bankStatements"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/branches/:id",
+  "domain": "dashboard",
+  "module": null,
+  "table": "branches"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/branches/:id/history",
+  "domain": "dashboard",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/branches/export",
+  "domain": "dashboard",
+  "module": null,
+  "table": "branches"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/canned-jobs/:id",
+  "domain": "estimates",
+  "module": null,
+  "table": "cannedJobs"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/canned-jobs/:id",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/canned-jobs/:id/history",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/canned-jobs/:id/lines",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/canned-jobs/export",
+  "domain": "estimates",
+  "module": null,
+  "table": "cannedJobs"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/crm/campaigns/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "campaigns"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/campaigns/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "campaigns"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/crm/campaigns/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "campaigns"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/campaigns/:id/history",
+  "domain": "crm",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/campaigns/:id/send",
+  "domain": "crm",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/campaigns/bulk-delete",
+  "domain": "crm",
+  "module": null,
+  "table": "campaigns"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/campaigns/bulk-update",
+  "domain": "crm",
+  "module": null,
+  "table": "campaigns"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/campaigns/export",
+  "domain": "crm",
+  "module": null,
+  "table": "campaigns"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/crm/leads/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "leads"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/leads/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "leads"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/crm/leads/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "leads"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/leads/:id/convert",
+  "domain": "crm",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/leads/:id/history",
+  "domain": "crm",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/leads/bulk-delete",
+  "domain": "crm",
+  "module": null,
+  "table": "leads"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/leads/bulk-update",
+  "domain": "crm",
+  "module": null,
+  "table": "leads"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/leads/export",
+  "domain": "crm",
+  "module": null,
+  "table": "leads"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/crm/opportunities/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "opportunities"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/opportunities/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "opportunities"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/crm/opportunities/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "opportunities"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/opportunities/:id/history",
+  "domain": "crm",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/opportunities/bulk-delete",
+  "domain": "crm",
+  "module": null,
+  "table": "opportunities"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/opportunities/bulk-update",
+  "domain": "crm",
+  "module": null,
+  "table": "opportunities"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/opportunities/export",
+  "domain": "crm",
+  "module": null,
+  "table": "opportunities"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/segments/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "segments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/segments/:id/history",
+  "domain": "crm",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/segments/export",
+  "domain": "crm",
+  "module": null,
+  "table": "segments"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/crm/tasks/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "crmTasks"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/tasks/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "crmTasks"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/crm/tasks/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "crmTasks"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/tasks/:id/history",
+  "domain": "crm",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/tasks/bulk-delete",
+  "domain": "crm",
+  "module": null,
+  "table": "crmTasks"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/crm/tasks/bulk-update",
+  "domain": "crm",
+  "module": null,
+  "table": "crmTasks"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/crm/tasks/export",
+  "domain": "crm",
+  "module": null,
+  "table": "crmTasks"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/customer-feedback/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "customerFeedback"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/customer-feedback/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "customerFeedback"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/customer-feedback/:id",
+  "domain": "crm",
+  "module": null,
+  "table": "customerFeedback"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/customer-feedback/:id/history",
+  "domain": "crm",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/customer-feedback/bulk-delete",
+  "domain": "crm",
+  "module": null,
+  "table": "customerFeedback"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/customer-feedback/bulk-update",
+  "domain": "crm",
+  "module": null,
+  "table": "customerFeedback"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/customer-feedback/export",
+  "domain": "crm",
+  "module": null,
+  "table": "customerFeedback"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/customers/:id",
+  "domain": "customers",
+  "module": null,
+  "table": "customers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/customers/:id",
+  "domain": "customers",
+  "module": null,
+  "table": "customers"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/customers/:id",
+  "domain": "customers",
+  "module": null,
+  "table": "customers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/customers/:id/history",
+  "domain": "customers",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/customers/:id/portal-access",
+  "domain": "customers",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/customers/bulk-update",
+  "domain": "customers",
+  "module": null,
+  "table": "customers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/dashboard-widgets/:id",
+  "domain": "dashboard",
+  "module": null,
+  "table": "dashboardWidgetPrefs"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/dashboard-widgets/:id/history",
+  "domain": "dashboard",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/dashboard-widgets/:widgetKey",
+  "domain": "dashboard",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/dashboard-widgets/export",
+  "domain": "dashboard",
+  "module": null,
+  "table": "dashboardWidgetPrefs"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/declined-jobs/:id",
+  "domain": "estimates",
+  "module": null,
+  "table": "declinedJobs"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/declined-jobs/:id",
+  "domain": "estimates",
+  "module": null,
+  "table": "declinedJobs"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/declined-jobs/:id",
+  "domain": "estimates",
+  "module": null,
+  "table": "declinedJobs"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/declined-jobs/:id/history",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/declined-jobs/bulk-delete",
+  "domain": "estimates",
+  "module": null,
+  "table": "declinedJobs"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/declined-jobs/bulk-update",
+  "domain": "estimates",
+  "module": null,
+  "table": "declinedJobs"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/declined-jobs/export",
+  "domain": "estimates",
+  "module": null,
+  "table": "declinedJobs"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/delivery-signoffs/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "deliverySignoffs"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/delivery-signoffs/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "deliverySignoffs"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/delivery-signoffs/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "deliverySignoffs"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/delivery-signoffs/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/delivery-signoffs/:id/signature",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/delivery-signoffs/bulk-delete",
+  "domain": "jobcards",
+  "module": null,
+  "table": "deliverySignoffs"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/delivery-signoffs/bulk-update",
+  "domain": "jobcards",
+  "module": null,
+  "table": "deliverySignoffs"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/delivery-signoffs/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "deliverySignoffs"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/copies",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagCopies"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/copies/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagCopies"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/copies/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/copies/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagCopies"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/devices",
+  "domain": "jobcards",
+  "module": null,
+  "table": "obdDevices"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/devices/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "obdDevices"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/diagnostics/devices/:id/clear-codes",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/devices/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/devices/:id/readings",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/diagnostics/devices/:id/rescan",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/devices/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "obdDevices"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/findings/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagFindings"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/findings/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/findings/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagFindings"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/labour",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagLabour"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/labour/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagLabour"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/labour/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/labour/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagLabour"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/parts",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagParts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/parts/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagParts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/parts/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/parts/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagParts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/readings",
+  "domain": "jobcards",
+  "module": null,
+  "table": "obdDtcReadings"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/readings/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "obdDtcReadings"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/readings/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/readings/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "obdDtcReadings"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/stages",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagStages"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/stages/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagStages"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/stages/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/diagnostics/stages/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "diagStages"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/employees",
+  "domain": "hr",
+  "module": null,
+  "table": "employees"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/employees",
+  "domain": "hr",
+  "module": null,
+  "table": "employees"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/employees/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "employees"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/employees/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "employees"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/employees/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "employees"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/employees/:id/history",
+  "domain": "hr",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/employees/bulk-delete",
+  "domain": "hr",
+  "module": null,
+  "table": "employees"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/employees/bulk-update",
+  "domain": "hr",
+  "module": null,
+  "table": "employees"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/employees/export",
+  "domain": "hr",
+  "module": null,
+  "table": "employees"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/equipment-warranties/:id",
+  "domain": "accounting",
+  "module": null,
+  "table": "equipmentWarranties"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/equipment-warranties/:id",
+  "domain": "accounting",
+  "module": null,
+  "table": "equipmentWarranties"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/equipment-warranties/:id",
+  "domain": "accounting",
+  "module": null,
+  "table": "equipmentWarranties"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/equipment-warranties/:id/history",
+  "domain": "accounting",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/equipment-warranties/bulk-delete",
+  "domain": "accounting",
+  "module": null,
+  "table": "equipmentWarranties"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/equipment-warranties/bulk-update",
+  "domain": "accounting",
+  "module": null,
+  "table": "equipmentWarranties"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/equipment-warranties/export",
+  "domain": "accounting",
+  "module": null,
+  "table": "equipmentWarranties"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/estimates/:id",
+  "domain": "estimates",
+  "module": null,
+  "table": "estimates"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/estimates/:id",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/estimates/:id/history",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/estimates/:id/invoice",
+  "domain": "invoices",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/estimates/:id/issue-approval-link",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/estimates/:id/lines",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/estimates/:id/lines/:lineId/decline",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/estimates/:id/request-approval-otp",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/estimates/:id/revoke-approval-link",
+  "domain": "estimates",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/estimates/export",
+  "domain": "estimates",
+  "module": null,
+  "table": "estimates"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/fleets/:id",
+  "domain": "customers",
+  "module": null,
+  "table": "fleets"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/fleets/:id",
+  "domain": "customers",
+  "module": null,
+  "table": "fleets"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/fleets/:id",
+  "domain": "customers",
+  "module": null,
+  "table": "fleets"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/fleets/:id/history",
+  "domain": "customers",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/fleets/:id/renew",
+  "domain": "customers",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/fleets/bulk-delete",
+  "domain": "customers",
+  "module": null,
+  "table": "fleets"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/fleets/bulk-update",
+  "domain": "customers",
+  "module": null,
+  "table": "fleets"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/fleets/export",
+  "domain": "customers",
+  "module": null,
+  "table": "fleets"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/inspection-findings/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionFindings"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-findings/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionFindings"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/inspection-findings/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionFindings"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-findings/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-findings/:id/media",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-findings/bulk-delete",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionFindings"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-findings/bulk-update",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionFindings"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-findings/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionFindings"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-media",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionMedia"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-media",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionMedia"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/inspection-media/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionMedia"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-media/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionMedia"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/inspection-media/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionMedia"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-media/:id/file",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-media/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-media/bulk-delete",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionMedia"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inspection-media/bulk-update",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionMedia"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inspection-media/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "inspectionMedia"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-claims/:id",
+  "domain": "insurance",
+  "module": null,
+  "table": "insuranceClaims"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-claims/:id/history",
+  "domain": "insurance",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/insurance-claims/:id/pay",
+  "domain": "insurance",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-claims/export",
+  "domain": "insurance",
+  "module": null,
+  "table": "insuranceClaims"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-policies",
+  "domain": "insurance",
+  "module": null,
+  "table": "insurancePolicies"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-policies/:id",
+  "domain": "insurance",
+  "module": null,
+  "table": "insurancePolicies"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-policies/:id/history",
+  "domain": "insurance",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/insurance-policies/export",
+  "domain": "insurance",
+  "module": null,
+  "table": "insurancePolicies"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations",
+  "domain": "settings",
+  "module": null,
+  "table": "integrations"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/:id",
+  "domain": "settings",
+  "module": null,
+  "table": "integrations"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/:id/history",
+  "domain": "settings",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/export",
+  "domain": "settings",
+  "module": null,
+  "table": "integrations"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/oem-tools",
+  "domain": "settings",
+  "module": null,
+  "table": "oemTools"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/oem-tools/:id",
+  "domain": "settings",
+  "module": null,
+  "table": "oemTools"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/oem-tools/:id/history",
+  "domain": "settings",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/integrations/oem-tools/export",
+  "domain": "settings",
+  "module": null,
+  "table": "oemTools"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/inventory/:id",
+  "domain": "inventory",
+  "module": null,
+  "table": "parts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inventory/:id",
+  "domain": "inventory",
+  "module": null,
+  "table": "parts"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/inventory/:id",
+  "domain": "inventory",
+  "module": null,
+  "table": "parts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inventory/:id/history",
+  "domain": "inventory",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inventory/:id/movement",
+  "domain": "inventory",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/inventory/:id/reservation",
+  "domain": "inventory",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inventory/:id/reservation",
+  "domain": "inventory",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inventory/bulk-delete",
+  "domain": "inventory",
+  "module": null,
+  "table": "parts"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/inventory/bulk-update",
+  "domain": "inventory",
+  "module": null,
+  "table": "parts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/inventory/export",
+  "domain": "inventory",
+  "module": null,
+  "table": "parts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoice-lines",
+  "domain": "invoices",
+  "module": null,
+  "table": "invoiceLines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoice-lines/:id",
+  "domain": "invoices",
+  "module": null,
+  "table": "invoiceLines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoice-lines/:id/history",
+  "domain": "invoices",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoice-lines/export",
+  "domain": "invoices",
+  "module": null,
+  "table": "invoiceLines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoices/:id",
+  "domain": "invoices",
+  "module": null,
+  "table": "invoices"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/invoices/:id",
+  "domain": "invoices",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/invoices/:id/cancel",
+  "domain": "invoices",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoices/:id/history",
+  "domain": "invoices",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/invoices/:id/issue",
+  "domain": "invoices",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoices/:id/lines",
+  "domain": "invoices",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/invoices/export",
+  "domain": "invoices",
+  "module": null,
+  "table": "invoices"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/job-cards/:id/delivery-signoff",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/jobs/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "jobCards"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/jobs/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "jobCards"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/jobs/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "jobCards"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/jobs/:id/assign",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/jobs/:id/health-check-report",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/jobs/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/jobs/:id/transition",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/jobs/bulk-delete",
+  "domain": "jobcards",
+  "module": null,
+  "table": "jobCards"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/jobs/bulk-update",
+  "domain": "jobcards",
+  "module": null,
+  "table": "jobCards"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/jobs/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "jobCards"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/dtc/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "dtcCodes"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/dtc/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/dtc/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "dtcCodes"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/procedures/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "kbProcedures"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/procedures/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/procedures/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "kbProcedures"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/leave-requests/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "leaveRequests"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/leave-requests/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "leaveRequests"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/leave-requests/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "leaveRequests"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/leave-requests/:id/history",
+  "domain": "hr",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/leave-requests/bulk-delete",
+  "domain": "hr",
+  "module": null,
+  "table": "leaveRequests"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/leave-requests/bulk-update",
+  "domain": "hr",
+  "module": null,
+  "table": "leaveRequests"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/leave-requests/export",
+  "domain": "hr",
+  "module": null,
+  "table": "leaveRequests"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-contracts",
+  "domain": "insurance",
+  "module": null,
+  "table": "loanContracts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-contracts/:id",
+  "domain": "insurance",
+  "module": null,
+  "table": "loanContracts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-contracts/:id/history",
+  "domain": "insurance",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-contracts/export",
+  "domain": "insurance",
+  "module": null,
+  "table": "loanContracts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-repayments",
+  "domain": "insurance",
+  "module": null,
+  "table": "loanRepayments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-repayments/:id",
+  "domain": "insurance",
+  "module": null,
+  "table": "loanRepayments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-repayments/:id/history",
+  "domain": "insurance",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/loan-repayments/export",
+  "domain": "insurance",
+  "module": null,
+  "table": "loanRepayments"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/notifications/:id",
+  "domain": "dashboard",
+  "module": null,
+  "table": "notifications"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notifications/:id",
+  "domain": "dashboard",
+  "module": null,
+  "table": "notifications"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/notifications/:id",
+  "domain": "dashboard",
+  "module": null,
+  "table": "notifications"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notifications/:id/history",
+  "domain": "dashboard",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/notifications/bulk-delete",
+  "domain": "dashboard",
+  "module": null,
+  "table": "notifications"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/notifications/bulk-update",
+  "domain": "dashboard",
+  "module": null,
+  "table": "notifications"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notifications/export",
+  "domain": "dashboard",
+  "module": null,
+  "table": "notifications"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/parts-network/members/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkMembers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/members/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkMembers"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/parts-network/members/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkMembers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/members/:id/history",
+  "domain": "network",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/members/bulk-delete",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkMembers"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/members/bulk-update",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkMembers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/members/export",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkMembers"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/parts-network/orders/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkOrders"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/orders/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkOrders"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/parts-network/orders/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkOrders"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/orders/:id/history",
+  "domain": "network",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/orders/bulk-delete",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkOrders"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/orders/bulk-update",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkOrders"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/orders/export",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkOrders"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/parts-network/quotations/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkQuotations"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/quotations/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkQuotations"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/parts-network/quotations/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkQuotations"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/quotations/:id/accept",
+  "domain": "network",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/quotations/:id/history",
+  "domain": "network",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/quotations/bulk-delete",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkQuotations"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/quotations/bulk-update",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkQuotations"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/quotations/export",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkQuotations"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/parts-network/requests/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkRequests"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/requests/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkRequests"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/parts-network/requests/:id",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkRequests"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/requests/:id/history",
+  "domain": "network",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/requests/bulk-delete",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkRequests"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/parts-network/requests/bulk-update",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkRequests"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/parts-network/requests/export",
+  "domain": "network",
+  "module": null,
+  "table": "partsNetworkRequests"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payments/:id",
+  "domain": "payments",
+  "module": null,
+  "table": "payments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payments/:id/history",
+  "domain": "payments",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payments/export",
+  "domain": "payments",
+  "module": null,
+  "table": "payments"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/payroll/lines/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollLines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/lines/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollLines"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/payroll/lines/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollLines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/lines/:id/history",
+  "domain": "hr",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payroll/lines/bulk-delete",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollLines"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payroll/lines/bulk-update",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollLines"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/lines/export",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollLines"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/payroll/runs/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollRuns"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/runs/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollRuns"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/payroll/runs/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollRuns"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/runs/:id/history",
+  "domain": "hr",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payroll/runs/:id/post",
+  "domain": "hr",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payroll/runs/bulk-delete",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollRuns"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/payroll/runs/bulk-update",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollRuns"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/payroll/runs/export",
+  "domain": "hr",
+  "module": null,
+  "table": "payrollRuns"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/purchase-orders/:id",
+  "domain": "procurement",
+  "module": null,
+  "table": "purchaseOrders"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/procurement/purchase-orders/:id",
+  "domain": "procurement",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/purchase-orders/:id/history",
+  "domain": "procurement",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/purchase-orders/:id/lines",
+  "domain": "procurement",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/procurement/purchase-orders/:id/receive",
+  "domain": "procurement",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/purchase-orders/export",
+  "domain": "procurement",
+  "module": null,
+  "table": "purchaseOrders"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/requisitions/:id",
+  "domain": "procurement",
+  "module": null,
+  "table": "requisitions"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/procurement/requisitions/:id",
+  "domain": "procurement",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/requisitions/:id/history",
+  "domain": "procurement",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/requisitions/:id/lines",
+  "domain": "procurement",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/procurement/requisitions/:id/submit",
+  "domain": "procurement",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/requisitions/export",
+  "domain": "procurement",
+  "module": null,
+  "table": "requisitions"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/suppliers",
+  "domain": "procurement",
+  "module": null,
+  "table": "suppliers"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/procurement/suppliers",
+  "domain": "procurement",
+  "module": null,
+  "table": "suppliers"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/procurement/suppliers/:id",
+  "domain": "procurement",
+  "module": null,
+  "table": "suppliers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/suppliers/:id",
+  "domain": "procurement",
+  "module": null,
+  "table": "suppliers"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/procurement/suppliers/:id",
+  "domain": "procurement",
+  "module": null,
+  "table": "suppliers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/suppliers/:id/history",
+  "domain": "procurement",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/procurement/suppliers/bulk-delete",
+  "domain": "procurement",
+  "module": null,
+  "table": "suppliers"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/procurement/suppliers/bulk-update",
+  "domain": "procurement",
+  "module": null,
+  "table": "suppliers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/procurement/suppliers/export",
+  "domain": "procurement",
+  "module": null,
+  "table": "suppliers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/public/estimates/:token",
+  "domain": "platform",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/public/estimates/:token/request-otp",
+  "domain": "platform",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/public/estimates/:token/verify-otp",
+  "domain": "platform",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/receipts/:id",
+  "domain": "payments",
+  "module": null,
+  "table": "receipts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/receipts/:id/history",
+  "domain": "payments",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/receipts/export",
+  "domain": "payments",
+  "module": null,
+  "table": "receipts"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/saved-reports/:id",
+  "domain": "accounting",
+  "module": null,
+  "table": "savedReports"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/saved-reports/:id",
+  "domain": "accounting",
+  "module": null,
+  "table": "savedReports"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/saved-reports/:id",
+  "domain": "accounting",
+  "module": null,
+  "table": "savedReports"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/saved-reports/:id/history",
+  "domain": "accounting",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/saved-reports/bulk-delete",
+  "domain": "accounting",
+  "module": null,
+  "table": "savedReports"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/saved-reports/bulk-update",
+  "domain": "accounting",
+  "module": null,
+  "table": "savedReports"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/saved-reports/export",
+  "domain": "accounting",
+  "module": null,
+  "table": "savedReports"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/services/:id",
+  "domain": "jobcards",
+  "module": null,
+  "table": "services"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/services/:id/history",
+  "domain": "jobcards",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/services/export",
+  "domain": "jobcards",
+  "module": null,
+  "table": "services"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/support-tickets",
+  "domain": "callcenter",
+  "module": null,
+  "table": "supportTickets"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/support-tickets/:id",
+  "domain": "callcenter",
+  "module": null,
+  "table": "supportTickets"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/support-tickets/:id/history",
+  "domain": "callcenter",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/support-tickets/export",
+  "domain": "callcenter",
+  "module": null,
+  "table": "supportTickets"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/technicians/:id",
+  "domain": "technicians",
+  "module": null,
+  "table": "technicians"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/technicians/:id/history",
+  "domain": "technicians",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/technicians/export",
+  "domain": "technicians",
+  "module": null,
+  "table": "technicians"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/timesheets/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "timesheets"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/timesheets/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "timesheets"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/timesheets/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "timesheets"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/timesheets/:id/history",
+  "domain": "hr",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/timesheets/bulk-delete",
+  "domain": "hr",
+  "module": null,
+  "table": "timesheets"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/timesheets/bulk-update",
+  "domain": "hr",
+  "module": null,
+  "table": "timesheets"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/timesheets/export",
+  "domain": "hr",
+  "module": null,
+  "table": "timesheets"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/training/courses/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingCourses"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/courses/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingCourses"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/training/courses/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingCourses"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/courses/:id/history",
+  "domain": "hr",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/training/courses/bulk-delete",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingCourses"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/training/courses/bulk-update",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingCourses"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/courses/export",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingCourses"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/training/enrolments/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingEnrolments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/enrolments/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingEnrolments"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/training/enrolments/:id",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingEnrolments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/enrolments/:id/history",
+  "domain": "hr",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/training/enrolments/bulk-delete",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingEnrolments"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/training/enrolments/bulk-update",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingEnrolments"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/training/enrolments/export",
+  "domain": "hr",
+  "module": null,
+  "table": "trainingEnrolments"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/vehicles/:id",
+  "domain": "vehicles",
+  "module": null,
+  "table": "vehicles"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/vehicles/:id",
+  "domain": "vehicles",
+  "module": null,
+  "table": "vehicles"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/vehicles/:id",
+  "domain": "vehicles",
+  "module": null,
+  "table": "vehicles"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/vehicles/:id/history",
+  "domain": "vehicles",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/vehicles/bulk-delete",
+  "domain": "vehicles",
+  "module": null,
+  "table": "vehicles"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/vehicles/bulk-update",
+  "domain": "vehicles",
+  "module": null,
+  "table": "vehicles"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/warehouse-zones/:id",
+  "domain": "inventory",
+  "module": null,
+  "table": "warehouseZones"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/warehouse-zones/:id",
+  "domain": "inventory",
+  "module": null,
+  "table": "warehouseZones"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/warehouse-zones/:id",
+  "domain": "inventory",
+  "module": null,
+  "table": "warehouseZones"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/warehouse-zones/:id/history",
+  "domain": "inventory",
+  "module": null,
+  "table": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/warehouse-zones/bulk-delete",
+  "domain": "inventory",
+  "module": null,
+  "table": "warehouseZones"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/warehouse-zones/bulk-update",
+  "domain": "inventory",
+  "module": null,
+  "table": "warehouseZones"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/warehouse-zones/export",
+  "domain": "inventory",
+  "module": null,
+  "table": "warehouseZones"
+ }
+]
