@@ -66,10 +66,6 @@ const withParents = (body: Record<string, unknown>) => {
   return out
 }
 
-/** Enrolments are unique per (employee, course) and the employee is fixed, so
- *  each create takes the next course of the published pool. */
-const courseFor = (n: number) => PARENT_IDS.__COURSE_POOL__.split(',')[n % 12]
-
 /** Columns under a per-org unique index (schema.ts) — a bulk update writing
  *  one salted value to two rows would self-collide, so patches never carry
  *  them. */
@@ -182,8 +178,6 @@ describe('collection proof: appointments', () => {
   })
 })
 
-const declinedJobsBody = (_n: number) => ({})
-
 describe('collection proof: declined-jobs', () => {
   it('declinedJobs: the generic POST refuses every body (create is z.never by design)', async () => {
     const res = await api.post('/api/v1/declined-jobs').set(auth()).send({})
@@ -226,8 +220,6 @@ describe('collection proof: declined-jobs', () => {
   })
 })
 
-const inspectionFindingsBody = (_n: number) => ({})
-
 describe('collection proof: inspection-findings', () => {
   it('inspectionFindings: the generic POST refuses every body (create is z.never by design)', async () => {
     const res = await api.post('/api/v1/inspection-findings').set(auth()).send({})
@@ -269,8 +261,6 @@ describe('collection proof: inspection-findings', () => {
     expect(res.body.error.code).toBe('not_found')
   })
 })
-
-const deliverySignoffsBody = (_n: number) => ({})
 
 describe('collection proof: delivery-signoffs', () => {
   it('deliverySignoffs: the generic POST refuses every body (create is z.never by design)', async () => {

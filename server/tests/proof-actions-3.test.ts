@@ -16,8 +16,8 @@
  *  asserted. The delivery-signature upload mirrors the hand-built multipart
  *  body delivery-signoff.test.ts uses.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { api, EMAILS, login, rawInject, setupDb, teardownDb } from './helpers'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { api, EMAILS, login, rawInject, setupDb } from './helpers'
 
 let token = ''
 const auth = () => ({ Authorization: `Bearer ${token}` })

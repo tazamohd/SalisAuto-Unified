@@ -66,10 +66,6 @@ const withParents = (body: Record<string, unknown>) => {
   return out
 }
 
-/** Enrolments are unique per (employee, course) and the employee is fixed, so
- *  each create takes the next course of the published pool. */
-const courseFor = (n: number) => PARENT_IDS.__COURSE_POOL__.split(',')[n % 12]
-
 /** Columns under a per-org unique index (schema.ts) — a bulk update writing
  *  one salted value to two rows would self-collide, so patches never carry
  *  them. */
@@ -81,8 +77,6 @@ const UNIQUE_FIELDS = new Set([
 /** Scheduling/bay fields are excluded from bulk patches: pointing several
  *  bookings at one bay and time would legitimately trip the bay-free rule. */
 const SCHED_FIELDS = ['bay', 'scheduledDate', 'timeLabel', 'startMinute', 'durationMins', 'period']
-
-const inspectionMediaBody = (_n: number) => ({})
 
 describe('collection proof: inspection-media', () => {
   it('inspectionMedia: the generic POST refuses every body (create is z.never by design)', async () => {
