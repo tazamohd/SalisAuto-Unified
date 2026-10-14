@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
