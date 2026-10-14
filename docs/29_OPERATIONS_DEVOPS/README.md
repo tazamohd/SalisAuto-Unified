@@ -42,6 +42,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/DISASTER_RECOVERY.md`](../DISASTER_RECOVERY.md) | Disaster Recovery | `MOVE` |
 | [`docs/OBSERVABILITY.md`](../OBSERVABILITY.md) | Observability | `MERGE` → [`OBSERVABILITY.md`](OBSERVABILITY.md) |
 | [`docs/OPERATIONS.md`](../OPERATIONS.md) | Operations | `MOVE` |
+| [`docs/orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `MOVE` |
 | [`docs/system/operations/backup-recovery.md`](../system/operations/backup-recovery.md) | Backup and Recovery | `KEEP` |
 | [`docs/system/operations/devops-guide.md`](../system/operations/devops-guide.md) | DevOps Guide | `KEEP` |
 | [`docs/system/operations/environment-setup.md`](../system/operations/environment-setup.md) | Environment Setup | `KEEP` |

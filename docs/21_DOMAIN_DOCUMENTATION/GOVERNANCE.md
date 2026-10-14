@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-10-14
 
 ## Purpose and scope
 
@@ -47,9 +47,9 @@ _No entity is owned exclusively by this domain._
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/approvals` | approvals:v | explicit | — | 1 |
-| GET | `/api/v1/approvals/lines` | approvals:v | generated | — | 1 |
-| GET | `/api/v1/approvals/lines/:id` | approvals:v | generated | — | 1 |
-| GET | `/api/v1/approvals/lines/export` | approvals:x | generated | — | 1 |
+| GET | `/api/v1/approvals/lines` | approvals:v | generated | — | 2 |
+| GET | `/api/v1/approvals/lines/:id` | approvals:v | generated | — | 2 |
+| GET | `/api/v1/approvals/lines/export` | approvals:x | generated | — | 2 |
 | GET | `/api/v1/audit-log` | audit:v | explicit | — | 5 |
 | GET | `/api/v1/compliance/obligations` | compliance:v | generated | — | 2 |
 | POST | `/api/v1/compliance/obligations` | compliance:c | generated | — | 2 |

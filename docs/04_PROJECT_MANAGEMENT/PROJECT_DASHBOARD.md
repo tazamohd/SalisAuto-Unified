@@ -7,13 +7,14 @@
        - project-control/FINDINGS.json
        - project-control/RELEASE_GATES.json
        - project-control/DEPENDENCIES.json
+       - project-control/tracker/SPRINTS.json
        - project-control/OWNERSHIP.json
        - project-control/STATUS.json
 -->
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-10-13
+**Status:** GENERATED · **Sources as of:** 2026-10-14
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -31,8 +32,8 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 407 of 435 | `STATUS.json` |
 | Tablet verified | 435 of 435 | `STATUS.json` |
-| API endpoints | 899 | the route files |
-| Test cases | 5125 | the spec files |
+| API endpoints | 897 | the route files |
+| Test cases | 5532 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
@@ -95,4 +96,30 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## Delivery waves
 
-_No wave plan recorded._
+| Wave | Name | Requires | Exit criterion |
+| --- | --- | --- | --- |
+| W0 | Reconnaissance | — | Registry, gap report, dependency graph, ownership and risk register exist and regenerate cleanly. |
+| W1 | Foundation | W0 | Primitives, server + schema + RLS, auth and authz, test harness — all stable and merged. |
+| W2 | Product | W1 | Every domain capability implemented against real endpoints. |
+| W3 | Hardening | W2 partial | Sweeps current with W2 — starts as soon as any capability is reviewable, not after the last one. |
+| W4 | Integration | W2, W3 | Full regression green; no regression carried forward. |
+| W5 | Certification | W4 | Every gate passes; certification report generated from the registry. |
+
+## Sprint plan
+
+| Sprint | Window | Focus | Groups | Tasks | Exit |
+| --- | --- | --- | --- | --- | --- |
+| S0 — Release evidence infrastructure | week 1 | Make the 10 uncheckable release gates decidable. Nothing else in the plan can claim progress against a gate with no artefact. | A, D | 4 | RELEASE_GATES.json shows 0 UNCHECKABLE after a full CI run; defect tracker exists; strict-ratchet baselines recorded. |
+| S1 — Backend fill I — finance and workshop-adjacent cluster | weeks 2-3 | First ~40 of the 115 BLK-013 capabilities. Backend is serial: B owns the shared registry/schema path; C prepares screens against contract schemas only; D writes tests as collections land. | B, C, D | 4 | Cluster capabilities DATA_BACKED; server suite green; no new registry flags. |
+| S2 — Backend fill II — fleet, insurance, loans, HR cluster | weeks 4-5 | Next ~40 capabilities: fleet, insurance, loans, HR. Greenfield schema slices; C continues screen preparation in parallel. | B, C, D | 4 | Cluster capabilities DATA_BACKED; RBAC lab green on new modules. |
+| S3 — Backend fill III — remaining capabilities and channel reads | weeks 6-7 | Final ~35 capabilities plus call-center, kiosk and portal reads. Closes BLK-013, the only open release blocker. | A, B, C, D | 4 | BLOCKERS.json open: 0 (PR-13 met); noBackend: 0 in STATUS.json. |
+| S4 — Frontend wiring sweep and state completion | weeks 8-9 | Wire the newly backed capabilities to live endpoints (the R-10 mock-to-API swap, with before/after behaviour diffs), complete loading/error/empty states, promote the 7 capabilities one rung below PRODUCTION_READY. | B, C, D | 5 | noBackend: 0 wired; loading 435/435, error 435/435, empty 435/435; no behaviour regressions found by D. |
+| S5 — Test and Arabic closeout | weeks 10-11 | Two parallel tracks: endpoint test coverage to full (PR-12) and Arabic certification to full (PR-10). | C, D | 2 | PR-12 and PR-10 both met with registry evidence. |
+| S6 — Lifecycles and business rules | week 12 | Declare the legal transitions of every money/stock lifecycle (PR-14) and bind them to the executable business rules. | B, C, D | 3 | PR-14 met: 29 of 29 lifecycles with declared transitions; integrity suite all-green. |
+| S7 — Hardening — performance, accessibility, security, strict gates | week 13 | Flip the ratchets to zero-gates and close performance, accessibility and security findings. | A, C, D | 3 | npm run gates green at --strict; no serious/critical axe findings; security suite green. |
+| S8 — Release operations — staging, drill, adapters | week 14 | Provision staging and run the backup/restore drill against real infrastructure. External dependencies are user-provisioned; the code ships complete at EXTERNAL_DEPENDENCY regardless. | A, B, C, D | 4 | Staging deployed; restore drill passed (RB-12); adapters finalised. |
+| S9 — Certification — production ready | week 15 | Close the last readiness criterion (PR-15 requirements baseline), run the final sweep, generate the certification report. | A, B, C, D | 5 | PRODUCTION READY: 15 of 15 readiness criteria; 22 certification categories >= 9.5; report generated. |
+| S10 — Store release and live integrations | weeks 16-17 | Ship the mobile apps to the stores and move integrations to live as the user provisions credentials. | A, B, C, D | 4 | Submissions lodged; integrations live or explicitly EXTERNAL_DEPENDENCY with the user's provisioning status recorded. |
+| S11 — Consolidation — completely done | weeks 18-19 | Repository disposition and the final convergence: every capability at the PRODUCTION_READY rung or an explicit external dependency. | A, B, C, D | 4 | COMPLETELY DONE: consolidation decided, parity confirmed, STATUS ladder converged, final evidence archived. |
+
+Task status: 3 done, 0 in progress, 43 pending of 46. The canonical state is `project-control/tracker/SPRINTS.json`; the sprint policy is [the sprint plan](SPRINT_PLAN.md). Session groups A–D own the work; their agent membership is in `project-control/OWNERSHIP.json`.

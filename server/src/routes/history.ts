@@ -4,8 +4,12 @@
  *  sod.ts`): the actor who performed a repair may not pass its QC, and the
  *  actor who raised an estimate may not approve it. But a *screen* could not
  *  flag that per row, because no endpoint returned the trail. WorkshopQC and
- *  EstimateDetail therefore showed a control they could not evidence. These two
- *  reads close that gap.
+ *  EstimateDetail therefore showed a control they could not evidence. These
+ *  reads close that gap — for every collection, not a hand-picked two: the
+ *  registry documents `GET /<path>/:id/history` for each one, and a route the
+ *  docs promise but the server does not register is exactly the kind of drift
+ *  this file existed to end (verified against the live route table,
+ *  `server/scripts/route-probe.ts`).
  *
  *  Three properties hold, and each is tested:
  *
@@ -29,7 +33,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission, redact } from '../security/permissions'
 import { activitiesOf, sodCounterpart, sodRuleFor, type AuditFact } from '../security/sod'
-import { collectionByKey } from '../registry'
+import { collectionByKey, COLLECTIONS } from '../registry'
 import { findOne } from '../query'
 import type { RouteDeps } from './collections'
 
@@ -174,6 +178,10 @@ function registerOne(
 }
 
 export function registerHistoryRoutes(app: FastifyInstance, deps: RouteDeps): void {
-  registerOne(app, deps, 'estimates', 'estimates')
-  registerOne(app, deps, 'jobs', 'jobcards')
+  /* Every registered collection gets the read: same handler shape (RLS-scoped
+   * findOne first, then the tenant-scoped audit trail, redacted per role), so
+   * broadening the list changes no semantics — only which collections have the
+   * route the registry already documents. `estimates` and `jobs` keep their
+   * entries so their module gates stay explicit and greppable. */
+  for (const def of COLLECTIONS) registerOne(app, deps, def.key, def.module)
 }

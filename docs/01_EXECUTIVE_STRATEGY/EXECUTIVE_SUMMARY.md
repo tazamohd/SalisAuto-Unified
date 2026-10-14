@@ -44,31 +44,31 @@ The live figures are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUME
 
 ## What is not done
 
-**About two thirds of the screens still read design fixtures rather than the API.** This is the headline, and the exact figure is in [the project dashboard](../04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md), which is generated. Those screens render correctly and are tested, and they have never exchanged a byte with the server under real latency, real errors or real permissions. Connecting them is the bulk of the remaining product work, and no release decision should be taken without it in view.
+**115 of the 435 capabilities render honest empty states because no backend collection exists for them yet.** Every screen reads real API plumbing or an explicitly named gap — none reads a design fixture — but a third of the product cannot yet persist its own data, and no release decision should be taken without that in view. The exact figure is in [the project dashboard](../04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md), which is generated.
 
 Three other gaps matter:
 
-- **Referential integrity is not in the database.** 103 of 164 relationships are naming-convention links with no constraint behind them. Orphaned references are possible and nothing cascades. This may be the right trade — deletes are soft, tenancy is enforced by policy — but it is not written down as a decision anywhere, and it should be.
-- **One lifecycle in eighteen declares its legal transitions.** Job cards have a transition table a single guard enforces. Invoices, purchase orders, requisitions, claims and the rest have a state enum and whatever the route handlers happen to check. For documents that move money, that is a financial-control gap.
-- **Only four screens are tablet-verified.** A tablet is the primary device on a workshop floor.
+- **Endpoint-to-test matching is not complete.** A small set of endpoints has no spec file naming its path — over-reported by indirect coverage, but still the number to drive to zero before claiming every endpoint is exercised.
+- **Release evidence is not produced yet.** Ten of the fourteen release gates are uncheckable — the server suite has never run in the certification environment, no backup/restore drill has been executed, and staging does not exist. The code is ahead of the proof.
+- **Referential integrity is not in the database.** Most relationships are naming-convention links with no constraint behind them. Orphaned references are possible and nothing cascades. This may be the right trade — deletes are soft, tenancy is enforced by policy — but the foreign-key position is being settled now: constraints, or an ADR recording why not.
 
-The full list, with evidence for each, is in [production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md): **8 of 15 criteria are met.**
+The full list, with evidence for each, is in [production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md) — **12 of 15 criteria are met**, and the number is generated, not maintained by hand.
 
 ## What this documentation set can and cannot tell you
 
 Every factual document here is generated from the implementation and diffed on every check, so it cannot drift from the code without breaking the build. That makes it reliable about *what the system does*.
 
-It cannot tell you whether the system does what the business asked for. There is no elicited requirements baseline in this workspace — the requirements catalogue is reverse-engineered from the implementation and says so on every row. Establishing that baseline is the largest structural gap in the documentation, and it needs a business analyst and a stakeholder rather than a generator.
+It cannot by itself tell you whether the system does what the business asked for — that answer lives in the [requirements baseline](../../project-control/REQUIREMENTS_BASELINE.json), twenty business needs each quoting the workspace document that states them, traced through objectives to capabilities in the [traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md). The needs are stated; the product owner's countersignature is still open, and the requirements catalogue remains reverse-engineered from the implementation, saying so on every row.
 
 Market sizing, pricing and financial projections are likewise absent rather than estimated. Anything of that kind is marked `RESEARCH_REQUIRED`; nothing in this set fabricates a figure to fill the space.
 
 ## What would have to be true to ship
 
-1. The fixture-backed screens connected to the API and exercised against it.
-2. The financial lifecycles — invoice, purchase order, requisition — with declared, guarded transitions.
+1. The 115 capabilities still showing honest empty states connected to real collections and exercised against them.
+2. Endpoint test coverage driven to every endpoint, and the server suite producing certification artefacts in CI.
 3. The foreign-key position settled: constraints added, or an ADR recording why not.
-4. Tablet layouts verified, because that is the device the workshop floor uses.
-5. A requirements baseline, so that "does it do what was asked" becomes an answerable question.
+4. Staging provisioned and a backup/restore drill executed, so the recovery claim has evidence.
+5. The requirements baseline countersigned by the product owner, so "does it do what was asked" carries a signature.
 
 ## Where to go next
 

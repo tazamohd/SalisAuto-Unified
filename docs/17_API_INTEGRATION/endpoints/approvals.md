@@ -10,14 +10,14 @@
 
 # API — approvals
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05 · 4 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-14 · 4 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/approvals` | approvals:v | token | — | — | 1 | `server/src/routes/approvals.ts` |
-| GET | `/api/v1/approvals/lines` | approvals:v | token | `approvalLines` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/approvals/lines/:id` | approvals:v | token | `approvalLines` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/approvals/lines/export` | approvals:x | token | `approvalLines` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/approvals/lines` | approvals:v | token | `approvalLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/approvals/lines/:id` | approvals:v | token | `approvalLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/approvals/lines/export` | approvals:x | token | `approvalLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 
