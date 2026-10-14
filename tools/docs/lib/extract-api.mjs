@@ -160,6 +160,7 @@ export function extractCollections() {
       codeColumn: str('codeColumn'),
       defaultSort: defaultSort ? { column: defaultSort[1], dir: defaultSort[2] } : null,
       writable: /writable:\s*true/.test(body),
+      bespoke: /bespoke:\s*true/.test(body),
       /* `deletable: false` keeps the two delete routes off a writable
        * collection (`registerOne` returns before registering them). */
       deletable: !/deletable:\s*false/.test(body),
@@ -231,6 +232,7 @@ export function extractApi(collections) {
   // 1 — generated collection routes.
   const shapes = genericRouteShapes()
   for (const collection of collections) {
+    if (collection.bespoke) continue
     for (const shape of shapes) {
       const isWrite = ['POST', 'PATCH', 'DELETE'].includes(shape.method)
       if (isWrite && !collection.writable) continue
@@ -279,7 +281,15 @@ export function extractApi(collections) {
         // endpoints and invited tests that pinned a route's absence.
         if (file.endsWith('history.ts')) {
           const registered = new Set([...source.matchAll(/registerOne\(\s*app\s*,\s*deps\s*,\s*'([^']+)'/g)].map((m) => m[1]))
-          for (const collection of collections.filter((c) => registered.has(c.key))) {
+          const registersAll = /for\s*\(\s*const\s+def\s+of\s+COLLECTIONS\s*\)\s*registerOne\(\s*app\s*,\s*deps\s*,\s*def\.key\s*,\s*def\.module\s*\)/.test(source)
+          const historyCollections = registersAll ? collections : collections.filter((c) => registered.has(c.key))
+          if (!historyCollections.length && /\/:id\/history/.test(source)) {
+            throw new Error(
+              'extract-api: routes/history.ts serves a history route but no registered collection key matched the registry. ' +
+                'Fix the history expansion before regenerating, or the documentation will omit endpoints that exist.',
+            )
+          }
+          for (const collection of historyCollections) {
             endpoints.push(
               explicitEndpoint(h, `/${collection.path}/:id/history`, file, collection.module, collections, constants, publicSurface),
             )

@@ -85,3 +85,7 @@ export * from './staff'
 /* ── end pack U ── */
 export * from './push'
 export * from './ai'
+
+/* ── RBAC matrix (admin) ── */
+export * from './rbac-matrix'
+/* ── end RBAC matrix ── */

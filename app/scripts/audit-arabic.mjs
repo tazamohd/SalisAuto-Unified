@@ -27,8 +27,10 @@
 //     defined once in `scripts/lib/arabic-exempt.mjs` for this audit and
 //     `check-i18n` alike.
 //
-// REFERENCE_ONLY routes (the screen index and the component gallery, which
-// list component identifiers) are measured but never fail the run.
+// Every registry route gates the run, reference galleries included: their
+// identifiers render inside `translate="no"` or <code>, their demo rows
+// through the same dictionaries as product copy (Sprint 3, PR-10), so a
+// gallery showing English fails like any other route.
 //
 //   npm run build && npx vite preview --port 4173 &
 //   node scripts/audit-arabic.mjs            # report; exit 1 on any product gap
@@ -202,21 +204,20 @@ await Promise.all(
 await browser.close()
 results.sort((a, b) => a.route.localeCompare(b.route))
 
-const gated = (r) => r.category !== 'REFERENCE_ONLY'
-const failing = results.filter((r) => gated(r) && (r.misses.length || r.leaks.length || r.error))
+const failing = results.filter((r) => r.misses.length || r.leaks.length || r.error)
 const uniq = (rows, pick) => new Set(rows.flatMap(pick)).size
 
 const out = flag('--json')
 if (out) fs.writeFileSync(out, JSON.stringify(results, null, 1))
 
 console.log(`Arabic runtime audit — ${MOBILE ? '390px' : '1280px'}, role ${ROLE}\n`)
-console.log(`  routes rendered      : ${results.length} (${results.filter(gated).length} product)`)
-console.log(`  product routes clean : ${results.filter(gated).length - failing.length}`)
-console.log(`  untranslated t() keys: ${uniq(results.filter(gated), (r) => r.misses)} unique`)
-console.log(`  English in the DOM   : ${uniq(results.filter(gated), (r) => r.leaks.map((l) => l.kind + ':' + l.text))} unique`)
+console.log(`  routes rendered      : ${results.length}`)
+console.log(`  routes clean         : ${results.length - failing.length}`)
+console.log(`  untranslated t() keys: ${uniq(results, (r) => r.misses)} unique`)
+console.log(`  English in the DOM   : ${uniq(results, (r) => r.leaks.map((l) => l.kind + ':' + l.text))} unique`)
 
 if (!failing.length) {
-  console.log('\n  OK — every product route renders fully in Arabic.')
+  console.log('\n  OK — every route renders fully in Arabic.')
   process.exit(0)
 }
 if (!args.includes('--quiet')) {
@@ -227,5 +228,5 @@ if (!args.includes('--quiet')) {
     for (const l of r.leaks) console.log(`      ${l.kind.padEnd(10)} ${JSON.stringify(l.text)}`)
   }
 }
-console.log(`\n  ${failing.length} product route(s) still show English in Arabic mode.`)
+console.log(`\n  ${failing.length} route(s) still show English in Arabic mode.`)
 process.exit(1)

@@ -10,10 +10,18 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05 · 38 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-08 · 49 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/admin/rbac-matrix` | — | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
+| POST | `/api/v1/admin/rbac-matrix` | — | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
+| GET | `/api/v1/admin/rbac-matrix/:id/history` | admin:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/admin/rbac-matrix/:module` | — | token | — | — | — | `server/src/routes/rbac-matrix.ts` |
+| DELETE | `/api/v1/admin/rbac-matrix/:module/:role` | — | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
+| GET | `/api/v1/admin/rbac-matrix/:module/:role` | — | token | — | — | — | `server/src/routes/rbac-matrix.ts` |
+| PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | — | token | — | — | 1 | `server/src/routes/rbac-matrix.ts` |
+| POST | `/api/v1/admin/rbac-matrix/bulk` | — | token | — | — | — | `server/src/routes/rbac-matrix.ts` |
 | GET | `/api/v1/admin/staff` | admin:v | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/admin/staff` | admin:c | token | — | — | 4 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/data-import/:entity` | admin:c | token | — | — | 1 | `server/src/routes/data-import.ts` |
@@ -22,6 +30,7 @@
 | DELETE | `/api/v1/document-templates/:id` | admin:d | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/document-templates/:id` | admin:v | token | `documentTemplates` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/document-templates/:id` | admin:e | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/document-templates/:id/history` | admin:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/document-templates/bulk-delete` | admin:d | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/document-templates/bulk-update` | admin:e | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/document-templates/export` | admin:x | token | `documentTemplates` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -32,6 +41,7 @@
 | GET | `/api/v1/documents/:id` | admin:v | token | `documents` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/documents/:id` | admin:e | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/documents/:id/file` | admin:v | token | — | — | 1 | `server/src/routes/documents.ts` |
+| GET | `/api/v1/documents/:id/history` | admin:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/documents/bulk-delete` | admin:d | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/documents/bulk-update` | admin:e | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/documents/export` | admin:x | token | `documents` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -42,6 +52,7 @@
 | DELETE | `/api/v1/franchise/units/:id` | admin:d | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/franchise/units/:id` | admin:v | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/franchise/units/:id` | admin:e | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/franchise/units/:id/history` | admin:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/franchise/units/bulk-delete` | admin:d | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/franchise/units/bulk-update` | admin:e | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/franchise/units/export` | admin:x | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -60,5 +71,6 @@
 | documentTemplates | `/document-templates` | `name`, `body` | `name`, `kind`, `locale`, `status`, `createdAt`, `updatedAt` | `kind`, `locale`, `status` | name asc | yes |
 | documents | `/documents` | `title`, `fileName` | `title`, `category`, `sizeBytes`, `createdAt` | `category`, `entityType`, `entityId`, `mimeType` | createdAt desc | yes |
 | franchiseUnits | `/franchise/units` | `code`, `franchiseeName` | `code`, `franchiseeName`, `agreementStart`, `agreementEnd`, `status`, `createdAt` | `status` | code asc | yes |
+| rbacMatrix | `/admin/rbac-matrix` | `module`, `role` | `module`, `role`, `actions` | `module`, `role` | module asc | yes |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

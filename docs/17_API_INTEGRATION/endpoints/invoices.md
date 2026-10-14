@@ -10,7 +10,7 @@
 
 # API — invoices
 
-**Status:** GENERATED · **Sources as of:** 2026-10-14 · 29 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-08 · 31 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,7 @@
 | POST | `/api/v1/estimates/:id/invoice` | invoices:c | token | — | yes | 8 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoice-lines` | invoices:v | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id` | invoices:v | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoices` | invoices:v | token | `invoices` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/invoices` | invoices:c | token | — | yes | 29 | `server/src/routes/invoices.ts` |
@@ -35,6 +36,7 @@
 | POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | token | — | yes | 5 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | token | — | yes | 3 | `server/src/routes/debit-notes.ts` |
+| GET | `/api/v1/invoices/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/invoices/:id/issue` | invoices:e | token | — | — | 21 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | token | — | — | 5 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/export` | invoices:x | token | `invoices` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

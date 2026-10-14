@@ -24,13 +24,23 @@ export { GRANT_ACTIONS, describeAction, granted, isGrantAction } from './actions
 export type { GrantAction } from './actions'
 export { approvalDecision, canApprove, ceilingHalalas } from './approvals'
 
-/** Throws unless `principal` holds `action` on `module`. */
+/** Throws unless `principal` holds `action` on `module`.
+ *
+ *  Authorizes against the principal's **effective** matrix: static `PERMS`
+ *  with this tenant's own `rbac_matrix` cells overlaid, resolved once per
+ *  request by the authentication hook and carried on the principal. Every one
+ *  of the ~330 call sites therefore became DB-backed without changing a
+ *  single signature — which is the point. An async guard would have had to be
+ *  threaded through 92 files, and the sites it was missed in would have gone
+ *  on enforcing the static table while looking migrated.
+ *
+ *  A principal with no resolved matrix falls back to static `PERMS`. */
 export function requirePermission(
   principal: Principal,
   module: ModuleId | string,
   action: GrantAction,
 ): void {
-  if (!granted(module, action, principal.role)) {
+  if (!granted(module, action, principal.role, principal.permissionMatrix)) {
     throw forbidden(`The ${principal.role} role may not ${describeAction(action)} ${module}.`)
   }
 }
@@ -40,7 +50,37 @@ export function hasPermission(
   module: ModuleId | string,
   action: GrantAction,
 ): boolean {
-  return granted(module, action, principal.role)
+  return granted(module, action, principal.role, principal.permissionMatrix)
+}
+
+/** Throws unless `principal` holds `action` on `module` in the **static**
+ *  `PERMS` table, ignoring this tenant's `rbac_matrix` overrides.
+ *
+ *  Used by exactly one caller — the matrix editor itself
+ *  (`routes/rbac-matrix.ts`) — and deliberately so. Two reasons, both about
+ *  the editor being the thing that controls its own lock:
+ *
+ *  1. **Lockout.** If the editor were gated by the matrix it edits, saving
+ *     `admin: ''` for `owner` would be irreversible: no role would hold `e` on
+ *     `admin` any more, so no one could ever undo it. Not a hypothetical — it
+ *     is one checkbox on the RolesPermissions screen. Static authority means
+ *     `owner`/`superadmin` can always get back in.
+ *  2. **Escalation.** Otherwise one write that grants `admin: vcedax` to a
+ *     lesser role hands that role permanent control of every other grant in
+ *     the tenant. Keeping the gate static bounds matrix authority to the roles
+ *     that shipped with it.
+ *
+ *  So matrix rows govern all other authorization, and `PERMS` alone governs
+ *  who may write matrix rows. `tests/rbac-matrix-enforcement.test.ts` pins
+ *  both halves, including that an override cannot widen access to the editor. */
+export function requireStaticPermission(
+  principal: Principal,
+  module: ModuleId | string,
+  action: GrantAction,
+): void {
+  if (!granted(module, action, principal.role)) {
+    throw forbidden(`The ${principal.role} role may not ${describeAction(action)} ${module}.`)
+  }
 }
 
 /** Throws unless `principal` may approve `amountHalalas` on `module`.
@@ -54,7 +94,7 @@ export function requireApproval(
   amountHalalas?: number,
   module: ModuleId | string = 'approvals',
 ): void {
-  const decision = approvalDecision(principal.role, amountHalalas, module)
+  const decision = approvalDecision(principal.role, amountHalalas, module, principal.permissionMatrix)
   if (decision.allowed) return
   if (decision.reason === 'authority') {
     throw forbidden(decision.message ?? `The ${principal.role} role may not approve ${module}.`)
@@ -67,7 +107,7 @@ export function mayApprove(
   amountHalalas?: number,
   module: ModuleId | string = 'approvals',
 ): boolean {
-  return canApprove(principal.role, amountHalalas, module)
+  return canApprove(principal.role, amountHalalas, module, principal.permissionMatrix)
 }
 
 /** Segregation of duties: the person who raised something may not approve it.

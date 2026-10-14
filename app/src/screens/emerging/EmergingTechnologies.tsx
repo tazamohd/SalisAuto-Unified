@@ -1,34 +1,76 @@
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
-import { GapCard } from '@/components/ui/GapCard'
+import { MobilePageHeader, MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { DataTable, type Column } from '@/components/ui/DataTable'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useCollection } from '@/data/useCollection'
+import type { EmergingTechnologyRow } from '@/data/repository'
 
 /** Emerging Tech.
  *
- *  Rendered invented rows and figures from local constants until BLK-004
- *  bucket C (2026-09), and stays an honest gap state (`GapCard`) on purpose.
+ *  Reads the `emergingTechnologies` register through the repository seam, so
+ *  the rows on screen are the API's, never fixtures. An empty register renders
+ *  the honest empty state, not invented modules. The register is read-only
+ *  through the generic router (like `branches` before 0053): rows are curated
+ *  by a future administration flow, never through this screen.
  *
- *  BLK-013 wave 2, pack AH considered reclassifying it as content-only, the
- *  way the auth and public surfaces are, and did not: the design
- *  (`project/spec-shots/*-Emerging-Technologies.png`) is not roadmap copy but
- *  an operational console — twelve "modules" (blockchain history, drone
- *  inspection, quantum pricing, …) each marked ACTIVE with a record count and
- *  "fully integrated … ready for deployment". None of those subsystems exists
- *  in this product, so rendering the list as static content would present
- *  unbuilt capabilities as features, and there is no record for any figure to
- *  be read from. Wire it to `emergingTechnologies` if the API ever serves
- *  one. */
+ *  Replaces the BLK-004 bucket-C gap state: the collection it names now
+ *  exists (`server/drizzle/0078`, `emerging_technologies`). */
 export function EmergingTechnologies() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const gap = <GapCard icon="Cpu" collection="emergingTechnologies" />
+  const technologies = useCollection('emergingTechnologies')
+  const rows = technologies.data ?? []
+
+  const columns: Column<EmergingTechnologyRow>[] = [
+    { header: 'Name', cell: (r) => r.name },
+    { header: 'Category', cell: (r) => r.category ?? '' },
+    { header: 'Status', cell: (r) => r.status ?? 'concept' },
+    { header: 'Records', cell: (r) => String(r.recordCount ?? 0) },
+  ]
+
+  let body
+  if (technologies.isLoading) {
+    body = <Loading label={t('Loading technologies…')} />
+  } else if (technologies.isError) {
+    body = (
+      <ErrorState
+        title={t('Could not load technologies')}
+        description={technologies.error?.message ?? ''}
+        onRetry={() => void technologies.refetch()}
+      />
+    )
+  } else {
+    body = (
+      <DataTable
+        caption="Technologies"
+        columns={columns}
+        rows={[...rows]}
+        rowKey={(r, i) => r._id ?? String(i)}
+        empty={
+          <EmptyState
+            icon="Cpu"
+            title={t('No technologies tracked yet')}
+            description={t('Technologies appear here once they are registered.')}
+          />
+        }
+        mobileCard={(r) => (
+          <>
+            <MobileCardHeader title={r.name} trailing={<span className="text-xs text-muted">{t(r.status ?? 'concept')}</span>} />
+            <MobileCardRow label={t('Category')} value={r.category ?? ''} />
+            <MobileCardRow label={t('Records')} value={String(r.recordCount ?? 0)} />
+          </>
+        )}
+      />
+    )
+  }
 
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         <MobilePageHeader icon="Cpu" title={t('Emerging Tech')} subtitle={t('Technology Overview')} />
-        {gap}
+        {body}
       </div>
     )
   }
@@ -36,7 +78,7 @@ export function EmergingTechnologies() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Cpu" title={t('Emerging Tech')} subtitle={t('Technology Overview')} />
-      {gap}
+      {body}
     </div>
   )
 }

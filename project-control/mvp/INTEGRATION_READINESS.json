@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-10-06",
+  "summary": "Internal API integration is broad but external provider production readiness is not certified.",
+  "internal": {
+    "dataBackedScreens": 306,
+    "mockOnly": 0,
+    "noBackend": 0,
+    "backupRestoreGate": "PASS"
+  },
+  "externalProviders": [
+    { "name": "Payment gateway", "status": "UNVERIFIED_FOR_PRODUCTION" },
+    { "name": "ZATCA", "status": "LEGAL_AND_PRODUCTION_REVIEW_REQUIRED" },
+    { "name": "Insurance providers", "status": "NO_LIVE_PROVIDER_EVIDENCE" },
+    { "name": "Najm", "status": "NO_LIVE_PROVIDER_EVIDENCE" },
+    { "name": "Taqdeer", "status": "NO_LIVE_PROVIDER_EVIDENCE" },
+    { "name": "Moroor/Absher", "status": "NO_LIVE_PROVIDER_EVIDENCE" },
+    { "name": "Elm Ertah", "status": "NO_LIVE_PROVIDER_EVIDENCE" },
+    { "name": "Mojaz", "status": "NO_LIVE_PROVIDER_EVIDENCE" },
+    { "name": "Sentry/metrics/alerts/RUM/synthetic monitoring", "status": "ABSENT_OR_UNVERIFIED" }
+  ],
+  "releaseDecision": "Do not certify external-provider production readiness from repository evidence alone."
+}

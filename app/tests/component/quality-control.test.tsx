@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { RepositoryError } from '@/data/repository'
+import { RepositoryError, repository } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Quality Control (F-045, MVP-15). The four tiles used to be fixed at 0, 0%,
@@ -64,8 +64,10 @@ const EMPTY = {
   recent: [],
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   live.api = null
+  const { rows } = await repository.qualityControl.list({ pageSize: 1000 })
+  for (const row of rows) await repository.qualityControl.delete(row._id!)
 })
 
 describe('QualityControl', () => {
@@ -121,5 +123,30 @@ describe('QualityControl', () => {
     live.api = { qcSummary: async () => Promise.reject(new RepositoryError('internal', 'Trail unavailable')) }
     renderWithProviders(<QualityControl />, { role: 'qc' })
     expect(await screen.findByText('Trail unavailable')).toBeInTheDocument()
+  })
+
+  it('routed live screen keeps the summary and reads the quality register', async () => {
+    live.api = { qcSummary: async () => SUMMARY }
+    await repository.qualityControl.create({
+      jobCardId: '01JQC000000000000000000004',
+      status: 'passed',
+      passed: true,
+      notes: 'Register-backed inspection',
+    })
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'qc' })
+
+    expect(await screen.findByText('17')).toBeInTheDocument()
+    expect(screen.getByText('Inspection Register')).toBeInTheDocument()
+    expect(await screen.findByText('Register-backed inspection')).toBeInTheDocument()
+  })
+
+  it('routed live screen surfaces summary errors alongside the register', async () => {
+    live.api = { qcSummary: async () => { throw new RepositoryError('internal', 'Summary unavailable') } }
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'qc' })
+
+    expect(await screen.findByText('Summary unavailable')).toBeInTheDocument()
+    expect(screen.getByText('Inspection Register')).toBeInTheDocument()
   })
 })

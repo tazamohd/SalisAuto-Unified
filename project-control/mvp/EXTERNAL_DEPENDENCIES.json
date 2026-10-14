@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-10-05",
+  "note": "Items that cannot be completed by code alone. Per the brief's rule 20, work around them was taken as far as it goes and they are classified EXTERNAL_DEPENDENCY rather than scored as passing or failing. EXT-003 through EXT-006 are recorded from repository evidence only: this session did not audit the provider implementations, and no claim is made here about their code completeness. Nothing in this file asserts an integration is live.",
+  "dependencies": [
+    {
+      "id": "EXT-001",
+      "title": "No git remote configured, so currency with tazamohd/SalisAuto-Unified is unverifiable",
+      "blocks": "Phase 0 step 1 ('fetch latest main'), every claim about CI, the PR history the brief refers to, and the BLK-M02 integration decision",
+      "evidence": "git config --get-regexp '^remote\\.' returns nothing and exits 1. git fetch --all succeeds while doing nothing. refs/remotes/origin/* are stale local copies; origin/main reads d1eec11c3.",
+      "requiredAction": "Re-add the origin remote and fetch.",
+      "owner": "human",
+      "status": "OPEN",
+      "workDoneAround": "The baseline was established against the working tree as found, which is also what the brief asks for. All evidence is scoped to this tree and makes no claim about origin."
+    },
+    {
+      "id": "EXT-002",
+      "title": "PostgreSQL client binaries absent on this host, so the backup/restore drill cannot run locally",
+      "blocks": "8 server tests (backup-restore-drill 7, deploy-migrate 1) and the brief's Phase 8 restore drill",
+      "evidence": "Error: pg_dump: spawn pg_dump ENOENT. PostgreSQL runs in Docker (salis-postgres, localhost:5433); the client is not on PATH.",
+      "requiredAction": "Install postgresql-client-16 on the host and set PG_BIN, or run the drill inside the container.",
+      "owner": "human",
+      "status": "OPEN",
+      "notADefect": true,
+      "workDoneAround": "Confirmed the code is not at fault: the drill resolves binaries through PG_BIN and already handles the Windows .exe name (scripts/backup-restore-drill.ts:75-98), and CI has a drill job that sets PG_BIN=/usr/lib/postgresql/16/bin and installs postgresql-client-16 when absent (.github/workflows/ci.yml:800,820). These 8 tests are exercised there. They are not scored as passing here."
+    },
+    {
+      "id": "EXT-003",
+      "title": "ZATCA e-invoicing: live compliance and production CSID require real credentials",
+      "blocks": "Phase 5 ZATCA live validation; MVP certification of CAP-BILLING",
+      "evidence": "Recorded from the brief and from the presence of server/scripts/zatca-mock.ts, zatca-drain.ts and zatca-sandbox.ts. The implementation itself was NOT audited in this session.",
+      "requiredAction": "ZATCA onboarding credentials, then a live compliance and clearance run.",
+      "owner": "human",
+      "status": "NOT_ASSESSED",
+      "workDoneAround": "None. Deferred behind BLK-M01, since clearance evidence is end-to-end evidence."
+    },
+    {
+      "id": "EXT-004",
+      "title": "Moyasar payments: live checkout, webhook and refund require real merchant credentials",
+      "blocks": "Phase 5 payment live validation; MVP certification of CAP-BILLING",
+      "evidence": "Recorded from the brief. The gateway abstraction was NOT audited in this session.",
+      "requiredAction": "Moyasar merchant account and keys, then a live transaction plus webhook replay.",
+      "owner": "human",
+      "status": "NOT_ASSESSED",
+      "workDoneAround": "None."
+    },
+    {
+      "id": "EXT-005",
+      "title": "Unifonic SMS/OTP: live send and delivery webhook require real credentials",
+      "blocks": "Phase 5 OTP live validation; MVP certification of CAP-IDENTITY",
+      "evidence": "Recorded from the brief. The transport abstraction was NOT audited in this session.",
+      "requiredAction": "Unifonic account and sender credentials, then a live Arabic and English send.",
+      "owner": "human",
+      "status": "NOT_ASSESSED",
+      "workDoneAround": "None."
+    },
+    {
+      "id": "EXT-006",
+      "title": "Wathq business verification: provider does not exist yet and needs a real account",
+      "blocks": "Phase 3 OrganizationVerification reaching VERIFIED from a real source; Phase 5 Wathq register",
+      "evidence": "The brief specifies a new BusinessVerificationProvider interface. No equivalent was searched for or found in this session.",
+      "requiredAction": "Wathq API access, after the provider interface is built with unconfigured/mock/live states matching the repository's existing provider pattern.",
+      "owner": "human (account), engineering (interface)",
+      "status": "NOT_STARTED",
+      "workDoneAround": "None. The interface is buildable without credentials and is listed as pending in EXECUTION_STATUS.md."
+    }
+  ]
+}

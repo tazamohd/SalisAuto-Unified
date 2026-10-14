@@ -580,15 +580,15 @@ export function UIModalsData() {
             <Icon name="X" size={16} className="cursor-pointer text-muted" />
           </div>
           <div className="flex flex-col gap-3 p-5">
-            {[
-              ['Make', 'Toyota'], ['Model', 'Camry'], ['Year', '2024'],
-              ['License Plate', 'ABC 1234'], ['VIN', '1HGCG5655WA044216'], ['Color', 'Silver'],
-            ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between">
-                <span className="text-xs text-muted">{t(label)}</span>
-                <span className="text-sm font-medium text-heading">{value}</span>
-              </div>
-            ))}
+              {[
+                ['Make', 'Toyota'], ['Model', 'Camry'], ['Year', '2024'],
+                ['License Plate', 'ABC 1234'], ['VIN', '1HGCG5655WA044216'], ['Color', 'Silver'],
+              ].map(([label, value]) => (
+                <div key={label} className="flex items-center justify-between">
+                  <span className="text-xs text-muted">{t(label)}</span>
+                  <span className="text-sm font-medium text-heading">{t(value)}</span>
+                </div>
+              ))}
           </div>
         </Card>
       </Section>

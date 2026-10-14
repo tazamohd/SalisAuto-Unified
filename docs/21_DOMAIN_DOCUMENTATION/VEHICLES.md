@@ -12,11 +12,11 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-14
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-10-08
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 17 screens, 16 API endpoints and 1 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 17 screens, 18 API endpoints and 1 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -64,12 +64,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | 2 |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | 5 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | 4 |
+| GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | generated | — | 2 |
 | POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | 3 |
 | GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 5 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 1 |
 | GET | `/api/v1/vin/decodes` | vehicles:v | generated | — | 1 |
 | GET | `/api/v1/vin/decodes/:id` | vehicles:v | generated | — | 1 |
+| GET | `/api/v1/vin/decodes/:id/history` | vehicles:v | explicit | — | **0** |
 | POST | `/api/v1/vin/decodes/:id/save-to-vehicle` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vin/decodes/export` | vehicles:x | generated | — | 1 |
 | GET | `/api/v1/vin/decodes/summary` | vehicles:v | explicit | — | 1 |
@@ -124,6 +126,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 17 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 18 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 3 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
@@ -134,7 +137,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/vehicle-health.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/vin.ts` |
+| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/vehicle-health.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

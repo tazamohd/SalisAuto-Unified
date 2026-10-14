@@ -11,7 +11,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 // ---------------------------------------------------------------------------
 
 /** Page header matching the design system's gradient-icon + heading pattern. */
-function PageHeader({ icon, title, subtitle }: { icon: string; title: string; subtitle: string }) {
+function PageHeader({ icon, title, subtitle }: { icon: string; title: string; subtitle: React.ReactNode }) {
   const { t } = usePreferences()
   return (
     <div className="flex items-center gap-3">
@@ -23,7 +23,7 @@ function PageHeader({ icon, title, subtitle }: { icon: string; title: string; su
       </div>
       <div>
         <h1 className="font-display text-[30px] font-black text-heading">{t(title)}</h1>
-        <p className="mt-0.5 text-[13px] text-muted">{t(subtitle)}</p>
+        <p className="mt-0.5 text-[13px] text-muted">{typeof subtitle === 'string' ? t(subtitle) : subtitle}</p>
       </div>
     </div>
   )

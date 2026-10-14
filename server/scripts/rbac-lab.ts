@@ -117,6 +117,18 @@ export interface LabReport {
 function collectionSurfaces(): Surface[] {
   const surfaces: Surface[] = []
   for (const c of COLLECTIONS) {
+    /* `bespoke: true` means a dedicated router owns this path end-to-end and
+     * the generic router never registers for it (`registerCollectionRoutes`
+     * skips it so the two cannot collide on the same URL). None of the uniform
+     * URLs below exist for such a collection, so probing them measures
+     * Fastify's router, not the gate: `PATCH /admin/rbac-matrix/:id` 404s for
+     * every role before any handler runs, and `GET /admin/rbac-matrix/export`
+     * lands on `/:module` with module `export` and 400s after the `v` gate has
+     * already passed — both of which this lab scores as "allowed", so a
+     * correctly-gated bespoke collection looked like 25 holes. Same reasoning
+     * as `deletable: false` below. The real routes are probed explicitly in
+     * `GENERATED_BESPOKE_SURFACES`, which is where a bespoke path belongs. */
+    if (c.bespoke) continue
     surfaces.push({
       module: c.module,
       action: 'v',
@@ -462,6 +474,27 @@ const GENERATED_BESPOKE_SURFACES: readonly Surface[] = [
   s('vehicles', 'e', 'POST', `/vehicle-storage/items/${ABSENT_ID}/release`, {}), // workshop-ops/vehicle-storage.ts:146
   s('jobcards', 'c', 'POST', `/appointments/${ABSENT_ID}/job-card`, {}), // workshop.ts:210
   s('invoices', 'e', 'POST', `/zatca/invoices/${ABSENT_ID}/cancel`, {}), // zatca.ts:526
+  /* ── the RBAC matrix editor (bespoke; skipped by `collectionSurfaces`) ──
+   *
+   *  Gated on `admin` through **static** `PERMS` (`requireStaticPermission`),
+   *  not through the tenant's own matrix — so this lab's oracle, `granted()`
+   *  over `@salis/contract`, is exactly the right expectation here and stays
+   *  right even for an org that has edited its matrix. That is the property
+   *  worth probing: the one surface that must not be reachable by way of a
+   *  row it itself writes.
+   *
+   *  The cell addressed in the path (`superadmin/test`) is a valid
+   *  module/role pair that nothing seeds, so a granted role answers 404 (or
+   *  400 on the empty write bodies) after the gate has passed, and nothing is
+   *  mutated — the same discipline as `ABSENT_ID` above, which cannot be used
+   *  here because these routes key on `(module, role)` rather than an id. */
+  s('admin', 'v', 'GET', '/admin/rbac-matrix'), // rbac-matrix.ts:63
+  s('admin', 'v', 'GET', '/admin/rbac-matrix/superadmin'), // rbac-matrix.ts:71
+  s('admin', 'v', 'GET', '/admin/rbac-matrix/superadmin/test'), // rbac-matrix.ts:82
+  s('admin', 'c', 'POST', '/admin/rbac-matrix', {}), // rbac-matrix.ts:94
+  s('admin', 'e', 'PATCH', '/admin/rbac-matrix/superadmin/test', {}), // rbac-matrix.ts:139
+  s('admin', 'd', 'DELETE', '/admin/rbac-matrix/superadmin/test'), // rbac-matrix.ts:179
+  s('admin', 'e', 'POST', '/admin/rbac-matrix/bulk', {}), // rbac-matrix.ts:215
 ]
 
 export function allSurfaces(): Surface[] {
@@ -885,10 +918,10 @@ export function formatReport(report: LabReport): string {
    * gates through the same `granted()` call, so they agree unless a route has
    * its own bug — in which case the row shows ✗ and the detail list below names
    * the offending surface. */
-  const rowKeys = [...new Set(report.surfaces.map((s) => `${s.module} ${s.action}`))].sort()
+  const rowKeys = [...new Set(report.surfaces.map((s) => `${s.module} ${s.action}`))].sort()
   const cellsByKey = new Map<string, CellResult[]>()
   for (const c of report.cells) {
-    const key = `${c.surface.module} ${c.surface.action}`
+    const key = `${c.surface.module} ${c.surface.action}`
     const list = cellsByKey.get(key) ?? []
     list.push(c)
     cellsByKey.set(key, list)
@@ -901,7 +934,7 @@ export function formatReport(report: LabReport): string {
   out.push('─'.repeat(header.length))
 
   for (const key of rowKeys) {
-    const [module, action] = key.split(' ')
+    const [module, action] = key.split(' ')
     const row = cellsByKey.get(key) ?? []
     const label = `${module} : ${action}`
     const cellsForRole = ROLE_IDS.map((role) => {

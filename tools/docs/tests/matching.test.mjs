@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { apiPathsMatch, normalizeApiPath, touchesIn } from '../lib/extract-tests.mjs'
-import { guardsIn, publicAuthSurface, statesGuard } from '../lib/extract-api.mjs'
+import { extractApi, extractCollections, guardsIn, publicAuthSurface, statesGuard } from '../lib/extract-api.mjs'
 
 // ── normalizeApiPath ────────────────────────────────────────────────────────
 
@@ -121,6 +121,16 @@ test('an endpoint with no stated guard is still reported unguarded', () => {
   const g = guardsIn('const rows = await tx.select().from(table)')
   assert.deepEqual(g.guards, [])
   assert.ok(!statesGuard({ permissionModule: null, guards: g.guards }))
+})
+
+test('bespoke collections do not receive generic CRUD endpoints', () => {
+  const collections = extractCollections()
+  const matrix = collections.find((collection) => collection.key === 'rbacMatrix')
+  assert.equal(matrix?.bespoke, true)
+
+  const endpoints = extractApi(collections)
+  assert.ok(endpoints.some((endpoint) => endpoint.kind === 'GENERATED' && endpoint.path === '/api/v1/customers'))
+  assert.ok(!endpoints.some((endpoint) => endpoint.kind === 'GENERATED' && endpoint.path.startsWith('/api/v1/admin/rbac-matrix')))
 })
 
 // ── publicAuthSurface ───────────────────────────────────────────────────────

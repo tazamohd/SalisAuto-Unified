@@ -95,6 +95,22 @@ export function FlowSpec() {
 // ---------------------------------------------------------------------------
 // 27. Index (Documentation)
 // ---------------------------------------------------------------------------
+const GROUP_TITLES: Record<string, string> = {
+  aianalytics: 'AI Analytics',
+  aiassistant: 'AI Assistant',
+  bidashboard: 'BI Dashboard',
+  crmcalendar: 'CRM Calendar',
+  crmtasks: 'CRM Tasks',
+  error404: 'Error 404',
+  hrpayroll: 'HR Payroll',
+  obddiagnostics: 'OBD Diagnostics',
+  oemintegrations: 'OEM Integrations',
+  otpverification: 'OTP Verification',
+  rbacspec: 'RBAC Spec',
+  smscampaigns: 'SMS Campaigns',
+  ssologin: 'SSO Login',
+}
+
 /** The group label ScreenIndex derives for a screen: its family by name, or
  *  its route prefix capitalised. Exported because the label reaches `t()` by
  *  variable — `ar-supplement.ts` holds its Arabic — and the supplement's
@@ -108,7 +124,7 @@ export function deriveGroupLabel(route: string, name: string): string {
     : name.startsWith('PublicPortal.') ? 'Public Portal'
     : name.startsWith('ProcurementPortal.') ? 'Procurement'
     : prefix === 'ui' ? 'UI Patterns'
-    : prefix.charAt(0).toUpperCase() + prefix.slice(1).replace(/-/g, ' ')
+    : GROUP_TITLES[prefix] ?? prefix.charAt(0).toUpperCase() + prefix.slice(1).replace(/-/g, ' ')
 }
 
 export function ScreenIndex() {
@@ -138,7 +154,11 @@ export function ScreenIndex() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Screen Index')}>
-      <PageHeader icon="BookOpen" title="Screen Index" subtitle={`${SCREENS.length} screens across ${Object.keys(groups).length} modules`} />
+      <PageHeader
+        icon="BookOpen"
+        title={t('Screen Index')}
+        subtitle={`${SCREENS.length} ${t('screens across')} ${Object.keys(groups).length} ${t('modules')}`}
+      />
       <Card className="p-4">
         <Input
           placeholder={t('Search screens...')}
@@ -163,8 +183,8 @@ export function ScreenIndex() {
                 >
                   <Icon name={s.hasMobile ? 'Smartphone' : 'Monitor'} size={14} className="flex-shrink-0 text-muted" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-heading">{s.name}</p>
-                    <p className="truncate text-xs text-muted">{s.purpose ?? s.route}</p>
+                    <p translate="no" className="truncate text-sm font-medium text-heading">{s.name}</p>
+                    <p translate="no" className="truncate text-xs text-muted">{s.purpose ?? s.route}</p>
                   </div>
                   <Icon name="ChevronRight" size={12} className="flex-shrink-0 text-muted" />
                 </a>
@@ -181,7 +201,7 @@ export function ScreenIndex() {
 // 28. RBACSpec (Documentation)
 // ---------------------------------------------------------------------------
 export function RBACSpec() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const modules = Object.keys(PERMS)
 
@@ -199,10 +219,14 @@ export function RBACSpec() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('RBAC Specification')}>
-      <PageHeader icon="Shield" title="RBAC Specification" subtitle={`${ROLES.length} roles, ${modules.length} modules, 6 actions`} />
+      <PageHeader
+        icon="Shield"
+        title={t('RBAC Specification')}
+        subtitle={`${ROLES.length} ${t('roles')}, ${modules.length} ${t('modules')}, 6 ${t('actions')}`}
+      />
 
       {/* Role overview */}
-      <Section title="Roles">
+      <Section title={t('Roles')}>
         <div className={`grid gap-3 ${isMobile ? 'grid-cols-1' : 'grid-cols-2 lg:grid-cols-3'}`}>
           {ROLES.map(role => (
             <div key={role.id} className="flex items-center gap-3 rounded-lg border border-border p-3">
@@ -210,8 +234,11 @@ export function RBACSpec() {
                 <Icon name={role.icon} size={18} style={{ color: role.color }} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-heading">{role.label}</p>
-                <p className="text-xs text-muted">{t('Scope')}: {role.scope} &middot; {t('Limit')}: {role.limit === null ? t('Unlimited') : `SAR ${(role.limit ?? 0).toLocaleString()}`}</p>
+                <p className="text-sm font-semibold text-heading">{language === 'ar' ? role.ar : role.label}</p>
+                <p className="text-xs text-muted">
+                  {t('Scope')}: {t(role.scope)} &middot; {t('Limit')}:{' '}
+                  {role.limit === null ? t('Unlimited') : <span dir="ltr" translate="no">SAR {(role.limit ?? 0).toLocaleString()}</span>}
+                </p>
               </div>
             </div>
           ))}
@@ -224,7 +251,7 @@ export function RBACSpec() {
           <h2 className="text-lg font-bold text-heading">{t('Permission Matrix')}</h2>
           <p className="mt-0.5 text-xs text-muted">{t('Module access by role (v=View c=Create e=Edit d=Delete a=Approve x=Export)')}</p>
         </div>
-        <ScrollRegion label="Permission Matrix">
+        <ScrollRegion label={t('Permission Matrix')}>
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-border bg-inset">
@@ -233,7 +260,7 @@ export function RBACSpec() {
                   <th key={r.id} className="whitespace-nowrap px-2 py-2 text-center font-semibold text-heading">
                     <div className="flex flex-col items-center gap-0.5">
                       <Icon name={r.icon} size={14} style={{ color: r.color }} />
-                      <span className="text-[10px]">{r.id}</span>
+                              <span translate="no" className="text-[10px]">{r.id}</span>
                     </div>
                   </th>
                 ))}
@@ -242,7 +269,7 @@ export function RBACSpec() {
             <tbody>
               {modules.map(mod => (
                 <tr key={mod} className="border-b border-border last:border-0">
-                  <td className="sticky start-0 z-[1] bg-card px-3 py-2 font-medium capitalize text-heading">{mod}</td>
+                  <td translate="no" className="sticky start-0 z-[1] bg-card px-3 py-2 font-medium capitalize text-heading">{mod}</td>
                   {ROLES.map(r => {
                     const perms = PERMS[mod]?.[r.id] ?? ''
                     return (
@@ -252,7 +279,7 @@ export function RBACSpec() {
                             {perms.split('').map(p => {
                               const [bg, fg] = ACTION_COLORS[p] ?? ['var(--tint-neutral)', 'var(--text-muted)']
                               return (
-                                <span key={p} className="inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold" style={{ background: bg, color: fg }} title={ACTION_LABELS[p]}>
+                                <span key={p} className="inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold" style={{ background: bg, color: fg }} title={t(ACTION_LABELS[p])}>
                                   {p}
                                 </span>
                               )
@@ -272,7 +299,7 @@ export function RBACSpec() {
       </Card>
 
       {/* Action legend */}
-      <Section title="Action Legend">
+      <Section title={t('Action Legend')}>
         <div className="flex flex-wrap gap-3">
           {Object.entries(ACTION_LABELS).map(([key, label]) => {
             const [bg, fg] = ACTION_COLORS[key] ?? ['var(--tint-neutral)', 'var(--text-muted)']

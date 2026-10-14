@@ -10,7 +10,7 @@
 
 # API — technicians
 
-**Status:** GENERATED · **Sources as of:** 2026-10-14 · 11 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-08 · 13 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,11 +19,13 @@
 | DELETE | `/api/v1/staff-schedules/:id` | technicians:d | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/staff-schedules/:id` | technicians:v | token | `staffSchedules` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/staff-schedules/:id` | technicians:e | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/staff-schedules/:id/history` | technicians:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:d | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:e | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/staff-schedules/export` | technicians:x | token | `staffSchedules` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technicians` | technicians:v | token | `technicians` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technicians/:id` | technicians:v | token | `technicians` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/technicians/:id/history` | technicians:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/technicians/export` | technicians:x | token | `technicians` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes

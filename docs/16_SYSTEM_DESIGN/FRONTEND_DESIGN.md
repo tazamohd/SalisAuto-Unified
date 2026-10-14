@@ -8,7 +8,7 @@
 
 # Frontend design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-13
+**Status:** GENERATED · **Sources as of:** 2026-10-08
 
 Covers: the repository seam, screen states, navigation, Arabic and RTL, the mobile shell.
 
@@ -22,7 +22,7 @@ Screens never call HTTP. They call `app/src/data/repository.ts`, which is backed
 
 | Measure | Count | Of |
 | --- | --- | --- |
-| Screens reading the live API | 303 | 435 |
+| Screens reading the live API | 306 | 435 |
 | Screens reading design fixtures | 0 | 435 |
 | Rendering | 435 | 435 |
 | Content-asserted end to end | 435 | 435 |
@@ -33,8 +33,8 @@ Four states a data-backed screen needs, and the counts that have them:
 
 | State | Screens with it | Why it matters |
 | --- | --- | --- |
-| Loading | 307 of 435 | A screen that renders empty while fetching reads as "no data" and is indistinguishable from a real empty result |
-| Error | 301 of 435 | A failed fetch with no error state is a blank screen the user cannot act on |
+| Loading | 310 of 435 | A screen that renders empty while fetching reads as "no data" and is indistinguishable from a real empty result |
+| Error | 304 of 435 | A failed fetch with no error state is a blank screen the user cannot act on |
 | Empty | 311 of 435 | Zero rows is a normal state and needs its own design, not a table with no rows |
 | Permission | enforced by `RequireAccess` | A screen a role may not see must not render and then fail; it must not be reachable |
 
@@ -42,7 +42,7 @@ The gap is real: a fixture-backed screen has no fetch to fail, so it needs no lo
 
 ## Arabic and RTL
 
-407 of 435 screens are Arabic-verified and RTL hazards are held at **0**. RTL is treated as a correctness property rather than a styling preference: logical CSS properties are linted (`app/scripts/check-logical-css.mjs`), because a physical `margin-left` is a bug in an RTL layout and will not be caught by eye.
+435 of 435 screens are Arabic-verified and RTL hazards are held at **0**. RTL is treated as a correctness property rather than a styling preference: logical CSS properties are linted (`app/scripts/check-logical-css.mjs`), because a physical `margin-left` is a bug in an RTL layout and will not be caught by eye.
 
 ## Mobile
 

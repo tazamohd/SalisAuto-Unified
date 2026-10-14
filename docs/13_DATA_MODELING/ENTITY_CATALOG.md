@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
 
-181 tables. 172 are tenant-scoped (carry `org_id`) and 174 have row-level security enabled and forced.
+186 tables. 177 are tenant-scoped (carry `org_id`) and 179 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -205,6 +205,11 @@
 | ENT-INSURANCE-REPAIR-AUTHORIZATIONS | `insurance_repair_authorizations` | 22 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-INSURANCE-CLAIM-SUPPLEMENTS | `insurance_claim_supplements` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSURANCE-PROVIDERS | `insurance_providers` | 25 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-RBAC-MATRIX | `rbac_matrix` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-EMERGING-TECHNOLOGIES | `emerging_technologies` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-NEXT-GEN-TECHNOLOGIES | `next_gen_technologies` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-QUALITY-CONTROL | `quality_control` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-WORKFLOW-BUILDER | `workflow_builder` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 

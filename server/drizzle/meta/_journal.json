@@ -554,6 +554,55 @@
       "when": 1794837600000,
       "tag": "0078_rls_initplan_list_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1794924000000,
+      "tag": "0079_rbac_matrix",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1795010400000,
+      "tag": "0080_emerging_technologies",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1795096800000,
+      "tag": "0081_next_gen_technologies",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1795183200000,
+      "tag": "0082_quality_control",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1795269600000,
+      "tag": "0083_workflow_builder",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1795356000000,
+      "tag": "0084_rbac_matrix_self_deny",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1795442400000,
+      "tag": "0085_external_deny_new_tables",
+      "breakpoints": true
     }
   ]
 }

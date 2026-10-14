@@ -34,7 +34,7 @@ function duration(minutes: number, language: string): string {
   return rest === 0 ? unit(hours, 'hour') : `${unit(hours, 'hour')} ${unit(rest, 'minute')}`
 }
 
-export function QualityControl() {
+export function QualityControl({ showRecentChecks = true }: { showRecentChecks?: boolean } = {}) {
   const { t, language } = usePreferences()
   const summary = useQcSummary()
   const data: QcSummary | undefined = summary.data
@@ -97,6 +97,9 @@ export function QualityControl() {
     >
       {opsApi === null ? <ServerTotalsNote endpoint="workshop/qc/summary" /> : null}
       {stats.length > 0 ? <StatRow stats={stats} /> : null}
+      {!showRecentChecks && summary.isError ? (
+        <ErrorState description={summary.error?.message} onRetry={() => void summary.refetch()} />
+      ) : null}
       {data ? (
         <AbsentNote>
           {`${t('Month')}: ${data.period.month} (${data.period.timeZone}). ${t('Awaiting QC now')}: ${data.awaitingQc}. `}
@@ -104,44 +107,46 @@ export function QualityControl() {
         </AbsentNote>
       ) : null}
 
-      <Section title={t('Recent Checks')}>
-        {summary.isError ? (
-          <ErrorState description={summary.error?.message} onRetry={() => void summary.refetch()} />
-        ) : (
-          <DataTable
-            caption="Recent quality checks"
-            columns={columns}
-            rows={data?.recent ?? []}
-            loading={summary.isLoading}
-            rowKey={(row) => row.id}
-            empty={
-              opsApi === null ? (
-                <EmptyState
-                  icon="ShieldCheck"
-                  title={t('Quality checks are read from the server')}
-                  description={t('This build has no API, so no check is shown or counted.')}
-                />
-              ) : (
-                <EmptyState
-                  icon="ShieldCheck"
-                  title={t('No quality checks recorded yet')}
-                  description={t('A check appears here when a job leaves the QC stage.')}
-                />
-              )
-            }
-            mobileCard={(row) => (
-              <>
-                <MobileCardHeader title={row.jobCode} code trailing={resultBadge(row)} />
-                <MobileCardRow label={t('Vehicle')} value={row.vehicle} />
-                <MobileCardRow label={t('Technician')} value={row.technician?.name ?? t('Unassigned')} />
-                <MobileCardRow label={t('Inspector')} value={row.inspector?.name ?? t('Unknown')} />
-                <MobileCardRow label={t('Turnaround')} value={turnaround(row)} />
-                <MobileCardRow label={t('When')} value={when(row.decidedAt, language)} />
-              </>
-            )}
-          />
-        )}
-      </Section>
+      {showRecentChecks ? (
+        <Section title={t('Recent Checks')}>
+          {summary.isError ? (
+            <ErrorState description={summary.error?.message} onRetry={() => void summary.refetch()} />
+          ) : (
+            <DataTable
+              caption="Recent quality checks"
+              columns={columns}
+              rows={data?.recent ?? []}
+              loading={summary.isLoading}
+              rowKey={(row) => row.id}
+              empty={
+                opsApi === null ? (
+                  <EmptyState
+                    icon="ShieldCheck"
+                    title={t('Quality checks are read from the server')}
+                    description={t('This build has no API, so no check is shown or counted.')}
+                  />
+                ) : (
+                  <EmptyState
+                    icon="ShieldCheck"
+                    title={t('No quality checks recorded yet')}
+                    description={t('A check appears here when a job leaves the QC stage.')}
+                  />
+                )
+              }
+              mobileCard={(row) => (
+                <>
+                  <MobileCardHeader title={row.jobCode} code trailing={resultBadge(row)} />
+                  <MobileCardRow label={t('Vehicle')} value={row.vehicle} />
+                  <MobileCardRow label={t('Technician')} value={row.technician?.name ?? t('Unassigned')} />
+                  <MobileCardRow label={t('Inspector')} value={row.inspector?.name ?? t('Unknown')} />
+                  <MobileCardRow label={t('Turnaround')} value={turnaround(row)} />
+                  <MobileCardRow label={t('When')} value={when(row.decidedAt, language)} />
+                </>
+              )}
+            />
+          )}
+        </Section>
+      ) : null}
     </OpsPage>
   )
 }

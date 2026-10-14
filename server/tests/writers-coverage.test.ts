@@ -10,17 +10,57 @@
  *  loaded as `undefined` create/update schemas at runtime. This file turns
  *  both failure modes into a named assertion instead of a quiet 404.
  */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { COLLECTIONS } from '../src/registry'
 import { WRITERS } from '../src/writers'
 
+/** Every hand-written router's source, concatenated. Read as text rather than
+ *  imported because the question is which paths are *declared*, and booting the
+ *  app to ask would need a database this file deliberately does not want. */
+const ROUTES_DIR = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'src', 'routes')
+const ROUTE_SOURCE = fs
+  .readdirSync(ROUTES_DIR)
+  .filter((file) => file.endsWith('.ts'))
+  .map((file) => fs.readFileSync(path.join(ROUTES_DIR, file), 'utf8'))
+  .join('\n')
+
+/** `writable` collections the generic router actually serves. A `bespoke`
+ *  collection is skipped outright — `registerCollectionRoutes` does
+ *  `if (def.bespoke) continue` (routes/collections.ts:180) before it ever
+ *  resolves `WRITERS[def.key]`, because generating the uniform routes beside a
+ *  bespoke router would double-register the same URLs and refuse to boot. So a
+ *  missing writer there cannot produce the silent F-039 404 this file guards:
+ *  the write route exists, it is just declared by hand. `rbacMatrix` is the
+ *  first of these (registry.ts:3306-3307 — `writable` and `bespoke`), served by
+ *  `routes/rbac-matrix.ts` with its own contract schemas, `admin` gate and
+ *  audit, and covered by `rbac-matrix-enforcement.test.ts`.
+ *
+ *  Keeping them out of the assertion rather than giving them a dead WRITERS
+ *  entry also keeps the third case below honest: a writer no code path reads is
+ *  exactly the "dead weight at best" it names. */
+const genericWritableKeys = COLLECTIONS.filter((def) => def.writable && !def.bespoke).map((def) => def.key)
 const writableKeys = COLLECTIONS.filter((def) => def.writable).map((def) => def.key)
 const collectionKeys = new Set(COLLECTIONS.map((def) => def.key))
 
 describe('WRITERS covers exactly the writable collections', () => {
-  it('every writable collection has a writer', () => {
-    const missing = writableKeys.filter((key) => !WRITERS[key])
+  it('every writable collection the generic router serves has a writer', () => {
+    const missing = genericWritableKeys.filter((key) => !WRITERS[key])
     expect(missing, `writable collections with no WRITERS entry (F-039 class): ${missing.join(', ')}`).toEqual([])
+  })
+
+  it('every bespoke writable collection has a route module of its own', () => {
+    /* The flip side of the exemption above: a `bespoke` collection earns it by
+     * actually declaring routes somewhere. Without this, flipping `bespoke` on
+     * would silence the F-039 check instead of explaining it. */
+    const bespokeWritable = COLLECTIONS.filter((def) => def.writable && def.bespoke)
+    const unserved = bespokeWritable.filter((def) => !ROUTE_SOURCE.includes(`'/${def.path}'`))
+    expect(
+      unserved.map((def) => def.key),
+      `bespoke writable collections with no route declared for their path: ${unserved.map((d) => `${d.key} (/${d.path})`).join(', ')}`,
+    ).toEqual([])
   })
 
   it('every writer has usable create and update schemas and a toColumns', () => {

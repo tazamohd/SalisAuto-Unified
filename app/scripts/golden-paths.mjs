@@ -158,19 +158,43 @@ if (supplied) {
     process.exit(2)
   }
 
-  const bin = path.join(APP, 'node_modules/.bin/playwright')
-  const cli = fs.existsSync(bin) ? bin : 'npx'
+  /* The local binary, by the name this platform can actually execute. npm
+   * writes three shims into `.bin`: an extensionless POSIX shell script, a
+   * `.cmd` and a `.ps1`. `spawnSync` on Windows cannot run the extensionless
+   * one at all (ENOENT), and will not run the `.cmd` without a shell (EINVAL),
+   * so the unqualified path meant this gate reported "produced no report
+   * (exit signal null)" on every Windows run — the suite was never started,
+   * which read exactly like a crashed browser. `check-migrations.mjs` hit the
+   * same trap with `npx` and documents it there too.
+   *
+   * `shell: true` on Windows covers both shims. Every argument below is
+   * repo-generated — a fixed flag and `e2e/<name>.spec.ts` filenames read from
+   * the directory listing — so none of it is attacker-shaped. */
+  const win = process.platform === 'win32'
+  const bin = path.join(APP, `node_modules/.bin/playwright${win ? '.cmd' : ''}`)
+  const local = fs.existsSync(bin)
+  const cli = local ? bin : 'npx'
   const args = [
-    ...(fs.existsSync(bin) ? ['test'] : ['playwright', 'test']),
+    ...(local ? ['test'] : ['playwright', 'test']),
     '--reporter=json',
     ...goldenFiles.map((f) => `e2e/${f}`),
   ]
+  /* Golden paths are resource-sensitive and contend with the server suite when
+   * both run locally; the project's parallel default races the preview build and
+   * produces flaky timeouts. One worker is quieter and faster here. Override with
+   * GOLDEN_WORKERS=n for a genuine parallel measurement. */
+  if (process.env.GOLDEN_WORKERS) {
+    args.push('--workers', process.env.GOLDEN_WORKERS)
+  } else {
+    args.push('--workers=1')
+  }
 
   console.log(`golden-paths: running the Playwright suite (${cli} ${args.join(' ')})\n`)
   const run = spawnSync(cli, args, {
     cwd: APP,
     stdio: ['ignore', 'inherit', 'inherit'],
     env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_NAME: reportFile },
+    shell: win,
   })
 
   /* A non-zero exit is what a failing suite looks like and is not an error
@@ -178,8 +202,15 @@ if (supplied) {
    * suite never got as far as reporting, and classifying 23 paths off nothing
    * would be inventing a result. */
   if (!fs.existsSync(reportFile)) {
+    /* `run.error` is the difference between "the suite ran and died" and "the
+     * suite was never started". Reporting only status/signal printed
+     * "signal null" for a failed spawn, which sent the reader looking for a
+     * browser crash that had not happened. */
+    const why = run.error
+      ? `could not be started — ${run.error.code ?? run.error.message} (${cli})`
+      : `produced no report (exit ${run.status ?? 'signal ' + run.signal})`
     console.error(
-      `\ngolden-paths: the Playwright suite produced no report (exit ${run.status ?? 'signal ' + run.signal}).\n` +
+      `\ngolden-paths: the Playwright suite ${why}.\n` +
       '  Nothing was measured, so nothing is recorded. The suite output above says why.',
     )
     process.exit(2)

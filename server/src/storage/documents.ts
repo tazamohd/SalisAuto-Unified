@@ -21,7 +21,7 @@
 import { createHash } from 'node:crypto'
 import { createReadStream, type ReadStream } from 'node:fs'
 import { mkdir, stat, unlink, writeFile } from 'node:fs/promises'
-import { isAbsolute, join, resolve } from 'node:path'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { ulid } from 'ulid'
 import { DOCUMENT_MAX_BYTES, sniffDocumentType, type DocumentMimeType } from '@salis/contract'
 import { badRequest } from '../http/errors'
@@ -80,10 +80,24 @@ function resolveDir(configuredDir: string): string {
 }
 
 /** Refuses a key that resolves outside `root` — defence in depth alongside the
- *  key being server-generated and never taken from a request. */
+ *  key being server-generated and never taken from a request.
+ *
+ *  Containment is asked of `relative`, not of a string prefix. The prefix form
+ *  this replaced (`resolved.startsWith(`${root}/`)`) hardcoded the POSIX
+ *  separator, so on Windows — where `resolve` returns `C:\…\documents\<org>` —
+ *  it was false for every key, including the server's own freshly generated
+ *  one, and `save` rejected every upload with "Invalid storage key" before a
+ *  byte reached the disk. It failed closed, so nothing escaped `root`; it just
+ *  made Document Management unusable off Linux (`admin-remainder.test.ts`,
+ *  "stores a real PDF …" and the three cases that build on it).
+ *
+ *  A path inside `root` has a relative form that is neither absolute nor
+ *  `..`-led; `''` is `root` itself. That holds on both separators, so the
+ *  check no longer depends on which platform resolved the path. */
 function safePath(root: string, storageKey: string): string {
   const resolved = resolve(root, storageKey)
-  if (resolved !== root && !resolved.startsWith(`${root}/`)) {
+  const rel = relative(root, resolved)
+  if (rel !== '' && (isAbsolute(rel) || rel === '..' || rel.startsWith(`..${sep}`))) {
     throw badRequest('Invalid storage key.', 'storageKey')
   }
   return resolved
