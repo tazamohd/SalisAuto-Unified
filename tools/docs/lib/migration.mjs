@@ -142,12 +142,15 @@ export const RULES = [
   { match: 'mermaid/', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Mermaid source, sorted by diagram type.' },
 
   // ── delivery tooling
-  { match: 'orchestration/', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Fleet orchestrator design, evaluation and parked-status notes; tooling documentation, not product documentation.' },
-
   // ── point-in-time records
   { match: 'unification/ARCHITECTURE_DECISIONS.md', action: 'UPDATE', target: '31_ARCHITECTURE_DECISIONS', why: 'Decisions from the consolidation; each still in force becomes an ADR.' },
   { match: 'unification/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Consolidation records dated 2026-06 to 2026-09-20; historical by nature.' },
   { match: 'research/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Tooling research, not product documentation.' },
+
+  // ── fleet tooling (tools/orchestrator)
+  { match: 'orchestration/ARCHITECTURE.md', action: 'KEEP', target: '16_SYSTEM_DESIGN', why: 'Design of tools/orchestrator, the developer-side fleet tooling; the tool remains in the repository.' },
+  { match: 'orchestration/EVALUATION.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Dated evaluation of the fleet (2026-10-03); a point-in-time record.' },
+  { match: 'orchestration/PARKED.md', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Dated owner decision parking the fleet (2026-10-12); a decision record, not current design.' },
 ]
 
 /** The rule for a legacy document path (relative to docs/), or null. */

@@ -650,6 +650,13 @@ export interface DrillRecord {
     rls: { forcedTables: number; notForced: string[]; policyMismatches: string[] } | null
     probe: ProbeResult | null
     journal: ReturnType<typeof verifyJournal> | null
+    /** RTO evidence (RC3): how long each phase took, and how big the source
+     *  was, so a drill of a production-sized database states its own restore
+     *  time instead of leaving it to be guessed from `durationMs`. Optional so
+     *  records written before RC3 still read. */
+    timings?: { dumpMs: number | null; restoreMs: number | null; verifyMs: number | null }
+    sourceDatabaseBytes?: number | null
+    sourceRows?: number | null
   }
 }
 
@@ -690,6 +697,9 @@ export async function runDrill(options: DrillOptions = {}): Promise<DrillRecord>
       rls: null,
       probe: null,
       journal: null,
+      timings: { dumpMs: null, restoreMs: null, verifyMs: null },
+      sourceDatabaseBytes: null,
+      sourceRows: null,
     },
   }
 
@@ -744,6 +754,9 @@ export async function runDrill(options: DrillOptions = {}): Promise<DrillRecord>
     let sourceCounts = new Map<string, number>()
     let sourceJournal: JournalRow[] = []
     const file = dumpFile
+    const [size] = await source<{ bytes: string }[]>`select pg_database_size(current_database())::text as bytes`
+    record.evidence.sourceDatabaseBytes = size ? Number(size.bytes) : null
+    const dumpStarted = Date.now()
     await source.begin('isolation level repeatable read read only', async (tx) => {
       /* row_security off: the counts then error, exactly as pg_dump would,
        * instead of silently undercounting if RLS somehow applied. */
@@ -756,6 +769,8 @@ export async function runDrill(options: DrillOptions = {}): Promise<DrillRecord>
       sourceJournal = await readJournal(tx)
     })
     record.evidence.consistentSnapshot = true
+    record.evidence.timings!.dumpMs = Date.now() - dumpStarted
+    record.evidence.sourceRows = [...sourceCounts.values()].reduce((sum, n) => sum + n, 0)
     record.evidence.dumpBytes = (await stat(file)).size
     log(`dump        ${record.evidence.dumpBytes} bytes, ${sourceTables.length} tables, snapshot-consistent`)
 
@@ -766,7 +781,10 @@ export async function runDrill(options: DrillOptions = {}): Promise<DrillRecord>
     record.target = redactUrl(restoredAdminUrl)
     await maintenance.unsafe(`create database ${quoteIdent(scratchName)} template template0`)
     created = true
+    const restoreStarted = Date.now()
     await pgRestore({ url: restoredAdminUrl, file, env })
+    record.evidence.timings!.restoreMs = Date.now() - restoreStarted
+    const verifyStarted = Date.now()
     log(`restore     into ${record.target}`)
 
     if (options.afterRestore) await options.afterRestore(restoredAdminUrl)
@@ -812,6 +830,7 @@ export async function runDrill(options: DrillOptions = {}): Promise<DrillRecord>
         `migration journal differs: source ${journal.sourceEntries} entries, restored ${journal.restoredEntries}`,
       )
     }
+    record.evidence.timings!.verifyMs = Date.now() - verifyStarted
   } catch (error) {
     record.failures.push(scrubUrls((error as Error).message ?? String(error)))
   } finally {

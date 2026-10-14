@@ -271,10 +271,15 @@ export function extractApi(collections) {
     const constants = moduleConstants(source)
     for (const h of handlerBodies(source)) {
       if (h.rawPath.includes('${')) {
-        // `routes/history.ts` generates `/<collection>/:id/history` per
-        // collection; expand it rather than emitting a template string.
+        // `routes/history.ts` generates `/<collection>/:id/history` for the
+        // collections its `registerOne(app, deps, '<key>', …)` calls name —
+        // estimates and jobs today — so expand exactly those. Expanding it
+        // for every collection listed ~97 routes the server never registers
+        // (each answers the router's own 404), which read as untested
+        // endpoints and invited tests that pinned a route's absence.
         if (file.endsWith('history.ts')) {
-          for (const collection of collections) {
+          const registered = new Set([...source.matchAll(/registerOne\(\s*app\s*,\s*deps\s*,\s*'([^']+)'/g)].map((m) => m[1]))
+          for (const collection of collections.filter((c) => registered.has(c.key))) {
             endpoints.push(
               explicitEndpoint(h, `/${collection.path}/:id/history`, file, collection.module, collections, constants, publicSurface),
             )

@@ -54,10 +54,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS "device_tokens_org_token_idx" ON "device_token
 -- Who a push goes to: the dispatcher reads by the recipient.
 CREATE INDEX IF NOT EXISTS "device_tokens_user_idx" ON "device_tokens" ("org_id","user_id");
 --> statement-breakpoint
--- A user's tokens and preferences go when the user row does.
+-- RESTRICT, not CASCADE (corrected by 0077, release gate RB-11): users are
+-- soft-deleted, and no hard delete may silently take rows with it.
 DO $$ BEGIN
   ALTER TABLE "device_tokens" ADD CONSTRAINT "device_tokens_user_id_users_id_fk"
-    FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+    FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "notification_preferences" (
@@ -85,7 +86,7 @@ EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 DO $$ BEGIN
   ALTER TABLE "notification_preferences" ADD CONSTRAINT "notification_preferences_user_id_users_id_fk"
-    FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+    FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "notification_preferences_user_category_idx"

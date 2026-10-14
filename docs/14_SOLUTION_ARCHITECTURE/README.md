@@ -18,6 +18,7 @@ Master architecture, principles, constraints, risks — current versus target.
 | Document | Title | Kind |
 | --- | --- | --- |
 | [`MASTER_ARCHITECTURE.md`](MASTER_ARCHITECTURE.md) | Master architecture | authored |
+| [`SALIS_PLATFORM_TARGET_ARCHITECTURE.md`](SALIS_PLATFORM_TARGET_ARCHITECTURE.md) | Salis platform — target architecture | authored |
 
 ## Canonical registers
 

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 7 screens, 65 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 7 screens, 58 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
 
 
 ## Actors
@@ -49,66 +49,59 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/approvals` | approvals:v | explicit | — | 1 |
 | GET | `/api/v1/approvals/lines` | approvals:v | generated | — | 1 |
 | GET | `/api/v1/approvals/lines/:id` | approvals:v | generated | — | 1 |
-| GET | `/api/v1/approvals/lines/:id/history` | approvals:v | explicit | — | **0** |
 | GET | `/api/v1/approvals/lines/export` | approvals:x | generated | — | 1 |
-| GET | `/api/v1/audit-log` | audit:v | explicit | — | 3 |
-| GET | `/api/v1/compliance/obligations` | compliance:v | generated | — | 1 |
-| POST | `/api/v1/compliance/obligations` | compliance:c | generated | — | 1 |
-| DELETE | `/api/v1/compliance/obligations/:id` | compliance:d | generated | — | **0** |
-| GET | `/api/v1/compliance/obligations/:id` | compliance:v | generated | — | **0** |
-| PATCH | `/api/v1/compliance/obligations/:id` | compliance:e | generated | — | **0** |
-| GET | `/api/v1/compliance/obligations/:id/history` | compliance:v | explicit | — | **0** |
-| POST | `/api/v1/compliance/obligations/bulk-delete` | compliance:d | generated | — | **0** |
-| POST | `/api/v1/compliance/obligations/bulk-update` | compliance:e | generated | — | **0** |
-| GET | `/api/v1/compliance/obligations/export` | compliance:x | generated | — | **0** |
+| GET | `/api/v1/audit-log` | audit:v | explicit | — | 5 |
+| GET | `/api/v1/compliance/obligations` | compliance:v | generated | — | 2 |
+| POST | `/api/v1/compliance/obligations` | compliance:c | generated | — | 2 |
+| DELETE | `/api/v1/compliance/obligations/:id` | compliance:d | generated | — | 1 |
+| GET | `/api/v1/compliance/obligations/:id` | compliance:v | generated | — | 1 |
+| PATCH | `/api/v1/compliance/obligations/:id` | compliance:e | generated | — | 1 |
+| POST | `/api/v1/compliance/obligations/bulk-delete` | compliance:d | generated | — | 1 |
+| POST | `/api/v1/compliance/obligations/bulk-update` | compliance:e | generated | — | 1 |
+| GET | `/api/v1/compliance/obligations/export` | compliance:x | generated | — | 1 |
 | GET | `/api/v1/compliance/summary` | compliance:v | explicit | — | 1 |
-| GET | `/api/v1/environment/waste-disposals` | compliance:v | generated | — | 1 |
-| POST | `/api/v1/environment/waste-disposals` | compliance:c | generated | — | 1 |
-| DELETE | `/api/v1/environment/waste-disposals/:id` | compliance:d | generated | — | **0** |
-| GET | `/api/v1/environment/waste-disposals/:id` | compliance:v | generated | — | **0** |
-| PATCH | `/api/v1/environment/waste-disposals/:id` | compliance:e | generated | — | **0** |
-| GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v | explicit | — | **0** |
-| POST | `/api/v1/environment/waste-disposals/bulk-delete` | compliance:d | generated | — | **0** |
-| POST | `/api/v1/environment/waste-disposals/bulk-update` | compliance:e | generated | — | **0** |
-| GET | `/api/v1/environment/waste-disposals/export` | compliance:x | generated | — | **0** |
+| GET | `/api/v1/environment/waste-disposals` | compliance:v | generated | — | 2 |
+| POST | `/api/v1/environment/waste-disposals` | compliance:c | generated | — | 2 |
+| DELETE | `/api/v1/environment/waste-disposals/:id` | compliance:d | generated | — | 1 |
+| GET | `/api/v1/environment/waste-disposals/:id` | compliance:v | generated | — | 1 |
+| PATCH | `/api/v1/environment/waste-disposals/:id` | compliance:e | generated | — | 1 |
+| POST | `/api/v1/environment/waste-disposals/bulk-delete` | compliance:d | generated | — | 1 |
+| POST | `/api/v1/environment/waste-disposals/bulk-update` | compliance:e | generated | — | 1 |
+| GET | `/api/v1/environment/waste-disposals/export` | compliance:x | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/equipment` | quality:v | generated | — | 1 |
-| POST | `/api/v1/quality/calibration/equipment` | quality:c | generated | — | 1 |
-| DELETE | `/api/v1/quality/calibration/equipment/:id` | quality:d | generated | — | **0** |
-| GET | `/api/v1/quality/calibration/equipment/:id` | quality:v | generated | — | **0** |
-| PATCH | `/api/v1/quality/calibration/equipment/:id` | quality:e | generated | — | **0** |
-| GET | `/api/v1/quality/calibration/equipment/:id/history` | quality:v | explicit | — | **0** |
-| POST | `/api/v1/quality/calibration/equipment/bulk-delete` | quality:d | generated | — | **0** |
-| POST | `/api/v1/quality/calibration/equipment/bulk-update` | quality:e | generated | — | **0** |
-| GET | `/api/v1/quality/calibration/equipment/export` | quality:x | generated | — | **0** |
+| POST | `/api/v1/quality/calibration/equipment` | quality:c | generated | — | 2 |
+| DELETE | `/api/v1/quality/calibration/equipment/:id` | quality:d | generated | — | 1 |
+| GET | `/api/v1/quality/calibration/equipment/:id` | quality:v | generated | — | 1 |
+| PATCH | `/api/v1/quality/calibration/equipment/:id` | quality:e | generated | — | 1 |
+| POST | `/api/v1/quality/calibration/equipment/bulk-delete` | quality:d | generated | — | 1 |
+| POST | `/api/v1/quality/calibration/equipment/bulk-update` | quality:e | generated | — | 1 |
+| GET | `/api/v1/quality/calibration/equipment/export` | quality:x | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/records` | quality:v | generated | — | 1 |
-| POST | `/api/v1/quality/calibration/records` | quality:c | generated | — | 1 |
-| DELETE | `/api/v1/quality/calibration/records/:id` | quality:d | generated | — | **0** |
-| GET | `/api/v1/quality/calibration/records/:id` | quality:v | generated | — | **0** |
-| PATCH | `/api/v1/quality/calibration/records/:id` | quality:e | generated | — | **0** |
-| GET | `/api/v1/quality/calibration/records/:id/history` | quality:v | explicit | — | **0** |
-| POST | `/api/v1/quality/calibration/records/bulk-delete` | quality:d | generated | — | **0** |
-| POST | `/api/v1/quality/calibration/records/bulk-update` | quality:e | generated | — | **0** |
-| GET | `/api/v1/quality/calibration/records/export` | quality:x | generated | — | **0** |
+| POST | `/api/v1/quality/calibration/records` | quality:c | generated | — | 2 |
+| DELETE | `/api/v1/quality/calibration/records/:id` | quality:d | generated | — | 1 |
+| GET | `/api/v1/quality/calibration/records/:id` | quality:v | generated | — | 1 |
+| PATCH | `/api/v1/quality/calibration/records/:id` | quality:e | generated | — | 1 |
+| POST | `/api/v1/quality/calibration/records/bulk-delete` | quality:d | generated | — | 1 |
+| POST | `/api/v1/quality/calibration/records/bulk-update` | quality:e | generated | — | 1 |
+| GET | `/api/v1/quality/calibration/records/export` | quality:x | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/status` | quality:v | explicit | — | 1 |
 | GET | `/api/v1/quality/nonconformities` | quality:v | generated | — | 1 |
-| POST | `/api/v1/quality/nonconformities` | quality:c | generated | — | 1 |
-| DELETE | `/api/v1/quality/nonconformities/:id` | quality:d | generated | — | **0** |
-| GET | `/api/v1/quality/nonconformities/:id` | quality:v | generated | — | **0** |
-| PATCH | `/api/v1/quality/nonconformities/:id` | quality:e | generated | — | **0** |
-| GET | `/api/v1/quality/nonconformities/:id/history` | quality:v | explicit | — | **0** |
-| POST | `/api/v1/quality/nonconformities/bulk-delete` | quality:d | generated | — | **0** |
-| POST | `/api/v1/quality/nonconformities/bulk-update` | quality:e | generated | — | **0** |
-| GET | `/api/v1/quality/nonconformities/export` | quality:x | generated | — | **0** |
+| POST | `/api/v1/quality/nonconformities` | quality:c | generated | — | 2 |
+| DELETE | `/api/v1/quality/nonconformities/:id` | quality:d | generated | — | 1 |
+| GET | `/api/v1/quality/nonconformities/:id` | quality:v | generated | — | 1 |
+| PATCH | `/api/v1/quality/nonconformities/:id` | quality:e | generated | — | 1 |
+| POST | `/api/v1/quality/nonconformities/bulk-delete` | quality:d | generated | — | 1 |
+| POST | `/api/v1/quality/nonconformities/bulk-update` | quality:e | generated | — | 1 |
+| GET | `/api/v1/quality/nonconformities/export` | quality:x | generated | — | 1 |
 | GET | `/api/v1/quality/summary` | quality:v | explicit | — | 1 |
-| GET | `/api/v1/safety/incidents` | safety:v | generated | — | 1 |
-| POST | `/api/v1/safety/incidents` | safety:c | generated | — | 1 |
-| DELETE | `/api/v1/safety/incidents/:id` | safety:d | generated | — | **0** |
-| GET | `/api/v1/safety/incidents/:id` | safety:v | generated | — | **0** |
-| PATCH | `/api/v1/safety/incidents/:id` | safety:e | generated | — | **0** |
-| GET | `/api/v1/safety/incidents/:id/history` | safety:v | explicit | — | **0** |
-| POST | `/api/v1/safety/incidents/bulk-delete` | safety:d | generated | — | **0** |
-| POST | `/api/v1/safety/incidents/bulk-update` | safety:e | generated | — | **0** |
-| GET | `/api/v1/safety/incidents/export` | safety:x | generated | — | **0** |
+| GET | `/api/v1/safety/incidents` | safety:v | generated | — | 2 |
+| POST | `/api/v1/safety/incidents` | safety:c | generated | — | 2 |
+| DELETE | `/api/v1/safety/incidents/:id` | safety:d | generated | — | 1 |
+| GET | `/api/v1/safety/incidents/:id` | safety:v | generated | — | 1 |
+| PATCH | `/api/v1/safety/incidents/:id` | safety:e | generated | — | 1 |
+| POST | `/api/v1/safety/incidents/bulk-delete` | safety:d | generated | — | 1 |
+| POST | `/api/v1/safety/incidents/bulk-update` | safety:e | generated | — | 1 |
+| GET | `/api/v1/safety/incidents/export` | safety:x | generated | — | 1 |
 | GET | `/api/v1/safety/summary` | safety:v | explicit | — | 1 |
 | GET | `/api/v1/zatca/chain/verify` | audit:v | explicit | — | 1 |
 
@@ -214,14 +207,14 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **43 of 65 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+_None identified by the generated checks. That is not the same as none existing — the checks look for absent tests, absent states, unguarded lifecycles and unenforced integrity, and cannot see a rule that was never written down._
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/approvals.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/audit-log.ts` |
+| Endpoints and guards | `server/src/routes/approvals.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/audit-log.ts`, `server/src/routes/compliance-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/approvals.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

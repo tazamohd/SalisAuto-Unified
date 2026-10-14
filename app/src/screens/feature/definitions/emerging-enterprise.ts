@@ -365,28 +365,6 @@ export const EMERGING_ENTERPRISE_DEFS: readonly FeatureDef[] = [
     ],
   },
 
-  // ── Enterprise / quality ──────────────────────────────────────────────────
-  {
-    id: '045',
-    route: '/quality-control',
-    title: 'Quality Control',
-    subtitle: 'QC outcomes across jobs, technicians and branches',
-    icon: 'ShieldCheck',
-    stats: [
-      { label: 'Checks This Month', value: 0, caption: 'Completed', highlight: true },
-      { label: 'Passed First Time', value: '0%', caption: 'Right first time', tone: 'info' },
-      { label: 'Returned to Repair', value: 0, caption: 'Failed QC', tone: 'warning' },
-      { label: 'Avg Turnaround', value: '0h', caption: 'Repair to sign-off' },
-    ],
-    sections: [
-      {
-        title: 'Recent Checks',
-        columns: ['Job Card', 'Vehicle', 'Technician', 'Inspector', 'Result'],
-        empty: { icon: 'ShieldCheck', title: 'No quality checks recorded yet' },
-      },
-    ],
-  },
-
   // ── Video / consultation ──────────────────────────────────────────────────
   {
     id: '050',

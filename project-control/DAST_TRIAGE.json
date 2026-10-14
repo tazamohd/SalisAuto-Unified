@@ -1,0 +1,6 @@
+{
+  "$comment": "Triaged ZAP alerts (RC1, Batch 12 S14-T2). Read by tools/security/zap-triage.mjs in the CI job `Security / DAST`. An entry excuses one High or Medium alert (by ZAP plugin id, optionally only on URLs containing `urlContains`) and must say why (false positive, or an accepted risk with an owner) and who decided, with a date. Entries that match nothing in a run are reported as stale. Low and Informational alerts are reported, never failed, and need no entry.",
+  "updatedAt": "2026-10-05",
+  "status": "2026-10-05 (Batch 13): app baseline re-scanned after DEF-011's fix (style-src-elem 'self', style-src-attr 'unsafe-inline'): 59 rules PASS, 0 Medium, 2 Informational. The 10055 entry was removed as DEF-011's closeWhen requires, so the scan fails again if the allowance returns. Earlier: API scan 113 PASS, 2 Low.",
+  "entries": []
+}
