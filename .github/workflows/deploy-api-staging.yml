@@ -12,8 +12,13 @@ name: Deploy API to staging VPS
 # set to `true`, so merging this file (or merging before the VPS exists) cannot
 # produce a red deploy run. `workflow_run` cannot filter on paths, so the job
 # checks for itself whether the tested commit touched the API, its contract, the
-# generated tables the image build copies, or the deploy files — against its
-# first parent, the whole of a merged pull request — and skips otherwise.
+# generated tables the image build copies, .dockerignore or the deploy files, and
+# skips otherwise. It diffs against the first parent, which is the whole of a
+# pull request only when the PR landed as ONE commit (a merge commit, or a
+# squash commit titled "... (#123)"). A single-parent commit without a PR number
+# may be one of several in a direct push, whose earlier commits the first-parent
+# diff cannot see, so that case always deploys (a redundant deploy is harmless;
+# a skipped one is not).
 #
 # A manual dispatch always deploys the chosen ref (default main): that is the
 # owner explicitly deciding, the same rule as the Hostinger workflow, and it is
@@ -81,13 +86,23 @@ jobs:
       - name: Did this commit change the API?
         id: changed
         run: |
+          paths="server/ packages/contract/ app/src/data/generated/ deploy/staging/ .dockerignore .github/workflows/deploy-api-staging.yml"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
-          elif git diff --quiet HEAD^1 HEAD -- \
-              server/ packages/contract/ app/src/data/generated/ deploy/staging/ \
-              .github/workflows/deploy-api-staging.yml; then
-            echo "No API-relevant change in this commit; nothing to deploy."
+            exit 0
+          fi
+          # git diff --quiet: 0 = no change, 1 = change, anything else = it
+          # could not tell (e.g. no first parent) — never read that as "no change".
+          rc=0
+          git diff --quiet HEAD^1 HEAD -- $paths || rc=$?
+          parents="$(git show -s --format=%p HEAD | wc -w)"
+          subject="$(git log -1 --format=%s HEAD)"
+          if [ "$rc" -eq 0 ] && { [ "$parents" -ge 2 ] || [[ "$subject" =~ \(#[0-9]+\)$ ]]; }; then
+            echo "No API-relevant change in this merge/squash commit; nothing to deploy."
             echo "deploy=false" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -eq 0 ]; then
+            echo "Direct push: earlier commits of the push are invisible to a first-parent diff; deploying to be safe."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
@@ -192,6 +207,15 @@ jobs:
           cat login.json; echo
           [ "$code" = "401" ] || { echo "::error::login probe returned HTTP $code, expected 401"; exit 1; }
           jq -e '.error.code == "unauthenticated"' login.json
+
+      # Only now does this image become the rollback baseline. A deploy that
+      # got through /ready but failed the checks above never gets here, so a
+      # re-run cannot overwrite the last known-good image (README section 6).
+      - name: Mark the image verified (rollback baseline)
+        if: steps.changed.outputs.deploy == 'true'
+        env:
+          SHA: ${{ steps.ship.outputs.sha }}
+        run: ssh staging-vps "bash '$REMOTE_ROOT/src/deploy/staging/mark-verified.sh' '$SHA'"
 
       - name: Show the failure on the VPS
         if: failure() && steps.ship.outcome == 'success'

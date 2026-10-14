@@ -4,8 +4,9 @@
 #   docker compose --env-file /opt/salis/staging/.env \
 #     -f deploy/staging/docker-compose.yml up -d --build --wait
 #
-# That is exactly what .github/workflows/deploy-api-staging.yml runs (through
-# deploy/staging/deploy.sh). README.md in this directory is the runbook.
+# That is the last step of what .github/workflows/deploy-api-staging.yml runs
+# (through deploy/staging/deploy.sh, which first runs the guarded migrator on
+# the host: the container itself does not migrate). README.md is the runbook.
 #
 # ONE file feeds everything. /opt/salis/staging/.env lives on the VPS, outside
 # the repository, and is never committed. Passing it with --env-file makes
@@ -26,8 +27,8 @@ services:
       # packages/contract and the seed reads app/src/data/generated.
       context: ../..
       dockerfile: server/Dockerfile
-    # A stable tag so deploy.sh can keep the previous image as `:previous` and
-    # a rollback is `docker tag` + `up --no-build` (see README.md).
+    # A stable tag so mark-verified.sh can keep rollback images as `:verified`
+    # / `:previous` and a rollback is `docker tag` + `up --no-build` (README.md).
     image: salis-api:staging
     init: true
     restart: unless-stopped
@@ -45,6 +46,10 @@ services:
       # Demo seeding refuses NODE_ENV=production anyway; pinning it off means a
       # stray line in .env cannot even try.
       SALIS_SEED_DEMO: "false"
+      # The container does not migrate on start. This database holds real
+      # data, so deploy.sh runs the guarded migrator (`db:migrate:deploy`:
+      # backup, advisory lock, distinct roles, RLS verification) before `up`.
+      SALIS_SKIP_MIGRATE: "true"
     volumes:
       # Inspection photos and documents. Named volume => survives rebuilds and
       # `down`; back it up with the database (see docs/BACKUP_RESTORE.md).
@@ -61,7 +66,7 @@ services:
         - "fetch('http://127.0.0.1:3001/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
       interval: 10s
       timeout: 5s
-      start_period: 90s # migrations run before the server listens
+      start_period: 90s # slow first boot (tsx); migrations already ran in deploy.sh
       retries: 6
 
   proxy:
