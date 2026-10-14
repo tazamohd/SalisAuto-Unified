@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-10-14
 
 ## Purpose and scope
 
@@ -78,37 +78,37 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 3 |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 3 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 2 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 7 |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 8 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 2 |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | 1 |
-| GET | `/api/v1/invoice-lines` | invoices:v | generated | — | 1 |
-| GET | `/api/v1/invoice-lines/:id` | invoices:v | generated | — | 1 |
-| GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | 1 |
-| GET | `/api/v1/invoices` | invoices:v | generated | — | 11 |
+| GET | `/api/v1/invoice-lines` | invoices:v | generated | — | 2 |
+| GET | `/api/v1/invoice-lines/:id` | invoices:v | generated | — | 2 |
+| GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | 2 |
+| GET | `/api/v1/invoices` | invoices:v | generated | — | 12 |
 | POST | `/api/v1/invoices` | invoices:c | explicit | yes | 29 |
-| GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 14 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 5 |
+| GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 16 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 7 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 5 |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 3 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 20 |
-| GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 4 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 21 |
+| GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 5 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 13 |
-| GET | `/api/v1/invoices/export` | invoices:x | generated | — | 10 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 13 |
+| GET | `/api/v1/invoices/export` | invoices:x | generated | — | 12 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 15 |
 | GET | `/api/v1/payments` | payments:v | generated | — | 3 |
-| GET | `/api/v1/payments/:id` | payments:v | generated | — | 2 |
-| GET | `/api/v1/payments/export` | payments:x | generated | — | 1 |
-| GET | `/api/v1/payments/gateway` | — | explicit | — | 2 |
+| GET | `/api/v1/payments/:id` | payments:v | generated | — | 3 |
+| GET | `/api/v1/payments/export` | payments:x | generated | — | 2 |
+| GET | `/api/v1/payments/gateway` | — | explicit | — | 3 |
 | GET | `/api/v1/receipts` | payments:v | generated | — | 6 |
 | POST | `/api/v1/receipts` | payments:c | explicit | yes | 4 |
-| GET | `/api/v1/receipts/:id` | payments:v | generated | — | 1 |
+| GET | `/api/v1/receipts/:id` | payments:v | generated | — | 2 |
 | POST | `/api/v1/receipts/:id/email` | payments:c | explicit | — | 1 |
-| GET | `/api/v1/receipts/export` | payments:x | generated | — | 1 |
+| GET | `/api/v1/receipts/export` | payments:x | generated | — | 2 |
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/zatca/submissions` | invoices:v | explicit | — | 1 |

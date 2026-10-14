@@ -9,7 +9,7 @@
 
 # Document control
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-14
 
 The index, the registry, the standards and the traceability model. Start here.
 
@@ -40,6 +40,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 
 | Document | Title | Disposition |
 | --- | --- | --- |
+| [`docs/AI_PROJECT_HANDOFF.md`](../AI_PROJECT_HANDOFF.md) | SALIS AUTO AI Project Handoff | `KEEP` |
 | [`docs/DOCS_INDEX.md`](../DOCS_INDEX.md) | Engineering Documentation Index | `MERGE` → [`DOCS_INDEX.md`](DOCS_INDEX.md) |
 | [`docs/MASTER_GAP_REPORT.md`](../MASTER_GAP_REPORT.md) | SALIS AUTO — Master Gap Report | `UPDATE` → [`DOCUMENTATION_GAP_REPORT.md`](DOCUMENTATION_GAP_REPORT.md) |
 

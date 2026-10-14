@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-14
 
 ## Purpose and scope
 
@@ -58,24 +58,24 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:v | generated | — | 23 |
-| POST | `/api/v1/customers` | customers:c | generated | — | 21 |
-| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 6 |
-| GET | `/api/v1/customers/:id` | customers:v | generated | — | 10 |
-| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 6 |
-| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 2 |
-| POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 2 |
-| POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | 2 |
-| GET | `/api/v1/customers/export` | customers:x | generated | — | 10 |
-| GET | `/api/v1/fleets` | customers:v | generated | — | 4 |
-| POST | `/api/v1/fleets` | customers:c | generated | — | 5 |
-| DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | 1 |
-| GET | `/api/v1/fleets/:id` | customers:v | generated | — | 1 |
-| PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | 1 |
-| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 3 |
-| POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | 1 |
-| POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | 1 |
-| GET | `/api/v1/fleets/export` | customers:x | generated | — | 1 |
+| GET | `/api/v1/customers` | customers:v | generated | — | 24 |
+| POST | `/api/v1/customers` | customers:c | generated | — | 23 |
+| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 7 |
+| GET | `/api/v1/customers/:id` | customers:v | generated | — | 11 |
+| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 7 |
+| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 3 |
+| POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 3 |
+| POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | 3 |
+| GET | `/api/v1/customers/export` | customers:x | generated | — | 11 |
+| GET | `/api/v1/fleets` | customers:v | generated | — | 6 |
+| POST | `/api/v1/fleets` | customers:c | generated | — | 6 |
+| DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | 2 |
+| GET | `/api/v1/fleets/:id` | customers:v | generated | — | 2 |
+| PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | 2 |
+| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 4 |
+| POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | 2 |
+| POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | 2 |
+| GET | `/api/v1/fleets/export` | customers:x | generated | — | 2 |
 
 ## Business rules
 

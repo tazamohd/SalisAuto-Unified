@@ -66,10 +66,6 @@ const withParents = (body: Record<string, unknown>) => {
   return out
 }
 
-/** Enrolments are unique per (employee, course) and the employee is fixed, so
- *  each create takes the next course of the published pool. */
-const courseFor = (n: number) => PARENT_IDS.__COURSE_POOL__.split(',')[n % 12]
-
 /** Columns under a per-org unique index (schema.ts) — a bulk update writing
  *  one salted value to two rows would self-collide, so patches never carry
  *  them. */

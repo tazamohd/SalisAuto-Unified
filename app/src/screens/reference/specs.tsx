@@ -95,6 +95,22 @@ export function FlowSpec() {
 // ---------------------------------------------------------------------------
 // 27. Index (Documentation)
 // ---------------------------------------------------------------------------
+/** The group label ScreenIndex derives for a screen: its family by name, or
+ *  its route prefix capitalised. Exported because the label reaches `t()` by
+ *  variable — `ar-supplement.ts` holds its Arabic — and the supplement's
+ *  rot-guard (tests/i18n-supplement.test.ts) recreates this derivation to
+ *  vouch for those keys. */
+export function deriveGroupLabel(route: string, name: string): string {
+  const prefix = route.split('/').filter(Boolean)[0] ?? 'root'
+  return name.startsWith('UI.') ? 'UI Patterns'
+    : name.startsWith('CustomerApp.') ? 'Customer App'
+    : name.startsWith('PartsNetwork.') ? 'Parts Network'
+    : name.startsWith('PublicPortal.') ? 'Public Portal'
+    : name.startsWith('ProcurementPortal.') ? 'Procurement'
+    : prefix === 'ui' ? 'UI Patterns'
+    : prefix.charAt(0).toUpperCase() + prefix.slice(1).replace(/-/g, ' ')
+}
+
 export function ScreenIndex() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
@@ -103,15 +119,7 @@ export function ScreenIndex() {
   // Group screens by route prefix
   const groups: Record<string, typeof SCREENS[number][]> = {}
   for (const screen of SCREENS) {
-    const prefix = screen.route.split('/').filter(Boolean)[0] ?? 'root'
-    // Group UI pattern screens together
-    const group = screen.name.startsWith('UI.') ? 'UI Patterns'
-      : screen.name.startsWith('CustomerApp.') ? 'Customer App'
-      : screen.name.startsWith('PartsNetwork.') ? 'Parts Network'
-      : screen.name.startsWith('PublicPortal.') ? 'Public Portal'
-      : screen.name.startsWith('ProcurementPortal.') ? 'Procurement'
-      : prefix === 'ui' ? 'UI Patterns'
-      : prefix.charAt(0).toUpperCase() + prefix.slice(1).replace(/-/g, ' ')
+    const group = deriveGroupLabel(screen.route, screen.name)
     if (!groups[group]) groups[group] = []
     groups[group].push(screen)
   }
