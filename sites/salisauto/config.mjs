@@ -9,7 +9,7 @@ export const MAIL = 'info@salisauto.app';
 export const PAGES = [
   { path: 'index.html', key: 'home', title: ['SALIS AUTO', 'SALIS AUTO'],
     desc: ['Workshop management, Saudi standard. One platform runs the workshop from check-in to invoice, in Arabic and English, with ZATCA e-invoicing built in and one audit trail.',
-           'إدارة ورش السيارات بمعيار سعودي. منصة واحدة تدير الورشة من الاستقبال إلى الفاتورة، بالعربية والإنجليزية، مع فوترة إلكترونية متوافقة مع الهيئة وسجل تدقيق واحد.'] },
+           'إدارة ورش السيارات بمعيار سعودي. منصة واحدة تدير الورشة من الاستقبال إلى الفاتورة، بالعربية والإنجليزية، مع فوترة إلكترونية لهيئة الزكاة والضريبة والجمارك مدمجة فيها وسجل تدقيق واحد.'] },
   { path: 'lifecycle.html', key: 'lifecycle', title: ['The workshop lifecycle', 'دورة الورشة'],
     desc: ['Six stages on one job card: check-in, inspection, estimate, repair, quality control, delivery. Each stage gates the next.',
            'ست مراحل على بطاقة عمل واحدة: الاستقبال، الفحص، عرض السعر، الإصلاح، مراقبة الجودة، التسليم. كل مرحلة تشترط سابقتها.'] },
@@ -17,8 +17,8 @@ export const PAGES = [
     desc: ['Workshop, registry, finance, accounting, CRM, administration, authentication, AI, parts, call centre, reports, HR and portals on one record of the job.',
            'الورشة، السجل، المالية، المحاسبة، إدارة العملاء، الإدارة، المصادقة، الذكاء الاصطناعي، القطع، مركز الاتصال، التقارير، الموارد البشرية، والبوابات على سجل واحد للعمل.'] },
   { path: 'zatca.html', key: 'zatca', title: ['ZATCA Phase 2', 'المرحلة الثانية من الفوترة الإلكترونية'],
-    desc: ['How SALIS AUTO issues ZATCA Phase 2 e-invoices: QR, hash chain, UBL 2.1 XML, immutable after issue, seven-year retention.',
-           'كيف يصدر SALIS AUTO فواتير المرحلة الثانية: رمز الاستجابة، سلسلة التجزئة، XML بمعيار UBL 2.1، غير قابلة للتعديل بعد الإصدار، وحفظ لسبع سنوات.'] },
+    desc: ['How SALIS AUTO builds ZATCA e-invoices: QR, hash chain, UBL 2.1 XML, immutable after issue, seven-year retention. Phase 2 goes live after Fatoora onboarding.',
+           'كيف يبني SALIS AUTO الفواتير الإلكترونية: رمز الاستجابة، سلسلة التجزئة، XML بمعيار UBL 2.1، غير قابلة للتعديل بعد الإصدار، وحفظ لسبع سنوات. وتُفعَّل المرحلة الثانية بعد التسجيل في منصة فاتورة.'] },
   { path: 'spare-parts.html', key: 'parts', title: ['Spare Parts', 'قطع الغيار'],
     desc: ['Supplier catalogue, price comparison, purchase orders, automatic reorder and the supplier portal, inside SALIS AUTO today.',
            'كتالوج الموردين، مقارنة الأسعار، أوامر الشراء، إعادة الطلب التلقائية، وبوابة الموردين، داخل SALIS AUTO اليوم.'] },
@@ -26,17 +26,17 @@ export const PAGES = [
     desc: ['Fleet accounts across branches: vehicles under contract, SLA tracking, cost per vehicle and utilisation, inside SALIS AUTO today.',
            'حسابات الأساطيل عبر الفروع: المركبات تحت العقد، اتفاقيات مستوى الخدمة، التكلفة لكل مركبة، ونسبة الاستخدام، داخل SALIS AUTO اليوم.'] },
   { path: 'customer-app.html', key: 'customer', title: ['Customer app', 'تطبيق العملاء'],
-    desc: ['The customer watches the job move, approves the estimate from their phone with an SMS-verified signature, and keeps every invoice.',
-           'يتابع العميل انتقال العمل، ويعتمد عرض السعر من هاتفه بتوقيع موثّق برسالة نصية، ويحتفظ بكل فاتورة.'] },
+    desc: ['The customer watches the job move, approves the estimate from their phone, and keeps every invoice.',
+           'يتابع العميل انتقال العمل، ويعتمد عرض السعر من هاتفه، ويحتفظ بكل فاتورة.'] },
   { path: 'portals.html', key: 'portals', title: ['Technician and supplier portals', 'بوابتا الفني والمورّد'],
     desc: ['A phone-first portal for technicians and a self-service portal for suppliers, on the same job cards and orders the workshop writes.',
            'بوابة للفنيين مبنية للهاتف أولاً وبوابة خدمة ذاتية للموردين، على بطاقات العمل والطلبات نفسها التي تكتبها الورشة.'] },
   { path: 'security.html', key: 'security', title: ['Security and data', 'الأمان والبيانات'],
-    desc: ['Tenant isolation at the database level, fourteen roles over twenty-eight modules, an audit row for every change, SMS one-time codes, backups and seven-year retention.',
-           'عزل كل ورشة على مستوى قاعدة البيانات، وأربعة عشر دوراً على ثمانٍ وعشرين وحدة، وسطر تدقيق لكل تغيير، ورموز تحقق برسائل نصية، ونسخ احتياطي وحفظ لسبع سنوات.'] },
+    desc: ['Tenant isolation at the database level, fourteen roles over thirty-four modules, an audit row for every change, SMS one-time codes once a provider is connected, backups and seven-year retention.',
+           'عزل كل ورشة على مستوى قاعدة البيانات، وأربعة عشر دوراً على أربع وثلاثين وحدة، وسطر تدقيق لكل تغيير، ورموز تحقق برسائل نصية عند ربط مزوّد، ونسخ احتياطي وحفظ لسبع سنوات.'] },
   { path: 'roles.html', key: 'roles', title: ['Roles and permissions', 'الأدوار والصلاحيات'],
-    desc: ['Fourteen roles across twenty-eight permission modules, each with its scope and its fixed approval ceiling in SAR.',
-           'أربعة عشر دوراً عبر ثمانٍ وعشرين وحدة صلاحيات، لكل دور نطاقه وسقف اعتماده الثابت بالريال.'] },
+    desc: ['Fourteen roles across thirty-four permission modules, each with its scope and its fixed approval ceiling in SAR.',
+           'أربعة عشر دوراً عبر أربع وثلاثين وحدة صلاحيات، لكل دور نطاقه وسقف اعتماده الثابت بالريال.'] },
   { path: 'onboarding.html', key: 'onboarding', title: ['Getting started', 'البدء'],
     desc: ['The first week, session by session: what each role learns on each day, the three tasks they complete, and the check that says they passed.',
            'الأسبوع الأول جلسةً جلسة: ما يتعلمه كل دور في كل يوم، والمهام الثلاث التي ينجزها، والتحقق الذي يقول إنه اجتاز.'] },
@@ -44,8 +44,8 @@ export const PAGES = [
     desc: ['Response times, uptime and backup by tier, what to send when something is wrong, and where the training material lives.',
            'أزمنة الرد والتوافر والنسخ الاحتياطي بحسب الخطة، وما ترسله عند وجود خلل، وأين توجد مواد التدريب.'] },
   { path: 'roadmap.html', key: 'roadmap', title: ['Where it stands', 'أين يقف'],
-    desc: ['What ships today, what needs a provider connected at deployment, what is a preview, and what is planned. No dates.',
-           'ما هو متاح اليوم، وما يحتاج مزوّداً عند النشر، وما هو معاينة، وما هو مخطط. بلا تواريخ.'] },
+    desc: ['What is built and tested, what needs a provider connected at deployment, what is a preview, and what is planned. No dates.',
+           'ما هو مبني ومُختبَر، وما يحتاج مزوّداً عند النشر، وما هو معاينة، وما هو مخطط. بلا تواريخ.'] },
   { path: 'faq.html', key: 'faq', title: ['Questions', 'الأسئلة'],
     desc: ['Every question asked before a demo, in one place: buying, the product, compliance, data, and what still needs configuration.',
            'كل سؤال يُطرح قبل العرض التوضيحي في مكان واحد: الشراء، والمنتج، والامتثال، والبيانات، وما يحتاج إلى إعداد.'] },
@@ -61,13 +61,16 @@ export const PAGES = [
   { path: 'about.html', key: 'about', title: ['About SALIS AUTO', 'عن SALIS AUTO'],
     desc: ['Built in Riyadh for Saudi workshops. SALIS Garage, one of four SALISCO product lines on one backbone.',
            'مبني في الرياض للورش السعودية. SALIS Garage، واحد من أربعة خطوط منتجات ساليسكو على أساس واحد.'] },
+  { path: 'founding-workshops.html', key: 'founding', title: ['Founding workshops', 'الورش المؤسِّسة'],
+    desc: ['An interest list for the first workshops to run SALIS AUTO once it is in production. No price, no date, no obligation.',
+           'قائمة اهتمام لأول الورش التي تشغّل SALIS AUTO حين يُطلق. بلا سعر، ولا موعد، ولا التزام.'] },
   { path: 'contact.html', key: 'contact', title: ['Contact SALIS AUTO', 'تواصل مع SALIS AUTO'],
     desc: ['Email, the demo booking page, sign-in, and the SALIS AUTO accounts on LinkedIn, X, Instagram and YouTube.',
            'البريد، صفحة حجز العرض، تسجيل الدخول، وحسابات SALIS AUTO على لينكدإن وإكس وإنستغرام ويوتيوب.'] },
 ];
 
 export const PRODUCT_KEYS = ['lifecycle', 'features', 'zatca', 'parts', 'fleet', 'customer', 'portals', 'security', 'roles'];
-export const START_KEYS = ['onboarding', 'support', 'roadmap', 'faq', 'resources'];
+export const START_KEYS = ['onboarding', 'support', 'roadmap', 'faq', 'founding', 'resources'];
 export const COMPANY_KEYS = ['about', 'partners', 'press', 'contact'];
 export const PRODUCT_MENU = [
   ['lifecycle.html', 'lifecycle', 'The lifecycle', 'دورة الورشة', 'Check-in to delivery', 'من الاستقبال إلى التسليم'],
@@ -87,6 +90,7 @@ export const START_MENU = [
   ['support.html', 'support', 'Support', 'الدعم', 'Response times and uptime', 'أزمنة الرد والتوافر'],
   ['roadmap.html', 'roadmap', 'Where it stands', 'أين يقف', 'Status on every line, no dates', 'الحالة على كل سطر، بلا تواريخ'],
   ['faq.html', 'faq', 'Questions', 'الأسئلة', 'Everything asked before a demo', 'كل ما يُسأل قبل العرض'],
+  ['founding-workshops.html', 'founding', 'Founding workshops', 'الورش المؤسِّسة', 'Join the interest list', 'انضم لقائمة الاهتمام'],
   ['resources/index.html', 'resources', 'Resources', 'المصادر', 'Training, manuals, media kit', 'التدريب، والأدلة، وعدة الوسائط'],
 ];
 

@@ -16,6 +16,7 @@ const REGISTERS = [
   'project-control/FINDINGS.json',
   'project-control/RELEASE_GATES.json',
   'project-control/DEPENDENCIES.json',
+  'project-control/tracker/SPRINTS.json',
   'project-control/OWNERSHIP.json',
   'project-control/STATUS.json',
 ]
@@ -28,6 +29,9 @@ export function generateGovernance(model) {
   const findings = model.findings?.findings ?? []
   const gates = model.releaseGates?.gates ?? []
   const waves = model.dependencies?.waves ?? []
+  const sprintPlan = model.sprints?.sprints ?? []
+  const sprintTasks = sprintPlan.flatMap((s) => s.tasks ?? [])
+  const countTasks = (status) => sprintTasks.filter((task) => (task.status ?? 'pending') === status).length
   const t = model.statusTotals
 
   const openRisks = risks.filter((r) => OPEN(r.status))
@@ -124,6 +128,19 @@ export function generateGovernance(model) {
         ? table(['Wave', 'Name', 'Requires', 'Exit criterion'], waves.map((w) => [w.id, w.name, (w.requires ?? []).join(', ') || '—', w.exit ?? '—']))
         : '_No wave plan recorded._',
       '',
+      '## Sprint plan',
+      '',
+      sprintPlan.length
+        ? [
+            table(
+              ['Sprint', 'Window', 'Focus', 'Groups', 'Tasks', 'Exit'],
+              sprintPlan.map((s) => [`${s.id} — ${s.name}`, s.window ?? '—', s.focus ?? '—', (s.groups ?? []).join(', '), (s.tasks ?? []).length, s.exit ?? '—']),
+            ),
+            '',
+            `Task status: ${countTasks('done')} done, ${countTasks('in_progress')} in progress, ${countTasks('pending')} pending of ${sprintTasks.length}. The canonical state is \`project-control/tracker/SPRINTS.json\`; the sprint policy is [the sprint plan](SPRINT_PLAN.md). Session groups A–D own the work; their agent membership is in \`project-control/OWNERSHIP.json\`.`,
+          ].join('\n')
+        : '_No sprint plan recorded._',
+      '',
     ].join('\n'),
   )
 
@@ -148,7 +165,7 @@ export function generateGovernance(model) {
           ['Quality Register', '`project-control/RELEASE_GATES.json` + `TEST_REGISTRY.json`', 'This document, and the test catalogue'],
           ['Product Register', '`project-control/MASTER_REGISTRY.json`', 'The screen registry'],
           ['Daily Log / blockers', '`project-control/BLOCKERS.json`', 'The project dashboard'],
-          ['Project Plan / stages', '`project-control/DEPENDENCIES.json` (waves)', 'The project dashboard'],
+          ['Project Plan / stages', '`project-control/DEPENDENCIES.json` (waves) + `project-control/tracker/SPRINTS.json` (sprints)', 'The project dashboard'],
           ['Business Case', '`docs/project-management/prince2/business-case.md`', 'Authored, pre-existing — see the migration manifest'],
           ['Project Initiation Documentation', '`docs/project-management/prince2/project-initiation-document.md`', 'Authored, pre-existing'],
           ['Product Descriptions', '`docs/project-management/prince2/product-descriptions.md`', 'Authored, pre-existing'],

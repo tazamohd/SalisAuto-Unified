@@ -1,0 +1,25 @@
+SALIS AUTO · سلس أوتو
+[SAMPLE NEWSLETTER — NOT SENT]
+
+PRE-LAUNCH UPDATE
+Job cards that follow the work, not the paperwork
+
+SALIS AUTO keeps every vehicle on one job card — check-in, inspection, estimate, repair, quality check and delivery — so your team and your customer see the same status.
+
+Talk to sales: https://www.example.com/contact
+
+Screens shown are the real product running on demo data. SALIS AUTO is pre-launch: built and tested, not yet in production.
+
+— Estimates your customer can approve
+Advisors send the estimate for approval; work starts only after a yes. Spending limits apply per role.
+
+— Arabic first, right to left
+The interface is built for Arabic and works equally in English — plates, VINs and invoice numbers keep their order.
+
+Workshop tip: Photograph the odometer and the existing damage at check-in. It settles questions before they start.
+
+—
+SAMPLE ADDRESS — Building 0000, Sample Street, Sample District, Riyadh 00000, Saudi Arabia
+You are receiving this SAMPLE newsletter because [reason for consent].
+Unsubscribe: {{unsubscribe_url}}
+Manage preferences: {{preferences_url}}

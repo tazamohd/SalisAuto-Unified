@@ -1,0 +1,230 @@
+{
+ "note": "Real product UI on demo data, captured from app/dist with the demo role picker (owner). Not customer data.",
+ "captured": "2026-10-02",
+ "shots": [
+  {
+   "file": "dashboard_en_desktop.png",
+   "route": "/dashboard",
+   "lang": "en",
+   "device": "desktop",
+   "url": "http://localhost:4791/dashboard"
+  },
+  {
+   "file": "dashboard_en_mobile.png",
+   "route": "/dashboard",
+   "lang": "en",
+   "device": "mobile",
+   "url": "http://localhost:4791/dashboard"
+  },
+  {
+   "file": "job-cards_en_desktop.png",
+   "route": "/job-cards",
+   "lang": "en",
+   "device": "desktop",
+   "url": "http://localhost:4791/job-cards"
+  },
+  {
+   "file": "job-cards_en_mobile.png",
+   "route": "/job-cards",
+   "lang": "en",
+   "device": "mobile",
+   "url": "http://localhost:4791/job-cards"
+  },
+  {
+   "file": "workshop-inspection_en_desktop.png",
+   "route": "/workshop-inspection",
+   "lang": "en",
+   "device": "desktop",
+   "url": "http://localhost:4791/workshop-inspection"
+  },
+  {
+   "file": "workshop-inspection_en_mobile.png",
+   "route": "/workshop-inspection",
+   "lang": "en",
+   "device": "mobile",
+   "url": "http://localhost:4791/workshop-inspection"
+  },
+  {
+   "file": "workshop-estimate_en_desktop.png",
+   "route": "/workshop-estimate",
+   "lang": "en",
+   "device": "desktop",
+   "url": "http://localhost:4791/workshop-estimate"
+  },
+  {
+   "file": "invoices_en_desktop.png",
+   "route": "/invoices",
+   "lang": "en",
+   "device": "desktop",
+   "url": "http://localhost:4791/invoices"
+  },
+  {
+   "file": "invoices_en_mobile.png",
+   "route": "/invoices",
+   "lang": "en",
+   "device": "mobile",
+   "url": "http://localhost:4791/invoices"
+  },
+  {
+   "file": "appointments_en_desktop.png",
+   "route": "/appointments",
+   "lang": "en",
+   "device": "desktop",
+   "url": "http://localhost:4791/appointments"
+  },
+  {
+   "file": "appointments_en_mobile.png",
+   "route": "/appointments",
+   "lang": "en",
+   "device": "mobile",
+   "url": "http://localhost:4791/appointments"
+  },
+  {
+   "file": "inventory_en_desktop.png",
+   "route": "/inventory",
+   "lang": "en",
+   "device": "desktop",
+   "url": "http://localhost:4791/inventory"
+  },
+  {
+   "file": "customer-app-home_en_mobile.png",
+   "route": "/customer-app/home",
+   "lang": "en",
+   "device": "mobile",
+   "url": "http://localhost:4791/customer-app/home"
+  },
+  {
+   "file": "customer-approval_en_mobile.png",
+   "route": "/customer-approval",
+   "lang": "en",
+   "device": "mobile",
+   "url": "http://localhost:4791/customer-approval"
+  },
+  {
+   "file": "workshop-check-in_en_desktop.png",
+   "route": "/workshop-check-in",
+   "lang": "en",
+   "device": "desktop",
+   "url": "http://localhost:4791/workshop-check-in"
+  },
+  {
+   "file": "workshop-check-in_en_mobile.png",
+   "route": "/workshop-check-in",
+   "lang": "en",
+   "device": "mobile",
+   "url": "http://localhost:4791/workshop-check-in"
+  },
+  {
+   "file": "dashboard_ar_desktop.png",
+   "route": "/dashboard",
+   "lang": "ar",
+   "device": "desktop",
+   "url": "http://localhost:4791/dashboard"
+  },
+  {
+   "file": "dashboard_ar_mobile.png",
+   "route": "/dashboard",
+   "lang": "ar",
+   "device": "mobile",
+   "url": "http://localhost:4791/dashboard"
+  },
+  {
+   "file": "job-cards_ar_desktop.png",
+   "route": "/job-cards",
+   "lang": "ar",
+   "device": "desktop",
+   "url": "http://localhost:4791/job-cards"
+  },
+  {
+   "file": "job-cards_ar_mobile.png",
+   "route": "/job-cards",
+   "lang": "ar",
+   "device": "mobile",
+   "url": "http://localhost:4791/job-cards"
+  },
+  {
+   "file": "workshop-inspection_ar_desktop.png",
+   "route": "/workshop-inspection",
+   "lang": "ar",
+   "device": "desktop",
+   "url": "http://localhost:4791/workshop-inspection"
+  },
+  {
+   "file": "workshop-inspection_ar_mobile.png",
+   "route": "/workshop-inspection",
+   "lang": "ar",
+   "device": "mobile",
+   "url": "http://localhost:4791/workshop-inspection"
+  },
+  {
+   "file": "workshop-estimate_ar_desktop.png",
+   "route": "/workshop-estimate",
+   "lang": "ar",
+   "device": "desktop",
+   "url": "http://localhost:4791/workshop-estimate"
+  },
+  {
+   "file": "invoices_ar_desktop.png",
+   "route": "/invoices",
+   "lang": "ar",
+   "device": "desktop",
+   "url": "http://localhost:4791/invoices"
+  },
+  {
+   "file": "invoices_ar_mobile.png",
+   "route": "/invoices",
+   "lang": "ar",
+   "device": "mobile",
+   "url": "http://localhost:4791/invoices"
+  },
+  {
+   "file": "appointments_ar_desktop.png",
+   "route": "/appointments",
+   "lang": "ar",
+   "device": "desktop",
+   "url": "http://localhost:4791/appointments"
+  },
+  {
+   "file": "appointments_ar_mobile.png",
+   "route": "/appointments",
+   "lang": "ar",
+   "device": "mobile",
+   "url": "http://localhost:4791/appointments"
+  },
+  {
+   "file": "inventory_ar_desktop.png",
+   "route": "/inventory",
+   "lang": "ar",
+   "device": "desktop",
+   "url": "http://localhost:4791/inventory"
+  },
+  {
+   "file": "customer-app-home_ar_mobile.png",
+   "route": "/customer-app/home",
+   "lang": "ar",
+   "device": "mobile",
+   "url": "http://localhost:4791/customer-app/home"
+  },
+  {
+   "file": "customer-approval_ar_mobile.png",
+   "route": "/customer-approval",
+   "lang": "ar",
+   "device": "mobile",
+   "url": "http://localhost:4791/customer-approval"
+  },
+  {
+   "file": "workshop-check-in_ar_desktop.png",
+   "route": "/workshop-check-in",
+   "lang": "ar",
+   "device": "desktop",
+   "url": "http://localhost:4791/workshop-check-in"
+  },
+  {
+   "file": "workshop-check-in_ar_mobile.png",
+   "route": "/workshop-check-in",
+   "lang": "ar",
+   "device": "mobile",
+   "url": "http://localhost:4791/workshop-check-in"
+  }
+ ]
+}

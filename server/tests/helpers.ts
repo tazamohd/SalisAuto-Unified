@@ -66,6 +66,14 @@ let apiInstance: Api
 
 export { apiInstance as api }
 
+/** Raw inject on the shared app — for requests the chainable helper cannot
+ *  express (multipart uploads with a Buffer payload). Same lifecycle as every
+ *  other request in the suite: one app, one pool, torn down once. */
+export function rawInject(): FastifyInstance {
+  if (!appInstance) throw new Error('setupDb() must run before rawInject()')
+  return appInstance
+}
+
 export async function setupDb(): Promise<void> {
   /** Build the schema the same way every other suite does. This used to call
    *  `loadEnv()` and connect straight to DATABASE_URL, which has no tables:

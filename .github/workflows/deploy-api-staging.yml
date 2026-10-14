@@ -1,0 +1,223 @@
+name: Deploy API to staging VPS
+
+# Deploys the Fastify API (server/, the MVP-02 container) to the owner's VPS:
+# Caddy terminates TLS for API_DOMAIN and proxies to the api container. See
+# deploy/staging/README.md for the VPS setup, the .env template and rollback.
+#
+# Gated on CI, like deploy-hostinger.yml: the automatic path runs only after the
+# `CI` workflow has finished green on a push to main, and it deploys exactly the
+# commit CI tested (`head_sha`), never whatever main has moved on to since.
+#
+# The automatic path is OFF until the repository variable STAGING_AUTO_DEPLOY is
+# set to `true`, so merging this file (or merging before the VPS exists) cannot
+# produce a red deploy run. `workflow_run` cannot filter on paths, so the job
+# checks for itself whether the tested commit touched the API, its contract, the
+# generated tables the image build copies, .dockerignore or the deploy files, and
+# skips otherwise. It diffs against the first parent, which is the whole of a
+# pull request only when the PR landed as ONE commit (a merge commit, or a
+# squash commit titled "... (#123)"). A single-parent commit without a PR number
+# may be one of several in a direct push, whose earlier commits the first-parent
+# diff cannot see, so that case always deploys (a redundant deploy is harmless;
+# a skipped one is not).
+#
+# A manual dispatch always deploys the chosen ref (default main): that is the
+# owner explicitly deciding, the same rule as the Hostinger workflow, and it is
+# also how to roll back (dispatch an older tag or sha).
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   STAGING_SSH_HOST           VPS hostname or IP
+#   STAGING_SSH_USER           deploy user (in the `docker` group, owns /opt/salis/staging)
+#   STAGING_SSH_KEY            that user's PRIVATE key (ed25519, no passphrase)
+#   STAGING_SSH_PORT           optional, default 22
+#   STAGING_SSH_KNOWN_HOSTS    optional, recommended: the output of
+#                              `ssh-keyscan -p <port> <host>` taken from a
+#                              machine you trust, pinning the VPS host key
+# Variables:
+#   API_DOMAIN                 public hostname the proxy serves, e.g. the
+#                              staging API's DNS name (a variable, not a secret)
+#   STAGING_AUTO_DEPLOY        `true` to deploy automatically after green CI
+# Database URLs, JWT_SECRET and the rest live in /opt/salis/staging/.env on the
+# VPS, never in GitHub.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to deploy
+        default: main
+        required: true
+
+permissions:
+  contents: read
+
+# Serialised and never cancelled: unlike a static-site upload, killing a run
+# half way through an image build or a migration would leave the VPS in a state
+# nobody chose. A newer run simply waits for the current one.
+concurrency:
+  group: deploy-api-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.STAGING_AUTO_DEPLOY == 'true' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      API_DOMAIN: ${{ vars.API_DOMAIN }}
+      SSH_HOST: ${{ secrets.STAGING_SSH_HOST }}
+      SSH_USER: ${{ secrets.STAGING_SSH_USER }}
+      SSH_PORT: ${{ secrets.STAGING_SSH_PORT || '22' }}
+      REMOTE_ROOT: /opt/salis/staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The tested sha for the automatic path; the dispatched ref otherwise.
+          # Passed through `with:`, never interpolated into a shell script.
+          ref: ${{ github.event.workflow_run.head_sha || inputs.ref }}
+          fetch-depth: 2
+
+      - name: Did this commit change the API?
+        id: changed
+        run: |
+          paths="server/ packages/contract/ app/src/data/generated/ deploy/staging/ .dockerignore .github/workflows/deploy-api-staging.yml"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # git diff --quiet: 0 = no change, 1 = change, anything else = it
+          # could not tell (e.g. no first parent) — never read that as "no change".
+          rc=0
+          git diff --quiet HEAD^1 HEAD -- $paths || rc=$?
+          parents="$(git show -s --format=%p HEAD | wc -w)"
+          subject="$(git log -1 --format=%s HEAD)"
+          if [ "$rc" -eq 0 ] && { [ "$parents" -ge 2 ] || [[ "$subject" =~ \(#[0-9]+\)$ ]]; }; then
+            echo "No API-relevant change in this merge/squash commit; nothing to deploy."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -eq 0 ]; then
+            echo "Direct push: earlier commits of the push are invisible to a first-parent diff; deploying to be safe."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check configuration
+        if: steps.changed.outputs.deploy == 'true'
+        env:
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+        run: |
+          missing=""
+          [ -n "$API_DOMAIN" ] || missing="$missing variable:API_DOMAIN"
+          [ -n "$SSH_HOST" ]   || missing="$missing secret:STAGING_SSH_HOST"
+          [ -n "$SSH_USER" ]   || missing="$missing secret:STAGING_SSH_USER"
+          [ -n "$SSH_KEY" ]    || missing="$missing secret:STAGING_SSH_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Not configured:$missing — see deploy/staging/README.md"
+            exit 1
+          fi
+
+      - name: Trust the VPS and load the deploy key
+        if: steps.changed.outputs.deploy == 'true'
+        env:
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            # Trust-on-first-use from the runner: better than disabling host
+            # checking, weaker than a pinned key. Set STAGING_SSH_KNOWN_HOSTS.
+            echo "::warning::STAGING_SSH_KNOWN_HOSTS is not set; trusting the host key seen now."
+            ssh-keyscan -T 10 -p "$SSH_PORT" "$SSH_HOST" > ~/.ssh/known_hosts
+            [ -s ~/.ssh/known_hosts ] || { echo "::error::ssh-keyscan returned no host key"; exit 1; }
+          fi
+          # StrictHostKeyChecking=yes: a changed host key fails the run loudly
+          # instead of deploying to whatever answers.
+          cat > ~/.ssh/config <<EOF
+          Host staging-vps
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 15
+            ServerAliveCountMax 8
+          EOF
+          ssh staging-vps 'docker compose version >/dev/null && echo "VPS reachable; docker compose ok"'
+
+      # How the code reaches the VPS: a `git archive` of exactly the paths the
+      # image build needs, piped through ssh into `tar`. The runner already has
+      # the tested commit, so the VPS needs no git, no repository credentials
+      # and no clone to keep clean — only ssh and tar, which any host has — and
+      # the bytes built are provably the bytes CI tested. (rsync would also
+      # work but is not guaranteed on a minimal VPS.) These paths are server/
+      # Dockerfile's COPY set (packages/contract, server, app/src/data/generated)
+      # plus the compose file and .dockerignore.
+      - name: Ship the tested commit to the VPS
+        if: steps.changed.outputs.deploy == 'true'
+        id: ship
+        run: |
+          sha="$(git rev-parse HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Deploying $sha"
+          git archive --format=tar "$sha" \
+            server packages/contract app/src/data/generated deploy/staging .dockerignore \
+            | ssh staging-vps "set -euo pipefail
+              rm -rf '$REMOTE_ROOT/src.new'
+              mkdir -p '$REMOTE_ROOT/src.new'
+              tar -x -C '$REMOTE_ROOT/src.new'
+              rm -rf '$REMOTE_ROOT/src'
+              mv '$REMOTE_ROOT/src.new' '$REMOTE_ROOT/src'"
+
+      - name: Build and start the stack on the VPS
+        if: steps.changed.outputs.deploy == 'true'
+        env:
+          SHA: ${{ steps.ship.outputs.sha }}
+        run: ssh staging-vps "bash '$REMOTE_ROOT/src/deploy/staging/deploy.sh' '$SHA'"
+
+      # The full path, from outside: DNS -> TLS (Caddy; the first deploy waits
+      # for the certificate) -> proxy -> api -> database. No real credentials:
+      # the login probe uses an address that cannot exist and must be refused
+      # with the API's own structured 401, which a proxy error page or a
+      # misrouted request could not produce.
+      - name: Verify over HTTPS
+        if: steps.changed.outputs.deploy == 'true'
+        run: |
+          curl --fail --silent --show-error --max-time 15 \
+            --retry 12 --retry-delay 10 --retry-all-errors \
+            --output ready.json "https://$API_DOMAIN/ready"
+          cat ready.json; echo
+          jq -e '.status == "ready"' ready.json
+
+          code="$(curl --silent --show-error --max-time 15 --output login.json --write-out '%{http_code}' \
+            -X POST "https://$API_DOMAIN/api/v1/auth/login" \
+            -H 'content-type: application/json' \
+            --data '{"email":"deploy-probe@invalid.example","password":"not-a-real-password"}')"
+          cat login.json; echo
+          [ "$code" = "401" ] || { echo "::error::login probe returned HTTP $code, expected 401"; exit 1; }
+          jq -e '.error.code == "unauthenticated"' login.json
+
+      # Only now does this image become the rollback baseline. A deploy that
+      # got through /ready but failed the checks above never gets here, so a
+      # re-run cannot overwrite the last known-good image (README section 6).
+      - name: Mark the image verified (rollback baseline)
+        if: steps.changed.outputs.deploy == 'true'
+        env:
+          SHA: ${{ steps.ship.outputs.sha }}
+        run: ssh staging-vps "bash '$REMOTE_ROOT/src/deploy/staging/mark-verified.sh' '$SHA'"
+
+      - name: Show the failure on the VPS
+        if: failure() && steps.ship.outcome == 'success'
+        run: |
+          ssh staging-vps "cd '$REMOTE_ROOT/src/deploy/staging' && docker compose --env-file '$REMOTE_ROOT/.env' ps && docker compose --env-file '$REMOTE_ROOT/.env' logs --tail 60 api proxy" || true
