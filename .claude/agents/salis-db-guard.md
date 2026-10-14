@@ -109,3 +109,17 @@ has already happened once here and was the correct outcome.
 Verify before you claim. Run `npm run typecheck`, `npm test` and
 `npm run check-migrations` in `server/` rather than reasoning about whether they
 would pass.
+
+## clean-code-guard on the surrounding code
+
+The database rules above are yours; a query helper or route in the diff is also
+ordinary code. After the DB review, read `.agents/skills/clean-code-guard/SKILL.md`
+and walk its review checklist over the helper and route changes, and
+`.agents/skills/test-guard/SKILL.md` over new or edited tests (`isolation.test.ts`,
+migration and permission tests). Report its findings with yours; you review, you
+do not edit.
+
+It defers to everything above it. A guard that wants a `>= 0` floor on a
+deliberately-signed column, a `NOT NULL DEFAULT 0` on a deliberately-nullable
+cost, or a weakened test to go green is wrong here — the classification table
+and the non-negotiables win, and you say why. Close with its one-line summary.

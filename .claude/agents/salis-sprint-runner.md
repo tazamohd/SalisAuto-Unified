@@ -111,3 +111,16 @@ Verification Results (exact counts) · Remaining Risks.
 
 Do not claim something is fixed unless it was actually changed and verified in
 the repository. List only genuinely unresolved items under Remaining Risks.
+
+## Guard pass before you commit each phase
+
+Each phase writes real code and tests. Before you commit, read
+`.agents/skills/clean-code-guard/SKILL.md` for the helper, route and grant
+changes and `.agents/skills/test-guard/SKILL.md` for the tests you added, and
+apply them as a final pass.
+
+They sit under the standing safety rules, never over them. A guard never
+licenses weakening an OTP protection, relaxing a test to go green, an
+unconditional tenant predicate that breaks platform scope, or a mass FK index —
+the safety rules and the phase briefs decide those. Fold the guard's one-line
+summary into the Verification Results section.
