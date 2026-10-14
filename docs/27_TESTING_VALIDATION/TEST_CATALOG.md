@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-14
 
-522 spec files containing 5533 test cases.
+523 spec files containing 5559 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 411 | 4048 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 412 | 4074 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 22 | 317 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 213 | 2889 |
-| app | 258 | 2243 |
+| app | 259 | 2269 |
 | browser | 51 | 401 |
 
 ## Suites
@@ -98,6 +98,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/src/data/ar-coverage.test.ts` | UNIT_OR_API | 4 | — |
 | `app/src/data/ar-def013.test.ts` | UNIT_OR_API | 1 | — |
 | `app/src/data/repository.test.ts` | UNIT_OR_API | 3 | — |
+| `app/src/lib/vin.test.ts` | UNIT_OR_API | 26 | — |
 | `app/tests/account-deletion.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/accounting-gap-reports.test.tsx` | UNIT_OR_API | 2 | accountant |
 | `app/tests/accounting-report-screens.test.tsx` | UNIT_OR_API | 8 | accountant, owner |
