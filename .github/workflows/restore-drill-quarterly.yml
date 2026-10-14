@@ -24,6 +24,8 @@ jobs:
     name: Scaled backup and restore drill
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
     services:
       postgres:
         image: postgres:16
