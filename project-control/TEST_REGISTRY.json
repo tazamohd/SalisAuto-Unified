@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 522,
-    "cases": 5532,
+    "cases": 5533,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 276,
-      "UNIT_OR_API": 4047,
+      "UNIT_OR_API": 4048,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -25498,6 +25498,7 @@
       "describes": [
         "device tokens",
         "notification preferences",
+        "RB-11: hard-deleting a user does not cascade-destroy push rows",
         "POST /notifications/events",
         "a phone that changes hands without signing out",
         "integration status",
@@ -25517,6 +25518,7 @@
         "lists every category, defaulting to push on",
         "rejects an unknown category",
         "stores an opt-out that only its owner sees",
+        "refuses the hard delete and leaves device_tokens / notification_preferences intact",
         "is system-only: an advisor cannot file one",
         "writes the inbox row and pushes each device of each opted-in staff recipient",
         "puts no personal data in the payload — only a template and an opaque id",
@@ -25533,7 +25535,7 @@
         "FCM v1: mints an OAuth token from the service account and posts to messages:send",
         "APNs: signs an ES256 provider token and posts over HTTP/2 with the bundle as topic"
       ],
-      "caseCount": 28,
+      "caseCount": 29,
       "touches": [
         {
           "method": "POST",
@@ -25564,6 +25566,11 @@
           "method": "PUT",
           "path": "/notification-preferences/job",
           "norm": "notification-preferences/job"
+        },
+        {
+          "method": "PUT",
+          "path": "/notification-preferences/invoice",
+          "norm": "notification-preferences/invoice"
         },
         {
           "method": "POST",
