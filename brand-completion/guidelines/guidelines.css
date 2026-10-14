@@ -1,0 +1,16 @@
+
+@page { size: A4; margin: 18mm 16mm 20mm; }
+body { font-family: Inter, "Noto Sans Arabic", sans-serif; color: #2A2F3A; font-size: 10pt; line-height: 1.5; max-width: none; }
+h1, h2 { font-family: Montserrat, "Noto Sans Arabic", sans-serif; color: #0B1F3B; }
+h1 { font-size: 21pt; border-bottom: 3px solid #0BB3FF; padding-bottom: 4pt; margin-top: 0; page-break-before: always; }
+h1.title { page-break-before: avoid; font-size: 30pt; border: 0; margin-top: 60mm; }
+p.subtitle { font-size: 14pt; color: #0A5ED7; }
+h2 { font-size: 14pt; margin-top: 16pt; }
+img { max-width: 100%; display: block; margin: 8pt 0 12pt; border: 1px solid #E2E8F0; border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 8pt 0 12pt; font-size: 9pt; page-break-inside: avoid; }
+th { background: #0B1F3B; color: #fff; text-align: left; padding: 5pt 6pt; }
+td { border: 1px solid #E2E8F0; padding: 4pt 6pt; vertical-align: top; }
+code { font-family: "JetBrains Mono", "Noto Sans Arabic", monospace; font-size: 8.5pt; color: #0A5ED7; }
+nav#TOC { page-break-after: always; }
+nav#TOC a { color: #0B1F3B; text-decoration: none; }
+blockquote { border-left: 4px solid #F97316; margin: 0; padding: 4pt 10pt; background: #F8FAFC; }

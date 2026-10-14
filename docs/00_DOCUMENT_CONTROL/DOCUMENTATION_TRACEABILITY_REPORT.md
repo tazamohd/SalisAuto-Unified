@@ -12,7 +12,7 @@
 
 # Documentation traceability report
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Sources as of:** 2026-10-08
 
 Whether the traceability chain actually resolves, measured rather than asserted. The chain itself and the full matrix are in [the requirements traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md); this is the summary a reader needs before deciding how much to trust the set.
 
@@ -22,17 +22,17 @@ Whether the traceability chain actually resolves, measured rather than asserted.
 | --- | --- | --- | --- |
 | Objective → capability | 18 | 18 | Declared in `tools/docs/lib/model.mjs` — the only hand-asserted link |
 | Capability → requirement | 18 | 18 | One functional requirement generated per capability |
-| Capability → endpoint | 917 | 917 | Permission module |
+| Capability → endpoint | 1020 | 1020 | Permission module |
 | Capability → screen | 435 | 435 | Permission module, or screen domain where the screen has none |
-| Endpoint → entity | 577 | 917 | Table name via the collection definition |
-| Endpoint → permission | 842 | 917 | `requirePermission` call in the handler |
+| Endpoint → entity | 577 | 1020 | Table name via the collection definition |
+| Endpoint → permission | 945 | 1020 | `requirePermission` call in the handler |
 | Entity → relationship | 180 | 186 | Column name resolving to a table name |
 | Rule → enforcing function | 56 | 56 | The exported function itself |
-| Endpoint → test | 783 | 917 | Normalised path (+ method where visible) appearing in a spec file |
+| Endpoint → test | 979 | 1020 | Normalised path (+ method where visible) appearing in a spec file |
 
 ## Where it is intact
 
-Every screen and every endpoint maps to a capability — 435 and 917 respectively, with no orphans. That is enforced: `docs:check` fails when a screen or an endpoint maps to nothing, so a new endpoint with an unmapped permission module breaks the build on the day it is added rather than becoming an untraced orphan found during an audit.
+Every screen and every endpoint maps to a capability — 435 and 1020 respectively, with no orphans. That is enforced: `docs:check` fails when a screen or an endpoint maps to nothing, so a new endpoint with an unmapped permission module breaks the build on the day it is added rather than becoming an untraced orphan found during an audit.
 
 Every business rule names the function that enforces it, every entity is catalogued from the schema, and every permission cell is read from the matrix the server enforces with.
 
@@ -40,7 +40,7 @@ Every business rule names the function that enforces it, every entity is catalog
 
 **The top link is asserted, not derived.** Objectives and their mapping to capabilities are declared by a human; everything below is parsed from code. Business-need anchoring now exists separately in `project-control/REQUIREMENTS_BASELINE.json` (Approved PRD/SRS traced to capabilities with disposition marks); the generated chain below it still begins from hand-declared objectives.
 
-**Endpoint-to-test matching is by normalised path and visible method.** 134 of 917 endpoints have no spec file naming their path (parameters and literal ids are wildcarded on both sides). A test reaching an endpoint through a golden path or a wrapper that hides the path does not match, so this over-reports — and it is still the right number to drive down.
+**Endpoint-to-test matching is by normalised path and visible method.** 41 of 1020 endpoints have no spec file naming their path (parameters and literal ids are wildcarded on both sides). A test reaching an endpoint through a golden path or a wrapper that hides the path does not match, so this over-reports — and it is still the right number to drive down.
 
 **3 rule guard(s) have no test naming them**, and 3 capabilities have no linked test suite.
 

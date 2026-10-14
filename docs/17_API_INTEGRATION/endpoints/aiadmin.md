@@ -10,7 +10,7 @@
 
 # API — aiadmin
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05 · 12 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-08 · 13 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -25,6 +25,7 @@
 | POST | `/api/v1/ai/templates` | aiadmin:c | token | — | — | 2 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/workflow-builder` | aiadmin:v | token | `workflowBuilder` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workflow-builder/:id` | aiadmin:v | token | `workflowBuilder` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/workflow-builder/export` | aiadmin:x | token | `workflowBuilder` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes

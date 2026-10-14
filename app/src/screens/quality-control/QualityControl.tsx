@@ -1,11 +1,17 @@
+import { useState } from 'react'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { MobilePageHeader, MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { useCollection } from '@/data/useCollection'
+import { usePagedCollection } from '@/data/useCollection'
 import type { QualityControlRow } from '@/data/repository'
+import { Section } from '../workshop-ops/OpsKit'
+import { opsApi } from '../workshop-ops/ops-api'
+import { QualityControl as QualityControlSummary } from '../workshop-ops/QualityControl'
+
+const PAGE_SIZE = 25
 
 /** Quality Control.
  *
@@ -20,12 +26,20 @@ import type { QualityControlRow } from '@/data/repository'
  *  (`server/drizzle/0080`, `quality_control`).
  *
  *  Purpose: Final inspection process before vehicle delivery. */
-export function QualityControl() {
+function QualityControlRegister({ showHeader = true }: { showHeader?: boolean }) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const checks = useCollection('qualityControl')
-  const rows = checks.data ?? []
-  const passed = rows.filter((row) => row.passed).length
+  const [page, setPage] = useState(1)
+  const checks = usePagedCollection('qualityControl', { page, pageSize: PAGE_SIZE }, { keepPrevious: true })
+  const rows = checks.data?.rows ?? []
+  const statusLabel = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'pending': return t('Pending')
+      case 'passed': return t('Passed')
+      case 'failed': return t('Failed')
+      default: return t(status)
+    }
+  }
 
   const columns: Column<QualityControlRow>[] = [
     {
@@ -36,8 +50,8 @@ export function QualityControl() {
         </span>
       ),
     },
-    { header: 'Status', cell: (r) => r.status },
-    { header: 'Result', cell: (r) => (r.passed ? 'Passed' : 'Failed') },
+    { header: 'Status', cell: (r) => statusLabel(r.status) },
+    { header: 'Result', cell: (r) => t(r.passed ? 'Passed' : 'Failed') },
     { header: 'Notes', cell: (r) => r.notes ?? '' },
   ]
 
@@ -59,6 +73,16 @@ export function QualityControl() {
         columns={columns}
         rows={[...rows]}
         rowKey={(r, i) => r._id ?? String(i)}
+        pagination={
+          checks.data && checks.data.page.total > checks.data.page.pageSize
+            ? {
+                page: checks.data.page.page,
+                pageSize: checks.data.page.pageSize,
+                total: checks.data.page.total,
+                onPageChange: setPage,
+              }
+            : undefined
+        }
         empty={
           <EmptyState
             icon="ShieldCheck"
@@ -73,7 +97,7 @@ export function QualityControl() {
               code
               trailing={<span className="text-xs text-muted">{r.passed ? t('Passed') : t('Failed')}</span>}
             />
-            <MobileCardRow label={t('Status')} value={r.status} />
+            <MobileCardRow label={t('Status')} value={statusLabel(r.status)} />
             <MobileCardRow label={t('Notes')} value={r.notes ?? ''} />
           </>
         )}
@@ -84,7 +108,7 @@ export function QualityControl() {
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="ShieldCheck" title={t('Quality Control')} subtitle={t('Final inspection process')} />
+        {showHeader ? <MobilePageHeader icon="ShieldCheck" title={t('Quality Control')} subtitle={t('Final inspection process')} /> : null}
         {body}
       </div>
     )
@@ -92,13 +116,22 @@ export function QualityControl() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="ShieldCheck" title={t('Quality Control')} subtitle={t('Final inspection process')} />
-      {passed > 0 ? (
-        <p className="text-[11px] text-muted">
-          {t('Passed')}: {passed}/{rows.length}
-        </p>
-      ) : null}
+      {showHeader ? <PageHeader icon="ShieldCheck" title={t('Quality Control')} subtitle={t('Final inspection process')} /> : null}
       {body}
     </div>
+  )
+}
+
+export function QualityControl() {
+  const { t } = usePreferences()
+  if (opsApi === null) return <QualityControlRegister />
+
+  return (
+    <>
+      <QualityControlSummary showRecentChecks={false} />
+      <Section title={t('Inspection Register')}>
+        <QualityControlRegister showHeader={false} />
+      </Section>
+    </>
   )
 }

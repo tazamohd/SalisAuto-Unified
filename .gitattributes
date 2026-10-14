@@ -1,36 +1,36 @@
-# Git LFS for the binary design and media assets.
+# Binary design and media assets: keep them exempt from text/CRLF
+# normalization, but do NOT route them through Git LFS.
 #
-# Scope is deliberately narrow: three directories whose binaries are reference
-# material (rendered video, narration, spec screenshots, PDFs, spreadsheets).
-# Nothing in a build or a CI gate reads their contents — the app only carries
-# their paths as strings — so an LFS pointer in a checkout without LFS is
-# harmless.
-#
-# New commits only. Files already committed stay ordinary blobs in history and
-# at the current tip until the owner runs the one-time history migration in
-# docs/unification/HYGIENE_RUNBOOK_2026-09-26.md. Contributors need `git lfs install` once
-# before committing a new or changed file under these paths.
+# The previous `filter=lfs` attributes (HY3) were never matched by actual LFS
+# objects: all 404 files under these paths are committed as ordinary full
+# blobs and `git lfs ls-files` is empty. With the filter active, every fresh
+# clone re-ran the LFS clean filter, produced a ~130-byte pointer that
+# differed from the committed blob, and reported the files as perpetually
+# "modified" (e.g. the 13 PNGs 223–235 under project/spec-shots). The full
+# blobs at the tip are the intended state; if LFS is ever wanted here, run a
+# real history migration (git lfs migrate) with a verified LFS endpoint and
+# reintroduce the filter attributes in the same change.
 
-audits/video-series/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
-audits/video-series/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
-audits/video-series/**/*.wav filter=lfs diff=lfs merge=lfs -text
-audits/video-series/**/*.m4a filter=lfs diff=lfs merge=lfs -text
-audits/video-series/**/*.mov filter=lfs diff=lfs merge=lfs -text
-audits/video-series/**/*.webm filter=lfs diff=lfs merge=lfs -text
-audits/video-series/**/*.png filter=lfs diff=lfs merge=lfs -text
-audits/video-series/**/*.jpg filter=lfs diff=lfs merge=lfs -text
-audits/video-series/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
-audits/video-series/**/*.pdf filter=lfs diff=lfs merge=lfs -text
-audits/video-series/**/*.xlsx filter=lfs diff=lfs merge=lfs -text
+audits/video-series/**/*.mp3 -text
+audits/video-series/**/*.mp4 -text
+audits/video-series/**/*.wav -text
+audits/video-series/**/*.m4a -text
+audits/video-series/**/*.mov -text
+audits/video-series/**/*.webm -text
+audits/video-series/**/*.png -text
+audits/video-series/**/*.jpg -text
+audits/video-series/**/*.jpeg -text
+audits/video-series/**/*.pdf -text
+audits/video-series/**/*.xlsx -text
 
-project/spec-shots/**/*.png filter=lfs diff=lfs merge=lfs -text
-project/spec-shots/**/*.jpg filter=lfs diff=lfs merge=lfs -text
-project/spec-shots/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
-project/spec-shots/**/*.webp filter=lfs diff=lfs merge=lfs -text
+project/spec-shots/**/*.png -text
+project/spec-shots/**/*.jpg -text
+project/spec-shots/**/*.jpeg -text
+project/spec-shots/**/*.webp -text
 
-project/2/**/*.pdf filter=lfs diff=lfs merge=lfs -text
-project/2/**/*.xlsx filter=lfs diff=lfs merge=lfs -text
-project/2/**/*.png filter=lfs diff=lfs merge=lfs -text
-project/2/**/*.jpg filter=lfs diff=lfs merge=lfs -text
-project/2/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
-project/2/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+project/2/**/*.pdf -text
+project/2/**/*.xlsx -text
+project/2/**/*.png -text
+project/2/**/*.jpg -text
+project/2/**/*.jpeg -text
+project/2/**/*.mp4 -text

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-08",
   "totals": {
     "capabilities": 435,
     "product": 376,
@@ -30,7 +30,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 63,
-    "crudRead": 224,
+    "crudRead": 223,
     "crudUpdate": 63,
     "crudDelete": 40,
     "unregisteredDesigns": 0,

@@ -1,0 +1,23 @@
+npm notice run @salis/server@0.1.0 npx
+npm notice run vitest run tests/proof-actions-1.test.ts
+
+ RUN  v4.1.11 C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/server
+
+ ❯ tests/proof-actions-1.test.ts (29 tests | 29 skipped) 84ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/proof-actions-1.test.ts [ tests/proof-actions-1.test.ts ]
+PostgresError: duplicate key value violates unique constraint "pg_database_datname_index"
+ ❯ ErrorResponse node_modules/postgres/src/connection.js:815:30
+ ❯ handle node_modules/postgres/src/connection.js:489:6
+ ❯ Socket.data node_modules/postgres/src/connection.js:324:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  29 skipped (29)
+   Start at  12:31:01
+   Duration  2.75s (transform 1.30s, setup 0ms, import 2.33s, tests 84ms, environment 0ms)
+

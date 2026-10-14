@@ -204,9 +204,14 @@ export function DashboardWidgets() {
         {!showWidgets
           ? null
           : widgets.map((widget) => (
-              <Card key={widget.key} className={`rounded-2xl p-5 shadow-sm ${!widget.enabled ? 'opacity-60' : ''}`}>
+              /* A disabled widget reads as disabled through the dashed border,
+               * the dimmed decorative icon and the Toggle itself — never by
+               * dimming its text: card-level opacity-60 pushed text-muted and
+               * the category badge under the 4.5:1 axe threshold
+               * (color-contrast, serious; CI axe inventory 2/4). */
+              <Card key={widget.key} className={`rounded-2xl p-5 shadow-sm${!widget.enabled ? ' border border-dashed' : ''}`}>
                 <div className="flex items-start justify-between">
-                  <span className="flex rounded-xl p-2.5 bg-tint-blue text-salis-blue" aria-hidden>
+                  <span className={`flex rounded-xl p-2.5 bg-tint-blue text-salis-blue${!widget.enabled ? ' opacity-60' : ''}`} aria-hidden>
                     <Icon name={widget.icon} size={20} />
                   </span>
                   <div className="flex items-center gap-2">

@@ -36,7 +36,7 @@ All demo accounts use password: `Salis-Demo-2026`
 Upon completing this course, participants will be able to:
 
 1. Manage the chart of accounts and post journal entries
-2. Create ZATCA Phase 2 compliant invoices with QR codes and hash chains
+2. Create ZATCA e-invoices with QR codes and hash chains (Phase 2 reporting goes live after Fatoora onboarding)
 3. Process and reconcile payments
 4. Manage parts inventory including stock levels, issuance, and adjustments
 5. Execute the procurement workflow with SOD compliance

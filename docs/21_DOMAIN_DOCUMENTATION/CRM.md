@@ -12,11 +12,11 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-10-08
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 93 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 102 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -62,52 +62,56 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/call-center/follow-ups` | callcenter:v | explicit | — | 2 |
-| GET | `/api/v1/call-logs` | callcenter:v | generated | — | 2 |
-| POST | `/api/v1/call-logs` | callcenter:c | generated | — | 2 |
+| GET | `/api/v1/call-logs` | callcenter:v | generated | — | 3 |
+| POST | `/api/v1/call-logs` | callcenter:c | generated | — | 3 |
 | DELETE | `/api/v1/call-logs/:id` | callcenter:d | generated | — | 1 |
-| GET | `/api/v1/call-logs/:id` | callcenter:v | generated | — | 1 |
+| GET | `/api/v1/call-logs/:id` | callcenter:v | generated | — | 2 |
 | PATCH | `/api/v1/call-logs/:id` | callcenter:e | generated | — | 1 |
-| POST | `/api/v1/call-logs/bulk-delete` | callcenter:d | generated | — | **0** |
+| GET | `/api/v1/call-logs/:id/history` | callcenter:v | explicit | — | **0** |
+| POST | `/api/v1/call-logs/bulk-delete` | callcenter:d | generated | — | 1 |
 | POST | `/api/v1/call-logs/bulk-update` | callcenter:e | generated | — | 1 |
-| GET | `/api/v1/call-logs/export` | callcenter:x | generated | — | 1 |
+| GET | `/api/v1/call-logs/export` | callcenter:x | generated | — | 2 |
 | GET | `/api/v1/crm/automation/rules` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/automation/rules` | crm:c | explicit | — | 1 |
 | PATCH | `/api/v1/crm/automation/rules/:id` | crm:e | explicit | — | 1 |
 | POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | explicit | — | 1 |
 | GET | `/api/v1/crm/automation/runs` | crm:v | explicit | — | 1 |
-| GET | `/api/v1/crm/campaigns` | crm:v | generated | — | 2 |
-| POST | `/api/v1/crm/campaigns` | crm:c | generated | — | 5 |
-| DELETE | `/api/v1/crm/campaigns/:id` | crm:d | generated | — | 2 |
-| GET | `/api/v1/crm/campaigns/:id` | crm:v | generated | — | 4 |
-| PATCH | `/api/v1/crm/campaigns/:id` | crm:e | generated | — | 2 |
+| GET | `/api/v1/crm/campaigns` | crm:v | generated | — | 4 |
+| POST | `/api/v1/crm/campaigns` | crm:c | generated | — | 6 |
+| DELETE | `/api/v1/crm/campaigns/:id` | crm:d | generated | — | 3 |
+| GET | `/api/v1/crm/campaigns/:id` | crm:v | generated | — | 5 |
+| PATCH | `/api/v1/crm/campaigns/:id` | crm:e | generated | — | 3 |
 | GET | `/api/v1/crm/campaigns/:id/deliveries` | crm:v | explicit | — | 1 |
-| POST | `/api/v1/crm/campaigns/:id/send` | crm:e | explicit | — | 3 |
-| POST | `/api/v1/crm/campaigns/bulk-delete` | crm:d | generated | — | 1 |
-| POST | `/api/v1/crm/campaigns/bulk-update` | crm:e | generated | — | 1 |
-| GET | `/api/v1/crm/campaigns/export` | crm:x | generated | — | 4 |
-| GET | `/api/v1/crm/leads` | crm:v | generated | — | 2 |
-| POST | `/api/v1/crm/leads` | crm:c | generated | — | 4 |
-| DELETE | `/api/v1/crm/leads/:id` | crm:d | generated | — | 1 |
-| GET | `/api/v1/crm/leads/:id` | crm:v | generated | — | 3 |
-| PATCH | `/api/v1/crm/leads/:id` | crm:e | generated | — | 2 |
-| POST | `/api/v1/crm/leads/:id/convert` | crm:c | explicit | — | 2 |
-| POST | `/api/v1/crm/leads/bulk-delete` | crm:d | generated | — | 1 |
-| POST | `/api/v1/crm/leads/bulk-update` | crm:e | generated | — | 1 |
-| GET | `/api/v1/crm/leads/export` | crm:x | generated | — | 3 |
+| GET | `/api/v1/crm/campaigns/:id/history` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/crm/campaigns/:id/send` | crm:e | explicit | — | 4 |
+| POST | `/api/v1/crm/campaigns/bulk-delete` | crm:d | generated | — | 2 |
+| POST | `/api/v1/crm/campaigns/bulk-update` | crm:e | generated | — | 2 |
+| GET | `/api/v1/crm/campaigns/export` | crm:x | generated | — | 5 |
+| GET | `/api/v1/crm/leads` | crm:v | generated | — | 3 |
+| POST | `/api/v1/crm/leads` | crm:c | generated | — | 6 |
+| DELETE | `/api/v1/crm/leads/:id` | crm:d | generated | — | 2 |
+| GET | `/api/v1/crm/leads/:id` | crm:v | generated | — | 4 |
+| PATCH | `/api/v1/crm/leads/:id` | crm:e | generated | — | 3 |
+| POST | `/api/v1/crm/leads/:id/convert` | crm:c | explicit | — | 3 |
+| GET | `/api/v1/crm/leads/:id/history` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/crm/leads/bulk-delete` | crm:d | generated | — | 2 |
+| POST | `/api/v1/crm/leads/bulk-update` | crm:e | generated | — | 2 |
+| GET | `/api/v1/crm/leads/export` | crm:x | generated | — | 4 |
 | GET | `/api/v1/crm/loyalty/customers/:customerId` | crm:v | explicit | — | 2 |
 | POST | `/api/v1/crm/loyalty/customers/:customerId/entries` | crm:c | explicit | — | 1 |
 | POST | `/api/v1/crm/loyalty/entries/:entryId/reverse` | crm:e | explicit | — | 2 |
 | GET | `/api/v1/crm/loyalty/members` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/loyalty/settings` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/loyalty/summary` | crm:v | explicit | — | 1 |
-| GET | `/api/v1/crm/opportunities` | crm:v | generated | — | 2 |
-| POST | `/api/v1/crm/opportunities` | crm:c | generated | — | 2 |
-| DELETE | `/api/v1/crm/opportunities/:id` | crm:d | generated | — | 1 |
-| GET | `/api/v1/crm/opportunities/:id` | crm:v | generated | — | 1 |
-| PATCH | `/api/v1/crm/opportunities/:id` | crm:e | generated | — | 1 |
-| POST | `/api/v1/crm/opportunities/bulk-delete` | crm:d | generated | — | 1 |
-| POST | `/api/v1/crm/opportunities/bulk-update` | crm:e | generated | — | 1 |
-| GET | `/api/v1/crm/opportunities/export` | crm:x | generated | — | 1 |
+| GET | `/api/v1/crm/opportunities` | crm:v | generated | — | 3 |
+| POST | `/api/v1/crm/opportunities` | crm:c | generated | — | 3 |
+| DELETE | `/api/v1/crm/opportunities/:id` | crm:d | generated | — | 2 |
+| GET | `/api/v1/crm/opportunities/:id` | crm:v | generated | — | 2 |
+| PATCH | `/api/v1/crm/opportunities/:id` | crm:e | generated | — | 2 |
+| GET | `/api/v1/crm/opportunities/:id/history` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/crm/opportunities/bulk-delete` | crm:d | generated | — | 2 |
+| POST | `/api/v1/crm/opportunities/bulk-update` | crm:e | generated | — | 2 |
+| GET | `/api/v1/crm/opportunities/export` | crm:x | generated | — | 2 |
 | POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 1 |
 | GET | `/api/v1/crm/referrals` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals` | crm:c | explicit | — | 1 |
@@ -117,37 +121,42 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/crm/reports/customer-value` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/reports/feedback-summary` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/segments` | crm:v | generated | — | 2 |
-| GET | `/api/v1/crm/segments/:id` | crm:v | generated | — | 1 |
-| GET | `/api/v1/crm/segments/export` | crm:x | generated | — | 1 |
-| GET | `/api/v1/crm/tasks` | crm:v | generated | — | 3 |
-| POST | `/api/v1/crm/tasks` | crm:c | generated | — | 4 |
-| DELETE | `/api/v1/crm/tasks/:id` | crm:d | generated | — | 1 |
-| GET | `/api/v1/crm/tasks/:id` | crm:v | generated | — | 1 |
-| PATCH | `/api/v1/crm/tasks/:id` | crm:e | generated | — | 2 |
-| POST | `/api/v1/crm/tasks/bulk-delete` | crm:d | generated | — | 1 |
-| POST | `/api/v1/crm/tasks/bulk-update` | crm:e | generated | — | 1 |
-| GET | `/api/v1/crm/tasks/export` | crm:x | generated | — | 1 |
+| GET | `/api/v1/crm/segments/:id` | crm:v | generated | — | 2 |
+| GET | `/api/v1/crm/segments/:id/history` | crm:v | explicit | — | 1 |
+| GET | `/api/v1/crm/segments/export` | crm:x | generated | — | 2 |
+| GET | `/api/v1/crm/tasks` | crm:v | generated | — | 4 |
+| POST | `/api/v1/crm/tasks` | crm:c | generated | — | 5 |
+| DELETE | `/api/v1/crm/tasks/:id` | crm:d | generated | — | 2 |
+| GET | `/api/v1/crm/tasks/:id` | crm:v | generated | — | 2 |
+| PATCH | `/api/v1/crm/tasks/:id` | crm:e | generated | — | 3 |
+| GET | `/api/v1/crm/tasks/:id/history` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/crm/tasks/bulk-delete` | crm:d | generated | — | 2 |
+| POST | `/api/v1/crm/tasks/bulk-update` | crm:e | generated | — | 2 |
+| GET | `/api/v1/crm/tasks/export` | crm:x | generated | — | 2 |
 | POST | `/api/v1/customer-app/notifications` | crm:c | explicit | — | 2 |
-| GET | `/api/v1/customer-feedback` | crm:v | generated | — | 6 |
-| POST | `/api/v1/customer-feedback` | crm:c | generated | — | 8 |
-| DELETE | `/api/v1/customer-feedback/:id` | crm:d | generated | — | 1 |
-| GET | `/api/v1/customer-feedback/:id` | crm:v | generated | — | 1 |
-| PATCH | `/api/v1/customer-feedback/:id` | crm:e | generated | — | 1 |
-| POST | `/api/v1/customer-feedback/bulk-delete` | crm:d | generated | — | 1 |
-| POST | `/api/v1/customer-feedback/bulk-update` | crm:e | generated | — | 1 |
-| GET | `/api/v1/customer-feedback/export` | crm:x | generated | — | 1 |
+| GET | `/api/v1/customer-feedback` | crm:v | generated | — | 7 |
+| POST | `/api/v1/customer-feedback` | crm:c | generated | — | 9 |
+| DELETE | `/api/v1/customer-feedback/:id` | crm:d | generated | — | 2 |
+| GET | `/api/v1/customer-feedback/:id` | crm:v | generated | — | 2 |
+| PATCH | `/api/v1/customer-feedback/:id` | crm:e | generated | — | 2 |
+| GET | `/api/v1/customer-feedback/:id/history` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/customer-feedback/bulk-delete` | crm:d | generated | — | 2 |
+| POST | `/api/v1/customer-feedback/bulk-update` | crm:e | generated | — | 2 |
+| GET | `/api/v1/customer-feedback/export` | crm:x | generated | — | 2 |
 | POST | `/api/v1/portal/customer/messages` | crm:v | explicit | — | 1 |
-| GET | `/api/v1/sales-playbook` | crm:v | generated | — | 1 |
-| POST | `/api/v1/sales-playbook` | crm:c | generated | — | 1 |
-| DELETE | `/api/v1/sales-playbook/:id` | crm:d | generated | — | **0** |
-| GET | `/api/v1/sales-playbook/:id` | crm:v | generated | — | 1 |
+| GET | `/api/v1/sales-playbook` | crm:v | generated | — | 2 |
+| POST | `/api/v1/sales-playbook` | crm:c | generated | — | 2 |
+| DELETE | `/api/v1/sales-playbook/:id` | crm:d | generated | — | 1 |
+| GET | `/api/v1/sales-playbook/:id` | crm:v | generated | — | 2 |
 | PATCH | `/api/v1/sales-playbook/:id` | crm:e | generated | — | 1 |
-| POST | `/api/v1/sales-playbook/bulk-delete` | crm:d | generated | — | **0** |
-| POST | `/api/v1/sales-playbook/bulk-update` | crm:e | generated | — | **0** |
-| GET | `/api/v1/sales-playbook/export` | crm:x | generated | — | 1 |
-| GET | `/api/v1/support-tickets` | callcenter:v | generated | — | 1 |
-| GET | `/api/v1/support-tickets/:id` | callcenter:v | generated | — | **0** |
-| GET | `/api/v1/support-tickets/export` | callcenter:x | generated | — | **0** |
+| GET | `/api/v1/sales-playbook/:id/history` | crm:v | explicit | — | **0** |
+| POST | `/api/v1/sales-playbook/bulk-delete` | crm:d | generated | — | 1 |
+| POST | `/api/v1/sales-playbook/bulk-update` | crm:e | generated | — | 1 |
+| GET | `/api/v1/sales-playbook/export` | crm:x | generated | — | 2 |
+| GET | `/api/v1/support-tickets` | callcenter:v | generated | — | 3 |
+| GET | `/api/v1/support-tickets/:id` | callcenter:v | generated | — | 2 |
+| GET | `/api/v1/support-tickets/:id/history` | callcenter:v | explicit | — | 1 |
+| GET | `/api/v1/support-tickets/export` | callcenter:x | generated | — | 2 |
 | GET | `/api/v1/support/chat/threads` | callcenter:v | explicit | — | 1 |
 | POST | `/api/v1/support/chat/threads` | callcenter:c | explicit | — | 1 |
 | GET | `/api/v1/support/chat/threads/:id` | callcenter:v | explicit | — | 1 |
@@ -214,7 +223,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **6 of 93 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 102 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
@@ -224,7 +233,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/call-center.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/marketing-automation.ts`, `server/src/routes/messaging.ts` |
+| Endpoints and guards | `server/src/routes/call-center.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/marketing-automation.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

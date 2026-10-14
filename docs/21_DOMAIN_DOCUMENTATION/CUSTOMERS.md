@@ -12,11 +12,11 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-10-08
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 18 API endpoints and 2 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 20 API endpoints and 2 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -58,24 +58,26 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:v | generated | — | 22 |
-| POST | `/api/v1/customers` | customers:c | generated | — | 20 |
-| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 6 |
-| GET | `/api/v1/customers/:id` | customers:v | generated | — | 9 |
-| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 5 |
-| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 2 |
-| POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 2 |
-| POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | 2 |
-| GET | `/api/v1/customers/export` | customers:x | generated | — | 9 |
-| GET | `/api/v1/fleets` | customers:v | generated | — | 3 |
-| POST | `/api/v1/fleets` | customers:c | generated | — | 4 |
-| DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | **0** |
-| GET | `/api/v1/fleets/:id` | customers:v | generated | — | **0** |
-| PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | 1 |
-| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 3 |
-| POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | **0** |
-| POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | **0** |
-| GET | `/api/v1/fleets/export` | customers:x | generated | — | **0** |
+| GET | `/api/v1/customers` | customers:v | generated | — | 25 |
+| POST | `/api/v1/customers` | customers:c | generated | — | 23 |
+| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 7 |
+| GET | `/api/v1/customers/:id` | customers:v | generated | — | 11 |
+| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 7 |
+| GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
+| POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 3 |
+| POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 3 |
+| POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | 3 |
+| GET | `/api/v1/customers/export` | customers:x | generated | — | 11 |
+| GET | `/api/v1/fleets` | customers:v | generated | — | 6 |
+| POST | `/api/v1/fleets` | customers:c | generated | — | 6 |
+| DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | 2 |
+| GET | `/api/v1/fleets/:id` | customers:v | generated | — | 2 |
+| PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | 2 |
+| GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | 1 |
+| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 4 |
+| POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | 2 |
+| POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | 2 |
+| GET | `/api/v1/fleets/export` | customers:x | generated | — | 2 |
 
 ## Business rules
 
@@ -112,7 +114,6 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **5 of 18 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
@@ -121,7 +122,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/auth/routes.ts`, `server/src/routes/fleets.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts`, `server/src/routes/fleets.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

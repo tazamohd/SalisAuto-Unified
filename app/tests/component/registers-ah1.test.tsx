@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { repository } from '@/data/repository'
 import { arabic, renderWithProviders } from '../helpers/render'
 
@@ -101,6 +101,39 @@ describe('QualityControl', () => {
     expect((await screen.findAllByText('Passed')).length).toBeGreaterThan(0)
     expect(screen.getByText('Final inspection before delivery')).toBeInTheDocument()
   })
+
+  it('translates persisted status and result values', async () => {
+    await repository.qualityControl.create({
+      jobCardId: '01JQC000000000000000000002',
+      status: 'pending',
+      passed: false,
+      notes: '',
+    })
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'owner' })
+
+    expect(await screen.findByText('Pending')).toBeInTheDocument()
+    expect(screen.getByText('Failed')).toBeInTheDocument()
+    expect(screen.queryByText('pending')).not.toBeInTheDocument()
+  })
+
+  it('paginates inspections beyond the first page', async () => {
+    for (let i = 1; i <= 26; i++) {
+      await repository.qualityControl.create({
+        jobCardId: `01JQC00000000000000000${String(i).padStart(3, '0')}`,
+        status: 'passed',
+        passed: true,
+        notes: `Inspection ${i}`,
+      })
+    }
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'owner' })
+
+    const nextPage = await screen.findByRole('button', { name: 'Next page' })
+    expect(nextPage).toBeEnabled()
+    fireEvent.click(nextPage)
+    expect(await screen.findByText('26–26 of 26')).toBeInTheDocument()
+  })
 })
 
 describe('WorkflowBuilder', () => {
@@ -153,5 +186,19 @@ describe('AH1 registers in arabic', () => {
 
     expect(await screen.findByText('منشئ سير العمل')).toBeInTheDocument()
     expect(await screen.findByText(arabic('Job Card Lifecycle'))).toBeInTheDocument()
+  })
+
+  it('arabic: quality check statuses and results are translated', async () => {
+    await repository.qualityControl.create({
+      jobCardId: '01JQC000000000000000000003',
+      status: 'pending',
+      passed: false,
+      notes: '',
+    })
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'owner', language: 'ar' })
+
+    expect(await screen.findByText('معلّق')).toBeInTheDocument()
+    expect(screen.getByText('فشل')).toBeInTheDocument()
   })
 })

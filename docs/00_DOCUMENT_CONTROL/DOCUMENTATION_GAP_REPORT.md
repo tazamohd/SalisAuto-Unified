@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-10-05
+**Sources as of:** 2026-10-08
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,21 +18,21 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 143 |
-| Documents authored by hand | 421 |
+| Documents authored by hand | 463 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 186 of 186 |
 | Relationships documented | 508 (195 FK-backed, 313 convention only) |
-| Endpoints documented | 917 of 917 |
-| Endpoints with a linked test | 783 of 917 |
+| Endpoints documented | 1020 of 1020 |
+| Endpoints with a linked test | 979 of 1020 |
 | Business rules documented | 56, each naming its enforcing function |
 | Lifecycles with a declared transition table | 47 of 73 |
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 306 of 435 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 435 |
-| Test suites catalogued | 488 containing 4952 cases |
+| Test suites catalogued | 527 containing 5617 cases |
 | Capabilities with no linked test suite | 3 |
-| Canonical registers at least 3 days behind the newest | 5 of 9 |
-| Direct contradictions between registers | 0 |
+| Canonical registers at least 3 days behind the newest | 8 of 9 |
+| Direct contradictions between registers | 2 |
 
 ## What is not verified
 
@@ -96,7 +96,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, the customer-app helpers, `refuseNonStaff`) are recognised and excluded, so each row above states no gate this parser can find in the handler. An endpoint may still guard through a `preHandler` the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 134 endpoints have no test matched to them
+### 4. 41 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
@@ -137,17 +137,27 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-05; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-10-13; 8 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 13 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 10 |
-| `project-control/GOLDEN_PATHS.json` | 2026-09-26 | 9 |
-| `project-control/BASELINE.json` | 2026-09-26 | 9 |
-| `project-control/RISK_REGISTER.json` | 2026-10-01 | 4 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 22 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 19 |
+| `project-control/BASELINE.json` | 2026-09-26 | 18 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 9 |
+| `project-control/MASTER_REGISTRY.json` | 2026-10-08 | 6 |
+| `project-control/STATUS.json` | 2026-10-08 | 6 |
+| `project-control/GOLDEN_PATHS.json` | 2026-10-07 | 6 |
+| `project-control/BLOCKERS.json` | 2026-10-08 | 6 |
 
-_No cross-register contradictions detected._
+Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
+
+| Claim | Current reality |
+| --- | --- |
+| RELEASE_GATES.json gate RB-01 quotes 1 open blockers | BLOCKERS.json currently holds 0 |
+| RELEASE_GATES.json gate RB-02 quotes 1 open blockers | BLOCKERS.json currently holds 0 |
+
+A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
 
 ## Gaps in the documentation itself
 
@@ -188,7 +198,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 26 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 37 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 134 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 41 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Every product screen that reads data is wired to the API.** The 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

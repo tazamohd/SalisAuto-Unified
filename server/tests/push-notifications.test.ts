@@ -243,6 +243,109 @@ describe('notification preferences', () => {
   })
 })
 
+/* RB-11 data-loss gate: 0071's device_tokens.user_id and
+ * notification_preferences.user_id used to be ON DELETE cascade, so a hard
+ * DELETE on `users` silently removed every push row for that user. 0077
+ * replaces both FKs with ON DELETE restrict: the children survive and the
+ * delete is refused, so the application has to clean the push tables
+ * explicitly first. These tests pin that lifecycle so the cascade cannot
+ * come back without this failing. */
+describe('RB-11: hard-deleting a user does not cascade-destroy push rows', () => {
+  const DELETE_USER = '01JPUSHDELETEUSER0000001X'
+  const DELETE_TOKEN = 'fcm-token-delete-user-00000000000000000000'
+
+  it('refuses the hard delete and leaves device_tokens / notification_preferences intact', async () => {
+    const admin = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 1)
+    try {
+      /* Seed one user with a device token and a preference, through the
+       * same platform-scoped path the beforeAll uses. */
+      await admin.db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+        await tx.insert(users).values({
+          id: DELETE_USER,
+          orgId: SEED.orgId,
+          branchId: SEED.mainBranchId,
+          email: 'push-delete@test.sa',
+          name: 'Push Delete',
+          role: 'advisor',
+          status: 'active',
+        } as never)
+      })
+
+      /* Register the token through the API so it goes through r_user and
+       * `platform` is derived server-side -- the same path a real device
+       * takes. */
+      const bearer = await tokenFor('advisor', DELETE_USER)
+      const reg = await req('POST', '/devices/push-token', bearer, {
+        platform: 'android',
+        token: DELETE_TOKEN,
+        locale: 'ar',
+      })
+      expect(reg.statusCode).toBe(201)
+      const pref = await req('PUT', '/notification-preferences/invoice', bearer, { push: false })
+      expect(pref.statusCode).toBe(200)
+
+      /* The hard delete must be refused: ON DELETE restrict is a real
+       * foreign-key violation, not a soft block the application layer
+       * can mask. */
+      const attempt = admin.db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+        await tx.execute(sql`delete from users where id = ${DELETE_USER}`)
+      })
+      const err = await attempt.then(
+        () => null,
+        (e: Error & { cause?: Error }) => e,
+      )
+      expect(err).not.toBeNull()
+      expect(err?.cause?.message ?? err?.message ?? '').toMatch(
+        /foreign key|violates foreign key constraint|still referenced/i,
+      )
+
+      /* The rows that would have been cascaded away are still there.
+       * `r_user` is restrictive even for platform-scoped reads, so the
+       * verification runs as the row's owner -- which is exactly who can
+       * see them under RLS. If the cascade had fired the delete would be
+       * through regardless of scope, so this read is honest. */
+      const asRows = (res: unknown): unknown[] =>
+        Array.isArray(res) ? res : ((res as { rows?: unknown[] }).rows ?? [])
+      const ownerPrincipal = {
+        userId: DELETE_USER,
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        role: 'advisor' as RoleId,
+        scope: 'own' as const,
+      }
+      const tokenRows = await withTenant(handle.db, ownerPrincipal, (tx) =>
+        tx.execute(sql`select token from device_tokens where user_id = ${DELETE_USER}`),
+      )
+      const prefRows = await withTenant(handle.db, ownerPrincipal, (tx) =>
+        tx.execute(sql`select category from notification_preferences where user_id = ${DELETE_USER}`),
+      )
+      expect(asRows(tokenRows)).toHaveLength(1)
+      expect(asRows(prefRows)).toHaveLength(1)
+
+      /* The user row itself must still be there too -- a restrict FK
+       * rejects the whole statement, so the hard delete did nothing at
+       * all. The app has to remove the push rows on purpose before it
+       * can remove the user. */
+      const userRows = await admin.db.execute(
+        sql`select id from users where id = ${DELETE_USER}`,
+      )
+      expect(asRows(userRows)).toHaveLength(1)
+    } finally {
+      /* Clean up by removing the children first, then the user. This IS the
+       * explicit lifecycle the restrict FK forces on the application. */
+      await admin.db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+        await tx.execute(sql`delete from device_tokens where user_id = ${DELETE_USER}`)
+        await tx.execute(sql`delete from notification_preferences where user_id = ${DELETE_USER}`)
+        await tx.execute(sql`delete from users where id = ${DELETE_USER}`)
+      })
+      await admin.close()
+    }
+  })
+})
+
 describe('POST /notifications/events', () => {
   const event = (overrides: Record<string, unknown> = {}) => ({
     category: 'invoice',

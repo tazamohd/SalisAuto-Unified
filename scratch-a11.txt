@@ -1,0 +1,193 @@
+npm notice run @salis/server@0.1.0 npx
+npm notice run vitest run tests/proof-actions-1.test.ts tests/proof-actions-3.test.ts
+
+ RUN  v4.1.11 C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/server
+
+{"level":30,"time":1790725731977,"pid":36540,"hostname":"MotazMohd","reqId":"req-1","req":{"id":"req-1","method":"GET","url":"/api/v1/appointments","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732014,"pid":36540,"hostname":"MotazMohd","reqId":"req-1","res":{"statusCode":200},"responseTime":36.09900000000016,"msg":"request completed"}
+{"level":30,"time":1790725732014,"pid":36540,"hostname":"MotazMohd","reqId":"req-2","req":{"id":"req-2","method":"POST","url":"/api/v1/appointments/01M3QS4D8MG4KXSG8FTJ4VNRX1/job-card","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732036,"pid":36540,"hostname":"MotazMohd","reqId":"req-2","res":{"statusCode":201},"responseTime":21.017300000000432,"msg":"request completed"}
+{"level":30,"time":1790725732036,"pid":36540,"hostname":"MotazMohd","reqId":"req-3","req":{"id":"req-3","method":"GET","url":"/api/v1/technicians","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732042,"pid":36540,"hostname":"MotazMohd","reqId":"req-3","res":{"statusCode":200},"responseTime":6.246600000000399,"msg":"request completed"}
+{"level":30,"time":1790725732043,"pid":36540,"hostname":"MotazMohd","reqId":"req-4","req":{"id":"req-4","method":"POST","url":"/api/v1/jobs/01M3QS4DNSA2F7MXHN7VAQ0FNC/assign","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732056,"pid":36540,"hostname":"MotazMohd","reqId":"req-4","res":{"statusCode":200},"responseTime":12.272399999999834,"msg":"request completed"}
+{"level":30,"time":1790725732056,"pid":36540,"hostname":"MotazMohd","reqId":"req-5","req":{"id":"req-5","method":"POST","url":"/api/v1/jobs/01JDZZZZZZZZZZZZZZZZZZZZZZ/assign","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732062,"pid":36540,"hostname":"MotazMohd","reqId":"req-5","code":"not_found","msg":"Job card not found."}
+{"level":30,"time":1790725732062,"pid":36540,"hostname":"MotazMohd","reqId":"req-5","res":{"statusCode":404},"responseTime":5.850899999999456,"msg":"request completed"}
+{"level":30,"time":1790725732063,"pid":36540,"hostname":"MotazMohd","reqId":"req-6","req":{"id":"req-6","method":"GET","url":"/api/v1/appointments","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732070,"pid":36540,"hostname":"MotazMohd","reqId":"req-6","res":{"statusCode":200},"responseTime":6.763800000000629,"msg":"request completed"}
+{"level":30,"time":1790725732070,"pid":36540,"hostname":"MotazMohd","reqId":"req-7","req":{"id":"req-7","method":"POST","url":"/api/v1/appointments/01M3QS4D8MG4KXSG8FTJ4VNRX2/job-card","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732084,"pid":36540,"hostname":"MotazMohd","reqId":"req-7","res":{"statusCode":201},"responseTime":13.148299999999836,"msg":"request completed"}
+{"level":30,"time":1790725732084,"pid":36540,"hostname":"MotazMohd","reqId":"req-8","req":{"id":"req-8","method":"GET","url":"/api/v1/jobs/01M3QS4DQCFQ53REF9MPNBZ8MC","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732090,"pid":36540,"hostname":"MotazMohd","reqId":"req-8","res":{"statusCode":200},"responseTime":5.835200000000441,"msg":"request completed"}
+{"level":30,"time":1790725732091,"pid":36540,"hostname":"MotazMohd","reqId":"req-9","req":{"id":"req-9","method":"POST","url":"/api/v1/jobs/01M3QS4DQCFQ53REF9MPNBZ8MC/transition","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732102,"pid":36540,"hostname":"MotazMohd","reqId":"req-9","res":{"statusCode":200},"responseTime":10.77520000000004,"msg":"request completed"}
+{"level":30,"time":1790725732102,"pid":36540,"hostname":"MotazMohd","reqId":"req-a","req":{"id":"req-a","method":"POST","url":"/api/v1/jobs/01JDZZZZZZZZZZZZZZZZZZZZZZ/transition","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732107,"pid":36540,"hostname":"MotazMohd","reqId":"req-a","code":"not_found","msg":"Job card not found."}
+{"level":30,"time":1790725732108,"pid":36540,"hostname":"MotazMohd","reqId":"req-a","res":{"statusCode":404},"responseTime":5.4976000000006024,"msg":"request completed"}
+{"level":30,"time":1790725732108,"pid":36540,"hostname":"MotazMohd","reqId":"req-b","req":{"id":"req-b","method":"GET","url":"/api/v1/appointments","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732114,"pid":36540,"hostname":"MotazMohd","reqId":"req-b","res":{"statusCode":200},"responseTime":5.261700000000019,"msg":"request completed"}
+{"level":30,"time":1790725732114,"pid":36540,"hostname":"MotazMohd","reqId":"req-c","req":{"id":"req-c","method":"POST","url":"/api/v1/appointments/01M3QS4D8MG4KXSG8FTJ4VNRX3/job-card","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732129,"pid":36540,"hostname":"MotazMohd","reqId":"req-c","res":{"statusCode":201},"responseTime":15.284200000000055,"msg":"request completed"}
+{"level":30,"time":1790725732130,"pid":36540,"hostname":"MotazMohd","reqId":"req-d","req":{"id":"req-d","method":"GET","url":"/api/v1/jobs/01M3QS4DRRTY39KFX53E34TMVR/health-check-report","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732141,"pid":36540,"hostname":"MotazMohd","reqId":"req-d","res":{"statusCode":200},"responseTime":10.916000000000167,"msg":"request completed"}
+{"level":30,"time":1790725732142,"pid":36540,"hostname":"MotazMohd","reqId":"req-e","req":{"id":"req-e","method":"GET","url":"/api/v1/jobs/01JDZZZZZZZZZZZZZZZZZZZZZZ/health-check-report","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732146,"pid":36540,"hostname":"MotazMohd","reqId":"req-e","code":"not_found","msg":"job card not found."}
+{"level":30,"time":1790725732146,"pid":36540,"hostname":"MotazMohd","reqId":"req-e","res":{"statusCode":404},"responseTime":4.222000000000662,"msg":"request completed"}
+{"level":30,"time":1790725732147,"pid":36540,"hostname":"MotazMohd","reqId":"req-f","req":{"id":"req-f","method":"POST","url":"/api/v1/appointments","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732157,"pid":36540,"hostname":"MotazMohd","reqId":"req-f","res":{"statusCode":201},"responseTime":10.611499999999978,"msg":"request completed"}
+{"level":30,"time":1790725732158,"pid":36540,"hostname":"MotazMohd","reqId":"req-g","req":{"id":"req-g","method":"POST","url":"/api/v1/appointments/01M3QS4DSRXPSNSQ355YQZXKHB/job-card","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732170,"pid":36540,"hostname":"MotazMohd","reqId":"req-g","res":{"statusCode":201},"responseTime":12.576300000000629,"msg":"request completed"}
+{"level":30,"time":1790725732171,"pid":36540,"hostname":"MotazMohd","reqId":"req-h","req":{"id":"req-h","method":"POST","url":"/api/v1/appointments/01M3QS4DSRXPSNSQ355YQZXKHB/job-card","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732177,"pid":36540,"hostname":"MotazMohd","reqId":"req-h","code":"conflict","msg":"This appointment already opened job card 84210880."}
+{"level":30,"time":1790725732177,"pid":36540,"hostname":"MotazMohd","reqId":"req-h","res":{"statusCode":409},"responseTime":6.7763999999997395,"msg":"request completed"}
+{"level":30,"time":1790725732178,"pid":36540,"hostname":"MotazMohd","reqId":"req-i","req":{"id":"req-i","method":"GET","url":"/api/v1/estimates","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732184,"pid":36540,"hostname":"MotazMohd","reqId":"req-i","res":{"statusCode":200},"responseTime":5.750500000000102,"msg":"request completed"}
+{"level":30,"time":1790725732184,"pid":36540,"hostname":"MotazMohd","reqId":"req-j","req":{"id":"req-j","method":"POST","url":"/api/v1/estimates/01M3QS4D8QMXYP30PP8NPV2BM2/invoice","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732194,"pid":36540,"hostname":"MotazMohd","reqId":"req-j","code":"rule_violated","field":"lines","msg":"That estimate has no lines to invoice."}
+{"level":30,"time":1790725732194,"pid":36540,"hostname":"MotazMohd","reqId":"req-j","res":{"statusCode":422},"responseTime":9.654599999999846,"msg":"request completed"}
+{"level":30,"time":1790725732195,"pid":36540,"hostname":"MotazMohd","reqId":"req-k","req":{"id":"req-k","method":"POST","url":"/api/v1/estimates/01JDZZZZZZZZZZZZZZZZZZZZZZ/invoice","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732199,"pid":36540,"hostname":"MotazMohd","reqId":"req-k","code":"not_found","msg":"Estimate not found."}
+{"level":30,"time":1790725732199,"pid":36540,"hostname":"MotazMohd","reqId":"req-k","res":{"statusCode":404},"responseTime":4.41649999999936,"msg":"request completed"}
+{"level":30,"time":1790725732200,"pid":36540,"hostname":"MotazMohd","reqId":"req-l","req":{"id":"req-l","method":"GET","url":"/api/v1/estimates","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732205,"pid":36540,"hostname":"MotazMohd","reqId":"req-l","res":{"statusCode":200},"responseTime":5.749899999999798,"msg":"request completed"}
+{"level":30,"time":1790725732206,"pid":36540,"hostname":"MotazMohd","reqId":"req-m","req":{"id":"req-m","method":"GET","url":"/api/v1/estimates/01M3QS4D8QMXYP30PP8NPV2BM0/lines","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732211,"pid":36540,"hostname":"MotazMohd","reqId":"req-m","res":{"statusCode":200},"responseTime":5.341500000000451,"msg":"request completed"}
+{"level":30,"time":1790725732211,"pid":36540,"hostname":"MotazMohd","reqId":"req-n","req":{"id":"req-n","method":"GET","url":"/api/v1/estimates/01JDZZZZZZZZZZZZZZZZZZZZZZ/lines","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732215,"pid":36540,"hostname":"MotazMohd","reqId":"req-n","code":"not_found","msg":"Estimate not found."}
+{"level":30,"time":1790725732215,"pid":36540,"hostname":"MotazMohd","reqId":"req-n","res":{"statusCode":404},"responseTime":4.037000000000262,"msg":"request completed"}
+{"level":30,"time":1790725732216,"pid":36540,"hostname":"MotazMohd","reqId":"req-o","req":{"id":"req-o","method":"GET","url":"/api/v1/invoices","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732223,"pid":36540,"hostname":"MotazMohd","reqId":"req-o","res":{"statusCode":200},"responseTime":6.563299999999799,"msg":"request completed"}
+{"level":30,"time":1790725732223,"pid":36540,"hostname":"MotazMohd","reqId":"req-p","req":{"id":"req-p","method":"GET","url":"/api/v1/invoices","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732229,"pid":36540,"hostname":"MotazMohd","reqId":"req-p","res":{"statusCode":200},"responseTime":5.736199999999371,"msg":"request completed"}
+{"level":30,"time":1790725732229,"pid":36540,"hostname":"MotazMohd","reqId":"req-q","req":{"id":"req-q","method":"POST","url":"/api/v1/invoices/01M3QS4D8SDF6RKRS70WHAXBNV/cancel","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732233,"pid":36540,"hostname":"MotazMohd","reqId":"req-q","code":"conflict","msg":"An issued invoice cannot be cancelled. Raise a credit note instead."}
+{"level":30,"time":1790725732234,"pid":36540,"hostname":"MotazMohd","reqId":"req-q","res":{"statusCode":409},"responseTime":4.63130000000001,"msg":"request completed"}
+{"level":30,"time":1790725732234,"pid":36540,"hostname":"MotazMohd","reqId":"req-r","req":{"id":"req-r","method":"POST","url":"/api/v1/invoices/01JDZZZZZZZZZZZZZZZZZZZZZZ/cancel","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732239,"pid":36540,"hostname":"MotazMohd","reqId":"req-r","code":"not_found","msg":"Invoice not found."}
+{"level":30,"time":1790725732240,"pid":36540,"hostname":"MotazMohd","reqId":"req-r","res":{"statusCode":404},"responseTime":5.0109999999995125,"msg":"request completed"}
+{"level":30,"time":1790725732240,"pid":36540,"hostname":"MotazMohd","reqId":"req-s","req":{"id":"req-s","method":"GET","url":"/api/v1/invoices","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732245,"pid":36540,"hostname":"MotazMohd","reqId":"req-s","res":{"statusCode":200},"responseTime":4.876800000000003,"msg":"request completed"}
+{"level":30,"time":1790725732245,"pid":36540,"hostname":"MotazMohd","reqId":"req-t","req":{"id":"req-t","method":"GET","url":"/api/v1/invoices/01M3QS4D8SDF6RKRS70WHAXBNV/lines","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732252,"pid":36540,"hostname":"MotazMohd","reqId":"req-t","res":{"statusCode":200},"responseTime":6.932600000000093,"msg":"request completed"}
+{"level":30,"time":1790725732253,"pid":36540,"hostname":"MotazMohd","reqId":"req-u","req":{"id":"req-u","method":"GET","url":"/api/v1/invoices/01JDZZZZZZZZZZZZZZZZZZZZZZ/lines","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732257,"pid":36540,"hostname":"MotazMohd","reqId":"req-u","code":"not_found","msg":"Invoice not found."}
+{"level":30,"time":1790725732257,"pid":36540,"hostname":"MotazMohd","reqId":"req-u","res":{"statusCode":404},"responseTime":4.61409999999978,"msg":"request completed"}
+{"level":30,"time":1790725732258,"pid":36540,"hostname":"MotazMohd","reqId":"req-v","req":{"id":"req-v","method":"GET","url":"/api/v1/canned-jobs","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732263,"pid":36540,"hostname":"MotazMohd","reqId":"req-v","res":{"statusCode":200},"responseTime":5.125700000000506,"msg":"request completed"}
+{"level":30,"time":1790725732264,"pid":36540,"hostname":"MotazMohd","reqId":"req-w","req":{"id":"req-w","method":"GET","url":"/api/v1/inventory","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732270,"pid":36540,"hostname":"MotazMohd","reqId":"req-w","res":{"statusCode":200},"responseTime":6.711100000000442,"msg":"request completed"}
+{"level":30,"time":1790725732271,"pid":36540,"hostname":"MotazMohd","reqId":"req-x","req":{"id":"req-x","method":"POST","url":"/api/v1/inventory/01M3QS4D9DYMCW4K543GEVD5GH/movement","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732285,"pid":36540,"hostname":"MotazMohd","reqId":"req-x","res":{"statusCode":200},"responseTime":14.193399999999201,"msg":"request completed"}
+{"level":30,"time":1790725732285,"pid":36540,"hostname":"MotazMohd","reqId":"req-y","req":{"id":"req-y","method":"POST","url":"/api/v1/inventory/01M3QS4D9DYMCW4K543GEVD5GH/movement","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732290,"pid":36540,"hostname":"MotazMohd","reqId":"req-y","res":{"statusCode":200},"responseTime":4.386899999999514,"msg":"request completed"}
+{"level":30,"time":1790725732290,"pid":36540,"hostname":"MotazMohd","reqId":"req-z","req":{"id":"req-z","method":"POST","url":"/api/v1/inventory/01JDZZZZZZZZZZZZZZZZZZZZZZ/movement","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732296,"pid":36540,"hostname":"MotazMohd","reqId":"req-z","code":"not_found","msg":"Part not found."}
+{"level":30,"time":1790725732296,"pid":36540,"hostname":"MotazMohd","reqId":"req-z","res":{"statusCode":404},"responseTime":5.726999999999862,"msg":"request completed"}
+{"level":30,"time":1790725732297,"pid":36540,"hostname":"MotazMohd","reqId":"req-10","req":{"id":"req-10","method":"GET","url":"/api/v1/inventory","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732303,"pid":36540,"hostname":"MotazMohd","reqId":"req-10","res":{"statusCode":200},"responseTime":5.9416999999994005,"msg":"request completed"}
+{"level":30,"time":1790725732303,"pid":36540,"hostname":"MotazMohd","reqId":"req-11","req":{"id":"req-11","method":"DELETE","url":"/api/v1/inventory/01JDZZZZZZZZZZZZZZZZZZZZZZ/reservation","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732307,"pid":36540,"hostname":"MotazMohd","reqId":"req-11","code":"not_found","msg":"Part not found."}
+{"level":30,"time":1790725732308,"pid":36540,"hostname":"MotazMohd","reqId":"req-11","res":{"statusCode":404},"responseTime":4.257000000000517,"msg":"request completed"}
+{"level":30,"time":1790725732308,"pid":36540,"hostname":"MotazMohd","reqId":"req-12","req":{"id":"req-12","method":"GET","url":"/api/v1/procurement/requisitions","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732316,"pid":36540,"hostname":"MotazMohd","reqId":"req-12","res":{"statusCode":200},"responseTime":7.434799999999996,"msg":"request completed"}
+{"level":30,"time":1790725732316,"pid":36540,"hostname":"MotazMohd","reqId":"req-13","req":{"id":"req-13","method":"GET","url":"/api/v1/procurement/purchase-orders","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732323,"pid":36540,"hostname":"MotazMohd","reqId":"req-13","res":{"statusCode":200},"responseTime":6.811700000000201,"msg":"request completed"}
+{"level":30,"time":1790725732323,"pid":36540,"hostname":"MotazMohd","reqId":"req-14","req":{"id":"req-14","method":"GET","url":"/api/v1/procurement/purchase-orders","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732328,"pid":36540,"hostname":"MotazMohd","reqId":"req-14","res":{"statusCode":200},"responseTime":4.302899999999681,"msg":"request completed"}
+{"level":30,"time":1790725732328,"pid":36540,"hostname":"MotazMohd","reqId":"req-15","req":{"id":"req-15","method":"GET","url":"/api/v1/procurement/purchase-orders/01M3QS4DCVPMPRA1TAPYKCWZSV/lines","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732333,"pid":36540,"hostname":"MotazMohd","reqId":"req-15","res":{"statusCode":200},"responseTime":5.042599999999766,"msg":"request completed"}
+{"level":30,"time":1790725732333,"pid":36540,"hostname":"MotazMohd","reqId":"req-16","req":{"id":"req-16","method":"GET","url":"/api/v1/procurement/requisitions","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732339,"pid":36540,"hostname":"MotazMohd","reqId":"req-16","res":{"statusCode":200},"responseTime":5.902399999999943,"msg":"request completed"}
+{"level":30,"time":1790725732339,"pid":36540,"hostname":"MotazMohd","reqId":"req-17","req":{"id":"req-17","method":"GET","url":"/api/v1/procurement/requisitions/01M3QS4DCPEK1CQVMRA5NQJHGS/lines","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725732345,"pid":36540,"hostname":"MotazMohd","reqId":"req-17","res":{"statusCode":200},"responseTime":5.261800000000221,"msg":"request completed"}
+{"level":30,"time":1790725732345,"pid":36540,"hostname":"MotazMohd","reqId":"req-18","req":{"id":"req-18","method":"GET","url":"/api/v1/procurement/requisitions/01JDZZZZZZZZZZZZZZZZZZZZZZ/lines","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725732349,"pid":36540,"hostname":"MotazMohd","reqId":"req-18","code":"not_found","msg":"Requisition not found."}
+{"level":30,"time":1790725732349,"pid":36540,"hostname":"MotazMohd","reqId":"req-18","res":{"statusCode":404},"responseTime":3.797700000000077,"msg":"request completed"}
+{"level":30,"time":1790725735432,"pid":52848,"hostname":"MotazMohd","reqId":"req-1","req":{"id":"req-1","method":"GET","url":"/api/v1/payroll/runs","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735461,"pid":52848,"hostname":"MotazMohd","reqId":"req-1","res":{"statusCode":200},"responseTime":27.664800000000014,"msg":"request completed"}
+{"level":30,"time":1790725735462,"pid":52848,"hostname":"MotazMohd","reqId":"req-2","req":{"id":"req-2","method":"GET","url":"/api/v1/bank-statements","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735469,"pid":52848,"hostname":"MotazMohd","reqId":"req-2","res":{"statusCode":200},"responseTime":7.758700000000317,"msg":"request completed"}
+{"level":30,"time":1790725735470,"pid":52848,"hostname":"MotazMohd","reqId":"req-3","req":{"id":"req-3","method":"POST","url":"/api/v1/bank-statements/01M3QS4GQ40FGPSWCKEHKG387P/match","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735483,"pid":52848,"hostname":"MotazMohd","reqId":"req-3","res":{"statusCode":200},"responseTime":12.562600000000202,"msg":"request completed"}
+{"level":30,"time":1790725735483,"pid":52848,"hostname":"MotazMohd","reqId":"req-4","req":{"id":"req-4","method":"POST","url":"/api/v1/bank-statements/01M3QS4GQ40FGPSWCKEHKG387P/match","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735490,"pid":52848,"hostname":"MotazMohd","reqId":"req-4","res":{"statusCode":200},"responseTime":6.5052999999998065,"msg":"request completed"}
+{"level":30,"time":1790725735491,"pid":52848,"hostname":"MotazMohd","reqId":"req-5","req":{"id":"req-5","method":"GET","url":"/api/v1/insurance-claims","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735496,"pid":52848,"hostname":"MotazMohd","reqId":"req-5","res":{"statusCode":200},"responseTime":5.637000000000171,"msg":"request completed"}
+{"level":30,"time":1790725735497,"pid":52848,"hostname":"MotazMohd","reqId":"req-6","req":{"id":"req-6","method":"POST","url":"/api/v1/insurance-claims/01M3QS4GQ9KARKW4BSFNSXHA0A/pay","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735507,"pid":52848,"hostname":"MotazMohd","reqId":"req-6","res":{"statusCode":200},"responseTime":10.355400000000373,"msg":"request completed"}
+{"level":30,"time":1790725735508,"pid":52848,"hostname":"MotazMohd","reqId":"req-7","req":{"id":"req-7","method":"GET","url":"/api/v1/parts-network/quotations","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735514,"pid":52848,"hostname":"MotazMohd","reqId":"req-7","res":{"statusCode":200},"responseTime":5.895199999999932,"msg":"request completed"}
+{"level":30,"time":1790725735515,"pid":52848,"hostname":"MotazMohd","reqId":"req-8","req":{"id":"req-8","method":"POST","url":"/api/v1/crm/leads","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735525,"pid":52848,"hostname":"MotazMohd","reqId":"req-8","res":{"statusCode":201},"responseTime":9.731699999999819,"msg":"request completed"}
+{"level":30,"time":1790725735525,"pid":52848,"hostname":"MotazMohd","reqId":"req-9","req":{"id":"req-9","method":"POST","url":"/api/v1/crm/leads/01M3QS4H2YSRNKS9704PHNV33R/convert","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735535,"pid":52848,"hostname":"MotazMohd","reqId":"req-9","res":{"statusCode":201},"responseTime":10.481800000000021,"msg":"request completed"}
+{"level":30,"time":1790725735536,"pid":52848,"hostname":"MotazMohd","reqId":"req-a","req":{"id":"req-a","method":"POST","url":"/api/v1/crm/leads/01M3QS4H2YSRNKS9704PHNV33R/convert","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735543,"pid":52848,"hostname":"MotazMohd","reqId":"req-a","res":{"statusCode":200},"responseTime":7.17450000000008,"msg":"request completed"}
+{"level":30,"time":1790725735544,"pid":52848,"hostname":"MotazMohd","reqId":"req-b","req":{"id":"req-b","method":"GET","url":"/api/v1/crm/campaigns","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735549,"pid":52848,"hostname":"MotazMohd","reqId":"req-b","res":{"statusCode":200},"responseTime":5.4167999999999665,"msg":"request completed"}
+{"level":30,"time":1790725735550,"pid":52848,"hostname":"MotazMohd","reqId":"req-c","req":{"id":"req-c","method":"GET","url":"/api/v1/fleets","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735556,"pid":52848,"hostname":"MotazMohd","reqId":"req-c","res":{"statusCode":200},"responseTime":5.90520000000015,"msg":"request completed"}
+{"level":30,"time":1790725735556,"pid":52848,"hostname":"MotazMohd","reqId":"req-d","req":{"id":"req-d","method":"POST","url":"/api/v1/customers","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735563,"pid":52848,"hostname":"MotazMohd","reqId":"req-d","res":{"statusCode":201},"responseTime":6.585599999999886,"msg":"request completed"}
+{"level":30,"time":1790725735563,"pid":52848,"hostname":"MotazMohd","reqId":"req-e","req":{"id":"req-e","method":"POST","url":"/api/v1/customers/01M3QS4H47RASGB0X0B3SGAHEE/portal-access","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725735586,"pid":52848,"hostname":"MotazMohd","reqId":"req-e","path":"/api/v1/customers/01M3QS4H47RASGB0X0B3SGAHEE/portal-access","msg":"One-time codes cannot be delivered: this deployment has no messaging provider. Set OTP_TRANSPORT and the provider credentials for the channel you intend to use. Until then no code can be delivered and this endpoint will keep refusing."}
+{"level":30,"time":1790725735587,"pid":52848,"hostname":"MotazMohd","reqId":"req-e","res":{"statusCode":503},"responseTime":23.395100000000184,"msg":"request completed"}
+{"level":30,"time":1790725735588,"pid":52848,"hostname":"MotazMohd","reqId":"req-f","req":{"id":"req-f","method":"GET","url":"/api/v1/estimates","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735594,"pid":52848,"hostname":"MotazMohd","reqId":"req-f","res":{"statusCode":200},"responseTime":6.346000000000004,"msg":"request completed"}
+{"level":30,"time":1790725735594,"pid":52848,"hostname":"MotazMohd","reqId":"req-g","req":{"id":"req-g","method":"POST","url":"/api/v1/estimates/01M3QS4GN43FGAQ32YMQ5DVDKP/issue-approval-link","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735607,"pid":52848,"hostname":"MotazMohd","reqId":"req-g","res":{"statusCode":201},"responseTime":13.085099999999784,"msg":"request completed"}
+{"level":30,"time":1790725735608,"pid":52848,"hostname":"MotazMohd","reqId":"req-h","req":{"id":"req-h","method":"POST","url":"/api/v1/estimates/01JDZZZZZZZZZZZZZZZZZZZZZZ/issue-approval-link","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725735612,"pid":52848,"hostname":"MotazMohd","reqId":"req-h","code":"not_found","msg":"Estimate not found."}
+{"level":30,"time":1790725735612,"pid":52848,"hostname":"MotazMohd","reqId":"req-h","res":{"statusCode":404},"responseTime":4.353799999999865,"msg":"request completed"}
+{"level":30,"time":1790725735613,"pid":52848,"hostname":"MotazMohd","reqId":"req-i","req":{"id":"req-i","method":"GET","url":"/api/v1/estimates","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735618,"pid":52848,"hostname":"MotazMohd","reqId":"req-i","res":{"statusCode":200},"responseTime":5.164600000000064,"msg":"request completed"}
+{"level":30,"time":1790725735618,"pid":52848,"hostname":"MotazMohd","reqId":"req-j","req":{"id":"req-j","method":"POST","url":"/api/v1/estimates/01M3QS4GN43FGAQ32YMQ5DVDKP/issue-approval-link","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735629,"pid":52848,"hostname":"MotazMohd","reqId":"req-j","res":{"statusCode":201},"responseTime":10.533500000000004,"msg":"request completed"}
+{"level":30,"time":1790725735629,"pid":52848,"hostname":"MotazMohd","reqId":"req-k","req":{"id":"req-k","method":"POST","url":"/api/v1/estimates/01M3QS4GN43FGAQ32YMQ5DVDKP/revoke-approval-link","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735640,"pid":52848,"hostname":"MotazMohd","reqId":"req-k","res":{"statusCode":200},"responseTime":10.858299999999872,"msg":"request completed"}
+{"level":30,"time":1790725735641,"pid":52848,"hostname":"MotazMohd","reqId":"req-l","req":{"id":"req-l","method":"GET","url":"/api/v1/estimates","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735647,"pid":52848,"hostname":"MotazMohd","reqId":"req-l","res":{"statusCode":200},"responseTime":6.2939000000001215,"msg":"request completed"}
+{"level":30,"time":1790725735648,"pid":52848,"hostname":"MotazMohd","reqId":"req-m","req":{"id":"req-m","method":"POST","url":"/api/v1/estimates/01M3QS4GN43FGAQ32YMQ5DVDKP/request-approval-otp","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":40,"time":1790725735656,"pid":52848,"hostname":"MotazMohd","reqId":"req-m","path":"/api/v1/estimates/01M3QS4GN43FGAQ32YMQ5DVDKP/request-approval-otp","msg":"One-time codes cannot be delivered: this deployment has no messaging provider."}
+{"level":30,"time":1790725735657,"pid":52848,"hostname":"MotazMohd","reqId":"req-m","res":{"statusCode":503},"responseTime":8.96289999999999,"msg":"request completed"}
+{"level":30,"time":1790725735657,"pid":52848,"hostname":"MotazMohd","reqId":"req-n","req":{"id":"req-n","method":"GET","url":"/api/v1/estimates/01M3QS4GN43FGAQ32YMQ5DVDKP/lines","ip":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1790725735662,"pid":52848,"hostname":"MotazMohd","reqId":"req-n","res":{"statusCode":200},"responseTime":5.143300000000181,"msg":"request completed"}
+ ❯ tests/proof-actions-3.test.ts (13 tests | 2 failed) 2329ms
+     × POST /api/v1/job-cards/:id/delivery-signoff records the handover signature 3ms
+     × GET /api/v1/delivery-signoffs/:id/signature streams the stored bytes back 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/proof-actions-3.test.ts > bespoke proof: job-card delivery signoff > POST /api/v1/job-cards/:id/delivery-signoff records the handover signature
+ReferenceError: newJobId is not defined
+ ❯ deliveryStageJobId tests/proof-actions-3.test.ts:255:19
+    253|
+    254|   async function deliveryStageJobId(): Promise<string> {
+    255|     const jobId = await newJobId()
+       |                   ^
+    256|     /* qc → delivery is an approval the repair performer may not grant
+    257|      *  (segregation of duties, sod.ts:69–84 — the audit trail of every
+ ❯ tests/proof-actions-3.test.ts:281:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/proof-actions-3.test.ts > bespoke proof: job-card delivery signoff > GET /api/v1/delivery-signoffs/:id/signature streams the stored bytes back
+ReferenceError: newJobId is not defined
+ ❯ deliveryStageJobId tests/proof-actions-3.test.ts:255:19
+    253|
+    254|   async function deliveryStageJobId(): Promise<string> {
+    255|     const jobId = await newJobId()
+       |                   ^
+    256|     /* qc → delivery is an approval the repair performer may not grant
+    257|      *  (segregation of duties, sod.ts:69–84 — the audit trail of every
+ ❯ tests/proof-actions-3.test.ts:309:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 27 passed (29)
+   Start at  02:48:47
+   Duration  8.14s (transform 1.18s, setup 0ms, import 2.81s, tests 4.87s, environment 0ms)
+

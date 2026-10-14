@@ -13,7 +13,14 @@
     "Bosch", "Continental", "Denso", "HyperPay", "Shell Lubricants", "Unifonic",
     "Techstream", "GDS Mobile", "Claude Sonnet 4.5", "Claude Haiku 4", "Claude Opus 4",
     "Android", "iOS", "iOS 15.0", "iPhone 14", "iPhone 15", "iPhone 15 Pro",
-    "Samsung Galaxy Tab S9", "Samsung Galaxy Tab A9", "Lenovo Tab P12"
+    "Samsung Galaxy Tab S9", "Samsung Galaxy Tab A9", "Lenovo Tab P12", "Excel"
+  ],
+
+  "$designSystemComponents": "Design-system component names in the reference galleries: the pages demonstrate the named component, and the name is its identifier in code. Never UI copy from outside the galleries.",
+  "designSystemComponents": [
+    "ActivityFeed", "AdvancedFilters", "Attachments", "CalendarView", "CardView", "Charts", "Comments",
+    "EmptyStates", "ExportCenter", "FormValidation", "ImportCenter", "KanbanView", "ListView",
+    "LoadingStates", "MapView", "MediaGallery", "Messages", "TableView", "TimelineView"
   ],
 
   "$vehicles": "Vehicle makes, models, model-year ranges and OEM diagnostic protocols: record data, written in Latin on Saudi registrations and in OEM catalogues.",
@@ -23,8 +30,7 @@
     "Hyundai Sonata 2019-2023", "Kia Sportage 2021", "GMC Yukon 2023", "Ford Explorer 2022", "Ford F-150 2020",
     "Ford F-150 2018-2023", "Camry", "Patrol", "Hilux", "Explorer", "Lexus LX",
     "Toyota / Lexus", "Nissan / Infiniti", "Hyundai / Kia", "Mercedes-Benz", "Volkswagen Group", "Ford", "GM / Chevrolet",
-    "J2534", "DoIP",
-    "Hyundai Tucson", "Toyota", "Honda", "Kia", "BMW", "BMW X5", "Ford Explorer", "Honda Accord"
+    "J2534", "DoIP", "Hyundai Tucson", "Honda Accord", "Toyota", "Honda", "Kia", "BMW", "BMW X5", "Ford Explorer"
   ],
 
   "$people": "Demo customers, staff, leads and reviewers. A live deployment shows whatever name was entered.",
@@ -35,7 +41,7 @@
     "Layla Al-Harbi", "Noura Al-Saud", "Saeed Al-Zahrani", "Majed Al-Otaibi", "Yousef Al-Ghamdi",
     "Khalid Mohammed", "Nora Al-Fahad", "Yusuf Ibrahim", "Omar Hassan",
     "Mohammed A.", "Sara K.", "Ali R.", "Layla M.", "Faisal H.", "Khalid M.", "Nora S.",
-    "Abdullah Al-Salis", "Hessa Al-Mutairi", "Noura Al-Qahtani"
+    "Noura Al-Qahtani", "Hessa Al-Mutairi", "Abdullah Al-Salis"
   ],
 
   "$organizations": "Demo companies, suppliers, fleets and branch names: record data.",
@@ -44,9 +50,11 @@
     "Al-Faisal Trading Est.", "Najd Transport LLC", "Riyadh Logistics Co.", "Al-Mamlaka Logistics", "AutoFleet Solutions",
     "Riyadh Motors Group", "Saudi Express Delivery", "Eastern Province Cars", "Royal Auto Services", "Auto Review SA",
     "Riyadh Main", "Riyadh North", "Jeddah Branch", "Dammam Branch",
-    "Jeddah Parts Center", "Main Warehouse", "North Branch", "North Branch Store",
-    "Prince Sultan St, Riyadh", "King Fahd Road, Riyadh", "Tahlia Street, Jeddah"
+    "Jeddah Parts Center", "Main Warehouse", "North Branch", "North Branch Store"
   ],
+
+  "$addresses": "Demo branch addresses shown as record data on the reference map.",
+  "addresses": ["Prince Sultan St, Riyadh", "King Fahd Road, Riyadh", "Tahlia Street, Jeddah"],
 
   "$parts": "Catalogue part names, as the supplier lists them.",
   "parts": ["Oil Filter (Toyota)", "Brake Pads (Front)", "Air Filter (Universal)", "Spark Plug Set"],
@@ -76,7 +84,7 @@
     "+966 5X XXX XXXX", "+966 5XX XXX XXXX", "+966 5x xxx xxxx"
   ],
 
-  "$galleryIdentifiers": "Reference-gallery component names, kept Latin the way the pattern library names its own patterns (the NS7 supplement block maps them to themselves). They name the pattern on display; translating one would hide which component the gallery demonstrates.",
+  "$galleryIdentifiers": "Reference-gallery component names, kept Latin because they identify the pattern on display.",
   "galleryIdentifiers": [
     "ActivityFeed", "AdvancedFilters", "CalendarView", "CardView", "EmptyStates",
     "ExportCenter", "FormValidation", "ImportCenter", "KanbanView", "ListView",

@@ -54,11 +54,17 @@
  *   DATABASE_URL=postgres://salis_app:pw@host:5432/salis_auto \
  *   JWT_SECRET=... node project-control/release-gates.mjs
  *
+ * With no DATABASE_URL (or an unreachable one) and docker available, the runner
+ * starts its own postgres:16 container, migrates and seeds it as CI does, runs
+ * the gates against it and removes it afterwards.
+ *
  * Flags:
  *   --skip-server-suite   do not run vitest; the six suite-backed gates come
  *                         back UNCHECKABLE, labelled as skipped by the operator
  *                         rather than as unprovable. For a fast re-run of the
  *                         static gates only.
+ *   --no-provision       do not start a disposable PostgreSQL in docker when no
+ *                         database is configured (see "Evidence 0" below).
  *   --report-only         always exit 0. Without it the process exits 1 when
  *                         any gate FAILs, so CI can use this as a gate.
  *
@@ -66,7 +72,7 @@
  */
 
 import { createRequire } from 'node:module'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -94,21 +100,38 @@ const REPORT_ONLY = ARGS.has('--report-only')
  *  one exists; otherwise go through the shim with `shell: true`. */
 const IS_WIN = process.platform === 'win32'
 
-/** npm's own JS entrypoint when it ships next to the node that runs this
- *  checker. Spawning it through `node` (no `cmd.exe` shim) means spawnSync's
- *  timeout kills the actual npm process, instead of orphaning a grandchild that
- *  keeps the stdout pipe open — which on Windows makes a stalled `npm audit`
- *  hang this whole checker past its timeout. */
-const NPM_CLI = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')
-
 function spawnNpmLike(cmd, args, options) {
-  if (cmd === 'npm' && existsSync(NPM_CLI)) {
-    return spawnSync(process.execPath, [NPM_CLI, ...args], { ...options, shell: false })
-  }
   if (IS_WIN) {
     return spawnSync(`${cmd}.cmd`, args, { ...options, shell: true })
   }
   return spawnSync(cmd, args, options)
+}
+
+/** `spawnSync`'s result shape, without blocking the event loop. The vitest run
+ *  lasts many minutes, and a blocked loop cannot run the signal handlers that
+ *  remove the disposable database when the operator interrupts the run. */
+const liveChildren = new Set()
+
+function spawnAsync(command, args, options) {
+  return new Promise((done) => {
+    const { timeout, maxBuffer, encoding, ...rest } = options
+    let stderr = ''
+    let error = null
+    let settled = false
+    const child = spawn(command, args, { ...rest, stdio: ['ignore', 'ignore', 'pipe'] })
+    liveChildren.add(child)
+    const timer = timeout ? setTimeout(() => { error = new Error(`spawn ETIMEDOUT after ${timeout} ms`); child.kill('SIGTERM') }, timeout) : null
+    child.stderr.on('data', (chunk) => { stderr = (stderr + chunk).slice(-64 * 1024) })
+    const finish = (status, err) => {
+      if (settled) return
+      settled = true
+      liveChildren.delete(child)
+      if (timer) clearTimeout(timer)
+      done({ status, stderr, error: err ?? error })
+    }
+    child.on('error', (err) => finish(null, err))
+    child.on('close', (status) => finish(status))
+  })
 }
 
 const PASS = 'PASS'
@@ -152,6 +175,181 @@ function walk(dir, out = [], depth = 0) {
     }
   }
   return out
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Evidence 0 — a disposable PostgreSQL, when none is configured
+ * ────────────────────────────────────────────────────────────────────────── */
+
+/** Seven gates (RB-04..08, 11, 14) and, when no fresh record exists, RB-12 need a
+ *  real PostgreSQL. Rather than report them UNCHECKABLE on every machine that
+ *  merely lacks a configured database, the runner starts its own: a throwaway
+ *  postgres:16 container on a high host port, torn down in `finally`.
+ *
+ *  It only does so when DATABASE_URL is unset or unreachable and docker is
+ *  usable; a database the operator configured and that answers is always used
+ *  as-is and never touched. Opt out with --no-provision.
+ *
+ *  Two databases in the one container, mirroring CI: `salis_test` is left empty
+ *  for the suite (it migrates for itself, as the server-test job's does), and
+ *  `salis_drill` is migrated and seeded for the restore drill, as the
+ *  restore-drill job does. The roles are CI's too: `salis` (bootstrap
+ *  superuser, the owner) and `salis_app` (created by scripts/migrate.ts, and
+ *  the one row-level security applies to). */
+const NO_PROVISION = ARGS.has('--no-provision')
+const GATES_DB = {
+  container: 'salis-gates-db',
+  image: 'postgres:16',
+  port: Number(process.env.SALIS_GATES_DB_PORT) || 25432,
+}
+let provisionNote = null
+/** Set once a container is ours to remove; the signal handlers call it. */
+let activeTeardown = () => {}
+/** The suite's wall-clock cap. The suite has ~2,900 tests and takes ~22 minutes
+ *  on a 4-core host, so 45 is the default (a spawn killed by the timeout reports
+ *  every suite-backed gate UNCHECKABLE, which is honest but decides nothing);
+ *  the suite resets the schema once per file (~190 files) and a shared or
+ *  small machine needs far longer, so a self-provisioned run allows 90.
+ *  RELEASE_GATES_SUITE_TIMEOUT_MIN overrides either. */
+let suiteTimeoutMs = (Number(process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) || 45) * 60 * 1000
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
+
+function docker(args, options = {}) {
+  return spawnSync('docker', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options })
+}
+
+const lastLines = (proc, n = 3) =>
+  `${String(proc.stderr || proc.stdout || proc.error?.message || '').trim().split('\n').slice(-n).join(' / ') || '(no output)'}`
+
+async function canConnect(url) {
+  let postgres
+  try {
+    postgres = createRequire(join(SERVER, 'package.json'))('postgres')
+  } catch {
+    return false
+  }
+  const sql = postgres(url, { max: 1, connect_timeout: 4, onnotice: () => {} })
+  try {
+    await sql`select 1`
+    return true
+  } catch {
+    return false
+  } finally {
+    await sql.end({ timeout: 2 }).catch(() => {})
+  }
+}
+
+/** Runs one of server/scripts/*.ts the way CI does (`npx tsx`, NODE_ENV=test). */
+function runServerScript(script, args, env) {
+  const tsx = join(SERVER, 'node_modules', 'tsx', 'dist', 'cli.mjs')
+  const options = { cwd: SERVER, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 10 * 60 * 1000 }
+  const argv = [`scripts/${script}`, ...args]
+  return existsSync(tsx) ? spawnSync(process.execPath, [tsx, ...argv], options) : spawnNpmLike('npx', ['tsx', ...argv], options)
+}
+
+/** Resolves to `{ provisioned, note, teardown }`. Never throws: a failure to
+ *  provision is a reason the suite-backed gates report, not a crash. */
+async function provisionDatabase() {
+  const none = (note) => ({ provisioned: false, note, teardown: () => {} })
+  if (SKIP_SUITE) return none(null)
+  if (NO_PROVISION) return none('the operator passed --no-provision')
+
+  if (process.env.DATABASE_URL && (await canConnect(process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL))) {
+    return none(null)
+  }
+  const why = process.env.DATABASE_URL
+    ? 'DATABASE_URL is set but the database does not answer'
+    : 'DATABASE_URL is not set'
+
+  if (docker(['info', '--format', '{{.ServerVersion}}']).status !== 0) {
+    return none(`${why}, and docker is not available to start a disposable PostgreSQL`)
+  }
+
+  const remove = () => docker(['rm', '-f', '-v', GATES_DB.container], { stdio: 'ignore' })
+  const teardown = () => {
+    remove()
+  }
+  activeTeardown = teardown
+  /* A container still around from a run that was killed outright is ours (the
+   * name is ours alone); anything else would be a port clash docker reports. */
+  remove()
+
+  const fail = (message) => {
+    teardown()
+    return none(`${why}; self-provisioning failed: ${message}`)
+  }
+
+  if (docker(['image', 'inspect', GATES_DB.image], { stdio: 'ignore' }).status !== 0) {
+    /* Docker Hub rate-limits anonymous pulls (HTTP 429), and several agents may
+     * share the daemon; retry rather than call a transient limit a failure. */
+    let pulled = null
+    for (let attempt = 1; attempt <= 6; attempt += 1) {
+      pulled = docker(['pull', '--quiet', GATES_DB.image], { timeout: 10 * 60 * 1000 })
+      if (pulled.status === 0 || docker(['image', 'inspect', GATES_DB.image], { stdio: 'ignore' }).status === 0) break
+      await sleep(20_000)
+    }
+    if (docker(['image', 'inspect', GATES_DB.image], { stdio: 'ignore' }).status !== 0) {
+      return fail(`could not pull ${GATES_DB.image}: ${lastLines(pulled)}`)
+    }
+  }
+
+  const started = docker([
+    'run', '-d', '--rm', '--name', GATES_DB.container, '--label', 'salis.release-gates=1',
+    '--tmpfs', '/var/lib/postgresql/data',
+    '-e', 'POSTGRES_USER=salis', '-e', 'POSTGRES_PASSWORD=salis', '-e', 'POSTGRES_DB=salis_test',
+    '-p', `127.0.0.1:${GATES_DB.port}:5432`, GATES_DB.image,
+    /* Disposable: durability buys nothing, and the suite resets the schema for
+     * every file, which is write-heavy. */
+    '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off',
+  ])
+  if (started.status !== 0) return fail(`docker run failed (host port ${GATES_DB.port} may be taken; set SALIS_GATES_DB_PORT): ${lastLines(started)}`)
+
+  const base = `127.0.0.1:${GATES_DB.port}`
+  const adminUrl = (db) => `postgresql://salis:salis@${base}/${db}`
+  /* The image's entrypoint starts a temporary server for initdb and then
+   * restarts; a single successful connect can be the temporary one. Require
+   * the final server (two in a row, a second apart). */
+  let ready = 0
+  for (let i = 0; i < 90 && ready < 2; i += 1) {
+    ready = (await canConnect(adminUrl('salis_test'))) ? ready + 1 : 0
+    if (ready < 2) await sleep(1000)
+  }
+  if (ready < 2) return fail('PostgreSQL did not become ready within 90s')
+
+  const created = docker(['exec', GATES_DB.container, 'psql', '-U', 'salis', '-d', 'salis_test', '-c', 'create database salis_drill'])
+  if (created.status !== 0) return fail(`could not create the drill database: ${lastLines(created)}`)
+
+  const envFor = (db) => ({
+    ...process.env,
+    NODE_ENV: 'test',
+    DATABASE_ADMIN_URL: adminUrl(db),
+    DATABASE_URL: `postgresql://salis_app:salis_app@${base}/${db}`,
+    JWT_SECRET: process.env.JWT_SECRET || 'release-gates-disposable',
+    ...(process.env.PG_BIN || !existsSync('/usr/lib/postgresql/16/bin/pg_dump') ? {} : { PG_BIN: '/usr/lib/postgresql/16/bin' }),
+  })
+
+  /* RB-12: a drill is only run when there is no fresh passing record — a
+   * committed record from a real drill is never overwritten by a throwaway one. */
+  const needsDrill = evaluateRestoreDrill(restoreDrillEvidence(), Date.now()).status !== PASS
+  if (needsDrill) {
+    const drillEnv = envFor('salis_drill')
+    for (const [script, args] of [['migrate.ts', []], ['seed.ts', []], ['backup-restore-drill.ts', []]]) {
+      const proc = runServerScript(script, args, drillEnv)
+      /* A failed drill still wrote its record (passed=false), which RB-12 then
+       * reports as FAIL — a finding. Migrate or seed failing is not. */
+      if (proc.status !== 0 && script !== 'backup-restore-drill.ts') return fail(`${script} exited ${proc.status}: ${lastLines(proc)}`)
+    }
+  }
+
+  /* Point the suite at the empty database; it migrates for itself. */
+  Object.assign(process.env, envFor('salis_test'))
+  return {
+    provisioned: true,
+    note: `started ${GATES_DB.image} as ${GATES_DB.container} on 127.0.0.1:${GATES_DB.port} (${why}); ` +
+      `${needsDrill ? 'ran the restore drill against a migrated and seeded salis_drill database' : 'a fresh drill record already exists, so no drill was run'}`,
+    drilled: needsDrill,
+    teardown,
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -231,7 +429,8 @@ async function runServerSuite() {
         `${missing.join(' and ')} not set. The suite needs a real PostgreSQL with two roles — ` +
         `an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL ` +
         `for the API, because a superuser bypasses row-level security and would pass every ` +
-        `isolation assertion without enforcing anything.`,
+        `isolation assertion without enforcing anything.` +
+        (provisionNote ? ` Self-provisioning: ${provisionNote}.` : ''),
     }
   }
 
@@ -252,21 +451,20 @@ async function runServerSuite() {
   const outFile = join(mkdtempSync(join(tmpdir(), 'release-gates-')), 'vitest.json')
   const started = Date.now()
   const vitestArgs = ['run', '--reporter=json', `--outputFile=${outFile}`]
-  const proc = canUseLocalVitest
-    ? spawnSync(process.execPath, [vitestEntry, ...vitestArgs], {
+  const proc = await (canUseLocalVitest
+    ? spawnAsync(process.execPath, [vitestEntry, ...vitestArgs], {
         cwd: SERVER,
         env: process.env,
         encoding: 'utf8',
         maxBuffer: 256 * 1024 * 1024,
-        timeout: 60 * 60 * 1000,
+        timeout: suiteTimeoutMs,
       })
-    : spawnNpmLike('npx', ['vitest', ...vitestArgs], {
+    : spawnAsync(IS_WIN ? 'npx.cmd' : 'npx', ['vitest', ...vitestArgs], {
         cwd: SERVER,
         env: process.env,
-        encoding: 'utf8',
-        maxBuffer: 256 * 1024 * 1024,
-        timeout: 60 * 60 * 1000,
-      })
+        shell: IS_WIN,
+        timeout: suiteTimeoutMs,
+      }))
   /* Re-read the role now that the migration has had its chance to create it.
    * This is the probe that matters: it describes the role the suite actually
    * connected as, not the one it was going to. */
@@ -426,11 +624,11 @@ function npmAudit(dir, label) {
   const attempts = 3
   let lastReason = `npm audit: no result after ${attempts} attempt(s)`
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    const proc = spawnNpmLike('npm', ['audit', '--json', '--fetch-retries=3', '--fetch-retry-mintimeout=1000', '--fetch-retry-maxtimeout=8000'], {
+    const proc = spawnNpmLike('npm', ['audit', '--json'], {
       cwd: dir,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
-      timeout: 75 * 1000,
+      timeout: 5 * 60 * 1000,
     })
     let report
     try {
@@ -513,44 +711,6 @@ const SECRET_RULES = [
 
 const ANY_SECRET = new RegExp(SECRET_RULES.map((r) => `(?:${r.pattern.source})`).join('|'))
 
-/* Findings reviewed and confirmed as documentation, not credentials. An entry
- * must carry the line content reason, who verified it and when; a reviewer
- * inspects the actual line before adding one. Matching is exact on rule, line
- * number and path (separator-insensitive), so moving text or growing a file
- * invalidates the entry — a real secret that shifts lines re-appears as a
- * finding instead of hiding behind a stale allowlist row. */
-const SECRET_SCAN_ALLOWLIST = [
-  {
-    file: 'docs/_WRITING/02_full_topics/10_integrations.md',
-    line: 265,
-    rule: 'stripe-live-key',
-    reason:
-      'Placeholder in a docs code example: sk_live_ followed by 26 literal lowercase x characters assigned to STRIPE_SECRET_KEY. No key material.',
-    verifiedBy: 'A01 Evidence Control (T-SEC-01, 2026-10-07), line content inspected',
-    verifiedAt: '2026-10-07',
-  },
-  {
-    file: 'docs/_WRITING/03_wave1_expansion/New folder/01_cicd_pipeline.md',
-    line: 442,
-    rule: 'private-key-block',
-    reason:
-      'Prose bullet in CI/CD docs explaining private-key banner text that scanners detect; the line quotes the banner form only, no key material on the line.',
-    verifiedBy: 'A01 Evidence Control (T-SEC-01, 2026-10-07), line content inspected',
-    verifiedAt: '2026-10-07',
-  },
-]
-
-/** True when a finding is an reviewed, allowlisted false positive: same rule,
- *  same line, same path regardless of path-separator style. */
-function isAllowlisted(finding) {
-  return SECRET_SCAN_ALLOWLIST.some(
-    (a) =>
-      a.rule === finding.rule &&
-      a.line === finding.line &&
-      String(finding.file).replace(/\\/g, '/') === a.file,
-  )
-}
-
 const SCANNABLE = /\.(md|txt|json|jsonc|ya?ml|toml|env|example|mjs|cjs|js|jsx|ts|tsx|sh|ps1|html|css|sql|conf|ini|xml|properties)$|(^|\/)(Dockerfile|Makefile|\.env[^/]*)$/i
 
 /**
@@ -578,15 +738,12 @@ function secretScan() {
     } catch {
       findings = []
     }
-    const mapped = findings.map((f) => ({ file: f.File, line: f.StartLine, rule: f.RuleID }))
     return {
       ran: true,
       tool: `gitleaks ${String(gitleaks.stdout).trim()}`,
       command: 'gitleaks detect --redact --source <repo>',
       scope: 'working tree and git history',
-      allowlistSize: SECRET_SCAN_ALLOWLIST.length,
-      allowlisted: mapped.filter((f) => isAllowlisted(f)),
-      findings: mapped.filter((f) => !isAllowlisted(f)),
+      findings: findings.map((f) => ({ file: f.File, line: f.StartLine, rule: f.RuleID })),
     }
   }
 
@@ -632,9 +789,7 @@ function secretScan() {
     filesScanned: files.length,
     megabytesScanned: Math.round((bytes / 1024 / 1024) * 10) / 10,
     rules: SECRET_RULES.map((r) => r.rule),
-    allowlistSize: SECRET_SCAN_ALLOWLIST.length,
-    allowlisted: findings.filter((f) => isAllowlisted(f)),
-    findings: findings.filter((f) => !isAllowlisted(f)),
+    findings,
   }
 }
 
@@ -652,37 +807,57 @@ function migrationAudit() {
   if (!existsSync(dir)) return { ran: false, reason: 'server/drizzle does not exist' }
   const files = readdirSync(dir).filter((name) => name.endsWith('.sql')).sort()
   let foreignKeys = 0
-  const finalForeignKeys = new Map()
   const destructive = []
   let softDeleteColumns = 0
+  /** Named-constraint FK state, replayed across the migration chain in order.
+   *  A later `DROP CONSTRAINT "name"` and `ADD CONSTRAINT "name" … ON DELETE X`
+   *  supersede the earlier declaration, so a FK that started life as cascade
+   *  and was replaced with restrict reads as restrict here. Without this a
+   *  forward migration can never close a cascade finding — the earlier
+   *  statement is still in the file and the flat scan trips on it. */
+  const fkByName = new Map()
   for (const name of files) {
     const text = readFileSync(join(dir, name), 'utf8')
-    const lines = text.split('\n')
-    for (const rawStatement of text.split(/-->\s*statement-breakpoint/i)) {
-      const statement = rawStatement
-        .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line && !line.startsWith('--'))
-        .join(' ')
-      const drop = statement.match(/ALTER TABLE\s+"?([^"\s]+)"?\s+DROP CONSTRAINT(?:\s+IF EXISTS)?\s+"?([^"\s;]+)"?/i)
-      if (drop) finalForeignKeys.delete(`${drop[1]}.${drop[2]}`)
-      if (/FOREIGN KEY/i.test(statement)) {
-        foreignKeys += 1
-        const alter = statement.match(/ALTER TABLE\s+"?([^"\s]+)"?\s+ADD CONSTRAINT\s+"?([^"\s]+)"?/i)
-        const inline = statement.match(/CONSTRAINT\s+"?([^"\s]+)"?.*FOREIGN KEY/i)
-        const table = alter?.[1] ?? name
-        const constraint = alter?.[2] ?? inline?.[1] ?? `${name}:${foreignKeys}`
-        finalForeignKeys.set(`${table}.${constraint}`, {
-          name,
-          line: statement.slice(0, 120),
-          cascade: /ON DELETE\s+cascade/i.test(statement),
-        })
+    const stripped = text
+      .split('\n')
+      .map((raw) => (raw.trim().startsWith('--') ? '' : raw))
+      .join('\n')
+    /* ADD CONSTRAINT "<name>" … FOREIGN KEY … ON DELETE <action> — the full
+     * statement, possibly across several lines. `restrict` and `no action`
+     * and `set null` are all accepted; only `cascade` is a data-loss path. */
+    const addRe =
+      /ADD\s+CONSTRAINT\s+"([^"]+)"\s+FOREIGN\s+KEY[\s\S]*?ON\s+DELETE\s+(cascade|restrict|no\s+action|set\s+null|set\s+default)/gi
+    let m
+    while ((m = addRe.exec(stripped))) {
+      fkByName.set(m[1], { file: name, onDelete: m[2].toLowerCase().replace(/\s+/g, ' '), form: 'add' })
+    }
+    /* Inline FKs inside a CREATE TABLE: `CONSTRAINT "<name>" FOREIGN KEY … ON DELETE <action>`. */
+    const inlineRe =
+      /CONSTRAINT\s+"([^"]+)"\s+FOREIGN\s+KEY[\s\S]*?ON\s+DELETE\s+(cascade|restrict|no\s+action|set\s+null|set\s+default)/gi
+    while ((m = inlineRe.exec(stripped))) {
+      if (!fkByName.has(m[1])) {
+        fkByName.set(m[1], { file: name, onDelete: m[2].toLowerCase().replace(/\s+/g, ' '), form: 'inline' })
       }
     }
-    for (let i = 0; i < lines.length; i += 1) {
-      const raw = lines[i]
+    /* DROP CONSTRAINT "<name>" — removes the FK state entirely unless an ADD
+     * on the same name follows later in this or a later file. The ADD scan
+     * above already overwrites the entry, so DROP without a following ADD
+     * drops the entry. */
+    const dropRe = /DROP\s+CONSTRAINT\s+(?:IF\s+EXISTS\s+)?"([^"]+)"/gi
+    while ((m = dropRe.exec(stripped))) {
+      const current = fkByName.get(m[1])
+      /* The ALTER…DROP…ADD pattern in one migration file: addRe already ran
+       * for this file; the ADD's `file === name` and `form === 'add'`, which
+       * is how we know the DROP is this file's own, not a stale earlier
+       * declaration being retired. */
+      if (!current || current.file !== name || current.form !== 'add') {
+        fkByName.delete(m[1])
+      }
+    }
+    for (const raw of text.split('\n')) {
       const line = raw.trim()
       if (line.startsWith('--')) continue
+      if (/FOREIGN KEY/i.test(line)) foreignKeys += 1
       /* Statement-initial only. `CREATE TRIGGER … BEFORE TRUNCATE ON audit_log`
        * is the migration that *prevents* a truncation, and a scanner that reads
        * it as a data-loss path is a scanner nobody will trust twice. */
@@ -692,9 +867,9 @@ function migrationAudit() {
       if (/deleted_at/i.test(line)) softDeleteColumns += 1
     }
   }
-  const cascades = [...finalForeignKeys.values()]
-    .filter((fk) => fk.cascade)
-    .map((fk) => `${fk.name}: ${fk.line}`)
+  const cascades = Array.from(fkByName.entries())
+    .filter(([, state]) => state.onDelete === 'cascade')
+    .map(([name, state]) => `${state.file}: ${name} (effective ON DELETE cascade)`)
   return { ran: true, migrations: files.length, foreignKeys, cascades, destructive, softDeleteColumns }
 }
 
@@ -1013,7 +1188,7 @@ function ciSecretScanning() {
  * The fourteen gates
  * ────────────────────────────────────────────────────────────────────────── */
 
-async function main() {
+async function main(database) {
   const suite = await runServerSuite()
   const audits = [npmAudit(APP, 'app'), npmAudit(SERVER, 'server'), npmAudit(CONTRACT, 'packages/contract')]
   const secrets = secretScan()
@@ -1237,7 +1412,6 @@ async function main() {
       (secrets.filesScanned ? ` (${secrets.filesScanned} files, ${secrets.megabytesScanned} MB, rules: ${secrets.rules.join(', ')})` : '') +
       ` — ${secrets.findings.length} finding(s)` +
       (secrets.findings.length ? `: ${secrets.findings.slice(0, 10).map((f) => `${f.file}:${f.line} [${f.rule}]`).join(', ')} (locations only; no matched text is recorded)` : '') +
-      (secrets.allowlisted.length ? ` ${secrets.allowlisted.length} reviewed false positive(s) allowlisted (project-control/release-gates.mjs SECRET_SCAN_ALLOWLIST, reasons in source)` : '') +
       `. CI secret scanning is ${ciScanning.configured ? `configured in ${ciScanning.where}` : 'NOT configured'}.`
     const rotationLine =
       `Rotation of the three chat-exposed PATs is not recorded as done: ` +
@@ -1472,6 +1646,7 @@ async function main() {
     certifiable: summary.FAIL === 0 && summary.UNCHECKABLE === 0,
     gates,
     runs: {
+      database: { provisioned: database.provisioned, note: database.note },
       serverSuite: suite.ran
         ? {
             ran: true,
@@ -1532,7 +1707,28 @@ async function main() {
   return summary.FAIL === 0 || REPORT_ONLY ? 0 : 1
 }
 
-main().then(
+async function run() {
+  /* The container is removed on every exit path: normal, a thrown error, or a
+   * signal, including one that lands while it is still being provisioned.
+   * `docker rm -f` is synchronous, so it completes before the process exits. */
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.on(signal, () => {
+      for (const child of liveChildren) child.kill('SIGTERM')
+      activeTeardown()
+      process.exit(130)
+    })
+  }
+  const database = await provisionDatabase()
+  provisionNote = database.note
+  if (database.provisioned && !process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) suiteTimeoutMs = 90 * 60 * 1000
+  try {
+    return await main(database)
+  } finally {
+    database.teardown()
+  }
+}
+
+run().then(
   (code) => process.exit(code),
   (error) => {
     process.stderr.write(`release-gates: ${error?.stack ?? String(error)}\n`)

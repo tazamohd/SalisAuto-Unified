@@ -8,7 +8,7 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-08
 
 ## Position
 
@@ -814,10 +814,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `approval_evidence_no_update` | `approval_evidence` | `audit_log_is_immutable` | `server/drizzle/0072_approval_links.sql` |
 | `approval_evidence_no_delete` | `approval_evidence` | `audit_log_is_immutable` | `server/drizzle/0072_approval_links.sql` |
 | `approval_evidence_no_truncate` | `approval_evidence` | `audit_log_is_immutable` | `server/drizzle/0072_approval_links.sql` |
-| `emerging_technologies_bump_version` | `emerging_technologies` | `bump_version` | `server/drizzle/0078_emerging_technologies.sql` |
-| `next_gen_technologies_bump_version` | `next_gen_technologies` | `bump_version` | `server/drizzle/0079_next_gen_technologies.sql` |
-| `quality_control_bump_version` | `quality_control` | `bump_version` | `server/drizzle/0080_quality_control.sql` |
-| `workflow_builder_bump_version` | `workflow_builder` | `bump_version` | `server/drizzle/0081_workflow_builder.sql` |
+| `emerging_technologies_bump_version` | `emerging_technologies` | `bump_version` | `server/drizzle/0080_emerging_technologies.sql` |
+| `next_gen_technologies_bump_version` | `next_gen_technologies` | `bump_version` | `server/drizzle/0081_next_gen_technologies.sql` |
+| `quality_control_bump_version` | `quality_control` | `bump_version` | `server/drizzle/0082_quality_control.sql` |
+| `workflow_builder_bump_version` | `workflow_builder` | `bump_version` | `server/drizzle/0083_workflow_builder.sql` |
 
 ## Sequence: a request that reads tenant data
 

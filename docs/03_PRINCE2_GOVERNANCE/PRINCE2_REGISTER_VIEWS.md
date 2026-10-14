@@ -7,13 +7,14 @@
        - project-control/FINDINGS.json
        - project-control/RELEASE_GATES.json
        - project-control/DEPENDENCIES.json
+       - project-control/tracker/SPRINTS.json
        - project-control/OWNERSHIP.json
        - project-control/STATUS.json
 -->
 
 # PRINCE2 register views
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Sources as of:** 2026-10-14
 
 ## How PRINCE2 is applied here
 
@@ -26,7 +27,7 @@ PRINCE2 asks for a risk register, an issue register, a quality register and a le
 | Quality Register | `project-control/RELEASE_GATES.json` + `TEST_REGISTRY.json` | This document, and the test catalogue |
 | Product Register | `project-control/MASTER_REGISTRY.json` | The screen registry |
 | Daily Log / blockers | `project-control/BLOCKERS.json` | The project dashboard |
-| Project Plan / stages | `project-control/DEPENDENCIES.json` (waves) | The project dashboard |
+| Project Plan / stages | `project-control/DEPENDENCIES.json` (waves) + `project-control/tracker/SPRINTS.json` (sprints) | The project dashboard |
 | Business Case | `docs/project-management/prince2/business-case.md` | Authored, pre-existing — see the migration manifest |
 | Project Initiation Documentation | `docs/project-management/prince2/project-initiation-document.md` | Authored, pre-existing |
 | Product Descriptions | `docs/project-management/prince2/product-descriptions.md` | Authored, pre-existing |
@@ -46,6 +47,8 @@ PRINCE2 asks for a risk register, an issue register, a quality register and a le
 | R-09 | Twelve capabilities depend on hardware or paid services we do not have | certain | low | accepted | 02 | Drone inspection, VR showroom, AR guides, wearables, security cameras, digital signage, blockchain, quantum, voice — all categorised EXTERNAL_DEPENDENCY in the registry. |
 | R-10 | Mock-to-API swap could silently change behaviour | possible | high | open | 05 | 114 screens currently render from fixtures. Swapping the repository for HTTP touches every one of them at once. |
 | R-11 | Agents claiming completion without evidence | likely | high | open | 03 | A subagent reporting 'done' is a claim, not a verification — and at ten concurrent agents the claims arrive faster than they can be read. |
+| R-12 | List and summary reads degrade at a large tenant's data volume | possible | high | mitigated | 03 | RC3 measured 8–38 s p95 at 20 concurrent users on a 1.6 GB rehearsal database (DEF-012): every RLS predicate called the app_*() context per row and no index matched the lists' default sort. |
+| R-13 | Release certification blocked on human sign-offs | likely | high | open | owner | Gates hold 14/14, but the external pentest, UAT with a pilot workshop, the requirements-baseline countersignature and the go/no-go meeting are unrecorded (CERTIFICATION_REPORT_2026-10-05). |
 
 ## Issue register (PRINCE2 view)
 

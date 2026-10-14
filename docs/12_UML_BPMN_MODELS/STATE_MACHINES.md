@@ -8,7 +8,7 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Sources as of:** 2026-10-08
 
 ## What is and is not declared
 
@@ -50,7 +50,7 @@ stateDiagram-v2
 | `completed` | _terminal_ |
 | `cancelled` | _terminal_ |
 
-Terminal states: `cancelled`, `no-show`, `completed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `cancelled`, `no-show`, `completed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## budget — `BUDGET_TRANSITIONS`
 
@@ -75,7 +75,7 @@ stateDiagram-v2
 | `approved` | `closed` |
 | `closed` | _terminal_ |
 
-Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `closed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## call-log — `CALL_LOG_STATUS_TRANSITIONS`
 
@@ -98,7 +98,7 @@ stateDiagram-v2
 | `follow_up_required` | `resolved` |
 | `resolved` | _terminal_ |
 
-Terminal states: `resolved`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `resolved`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## compliance — `COMPLIANCE_OBLIGATION_TRANSITIONS`
 
@@ -129,7 +129,7 @@ stateDiagram-v2
 | `met` | `open` |
 | `waived` | `open` |
 
-Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## compliance — `NONCONFORMITY_TRANSITIONS`
 
@@ -158,7 +158,7 @@ stateDiagram-v2
 | `verified` | `action` |
 | `closed` | _terminal_ |
 
-Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `closed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## compliance — `WASTE_DISPOSAL_TRANSITIONS`
 
@@ -183,7 +183,7 @@ stateDiagram-v2
 | `confirmed` | _terminal_ |
 | `cancelled` | _terminal_ |
 
-Terminal states: `cancelled`, `confirmed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `cancelled`, `confirmed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## compliance — `SAFETY_INCIDENT_TRANSITIONS`
 
@@ -208,7 +208,7 @@ stateDiagram-v2
 | `actions` | `investigating` |
 | `closed` | _terminal_ |
 
-Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `closed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## compliance — `CALIBRATION_EQUIPMENT_TRANSITIONS`
 
@@ -233,7 +233,7 @@ stateDiagram-v2
 | `out_of_service` | `retired` |
 | `retired` | _terminal_ |
 
-Terminal states: `retired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `retired`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## compliance — `CONTRACT_TRANSITIONS`
 
@@ -258,7 +258,7 @@ stateDiagram-v2
 | `expired` | _terminal_ |
 | `terminated` | _terminal_ |
 
-Terminal states: `expired`, `terminated`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `expired`, `terminated`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## creditNote — `CREDIT_NOTE_STATUS_TRANSITIONS`
 
@@ -281,7 +281,7 @@ stateDiagram-v2
 | `issued` | _terminal_ |
 | `cancelled` | _terminal_ |
 
-Terminal states: `issued`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `issued`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## crm — `CRM_TASK_STATUS_TRANSITIONS`
 
@@ -308,7 +308,7 @@ stateDiagram-v2
 | `done` | `todo` |
 | `done` | `in_progress` |
 
-Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## debitNote — `DEBIT_NOTE_STATUS_TRANSITIONS`
 
@@ -331,7 +331,7 @@ stateDiagram-v2
 | `issued` | _terminal_ |
 | `cancelled` | _terminal_ |
 
-Terminal states: `issued`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `issued`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## declined-job — `DECLINED_JOB_STATUS_TRANSITIONS`
 
@@ -394,7 +394,7 @@ stateDiagram-v2
 | `permanently_declined` | _terminal_ |
 | `expired` | _terminal_ |
 
-Terminal states: `permanently_declined`, `expired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `permanently_declined`, `expired`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## estimate — `ESTIMATE_STATUS_TRANSITIONS`
 
@@ -433,7 +433,7 @@ stateDiagram-v2
 | `expired` | `draft` |
 | `expired` | `rejected` |
 
-Terminal states: `approved`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `approved`, `rejected`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## fleet — `FLEET_CONTRACT_STATUS_TRANSITIONS`
 
@@ -466,7 +466,7 @@ stateDiagram-v2
 | `suspended` | `expired` |
 | `expired` | `active` |
 
-Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## hr — `EMPLOYMENT_STATUS_TRANSITIONS`
 
@@ -491,7 +491,7 @@ stateDiagram-v2
 | `on_leave` | `terminated` |
 | `terminated` | _terminal_ |
 
-Terminal states: `terminated`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `terminated`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## hr — `PAYROLL_RUN_STATUS_TRANSITIONS`
 
@@ -510,7 +510,7 @@ stateDiagram-v2
 | `draft` | `posted` |
 | `posted` | _terminal_ |
 
-Terminal states: `posted`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `posted`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## hr — `TIMESHEET_STATUS_TRANSITIONS`
 
@@ -533,7 +533,7 @@ stateDiagram-v2
 | `rejected` | `submitted` |
 | `approved` | _terminal_ |
 
-Terminal states: `approved`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `approved`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## hr — `LEAVE_STATUS_TRANSITIONS`
 
@@ -556,7 +556,7 @@ stateDiagram-v2
 | `approved` | _terminal_ |
 | `rejected` | _terminal_ |
 
-Terminal states: `approved`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `approved`, `rejected`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## inspection — `INSPECTION_MEDIA_STAGE_TRANSITIONS`
 
@@ -575,7 +575,7 @@ stateDiagram-v2
 | `before` | _terminal_ |
 | `after` | _terminal_ |
 
-Terminal states: `before`, `after`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `before`, `after`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## insurance — `INSURANCE_POLICY_STATUS_TRANSITIONS`
 
@@ -598,7 +598,7 @@ stateDiagram-v2
 | `expired` | _terminal_ |
 | `cancelled` | _terminal_ |
 
-Terminal states: `expired`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `expired`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## insurance — `INSURANCE_CLAIM_STATUS_TRANSITIONS`
 
@@ -629,7 +629,7 @@ stateDiagram-v2
 | `rejected` | _terminal_ |
 | `paid` | _terminal_ |
 
-Terminal states: `rejected`, `paid`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `rejected`, `paid`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## invoice — `INVOICE_STATUS_TRANSITIONS`
 
@@ -682,7 +682,7 @@ stateDiagram-v2
 | `cancelled` | _terminal_ |
 | `credited` | _terminal_ |
 
-Terminal states: `cancelled`, `paid`, `credited`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `cancelled`, `paid`, `credited`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## invoice — `INVOICE_ZATCA_TRANSITIONS`
 
@@ -713,7 +713,7 @@ stateDiagram-v2
 | `reported` | _terminal_ |
 | `rejected` | _terminal_ |
 
-Terminal states: `cleared`, `reported`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `cleared`, `reported`, `rejected`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## jobCard — `JOB_STATUS_TRANSITIONS`
 
@@ -738,7 +738,7 @@ stateDiagram-v2
 | `delivered` | _terminal_ |
 | `cancelled` | _terminal_ |
 
-Terminal states: `delivered`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `delivered`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## jobCard — `JOB_STAGE_TRANSITIONS`
 
@@ -773,7 +773,7 @@ stateDiagram-v2
 | `invoiced` | `closed` |
 | `closed` | _terminal_ |
 
-Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `closed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## loan — `LOAN_CONTRACT_STATUS_TRANSITIONS`
 
@@ -800,7 +800,7 @@ stateDiagram-v2
 | `defaulted` | `settled` |
 | `cancelled` | _terminal_ |
 
-Terminal states: `settled`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `settled`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## loan — `LOAN_REPAYMENT_STATUS_TRANSITIONS`
 
@@ -823,7 +823,7 @@ stateDiagram-v2
 | `paid` | _terminal_ |
 | `overdue` | `paid` |
 
-Terminal states: `paid`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `paid`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## organization — `ORGANIZATION_STATUS_TRANSITIONS`
 
@@ -842,7 +842,7 @@ stateDiagram-v2
 | `active` | `suspended` |
 | `suspended` | `active` |
 
-Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## parts-network — `PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`
 
@@ -865,7 +865,7 @@ stateDiagram-v2
 | `active` | `suspended` |
 | `suspended` | `active` |
 
-Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## parts-network — `PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`
 
@@ -900,7 +900,7 @@ stateDiagram-v2
 | `closed` | _terminal_ |
 | `cancelled` | _terminal_ |
 
-Terminal states: `closed`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `closed`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## parts-network — `PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`
 
@@ -927,7 +927,7 @@ stateDiagram-v2
 | `rejected` | _terminal_ |
 | `withdrawn` | _terminal_ |
 
-Terminal states: `accepted`, `rejected`, `withdrawn`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `accepted`, `rejected`, `withdrawn`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## parts-network — `PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`
 
@@ -956,7 +956,7 @@ stateDiagram-v2
 | `received` | _terminal_ |
 | `cancelled` | _terminal_ |
 
-Terminal states: `received`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `received`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## procurement — `SUPPLIER_STATUS_TRANSITIONS`
 
@@ -975,7 +975,7 @@ stateDiagram-v2
 | `active` | `inactive` |
 | `inactive` | `active` |
 
-Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## procurement — `REQUISITION_STATUS_TRANSITIONS`
 
@@ -1004,7 +1004,7 @@ stateDiagram-v2
 | `rejected` | _terminal_ |
 | `ordered` | _terminal_ |
 
-Terminal states: `rejected`, `ordered`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `rejected`, `ordered`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## procurement — `PURCHASE_ORDER_STATUS_TRANSITIONS`
 
@@ -1037,7 +1037,7 @@ stateDiagram-v2
 | `received` | `closed` |
 | `closed` | _terminal_ |
 
-Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `closed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## reorder — `REORDER_RULE_TRANSITIONS`
 
@@ -1056,7 +1056,7 @@ stateDiagram-v2
 | `active` | `paused` |
 | `paused` | `active` |
 
-Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## staff — `PERFORMANCE_REVIEW_STATUS_TRANSITIONS`
 
@@ -1077,7 +1077,7 @@ stateDiagram-v2
 | `submitted` | `acknowledged` |
 | `acknowledged` | _terminal_ |
 
-Terminal states: `acknowledged`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `acknowledged`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## subscription — `SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`
 
@@ -1100,7 +1100,7 @@ stateDiagram-v2
 | `approved` | _terminal_ |
 | `rejected` | _terminal_ |
 
-Terminal states: `approved`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `approved`, `rejected`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## supplierBill — `SUPPLIER_BILL_STATUS_TRANSITIONS`
 
@@ -1131,7 +1131,7 @@ stateDiagram-v2
 | `paid` | _terminal_ |
 | `void` | _terminal_ |
 
-Terminal states: `void`, `paid`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `void`, `paid`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## time-clock — `TIME_CLOCK_STATUS_TRANSITIONS`
 
@@ -1162,7 +1162,7 @@ stateDiagram-v2
 | `closed` | `voided` |
 | `voided` | _terminal_ |
 
-Terminal states: `voided`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `voided`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## towing — `TOW_TRANSITIONS`
 
@@ -1199,7 +1199,7 @@ stateDiagram-v2
 | `delivered` | _terminal_ |
 | `cancelled` | _terminal_ |
 
-Terminal states: `cancelled`, `delivered`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `cancelled`, `delivered`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## training — `TRAINING_COURSE_STATUS_TRANSITIONS`
 
@@ -1224,7 +1224,7 @@ stateDiagram-v2
 | `archived` | `active` |
 | `archived` | `draft` |
 
-Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## training — `TRAINING_ENROLMENT_STATUS_TRANSITIONS`
 
@@ -1253,7 +1253,7 @@ stateDiagram-v2
 | `completed` | `withdrawn` |
 | `withdrawn` | _terminal_ |
 
-Terminal states: `withdrawn`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `withdrawn`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## vehicle — `VEHICLE_STATUS_TRANSITIONS`
 
@@ -1280,7 +1280,7 @@ stateDiagram-v2
 | `inactive` | `active` |
 | `inactive` | `service` |
 
-Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: none. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## warehouse — `WAREHOUSE_ZONE_STATUS_TRANSITIONS`
 
@@ -1305,7 +1305,7 @@ stateDiagram-v2
 | `maintenance` | `closed` |
 | `closed` | _terminal_ |
 
-Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `closed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## warranty — `WARRANTY_STATUS_TRANSITIONS`
 
@@ -1330,11 +1330,11 @@ stateDiagram-v2
 | `claimed` | `expired` |
 | `expired` | _terminal_ |
 
-Terminal states: `expired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+Terminal states: `expired`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## Lifecycles with states but no declared transition table
 
-None of the lifecycles below moves money or stock — every lifecycle that does declares its table in the section above. Each entry names its states, what guards them, and why no transition table is owed. PR-14 stays red on the count either way; this list is the exact remaining gap it names.
+Each lifecycle is classified below only where it has been reviewed; an unclassified lifecycle remains unassessed and must not be counted as a PR-14 closure.
 
 ### ai — `pendingActionStatus`
 
@@ -1412,7 +1412,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `own_fault` · `no_fault` · `shared` · `disputed` · `unknown`
 
-Money or stock: no — a fault assessment on a claim, not the claim lifecycle (declared above) — no money moves with the assessment itself.
+Money or stock: no — a fault assessment on a claim, not the claim lifecycle — no money moves with the assessment itself.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1422,7 +1422,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `confirmed` · `pending` · `disputed` · `not_applicable`
 
-Money or stock: no — a liability assessment on a claim — see above.
+Money or stock: no — a liability assessment on a claim — no money moves with the assessment itself.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1432,7 +1432,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `pending` · `covered` · `partial` · `denied` · `review_required`
 
-Money or stock: no — a coverage assessment on a claim — see above.
+Money or stock: no — a coverage assessment on a claim — no money moves with the assessment itself.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1442,7 +1442,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `authorized` · `revoked` · `exhausted` · `expired` · `superseded`
 
-Money or stock: no — a repair authorisation’s standing (authorized/revoked/exhausted/expired/superseded) — an incorporates-once flag, not a money mover.
+Money or stock: no — a repair authorisation’s standing — an incorporates-once flag, not a money mover.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1452,7 +1452,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `submitted` · `approved` · `rejected` · `withdrawn`
 
-Money or stock: no — a supplement’s review state — see above.
+Money or stock: no — a supplement’s review state — no money moves with the assessment itself.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
@@ -1492,7 +1492,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `available` · `busy` · `out_of_service`
 
-Money or stock: no — a truck availability flag — see above.
+Money or stock: no — a truck availability flag — no money or stock changes with it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 

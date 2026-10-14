@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Sources as of:** 2026-10-08
 
-PostgreSQL, accessed through Drizzle ORM. 186 tables, 3323 columns, 84 migrations.
+PostgreSQL, accessed through Drizzle ORM. 186 tables, 3323 columns, 86 migrations.
 
 ## Migrations
 
@@ -93,13 +93,15 @@ PostgreSQL, accessed through Drizzle ORM. 186 tables, 3323 columns, 84 migration
 | `server/drizzle/0074_review_and_budget_races.sql` | — |
 | `server/drizzle/0075_approval_link_review_fixes.sql` | — |
 | `server/drizzle/0076_insurance_claim_not_null.sql` | — |
-| `server/drizzle/0077_rbac_matrix.sql` | — |
-| `server/drizzle/0078_emerging_technologies.sql` | — |
-| `server/drizzle/0079_next_gen_technologies.sql` | — |
-| `server/drizzle/0080_quality_control.sql` | — |
-| `server/drizzle/0081_workflow_builder.sql` | — |
-| `server/drizzle/0082_rbac_matrix_self_deny.sql` | — |
-| `server/drizzle/0083_external_deny_new_tables.sql` | — |
+| `server/drizzle/0077_push_user_fk_restrict.sql` | — |
+| `server/drizzle/0078_rls_initplan_list_indexes.sql` | — |
+| `server/drizzle/0079_rbac_matrix.sql` | — |
+| `server/drizzle/0080_emerging_technologies.sql` | — |
+| `server/drizzle/0081_next_gen_technologies.sql` | — |
+| `server/drizzle/0082_quality_control.sql` | — |
+| `server/drizzle/0083_workflow_builder.sql` | — |
+| `server/drizzle/0084_rbac_matrix_self_deny.sql` | — |
+| `server/drizzle/0085_external_deny_new_tables.sql` | — |
 
 ## Structural guarantees
 

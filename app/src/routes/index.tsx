@@ -270,6 +270,7 @@ export const SCREEN_ENTRIES = composeScreens({
     // ── BLK-013 wave 2 · pack AC ──
     'Service-Bay-Dashboard',
     'Computer-Vision-QC',
+    'Quality-Control',
     'Vehicle-Checklist',
     'Digital-Vehicle-Walkaround',
     'Service-Templates',

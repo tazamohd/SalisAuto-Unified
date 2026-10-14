@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05",
+  "generatedAt": "2026-10-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -5428,7 +5428,7 @@
         "command": "ALL",
         "predicate": "app_scope() = 'platform' OR org_id = app_org()",
         "purpose": null,
-        "file": "server/drizzle/0077_rbac_matrix.sql"
+        "file": "server/drizzle/0079_rbac_matrix.sql"
       },
       {
         "name": "r_branch",
@@ -5437,7 +5437,7 @@
         "command": "ALL",
         "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
         "purpose": null,
-        "file": "server/drizzle/0077_rbac_matrix.sql"
+        "file": "server/drizzle/0079_rbac_matrix.sql"
       },
       {
         "name": "p_tenant",
@@ -5446,7 +5446,7 @@
         "command": "ALL",
         "predicate": "app_scope() = 'platform' OR org_id = app_org()",
         "purpose": null,
-        "file": "server/drizzle/0078_emerging_technologies.sql"
+        "file": "server/drizzle/0080_emerging_technologies.sql"
       },
       {
         "name": "r_branch",
@@ -5455,7 +5455,7 @@
         "command": "ALL",
         "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
         "purpose": null,
-        "file": "server/drizzle/0078_emerging_technologies.sql"
+        "file": "server/drizzle/0080_emerging_technologies.sql"
       },
       {
         "name": "r_self",
@@ -5464,7 +5464,7 @@
         "command": "ALL",
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0078_emerging_technologies.sql"
+        "file": "server/drizzle/0080_emerging_technologies.sql"
       },
       {
         "name": "p_tenant",
@@ -5473,7 +5473,7 @@
         "command": "ALL",
         "predicate": "app_scope() = 'platform' OR org_id = app_org()",
         "purpose": null,
-        "file": "server/drizzle/0079_next_gen_technologies.sql"
+        "file": "server/drizzle/0081_next_gen_technologies.sql"
       },
       {
         "name": "r_branch",
@@ -5482,7 +5482,7 @@
         "command": "ALL",
         "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
         "purpose": null,
-        "file": "server/drizzle/0079_next_gen_technologies.sql"
+        "file": "server/drizzle/0081_next_gen_technologies.sql"
       },
       {
         "name": "r_self",
@@ -5491,7 +5491,7 @@
         "command": "ALL",
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0079_next_gen_technologies.sql"
+        "file": "server/drizzle/0081_next_gen_technologies.sql"
       },
       {
         "name": "p_tenant",
@@ -5500,7 +5500,7 @@
         "command": "ALL",
         "predicate": "app_scope() = 'platform' OR org_id = app_org()",
         "purpose": null,
-        "file": "server/drizzle/0080_quality_control.sql"
+        "file": "server/drizzle/0082_quality_control.sql"
       },
       {
         "name": "r_branch",
@@ -5509,7 +5509,7 @@
         "command": "ALL",
         "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
         "purpose": null,
-        "file": "server/drizzle/0080_quality_control.sql"
+        "file": "server/drizzle/0082_quality_control.sql"
       },
       {
         "name": "r_self",
@@ -5518,7 +5518,7 @@
         "command": "ALL",
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0080_quality_control.sql"
+        "file": "server/drizzle/0082_quality_control.sql"
       },
       {
         "name": "p_tenant",
@@ -5527,7 +5527,7 @@
         "command": "ALL",
         "predicate": "app_scope() = 'platform' OR org_id = app_org()",
         "purpose": null,
-        "file": "server/drizzle/0081_workflow_builder.sql"
+        "file": "server/drizzle/0083_workflow_builder.sql"
       },
       {
         "name": "r_branch",
@@ -5536,7 +5536,7 @@
         "command": "ALL",
         "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
         "purpose": null,
-        "file": "server/drizzle/0081_workflow_builder.sql"
+        "file": "server/drizzle/0083_workflow_builder.sql"
       },
       {
         "name": "r_self",
@@ -5545,7 +5545,7 @@
         "command": "ALL",
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0081_workflow_builder.sql"
+        "file": "server/drizzle/0083_workflow_builder.sql"
       },
       {
         "name": "r_self",
@@ -5554,7 +5554,7 @@
         "command": "ALL",
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
-        "file": "server/drizzle/0082_rbac_matrix_self_deny.sql"
+        "file": "server/drizzle/0084_rbac_matrix_self_deny.sql"
       },
       {
         "name": "r_external",
@@ -5563,7 +5563,7 @@
         "command": "ALL",
         "predicate": "true",
         "purpose": null,
-        "file": "server/drizzle/0083_external_deny_new_tables.sql"
+        "file": "server/drizzle/0085_external_deny_new_tables.sql"
       },
       {
         "name": "r_external",
@@ -5572,7 +5572,7 @@
         "command": "ALL",
         "predicate": "app_scope() <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0083_external_deny_new_tables.sql"
+        "file": "server/drizzle/0085_external_deny_new_tables.sql"
       },
       {
         "name": "r_external",
@@ -5581,7 +5581,7 @@
         "command": "ALL",
         "predicate": "app_scope() <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0083_external_deny_new_tables.sql"
+        "file": "server/drizzle/0085_external_deny_new_tables.sql"
       },
       {
         "name": "r_external",
@@ -5590,7 +5590,7 @@
         "command": "ALL",
         "predicate": "app_scope() <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0083_external_deny_new_tables.sql"
+        "file": "server/drizzle/0085_external_deny_new_tables.sql"
       },
       {
         "name": "r_external",
@@ -5599,7 +5599,7 @@
         "command": "ALL",
         "predicate": "app_scope() <> 'external'",
         "purpose": null,
-        "file": "server/drizzle/0083_external_deny_new_tables.sql"
+        "file": "server/drizzle/0085_external_deny_new_tables.sql"
       }
     ],
     "triggers": [
@@ -6808,25 +6808,25 @@
         "name": "emerging_technologies_bump_version",
         "table": "emerging_technologies",
         "function": "bump_version",
-        "file": "server/drizzle/0078_emerging_technologies.sql"
+        "file": "server/drizzle/0080_emerging_technologies.sql"
       },
       {
         "name": "next_gen_technologies_bump_version",
         "table": "next_gen_technologies",
         "function": "bump_version",
-        "file": "server/drizzle/0079_next_gen_technologies.sql"
+        "file": "server/drizzle/0081_next_gen_technologies.sql"
       },
       {
         "name": "quality_control_bump_version",
         "table": "quality_control",
         "function": "bump_version",
-        "file": "server/drizzle/0080_quality_control.sql"
+        "file": "server/drizzle/0082_quality_control.sql"
       },
       {
         "name": "workflow_builder_bump_version",
         "table": "workflow_builder",
         "function": "bump_version",
-        "file": "server/drizzle/0081_workflow_builder.sql"
+        "file": "server/drizzle/0083_workflow_builder.sql"
       }
     ],
     "contextFunctions": [
@@ -6920,13 +6920,15 @@
       "server/drizzle/0074_review_and_budget_races.sql",
       "server/drizzle/0075_approval_link_review_fixes.sql",
       "server/drizzle/0076_insurance_claim_not_null.sql",
-      "server/drizzle/0077_rbac_matrix.sql",
-      "server/drizzle/0078_emerging_technologies.sql",
-      "server/drizzle/0079_next_gen_technologies.sql",
-      "server/drizzle/0080_quality_control.sql",
-      "server/drizzle/0081_workflow_builder.sql",
-      "server/drizzle/0082_rbac_matrix_self_deny.sql",
-      "server/drizzle/0083_external_deny_new_tables.sql"
+      "server/drizzle/0077_push_user_fk_restrict.sql",
+      "server/drizzle/0078_rls_initplan_list_indexes.sql",
+      "server/drizzle/0079_rbac_matrix.sql",
+      "server/drizzle/0080_emerging_technologies.sql",
+      "server/drizzle/0081_next_gen_technologies.sql",
+      "server/drizzle/0082_quality_control.sql",
+      "server/drizzle/0083_workflow_builder.sql",
+      "server/drizzle/0084_rbac_matrix_self_deny.sql",
+      "server/drizzle/0085_external_deny_new_tables.sql"
     ]
   },
   "authenticationSurface": [

@@ -91,7 +91,12 @@ export function inventory() {
       const path = relative(P.docs, abs).replace(/\\/g, '/')
       let content = ''
       try {
-        content = readFileSync(abs, 'utf8')
+        /* Normalised to LF before anything is measured: a Windows checkout
+         * hands this scan CRLF working copies while CI reads LF, and the
+         * `bytes` landing in DOCUMENTATION_REGISTRY.json made every
+         * cross-platform regeneration look stale to `check.mjs`
+         * (generated-docs-stale flip-flop, CI run 37273644334). */
+        content = readFileSync(abs, 'utf8').replace(/\r\n/g, '\n')
       } catch {
         /* unreadable files are reported as such below */
       }
@@ -111,6 +116,13 @@ export function inventory() {
         substantive: content.length > 1200,
       }
     })
+    /* Deterministic order, byte-wise and locale-free: `readdirSync` hands
+     * back NTFS-sorted names on Windows and ext4 hash order on CI's Linux
+     * runners, so the registry's document array — and therefore the JSON —
+     * differed per platform, and `check.mjs` called every cross-platform
+     * regeneration stale (the second half of the flip-flop; the first was
+     * CRLF byte counts, fixed above). */
+    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
 }
 
 export function generateControl(model, requirements, trace) {

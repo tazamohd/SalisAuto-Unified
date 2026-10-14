@@ -755,7 +755,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Authorise it on the customer’s behalf": "اعتماده نيابة عن العميل",
   "Authorise the work": "اعتماد العمل",
   "Authorized Signature": "التوقيع المعتمد",
-  "Auto Financing": "التمويل التلقائي للسيارات",
+  "Auto Financing": "تمويل السيارات",
   "Auto Financing — SALIS AUTO": "تمويل السيارات — SALIS AUTO",
   "Auto-Adjust": "ضبط تلقائي",
   "Auto-Adjusted": "مضبوط تلقائيًا",
@@ -4333,7 +4333,10 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Wearable Integration": "تكامل الأجهزة القابلة للارتداء",
   "Wearer": "المرتدي",
   "Weekly Metrics": "مقاييس أسبوعية",
-  "Welcome": "ماذا حدث",
+  "Welcome": "مرحبًا",
+  /* DEF-013: the generated dictionary has «انخفاض» ("decrease") for the
+   * button that declines an estimate or an invitation. */
+  "Decline": "رفض",
   "Welcome back": "مرحبًا بعودتك",
   "Welcome back, Ahmed": "مرحباً بعودتك، أحمد",
   "Welcome to Salis Auto": "مرحبًا بك في Salis Auto",
@@ -8187,6 +8190,8 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Start": "البداية",
   "pending": "معلّق",
   "expired": "منتهي",
+  "overdue": "متأخر",
+  "sent": "مُرسَل",
   "cancelled": "ملغى",
   // DynamicPricing
   "Part Name": "اسم القطعة",
@@ -8235,40 +8240,43 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Reorder Level": "مستوى إعادة الطلب",
   "Lead Time": "وقت التوريد",
   "low_stock": "مخزون منخفض",
-  // ── BLK-013 wave 2 · pack AH1: no-backend screens, now wired ──
-  // The WorkflowBuilder gap copy retired with the register: the collection it
-  // named exists (server/drizzle/0081), so these two entries left with it
-  // rather than lingering as dead keys (the NS3-NS6 cleanup precedent).
-  "Final inspection process": "عملية الفحص النهائي",
-  "Quality Checks": "فحوص الجودة",
-  "Quality checks": "فحوص الجودة",
-  "concept": "فكرة",
-  "integrated": "متكاملة",
-  "planning": "التخطيط",
-  "passed": "ناجح",
-  "No technologies tracked yet": "لا توجد تقنيات مسجلة بعد",
-  "Technologies appear here once they are registered.": "تظهر التقنيات هنا بعد تسجيلها.",
-  "Checks appear here once an inspection is recorded.": "تظهر الفحوص هنا بعد تسجيل الفحص.",
+  "out_of_stock": "غير متوفر",
+  "on_order": "قيد الطلب",
+  "Issued with SALIS AUTO": "صدر عبر سلس أوتو",
+  "Workshop name not recorded": "اسم الورشة غير مسجّل",
+  "Automated workflows, their steps and run history have no collection this API serves. Nothing is shown here rather than invented workflows.": "سير العمل الآلي وخطواته وسجل تشغيله ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق مسارات عمل.",
+  "Workflow Builder has no data source yet": "لا يوجد مصدر بيانات لمنشئ سير العمل بعد",
+  "Could not load workflows": "تعذر تحميل سير العمل",
+  "Loading workflows…": "جارٍ تحميل سير العمل…",
   "No workflows defined yet": "لا يوجد سير عمل معرف بعد",
   "Workflows appear here once one is defined.": "يظهر سير العمل هنا بعد تعريفه.",
   "Could not load technologies": "تعذر تحميل التقنيات",
-  "Could not load quality checks": "تعذر تحميل فحوص الجودة",
-  "Could not load workflows": "تعذر تحميل سير العمل",
   "Loading technologies…": "جارٍ تحميل التقنيات…",
-  "Loading quality checks…": "جارٍ تحميل فحوص الجودة…",
-  "Loading workflows…": "جارٍ تحميل سير العمل…",
-  "Inspected by": "فُحصت بواسطة",
+  "No technologies tracked yet": "لا توجد تقنيات مسجلة بعد",
+  "Technologies appear here once they are registered.": "تظهر التقنيات هنا بعد تسجيلها.",
   "Amount (SAR)": "المبلغ (SAR)",
   "Parts Availability": "توفر القطع",
   "approved": "معتمد",
   "rejected": "مرفوض",
-  // ── Sprint 3 · PR-10: ScreenIndex group labels ──
-  // These translate the ScreenIndex group headers, which are literals in
-  // GROUP_TITLES (specs.tsx) carried to t() by variable — so the
-  // literal-presence guards see the English in source, while the browser audit
-  // and tests/component/reference-arabic.test.tsx certify the Arabic at
-  // runtime. A new route prefix needs a map entry here together with its line
-  // below; without either, the audit fails on it.
+  // ── Quality Control (F-045, MVP-15) ────────────────────────────────────────
+  "Passed and returned": "مجتازة ومُعادة",
+  "No job has had a first decision yet": "لم يُتخذ قرار أول في أي بطاقة عمل بعد",
+  "No hand-over recorded yet": "لم يُسجَّل أي تسليم بعد",
+  "Hand-over to decision": "من التسليم إلى القرار",
+  "QC outcomes across jobs, technicians and branches": "نتائج مراقبة الجودة عبر أوامر العمل والفنيين والفروع",
+  "Recent Checks": "الفحوصات الأخيرة",
+  "Right first time": "من المرة الأولى",
+  "Recent quality checks": "فحوصات الجودة الأخيرة",
+  "Quality checks are read from the server": "تُقرأ فحوصات الجودة من الخادم",
+  "Quality checks": "فحوص الجودة",
+  "Checks appear here once an inspection is recorded.": "تظهر الفحوص هنا بعد تسجيل الفحص.",
+  "Could not load quality checks": "تعذر تحميل فحوص الجودة",
+  "Final inspection process": "عملية الفحص النهائي",
+  "Loading quality checks…": "جارٍ تحميل فحوص الجودة…",
+  "This build has no API, so no check is shown or counted.": "لا تتضمن هذه النسخة واجهة برمجية، لذا لا يُعرض أي فحص ولا يُحتسب.",
+  "A check appears here when a job leaves the QC stage.": "يظهر الفحص هنا عندما تغادر بطاقة العمل مرحلة فحص الجودة.",
+  "Turnaround runs from hand-over into QC to the decision, not from the repair.": "تُحسب مدة الإنجاز من تسليم البطاقة إلى فحص الجودة حتى القرار، لا من بدء الإصلاح.",
+  // ScreenIndex group labels are passed to t() by variable.
   "Agent dashboard": "لوحة الوكيل",
   "Agent registry": "سجل الوكلاء",
   "Ai automation": "أتمتة الذكاء الاصطناعي",
@@ -8311,5 +8319,4 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Workshop qc": "جودة الورشة",
   "Workshop signature": "توقيع الورشة",
   "Workspace selection": "اختيار مساحة العمل",
-
 }

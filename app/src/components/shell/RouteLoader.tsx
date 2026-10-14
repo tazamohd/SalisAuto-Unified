@@ -61,7 +61,6 @@ export function RouteLoader() {
       >
         {loading.text}
       </span>
-      <style>{`@keyframes route-loader-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){[role="status"] div{animation:none}}`}</style>
     </div>
   )
 }

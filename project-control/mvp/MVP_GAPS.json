@@ -30,7 +30,7 @@
       "capability": "CAP-PLATFORM",
       "status": "CLOSED",
       "detail": "Migrations 0077-0081 copied the 0037 policy set (p_tenant, r_branch, r_self), which predates the external/supplier scope added by 0069/0073, so rbac_matrix, emerging_technologies, next_gen_technologies, quality_control and workflow_builder each lacked r_external. Invariant drift rather than a live leak: RLS was enabled and FORCEd and r_branch already narrowed external to a matching branch, which a supplier principal does not carry.",
-      "fix": "server/drizzle/0083_external_deny_new_tables.sql",
+      "fix": "server/drizzle/0085_external_deny_new_tables.sql",
       "verification": "portal-supplier.test.ts 15/15; check-migrations OK at 84 migrations; full server suite shows neither file failing.",
       "correctionRecorded": "The first draft gave all five the flat external denial, which broke 3 rbac-matrix-enforcement tests. loadPermsMatrix reads rbac_matrix through the requesting principal's own RLS transaction and falls back to static PERMS on zero rows, so denying external blinds the loader to a supplier's own grants instead of hardening the table. rbac_matrix now takes the 0069 org_decisions shape: readable by the scope it governs, never writable by it."
     },

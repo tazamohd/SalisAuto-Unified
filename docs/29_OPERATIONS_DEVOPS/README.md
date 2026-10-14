@@ -20,8 +20,10 @@ Environments, deployment, observability, backup, runbooks.
 | [`BACKUP_RESTORE_DRILL.md`](BACKUP_RESTORE_DRILL.md) | Backup, restore drill and deploy migration | authored |
 | [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) | Branch protection for main | authored |
 | [`ENVIRONMENTS_AND_DEPLOYMENT.md`](ENVIRONMENTS_AND_DEPLOYMENT.md) | Environments and deployment | authored |
+| [`GO_LIVE_RUNBOOK.md`](GO_LIVE_RUNBOOK.md) | Go-live runbook | authored |
 | [`MOBILE_BUILDS.md`](MOBILE_BUILDS.md) | Mobile builds — signing, versioning, CI | authored |
 | [`OBSERVABILITY.md`](OBSERVABILITY.md) | Observability | authored |
+| [`ON_CALL.md`](ON_CALL.md) | On-call | authored |
 | [`RUNBOOK_INDEX.md`](RUNBOOK_INDEX.md) | Runbook index | authored |
 
 ## Canonical registers
@@ -40,6 +42,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/DISASTER_RECOVERY.md`](../DISASTER_RECOVERY.md) | Disaster Recovery | `MOVE` |
 | [`docs/OBSERVABILITY.md`](../OBSERVABILITY.md) | Observability | `MERGE` → [`OBSERVABILITY.md`](OBSERVABILITY.md) |
 | [`docs/OPERATIONS.md`](../OPERATIONS.md) | Operations | `MOVE` |
+| [`docs/orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `MOVE` |
 | [`docs/system/operations/backup-recovery.md`](../system/operations/backup-recovery.md) | Backup and Recovery | `KEEP` |
 | [`docs/system/operations/devops-guide.md`](../system/operations/devops-guide.md) | DevOps Guide | `KEEP` |
 | [`docs/system/operations/environment-setup.md`](../system/operations/environment-setup.md) | Environment Setup | `KEEP` |

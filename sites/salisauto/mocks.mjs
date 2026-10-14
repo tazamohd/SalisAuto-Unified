@@ -48,7 +48,7 @@ export const mockEstimate = `
   <div class="row"><span>${t('Labour, brakes', 'أجرة، الفرامل')}</span><span class="num mono" dir="ltr">1.5 h</span><span class="num mono" dir="ltr">SAR 140.00</span><span class="num mono" dir="ltr">SAR 210.00</span></div>
   <div class="row"><span>${t('VAT 15%', 'ضريبة القيمة المضافة ١٥٪')}</span><span></span><span></span><span class="num mono" dir="ltr">SAR 94.50</span></div>
   <div class="row total"><span>${t('Total', 'الإجمالي')}</span><span></span><span></span><b class="num mono" dir="ltr">SAR 724.50</b></div>
-  ${foot('Sent to the customer’s phone. Signed with an SMS-verified signature at 11:05.', 'أُرسل إلى هاتف العميل. وُقّع بتوقيع موثّق برسالة نصية في ١١:٠٥.')}
+  ${foot('Sent to the customer’s phone. Approved at 11:05.', 'أُرسل إلى هاتف العميل. اعتُمد في ١١:٠٥.')}
 </div>`;
 
 export const mockQC = `
@@ -184,7 +184,7 @@ export const mockAudit = `
 <div class="mock" aria-label="Audit rows, illustrative">
   <div class="bar"><b>${t('Audit log', 'سجل التدقيق')} <span class="mono" dir="ltr">JC-4F2A</span></b><span class="mono" dir="ltr">3 ${t('changes', 'تغييرات')}</span></div>
   <div class="audit">
-    <div class="ar-row"><i dir="ltr">11:05</i><div><b>${t('Estimate approved', 'اعتماد عرض السعر')}</b><span>${t('Actor: customer, SMS-verified · before: sent · after: approved', 'الفاعل: العميل، موثّق برسالة · قبل: مُرسل · بعد: معتمد')}</span><span class="mono" dir="ltr">req 7c41-9b02</span></div></div>
+    <div class="ar-row"><i dir="ltr">11:05</i><div><b>${t('Estimate approved', 'اعتماد عرض السعر')}</b><span>${t('Actor: customer · before: sent · after: approved', 'الفاعل: العميل · قبل: مُرسل · بعد: معتمد')}</span><span class="mono" dir="ltr">req 7c41-9b02</span></div></div>
     <div class="ar-row"><i dir="ltr">11:22</i><div><b>${t('Part consumed from stock', 'صرف قطعة من المخزون')}</b><span>${t('Actor: technician · before: 12 · after: 11', 'الفاعل: الفني · قبل: ١٢ · بعد: ١١')}</span><span class="mono" dir="ltr">req 7c41-9b18</span></div></div>
     <div class="ar-row"><i dir="ltr">15:48</i><div><b>${t('Invoice issued', 'إصدار الفاتورة')}</b><span>${t('Actor: service advisor · before: draft · after: issued, immutable', 'الفاعل: مستشار الخدمة · قبل: مسودة · بعد: صادرة، غير قابلة للتعديل')}</span><span class="mono" dir="ltr">req 7c41-9c07</span></div></div>
   </div>

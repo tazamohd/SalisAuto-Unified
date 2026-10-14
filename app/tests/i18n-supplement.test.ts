@@ -3,6 +3,8 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { AR_OVERRIDES } from '@/data/ar-overrides'
 import { AR_SUPPLEMENT } from '@/data/ar-supplement'
+import { SCREENS } from '@/data/generated/screens'
+import { deriveGroupLabel } from '@/screens/reference'
 
 /** `ar-supplement.ts` holds keys that reach `t()` by variable, so the literal
  *  scan in `check-i18n` cannot vouch for them; `scripts/audit-arabic.mjs` does,
@@ -35,6 +37,14 @@ const variants = (key: string) => [
   key.charAt(0).toUpperCase() + key.slice(1),
 ]
 
+/** ScreenIndex's group labels never appear as literals: the component derives
+ *  them from route prefixes at runtime, and `ar-supplement.ts` holds their
+ *  Arabic under the derived form. Recomputing the derivation here keeps those
+ *  keys vouched for — and keeps the guard sharp: a route that vanishes, or a
+ *  derivation that changes, leaves its group key an orphan and fails the test.
+ *  Imported from the screen itself so the two cannot drift. */
+const derivedGroups = new Set(SCREENS.map((s) => deriveGroupLabel(s.route, s.name)))
+
 describe('the Arabic supplement', () => {
   it('has entries', () => {
     expect(Object.keys(AR_SUPPLEMENT).length).toBeGreaterThan(1000)
@@ -42,7 +52,7 @@ describe('the Arabic supplement', () => {
 
   it('every entry still has an English source somewhere in src', () => {
     const orphans = Object.keys(AR_SUPPLEMENT).filter(
-      (key) => !variants(key).some((variant) => source.includes(variant))
+      (key) => !derivedGroups.has(key) && !variants(key).some((variant) => source.includes(variant))
     )
     expect(orphans, 'supplement keys whose English no longer appears in src').toEqual([])
   })

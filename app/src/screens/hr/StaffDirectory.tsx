@@ -80,7 +80,7 @@ export function StaffDirectory() {
         <span className="text-[13px] font-semibold text-heading">{e.name}</span>
       </div>
     ) },
-    { header: 'Title', cell: (e) => e.title || '—' },
+    { header: 'Job Title', cell: (e) => e.title || '—' },
     { header: 'Department', cell: (e) => (e.departmentId && deptName.get(e.departmentId)) || '—' },
     { header: 'Status', cell: (e) => <StatusPill value={e.status} /> },
     { header: 'Salary', cell: (e) => <Pay halalas={e.salaryHalalas} bare />, code: true },
@@ -195,7 +195,7 @@ export function StaffDirectory() {
                   }
                   trailing={<StatusPill value={e.status} />}
                 />
-                {e.title ? <MobileCardRow label={t('Title')} value={e.title} /> : null}
+                {e.title ? <MobileCardRow label={t('Job Title')} value={e.title} /> : null}
                 <MobileCardRow
                   label={t('Department')}
                   value={(e.departmentId && deptName.get(e.departmentId)) || '—'}
@@ -348,7 +348,7 @@ function CreateEmployee({ onClose }: { onClose: () => void }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="emp-title" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
-          {t('Title')}
+          {t('Job Title')}
         </label>
         <Input id="emp-title" inputSize="md" value={title} disabled={busy} onChange={(e) => setTitle(e.target.value)} />
       </div>

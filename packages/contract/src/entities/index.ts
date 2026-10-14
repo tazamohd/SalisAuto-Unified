@@ -63,6 +63,8 @@ export * from './workshop-tool'
 export * from './sales-playbook'
 // ── BLK-013 wave 2 · pack AC ──
 export * from './workshop-ops'
+// ── MVP-12 · Quality Control (F-045) ──
+export * from './quality-control'
 /* ── BLK-013 pack P: settings ── */
 export * from './org-settings'
 /* ── end pack P ── */
