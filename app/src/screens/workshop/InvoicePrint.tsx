@@ -67,6 +67,7 @@ export function InvoicePrint() {
     <PrintLayout
       documentTitle={t('Tax Invoice')}
       documentNumber={invoice.id}
+      sellerVatNumber={(invoice as { sellerVatNumber?: string | null }).sellerVatNumber ?? null}
       date={invoice.issuedAt ? String(invoice.issuedAt).slice(0, 10) : invoice.due}
       customerInfo={
         <>

@@ -1,5 +1,5 @@
 // The home page. Field hero, a cascade of five stacking cards, the backbone tabs, the proof band,
-// the thirteen domains, the AI era, audience tabs, the roadmap, what workshops report, and questions.
+// the thirteen domains, the AI era, audience tabs, the roadmap, and questions. No workshop quotes until real, consented ones exist.
 import { t, bez, tabs, faq, road, deck, head2 } from './components.mjs';
 import { fieldHero, ctaEnd, proofBand, aiSection, domainsGrid, rail6 } from './blocks.mjs';
 import {
@@ -66,7 +66,7 @@ const backbone = `
       '', mockBilingual) },
     { label: ['ZATCA in the core', 'الهيئة في النواة'], panel: tp(
       'The invoice and its chain are written in one transaction.', 'الفاتورة وسلسلتها تُكتبان في معاملة واحدة.',
-      'Every issued invoice carries the TLV QR, the hash that links it to its predecessor, UBL 2.1 XML and both VAT numbers. Reporting to the Fatoora platform is configured for each workshop at deployment.',
+      'Every issued invoice carries the TLV QR, the hash that links it to its predecessor, UBL 2.1 XML and both VAT numbers. Reporting to the Fatoora platform is configured for each workshop at deployment. Phase 2 (clearance and reporting) is built and tested against a test environment; it goes live for a workshop only after Fatoora onboarding and sign-off by its tax adviser.',
       'كل فاتورة صادرة تحمل رمز الاستجابة بترميز TLV، والتجزئة التي تربطها بسابقتها، وXML بمعيار UBL 2.1، والرقمين الضريبيين. ويُهيَّأ الإبلاغ لمنصة فاتورة لكل ورشة عند النشر.',
       `<p style="margin-top:14px"><a class="more" href="zatca.html">${t('The full ZATCA scope', 'نطاق الفوترة الإلكترونية كاملاً')} <span dir="ltr" aria-hidden="true">&rarr;</span></a></p>`, mockHash) },
     { label: ['SAR to the halala', 'الريال حتى الهللة'], panel: tp(
@@ -118,34 +118,23 @@ const audience = `
 /* ---------------------------------------------------------------- roadmap and questions */
 const roadmap = `
 <section class="wrap" id="roadmap" aria-labelledby="rm-h">
-  ${head2('rm-h', 'Where it stands', 'أين يقف', 'Status on every line, and no dates.', 'الحالة على كل سطر، وبلا تواريخ.', 'A date we cannot keep is worse than no date. What a workshop can sign in to today is marked as such; everything else says what it is.', 'التاريخ الذي لا نستطيع الوفاء به أسوأ من غيابه. ما تستطيع الورشة تسجيل الدخول إليه اليوم مُعلَّم كذلك، وما عداه يقول ما هو.')}
+  ${head2('rm-h', 'Where it stands', 'أين يقف', 'Status on every line, and no dates.', 'الحالة على كل سطر، وبلا تواريخ.', 'A date we cannot keep is worse than no date. What is built and tested is marked as such; everything else says what it is.', 'التاريخ الذي لا نستطيع الوفاء به أسوأ من غيابه. ما هو مبني ومُختبَر مُعلَّم كذلك، وما عداه يقول ما هو.')}
   ${road([
-    ['lifecycle.html', 'The workshop lifecycle', 'دورة الورشة', 'live', 'Shipping', 'متاح', 'Check-in to delivery, with quality control signed by a second technician.', 'من الاستقبال إلى التسليم، بمراقبة جودة يوقّعها فني ثانٍ.'],
-    ['zatca.html', 'ZATCA Phase 2 e-invoicing', 'الفوترة الإلكترونية للمرحلة الثانية', 'live', 'Shipping', 'متاح', 'QR, hash chain, XML and retention are in the product. Reporting to Fatoora is configured per workshop.', 'رمز الاستجابة وسلسلة التجزئة وXML والحفظ في المنتج. والإبلاغ لمنصة فاتورة يُهيَّأ لكل ورشة.'],
+    ['lifecycle.html', 'The workshop lifecycle', 'دورة الورشة', 'live', 'Built', 'مبني', 'Check-in to delivery, with quality control signed by a second technician.', 'من الاستقبال إلى التسليم، بمراقبة جودة يوقّعها فني ثانٍ.'],
+    ['zatca.html', 'ZATCA e-invoicing', 'الفوترة الإلكترونية', 'cfg', 'Built; Phase 2 pending onboarding', 'مبنية؛ المرحلة الثانية بانتظار التسجيل', 'QR, hash chain, XML and retention are built and tested. Phase 2 reporting goes live per workshop after Fatoora onboarding and its tax adviser’s sign-off.', 'رمز الاستجابة وسلسلة التجزئة وXML والحفظ مبنية ومُختبَرة. ويُفعَّل إبلاغ المرحلة الثانية لكل ورشة بعد التسجيل في منصة فاتورة واعتماد مستشارها الضريبي.'],
     ['features.html', 'The AI platform', 'منصة الذكاء الاصطناعي', 'cfg', 'Needs configuration', 'يحتاج إعداداً', 'The assistant, smart scheduling and agents connect to an AI API at deployment.', 'المساعد والجدولة الذكية والوكلاء تتصل بواجهة برمجية عند النشر.'],
     [null, 'Credit and debit notes', 'الإشعارات الدائنة والمدينة', 'plan', 'Planned', 'مخطط', 'Today a correction cancels the invoice and reissues it on the same chain.', 'اليوم يلغي التصحيح الفاتورة ويعيد إصدارها على السلسلة نفسها.'],
   ])}
 </section>`;
 
-const quotes = `
-<section class="band" aria-labelledby="q-h">
-  <div class="wrap">
-    ${head2('q-h', 'What workshops report', 'ما تقوله الورش', 'Quoted by role and region until consent to name is on file.', 'مقتبس بالدور والمنطقة حتى يُحفظ الإذن بذكر الاسم.', '', '')}
-    ${deck([
-      ['Workshop owner · Eastern Province, three branches', 'صاحب ورشة · المنطقة الشرقية، ثلاثة فروع', 'The accountant stopped re-keying invoices.', 'توقف المحاسب عن إعادة إدخال الفواتير.', 'The VAT return reconciled in the first month, from the invoice table rather than from a spreadsheet beside it.', 'تطابق إقرار الضريبة من الشهر الأول، من جدول الفواتير لا من جدول بجانبه.'],
-      ['Operations manager · Jeddah, single bay', 'مدير عمليات · جدة، خليج واحد', 'Two days on paper became the same afternoon.', 'يومان على الورق صارا العصر نفسه.', 'Estimates are signed from the customer’s phone, and the repair starts without a second call to chase the approval.', 'تُوقَّع عروض الأسعار من هاتف العميل، ويبدأ الإصلاح دون مكالمة ثانية لملاحقة الاعتماد.'],
-      ['Service advisor · Riyadh, fleet accounts', 'مستشار خدمة · الرياض، حسابات أساطيل', 'The phone rings less, and not about status.', 'يرن الهاتف أقل، ولا يكون عن الحالة.', 'Customers watch the job move from the bay to delivery, so the call that does come is about the work itself.', 'يتابع العملاء انتقال العمل من الخليج إلى التسليم، فالمكالمة التي تأتي تكون عن العمل نفسه.'],
-    ])}
-  </div>
-</section>`;
 
 const questions = `
 <section class="wrap" aria-labelledby="faq-h">
   ${head2('faq-h', 'Questions', 'أسئلة', 'Asked before every demo.', 'تُسأل قبل كل عرض.', '', '')}
   ${faq([
     ['How long does it take to get started?', 'كم يستغرق البدء؟',
-     'Most workshops run their first job card within a day. Onboarding imports your customers, vehicles and parts, and sets up your roles before you start.',
-     'تُصدر معظم الورش أول بطاقة عمل خلال يوم. يستورد الإعداد عملاءك ومركباتك وقطعك، ويهيّئ أدوارك قبل أن تبدأ.'],
+     'The plan is a first job card on the first day. Onboarding imports your customers, vehicles and parts, and sets up your roles before you start.',
+     'الخطة أن تصدر الورشة أول بطاقة عمل في اليوم الأول. يستورد الإعداد عملاءك ومركباتك وقطعك، ويهيّئ أدوارك قبل أن تبدأ.'],
     ['Do I need to install anything?', 'هل أحتاج إلى تثبيت أي شيء؟',
      'No. SALIS AUTO runs in the browser on desktop and on a phone. There is nothing to install and nothing to update.',
      'لا. يعمل SALIS AUTO في المتصفح على الحاسوب وعلى الهاتف. لا شيء يُثبَّت ولا شيء يُحدَّث.'],
@@ -153,8 +142,8 @@ const questions = `
      'Yes. Each workshop is isolated at the database level, access is by role for each module and each action, and every change records who made it and when.',
      'نعم. كل ورشة معزولة على مستوى قاعدة البيانات، والوصول بحسب الدور لكل وحدة ولكل إجراء، وكل تغيير يسجّل من قام به ومتى.'],
     ['Is the e-invoicing really ZATCA Phase 2?', 'هل الفوترة الإلكترونية فعلاً من المرحلة الثانية؟',
-     'Every issued invoice carries the TLV QR, the hash chain to its predecessor, the UBL 2.1 XML and both VAT numbers, and is immutable after issue. Reporting to the Fatoora platform is configured for each workshop at deployment.',
-     'كل فاتورة صادرة تحمل رمز الاستجابة بترميز TLV، وسلسلة التجزئة إلى سابقتها، وملف XML بمعيار UBL 2.1، والرقمين الضريبيين، وتكون غير قابلة للتعديل بعد الإصدار. ويُهيَّأ الإبلاغ لمنصة فاتورة لكل ورشة عند النشر.'],
+     'Every issued invoice carries the TLV QR, the hash chain to its predecessor, the UBL 2.1 XML and both VAT numbers, and is immutable after issue. Reporting to the Fatoora platform is configured for each workshop at deployment. Phase 2 (clearance and reporting) is built and tested against a test environment; it goes live for a workshop only after Fatoora onboarding and sign-off by its tax adviser.',
+     'كل فاتورة صادرة تحمل رمز الاستجابة بترميز TLV، وسلسلة التجزئة إلى سابقتها، وملف XML بمعيار UBL 2.1، والرقمين الضريبيين، وتكون غير قابلة للتعديل بعد الإصدار. ويُهيَّأ الإبلاغ لمنصة فاتورة لكل ورشة عند النشر. والمرحلة الثانية (الاعتماد والإبلاغ) مبنية ومُختبَرة على بيئة اختبار، ولا تُفعَّل لأي ورشة إلا بعد التسجيل في منصة فاتورة واعتماد مستشارها الضريبي.'],
     ['Can I correct an invoice after issuing it?', 'هل أستطيع تصحيح فاتورة بعد إصدارها؟',
      'Not by editing it, and that is deliberate. A correction cancels the invoice and issues a new one that references it, so the chain and the audit trail both stay intact. Credit and debit notes are planned.',
      'ليس بتعديلها، وهذا مقصود. التصحيح يلغي الفاتورة ويصدر فاتورة جديدة تشير إليها، فتبقى السلسلة وسجل التدقيق سليمين. والإشعارات الدائنة والمدينة مخططة.'],
@@ -173,10 +162,10 @@ const questions = `
 export const home = fieldHero({
   eyebrow: ['Built in Riyadh for Saudi workshops', 'مبني في الرياض للورش السعودية'],
   h1: ['Workshop Management.<br><span class="o">Saudi Standard.</span>', 'إدارة ورش السيارات.<br><span class="o">معيار سعودي.</span>'],
-  lede: ['One platform runs the workshop from check-in to invoice, in Arabic and English, with ZATCA Phase 2 e-invoicing written by the same transaction that posts the sale. Every change is on the audit trail.',
-         'منصة واحدة تدير الورشة من الاستقبال إلى الفاتورة، بالعربية والإنجليزية، مع فوترة إلكترونية للمرحلة الثانية تكتبها المعاملة نفسها التي ترحّل البيع. وكل تغيير مسجَّل في سجل التدقيق.'],
+  lede: ['One platform runs the workshop from check-in to invoice, in Arabic and English, with the ZATCA e-invoice written by the same transaction that posts the sale. Every change is on the audit trail.',
+         'منصة واحدة تدير الورشة من الاستقبال إلى الفاتورة، بالعربية والإنجليزية، والفاتورة الإلكترونية تكتبها المعاملة نفسها التي ترحّل البيع. وكل تغيير مسجَّل في سجل التدقيق.'],
   cta2: `<a class="btn ghost-dark" href="pricing.html">${t('See pricing', 'اطّلع على الأسعار')}</a>`,
-  status: ['<b>Single bay to multi-branch.</b> Thirteen domains, fourteen roles, SAR to the halala, one audit trail.', '<b>من خليج واحد إلى فروع متعددة.</b> ثلاثة عشر مجالاً، وأربعة عشر دوراً، والريال حتى الهللة، وسجل تدقيق واحد.'],
+  status: ['<b>Built and tested — pre-launch.</b> Single bay to multi-branch: Thirteen domains, fourteen roles, SAR to the halala, one audit trail.', '<b>مبني ومُختبَر — قبل الإطلاق.</b> من خليج واحد إلى فروع متعددة: ثلاثة عشر مجالاً، وأربعة عشر دوراً، والريال حتى الهللة، وسجل تدقيق واحد.'],
   scene: 'hero', down: '#stack',
 }) + cascade + `
 <section class="wrap" aria-labelledby="life-h" id="life">
@@ -194,6 +183,5 @@ ${proofBand()}
 ${aiSection}
 ${audience}
 ${roadmap}
-${quotes}
 ${questions}
 ${ctaEnd('See it on your own workshop’s numbers.', 'شاهده على أرقام ورشتك.', 'A 20-minute demo, in Arabic or English, on a job card from your floor.', 'عرض توضيحي لعشرين دقيقة، بالعربية أو الإنجليزية، على بطاقة عمل من ورشتك.')}`;

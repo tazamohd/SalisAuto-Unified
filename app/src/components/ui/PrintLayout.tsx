@@ -1,11 +1,20 @@
 import { type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Button } from './Button'
 import { Icon } from './Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { organizationApi } from '@/data/repository'
+import { ORG_TAX_PROFILE_KEY } from '@/screens/compliance/taxIdentity'
 
 /** Reusable print-optimized wrapper for document views (invoices, estimates,
- *  job cards). Provides the company header, document title/number/date,
- *  print-ready CSS, and a footer with page numbering.
+ *  job cards). Provides the issuing workshop's header, document title/number/
+ *  date, print-ready CSS, and a footer naming SALIS AUTO as the software.
+ *
+ *  The document belongs to the workshop, not to SALIS AUTO: the header shows
+ *  the organization's own name, CR and VAT numbers from `GET /organization`
+ *  (the same row `POST /invoices/:id/issue` stamps onto the invoice). Where the
+ *  row records none — or there is no API, as in the demo build — the header
+ *  says "Not recorded" rather than printing a stand-in registration number.
  *
  *  The "Print" button calls `window.print()` and is hidden in print output.
  *  RTL is handled via the document `dir` attribute set by PreferencesProvider. */
@@ -33,6 +42,10 @@ export interface PrintLayoutProps {
   headerExtra?: ReactNode
   /** Optional notice above the footer. */
   notice?: ReactNode
+  /** The seller VAT number stamped onto an issued invoice. When given it wins
+   *  over the organization's current number: an issued invoice is immutable,
+   *  so it prints what it was issued with. */
+  sellerVatNumber?: string | null
 }
 
 export function PrintLayout({
@@ -47,8 +60,22 @@ export function PrintLayout({
   qrCode,
   headerExtra,
   notice,
+  sellerVatNumber,
 }: PrintLayoutProps) {
-  const { t, rtl } = usePreferences()
+  const { t, rtl, language } = usePreferences()
+  const profile = useQuery({
+    queryKey: ORG_TAX_PROFILE_KEY,
+    queryFn: () => organizationApi!.taxProfile(),
+    enabled: organizationApi !== null,
+  })
+  const org = profile.data
+  const sellerName = org ? (language === 'ar' && org.nameAr ? org.nameAr : org.name) : null
+  const registration = (value: string | null | undefined) =>
+    value ? (
+      <span className="font-mono text-heading" dir="ltr">{value}</span>
+    ) : (
+      <span className="text-muted">{t('Not recorded')}</span>
+    )
 
   return (
     <div className="print-layout mx-auto max-w-[850px] bg-white p-6 text-heading print:max-w-none print:p-0">
@@ -66,27 +93,22 @@ export function PrintLayout({
 
       {/* Document container */}
       <div className="rounded-xl border border-border bg-white shadow-sm print:rounded-none print:border-0 print:shadow-none">
-        {/* Company Header */}
+        {/* Issuing workshop */}
         <div className="border-b-2 border-salis-navy px-8 py-6 print:px-10 print:py-8">
           <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-4">
-              {/* Logo placeholder */}
-              <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-lg bg-salis-navy">
-                <span className="font-display text-lg font-black text-white">SA</span>
-              </div>
-              <div>
-                <h1 className="font-display text-xl font-black text-salis-navy">SALIS AUTO</h1>
-                <p className="mt-0.5 text-xs text-body">
-                  {t('Automotive Workshop Management')}
-                </p>
-              </div>
+            <div>
+              {sellerName ? (
+                <h1 className="font-display text-xl font-black text-salis-navy">{sellerName}</h1>
+              ) : (
+                <h1 className="font-display text-xl font-black text-muted">{t('Workshop name not recorded')}</h1>
+              )}
             </div>
-            <div className={`text-xs text-body ${rtl ? 'text-start' : 'text-end'}`}>
-              <p>{t('Riyadh, Kingdom of Saudi Arabia')}</p>
-              <p>{t('CR No.')}: 1010XXXXXX</p>
-              <p>{t('VAT No.')}: 3XXXXXXXXXXXXXXX</p>
-              <p>info@salisauto.com</p>
-            </div>
+            <dl className="grid grid-cols-[auto_auto] gap-x-2 gap-y-0.5 text-xs text-body">
+              <dt>{t('CR No.')}:</dt>
+              <dd>{registration(org?.crNumber)}</dd>
+              <dt>{t('VAT No.')}:</dt>
+              <dd>{registration(sellerVatNumber ?? org?.vatNumber)}</dd>
+            </dl>
           </div>
         </div>
 
@@ -166,10 +188,11 @@ export function PrintLayout({
           </div>
         )}
 
-        {/* Page footer — company info */}
+        {/* Page footer — the software that produced the document */}
+        {/* Text, not the logo: the logo's minimum print size (30 mm, brand
+            guidelines) would compete with the workshop's own header. */}
         <div className="border-t-2 border-salis-navy bg-inset px-8 py-3 text-center text-[10px] text-muted print:px-10">
-          <p>SALIS AUTO &middot; {t('Riyadh, Kingdom of Saudi Arabia')} &middot; info@salisauto.com</p>
-          <p className="mt-0.5">{t('This document was generated by SALIS AUTO ERP')}</p>
+          <span className="font-display font-bold tracking-wide text-salis-navy">{t('Issued with SALIS AUTO')}</span>
         </div>
       </div>
     </div>

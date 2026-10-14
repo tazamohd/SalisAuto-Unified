@@ -1,0 +1,42 @@
+{
+  "_notice": "ASSUMED print specifications. No printer has been chosen and no supplier template has been received. Every size, bleed and tolerance below is a working assumption to be confirmed against the printer's or fabricator's own template before production. Items marked supplier_dependent are concepts only.",
+  "colour": {
+    "masters": "RGB (sRGB) — all editable masters stay RGB.",
+    "cmyk_proof_profile": "Artifex CMYK SWOP Profile (Ghostscript default_cmyk.icc)",
+    "cmyk_proof_note": "CMYK files in exports/cmyk are soft proofs made with a generic US SWOP profile because no press profile is available. They are NOT production separations. The printer must supply their ICC profile (e.g. a FOGRA/ISO coated profile) and convert, or accept RGB PDFs and convert in their RIP.",
+    "pantone": "PENDING — no Pantone equivalents are specified. Match against a physical swatch book and a printed proof with the printer. Do not derive Pantone numbers from HEX values."
+  },
+  "defaults": {"bleed_mm": 3, "safe_mm": 4, "raster_dpi": 300, "large_format_dpi": 100, "tolerance_mm": 1},
+  "items": {
+    "business_card":   {"trim_mm": [90, 50], "bleed_mm": 3, "safe_mm": 4, "notes": "Common Saudi/Gulf size. 85 × 55 mm is the other common option."},
+    "letterhead":      {"trim_mm": [210, 297], "bleed_mm": 3, "safe_mm": 12, "notes": "A4. Office-printed version has no bleed (Word template); pre-printed stock uses bleed."},
+    "id_badge":        {"trim_mm": [54, 85.6], "bleed_mm": 2, "safe_mm": 3, "notes": "CR80 portrait card. Slot punch position assumed top centre, 13 × 3 mm."},
+    "stamp":           {"trim_mm": [40, 40], "bleed_mm": 0, "safe_mm": 1, "notes": "Round self-inking stamp, 40 mm. Single colour. Confirm the stamp maker's die size."},
+    "envelope_dl":     {"trim_mm": [220, 110], "bleed_mm": 3, "safe_mm": 8, "window": {"x_mm": 20, "y_from_bottom_mm": 15, "w_mm": 90, "h_mm": 45}, "notes": "Window position follows the common ISO DL left-window convention. Confirm with the envelope converter."},
+    "envelope_c4":     {"trim_mm": [324, 229], "bleed_mm": 3, "safe_mm": 10, "notes": "Face artwork only; flaps and seams are the converter's die."},
+    "folder":          {"panel_mm": [220, 307], "spine_mm": 5, "pocket_h_mm": 100, "glue_flap_mm": 15, "bleed_mm": 3, "safe_mm": 8, "card_slit_mm": [54, 2], "supplier_dependent": true, "notes": "Two-pocket A4 presentation folder. PROVISIONAL die-line — replace with the printer's die."},
+    "door_vinyl":      {"trim_mm": [400, 600], "bleed_mm": 0, "safe_mm": 20, "notes": "Cut white vinyl on glass, viewed from outside. Minimum cut-vinyl stroke assumed 2 mm."},
+    "hang_tag":        {"trim_mm": [100, 260], "bleed_mm": 3, "safe_mm": 5, "hook_cut": {"cx_mm": 50, "cy_mm": 38, "r_mm": 26, "slot_w_mm": 8}, "supplier_dependent": true, "notes": "Mirror hang-tag. Hook die is a CONCEPT — verify against supplier template."},
+    "plate_frame":     {"outer_mm": [560, 160], "window_mm": [520, 110], "print_band_mm": 22, "supplier_dependent": true, "notes": "CONCEPT. Saudi plate sizes vary by plate type; frame mouldings vary by supplier. Verify both."},
+    "parking_sign":    {"trim_mm": [450, 600], "bleed_mm": 5, "safe_mm": 25, "notes": "Aluminium composite panel, post-mounted. Fixing holes assumed 10 mm diameter, 25 mm from top corners."},
+    "loyalty_card":    {"trim_mm": [85.6, 54], "bleed_mm": 2, "safe_mm": 3, "notes": "CR80 landscape."},
+    "gift_voucher":    {"trim_mm": [210, 99], "bleed_mm": 3, "safe_mm": 5, "stub_mm": 50, "notes": "DL with a perforated stub; perforation line is a guide."},
+    "appointment_card":{"trim_mm": [90, 50], "bleed_mm": 3, "safe_mm": 4},
+    "booth_back_wall": {"artwork_mm": [3000, 2500], "scale": "1:10 in the SVG (1 SVG unit = 10 mm)", "bleed_mm": 20, "safe_mm": 100, "panels": 3, "supplier_dependent": true, "notes": "A 3 × 3 m footprint does not fix wall height or panel sizes. 3000 × 2500 mm in three 1000 mm panels is an ASSUMPTION. CONCEPT — VERIFY AGAINST SUPPLIER TEMPLATE."},
+    "booth_counter":   {"artwork_mm": [1000, 900], "scale": "1:5 in the SVG", "bleed_mm": 10, "safe_mm": 50, "supplier_dependent": true, "notes": "Front panel of an assumed 1000 × 1000 × 500 mm counter. CONCEPT."},
+    "feather_flag":    {"artwork_mm": [800, 3000], "scale": "1:10 in the SVG", "pole_sleeve_mm": 60, "safe_mm": 80, "supplier_dependent": true, "notes": "Shape and sleeve side vary by hardware. CONCEPT."},
+    "table_tent":      {"flat_mm": [210, 297], "face_mm": [210, 148.5], "bleed_mm": 3, "safe_mm": 6, "notes": "A4 sheet folded to an A5 landscape tent; both faces printed, one rotated 180°."},
+    "event_badge":     {"trim_mm": [90, 130], "bleed_mm": 3, "safe_mm": 5, "notes": "Lanyard badge; slot punch assumed top centre."},
+    "receipt_80mm":    {"paper_mm": 80, "printable_mm_default": 72, "printable_mm_options": [72, 64, 48], "notes": "Printable width depends on the thermal printer model; adjust the --print-width CSS variable."}
+  },
+  "printer_must_supply": [
+    "Die-lines (cut/crease/glue) for the folder, hang-tag, plate frame and any shaped item",
+    "Exact trim sizes, bleed and safe-area requirements per item",
+    "ICC output profile and whether they accept RGB PDFs (PDF/X-4) or require CMYK (PDF/X-1a)",
+    "Pantone/spot-colour confirmation from a physical proof",
+    "Minimum line weight and minimum text size for each process (offset, digital, screen, vinyl cut)",
+    "Stock/substrate, finish (matte/gloss/soft-touch), and envelope window film",
+    "Large-format hardware templates: booth wall panel sizes and visible area, counter dimensions, flag shape and pole sleeve",
+    "Imposition, quantities, overs/unders tolerance, and proof approval process"
+  ]
+}

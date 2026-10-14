@@ -1,5 +1,7 @@
 # Competitive Positioning Matrix
 
+> **Claims superseded (2026-10-02).** This draft repeats claims the pre-launch product cannot support (for example "ZATCA Phase 2 compliant", "AI-powered", Mada/Apple Pay/STC Pay, data residency, measured results such as +25% throughput or 708% ROI, and "the only" superlatives). Do not reuse its claims. The rules are in `brand-completion/handoff/CLAIMS_EVIDENCE.md`; current positioning and launch copy are in `marketing/prelaunch/`. Personas, channels and voice guidance here remain usable.
+
 | | |
 |---|---|
 | **Audience** | Founder, GTM lead, sales (battlecards), product leadership, investors reviewing the competitive slide |
