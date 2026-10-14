@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-14
 
 ## Purpose and scope
 
@@ -55,18 +55,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
-| GET | `/api/v1/inventory` | inventory:v | generated | — | 14 |
-| POST | `/api/v1/inventory` | inventory:c | generated | — | 15 |
-| DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 1 |
-| GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 6 |
-| PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 2 |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 6 |
+| GET | `/api/v1/inventory` | inventory:v | generated | — | 16 |
+| POST | `/api/v1/inventory` | inventory:c | generated | — | 16 |
+| DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 2 |
+| GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 7 |
+| PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 3 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 7 |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 2 |
-| DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 2 |
-| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 2 |
-| POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | 1 |
-| POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | 1 |
-| GET | `/api/v1/inventory/export` | inventory:x | generated | — | 6 |
+| DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
+| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
+| POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | 2 |
+| POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | 2 |
+| GET | `/api/v1/inventory/export` | inventory:x | generated | — | 7 |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/predictive/pricing` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | explicit | — | 1 |
@@ -80,14 +80,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/reorder-rules/bulk-delete` | inventory:d | generated | — | 1 |
 | POST | `/api/v1/reorder-rules/bulk-update` | inventory:e | generated | — | 1 |
 | GET | `/api/v1/reorder-rules/export` | inventory:x | generated | — | 2 |
-| GET | `/api/v1/warehouse-zones` | inventory:v | generated | — | 3 |
-| POST | `/api/v1/warehouse-zones` | inventory:c | generated | — | 4 |
-| DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | generated | — | 1 |
-| GET | `/api/v1/warehouse-zones/:id` | inventory:v | generated | — | 3 |
-| PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | generated | — | 2 |
-| POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | generated | — | 1 |
-| POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | generated | — | 1 |
-| GET | `/api/v1/warehouse-zones/export` | inventory:x | generated | — | 2 |
+| GET | `/api/v1/warehouse-zones` | inventory:v | generated | — | 4 |
+| POST | `/api/v1/warehouse-zones` | inventory:c | generated | — | 5 |
+| DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | generated | — | 2 |
+| GET | `/api/v1/warehouse-zones/:id` | inventory:v | generated | — | 4 |
+| PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | generated | — | 3 |
+| POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | generated | — | 2 |
+| POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | generated | — | 2 |
+| GET | `/api/v1/warehouse-zones/export` | inventory:x | generated | — | 3 |
 | GET | `/api/v1/workshop-tool-checkouts` | inventory:v | generated | — | 2 |
 | GET | `/api/v1/workshop-tool-checkouts/:id` | inventory:v | generated | — | 1 |
 | GET | `/api/v1/workshop-tool-checkouts/export` | inventory:x | generated | — | 1 |

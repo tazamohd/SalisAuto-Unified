@@ -12,7 +12,7 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-10-14
 
 ## Purpose and scope
 
@@ -38,8 +38,8 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/change-password` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/delete-account` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 2 |
-| GET | `/api/v1/auth/invite/:token` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 2 |
+| GET | `/api/v1/auth/invite/:token` | — | explicit | — | 4 |
+| POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/login` | — | explicit | — | 15 |
 | POST | `/api/v1/auth/logout` | — | explicit | — | 3 |
 | GET | `/api/v1/auth/me` | — | explicit | — | 6 |
@@ -49,10 +49,10 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/register` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/request-otp` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 2 |
-| GET | `/api/v1/auth/sessions` | — | explicit | — | 2 |
-| DELETE | `/api/v1/auth/sessions/:id` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/sessions/revoke-all` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/social/:provider` | — | explicit | — | 2 |
+| GET | `/api/v1/auth/sessions` | — | explicit | — | 3 |
+| DELETE | `/api/v1/auth/sessions/:id` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/sessions/revoke-all` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/social/:provider` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/verify-otp` | — | explicit | — | 5 |
 | POST | `/api/v1/public/customers/register` | — | explicit | — | 2 |
