@@ -10,7 +10,7 @@
 
 # API — departments
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05 · 8 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-13 · 8 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

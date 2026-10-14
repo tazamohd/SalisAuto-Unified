@@ -9,7 +9,7 @@
 
 # Project management
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 The live control centre: dashboard, plan, risks, blockers, decisions.
 

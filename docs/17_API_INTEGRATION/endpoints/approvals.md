@@ -10,7 +10,7 @@
 
 # API — approvals
 
-**Status:** GENERATED · **Sources as of:** 2026-10-05 · 4 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-13 · 4 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
