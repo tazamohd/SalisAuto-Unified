@@ -116,3 +116,32 @@ the test is the more likely authority.
 
 Report honestly. If a suite fails, say so with the output. If you skipped
 something, say which and why. State completion plainly only when it is verified.
+
+## Guard pass before you commit
+
+Three instruction-only guard skills are installed under `.agents/skills/`.
+They are checklists, not authorities: read the one that fits what you changed
+and apply it as a final pass before you present or commit.
+
+- Production code (`.ts`/`.tsx` that ships) → `.agents/skills/clean-code-guard/SKILL.md`
+- Test files → `.agents/skills/test-guard/SKILL.md`
+- READMEs, API docs, docstrings, changelogs → `.agents/skills/docs-guard/SKILL.md`
+
+They catch the LLM failure modes the static gates cannot see — a hardcoded
+"success" return, an error swallowed by a broad `catch`, a test quietly
+weakened to go green, dead code, a method that does not exist in the installed
+version, docs that drift from the code.
+
+They defer to this repo, always. Where a guard's generic advice collides with
+a rule enforced here, the repo wins and you say so:
+
+- the blue/orange palette beats every "status green, error red, warning amber"
+  convention a guard assumes — a forbidden hue is a CI failure, not a style note;
+- never raise a ratchet, weaken or skip a test, or add a null/type guard
+  against a value a deliberate contract already excludes, because a guard
+  suggested it;
+- `npm run gates`, `npm test` and `npm run typecheck` remain the real gate —
+  the guard is the judgment layer around them, never a substitute.
+
+Close with the guard's own one-line summary (e.g. `clean-code-guard: 2 fixed,
+1 flagged`, or `clean`) so the pass is visible.
