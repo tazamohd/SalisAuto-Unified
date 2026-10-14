@@ -1,0 +1,282 @@
+# MVP-09: one command creates a UAT tenant whose admin can log into staging;
+# the generator's test is green.
+#
+# Manual-only. Runs the existing generator (server/scripts/uat-tenant.ts,
+# `npm run uat:tenant`) against the staging database from a GitHub runner,
+# because the staging credentials live in repository Actions secrets that cloud
+# agent sessions cannot read (see staging-db-setup.yml, which has to have run
+# first: the schema must be migrated).
+#
+# Secrets (repository Actions secrets):
+#   STAGING_DATABASE_ADMIN_URL  owner role; the generator's single-transaction
+#                               insert runs as it (uat-tenant.ts prefers
+#                               DATABASE_ADMIN_URL over DATABASE_URL);
+#   STAGING_DATABASE_URL        salis_app role; the API instance below runs as
+#                               it, so row-level security applies;
+#   STAGING_UAT_PASSWORD        the shared password every UAT login gets. The
+#                               script takes it from UAT_PASSWORD and nowhere
+#                               else, refuses a weak one and never prints it; it
+#                               is stored only as an argon2id hash. Hand it to
+#                               the pilot workshop out of band.
+#
+# Idempotence is by refusal, not by replacement: a second run with the same
+# slug makes the generator refuse (exit 1, "An organization with slug ... already
+# exists" / "... UAT login address(es) already exist"). That specific refusal is
+# reported here as a no-op success, and the login proof below still runs, so a
+# re-run doubles as a health check of the existing tenant. Any other failure
+# fails the job. Nothing is deleted, replaced or reset; the only staging write
+# is the generator's own single transaction.
+#
+# Proof that the admin can log in: a throwaway API instance is started on the
+# runner against staging as salis_app (the way ci.yml's live-e2e job starts its
+# API; the JWT secret is generated for this run, so the tokens it mints are
+# worthless afterwards) and the tenant's owner signs in through the real
+# POST /api/v1/auth/login. The owner is the tenant admin: the generator creates
+# `owner@uat.salisauto.test` for the default slug uat-pilot, and
+# `owner@<slug>.uat.salisauto.test` for any other (uatEmail() in uat-tenant.ts).
+# The step asserts HTTP 200 and an accessToken, and prints only its first ten
+# characters.
+#
+# "Test green": tests/uat-tenant.test.ts runs first against a disposable
+# postgres:16 service container on the runner — never against staging (the test
+# harness drops and recreates its own database, so staging credentials are not
+# in that step's environment at all).
+name: Staging UAT tenant (MVP-09)
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Tenant slug (lower-case letters, digits, dashes). A slug already in use is reported, not replaced.'
+        required: true
+        default: 'uat-pilot'
+        type: string
+      seed:
+        description: 'Dataset seed (non-negative integer); the same seed yields the same synthetic names.'
+        required: true
+        default: '1'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-uat-tenant
+  cancel-in-progress: false
+
+jobs:
+  uat-tenant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # Disposable database for the generator's test only. Same image, health
+    # check and role arrangement as ci.yml's server-test job.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: salis
+          POSTGRES_PASSWORD: salis
+          POSTGRES_DB: salis_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U salis"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Config present
+        env:
+          ADMIN_URL: ${{ secrets.STAGING_DATABASE_ADMIN_URL }}
+          APP_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          UAT_SECRET: ${{ secrets.STAGING_UAT_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$ADMIN_URL" ] || missing="$missing STAGING_DATABASE_ADMIN_URL"
+          [ -n "$APP_URL" ] || missing="$missing STAGING_DATABASE_URL"
+          [ -n "$UAT_SECRET" ] || missing="$missing STAGING_UAT_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "Missing repository secret(s):$missing" >&2
+            exit 1
+          fi
+
+      # The inputs reach the shell as environment variables, never interpolated
+      # into the script text. The slug is normalised the way the generator does
+      # (trimmed, lower-cased) so the login address computed here matches.
+      - name: Validate inputs
+        id: inputs
+        env:
+          INPUT_SLUG: ${{ inputs.slug }}
+          INPUT_SEED: ${{ inputs.seed }}
+        run: |
+          slug="${INPUT_SLUG,,}"
+          if ! printf '%s' "$slug" | grep -Eq '^[a-z0-9]([a-z0-9-]{0,78}[a-z0-9])?$'; then
+            echo "slug must be lower-case letters, digits and dashes (max 80), not starting or ending with a dash" >&2
+            exit 1
+          fi
+          if ! printf '%s' "$INPUT_SEED" | grep -Eq '^[0-9]{1,9}$'; then
+            echo "seed must be a non-negative integer" >&2
+            exit 1
+          fi
+          if [ "$slug" = "uat-pilot" ]; then
+            email="owner@uat.salisauto.test"
+          else
+            email="owner@${slug}.uat.salisauto.test"
+          fi
+          {
+            echo "slug=$slug"
+            echo "seed=$INPUT_SEED"
+            echo "email=$email"
+          } >> "$GITHUB_OUTPUT"
+          echo "slug: $slug, seed: $INPUT_SEED, tenant admin login: $email"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix packages/contract
+          npm ci --prefix server
+
+      # First, and against the disposable container only: if the generator is
+      # broken, nothing is written to staging. The environment here names the
+      # runner-local database and nothing else.
+      - name: Generator test (runner-local PostgreSQL, not staging)
+        working-directory: server
+        env:
+          DATABASE_ADMIN_URL: postgresql://salis:salis@localhost:5432/salis_test
+          DATABASE_URL: postgresql://salis_app:salis_app@localhost:5432/salis_test
+          JWT_SECRET: ci-test-secret
+        run: npx vitest run tests/uat-tenant.test.ts
+
+      - name: Connectivity (staging, admin role)
+        env:
+          DATABASE_ADMIN_URL: ${{ secrets.STAGING_DATABASE_ADMIN_URL }}
+        run: |
+          psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -tA <<'SQL'
+          select current_database();
+          select count(*) || ' organizations' from organizations;
+          SQL
+
+      # The one staging write: the generator's single-transaction insert. NODE_ENV
+      # is test as in staging-db-setup.yml (the production guard in uat-tenant.ts
+      # is not for a staging host). Exit 1 with the slug/addresses-exist
+      # refusal is the idempotent no-op; every other non-zero exit is a failure.
+      - name: Create the UAT tenant
+        id: create
+        working-directory: server
+        env:
+          NODE_ENV: test
+          DATABASE_ADMIN_URL: ${{ secrets.STAGING_DATABASE_ADMIN_URL }}
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          JWT_SECRET: uat-tenant-throwaway
+          UAT_PASSWORD: ${{ secrets.STAGING_UAT_PASSWORD }}
+          UAT_SLUG: ${{ steps.inputs.outputs.slug }}
+          UAT_SEED: ${{ steps.inputs.outputs.seed }}
+        run: |
+          set +e
+          npm run uat:tenant -- --slug "$UAT_SLUG" --seed "$UAT_SEED" 2>&1 | tee "$RUNNER_TEMP/uat-tenant.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "result=created" >> "$GITHUB_OUTPUT"
+            echo "UAT tenant \"$UAT_SLUG\" created."
+          elif [ "$status" -eq 1 ] && grep -Eq '^uat-tenant: (An organization with slug "[^"]*" already exists|[0-9]+ UAT login address\(es\) already exist)' "$RUNNER_TEMP/uat-tenant.log"; then
+            echo "result=already-exists" >> "$GITHUB_OUTPUT"
+            echo "No-op: tenant \"$UAT_SLUG\" already exists; the generator refused by design and changed nothing."
+          else
+            echo "uat:tenant failed with exit $status (not the already-exists refusal)" >&2
+            exit "$status"
+          fi
+
+      # A background process outlives its step on the runner (ci.yml, live-e2e).
+      # salis_app, so row-level security applies; index.ts refuses a superuser.
+      # The JWT secret exists only for this process.
+      - name: Start the API against staging
+        working-directory: server
+        env:
+          NODE_ENV: test
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          PORT: '3101'
+          LOG_LEVEL: warn
+          RATE_LIMIT_MAX: '100000'
+          AUTH_RATE_LIMIT_PER_MINUTE: '1000'
+          LOGIN_RATE_LIMIT_PER_MINUTE: '1000'
+        run: |
+          JWT_SECRET=$(openssl rand -hex 32)
+          export JWT_SECRET
+          nohup npx tsx src/index.ts > "$RUNNER_TEMP/api.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/api.pid"
+
+      - name: Wait for /health and /ready
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3101/health && curl -fsS http://127.0.0.1:3101/ready; then
+              exit 0
+            fi
+            sleep 1
+          done
+          sed -E 's#postgres(ql)?://[^[:space:]]+#<db-url>#g' "$RUNNER_TEMP/api.log" || true
+          exit 1
+
+      # The tenant admin (the owner role) signs in through the real endpoint,
+      # twice: with the organization slug, and without it — which is all the
+      # login screen sends. The password is read from the environment, never
+      # from argv, and never printed.
+      - name: Prove the tenant admin can log in
+        env:
+          UAT_PASSWORD: ${{ secrets.STAGING_UAT_PASSWORD }}
+          UAT_SLUG: ${{ steps.inputs.outputs.slug }}
+          UAT_EMAIL: ${{ steps.inputs.outputs.email }}
+        run: |
+          node --input-type=module <<'JS'
+          const base = 'http://127.0.0.1:3101/api/v1'
+          const { UAT_PASSWORD: password, UAT_SLUG: slug, UAT_EMAIL: email } = process.env
+          let failed = false
+          for (const withSlug of [true, false]) {
+            const body = { email, password, ...(withSlug ? { orgSlug: slug } : {}) }
+            const res = await fetch(`${base}/auth/login`, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify(body),
+            })
+            const json = await res.json().catch(() => ({}))
+            const token = typeof json.accessToken === 'string' ? json.accessToken : ''
+            const label = `POST /auth/login as ${email} ${withSlug ? 'with' : 'without'} orgSlug`
+            if (res.status === 200 && token) {
+              console.log(`ok   ${label}: 200, accessToken ${token.slice(0, 10)}... (${token.length} chars)`)
+            } else {
+              failed = true
+              const why = json.mfaRequired ? 'MFA required' : (json.error?.code ?? 'no accessToken')
+              console.error(`FAIL ${label}: status ${res.status}, ${why}`)
+            }
+          }
+          if (failed) process.exit(1)
+          JS
+
+      - name: Stop the API
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/api.pid" ]; then kill "$(cat "$RUNNER_TEMP/api.pid")" 2>/dev/null || true; fi
+
+      - name: Evidence summary
+        if: success()
+        env:
+          RESULT: ${{ steps.create.outputs.result }}
+          UAT_SLUG: ${{ steps.inputs.outputs.slug }}
+          UAT_EMAIL: ${{ steps.inputs.outputs.email }}
+        run: |
+          {
+            echo "## Staging UAT tenant (MVP-09)"
+            echo
+            echo "- Slug: \`$UAT_SLUG\` — $RESULT"
+            echo "- Tenant admin: \`$UAT_EMAIL\` (password: the STAGING_UAT_PASSWORD secret, not printed)"
+            echo "- Login proven: POST /api/v1/auth/login returned 200 with an accessToken, with and without orgSlug"
+            echo "- Generator test: tests/uat-tenant.test.ts green on a runner-local PostgreSQL 16"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
