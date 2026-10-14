@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-13",
+  "generatedAt": "2026-10-14",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 899,
+    "endpoints": 897,
     "generated": 565,
-    "explicit": 334,
+    "explicit": 332,
     "unauthenticated": 23,
-    "withPermissionGuard": 831,
+    "withPermissionGuard": 829,
     "withOtherNamedGuard": 15,
     "idempotent": 15,
-    "withTests": 899
+    "withTests": 897
   },
   "collections": [
     {
@@ -2974,7 +2974,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -3014,7 +3015,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -3098,7 +3100,8 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -3207,7 +3210,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -3288,7 +3292,8 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -3328,7 +3333,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -3923,7 +3929,8 @@
       "audited": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -3962,7 +3969,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
-        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -4000,7 +4008,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS"
+        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -4037,7 +4046,8 @@
       "audited": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -4076,7 +4086,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
-        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -4113,7 +4124,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -4150,7 +4162,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -4187,7 +4200,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -4329,7 +4343,8 @@
       "audited": false,
       "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -4368,7 +4383,8 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -4808,7 +4824,8 @@
       "audited": false,
       "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -4844,7 +4861,8 @@
       "audited": true,
       "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -5442,7 +5460,11 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -5496,6 +5518,8 @@
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
@@ -5543,7 +5567,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -5591,7 +5616,8 @@
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
-        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS"
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -5637,7 +5663,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -5671,6 +5698,9 @@
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
@@ -5747,7 +5777,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -5793,7 +5824,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -5841,7 +5873,8 @@
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
-        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS"
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -5907,7 +5940,8 @@
       "audited": false,
       "capability": "CAP-GOVERNANCE",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -5943,7 +5977,8 @@
       "audited": false,
       "capability": "CAP-GOVERNANCE",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -5979,7 +6014,8 @@
       "audited": true,
       "capability": "CAP-GOVERNANCE",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -6112,7 +6148,8 @@
       "tests": [
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
-        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS"
+        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -6137,7 +6174,8 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -6417,7 +6455,8 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -6442,7 +6481,8 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -6466,7 +6506,8 @@
       "validates": false,
       "capability": "CAP-IDENTITY",
       "tests": [
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -6491,7 +6532,8 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -6648,6 +6690,7 @@
       "tests": [
         "TS-SERVER-TESTS-BANK-MATCH-RECEIPT-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-REPORT-COLLECTIONS-TEST-TS"
       ]
     },
@@ -6688,7 +6731,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-BANK-MATCH-RECEIPT-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -6721,6 +6765,7 @@
         "TS-SERVER-TESTS-BANK-MATCH-RECEIPT-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-REPORT-COLLECTIONS-TEST-TS"
       ]
     },
@@ -6761,7 +6806,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-BANK-MATCH-RECEIPT-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -7004,6 +7050,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
@@ -7044,6 +7091,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
@@ -7083,7 +7131,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -7123,6 +7172,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
@@ -7776,7 +7826,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -7848,7 +7899,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -7879,7 +7931,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -7911,7 +7964,8 @@
       "tests": [
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
-        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS"
+        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -7950,7 +8004,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -9135,7 +9190,9 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9178,7 +9235,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
-        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS"
+        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9218,7 +9276,8 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS"
+        "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9260,7 +9319,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
-        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS"
+        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9300,7 +9360,8 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS"
+        "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9362,7 +9423,8 @@
       "tests": [
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
-        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS"
+        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -9401,7 +9463,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9440,7 +9503,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9482,7 +9546,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
-        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS"
+        "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9525,7 +9590,8 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9570,7 +9636,9 @@
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
-        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS"
+        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9612,7 +9680,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9656,7 +9725,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
-        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS"
+        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9699,7 +9769,8 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS"
+        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9730,7 +9801,8 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
-        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS"
+        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -9772,7 +9844,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9814,7 +9887,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -9858,7 +9932,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
-        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS"
+        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -10112,7 +10187,8 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -10154,7 +10230,8 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -10195,7 +10272,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -10236,7 +10314,8 @@
       "audited": false,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -10277,7 +10356,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -10318,7 +10398,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -10359,7 +10440,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -10400,7 +10482,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -10713,7 +10796,8 @@
       "audited": false,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -10749,7 +10833,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -10793,7 +10878,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -10838,7 +10924,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -10880,7 +10967,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -10922,7 +11010,8 @@
       "audited": false,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -10965,7 +11054,8 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11007,7 +11097,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11049,7 +11140,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11091,7 +11183,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11424,7 +11517,8 @@
         "TS-APP-TESTS-COMPONENT-CRM-CALENDAR-FEEDBACK-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-WRITE-GAPS-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS"
+        "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11470,7 +11564,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CRM-FEEDBACK-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
-        "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
+        "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11509,7 +11604,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11548,7 +11644,8 @@
       "audited": false,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11587,7 +11684,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11626,7 +11724,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11665,7 +11764,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11704,7 +11804,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -11767,6 +11868,7 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-UAT-TENANT-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
@@ -11830,6 +11932,8 @@
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -11877,6 +11981,7 @@
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -11928,6 +12033,7 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -11975,6 +12081,7 @@
         "TS-SERVER-TESTS-CUSTOMER-FLEET-LINK-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -12006,7 +12113,8 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -12049,7 +12157,8 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-AUTHZ-MATRIX-TEST-TS",
-        "TS-SERVER-TESTS-METRICS-TEST-TS"
+        "TS-SERVER-TESTS-METRICS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -12092,7 +12201,8 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-FLEET-LINK-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-METRICS-TEST-TS"
+        "TS-SERVER-TESTS-METRICS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -12143,6 +12253,7 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -12180,7 +12291,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
-        "TS-SERVER-TESTS-DASHBOARD-WIDGETS-TEST-TS"
+        "TS-SERVER-TESTS-DASHBOARD-WIDGETS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -12216,7 +12328,9 @@
       "audited": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -12247,7 +12361,9 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
-        "TS-SERVER-TESTS-DASHBOARD-WIDGETS-TEST-TS"
+        "TS-SERVER-TESTS-DASHBOARD-WIDGETS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -12283,7 +12399,9 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -12598,7 +12716,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -12643,7 +12762,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS"
+        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -12689,7 +12809,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
-        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS"
+        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -12736,7 +12857,8 @@
       "tests": [
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -12781,7 +12903,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS"
+        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -12826,7 +12949,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS"
+        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -12872,7 +12996,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
-        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS"
+        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -12938,7 +13063,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS"
+        "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -12971,7 +13097,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -13005,7 +13132,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -13039,7 +13167,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -13070,7 +13199,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -13103,7 +13233,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -13136,7 +13267,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -13170,7 +13302,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -13279,7 +13412,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -13314,7 +13448,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -13349,7 +13484,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -13391,7 +13527,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
-        "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS"
+        "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -13433,7 +13570,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
-        "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS"
+        "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -13464,7 +13602,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
-        "TS-SERVER-TESTS-OBD-OTP-TEST-TS"
+        "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -13496,7 +13635,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
-        "TS-SERVER-TESTS-OBD-OTP-TEST-TS"
+        "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -13527,7 +13667,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
-        "TS-SERVER-TESTS-OBD-OTP-TEST-TS"
+        "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -13569,7 +13710,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
-        "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS"
+        "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -13646,7 +13788,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -13684,7 +13827,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -13782,7 +13926,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -13815,7 +13960,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -13848,7 +13994,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -13884,7 +14031,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -13920,7 +14068,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -13956,7 +14105,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -13997,7 +14147,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -14038,7 +14189,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -14079,7 +14231,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -14115,7 +14268,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -14151,7 +14305,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -14187,7 +14342,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -15014,6 +15170,16 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
     },
@@ -15060,7 +15226,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
-        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS"
+        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -15103,7 +15270,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -15146,7 +15314,8 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -15191,7 +15360,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS"
+        "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -15234,7 +15404,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -15277,7 +15448,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -15320,7 +15492,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -15725,7 +15898,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -15769,7 +15943,8 @@
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -15811,7 +15986,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS"
+        "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -15854,7 +16030,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
-        "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS"
+        "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -15897,7 +16074,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -15939,7 +16117,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -15981,7 +16160,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -16024,7 +16204,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
-        "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS"
+        "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -16207,7 +16388,9 @@
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
-        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS"
+        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -16301,7 +16484,8 @@
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -16334,7 +16518,8 @@
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -16388,37 +16573,6 @@
       ]
     },
     {
-      "id": "API-GET-ESTIMATES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/estimates/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "estimates",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "estimates",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": [
-        "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
-        "TS-SERVER-TESTS-HISTORY-READ-TEST-TS"
-      ]
-    },
-    {
       "id": "API-POST-ESTIMATES-ID-INVOICE",
       "method": "POST",
       "path": "/api/v1/estimates/:id/invoice",
@@ -16451,6 +16605,7 @@
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },
@@ -16483,6 +16638,7 @@
       "tests": [
         "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },
@@ -16516,7 +16672,9 @@
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS"
+        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -16548,7 +16706,8 @@
       "tests": [
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -16614,6 +16773,7 @@
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },
@@ -16644,6 +16804,7 @@
       "validates": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
       ]
     },
@@ -16752,7 +16913,8 @@
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -16796,7 +16958,9 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -16841,7 +17005,8 @@
         "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-FLEET-LINK-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -16882,7 +17047,8 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -16923,7 +17089,8 @@
       "audited": false,
       "capability": "CAP-CUSTOMERS",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -16964,7 +17131,8 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -16996,7 +17164,8 @@
       "tests": [
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -17037,7 +17206,8 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -17078,7 +17248,8 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -17119,7 +17290,8 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-CUSTOMERS-CRM-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -17651,7 +17823,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS"
+        "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -17690,7 +17863,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -17730,7 +17904,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -17770,7 +17945,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -17802,6 +17978,7 @@
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-STORAGE-S3-TEST-TS"
       ]
     },
@@ -17841,7 +18018,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -17880,7 +18058,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -17920,7 +18099,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -17992,7 +18172,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -18028,7 +18209,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -18064,7 +18246,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -18100,7 +18283,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -18132,6 +18316,7 @@
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-STORAGE-S3-TEST-TS"
       ]
     },
@@ -18198,7 +18383,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -18234,7 +18420,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -18270,7 +18457,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -18571,7 +18759,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-APP-E2E-INSURANCE-CLAIM-SPEC-TS",
-        "TS-APP-TESTS-TEST-ACCOUNT-TEST-TSX"
+        "TS-APP-TESTS-TEST-ACCOUNT-TEST-TSX",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -18654,7 +18843,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
-        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -18823,7 +19013,8 @@
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -18931,7 +19122,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
-        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -19377,7 +19569,8 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-CASE-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
-        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -19424,7 +19617,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -19471,7 +19665,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -20066,7 +20261,8 @@
       "audited": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -20105,7 +20301,9 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
-        "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS"
+        "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -20143,7 +20341,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -20174,7 +20373,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
-        "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS"
+        "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -20204,7 +20404,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS"
+        "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -20274,7 +20475,9 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
-        "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS"
+        "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -20313,7 +20516,8 @@
       "audited": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -20352,7 +20556,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -20405,6 +20610,8 @@
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
     },
@@ -20458,6 +20665,7 @@
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
@@ -20499,7 +20707,8 @@
       "audited": true,
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -20544,6 +20753,7 @@
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -20585,6 +20795,7 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
     },
@@ -20624,7 +20835,8 @@
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
-        "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS"
+        "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -20686,7 +20898,8 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
-        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -20717,7 +20930,8 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
-        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -20757,7 +20971,8 @@
       "audited": true,
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -20797,7 +21012,8 @@
       "audited": true,
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
       ]
     },
     {
@@ -20842,6 +21058,7 @@
         "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -20910,7 +21127,8 @@
       "audited": false,
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -20948,7 +21166,8 @@
       "audited": false,
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -20986,7 +21205,8 @@
       "audited": true,
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -21039,7 +21259,8 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
-        "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS"
+        "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -21153,6 +21374,7 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -21187,6 +21409,7 @@
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -21424,6 +21647,7 @@
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
@@ -21460,7 +21684,8 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
-        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -21584,6 +21809,7 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -21626,6 +21852,7 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -21657,7 +21884,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -21689,6 +21917,7 @@
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-STORAGE-S3-TEST-TS"
       ]
     },
@@ -21744,6 +21973,7 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-UAT-TENANT-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS"
       ]
@@ -21800,6 +22030,7 @@
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
@@ -21845,7 +22076,10 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -21895,6 +22129,9 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS"
       ]
     },
@@ -21941,7 +22178,10 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-API-TEST-TS",
-        "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS"
+        "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -21973,7 +22213,8 @@
       "tests": [
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
-        "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS"
+        "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -22004,38 +22245,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-GET-JOBS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/jobs/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "guards": [
-        {
-          "kind": "permission",
-          "module": "(dynamic: module)",
-          "action": "v"
-        }
-      ],
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": [
-        "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -22074,6 +22285,8 @@
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-QC-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
@@ -22123,7 +22336,10 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -22168,7 +22384,10 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -22218,6 +22437,9 @@
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS"
       ]
     },
@@ -22257,7 +22479,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
-        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -22295,7 +22518,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -22333,7 +22557,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -22377,7 +22602,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
-        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -22419,7 +22645,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -22461,7 +22688,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -22505,7 +22733,8 @@
         "TS-APP-E2E-EMPLOYEE-ONBOARDING-SPEC-TS",
         "TS-APP-TESTS-HR-OVERVIEW-TEST-TSX",
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS"
+        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -22551,7 +22780,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS"
+        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -22592,7 +22822,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -22633,7 +22864,8 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -22675,7 +22907,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -22778,7 +23011,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -22819,7 +23053,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -22860,7 +23095,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -22901,7 +23137,8 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -22942,7 +23179,8 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -22983,7 +23221,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -23023,7 +23262,8 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -23063,7 +23303,8 @@
       "audited": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -23103,7 +23344,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -23224,7 +23466,8 @@
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIST-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
-        "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS"
+        "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -23265,7 +23508,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIST-TEST-TSX",
-        "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS"
+        "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -23305,7 +23549,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS"
+        "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -23348,6 +23593,7 @@
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
         "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
         "TS-SERVER-TESTS-PUSH-NOTIFICATIONS-TEST-TS"
       ]
     },
@@ -23388,7 +23634,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS"
+        "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -23428,7 +23675,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -23468,7 +23716,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -23498,6 +23747,7 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
         "TS-SERVER-TESTS-PUSH-NOTIFICATIONS-TEST-TS"
       ]
     },
@@ -23541,6 +23791,7 @@
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
         "TS-SERVER-TESTS-NOTIFICATIONS-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
         "TS-SERVER-TESTS-PUSH-NOTIFICATIONS-TEST-TS"
       ]
     },
@@ -23821,7 +24072,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -23868,7 +24120,8 @@
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -23914,7 +24167,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -23960,7 +24214,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24007,7 +24262,8 @@
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24052,7 +24308,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24097,7 +24354,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24143,7 +24401,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24194,7 +24453,8 @@
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24246,7 +24506,8 @@
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24294,7 +24555,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24342,7 +24604,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24391,7 +24654,8 @@
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24438,7 +24702,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24485,7 +24750,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24533,7 +24799,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24581,7 +24848,9 @@
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24631,7 +24900,8 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24676,7 +24946,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24722,7 +24993,8 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24769,7 +25041,8 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24802,7 +25075,8 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -24846,7 +25120,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24891,7 +25166,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24937,7 +25213,8 @@
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -24989,7 +25266,17 @@
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -25043,7 +25330,8 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -25092,7 +25380,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -25141,7 +25430,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -25191,7 +25481,8 @@
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -25239,7 +25530,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -25287,7 +25579,8 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -25336,7 +25629,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS"
+        "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -25417,7 +25711,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
+        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -25456,7 +25751,8 @@
       "audited": true,
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -25481,7 +25777,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS"
+        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -25520,7 +25817,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS"
+        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -25562,7 +25860,8 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
-        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS"
+        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -25601,7 +25900,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
-        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS"
+        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -25639,7 +25939,8 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -25677,7 +25978,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -25716,7 +26018,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
-        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS"
+        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -25754,7 +26057,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -25792,7 +26096,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -25832,7 +26137,9 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-HR-PERFORMANCE-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-HR-PERFORMANCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -25877,7 +26184,17 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS"
+        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -25918,7 +26235,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
-        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS"
+        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -25960,7 +26278,8 @@
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS"
+        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -26002,7 +26321,8 @@
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
-        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -26036,7 +26356,8 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS"
+        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
       ]
     },
     {
@@ -26077,7 +26398,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
-        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS"
+        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -26117,7 +26439,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -26159,7 +26482,8 @@
       "tests": [
         "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS"
+        "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
       ]
     },
     {
@@ -27555,6 +27879,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -27634,7 +27959,8 @@
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -27665,7 +27991,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -27737,6 +28064,7 @@
       "tests": [
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
@@ -27771,6 +28099,7 @@
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
     },
@@ -27816,7 +28145,8 @@
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -27980,6 +28310,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -28057,6 +28388,7 @@
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -28088,7 +28420,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -28157,6 +28490,7 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -28218,7 +28552,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -28263,6 +28598,7 @@
       "tests": [
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
       ]
     },
@@ -28305,7 +28641,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -28349,6 +28686,7 @@
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
@@ -28391,7 +28729,8 @@
       "audited": true,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -28432,7 +28771,8 @@
       "audited": false,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -28474,7 +28814,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -28515,7 +28856,8 @@
       "audited": true,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -28556,7 +28898,8 @@
       "audited": true,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -28597,7 +28940,8 @@
       "audited": true,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -28725,7 +29069,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-APPROVAL-LINK-REVIEW-TEST-TS",
-        "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -28749,7 +29094,8 @@
       "validates": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -28797,7 +29143,8 @@
       "validates": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-CUSTOMER-APPROVAL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -30070,7 +30417,8 @@
       "audited": false,
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -30141,7 +30489,8 @@
       "audited": true,
       "capability": "CAP-BILLING",
       "tests": [
-        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -31308,6 +31657,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
         "TS-SERVER-TESTS-REPORT-COLLECTIONS-TEST-TS"
       ]
     },
@@ -31346,6 +31696,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
         "TS-SERVER-TESTS-REPORT-COLLECTIONS-TEST-TS"
       ]
     },
@@ -31383,6 +31734,7 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
         "TS-SERVER-TESTS-REPORT-COLLECTIONS-TEST-TS"
       ]
     },
@@ -31421,6 +31773,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
         "TS-SERVER-TESTS-REPORT-COLLECTIONS-TEST-TS"
       ]
     },
@@ -31458,7 +31811,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -31495,7 +31849,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -31532,7 +31887,8 @@
       "audited": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -31570,6 +31926,7 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
         "TS-SERVER-TESTS-REPORT-COLLECTIONS-TEST-TS"
       ]
     },
@@ -31665,7 +32022,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -31699,7 +32057,8 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -32140,6 +32499,7 @@
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-CALLCENTER-SUPPORT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-SUPPORT-QUEUE-SUMMARY-TEST-TS"
       ]
     },
@@ -32180,7 +32540,8 @@
       "audited": false,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-CALLCENTER-SUPPORT-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-CALLCENTER-SUPPORT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -32220,7 +32581,8 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-CALLCENTER-SUPPORT-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-CALLCENTER-SUPPORT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -32505,7 +32867,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
-        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS"
+        "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
     {
@@ -32542,7 +32905,8 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -32579,7 +32943,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -33046,7 +33411,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS"
+        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -33088,7 +33454,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-HR-TIMESHEET-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS"
+        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -33127,7 +33494,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -33166,7 +33534,8 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -33206,7 +33575,8 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -33245,7 +33615,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -33284,7 +33655,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -33323,7 +33695,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -34427,6 +34800,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
     },
@@ -34472,6 +34846,16 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
     },
@@ -34515,7 +34899,17 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -34559,6 +34953,16 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
     },
@@ -34604,6 +35008,16 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
     },
@@ -34647,7 +35061,17 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -34690,7 +35114,17 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -34734,6 +35168,16 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
     },
@@ -34778,6 +35222,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
     },
@@ -34822,6 +35267,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
     },
@@ -34865,6 +35311,7 @@
       "capability": "CAP-HR",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
     },
@@ -34907,7 +35354,8 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -34951,6 +35399,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS",
         "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS"
       ]
     },
@@ -34993,7 +35442,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -35035,7 +35485,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -35077,7 +35528,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -35162,6 +35614,7 @@
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-UAT-TENANT-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
@@ -35218,6 +35671,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
@@ -35261,7 +35715,8 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -35307,6 +35762,7 @@
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
       ]
     },
@@ -35352,6 +35808,7 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
       ]
     },
@@ -35395,7 +35852,8 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -35439,7 +35897,8 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -35485,6 +35944,7 @@
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
       ]
     },
@@ -35769,6 +36229,7 @@
       "tests": [
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
     },
@@ -35814,6 +36275,7 @@
         "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
     },
@@ -35856,7 +36318,8 @@
       "audited": true,
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS"
+        "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -35900,6 +36363,7 @@
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
     },
@@ -35943,6 +36407,7 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
     },
@@ -35985,7 +36450,8 @@
       "audited": true,
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -36027,7 +36493,8 @@
       "audited": true,
       "capability": "CAP-INVENTORY",
       "tests": [
-        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -36070,7 +36537,8 @@
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS",
-        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
