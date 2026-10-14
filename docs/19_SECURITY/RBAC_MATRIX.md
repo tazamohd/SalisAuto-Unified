@@ -7,7 +7,7 @@
 
 # RBAC matrix
 
-**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-09-27
 
 37 modules × 15 roles = 555 cells, of which 258 carry at least one grant.
 

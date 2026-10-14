@@ -34,10 +34,7 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, isoDateTime, nonEmpty, ulid } from '../primitives'
-import { appRow } from './common'
-
-/** A transition map: every state, and the states it may move to. */
-export type TransitionTable<S extends string> = Readonly<Record<S, readonly S[]>>
+import { appRow, type TransitionTable } from './common'
 
 /** May a record in `from` move to `to` under `table`? Staying put is not a
  *  transition and is always allowed, so a PATCH that re-sends the current

@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-05
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-14
 
 ## Purpose and scope
 
@@ -52,8 +52,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/agents` | ai:v | generated | — | 2 |
-| GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | 1 |
-| GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 1 |
+| GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | 2 |
+| GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 1 |
@@ -67,8 +67,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | explicit | — | 1 |
 | GET | `/api/v1/ai/automation/runs` | aiadmin:v | explicit | — | 1 |
 | GET | `/api/v1/ai/conversations` | ai:v | generated | — | 2 |
-| GET | `/api/v1/ai/conversations/:id` | ai:v | generated | — | 1 |
-| GET | `/api/v1/ai/conversations/export` | ai:x | generated | — | 1 |
+| GET | `/api/v1/ai/conversations/:id` | ai:v | generated | — | 2 |
+| GET | `/api/v1/ai/conversations/export` | ai:x | generated | — | 2 |
 | POST | `/api/v1/ai/explain` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/outputs` | aiadmin:v | explicit | — | 2 |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | explicit | — | 1 |

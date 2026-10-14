@@ -1,0 +1,105 @@
+{
+  "packId": "evidence-2026-09-30",
+  "createdAt": "2026-09-30T04:48:33.639Z",
+  "createdBy": "release-evidence infrastructure session (Hermes agent, on the owner's machine)",
+  "gitRev": "2877712a69c6e6f2e95a15e0c1fd53839167f6de",
+  "gateSummary": {
+    "PASS": 13,
+    "FAIL": 0,
+    "UNCHECKABLE": 1
+  },
+  "gates": [
+    {
+      "id": "RB-01",
+      "status": "PASS",
+      "evidenceFile": "gates-run.txt",
+      "evidenceNote": "ratified severity mapping"
+    },
+    {
+      "id": "RB-02",
+      "status": "PASS",
+      "evidenceFile": "gates-run.txt",
+      "evidenceNote": "ratified severity mapping"
+    },
+    {
+      "id": "RB-03",
+      "status": "PASS",
+      "evidenceFile": "gates-run.txt",
+      "evidenceNote": "golden-path runner"
+    },
+    {
+      "id": "RB-04",
+      "status": "PASS",
+      "evidenceFile": "server-suite-vitest.json",
+      "evidenceNote": "server-suite"
+    },
+    {
+      "id": "RB-05",
+      "status": "PASS",
+      "evidenceFile": "server-suite-vitest.json",
+      "evidenceNote": "server-suite"
+    },
+    {
+      "id": "RB-06",
+      "status": "PASS",
+      "evidenceFile": "server-suite-vitest.json",
+      "evidenceNote": "server-suite"
+    },
+    {
+      "id": "RB-07",
+      "status": "PASS",
+      "evidenceFile": "server-suite-vitest.json",
+      "evidenceNote": "server-suite"
+    },
+    {
+      "id": "RB-08",
+      "status": "PASS",
+      "evidenceFile": "server-suite-vitest.json",
+      "evidenceNote": "server-suite"
+    },
+    {
+      "id": "RB-09",
+      "status": "PASS",
+      "evidenceFile": "gates-run.txt",
+      "evidenceNote": "npm-audit"
+    },
+    {
+      "id": "RB-10",
+      "status": "PASS",
+      "evidenceFile": "gates-run.txt",
+      "evidenceNote": "secret-scan + tracker"
+    },
+    {
+      "id": "RB-11",
+      "status": "PASS",
+      "evidenceFile": "server-suite-vitest.json",
+      "evidenceNote": "server-suite + schema-scan"
+    },
+    {
+      "id": "RB-12",
+      "status": "UNCHECKABLE",
+      "evidenceFile": null,
+      "evidenceNote": "requires infrastructure — human"
+    },
+    {
+      "id": "RB-13",
+      "status": "PASS",
+      "evidenceFile": "gates-run.txt",
+      "evidenceNote": "playwright mobile project via the golden-path run record"
+    },
+    {
+      "id": "RB-14",
+      "status": "PASS",
+      "evidenceFile": "server-suite-vitest.json",
+      "evidenceNote": "server-suite + registry + golden-path runner"
+    }
+  ],
+  "uncheckableActions": [
+    {
+      "id": "RB-12",
+      "action": "Take a backup of the production database, restore it into a clean instance, verify the restored data, and record it as project-control/BACKUP_RESTORE_DRILL.json — the file the RB-12 gate reads by name.",
+      "owner": "repository owner (infrastructure operator) — no part of a drill can be decided from source"
+    }
+  ],
+  "notes": "First pack under the evidence-pack format. Environment: Windows checkout, Docker postgres on :55432, server/.env sourced for DATABASE_URL/DATABASE_ADMIN_URL/JWT_SECRET (values not recorded). The gate run needed release-gates.mjs fixed for win32 (npm/npx are .cmd shims; spawnSync without shell could not exec them, which is why prior runs reported every server-suite gate UNCHECKABLE with 'exit null'). RB-01/RB-02 decided by the ratified SEVERITY_MAPPING.json (BLOCKER->P0, CRITICAL->P1)."
+}
