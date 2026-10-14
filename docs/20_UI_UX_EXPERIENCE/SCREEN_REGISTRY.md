@@ -7,7 +7,7 @@
 
 # Screen registry
 
-**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-10-05
+**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-10-13
 
 `project-control/MASTER_REGISTRY.json` is built by `app/scripts/build-registry.mjs` from the screen sources and the design bundle. This document is a reading of it, not a second copy — the numbers below change when that registry is rebuilt, never when someone edits this file.
 
@@ -20,14 +20,14 @@
 | Reference-only | 28 | 435 |
 | Rendered | 435 | 435 |
 | Placeholder | 0 | 435 |
-| Data-backed (live API) | 302 | 435 |
+| Data-backed (live API) | 303 | 435 |
 | Mock-only (design fixtures) | 0 | 435 |
-| No backend collection yet | 4 | 435 |
+| No backend collection yet | 3 | 435 |
 | End-to-end covered | 435 | 435 |
 | Content-asserted (not just routed) | 435 | 435 |
-| Has a loading state | 306 | 435 |
-| Has an error state | 300 | 435 |
-| Has an empty state | 310 | 435 |
+| Has a loading state | 307 | 435 |
+| Has an error state | 301 | 435 |
+| Has an empty state | 311 | 435 |
 | Arabic verified | 407 | 435 |
 | RTL hazards | 0 | — |
 | Tablet verified | 435 | 435 |
@@ -35,14 +35,14 @@
 
 ## The gap this table is really showing
 
-Every screen renders and every screen has an end-to-end assertion on its content. But **4 of 435 product screens are not yet connected to the API** (4 with no backend collection, 0 on design fixtures), and only 435 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
+Every screen renders and every screen has an end-to-end assertion on its content. But **3 of 435 product screens are not yet connected to the API** (3 with no backend collection, 0 on design fixtures), and only 435 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
 
 ## By surface
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 30 | 2 | 0 |
-| app | 312 | 277 | 85 |
+| app | 312 | 278 | 85 |
 | call-center | 2 | 2 | 2 |
 | customer-app | 11 | 10 | 0 |
 | portal | 9 | 9 | 4 |
@@ -55,7 +55,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Capability | Screens | Data-backed | Loading | Error | Empty | Arabic verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | 46 | 44 | 44 | 44 | 44 | 46 |
+| CAP-WORKSHOP | 46 | 45 | 45 | 45 | 45 | 46 |
 | CAP-CUSTOMERS | 4 | 4 | 4 | 4 | 4 | 4 |
 | CAP-VEHICLES | 17 | 12 | 12 | 12 | 12 | 17 |
 | CAP-INVENTORY | 11 | 11 | 11 | 11 | 11 | 11 |

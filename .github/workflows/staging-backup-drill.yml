@@ -1,0 +1,272 @@
+# MVP-07: scheduled backup + restore drill on staging, from a GitHub runner.
+#
+# Done-when (MVP-07): a real restore of a real backup verified; drill recorded
+# with date + evidence. This workflow takes a real pg_dump of the staging
+# database (custom format, as the owner role, which can read every row under
+# FORCE ROW LEVEL SECURITY), restores it into a disposable postgres:16 service
+# container that lives and dies with the runner, and verifies the restored copy
+# with the repo's own drill (server/scripts/backup-restore-drill.ts) — the same
+# four checks CI's per-push "Backup and restore drill" job runs on the seed
+# database, here pointed at staging:
+#   - row counts equal on every table (public.* and drizzle.__drizzle_migrations),
+#     the source counted inside the transaction whose snapshot pg_dump dumps;
+#   - ENABLE + FORCE row level security on every tenant table, same forced set
+#     and same policy counts as the source;
+#   - the non-superuser salis_app role, connected to the restored copy, reads
+#     zero rows of any other tenant (a read, not a catalog flag);
+#   - drizzle's migration journal row-for-row identical.
+# The run log prints the drill record (date, masked source, tables, row counts,
+# timings); the dump and the JSON record are uploaded as one workflow artifact
+# kept 30 days. A failing check fails the job.
+#
+# The staging database is READ-ONLY here. The drill's source side is a
+# repeatable-read, read-only transaction plus pg_dump; every write (scratch
+# database, roles, restore, isolation probe) goes to the runner-local
+# container, whose URL is a literal below, never a secret. Nothing drops or
+# truncates anything on staging, and no secret value is ever echoed.
+#
+# Roles are cluster-global and not part of a dump, but the dump keeps owners and
+# grants on purpose (a restore without salis_app's GRANTs is unusable). So the
+# container first gets the roles the dump refers to, read from staging's
+# catalogs with SELECTs, and salis_app is given the same credentials the
+# DATABASE_URL secret carries (the isolation probe signs in as it).
+#
+# Needs a pg_dump at least as new as the staging server and no newer than the
+# container (PostgreSQL 16). The drill's preflight refuses a skewed client by
+# name; if staging moves to a newer major, bump the service image and PG_BIN.
+#
+# The dump holds password hashes and personal data. The artifact is visible to
+# anyone who can read this repository's Actions runs; staging holds synthetic
+# and pilot data only. Do not point this at production.
+name: Staging backup and restore drill (MVP-07)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Fridays 01:23 UTC (04:23 in Riyadh): the Saudi weekend, in the small
+    # hours, so the dump's read load never meets staging users. Minute 23, not
+    # :00, because GitHub delays scheduled runs that pile up at the top of the
+    # hour; the Quarterly restore drill sits at 03:17 on the 1st, so the two
+    # never share a minute.
+    - cron: '23 1 * * 5'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-backup-drill
+  cancel-in-progress: false
+
+jobs:
+  backup-restore-drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The disposable restore target. Same image and health check as ci.yml's
+    # restore-drill job. Its superuser is the bootstrap user, which is what
+    # lets the restore re-assign owners to the roles created below.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: drill
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_ADMIN_URL: ${{ secrets.STAGING_DATABASE_ADMIN_URL }}
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      # The drill reads these (backup-restore-drill.ts): the source it dumps and
+      # counts, the cluster it restores into, where the work files and the
+      # record go, and the pinned client version.
+      DRILL_SOURCE_URL: ${{ secrets.STAGING_DATABASE_ADMIN_URL }}
+      DRILL_TARGET_ADMIN_URL: postgresql://postgres:drill@localhost:5432/postgres
+      DRILL_WORK_DIR: ${{ runner.temp }}/drill-work
+      DRILL_OUTPUT: ${{ runner.temp }}/BACKUP_RESTORE_DRILL.staging.json
+      PG_BIN: /usr/lib/postgresql/16/bin
+      LOCAL_PG: postgresql://postgres:drill@localhost:5432/postgres
+    steps:
+      - name: Config present
+        run: |
+          missing=""
+          [ -n "$DATABASE_ADMIN_URL" ] || missing="$missing STAGING_DATABASE_ADMIN_URL"
+          [ -n "$DATABASE_URL" ] || missing="$missing STAGING_DATABASE_URL"
+          if [ -n "$missing" ]; then
+            echo "Missing repository secret(s):$missing" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # PostgreSQL 16 client tools, pinned by PG_BIN. The hosted image usually
+      # has them; install only when missing, as the quarterly drill does.
+      - name: PostgreSQL 16 client
+        run: |
+          [ -x "$PG_BIN/pg_dump" ] || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16; }
+          "$PG_BIN/pg_dump" --version
+          "$PG_BIN/pg_restore" --version
+
+      # Read-only look at the source, and the guard that the restore target is
+      # not the source: the staging host must differ from the runner-local one.
+      - name: Connectivity (staging, read-only)
+        run: |
+          src_host=$(node -p "new URL(process.env.DATABASE_ADMIN_URL).hostname")
+          case "$src_host" in
+            localhost|127.0.0.1|::1)
+              echo "STAGING_DATABASE_ADMIN_URL points at the runner itself; refusing" >&2
+              exit 1
+              ;;
+          esac
+          psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -tA <<'SQL'
+          select version();
+          select current_database();
+          select count(*) || ' tables in public' from pg_tables where schemaname = 'public';
+          SQL
+          major=$(psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -tAc "select current_setting('server_version_num')::int / 10000")
+          if [ "$major" -gt 16 ]; then
+            echo "staging runs PostgreSQL $major; this workflow's client and container are 16 (bump both)" >&2
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix packages/contract
+          npm ci --prefix server
+
+      # Roles the dump refers to (owners, grantees, grantors, default-ACL
+      # roles on the public and drizzle schemas), found by SELECT on staging
+      # and created in the container. Writes go to the container only.
+      - name: Prepare the restore target (roles)
+        run: |
+          roles=$(psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -tA <<'SQL'
+          with ns as (
+            select oid, nspowner, nspacl from pg_namespace where nspname in ('public', 'drizzle')
+          ), refs as (
+            select nspowner as role_oid from ns
+            union select a.grantee from ns cross join lateral aclexplode(ns.nspacl) a
+            union select a.grantor from ns cross join lateral aclexplode(ns.nspacl) a
+            union select c.relowner from pg_class c join ns on ns.oid = c.relnamespace
+            union select a.grantee from pg_class c join ns on ns.oid = c.relnamespace
+                       cross join lateral aclexplode(c.relacl) a
+            union select a.grantor from pg_class c join ns on ns.oid = c.relnamespace
+                       cross join lateral aclexplode(c.relacl) a
+            union select a.grantee from pg_attribute at
+                       join pg_class c on c.oid = at.attrelid join ns on ns.oid = c.relnamespace
+                       cross join lateral aclexplode(at.attacl) a
+            union select p.proowner from pg_proc p join ns on ns.oid = p.pronamespace
+            union select a.grantee from pg_proc p join ns on ns.oid = p.pronamespace
+                       cross join lateral aclexplode(p.proacl) a
+            union select t.typowner from pg_type t join ns on ns.oid = t.typnamespace
+            union select d.defaclrole from pg_default_acl d
+            union select a.grantee from pg_default_acl d cross join lateral aclexplode(d.defaclacl) a
+          )
+          select r.rolname from pg_roles r
+           where r.oid in (select role_oid from refs) and r.rolname !~ '^pg_'
+           order by 1;
+          SQL
+          )
+          app_user=$(node -p "decodeURIComponent(new URL(process.env.DATABASE_URL).username)")
+          [ -n "$app_user" ] || { echo "STAGING_DATABASE_URL has no user" >&2; exit 1; }
+          APP_PW=$(node -p "decodeURIComponent(new URL(process.env.DATABASE_URL).password)")
+          [ -n "$APP_PW" ] || { echo "STAGING_DATABASE_URL has no password" >&2; exit 1; }
+          export APP_USER="$app_user" APP_PW
+          printf '%s\n' "$roles" "$app_user" | sort -u | while IFS= read -r role; do
+            [ -n "$role" ] || continue
+            psql "$LOCAL_PG" -v ON_ERROR_STOP=1 -v r="$role" <<'SQL'
+          select format('create role %I nologin', :'r')
+           where not exists (select 1 from pg_roles where rolname = :'r') \gexec
+          SQL
+            echo "target role ensured: $role"
+          done
+          # salis_app signs in to the restored copy with staging's own app
+          # credentials; read from the environment, never from argv or the log.
+          psql "$LOCAL_PG" -v ON_ERROR_STOP=1 <<'SQL'
+          \set app `printenv APP_USER`
+          \set pw `printenv APP_PW`
+          alter role :"app" login password :'pw';
+          SQL
+
+      # The drill itself: dump (snapshot-consistent, as the owner), restore into
+      # the container, verify. --keep-dump leaves the archive in DRILL_WORK_DIR
+      # for the artifact. The step fails when any check does.
+      - name: Backup, restore and verify
+        working-directory: server
+        run: |
+          mkdir -p "$DRILL_WORK_DIR"
+          npx tsx scripts/backup-restore-drill.ts --keep-dump --out "$DRILL_OUTPUT"
+
+      # The drill record, in the log and in the run summary: date, masked
+      # source, tables, row counts, timings, plus the dump's size and sha256 as
+      # proof that a real archive was taken. Wrapped with run metadata and
+      # written next to the script's own record.
+      - name: Drill record
+        if: always()
+        run: |
+          [ -f "$DRILL_OUTPUT" ] || { echo "no drill record was written (see the drill step above)" >&2; exit 1; }
+          dump=$(find "$DRILL_WORK_DIR" -name '*.dump' -type f 2>/dev/null | head -n 1)
+          dump_sha=""
+          if [ -n "$dump" ]; then dump_sha=$(sha256sum "$dump" | cut -d' ' -f1); fi
+          DUMP_FILE="$dump" DUMP_SHA="$dump_sha" node <<'JS'
+          const fs = require('node:fs')
+          const rec = JSON.parse(fs.readFileSync(process.env.DRILL_OUTPUT, 'utf8'))
+          const dumpBytes = process.env.DUMP_FILE ? fs.statSync(process.env.DUMP_FILE).size : null
+          const t = rec.evidence?.timings ?? {}
+          const wrapped = {
+            drillDate: rec.ranAt,
+            workflow: 'staging-backup-drill',
+            run: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+            trigger: process.env.GITHUB_EVENT_NAME,
+            commit: process.env.GITHUB_SHA,
+            source: rec.source,
+            passed: rec.passed,
+            dump: { bytes: dumpBytes, sha256: process.env.DUMP_SHA || null, format: 'custom' },
+            record: rec,
+          }
+          fs.writeFileSync(`${process.env.RUNNER_TEMP}/staging-drill-record.json`, `${JSON.stringify(wrapped, null, 2)}\n`)
+          const rows = rec.tables ?? []
+          const total = rows.reduce((s, r) => s + (r.restored ?? 0), 0)
+          const lines = [
+            '## Staging backup and restore drill (MVP-07)',
+            '',
+            `- Date: ${rec.ranAt}`,
+            `- Source: ${rec.source} (read-only: pg_dump + read-only snapshot)`,
+            `- Restored into: runner-local ${rec.target ?? '<none>'}`,
+            `- Result: ${rec.passed ? 'PASSED' : 'FAILED'}`,
+            `- Row counts match: ${rec.rowCountsMatch}; RLS forced: ${rec.rlsForced}; RLS enforced (app role isolation probe): ${rec.rlsEnforced}; journal intact: ${rec.journalIntact}`,
+            `- Tables: ${rec.tableCount}, rows: ${total}`,
+            `- Dump: ${dumpBytes ?? '?'} bytes, sha256 ${process.env.DUMP_SHA || '?'}`,
+            `- Timings ms: dump ${t.dumpMs ?? '?'}, restore ${t.restoreMs ?? '?'}, verify ${t.verifyMs ?? '?'}, total ${rec.durationMs}`,
+            ...(rec.failures ?? []).map((f) => `- FAILURE: ${f}`),
+            '',
+            '| table | source rows | restored rows | match |',
+            '| --- | ---: | ---: | :---: |',
+            ...rows.map((r) => `| ${r.table} | ${r.source ?? '-'} | ${r.restored ?? '-'} | ${r.match ? 'yes' : 'NO'} |`),
+          ]
+          const text = `${lines.join('\n')}\n`
+          process.stdout.write(`${text}\n`)
+          if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text)
+          JS
+
+      # 30 days: long enough to cover a missed week, short enough that a dump
+      # of staging data does not linger. The record is the durable evidence;
+      # commit it through a PR per docs/29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md §5.
+      - name: Upload the dump and the drill record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-backup-drill-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/drill-work/**/*.dump
+            ${{ runner.temp }}/BACKUP_RESTORE_DRILL.staging.json
+            ${{ runner.temp }}/staging-drill-record.json
+          retention-days: 30
+          if-no-files-found: warn

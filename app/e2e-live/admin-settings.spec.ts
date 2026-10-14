@@ -49,8 +49,12 @@ test('a fiscal-year decision set in Advanced Settings changes the finance screen
   await page.goto('/advanced-settings')
   await page.locator('[data-setting="finance.fiscalYearStartMonth"]').getByRole('button', { name: /Clear to not configured/ }).click()
   await expect(page.locator('[data-setting="finance.fiscalYearStartMonth"]').getByText('Not configured').first()).toBeVisible()
-  const after = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-decisions')).rows
-  expect(after.find((r) => r.key === 'finance.fiscalYearStartMonth')).toMatchObject({ configured: false, value: null })
+  /* Polled: getByText('Not configured') is a case-insensitive substring match,
+   * so the "Clear to not configured" button satisfies it before the clear
+   * request lands. The stored row is the proof. */
+  await expect
+    .poll(async () => (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-decisions')).rows.find((r) => r.key === 'finance.fiscalYearStartMonth'))
+    .toMatchObject({ configured: false, value: null })
 
   await page.goto('/cash-flow-statement')
   await expect(page.getByText('Calendar years: the fiscal year start month is not configured')).toBeVisible()

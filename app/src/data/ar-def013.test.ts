@@ -1,0 +1,26 @@
+/** DEF-013: four labels whose Arabic said something else. The i18n gates check
+ *  that a key has a translation, not that it is the right one, so these are
+ *  pinned by value — against the merged dictionary the app actually serves
+ *  (generated, then supplement, then overrides; PreferencesProvider). */
+import { describe, expect, it } from 'vitest'
+import { AR } from './generated/ar'
+import { AR_OVERRIDES } from './ar-overrides'
+import { AR_SUPPLEMENT } from './ar-supplement'
+
+const served: Record<string, string> = { ...AR, ...AR_SUPPLEMENT, ...AR_OVERRIDES }
+
+describe('DEF-013 Arabic labels', () => {
+  it.each([
+    ['Welcome', 'مرحبًا'],
+    ['Decline', 'رفض'],
+    ['Job Title', 'المسمى الوظيفي'],
+    ['Auto Financing', 'تمويل السيارات'],
+  ])('%s is %s', (key, arabic) => {
+    expect(served[key]).toBe(arabic)
+  })
+
+  it('no longer serves the wrong readings', () => {
+    expect(served.Welcome).not.toBe('ماذا حدث')
+    expect(served.Decline).not.toBe('انخفاض')
+  })
+})

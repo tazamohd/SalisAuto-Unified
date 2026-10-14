@@ -54,11 +54,17 @@
  *   DATABASE_URL=postgres://salis_app:pw@host:5432/salis_auto \
  *   JWT_SECRET=... node project-control/release-gates.mjs
  *
+ * With no DATABASE_URL (or an unreachable one) and docker available, the runner
+ * starts its own postgres:16 container, migrates and seeds it as CI does, runs
+ * the gates against it and removes it afterwards.
+ *
  * Flags:
  *   --skip-server-suite   do not run vitest; the six suite-backed gates come
  *                         back UNCHECKABLE, labelled as skipped by the operator
  *                         rather than as unprovable. For a fast re-run of the
  *                         static gates only.
+ *   --no-provision       do not start a disposable PostgreSQL in docker when no
+ *                         database is configured (see "Evidence 0" below).
  *   --report-only         always exit 0. Without it the process exits 1 when
  *                         any gate FAILs, so CI can use this as a gate.
  *
@@ -66,7 +72,7 @@
  */
 
 import { createRequire } from 'node:module'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -99,6 +105,33 @@ function spawnNpmLike(cmd, args, options) {
     return spawnSync(`${cmd}.cmd`, args, { ...options, shell: true })
   }
   return spawnSync(cmd, args, options)
+}
+
+/** `spawnSync`'s result shape, without blocking the event loop. The vitest run
+ *  lasts many minutes, and a blocked loop cannot run the signal handlers that
+ *  remove the disposable database when the operator interrupts the run. */
+const liveChildren = new Set()
+
+function spawnAsync(command, args, options) {
+  return new Promise((done) => {
+    const { timeout, maxBuffer, encoding, ...rest } = options
+    let stderr = ''
+    let error = null
+    let settled = false
+    const child = spawn(command, args, { ...rest, stdio: ['ignore', 'ignore', 'pipe'] })
+    liveChildren.add(child)
+    const timer = timeout ? setTimeout(() => { error = new Error(`spawn ETIMEDOUT after ${timeout} ms`); child.kill('SIGTERM') }, timeout) : null
+    child.stderr.on('data', (chunk) => { stderr = (stderr + chunk).slice(-64 * 1024) })
+    const finish = (status, err) => {
+      if (settled) return
+      settled = true
+      liveChildren.delete(child)
+      if (timer) clearTimeout(timer)
+      done({ status, stderr, error: err ?? error })
+    }
+    child.on('error', (err) => finish(null, err))
+    child.on('close', (status) => finish(status))
+  })
 }
 
 const PASS = 'PASS'
@@ -142,6 +175,181 @@ function walk(dir, out = [], depth = 0) {
     }
   }
   return out
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Evidence 0 — a disposable PostgreSQL, when none is configured
+ * ────────────────────────────────────────────────────────────────────────── */
+
+/** Seven gates (RB-04..08, 11, 14) and, when no fresh record exists, RB-12 need a
+ *  real PostgreSQL. Rather than report them UNCHECKABLE on every machine that
+ *  merely lacks a configured database, the runner starts its own: a throwaway
+ *  postgres:16 container on a high host port, torn down in `finally`.
+ *
+ *  It only does so when DATABASE_URL is unset or unreachable and docker is
+ *  usable; a database the operator configured and that answers is always used
+ *  as-is and never touched. Opt out with --no-provision.
+ *
+ *  Two databases in the one container, mirroring CI: `salis_test` is left empty
+ *  for the suite (it migrates for itself, as the server-test job's does), and
+ *  `salis_drill` is migrated and seeded for the restore drill, as the
+ *  restore-drill job does. The roles are CI's too: `salis` (bootstrap
+ *  superuser, the owner) and `salis_app` (created by scripts/migrate.ts, and
+ *  the one row-level security applies to). */
+const NO_PROVISION = ARGS.has('--no-provision')
+const GATES_DB = {
+  container: 'salis-gates-db',
+  image: 'postgres:16',
+  port: Number(process.env.SALIS_GATES_DB_PORT) || 25432,
+}
+let provisionNote = null
+/** Set once a container is ours to remove; the signal handlers call it. */
+let activeTeardown = () => {}
+/** The suite's wall-clock cap. The suite has ~2,900 tests and takes ~22 minutes
+ *  on a 4-core host, so 45 is the default (a spawn killed by the timeout reports
+ *  every suite-backed gate UNCHECKABLE, which is honest but decides nothing);
+ *  the suite resets the schema once per file (~190 files) and a shared or
+ *  small machine needs far longer, so a self-provisioned run allows 90.
+ *  RELEASE_GATES_SUITE_TIMEOUT_MIN overrides either. */
+let suiteTimeoutMs = (Number(process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) || 45) * 60 * 1000
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
+
+function docker(args, options = {}) {
+  return spawnSync('docker', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options })
+}
+
+const lastLines = (proc, n = 3) =>
+  `${String(proc.stderr || proc.stdout || proc.error?.message || '').trim().split('\n').slice(-n).join(' / ') || '(no output)'}`
+
+async function canConnect(url) {
+  let postgres
+  try {
+    postgres = createRequire(join(SERVER, 'package.json'))('postgres')
+  } catch {
+    return false
+  }
+  const sql = postgres(url, { max: 1, connect_timeout: 4, onnotice: () => {} })
+  try {
+    await sql`select 1`
+    return true
+  } catch {
+    return false
+  } finally {
+    await sql.end({ timeout: 2 }).catch(() => {})
+  }
+}
+
+/** Runs one of server/scripts/*.ts the way CI does (`npx tsx`, NODE_ENV=test). */
+function runServerScript(script, args, env) {
+  const tsx = join(SERVER, 'node_modules', 'tsx', 'dist', 'cli.mjs')
+  const options = { cwd: SERVER, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 10 * 60 * 1000 }
+  const argv = [`scripts/${script}`, ...args]
+  return existsSync(tsx) ? spawnSync(process.execPath, [tsx, ...argv], options) : spawnNpmLike('npx', ['tsx', ...argv], options)
+}
+
+/** Resolves to `{ provisioned, note, teardown }`. Never throws: a failure to
+ *  provision is a reason the suite-backed gates report, not a crash. */
+async function provisionDatabase() {
+  const none = (note) => ({ provisioned: false, note, teardown: () => {} })
+  if (SKIP_SUITE) return none(null)
+  if (NO_PROVISION) return none('the operator passed --no-provision')
+
+  if (process.env.DATABASE_URL && (await canConnect(process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL))) {
+    return none(null)
+  }
+  const why = process.env.DATABASE_URL
+    ? 'DATABASE_URL is set but the database does not answer'
+    : 'DATABASE_URL is not set'
+
+  if (docker(['info', '--format', '{{.ServerVersion}}']).status !== 0) {
+    return none(`${why}, and docker is not available to start a disposable PostgreSQL`)
+  }
+
+  const remove = () => docker(['rm', '-f', '-v', GATES_DB.container], { stdio: 'ignore' })
+  const teardown = () => {
+    remove()
+  }
+  activeTeardown = teardown
+  /* A container still around from a run that was killed outright is ours (the
+   * name is ours alone); anything else would be a port clash docker reports. */
+  remove()
+
+  const fail = (message) => {
+    teardown()
+    return none(`${why}; self-provisioning failed: ${message}`)
+  }
+
+  if (docker(['image', 'inspect', GATES_DB.image], { stdio: 'ignore' }).status !== 0) {
+    /* Docker Hub rate-limits anonymous pulls (HTTP 429), and several agents may
+     * share the daemon; retry rather than call a transient limit a failure. */
+    let pulled = null
+    for (let attempt = 1; attempt <= 6; attempt += 1) {
+      pulled = docker(['pull', '--quiet', GATES_DB.image], { timeout: 10 * 60 * 1000 })
+      if (pulled.status === 0 || docker(['image', 'inspect', GATES_DB.image], { stdio: 'ignore' }).status === 0) break
+      await sleep(20_000)
+    }
+    if (docker(['image', 'inspect', GATES_DB.image], { stdio: 'ignore' }).status !== 0) {
+      return fail(`could not pull ${GATES_DB.image}: ${lastLines(pulled)}`)
+    }
+  }
+
+  const started = docker([
+    'run', '-d', '--rm', '--name', GATES_DB.container, '--label', 'salis.release-gates=1',
+    '--tmpfs', '/var/lib/postgresql/data',
+    '-e', 'POSTGRES_USER=salis', '-e', 'POSTGRES_PASSWORD=salis', '-e', 'POSTGRES_DB=salis_test',
+    '-p', `127.0.0.1:${GATES_DB.port}:5432`, GATES_DB.image,
+    /* Disposable: durability buys nothing, and the suite resets the schema for
+     * every file, which is write-heavy. */
+    '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off',
+  ])
+  if (started.status !== 0) return fail(`docker run failed (host port ${GATES_DB.port} may be taken; set SALIS_GATES_DB_PORT): ${lastLines(started)}`)
+
+  const base = `127.0.0.1:${GATES_DB.port}`
+  const adminUrl = (db) => `postgresql://salis:salis@${base}/${db}`
+  /* The image's entrypoint starts a temporary server for initdb and then
+   * restarts; a single successful connect can be the temporary one. Require
+   * the final server (two in a row, a second apart). */
+  let ready = 0
+  for (let i = 0; i < 90 && ready < 2; i += 1) {
+    ready = (await canConnect(adminUrl('salis_test'))) ? ready + 1 : 0
+    if (ready < 2) await sleep(1000)
+  }
+  if (ready < 2) return fail('PostgreSQL did not become ready within 90s')
+
+  const created = docker(['exec', GATES_DB.container, 'psql', '-U', 'salis', '-d', 'salis_test', '-c', 'create database salis_drill'])
+  if (created.status !== 0) return fail(`could not create the drill database: ${lastLines(created)}`)
+
+  const envFor = (db) => ({
+    ...process.env,
+    NODE_ENV: 'test',
+    DATABASE_ADMIN_URL: adminUrl(db),
+    DATABASE_URL: `postgresql://salis_app:salis_app@${base}/${db}`,
+    JWT_SECRET: process.env.JWT_SECRET || 'release-gates-disposable',
+    ...(process.env.PG_BIN || !existsSync('/usr/lib/postgresql/16/bin/pg_dump') ? {} : { PG_BIN: '/usr/lib/postgresql/16/bin' }),
+  })
+
+  /* RB-12: a drill is only run when there is no fresh passing record — a
+   * committed record from a real drill is never overwritten by a throwaway one. */
+  const needsDrill = evaluateRestoreDrill(restoreDrillEvidence(), Date.now()).status !== PASS
+  if (needsDrill) {
+    const drillEnv = envFor('salis_drill')
+    for (const [script, args] of [['migrate.ts', []], ['seed.ts', []], ['backup-restore-drill.ts', []]]) {
+      const proc = runServerScript(script, args, drillEnv)
+      /* A failed drill still wrote its record (passed=false), which RB-12 then
+       * reports as FAIL — a finding. Migrate or seed failing is not. */
+      if (proc.status !== 0 && script !== 'backup-restore-drill.ts') return fail(`${script} exited ${proc.status}: ${lastLines(proc)}`)
+    }
+  }
+
+  /* Point the suite at the empty database; it migrates for itself. */
+  Object.assign(process.env, envFor('salis_test'))
+  return {
+    provisioned: true,
+    note: `started ${GATES_DB.image} as ${GATES_DB.container} on 127.0.0.1:${GATES_DB.port} (${why}); ` +
+      `${needsDrill ? 'ran the restore drill against a migrated and seeded salis_drill database' : 'a fresh drill record already exists, so no drill was run'}`,
+    drilled: needsDrill,
+    teardown,
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -221,7 +429,8 @@ async function runServerSuite() {
         `${missing.join(' and ')} not set. The suite needs a real PostgreSQL with two roles — ` +
         `an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL ` +
         `for the API, because a superuser bypasses row-level security and would pass every ` +
-        `isolation assertion without enforcing anything.`,
+        `isolation assertion without enforcing anything.` +
+        (provisionNote ? ` Self-provisioning: ${provisionNote}.` : ''),
     }
   }
 
@@ -242,21 +451,20 @@ async function runServerSuite() {
   const outFile = join(mkdtempSync(join(tmpdir(), 'release-gates-')), 'vitest.json')
   const started = Date.now()
   const vitestArgs = ['run', '--reporter=json', `--outputFile=${outFile}`]
-  const proc = canUseLocalVitest
-    ? spawnSync(process.execPath, [vitestEntry, ...vitestArgs], {
+  const proc = await (canUseLocalVitest
+    ? spawnAsync(process.execPath, [vitestEntry, ...vitestArgs], {
         cwd: SERVER,
         env: process.env,
         encoding: 'utf8',
         maxBuffer: 256 * 1024 * 1024,
-        timeout: 20 * 60 * 1000,
+        timeout: suiteTimeoutMs,
       })
-    : spawnNpmLike('npx', ['vitest', ...vitestArgs], {
+    : spawnAsync(IS_WIN ? 'npx.cmd' : 'npx', ['vitest', ...vitestArgs], {
         cwd: SERVER,
         env: process.env,
-        encoding: 'utf8',
-        maxBuffer: 256 * 1024 * 1024,
-        timeout: 20 * 60 * 1000,
-      })
+        shell: IS_WIN,
+        timeout: suiteTimeoutMs,
+      }))
   /* Re-read the role now that the migration has had its chance to create it.
    * This is the probe that matters: it describes the role the suite actually
    * connected as, not the one it was going to. */
@@ -980,7 +1188,7 @@ function ciSecretScanning() {
  * The fourteen gates
  * ────────────────────────────────────────────────────────────────────────── */
 
-async function main() {
+async function main(database) {
   const suite = await runServerSuite()
   const audits = [npmAudit(APP, 'app'), npmAudit(SERVER, 'server'), npmAudit(CONTRACT, 'packages/contract')]
   const secrets = secretScan()
@@ -1438,6 +1646,7 @@ async function main() {
     certifiable: summary.FAIL === 0 && summary.UNCHECKABLE === 0,
     gates,
     runs: {
+      database: { provisioned: database.provisioned, note: database.note },
       serverSuite: suite.ran
         ? {
             ran: true,
@@ -1498,7 +1707,28 @@ async function main() {
   return summary.FAIL === 0 || REPORT_ONLY ? 0 : 1
 }
 
-main().then(
+async function run() {
+  /* The container is removed on every exit path: normal, a thrown error, or a
+   * signal, including one that lands while it is still being provisioned.
+   * `docker rm -f` is synchronous, so it completes before the process exits. */
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.on(signal, () => {
+      for (const child of liveChildren) child.kill('SIGTERM')
+      activeTeardown()
+      process.exit(130)
+    })
+  }
+  const database = await provisionDatabase()
+  provisionNote = database.note
+  if (database.provisioned && !process.env.RELEASE_GATES_SUITE_TIMEOUT_MIN) suiteTimeoutMs = 90 * 60 * 1000
+  try {
+    return await main(database)
+  } finally {
+    database.teardown()
+  }
+}
+
+run().then(
   (code) => process.exit(code),
   (error) => {
     process.stderr.write(`release-gates: ${error?.stack ?? String(error)}\n`)

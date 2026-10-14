@@ -120,8 +120,11 @@ import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from '
 import { mediaStoreFor, storageStatus } from './storage/media'
 import { pushTransportFor, type PushTransport } from './notify/push'
 import { registerPushRoutes } from './routes/push'
+import { createNotifier } from './notify/events'
 // ── BLK-013 wave 2 · pack AC ──
 import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
+// ── MVP-12 · Quality Control (F-045) ──
+import { registerQualityControlRoutes } from './routes/quality-control'
 import { visionScorerFor, type VisionScorer } from './integrations/vision'
 import {
   startApprovalReminderScheduler,
@@ -456,6 +459,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const auth = buildAuth({ db: deps.db, env: deps.env, transport: deps.otpTransport, liveTransport })
   app.decorate('auth', auth)
   const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
+  const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
   /* ZATCA Phase 2. Constructed in every deployment; with ZATCA_MODE=off (the
    * default) it signs nothing and every onboarding route answers 503. */
   const zatca = new ZatcaService(integrationConfig, deps.db, app.log, deps.fatooraClient)
@@ -697,7 +701,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* A credit note is issued and refunded at one URL whichever document it
        * corrects; one that reverses a debit note is served by the debit-note
        * router's handlers. */
-      registerInvoiceRoutes(api, { db: deps.db, zatca, debitReversal: debitReversalHandlers({ db: deps.db, zatca }) })
+      registerInvoiceRoutes(api, { db: deps.db, notifier, zatca, debitReversal: debitReversalHandlers({ db: deps.db, zatca }) })
       registerZatcaRoutes(api, { db: deps.db, zatca })
       registerDebitNoteRoutes(api, { db: deps.db, zatca })
       registerDebitReversalRoutes(api, { db: deps.db, zatca })
@@ -722,7 +726,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db: deps.db,
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
       })
-      registerWorkshopRoutes(api, { db: deps.db })
+      registerWorkshopRoutes(api, { db: deps.db, notifier })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       registerCannedJobRoutes(api, { db: deps.db })
@@ -755,8 +759,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         registerPaymentWebhooks(hooks, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
         registerMessagingWebhooks(hooks, messagingDeps)
       })
-      registerEstimateOtpRoutes(api, { db: deps.db })
-      registerInventoryRoutes(api, { db: deps.db })
+      registerEstimateOtpRoutes(api, { db: deps.db, notifier })
+      registerInventoryRoutes(api, { db: deps.db, notifier })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })
@@ -816,6 +820,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         vision: deps.visionScorer ?? visionScorerFor(integrationConfig),
         config: integrationConfig,
       })
+      // ── MVP-12 · Quality Control (F-045) ──
+      registerQualityControlRoutes(api, { db: deps.db })
       /* ── BLK-013 pack P: settings ── */
       registerOrgSettingsRoutes(api, { db: deps.db })
       /* ── end pack P ── */

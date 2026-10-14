@@ -1,0 +1,95 @@
+{
+  "sprint": "S5-reference-polish-hygiene",
+  "_comment": "Reference-fidelity polish + repo hygiene. Lower value per the registries (accepted gaps) but completes the ladder. Run: node tools/orchestrator/bin/salis-fleet.mjs plan tools/orchestrator/sprints/sprint-5-polish.json",
+  "tasks": [
+    {
+      "id": "T-MOBILE-WORKSHOP",
+      "title": "Designed-mobile for workshop/parts/admin PARTIAL screens",
+      "description": "workshop 5 + parts 8 + admin 3 screens are mobile:PARTIAL (e.g. ApprovalInbox, DiagnosticReport). Promote to designed mobile.",
+      "capabilities": [
+        "frontend"
+      ],
+      "preferredAgent": "glm",
+      "contextRefs": [
+        "project-control/tracker/tracker-data.json"
+      ],
+      "files": [
+        "app/src/screens"
+      ],
+      "acceptance": [
+        "targeted screens render designed mobile",
+        "gates pass"
+      ],
+      "estimatedTokens": 350000,
+      "priority": 4
+    },
+    {
+      "id": "T-MOBILE-FEATUREMAP",
+      "title": "Designed-mobile for the 202 featuremap screens",
+      "description": "202 featuremap screens are mobile:PARTIAL (reference-fidelity, R-08 accepted). Bulk-promote to designed mobile. Large, low-value; run on the cheapest high-throughput lane.",
+      "capabilities": [
+        "frontend"
+      ],
+      "preferredAgent": "byteplus",
+      "contextRefs": [
+        "project-control/tracker/tracker-data.json"
+      ],
+      "files": [
+        "app/src"
+      ],
+      "acceptance": [
+        "featuremap screens render designed mobile",
+        "gates pass",
+        "no placeholders"
+      ],
+      "estimatedTokens": 600000,
+      "priority": 5
+    },
+    {
+      "id": "T-PROMOTE-TESTED",
+      "title": "Evidence sweep: 65 TESTED -> PRODUCTION_READY",
+      "description": "Only 25 of 65 TESTED screens are PRODUCTION_READY. Add the remaining evidence to promote them.",
+      "capabilities": [
+        "tests",
+        "docs"
+      ],
+      "preferredAgent": "gemini",
+      "contextRefs": [
+        "project-control/STATUS.json"
+      ],
+      "files": [
+        "app/e2e"
+      ],
+      "acceptance": [
+        "PRODUCTION_READY count rises",
+        "evidence recorded per screen"
+      ],
+      "estimatedTokens": 600000,
+      "priority": 4
+    },
+    {
+      "id": "T-GIT-HISTORY",
+      "title": "Research + stage the git-history purge of the DB-dump blob",
+      "description": "DEF-001 residual + R-04: audits/slsdb.sql (PII + password hashes) is still in git history. Research/stage the filter-repo purge + GitHub cache/PR-ref removal steps and the credential rotation list (queue lane: produce the runbook; the owner runs the force-push).",
+      "capabilities": [
+        "research"
+      ],
+      "preferredAgent": "manus",
+      "contextRefs": [
+        "LEGAL_REVIEW_REQUIRED.md",
+        "project-control/DEFECTS.json"
+      ],
+      "files": [
+        "git history",
+        "docs/26_LEGAL_COMPLIANCE"
+      ],
+      "acceptance": [
+        "exact filter-repo command sequence produced",
+        "credential-rotation checklist produced",
+        "owner sign-off noted before any force-push"
+      ],
+      "estimatedTokens": 350000,
+      "priority": 3
+    }
+  ]
+}

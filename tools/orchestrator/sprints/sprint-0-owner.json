@@ -1,0 +1,54 @@
+{
+  "sprint": "S0-owner-gated",
+  "_comment": "Owner-gated / provisioning work that code alone cannot finish. Research+draft lanes run on manus; the final action is the owner's. Run: node tools/orchestrator/bin/salis-fleet.mjs plan tools/orchestrator/sprints/sprint-0-owner.json",
+  "tasks": [
+    {
+      "id": "T-PROVIDERS",
+      "title": "Provision + verify external integrations (ZATCA/Stripe/SMS/WhatsApp/insurer)",
+      "description": "BL-GAP-PROVIDERS + 31 BLOCKED EXTERNAL_DEPENDENCY screens: once the owner supplies credentials, verify each integration adapter and clear the BLOCKED screens. Manus drafts the provisioning checklist + verification steps per provider.",
+      "capabilities": [
+        "research",
+        "backend"
+      ],
+      "preferredAgent": "manus",
+      "contextRefs": [
+        "project-control/REQUIREMENTS_BASELINE.json",
+        "project-control/RISK_REGISTER.json"
+      ],
+      "files": [
+        "server/src/integrations"
+      ],
+      "acceptance": [
+        "per-provider provisioning + verification checklist produced",
+        "adapters verified where credentials exist",
+        "BLOCKED screens cleared where possible"
+      ],
+      "estimatedTokens": 600000,
+      "priority": 3
+    },
+    {
+      "id": "T-LEGAL",
+      "title": "PDPL + ZATCA counsel review / SDAIA notification reference",
+      "description": "BL-GAP-LEGAL + DEF-001 notification: assemble the counsel-review package (DPA sub-processor contradictions: Stripe vs HyperPay; KSA-hosting claim; PDPL cross-border basis for Anthropic). Manus drafts; owner/counsel signs.",
+      "capabilities": [
+        "docs",
+        "research"
+      ],
+      "preferredAgent": "manus",
+      "contextRefs": [
+        "LEGAL_REVIEW_REQUIRED.md"
+      ],
+      "files": [
+        "docs/26_LEGAL_COMPLIANCE",
+        "LEGAL_REVIEW_REQUIRED.md"
+      ],
+      "acceptance": [
+        "counsel-review package drafted",
+        "open LEGAL_REVIEW_REQUIRED items itemised with owners",
+        "nothing published without sign-off"
+      ],
+      "estimatedTokens": 150000,
+      "priority": 3
+    }
+  ]
+}
