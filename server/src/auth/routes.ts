@@ -629,7 +629,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
        * still live. Not an error: an absent user is simply not signed in. */
       return { user: null, entitlements: null }
     }
-    return { user: presentUser(user), entitlements: entitlementsFor(user.role) }
+    return { user: presentUser(user), entitlements: entitlementsFor(user.role, principal.permissionMatrix) }
   })
 
   app.patch('/auth/me', async (request, reply) => {
@@ -637,7 +637,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     const body = parse(updateProfileBody, request.body)
     try {
       const user = await service.updateProfile(principal, { name: body.name }, facts(request))
-      return { user: presentUser(user), entitlements: entitlementsFor(user.role) }
+      return { user: presentUser(user), entitlements: entitlementsFor(user.role, principal.permissionMatrix) }
     } catch (error) {
       return authFailureReply(reply, request, error)
     }
@@ -844,10 +844,23 @@ export function presentUser(user: {
 /** What `GET /auth/me` means by "entitlements": the role's own row of the
  *  matrix, its data scope and its approval ceiling. The client uses it to hide
  *  and disable; the server has already decided, and decides again on every
- *  request. */
-function entitlementsFor(role: string) {
+ *  request.
+ *
+ *  `matrix` is this tenant's **effective** table — static `PERMS` with the
+ *  org's own `rbac_matrix` cells overlaid, carried on the principal by the auth
+ *  hook. Reading it here is what lets the SPA honour a tenant's overrides: a
+ *  module newly granted to the role appears, one revoked drops out, and the
+ *  client's `can`/`canScreen`/nav follow the same table the API enforces
+ *  instead of the shipped defaults. A principal with no resolved matrix (a seed
+ *  or a test) falls back to static `PERMS`, exactly as it did before. */
+export function entitlementsFor(
+  role: string,
+  matrix: Readonly<Record<string, Readonly<Record<string, string>>>> = PERMS as unknown as Readonly<
+    Record<string, Readonly<Record<string, string>>>
+  >,
+) {
   const modules: Record<string, string> = {}
-  for (const [module, row] of Object.entries(PERMS)) {
+  for (const [module, row] of Object.entries(matrix)) {
     const grant = (row as Record<string, string>)[role] ?? ''
     if (grant) modules[module as ModuleId] = grant
   }
