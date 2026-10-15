@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-08",
+  "generatedAt": "2026-10-15",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,13 +12,13 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 527,
-    "cases": 5617,
+    "cases": 5625,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
-      "SECURITY": 301,
+      "SECURITY": 309,
       "UNIT_OR_API": 4107,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
@@ -9878,7 +9878,8 @@
         "customer app, backup and import/export screen gates (BLK-013 pack AH1)",
         "workshop ops B screens (BLK-013)",
         "admin-remainder screens (BLK-013 pack AH2)",
-        "canScreen() · Accounts Payable and Refund Management (BLK-013 pack S)"
+        "canScreen() · Accounts Payable and Refund Management (BLK-013 pack S)",
+        "effective grants override static PERMS in the client checks"
       ],
       "cases": [
         "is the documented 15 roles × 37 modules × 5 actions",
@@ -9956,9 +9957,14 @@
         "lets the roles that do the work in, and keeps the ones without the module out",
         "gates ${screen} on ${module}, and on nothing wider",
         "gates Accounts Payable on accounting, and on nothing wider",
-        "gates Refund Management on invoices, and keeps the customer in its portal"
+        "gates Refund Management on invoices, and keeps the customer in its portal",
+        "can(): a grant present in `grants` is honoured, static is ignored",
+        "canScreen(): follows the effective grant for the screen’s module",
+        "canApprove(): authority comes from the effective `a` grant",
+        "navFor(): a group whose only item loses its module grant disappears",
+        "omitting `grants` leaves every check on the static table (demo mode)"
       ],
-      "caseCount": 76,
+      "caseCount": 81,
       "touches": [
         {
           "method": null,
@@ -25856,7 +25862,8 @@
         "cross-tenant isolation",
         "the matrix editor stays on static PERMS",
         "matrix writes are validated and audited",
-        "requirePermission and approvals read the effective matrix"
+        "requirePermission and approvals read the effective matrix",
+        "entitlementsFor feeds the effective matrix to GET /auth/me"
       ],
       "cases": [
         "aliases DEFAULT_PERMS to PERMS rather than copying the table",
@@ -25883,9 +25890,12 @@
         "writes an audit row for every matrix mutation",
         "denies via an overlay the static table would have allowed",
         "allows via an overlay the static table would have denied",
-        "refuses approval when the overlay drops the `a` grant"
+        "refuses approval when the overlay drops the `a` grant",
+        "defaults to static PERMS when no matrix is given",
+        "reflects a granted override on a module the role lacked",
+        "drops a module the overlay revokes to an empty grant"
       ],
-      "caseCount": 25,
+      "caseCount": 28,
       "touches": [
         {
           "method": "GET",
@@ -25926,6 +25936,11 @@
           "method": "DELETE",
           "path": "/api/v1/admin/rbac-matrix/vehicles/supplier",
           "norm": "admin/rbac-matrix/vehicles/supplier"
+        },
+        {
+          "method": null,
+          "path": "/auth/me",
+          "norm": "auth/me"
         }
       ],
       "touchesRoles": [

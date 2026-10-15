@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Sources as of:** 2026-10-15
 
-527 spec files containing 5617 test cases.
+527 spec files containing 5625 test cases.
 
 ## What this document claims, and what it does not
 
@@ -26,7 +26,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 22 | 317 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
-| SECURITY | 16 | 301 | Permission grants, tenant isolation, segregation of duties, session handling |
+| SECURITY | 16 | 309 | Permission grants, tenant isolation, segregation of duties, session handling |
 | CONTRACT | 10 | 256 | The shared rule functions both sides depend on |
 | ACCESSIBILITY | 2 | 9 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 2 | 15 | That the seeded data matches what the design bundle carried |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 215 | 2930 |
-| app | 261 | 2286 |
+| server | 215 | 2933 |
+| app | 261 | 2291 |
 | browser | 51 | 401 |
 
 ## Suites
@@ -341,7 +341,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/money.test.ts` | FINANCIAL_INTEGRITY | 19 | — |
 | `app/tests/unit/notification-events.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/page-size-parity.test.ts` | UNIT_OR_API | 3 | — |
-| `app/tests/unit/rbac.test.ts` | SECURITY | 76 | owner, superadmin, customer, technician, hr, callcenter, advisor, supplier, qc, frontdesk, parts, manager, accountant, test, procurement |
+| `app/tests/unit/rbac.test.ts` | SECURITY | 81 | owner, superadmin, customer, technician, hr, callcenter, advisor, supplier, qc, frontdesk, parts, manager, accountant, test, procurement |
 | `app/tests/unit/repository-fixture.test.ts` | UNIT_OR_API | 27 | — |
 | `app/tests/unit/route-shells-parser.test.ts` | UNIT_OR_API | 10 | — |
 | `app/tests/unit/route-shells.test.ts` | UNIT_OR_API | 5 | — |
@@ -518,7 +518,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/push-notifications.test.ts` | UNIT_OR_API | 29 | advisor, owner, customer, test |
 | `server/tests/qc-summary.test.ts` | UNIT_OR_API | 5 | qc, manager, technician, owner, hr, customer |
 | `server/tests/rbac-lab.test.ts` | SECURITY | 4 | — |
-| `server/tests/rbac-matrix-enforcement.test.ts` | SECURITY | 25 | owner, accountant, supplier, manager, technician |
+| `server/tests/rbac-matrix-enforcement.test.ts` | SECURITY | 28 | owner, accountant, supplier, manager, technician |
 | `server/tests/rbac-parity.test.ts` | SECURITY | 4 | — |
 | `server/tests/referrals.test.ts` | UNIT_OR_API | 8 | owner, advisor, technician |
 | `server/tests/refresh-cookie.test.ts` | UNIT_OR_API | 13 | manager, test |
