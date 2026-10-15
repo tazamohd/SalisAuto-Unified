@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { AR } from './generated/ar'
 import { AR_OVERRIDES } from './ar-overrides'
 import { AR_SUPPLEMENT } from './ar-supplement'
+import { SCREENS } from './generated/screens'
+import { deriveGroupLabel } from '@/screens/reference'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const screensDir = resolve(here, '../screens')
@@ -70,12 +72,21 @@ function contains(text: string): boolean {
   }
   return false
 }
+/** ScreenIndex's group labels never appear as literals: the component derives
+ *  them from route prefixes at runtime, so a grep of source cannot see them.
+ *  Recomputing the derivation (from the screen itself, so the two cannot
+ *  drift) vouches for their translations the same way
+ *  tests/i18n-supplement.test.ts does. A route that vanishes, or a derivation
+ *  that changes, leaves its label an orphan again and fails here. */
+const derivedGroups = new Set(SCREENS.map((s) => deriveGroupLabel(s.route, s.name)))
+
 /** A key counts as asked for when its text is anywhere in source: as written,
  *  JSON-escaped (double-quoted literal) or single-quote-escaped. This is fair
  *  to keys that reach `t()` by variable, as a JSX prop, from components/ or a
  *  data table, or through a multi-line call — none of which the screen regex
  *  below can see. */
 function appearsInSource(key: string): boolean {
+  if (derivedGroups.has(key)) return true
   if (corpus === undefined || wordAt === undefined) {
     corpus = allSource(srcDir).map((f) => readFileSync(f, 'utf8')).join('\n')
     wordAt = new Map()
