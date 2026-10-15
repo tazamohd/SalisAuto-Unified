@@ -60,8 +60,23 @@ export function isRoleId(id: string | null | undefined): id is RoleId {
   return !!id && ROLES.some((r) => r.id === id)
 }
 
-/** Does `role` hold `action` on `module`? */
-export function can(module: string, action: Action, role: string): boolean {
+/** Does `role` hold `action` on `module`?
+ *
+ *  `grants` is the role's **effective** row — module → granted letters — as the
+ *  server resolved it for this tenant and handed back on `GET /auth/me`
+ *  (`entitlements.modules`). When present it is the authority, so a tenant's
+ *  `rbac_matrix` override (a module granted, or revoked to `''`) is honoured by
+ *  the UI exactly as the API enforces it. When absent — demo mode, or a check
+ *  for a role other than the signed-in one, e.g. the RBAC spec screen — the
+ *  shipped static `PERMS` table answers, unchanged. A module missing from
+ *  `grants` is denied: an effective empty/absent grant is a deny. */
+export function can(
+  module: string,
+  action: Action,
+  role: string,
+  grants?: Readonly<Record<string, string>>,
+): boolean {
+  if (grants) return (grants[module] ?? '').includes(action)
   return (PERMS[module]?.[role] ?? '').includes(action)
 }
 
@@ -152,14 +167,14 @@ export const SIGNED_IN_ONLY: readonly string[] = [
  *  module on every request, and `drizzle/0014`'s `r_self` policies decide which
  *  rows come back. A customer who types `/job-cards` into the address bar is
  *  turned away here, and would have seen only their own row if they weren't. */
-export function canScreen(screen: string, role: string): boolean {
+export function canScreen(screen: string, role: string, grants?: Readonly<Record<string, string>>): boolean {
   const module = SCREEN_MODULE[screen]
   if (!module) {
     if (!SIGNED_IN_ONLY.includes(screen)) return false
     const scope = roleMeta(role).scope
     return scope !== 'self' && scope !== 'external'
   }
-  if (!can(module, 'v', role)) return false
+  if (!can(module, 'v', role, grants)) return false
   const only = SCREEN_ROLES[screen]
   if (only && !only.includes(role)) return false
   return roleMeta(role).scope !== 'self' || PORTAL_SURFACE.includes(module)
@@ -168,11 +183,15 @@ export function canScreen(screen: string, role: string): boolean {
 /** Sidebar for a role. Items the role can't view are removed entirely, and a
  *  group with nothing left in it disappears too — screens never grey out
  *  (chat decision: "Hide it entirely"). */
-export function navFor(role: string, nav: readonly NavGroup[] = NAV): NavGroup[] {
+export function navFor(
+  role: string,
+  nav: readonly NavGroup[] = NAV,
+  grants?: Readonly<Record<string, string>>,
+): NavGroup[] {
   return nav
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => !item.screen || canScreen(item.screen, role)),
+      items: group.items.filter((item) => !item.screen || canScreen(item.screen, role, grants)),
     }))
     .filter((group) => group.items.length > 0)
 }
@@ -224,7 +243,12 @@ export function approvalLimit(role: string): number | null {
 /** Approval rights are derived, never stored: any role with a non-zero limit
  *  implicitly gets `approvals: "va"`. Encoding it here keeps the matrix and the
  *  Approval Inbox from ever disagreeing (README §11). */
-export function canApprove(role: string, amountSar?: number, module = 'approvals'): boolean {
+export function canApprove(
+  role: string,
+  amountSar?: number,
+  module = 'approvals',
+  grants?: Readonly<Record<string, string>>,
+): boolean {
   // Authority and ceiling are separate questions, and the matrix is explicit
   // that they are: `qc` holds approve on jobcards with a ceiling of zero — it
   // passes quality, it does not release money — while `superadmin` has an
@@ -235,7 +259,7 @@ export function canApprove(role: string, amountSar?: number, module = 'approvals
   // Reading the ceiling alone answered yes for superadmin on every business
   // document, which is both a tenant-boundary violation and a disagreement with
   // the Approval Inbox, since that screen reads the matrix. Both must hold.
-  if (!can(module, 'a', role)) return false
+  if (!can(module, 'a', role, grants)) return false
   const limit = approvalLimit(role)
   if (limit === 0) return amountSar === undefined // authority without a money ceiling, e.g. QC
   if (limit === null) return true

@@ -109,6 +109,12 @@ function fakeLocks() {
 
 beforeEach(() => {
   fetchMock.mockReset()
+  /* Default for any call a test does not queue a `…Once` response for — chiefly
+   * the `GET /auth/me` the session now makes once authenticated to load the
+   * role's effective grants. Per-test `mockResolvedValueOnce`/`mockImplementation`
+   * still take precedence; this only keeps that trailing read from resolving to
+   * `undefined`. The refresh assertions filter by URL, so it does not perturb them. */
+  fetchMock.mockResolvedValue(jsonResponse(200, { user: null, entitlements: null }))
   vi.stubGlobal('fetch', fetchMock)
   window.localStorage.clear()
   window.localStorage.setItem('salis-lang', 'en')
