@@ -307,6 +307,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const [status, setStatus] = useState<SessionStatus>(LIVE ? 'loading' : 'anonymous')
   const [user, setUser] = useState<SessionUser | null>(null)
+  /** The signed-in role's **effective** grants — module → granted letters — as
+   *  `GET /auth/me` resolves them from this tenant's `rbac_matrix` overlaid on
+   *  static `PERMS`. Drives `can`/`canScreen`/`canApprove`/`nav` so the UI
+   *  honours a tenant's overrides the same way the API enforces them. `null`
+   *  until `/auth/me` answers (and in demo mode, where there is no server), in
+   *  which case the checks fall back to the static table. */
+  const [grants, setGrants] = useState<Record<string, string> | null>(null)
 
   /* In memory only, and in a ref rather than state: the repository reads it on
    * every request, and a re-render between a refresh and the next call would
@@ -326,6 +333,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     clearStored(REFRESH_KEY)
     clearStored(REFRESH_MODE_KEY)
     setUser(null)
+    setGrants(null)
     setStatus(next)
   }, [])
 
@@ -420,6 +428,33 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (renewTimer.current) clearTimeout(renewTimer.current)
     }
   }, [renew])
+
+  /* Effective grants follow the live session. `GET /auth/me` returns the
+   * signed-in role's effective permission row (static `PERMS` overlaid by this
+   * tenant's `rbac_matrix`), and the checks below read it so the UI hides and
+   * disables by the same table the API enforces. Re-fetched when the role
+   * changes (a role switch issues a new token and flips `user.role`); cleared
+   * whenever the session is not authenticated. A failed fetch leaves the checks
+   * on the static fallback rather than locking the app down. */
+  useEffect(() => {
+    if (!LIVE) return
+    const token = accessTokenRef.current
+    if (status !== 'authenticated' || !token) {
+      setGrants(null)
+      return
+    }
+    let cancelled = false
+    void (async () => {
+      const result = await authFetch('/me', { token })
+      if (cancelled || !result.ok) return
+      const modules = (result.body as { entitlements?: { modules?: Record<string, string> } | null })
+        .entitlements?.modules
+      setGrants(modules ?? null)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [status, user?.role])
 
   const signIn = useCallback((next: RoleId, account?: DemoAccount) => {
     /* Demo mode only. In live mode the role comes from a signed token and this
@@ -761,14 +796,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       listDevices,
       revokeDevice,
       revokeAllDevices,
-      can: (module, action) => can(module, action, role),
-      canScreen: (screen) => canScreen(screen, role),
-      canApprove: (amountSar) => canApprove(role, amountSar),
+      can: (module, action) => can(module, action, role, grants ?? undefined),
+      canScreen: (screen) => canScreen(screen, role, grants ?? undefined),
+      canApprove: (amountSar) => canApprove(role, amountSar, 'approvals', grants ?? undefined),
       fieldHidden: (field) => fieldHidden(field, role),
-      nav: navFor(role),
+      nav: navFor(role, undefined, grants ?? undefined),
     }
   }, [
     role,
+    grants,
     baseRole,
     demoAccount,
     switchRole,

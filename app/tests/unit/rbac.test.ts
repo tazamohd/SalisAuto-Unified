@@ -1212,3 +1212,56 @@ describe('canScreen() · Accounts Payable and Refund Management (BLK-013 pack S)
   })
 })
 /* ── end pack S ── */
+
+/** The effective-grants override (BLK-013 pack Q, SPA follow-up).
+ *
+ *  `GET /auth/me` returns the signed-in role's effective permission row —
+ *  static `PERMS` overlaid by the tenant's `rbac_matrix` — as
+ *  `entitlements.modules`. When the session passes that row as `grants`, the
+ *  client checks honour it in place of the static table, so the UI hides and
+ *  disables by the same grants the API enforces. */
+describe('effective grants override static PERMS in the client checks', () => {
+  // A module the accountant does not hold statically — found, not guessed.
+  const unheldModule = Object.keys(PERMS).find(
+    (m) => !((PERMS as Record<string, Record<string, string>>)[m]?.accountant ?? ''),
+  ) as string
+
+  it('can(): a grant present in `grants` is honoured, static is ignored', () => {
+    // accountant lacks `unheldModule` statically; an override grants `v`.
+    expect(can(unheldModule, 'v', 'accountant')).toBe(false)
+    expect(can(unheldModule, 'v', 'accountant', { [unheldModule]: 'v' })).toBe(true)
+    // and a module absent from `grants` is denied even if static would allow it.
+    expect(can('customers', 'v', 'accountant')).toBe(true)
+    expect(can('customers', 'v', 'accountant', { [unheldModule]: 'v' })).toBe(false)
+  })
+
+  it('canScreen(): follows the effective grant for the screen’s module', () => {
+    // A customers screen the accountant can open statically…
+    expect(canScreen('Customers', 'accountant')).toBe(true)
+    // …is hidden once the effective row drops the `v` grant on customers.
+    expect(canScreen('Customers', 'accountant', { procurement: 'v' })).toBe(false)
+  })
+
+  it('canApprove(): authority comes from the effective `a` grant', () => {
+    // manager holds `a` on approvals statically; an override without `a` removes it.
+    expect(canApprove('manager', 1_000)).toBe(true)
+    expect(canApprove('manager', 1_000, 'approvals', { approvals: 'v' })).toBe(false)
+    // granting `a` to a role that lacked it is honoured (ceiling still applies;
+    // advisor carries a non-zero limit, so a modest amount passes).
+    expect(canApprove('advisor', 1, 'approvals', { approvals: 'va' })).toBe(true)
+  })
+
+  it('navFor(): a group whose only item loses its module grant disappears', () => {
+    const full = navFor('owner')
+    const stripped = navFor('owner', undefined, { dashboard: 'v' })
+    // With only `dashboard` granted, the owner's nav collapses to at most the
+    // groups that can still show an item, and never more than the full nav.
+    expect(stripped.length).toBeLessThan(full.length)
+  })
+
+  it('omitting `grants` leaves every check on the static table (demo mode)', () => {
+    for (const role of ROLES) {
+      expect(can('customers', 'v', role.id)).toBe((PERMS.customers?.[role.id] ?? '').includes('v'))
+    }
+  })
+})

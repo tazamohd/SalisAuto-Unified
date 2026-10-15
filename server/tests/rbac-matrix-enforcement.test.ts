@@ -30,6 +30,7 @@ import {
   requireStaticPermission,
 } from '../src/security/permissions'
 import { granted } from '../src/security/actions'
+import { entitlementsFor } from '../src/auth/routes'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -560,5 +561,36 @@ describe('requirePermission and approvals read the effective matrix', () => {
     })
     expect(mayApprove(manager, 1_000, 'approvals')).toBe(false)
     expect(() => requireApproval(manager, 1_000, 'approvals')).toThrow(/may not approve|no approval authority/i)
+  })
+})
+
+describe('entitlementsFor feeds the effective matrix to GET /auth/me', () => {
+  /* `/auth/me` calls this with `principal.permissionMatrix`, so the row the SPA
+   * hides and disables from (`entitlements.modules`) is the tenant's effective
+   * table, not static PERMS. Driven directly here rather than over HTTP because
+   * the route resolves a *seeded* user, and the overlay itself is what matters. */
+  /* A module the accountant does not hold statically — discovered rather than
+   * hard-coded, so the test survives a matrix reshuffle in the design bundle. */
+  const unheld = Object.keys(PERMS).find(
+    (m) => !((PERMS as Record<string, Record<string, string>>)[m]?.accountant ?? ''),
+  ) as string
+  const staticCustomers = (PERMS as Record<string, Record<string, string>>).customers.accountant
+
+  it('defaults to static PERMS when no matrix is given', () => {
+    const modules = entitlementsFor('accountant').modules
+    expect(modules.customers).toBe(staticCustomers) // held statically
+    expect(modules[unheld]).toBeUndefined() // not held statically
+  })
+
+  it('reflects a granted override on a module the role lacked', () => {
+    const overlay = { ...PERMS, [unheld]: { ...(PERMS as never)[unheld], accountant: 'v' } }
+    const modules = entitlementsFor('accountant', overlay as never).modules
+    expect(modules[unheld]).toBe('v')
+  })
+
+  it('drops a module the overlay revokes to an empty grant', () => {
+    const overlay = { ...PERMS, customers: { ...PERMS.customers, accountant: '' } }
+    const modules = entitlementsFor('accountant', overlay as never).modules
+    expect(modules.customers).toBeUndefined()
   })
 })
