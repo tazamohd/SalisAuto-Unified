@@ -125,7 +125,8 @@
     stage.style.marginInline = ((totalW * (scale - 1)) / 2) + 'px';
     $('meta').textContent = `${w}×${h} @ ${Math.round(scale * 100)}%`;
     $('path').value = state.path;
-    $('screen').value = SCREENS.some(([, p]) => p === state.path) ? state.path : '';
+    const pn = state.path.split(/[?#]/)[0];
+    $('screen').value = SCREENS.some(([, p]) => p === pn) ? pn : '';
     if (reloadFrame) $('frame').src = state.path; else applyInsets();
   }
 
@@ -156,10 +157,11 @@
   }
   function syncPath() {
     try {
-      const p = $('frame').contentWindow.location.pathname;
+      const l = $('frame').contentWindow.location;
+      const p = l.pathname + l.search + l.hash;
       if (p === state.path) return;
       state.path = p; store.set('path', p); $('path').value = p;
-      $('screen').value = SCREENS.some(([, s]) => s === p) ? p : '';
+      $('screen').value = SCREENS.some(([, s]) => s === l.pathname) ? l.pathname : '';
     } catch {}
   }
   // Router links call history.pushState/replaceState, which never fires `load`,
