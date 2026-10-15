@@ -12,7 +12,7 @@
 <style>
   :root { --bg:#0b1f3b; --panel:#12294b; --ink:#e8eefb; --muted:#9db0cf; --accent:#0a5ed7; --line:#24406b; }
   * { box-sizing: border-box; }
-  body { margin:0; min-height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--ink); font:14px/1.4 system-ui, sans-serif; }
+  body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--ink); font:14px/1.4 system-ui, sans-serif; }
   header { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; padding:10px 16px; background:var(--panel); border-block-end:1px solid var(--line); }
   label { display:flex; align-items:center; gap:6px; color:var(--muted); }
   select, input, button { font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:6px 10px; min-height:36px; }
@@ -20,7 +20,7 @@
   button { cursor:pointer; }
   button:hover { border-color:var(--accent); }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  main { flex:1; display:flex; align-items:center; justify-content:center; padding:24px; overflow:auto; }
+  main { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:24px; overflow:auto; }
   .stage { transform-origin:center top; }
   .device { position:relative; background:#000; border-radius:var(--radius); padding:var(--bezel); box-shadow:0 20px 60px rgba(0,0,0,.5), 0 0 0 2px var(--line); }
   .screen { position:relative; overflow:hidden; border-radius:calc(var(--radius) - var(--bezel)); background:#fff; width:var(--w); height:var(--h); }
@@ -53,7 +53,7 @@
   <button id="reload" type="button">Reload</button>
   <span class="meta" id="meta"></span>
 </header>
-<main>
+<main id="area">
   <div class="stage" id="stage">
     <div class="device" id="device-body">
       <div class="notch" id="notch"></div>
@@ -111,9 +111,11 @@
     $('screen-box').style.setProperty('--h', h + 'px');
     $('notch').hidden = !d.notch || state.landscape;
     const totalW = w + d.bezel * 2, totalH = h + d.bezel * 2;
-    const avail = { w: window.innerWidth - 48, h: window.innerHeight - $('stage').getBoundingClientRect().top - 24 };
+    // main has 24px padding on each side; measure it so a wrapped toolbar is accounted for.
+    const area = $('area');
+    const avail = { w: area.clientWidth - 48, h: area.clientHeight - 48 };
     const scale = state.zoom === 'fit'
-      ? Math.min(1, avail.w / totalW, Math.max(0.2, (window.innerHeight - 110) / totalH))
+      ? Math.max(0.2, Math.min(1, avail.w / totalW, avail.h / totalH))
       : Number(state.zoom);
     const stage = $('stage');
     stage.style.transform = `scale(${scale})`;
@@ -124,7 +126,7 @@
     $('meta').textContent = `${w}×${h} @ ${Math.round(scale * 100)}%`;
     $('path').value = state.path;
     $('screen').value = SCREENS.some(([, p]) => p === state.path) ? state.path : '';
-    if (reloadFrame) $('frame').src = state.path;
+    if (reloadFrame) $('frame').src = state.path; else applyInsets();
   }
 
   function go(path) {
@@ -139,13 +141,39 @@
   $('path').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(e.target.value.trim()); });
   $('reload').addEventListener('click', () => $('frame').contentWindow.location.reload());
   window.addEventListener('resize', () => apply(false));
-  // Keep the path box in step with in-app navigation (same origin, so readable).
-  $('frame').addEventListener('load', () => {
+  // Desktop browsers report env(safe-area-inset-*) as 0, so the app would draw
+  // under the fake notch. Write the insets a real device would report into the
+  // framed document (same origin; the app reads --safe-* from :root).
+  function applyInsets() {
+    const d = DEVICES.find((x) => x.id === state.device);
+    const top = d.notch && !state.landscape ? 47 : 0;
+    const bottom = d.notch && !state.landscape ? 34 : 0;
+    try {
+      const root = $('frame').contentDocument.documentElement.style;
+      root.setProperty('--safe-top', top + 'px');
+      root.setProperty('--safe-bottom', bottom + 'px');
+    } catch {}
+  }
+  function syncPath() {
     try {
       const p = $('frame').contentWindow.location.pathname;
+      if (p === state.path) return;
       state.path = p; store.set('path', p); $('path').value = p;
       $('screen').value = SCREENS.some(([, s]) => s === p) ? p : '';
     } catch {}
+  }
+  // Router links call history.pushState/replaceState, which never fires `load`,
+  // so wrap both (and listen for popstate) each time the frame loads a document.
+  $('frame').addEventListener('load', () => {
+    try {
+      const w = $('frame').contentWindow;
+      for (const m of ['pushState', 'replaceState']) {
+        const orig = w.history[m];
+        w.history[m] = function (...a) { const r = orig.apply(this, a); syncPath(); return r; };
+      }
+      w.addEventListener('popstate', syncPath);
+    } catch {}
+    applyInsets(); syncPath();
   });
   apply(true);
 </script>
