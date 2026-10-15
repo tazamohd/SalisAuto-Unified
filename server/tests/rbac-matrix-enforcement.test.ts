@@ -583,7 +583,7 @@ describe('entitlementsFor feeds the effective matrix to GET /auth/me', () => {
   })
 
   it('reflects a granted override on a module the role lacked', () => {
-    const overlay = { ...PERMS, [unheld]: { ...(PERMS as never)[unheld], accountant: 'v' } }
+    const overlay = { ...PERMS, [unheld]: { ...(PERMS as Record<string, Record<string, string>>)[unheld], accountant: 'v' } }
     const modules = entitlementsFor('accountant', overlay as never).modules
     expect(modules[unheld]).toBe('v')
   })

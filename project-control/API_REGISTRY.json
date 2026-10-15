@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-08",
+  "generatedAt": "2026-10-15",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -6959,6 +6959,7 @@
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-ENV-HARDENING-TEST-TS",
+        "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-GRACE-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
       ]
@@ -6985,7 +6986,8 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-ACCOUNT-DELETION-TEST-TS",
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS"
       ]
     },
     {
