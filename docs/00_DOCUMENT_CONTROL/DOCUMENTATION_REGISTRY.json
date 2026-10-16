@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-08",
+  "generatedAt": "2026-10-16",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1421,8 +1421,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 28351,
-      "lines": 400,
+      "bytes": 28409,
+      "lines": 401,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

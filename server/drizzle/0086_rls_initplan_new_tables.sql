@@ -6,7 +6,8 @@
 -- row, and noted that policies written by later migrations must use the wrapped
 -- form. 0079 (rbac_matrix), 0080 (emerging_technologies), 0081
 -- (next_gen_technologies), 0082 (quality_control) and 0083 (workflow_builder)
--- created their policies in the bare form, so those five tables lost the
+-- created their policies in the bare form, and 0084 (rbac_matrix r_self) and
+-- 0085 (r_external on all five) followed suit, so those five tables lost the
 -- optimisation, and tests/rls-initplan.test.ts, which exists to catch exactly
 -- this, has been failing on 20 policies (p_tenant, r_branch, r_self and
 -- r_external on each table).
