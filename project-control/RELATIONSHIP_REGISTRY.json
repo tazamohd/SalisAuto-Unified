@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 513,
+    "relationships": 514,
     "declared": 197,
-    "inferred": 316,
+    "inferred": 317,
     "orphanReferenceColumns": 62
   },
   "orphanReferences": [
@@ -264,6 +264,21 @@
     }
   ],
   "relationships": [
+    {
+      "id": "REL-ORGANIZATIONS-SAAS-PLAN-ID",
+      "from": "organizations",
+      "fromColumn": "saas_plan_id",
+      "to": "saas_plans",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "global",
+      "branchScope": "not branch-scoped",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
     {
       "id": "REL-BRANCHES-ORG-ID",
       "from": "branches",

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-16
 
-Every column of every table, 3349 in total.
+Every column of every table, 3365 in total.
 
 ## `organizations`
 
@@ -34,6 +34,7 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `status_reason` | text | nullable | — | — | — |
 | `status_changed_at` | timestamptz | nullable | — | — | — |
 | `status_changed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `saas_plan_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 ## `branches`
 
@@ -3101,6 +3102,28 @@ An advisory damage draft. Never an estimate; never money totals.
 | `reviewed_at` | timestamptz | nullable | — | — | — |
 | `effective_at` | timestamptz | nullable | — | — | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
+
+## `saas_plans`
+
+The plan catalogue (0088) — a platform product, so no tenant columns. Ships empty. `maxUsers`, `maxBranches` and `monthlyPriceHalalas` are nullable and NULL means *unknown*, not unlimited and not free: what a plan costs and how many seats it carries are product facts, and neither the migration nor this file invents them. `scripts/seed.ts` inserts the two codes the seed's own organizations already use. `code` is what `organizations.plan` stores, unique among rows that are not soft-deleted. Reads are open to every internal scope, because the subscription screen has to name the plan its org is on; writes are platform-only, and the customer-portal and supplier scopes read nothing.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `code` | varchar(40) | NOT NULL | — | — | — |
+| `name` | varchar(120) | NOT NULL | — | — | — |
+| `name_ar` | varchar(120) | nullable | — | — | — |
+| `description` | text | nullable | — | — | — |
+| `description_ar` | text | nullable | — | — | — |
+| `max_users` | integer | nullable | — | — | — |
+| `max_branches` | integer | nullable | — | — | — |
+| `monthly_price_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `sort_order` | integer | NOT NULL | — | 0 | — |
+| `is_active` | boolean | NOT NULL | — | true | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
 
 ## `support_tickets`
 

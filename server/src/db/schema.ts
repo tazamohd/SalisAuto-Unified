@@ -21,6 +21,7 @@
  */
 import { relations, sql } from 'drizzle-orm'
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   date,
@@ -72,6 +73,17 @@ export const organizations = pgTable('organizations', {
   statusChangedAt: timestamp('status_changed_at', { withTimezone: true }),
   statusChangedBy: varchar('status_changed_by', { length: ULID_LENGTH }),
   /* ── end pack Q ── */
+  /** The catalogue row `plan` names, where one exists (0088).
+   *
+   *  `plan` is the label and stays authoritative; this is the link. It is
+   *  nullable because 0088 backfills it only where the codes already match —
+   *  nothing in the server writes `plan`, so an organization carrying a label
+   *  the catalogue does not list has no code path that could repair it before
+   *  a constraint landed. See `saasPlans`. */
+  saasPlanId: varchar('saas_plan_id', { length: ULID_LENGTH }).references(
+    (): AnyPgColumn => saasPlans.id,
+    { onDelete: 'restrict' },
+  ),
 })
 
 /** The universal columns, spread into every tenant-owned table. */
@@ -2835,6 +2847,38 @@ export const subscriptionRequests = pgTable('subscription_requests', {
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
   effectiveAt: timestamp('effective_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+/** The plan catalogue (0088) — a platform product, so no tenant columns.
+ *
+ *  Ships empty. `maxUsers`, `maxBranches` and `monthlyPriceHalalas` are
+ *  nullable and NULL means *unknown*, not unlimited and not free: what a plan
+ *  costs and how many seats it carries are product facts, and neither the
+ *  migration nor this file invents them. `scripts/seed.ts` inserts the two
+ *  codes the seed's own organizations already use.
+ *
+ *  `code` is what `organizations.plan` stores, unique among rows that are not
+ *  soft-deleted. Reads are open to every internal scope, because the
+ *  subscription screen has to name the plan its org is on; writes are
+ *  platform-only, and the customer-portal and supplier scopes read nothing. */
+export const saasPlans = pgTable('saas_plans', {
+  id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+  code: varchar('code', { length: 40 }).notNull(),
+  name: varchar('name', { length: 120 }).notNull(),
+  nameAr: varchar('name_ar', { length: 120 }),
+  description: text('description'),
+  descriptionAr: text('description_ar'),
+  /** Seats included. NULL = not stated; 0088's CHECK refuses a zero. */
+  maxUsers: integer('max_users'),
+  maxBranches: integer('max_branches'),
+  /** Minor units, like every other money column here. NULL = unpriced. */
+  monthlyPriceHalalas: money('monthly_price_halalas'),
+  sortOrder: integer('sort_order').notNull().default(0),
+  isActive: boolean('is_active').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  version: integer('version').notNull().default(1),
 })
 
 export const supportTickets = pgTable('support_tickets', {

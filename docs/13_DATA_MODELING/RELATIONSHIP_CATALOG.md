@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 513 relationships in the model, **197 are backed by a database foreign key** and **316 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 514 relationships in the model, **197 are backed by a database foreign key** and **317 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -20,6 +20,7 @@ Referential integrity for those rests on application code and on row-level secur
 
 | ID | From | Column | To | Cardinality | Optionality | Enforcement | Indexed |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| REL-ORGANIZATIONS-SAAS-PLAN-ID | `organizations` | `saas_plan_id` | `saas_plans` | many-to-one | optional | **INFERRED** | no |
 | REL-BRANCHES-ORG-ID | `branches` | `org_id` | `organizations` | one-to-many | mandatory | DECLARED (FK) | yes |
 | REL-BRANCHES-BRANCH-ID | `branches` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-USERS-ORG-ID | `users` | `org_id` | `organizations` | one-to-many | mandatory | DECLARED (FK) | yes |

@@ -617,6 +617,13 @@
       "when": 1795528800001,
       "tag": "0087_user_access_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1795528800002,
+      "tag": "0088_saas_plans",
+      "breakpoints": true
     }
   ]
 }

@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-16
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -31,6 +31,7 @@ erDiagram
     text status_reason
     timestamptz status_changed_at
     varchar status_changed_by
+    varchar saas_plan_id FK
   }
   branches {
     varchar id PK
