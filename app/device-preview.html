@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>SALIS AUTO — Device Preview (dev only)</title>
+<!-- Dev-only. Vite serves this file from the dev server; `vite build` only
+     bundles index.html, so it never ships. The production CSP sets
+     frame-ancestors 'none' on purpose, so this will not work against a
+     deployed build — run `npm run dev` and open /device-preview.html. -->
+<style>
+  :root { --bg:#0b1f3b; --panel:#12294b; --ink:#e8eefb; --muted:#9db0cf; --accent:#0a5ed7; --line:#24406b; }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--ink); font:14px/1.4 system-ui, sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; padding:10px 16px; background:var(--panel); border-block-end:1px solid var(--line); }
+  label { display:flex; align-items:center; gap:6px; color:var(--muted); }
+  select, input, button { font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:6px 10px; min-height:36px; }
+  input { min-width:220px; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  main { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:24px; overflow:auto; }
+  .stage { transform-origin:center top; }
+  .device { position:relative; background:#000; border-radius:var(--radius); padding:var(--bezel); box-shadow:0 20px 60px rgba(0,0,0,.5), 0 0 0 2px var(--line); }
+  .screen { position:relative; overflow:hidden; border-radius:calc(var(--radius) - var(--bezel)); background:#fff; width:var(--w); height:var(--h); }
+  .notch { position:absolute; inset-block-start:8px; inset-inline-start:50%; width:96px; height:26px; margin-inline-start:-48px; background:#000; border-radius:14px; z-index:2; pointer-events:none; }
+  .notch[hidden] { display:none; }
+  iframe { width:100%; height:100%; border:0; display:block; }
+  .meta { color:var(--muted); margin-inline-start:auto; }
+</style>
+</head>
+<body>
+<header>
+  <label>Device
+    <select id="device"></select>
+  </label>
+  <button id="rotate" type="button">Rotate</button>
+  <label>Zoom
+    <select id="zoom">
+      <option value="fit">Fit</option>
+      <option value="1">100%</option>
+      <option value="0.75">75%</option>
+      <option value="0.5">50%</option>
+    </select>
+  </label>
+  <label>Screen
+    <select id="screen"></select>
+  </label>
+  <label>Path
+    <input id="path" type="text" spellcheck="false" />
+  </label>
+  <button id="reload" type="button">Reload</button>
+  <span class="meta" id="meta"></span>
+</header>
+<main id="area">
+  <div class="stage" id="stage">
+    <div class="device" id="device-body">
+      <div class="notch" id="notch"></div>
+      <div class="screen" id="screen-box">
+        <iframe id="frame" title="App preview"></iframe>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  // Viewport sizes in CSS px. `notch` draws a camera cut-out.
+  const DEVICES = [
+    { id:'iphone-se',  name:'iPhone SE (375×667)',        w:375, h:667, radius:36, bezel:14, notch:false },
+    { id:'iphone-15',  name:'iPhone 15 (393×852)',        w:393, h:852, radius:56, bezel:12, notch:true  },
+    { id:'iphone-15pm',name:'iPhone 15 Pro Max (430×932)',w:430, h:932, radius:58, bezel:12, notch:true  },
+    { id:'pixel-8',    name:'Pixel 8 (412×915)',          w:412, h:915, radius:44, bezel:12, notch:true  },
+    { id:'galaxy-s',   name:'Galaxy S (360×800)',         w:360, h:800, radius:40, bezel:12, notch:false },
+    { id:'ipad-mini',  name:'iPad mini (768×1024)',       w:768, h:1024,radius:32, bezel:18, notch:false },
+  ];
+  const SCREENS = [
+    ['Home','/customer-app/home'], ['Garage','/customer-app/garage'],
+    ['Bookings','/customer-app/appointments'], ['Tracking','/customer-app/service-tracking'],
+    ['Wallet','/customer-app/wallet'], ['Orders','/customer-app/orders'],
+    ['Marketplace','/customer-app/marketplace'], ['Notifications','/customer-app/notifications'],
+    ['Insurance','/customer-app/insurance'], ['Loans','/customer-app/loans'],
+    ['Profile','/customer-app/profile'], ['Login','/login'], ['Operational dashboard','/dashboard'],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k, d) { try { return localStorage.getItem('device-preview.' + k) ?? d } catch { return d } },
+    set(k, v) { try { localStorage.setItem('device-preview.' + k, v) } catch {} },
+  };
+  const state = {
+    device: store.get('device', 'iphone-15'),
+    landscape: store.get('landscape', '0') === '1',
+    zoom: store.get('zoom', 'fit'),
+    path: new URLSearchParams(location.search).get('path') || store.get('path', '/customer-app/home'),
+  };
+  if (!DEVICES.some((d) => d.id === state.device)) state.device = 'iphone-15';
+  // The framed path must stay on this origin and start with a single "/".
+  if (!/^\/(?!\/)/.test(state.path)) state.path = '/customer-app/home';
+
+  $('device').innerHTML = DEVICES.map((d) => `<option value="${d.id}">${d.name}</option>`).join('');
+  $('screen').innerHTML = '<option value="">Custom</option>' + SCREENS.map(([n, p]) => `<option value="${p}">${n}</option>`).join('');
+  $('device').value = state.device;
+  $('zoom').value = state.zoom;
+
+  function apply(reloadFrame) {
+    const d = DEVICES.find((x) => x.id === state.device);
+    const [w, h] = state.landscape ? [d.h, d.w] : [d.w, d.h];
+    const body = $('device-body');
+    body.style.setProperty('--radius', d.radius + 'px');
+    body.style.setProperty('--bezel', d.bezel + 'px');
+    $('screen-box').style.setProperty('--w', w + 'px');
+    $('screen-box').style.setProperty('--h', h + 'px');
+    $('notch').hidden = !d.notch || state.landscape;
+    const totalW = w + d.bezel * 2, totalH = h + d.bezel * 2;
+    // main has 24px padding on each side; measure it so a wrapped toolbar is accounted for.
+    const area = $('area');
+    const avail = { w: area.clientWidth - 48, h: area.clientHeight - 48 };
+    const scale = state.zoom === 'fit'
+      ? Math.max(0.2, Math.min(1, avail.w / totalW, avail.h / totalH))
+      : Number(state.zoom);
+    const stage = $('stage');
+    stage.style.transform = `scale(${scale})`;
+    stage.style.width = totalW + 'px';
+    stage.style.height = totalH + 'px';
+    stage.style.marginBlockEnd = (totalH * (scale - 1)) + 'px';
+    stage.style.marginInline = ((totalW * (scale - 1)) / 2) + 'px';
+    $('meta').textContent = `${w}×${h} @ ${Math.round(scale * 100)}%`;
+    $('path').value = state.path;
+    const pn = state.path.split(/[?#]/)[0];
+    $('screen').value = SCREENS.some(([, p]) => p === pn) ? pn : '';
+    if (reloadFrame) $('frame').src = state.path; else applyInsets();
+  }
+
+  function go(path) {
+    if (!/^\/(?!\/)/.test(path)) return;
+    state.path = path; store.set('path', path); apply(true);
+  }
+
+  $('device').addEventListener('change', (e) => { state.device = e.target.value; store.set('device', state.device); apply(false); });
+  $('rotate').addEventListener('click', () => { state.landscape = !state.landscape; store.set('landscape', state.landscape ? '1' : '0'); apply(false); });
+  $('zoom').addEventListener('change', (e) => { state.zoom = e.target.value; store.set('zoom', state.zoom); apply(false); });
+  $('screen').addEventListener('change', (e) => { if (e.target.value) go(e.target.value); });
+  $('path').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(e.target.value.trim()); });
+  $('reload').addEventListener('click', () => $('frame').contentWindow.location.reload());
+  window.addEventListener('resize', () => apply(false));
+  // Desktop browsers report env(safe-area-inset-*) as 0, so the app would draw
+  // under the fake notch. Write the insets a real device would report into the
+  // framed document (same origin; the app reads --safe-* from :root).
+  function applyInsets() {
+    const d = DEVICES.find((x) => x.id === state.device);
+    const top = d.notch && !state.landscape ? 47 : 0;
+    const bottom = d.notch && !state.landscape ? 34 : 0;
+    try {
+      const root = $('frame').contentDocument.documentElement.style;
+      root.setProperty('--safe-top', top + 'px');
+      root.setProperty('--safe-bottom', bottom + 'px');
+    } catch {}
+  }
+  function syncPath() {
+    try {
+      const l = $('frame').contentWindow.location;
+      const p = l.pathname + l.search + l.hash;
+      if (p === state.path) return;
+      state.path = p; store.set('path', p); $('path').value = p;
+      $('screen').value = SCREENS.some(([, s]) => s === l.pathname) ? l.pathname : '';
+    } catch {}
+  }
+  // Router links call history.pushState/replaceState, which never fires `load`,
+  // so wrap both (and listen for popstate) each time the frame loads a document.
+  $('frame').addEventListener('load', () => {
+    try {
+      const w = $('frame').contentWindow;
+      for (const m of ['pushState', 'replaceState']) {
+        const orig = w.history[m];
+        w.history[m] = function (...a) { const r = orig.apply(this, a); syncPath(); return r; };
+      }
+      w.addEventListener('popstate', syncPath);
+    } catch {}
+    applyInsets(); syncPath();
+  });
+  apply(true);
+</script>
+</body>
+</html>
