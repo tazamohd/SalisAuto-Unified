@@ -7,7 +7,7 @@ cited as production certification.
 
 ## Baseline (Sprint 0)
 
-- **Commit:** `b5129f3930cbe344cbe9f115ceea4353b365aaa3`
+- **Commit:** `22fdb00eb339c290bd86806af2b6f9afd6d69b45`
   (`feat: NS3-NS6 collection smoke tests and fix invalid registry RBAC modules`)
 - **Date captured:** 2026-10-02
 - **Toolchain:** node v26.2.0, npm 12.0.2
