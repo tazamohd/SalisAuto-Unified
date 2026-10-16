@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-15
+**Status:** GENERATED · **Sources as of:** 2026-10-16
 
-527 spec files containing 5625 test cases.
+529 spec files containing 5674 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,11 +22,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 415 | 4107 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 417 | 4153 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 22 | 317 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
-| SECURITY | 16 | 309 | Permission grants, tenant isolation, segregation of duties, session handling |
+| SECURITY | 16 | 312 | Permission grants, tenant isolation, segregation of duties, session handling |
 | CONTRACT | 10 | 256 | The shared rule functions both sides depend on |
 | ACCESSIBILITY | 2 | 9 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 2 | 15 | That the seeded data matches what the design bundle carried |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 215 | 2933 |
-| app | 261 | 2291 |
+| server | 216 | 2969 |
+| app | 262 | 2304 |
 | browser | 51 | 401 |
 
 ## Suites
@@ -112,6 +112,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/ai-platform-fixture.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/compliance-tax-screens.test.tsx` | UNIT_OR_API | 26 | accountant, owner, superadmin, manager, test, technician, frontdesk, parts, advisor, qc, hr, customer, supplier |
 | `app/tests/component/a11y-regions.test.tsx` | ACCESSIBILITY | 7 | — |
+| `app/tests/component/access-policy-panel.test.tsx` | UNIT_OR_API | 10 | advisor, owner, technician |
 | `app/tests/component/Accordion.test.tsx` | UNIT_OR_API | 11 | — |
 | `app/tests/component/accounts-payable.test.tsx` | UNIT_OR_API | 9 | accountant |
 | `app/tests/component/action-gating-rbac.test.tsx` | SECURITY | 9 | accountant, manager, owner, superadmin, technician |
@@ -341,7 +342,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/money.test.ts` | FINANCIAL_INTEGRITY | 19 | — |
 | `app/tests/unit/notification-events.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/page-size-parity.test.ts` | UNIT_OR_API | 3 | — |
-| `app/tests/unit/rbac.test.ts` | SECURITY | 81 | owner, superadmin, customer, technician, hr, callcenter, advisor, supplier, qc, frontdesk, parts, manager, accountant, test, procurement |
+| `app/tests/unit/rbac.test.ts` | SECURITY | 84 | owner, superadmin, customer, technician, hr, callcenter, advisor, supplier, qc, frontdesk, parts, manager, accountant, test, procurement |
 | `app/tests/unit/repository-fixture.test.ts` | UNIT_OR_API | 27 | — |
 | `app/tests/unit/route-shells-parser.test.ts` | UNIT_OR_API | 10 | — |
 | `app/tests/unit/route-shells.test.ts` | UNIT_OR_API | 5 | — |
@@ -552,6 +553,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/training-lms.test.ts` | UNIT_OR_API | 21 | hr, technician, customer |
 | `server/tests/transitions.test.ts` | UNIT_OR_API | 29 | supplier |
 | `server/tests/uat-tenant.test.ts` | UNIT_OR_API | 17 | parts, qc, owner, technician, customer, test |
+| `server/tests/user-access.test.ts` | UNIT_OR_API | 36 | technician, advisor, owner, accountant, superadmin, customer |
 | `server/tests/vat-return.test.ts` | UNIT_OR_API | 9 | accountant, owner |
 | `server/tests/vehicle-health.test.ts` | UNIT_OR_API | 9 | owner, manager, parts, hr, advisor |
 | `server/tests/vehicle-identity.test.ts` | UNIT_OR_API | 13 | advisor, customer, manager, owner |

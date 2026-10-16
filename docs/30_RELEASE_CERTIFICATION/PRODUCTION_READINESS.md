@@ -9,7 +9,7 @@
 
 # Production readiness
 
-**Sources as of:** 2026-10-08 · **13 of 15 criteria met**
+**Sources as of:** 2026-10-16 · **13 of 15 criteria met**
 
 Each criterion names the evidence that decided it. No criterion is marked met on judgement alone.
 
@@ -19,14 +19,14 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 | PR-02 | Every screen has an end-to-end assertion on its content | yes | contentAsserted: 435 of 435 |
 | PR-03 | Golden paths pass | yes | 23 passing, 0 failing, 0 unwritten |
 | PR-04 | Screens are wired to the live API rather than design fixtures | yes | 306 of 435 wired; 0 no backend, 0 mock-only |
-| PR-05 | Tenant isolation covers every tenant-scoped table | yes | 211 tables with RLS, all FORCEd; 0 uncovered |
+| PR-05 | Tenant isolation covers every tenant-scoped table | yes | 213 tables with RLS, all FORCEd; 0 uncovered |
 | PR-06 | The permission matrix is enforced server-side and the two copies are asserted identical | yes | server/tests/rbac-parity.test.ts |
 | PR-07 | Segregation of duties is enforced, not advisory | yes | server/tests/authz-sod.test.ts |
 | PR-08 | The audit log is append-only at the database level | yes | server/drizzle/0011_audit_log_statement_immutability.sql |
 | PR-09 | RTL hazards are at zero | yes | rtlHazards: 0 |
 | PR-10 | Arabic is verified on every screen | yes | arabicVerified: 435 of 435 |
 | PR-11 | Tablet layouts are verified | yes | tabletVerified: 435 of 435 |
-| PR-12 | Every endpoint has a test matched to it | **no** | 41 of 1020 unmatched by normalised path and method |
+| PR-12 | Every endpoint has a test matched to it | **no** | 41 of 1025 unmatched by normalised path and method |
 | PR-13 | No open release blocker | yes | project-control/BLOCKERS.json |
 | PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 47 of 73 declared |
 | PR-15 | A requirements baseline exists that traces to stated business need | yes | project-control/REQUIREMENTS_BASELINE.json — PRD SA-REQ-PRD-001 Approved, SRS SA-REQ-SRS-001 Approved; 13 requirement units traced to capabilities, roles and tests; dispositions implemented; owner countersignature PENDING (RC scope acceptance still requires the owner decision) |

@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-10-15
+**Sources as of:** 2026-10-16
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -20,16 +20,16 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents generated from source | 143 |
 | Documents authored by hand | 463 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 186 of 186 |
-| Relationships documented | 508 (195 FK-backed, 313 convention only) |
-| Endpoints documented | 1020 of 1020 |
-| Endpoints with a linked test | 979 of 1020 |
+| Entities documented | 188 of 188 |
+| Relationships documented | 513 (197 FK-backed, 316 convention only) |
+| Endpoints documented | 1025 of 1025 |
+| Endpoints with a linked test | 984 of 1025 |
 | Business rules documented | 56, each naming its enforcing function |
 | Lifecycles with a declared transition table | 47 of 73 |
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 306 of 435 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 435 |
-| Test suites catalogued | 527 containing 5625 cases |
+| Test suites catalogued | 529 containing 5674 cases |
 | Capabilities with no linked test suite | 3 |
 | Canonical registers at least 3 days behind the newest | 8 of 9 |
 | Direct contradictions between registers | 2 |
@@ -46,16 +46,18 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-313 of 508 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+316 of 513 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 47 of 73 lifecycles declare their legal transitions
 
 `appointment.APPOINTMENT_STATUS_TRANSITIONS`, `budget.BUDGET_TRANSITIONS`, `call-log.CALL_LOG_STATUS_TRANSITIONS`, `compliance.COMPLIANCE_OBLIGATION_TRANSITIONS`, `compliance.NONCONFORMITY_TRANSITIONS`, `compliance.WASTE_DISPOSAL_TRANSITIONS`, `compliance.SAFETY_INCIDENT_TRANSITIONS`, `compliance.CALIBRATION_EQUIPMENT_TRANSITIONS`, `compliance.CONTRACT_TRANSITIONS`, `creditNote.CREDIT_NOTE_STATUS_TRANSITIONS`, `crm.CRM_TASK_STATUS_TRANSITIONS`, `debitNote.DEBIT_NOTE_STATUS_TRANSITIONS`, `declined-job.DECLINED_JOB_STATUS_TRANSITIONS`, `estimate.ESTIMATE_STATUS_TRANSITIONS`, `fleet.FLEET_CONTRACT_STATUS_TRANSITIONS`, `hr.EMPLOYMENT_STATUS_TRANSITIONS`, `hr.PAYROLL_RUN_STATUS_TRANSITIONS`, `hr.TIMESHEET_STATUS_TRANSITIONS`, `hr.LEAVE_STATUS_TRANSITIONS`, `inspection.INSPECTION_MEDIA_STAGE_TRANSITIONS`, `insurance.INSURANCE_POLICY_STATUS_TRANSITIONS`, `insurance.INSURANCE_CLAIM_STATUS_TRANSITIONS`, `invoice.INVOICE_STATUS_TRANSITIONS`, `invoice.INVOICE_ZATCA_TRANSITIONS`, `jobCard.JOB_STATUS_TRANSITIONS`, `jobCard.JOB_STAGE_TRANSITIONS`, `loan.LOAN_CONTRACT_STATUS_TRANSITIONS`, `loan.LOAN_REPAYMENT_STATUS_TRANSITIONS`, `organization.ORGANIZATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`, `procurement.SUPPLIER_STATUS_TRANSITIONS`, `procurement.REQUISITION_STATUS_TRANSITIONS`, `procurement.PURCHASE_ORDER_STATUS_TRANSITIONS`, `reorder.REORDER_RULE_TRANSITIONS`, `staff.PERFORMANCE_REVIEW_STATUS_TRANSITIONS`, `subscription.SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`, `supplierBill.SUPPLIER_BILL_STATUS_TRANSITIONS`, `time-clock.TIME_CLOCK_STATUS_TRANSITIONS`, `towing.TOW_TRANSITIONS`, `training.TRAINING_COURSE_STATUS_TRANSITIONS`, `training.TRAINING_ENROLMENT_STATUS_TRANSITIONS`, `vehicle.VEHICLE_STATUS_TRANSITIONS`, `warehouse.WAREHOUSE_ZONE_STATUS_TRANSITIONS`, `warranty.WARRANTY_STATUS_TRANSITIONS` have transition tables that a guard enforces. The other 26 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
-### 3. 37 authenticated endpoints state no permission guard in the handler
+### 3. 42 authenticated endpoints state no permission guard in the handler
 
 | Method | Path | Declared in |
 | --- | --- | --- |
+| GET | `/api/v1/admin/access-policy` | `server/src/routes/access-policy.ts` |
+| PATCH | `/api/v1/admin/access-policy` | `server/src/routes/access-policy.ts` |
 | GET | `/api/v1/admin/rbac-matrix` | `server/src/routes/rbac-matrix.ts` |
 | POST | `/api/v1/admin/rbac-matrix` | `server/src/routes/rbac-matrix.ts` |
 | GET | `/api/v1/admin/rbac-matrix/:module` | `server/src/routes/rbac-matrix.ts` |
@@ -63,6 +65,9 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | GET | `/api/v1/admin/rbac-matrix/:module/:role` | `server/src/routes/rbac-matrix.ts` |
 | PATCH | `/api/v1/admin/rbac-matrix/:module/:role` | `server/src/routes/rbac-matrix.ts` |
 | POST | `/api/v1/admin/rbac-matrix/bulk` | `server/src/routes/rbac-matrix.ts` |
+| GET | `/api/v1/admin/user-access-grants` | `server/src/routes/access-policy.ts` |
+| PUT | `/api/v1/admin/user-access-grants` | `server/src/routes/access-policy.ts` |
+| DELETE | `/api/v1/admin/user-access-grants/:id` | `server/src/routes/access-policy.ts` |
 | POST | `/api/v1/auth/change-password` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/delete-account` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/me` | `server/src/auth/routes.ts` |
@@ -197,7 +202,7 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 26 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 37 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+3. **Confirm the 42 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 41 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Every product screen that reads data is wired to the API.** The 129 unwired screens read no collection by design.

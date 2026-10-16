@@ -10,11 +10,11 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-10-08 · 67 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-16 · 67 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/accounting/coa` | accounting:v | token | `chartOfAccounts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/coa` | accounting:v | token | `chartOfAccounts` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/coa/:id` | accounting:v | token | `chartOfAccounts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/coa/:id/history` | accounting:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/accounting/coa/export` | accounting:x | token | `chartOfAccounts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

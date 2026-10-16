@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-16
 
 ## The one thing to read first
 
-Of 508 relationships in the model, **195 are backed by a database foreign key** and **313 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 513 relationships in the model, **197 are backed by a database foreign key** and **316 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -517,6 +517,11 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-INSURANCE-CLAIM-SUPPLEMENTS-CLAIM-ID | `insurance_claim_supplements` | `claim_id` | `insurance_claims` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INSURANCE-PROVIDERS-ORG-ID | `insurance_providers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INSURANCE-PROVIDERS-BRANCH-ID | `insurance_providers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ORG-ACCESS-POLICY-ORG-ID | `org_access_policy` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ORG-ACCESS-POLICY-BRANCH-ID | `org_access_policy` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-USER-ACCESS-GRANTS-ORG-ID | `user_access_grants` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-USER-ACCESS-GRANTS-BRANCH-ID | `user_access_grants` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-USER-ACCESS-GRANTS-USER-ID | `user_access_grants` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-RBAC-MATRIX-ORG-ID | `rbac_matrix` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-RBAC-MATRIX-BRANCH-ID | `rbac_matrix` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-EMERGING-TECHNOLOGIES-ORG-ID | `emerging_technologies` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |

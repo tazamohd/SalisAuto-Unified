@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-16
 
-Every column of every table, 3323 in total.
+Every column of every table, 3349 in total.
 
 ## `organizations`
 
@@ -5123,6 +5123,55 @@ One review of one employee for one period. `ratings` is `{criterionCode: 1..5}`;
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `insurance_providers_org_code_idx` | yes | orgId, code |
+
+## `org_access_policy`
+
+The tenant's access policy — one row per organization. Two switches, both defaulting to the behaviour that shipped, so an existing deployment changes nothing by migrating. `access_model` decides how much authority `user_access_grants` carries; `branch_confinement` decides whether a role whose scope is `all` is narrowed to its own branch at the database. See `packages/contract/src/entities/user-access.ts` for what each value means — this table stores the choice, it does not define it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `access_model` | varchar(16) | NOT NULL | — | 'role' | — |
+| `branch_confinement` | varchar(16) | NOT NULL | — | 'off' | — |
+| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `org_access_policy_org_idx` | yes | orgId |
+
+## `user_access_grants`
+
+Per-user access grants — the "what may *this person* do" axis. Inert while the org's `access_model` is `role`: the rows are stored and editable, and the resolver ignores them. That is deliberate, so a tenant can prepare a full set of assignments and switch models once, rather than switching first and locking people out while the grants are typed in. An empty `actions` is a value, not an absence: under `role_user` it revokes a module the role grants. A missing row means nothing was said.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `module` | varchar(32) | NOT NULL | — | — | — |
+| `actions` | varchar(6) | NOT NULL | — | '' | — |
+| `reason` | text | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `user_access_grants_org_user_module_idx` | yes | orgId, userId, module |
+| `user_access_grants_user_idx` | no | orgId, userId |
 
 ## `rbac_matrix`
 

@@ -10,7 +10,7 @@
 
 # API — invoices
 
-**Status:** GENERATED · **Sources as of:** 2026-10-08 · 31 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-16 · 31 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
 | GET | `/api/v1/invoice-lines/:id` | invoices:v | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/invoices` | invoices:v | token | `invoices` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/invoices` | invoices:v | token | `invoices` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/invoices` | invoices:c | token | — | yes | 29 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id` | invoices:v | token | `invoices` | — | 16 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 7 | `server/src/routes/invoices.ts` |

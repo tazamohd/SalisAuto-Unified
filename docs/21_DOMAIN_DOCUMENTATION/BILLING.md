@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-10-16
 
 ## Purpose and scope
 
@@ -85,7 +85,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:v | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:v | generated | — | 12 |
+| GET | `/api/v1/invoices` | invoices:v | generated | — | 13 |
 | POST | `/api/v1/invoices` | invoices:c | explicit | yes | 29 |
 | GET | `/api/v1/invoices/:id` | invoices:v | generated | — | 16 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 7 |

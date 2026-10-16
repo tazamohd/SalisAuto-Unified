@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-16
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 151 screens, 181 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 151 screens, 186 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -71,6 +71,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/admin/access-policy` | — | explicit | — | 1 |
+| PATCH | `/api/v1/admin/access-policy` | — | explicit | — | 1 |
 | GET | `/api/v1/admin/departments` | departments:v | generated | — | 2 |
 | POST | `/api/v1/admin/departments` | departments:c | generated | — | 4 |
 | DELETE | `/api/v1/admin/departments/:id` | departments:d | generated | — | 3 |
@@ -90,6 +92,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/admin/rbac-matrix/bulk` | — | explicit | — | **0** |
 | GET | `/api/v1/admin/staff` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/admin/staff` | admin:c | explicit | — | 4 |
+| GET | `/api/v1/admin/user-access-grants` | — | explicit | — | 1 |
+| PUT | `/api/v1/admin/user-access-grants` | — | explicit | — | 1 |
+| DELETE | `/api/v1/admin/user-access-grants/:id` | — | explicit | — | 1 |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
 | GET | `/api/v1/branches` | dashboard:v | generated | — | 4 |
@@ -427,7 +432,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **102 of 151 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **7 of 181 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **7 of 186 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`templateStatus`, `franchiseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
@@ -438,7 +443,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/rbac-matrix.ts`, `server/src/auth/routes.ts` |
+| Endpoints and guards | `server/src/routes/access-policy.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/rbac-matrix.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

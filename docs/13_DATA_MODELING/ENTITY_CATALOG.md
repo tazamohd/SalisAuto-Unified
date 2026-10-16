@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-16
 
-186 tables. 177 are tenant-scoped (carry `org_id`) and 179 have row-level security enabled and forced.
+188 tables. 179 are tenant-scoped (carry `org_id`) and 181 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -205,6 +205,8 @@
 | ENT-INSURANCE-REPAIR-AUTHORIZATIONS | `insurance_repair_authorizations` | 22 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-INSURANCE-CLAIM-SUPPLEMENTS | `insurance_claim_supplements` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSURANCE-PROVIDERS | `insurance_providers` | 25 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ORG-ACCESS-POLICY | `org_access_policy` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-USER-ACCESS-GRANTS | `user_access_grants` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-RBAC-MATRIX | `rbac_matrix` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-EMERGING-TECHNOLOGIES | `emerging_technologies` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-NEXT-GEN-TECHNOLOGIES | `next_gen_technologies` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
