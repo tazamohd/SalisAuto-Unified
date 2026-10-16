@@ -128,9 +128,11 @@ test.describe('Mobile responsiveness', () => {
       )
       expect(overflows).toBe(false)
 
-      // Close the dialog
+      // Close the dialog — Cancel now asks for confirmation first.
       const cancelButton = dialog.getByRole('button', { name: /Cancel/i })
       await cancelButton.click()
+      const confirm = page.getByRole('dialog', { name: /Discard your changes/i })
+      await confirm.getByRole('button', { name: 'Discard' }).click()
       await expect(dialog).toBeHidden({ timeout: 3000 })
     }
 
