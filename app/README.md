@@ -11,6 +11,15 @@ npm run build
 npm run smoke        # needs `npx vite preview --port 4173` running
 ```
 
+### Mobile device preview (dev only)
+
+With `npm run dev` running, open <http://localhost:5173/device-preview.html> to
+see the app inside a phone frame: device presets (iPhone SE/15/15 Pro Max, Pixel 8,
+Galaxy S, iPad mini), rotate, zoom, and a screen picker for the customer-app
+tabs. Add `?path=/customer-app/garage` to deep-link. It is not part of the build,
+and the production CSP (`frame-ancestors 'none'`) intentionally blocks framing, so
+it does not work against deployed builds. For the native shells use `npm run cap:android` / `cap:ios`.
+
 ## How this maps to the design bundle
 
 The design ships 304 `.dc.html` prototypes (191 desktop + 113 mobile). Each one
