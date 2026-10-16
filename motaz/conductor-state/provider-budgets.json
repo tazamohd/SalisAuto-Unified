@@ -1,0 +1,8 @@
+{
+  "Codex": {
+    "usedPercent": 65,
+    "observedAt": "2026-10-17T07:39:11.5159086Z",
+    "fiveHourUsedPercent": 2,
+    "evidence": "Live get_usage_limits receipt heartbeat 2026-10-17T06:04:40Z; weekly reset=1792676406; five-hour reset=1792240740. RecordQuota unavailable: conductor missing."
+  }
+}
