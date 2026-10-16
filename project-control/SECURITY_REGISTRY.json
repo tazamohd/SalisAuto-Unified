@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-08",
+  "generatedAt": "2026-10-16",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -6928,7 +6928,8 @@
       "server/drizzle/0082_quality_control.sql",
       "server/drizzle/0083_workflow_builder.sql",
       "server/drizzle/0084_rbac_matrix_self_deny.sql",
-      "server/drizzle/0085_external_deny_new_tables.sql"
+      "server/drizzle/0085_external_deny_new_tables.sql",
+      "server/drizzle/0086_rls_initplan_new_tables.sql"
     ]
   },
   "authenticationSurface": [
