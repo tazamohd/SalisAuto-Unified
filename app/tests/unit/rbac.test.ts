@@ -615,6 +615,36 @@ describe('field-level redaction', () => {
   })
 })
 
+describe('the access editor cannot lock itself out', () => {
+  /* Found by running the product, not by reading it. Under the `assigned`
+   * access model a tenant that has assigned nobody anything hands every user
+   * an empty effective matrix — and an editor gated on that matrix disappears
+   * for the administrator who just switched the model on, leaving a cURL
+   * request as the only way back.
+   *
+   * `canScreen` therefore reads the *static* table for the screens that
+   * administer access, which is the same rule their server routes use
+   * (`requireStaticPermission`). Hiding is all it does either way: the API
+   * re-checks and refuses anyone the shipped table does not call an
+   * administrator. */
+  const nothingGranted: Record<string, string> = {}
+
+  it('keeps Roles & Permissions reachable on an empty effective matrix', () => {
+    expect(canScreen('RolesPermissions', 'owner', nothingGranted)).toBe(true)
+  })
+
+  it('does not hand that exemption to every other screen', () => {
+    expect(canScreen('Customers', 'owner', nothingGranted)).toBe(false)
+    expect(canScreen('AuditLog', 'owner', nothingGranted)).toBe(false)
+  })
+
+  it('does not widen the editor to a role the static table excludes', () => {
+    // The exemption is about *which table* is read, never about who is in it.
+    expect(canScreen('RolesPermissions', 'technician', nothingGranted)).toBe(false)
+    expect(canScreen('RolesPermissions', 'advisor', undefined)).toBe(false)
+  })
+})
+
 describe('approval ceilings', () => {
   const LIMITS: Record<RoleId, number | null> = {
     owner: null,

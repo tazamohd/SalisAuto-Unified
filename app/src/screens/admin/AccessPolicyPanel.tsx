@@ -9,7 +9,7 @@ import { Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { isLive } from '@/data/repository'
-import { PERMS } from '@/data/rbac'
+import { PERMS, can as staticCan } from '@/data/rbac'
 import {
   actionFailureMessage,
   deleteUserAccessGrant,
@@ -96,12 +96,19 @@ const ACTION_LETTERS: readonly [string, string][] = [
 export function AccessPolicyPanel() {
   const { t } = usePreferences()
   const toast = useToast()
-  const { can } = useSession()
+  const { role } = useSession()
 
-  /* Read before the fetch, not after it. An effect runs before any early
+  /* Static authority, not the effective matrix — the same rule the server's
+   * routes use, and here it is a lockout guard rather than an escalation one:
+   * a tenant that has just switched to `assigned` has assigned nobody
+   * anything, so a panel gated on effective grants would vanish for the
+   * administrator who flipped the switch. The server still re-checks and
+   * refuses anyone the shipped table does not call an administrator.
+   *
+   * Read before the fetch, not after it: an effect runs before any early
    * return can stop it, so a role without `admin:v` would otherwise spend a
    * request on a 403 it was never going to be shown. */
-  const mayRead = can('admin', 'v')
+  const mayRead = staticCan('admin', 'v', role)
 
   const [policy, setPolicy] = useState<AccessPolicy | null>(null)
   const [configured, setConfigured] = useState(false)

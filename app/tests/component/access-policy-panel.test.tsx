@@ -176,6 +176,20 @@ describe('AccessPolicyPanel', () => {
     expect(live.getAccessPolicy).not.toHaveBeenCalled()
   })
 
+  it('still renders when the server reports the strictest model', async () => {
+    /* The screen-level half of this (that `canScreen` keeps the editor
+     * reachable on an empty effective matrix) is pinned in
+     * `tests/unit/rbac.test.ts`; this is the panel half — it reads the
+     * server's policy and renders it, whatever that policy is. */
+    live.getAccessPolicy.mockResolvedValue({
+      policy: { accessModel: 'assigned', branchConfinement: 'all' },
+      configured: true,
+    })
+    renderWithProviders(<AccessPolicyPanel />, { role: 'owner' })
+    expect(await screen.findByText('Access policy')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Assigned only/ })).toHaveAttribute('aria-checked', 'true')
+  })
+
   it('renders nothing for a role the matrix keeps out of admin', () => {
     renderWithProviders(<AccessPolicyPanel />, { role: 'technician' })
     // The panel itself renders nothing; the toast provider's live regions are

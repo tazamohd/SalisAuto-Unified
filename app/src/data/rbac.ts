@@ -167,6 +167,26 @@ export const SIGNED_IN_ONLY: readonly string[] = [
  *  module on every request, and `drizzle/0014`'s `r_self` policies decide which
  *  rows come back. A customer who types `/job-cards` into the address bar is
  *  turned away here, and would have seen only their own row if they weren't. */
+/** Screens gated on the **static** matrix rather than the effective one.
+ *
+ *  These are the surfaces that administer access itself, and their server
+ *  routes are gated the same way (`requireStaticPermission`, see
+ *  `server/src/routes/rbac-matrix.ts` and `routes/access-policy.ts`). The
+ *  server's reason is that an edited grant must not buy the authority to edit
+ *  grants. The client's reason is the mirror image of it, and it is a lockout
+ *  rather than an escalation: a tenant that switches to the `assigned` model
+ *  has, at that instant, assigned nobody anything — so an editor gated on the
+ *  effective matrix disappears for the very administrator who just flipped the
+ *  switch, and the only way back is a cURL request.
+ *
+ *  Found by running it, not by reasoning about it: the API let the owner undo
+ *  the change and the screen would not show them the button.
+ *
+ *  Hiding is still all this does. The server re-checks, statically, and
+ *  refuses anyone whose role the shipped table does not call an
+ *  administrator. */
+export const STATICALLY_GATED_SCREENS: readonly string[] = ['RolesPermissions']
+
 export function canScreen(screen: string, role: string, grants?: Readonly<Record<string, string>>): boolean {
   const module = SCREEN_MODULE[screen]
   if (!module) {
@@ -174,7 +194,8 @@ export function canScreen(screen: string, role: string, grants?: Readonly<Record
     const scope = roleMeta(role).scope
     return scope !== 'self' && scope !== 'external'
   }
-  if (!can(module, 'v', role, grants)) return false
+  const effective = STATICALLY_GATED_SCREENS.includes(screen) ? undefined : grants
+  if (!can(module, 'v', role, effective)) return false
   const only = SCREEN_ROLES[screen]
   if (only && !only.includes(role)) return false
   return roleMeta(role).scope !== 'self' || PORTAL_SURFACE.includes(module)
