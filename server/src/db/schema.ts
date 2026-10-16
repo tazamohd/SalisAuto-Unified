@@ -4874,6 +4874,56 @@ export const insuranceProviders = pgTable(
  *  the same table is invalid in PostgreSQL. Partial on `deleted_at is null`
  *  so a soft-deleted cell does not block re-creating it — the same shape as
  *  `users_org_email_idx` and the other tenant-scoped uniques above. */
+/** The tenant's access policy — one row per organization.
+ *
+ *  Two switches, both defaulting to the behaviour that shipped, so an existing
+ *  deployment changes nothing by migrating. `access_model` decides how much
+ *  authority `user_access_grants` carries; `branch_confinement` decides
+ *  whether a role whose scope is `all` is narrowed to its own branch at the
+ *  database. See `packages/contract/src/entities/user-access.ts` for what each
+ *  value means — this table stores the choice, it does not define it. */
+export const orgAccessPolicy = pgTable(
+  'org_access_policy',
+  {
+    ...tenant,
+    accessModel: varchar('access_model', { length: 16 }).notNull().default('role'),
+    branchConfinement: varchar('branch_confinement', { length: 16 }).notNull().default('off'),
+    updatedBy: varchar('updated_by', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    onePerOrg: uniqueIndex('org_access_policy_org_idx')
+      .on(t.orgId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** Per-user access grants — the "what may *this person* do" axis.
+ *
+ *  Inert while the org's `access_model` is `role`: the rows are stored and
+ *  editable, and the resolver ignores them. That is deliberate, so a tenant can
+ *  prepare a full set of assignments and switch models once, rather than
+ *  switching first and locking people out while the grants are typed in.
+ *
+ *  An empty `actions` is a value, not an absence: under `role_user` it revokes
+ *  a module the role grants. A missing row means nothing was said. */
+export const userAccessGrants = pgTable(
+  'user_access_grants',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    module: varchar('module', { length: 32 }).notNull(),
+    actions: varchar('actions', { length: 6 }).notNull().default(''),
+    reason: text('reason'),
+    updatedBy: varchar('updated_by', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    cellPerUser: uniqueIndex('user_access_grants_org_user_module_idx')
+      .on(t.orgId, t.userId, t.module)
+      .where(sql`${t.deletedAt} is null`),
+    byUser: index('user_access_grants_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
 export const rbacMatrix = pgTable(
   'rbac_matrix',
   {

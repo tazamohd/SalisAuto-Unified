@@ -27,6 +27,32 @@ Conventions:
 - `PATCH /auth/me` — body: `{name}`. The only self-editable field; email is the sign-in identity and isn't changed here. Returns the same `{user, entitlements}` shape `GET /auth/me` does.
 - `POST /auth/change-password` — body: `{currentPassword, newPassword}`. Verifies the current password before hashing the new one, `400` naming `error.field` (`current`/`next`) otherwise. Every session is revoked on success, this account's included — the caller signs itself out.
 
+## Access policy (admin)
+
+Gated on `admin` in the **static** matrix, never the effective one: were these
+read from the effective matrix, a per-user grant of `admin` would buy the
+authority to write per-user grants and the escalation would fund itself in one
+request.
+
+- `GET /admin/access-policy` — `{policy: {accessModel, branchConfinement}, configured}`. `configured:false` means the tenant has never chosen and is running the shipped defaults (`role` / `off`).
+- `PATCH /admin/access-policy` — body `{accessModel?, branchConfinement?}`. Audited; invalidates the org's policy cache and every user's grant cache, because a model change rewrites what each stored grant means.
+- `GET /admin/user-access-grants?userId=` — the org's grants, or one user's, with the target's name and role joined in.
+- `PUT /admin/user-access-grants` — body `{userId, module, actions, reason?}`. Upsert on `(user, module)`; revives a soft-deleted row rather than racing the partial unique index. `201` when created, `200` when updated.
+- `DELETE /admin/user-access-grants/:id` — soft delete, audited, `204`.
+
+**Access models** (`accessModel`): `role` is the shipped behaviour — grants are
+stored and ignored. `role_user` makes the role a baseline a grant edits in
+either direction, where an empty `actions` is a revocation rather than silence.
+`assigned` makes the grants the entitlement in full: a module nobody assigned is
+denied however generous the role is.
+
+**Branch confinement** (`branchConfinement`): `off` is the shipped behaviour
+(S4-3). `staff` narrows every org-wide role except `owner` and `superadmin` to
+its own branch at the database; `all` narrows the owner too. `superadmin` is
+never confined — it is the cross-tenant console. A user carrying no branch is
+never confined either, because narrowing them would hand `r_branch` a null to
+match and deny every row.
+
 ## Public (unauthenticated)
 - `POST /public/garage-applications` — a business applies to join the platform.
 - `POST /public/supplier-applications` — a supplier applies.

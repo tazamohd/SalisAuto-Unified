@@ -88,4 +88,5 @@ export * from './ai'
 
 /* ── RBAC matrix (admin) ── */
 export * from './rbac-matrix'
+export * from './user-access'
 /* ── end RBAC matrix ── */

@@ -92,6 +92,12 @@ import { anthropicModelClient, type ModelClient } from './ai/model-client'
 import type { AutomationEvent } from '@salis/contract'
 import { bearerToken, createVerifier } from './security/principal'
 import { loadPermissionMatrix } from './security/permission-matrix'
+import {
+  applyUserGrants,
+  confineScope,
+  loadAccessPolicy,
+  loadUserGrants,
+} from './security/user-access'
 import type { Principal } from './db/tenant'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
@@ -154,6 +160,7 @@ import { registerWorkshopToolRoutes } from './routes/workshop-tools'
 /* ── BLK-013 pack R: call center ── */
 import { registerCallCenterRoutes } from './routes/call-center'
 import { registerRbacMatrixRoutes } from './routes/rbac-matrix'
+import { registerAccessPolicyRoutes } from './routes/access-policy'
 /* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
@@ -468,18 +475,40 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const zatca = new ZatcaService(integrationConfig, deps.db, app.log, deps.fatooraClient)
   app.addHook('onClose', async () => zatca.close())
 
-  /** Resolves this tenant's effective permission matrix onto the principal.
+  /** Resolves this tenant's access decisions onto the principal — all of them.
    *
-   *  One cached, RLS-scoped read per org (see
-   *  `security/permission-matrix.ts`), done here so that every
-   *  `requirePermission(principal, …)` in the codebase enforces the tenant's
-   *  edited matrix without any route knowing this feature exists. If the read
-   *  fails the loader returns static `PERMS`, so authorization degrades to the
-   *  shipped table rather than to deny-all or allow-all. */
-  const withPermissionMatrix = async (principal: Principal): Promise<Principal> => ({
-    ...principal,
-    permissionMatrix: await loadPermissionMatrix(deps.db, principal),
-  })
+   *  Three questions, settled here so that no route has to know any of these
+   *  features exist: the tenant's edited permission matrix
+   *  (`security/permission-matrix.ts`), how much authority this user's own
+   *  grants carry, and whether their role is confined to its branch
+   *  (`security/user-access.ts`). Each is a cached, RLS-scoped read per org.
+   *
+   *  Every one of them degrades to the shipped behaviour on a failed read —
+   *  static `PERMS`, no grants, no confinement — rather than to deny-all or
+   *  allow-all, so a database blip narrows nobody's product and widens nobody's
+   *  authority. The one exception is stated where it lives: under the
+   *  `assigned` model, no grants means no access, which is the honest
+   *  consequence of a model where silence is denial. */
+  const withAccessContext = async (principal: Principal): Promise<Principal> => {
+    const matrix = await loadPermissionMatrix(deps.db, principal)
+    /* The tenant's access policy decides two things that have to be settled
+     * before any handler runs: how much authority this user's own grants carry,
+     * and whether their role is confined to its branch. Both are resolved here,
+     * once, for the same reason the matrix is — so that every
+     * `requirePermission` and every RLS transaction downstream is already
+     * operating on the answer, and no route has to know the feature exists. */
+    const policy = await loadAccessPolicy(deps.db, principal)
+    const grants =
+      policy.accessModel === 'role' ? {} : await loadUserGrants(deps.db, principal)
+    return {
+      ...principal,
+      /* Narrowed before the matrix is applied: `withTenant` sets `app.scope`
+       * from this field, so this is the value row-level security will enforce
+       * with for the rest of the request. */
+      scope: confineScope(principal.scope, principal.role, policy.branchConfinement, principal.branchId),
+      permissionMatrix: applyUserGrants(matrix, principal.role, grants, policy.accessModel),
+    }
+  }
 
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
@@ -492,12 +521,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
        * simply no principal — never a failure of a public route. */
       if (request.headers.authorization) {
         request.principal = await verifier.verify(bearerToken(request.headers.authorization)).catch(() => undefined)
-        if (request.principal) request.principal = await withPermissionMatrix(request.principal)
+        if (request.principal) request.principal = await withAccessContext(request.principal)
       }
       return
     }
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
-    request.principal = await withPermissionMatrix(request.principal)
+    request.principal = await withAccessContext(request.principal)
   })
 
   const aiConfig = deps.aiConfig ?? loadAiConfig()
@@ -858,6 +887,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── end pack U ── */
       /* ── RBAC matrix (admin) ── */
       registerRbacMatrixRoutes(api, { db: deps.db })
+      registerAccessPolicyRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
     },
