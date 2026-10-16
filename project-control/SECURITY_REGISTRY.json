@@ -133,6 +133,7 @@
       "obd_dtc_readings",
       "oem_tools",
       "opportunities",
+      "org_access_policy",
       "org_decisions",
       "org_identity_providers",
       "org_settings",
@@ -203,6 +204,7 @@
       "tyre_measurements",
       "tyre_sets",
       "tyres",
+      "user_access_grants",
       "user_identities",
       "user_mfa",
       "user_sessions",
@@ -346,6 +348,7 @@
       "obd_dtc_readings",
       "oem_tools",
       "opportunities",
+      "org_access_policy",
       "org_decisions",
       "org_identity_providers",
       "org_settings",
@@ -416,6 +419,7 @@
       "tyre_measurements",
       "tyre_sets",
       "tyres",
+      "user_access_grants",
       "user_identities",
       "user_mfa",
       "user_sessions",
@@ -5600,6 +5604,78 @@
         "predicate": "app_scope() <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0085_external_deny_new_tables.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "org_access_policy",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0087_user_access_policy.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "org_access_policy",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0087_user_access_policy.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "org_access_policy",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "true",
+        "purpose": null,
+        "file": "server/drizzle/0087_user_access_policy.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "org_access_policy",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "true",
+        "purpose": null,
+        "file": "server/drizzle/0087_user_access_policy.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "user_access_grants",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0087_user_access_policy.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "user_access_grants",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0087_user_access_policy.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "user_access_grants",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "true",
+        "purpose": null,
+        "file": "server/drizzle/0087_user_access_policy.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "user_access_grants",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "true",
+        "purpose": null,
+        "file": "server/drizzle/0087_user_access_policy.sql"
       }
     ],
     "triggers": [
@@ -6836,9 +6912,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 177,
-      "rlsEnabled": 211,
-      "forced": 211,
+      "tenantScopedTables": 179,
+      "rlsEnabled": 213,
+      "forced": 213,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -6929,7 +7005,8 @@
       "server/drizzle/0083_workflow_builder.sql",
       "server/drizzle/0084_rbac_matrix_self_deny.sql",
       "server/drizzle/0085_external_deny_new_tables.sql",
-      "server/drizzle/0086_rls_initplan_new_tables.sql"
+      "server/drizzle/0086_rls_initplan_new_tables.sql",
+      "server/drizzle/0087_user_access_policy.sql"
     ]
   },
   "authenticationSurface": [

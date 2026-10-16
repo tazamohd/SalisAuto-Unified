@@ -369,6 +369,33 @@ describe('the admin surface', () => {
     expect((await get('/customers', headers)).statusCode).toBe(200)
   })
 
+  it('lists the org’s grants, with the target’s name and role joined in', async () => {
+    const admin = await auth('owner')
+    await send('PUT', '/admin/user-access-grants', admin, {
+      userId: TARGET_USER,
+      module: 'customers',
+      actions: 'v',
+      reason: 'temporary cover',
+    })
+
+    const all = await get('/admin/user-access-grants', admin)
+    expect(all.statusCode, all.body).toBe(200)
+    const rows = all.json().grants as Record<string, unknown>[]
+    const row = rows.find((r) => r.module === 'customers')
+    expect(row).toBeDefined()
+    /* Denormalised on purpose: showing "who has overrides" should not need a
+     * join the client has to assemble. */
+    expect(row?.userId).toBe(TARGET_USER)
+    expect(row?.userName).toBeTruthy()
+    expect(row?.userRole).toBe('technician')
+    expect(row?.reason).toBe('temporary cover')
+
+    const mine = await get(`/admin/user-access-grants?userId=${TARGET_USER}`, admin)
+    expect(mine.json().grants).toHaveLength(rows.length)
+    const nobody = await get('/admin/user-access-grants?userId=01JNOSUCHUSER000000000000', admin)
+    expect(nobody.json().grants).toEqual([])
+  })
+
   it('refuses a grant for a user who is not in this organization', async () => {
     const admin = await auth('owner')
     const response = await send('PUT', '/admin/user-access-grants', admin, {

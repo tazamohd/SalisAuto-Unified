@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-15",
+  "generatedAt": "2026-10-16",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 527,
-    "cases": 5625,
+    "suites": 529,
+    "cases": 5674,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
-      "SECURITY": 309,
-      "UNIT_OR_API": 4107,
+      "SECURITY": 312,
+      "UNIT_OR_API": 4153,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -3208,6 +3208,34 @@
       "caseCount": 7,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCESS-POLICY-PANEL-TEST-TSX",
+      "file": "app/tests/component/access-policy-panel.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AccessPolicyPanel"
+      ],
+      "cases": [
+        "shows the policy the server reports, not the shipped defaults",
+        "says when a tenant has never chosen",
+        "changing the model calls the API with just that field",
+        "reports a refusal in the server’s own words",
+        "lists a grant and withdraws it",
+        "saves a grant with the letters that were picked",
+        "refuses to save without a person, and does not call the API",
+        "on a build with no API, says so instead of offering switches",
+        "still renders when the server reports the strictest model",
+        "renders nothing for a role the matrix keeps out of admin"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "advisor",
+        "owner",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ACCORDION-TEST-TSX",
@@ -9867,6 +9895,7 @@
         "canScreen()",
         "navFor()",
         "field-level redaction",
+        "the access editor cannot lock itself out",
         "approval ceilings",
         "segregation of duties",
         "role metadata and destinations",
@@ -9912,6 +9941,9 @@
         "has a module mapping for every rule",
         "reports which rules are dead — hidden only from roles that cannot open the screen",
         "keeps the five live rules live — each hides a field from a role that can open the screen",
+        "keeps Roles & Permissions reachable on an empty effective matrix",
+        "does not hand that exemption to every other screen",
+        "does not widen the editor to a role the static table excludes",
         "reports the ceiling the design assigns each role",
         "lets the owner approve any amount, and holds the super admin to its own modules",
         "separates authority from ceiling — QC approves a job card it cannot pay for",
@@ -9964,7 +9996,7 @@
         "navFor(): a group whose only item loses its module grant disappears",
         "omitting `grants` leaves every check on the static table (demo mode)"
       ],
-      "caseCount": 81,
+      "caseCount": 84,
       "touches": [
         {
           "method": null,
@@ -27824,6 +27856,138 @@
         "technician",
         "customer",
         "test"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-USER-ACCESS-TEST-TS",
+      "file": "server/tests/user-access.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the resolver, as a function",
+        "confineScope",
+        "access model: role (the default)",
+        "access model: role_user",
+        "access model: assigned",
+        "branch confinement",
+        "the admin surface",
+        "what a grant does not move",
+        "what the client is told",
+        "tenant isolation of the new tables"
+      ],
+      "cases": [
+        "leaves the matrix untouched under the role model — same object, no copy",
+        "under role_user, a grant edits only the holder’s own column",
+        "treats an empty grant as a revocation, not as silence",
+        "under assigned, every unassigned module collapses for that user",
+        "does nothing while confinement is off",
+        "narrows an org-wide role to its branch",
+        "spares the owner under staff, confines it under all",
+        "never confines the platform console",
+        "never narrows a scope that is already narrower",
+        "leaves a branchless user alone rather than blinding them",
+        "stores grants and ignores them",
+        "lets a per-user revoke refuse what the role grants",
+        "lets a per-user grant widen past the role",
+        "grants exactly the actions written, no more",
+        "moves one user without moving their colleagues",
+        "denies a module nobody assigned, however generous the role",
+        "allows exactly what was assigned",
+        "still cannot exceed the actions on the assignment itself",
+        "is off by default: an org-wide role sees another branch’s rows",
+        "hides another branch’s rows once confinement is on",
+        "confines the owner under all, and spares it under staff",
+        "refuses a single row from another branch, not just the list",
+        "does not change what the role may *do*, only what it may see",
+        "reads the shipped defaults before a tenant has chosen",
+        "changes the policy, and the next request is already under it",
+        "writes a grant over HTTP and enforces it on the next request",
+        "withdrawing a grant restores the role’s own answer",
+        "lists the org’s grants, with the target’s name and role joined in",
+        "refuses a grant for a user who is not in this organization",
+        "is closed to a role the static matrix does not call an administrator",
+        "cannot be entered by granting somebody admin — the escalation loop stays closed",
+        "audits the policy change and the grant, naming actor and target",
+        "can hand over approve authority, but never the role’s money ceiling",
+        "reports a per-user revoke in the entitlements the UI gates on",
+        "reports an assignment as the whole entitlement",
+        "keeps one org’s policy and grants out of another’s answer"
+      ],
+      "caseCount": 36,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/accounting/coa",
+          "norm": "accounting/coa"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/${SECOND_BRANCH_CUSTOMER}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/admin/access-policy",
+          "norm": "admin/access-policy"
+        },
+        {
+          "method": "PATCH",
+          "path": "/admin/access-policy",
+          "norm": "admin/access-policy"
+        },
+        {
+          "method": "PUT",
+          "path": "/admin/user-access-grants",
+          "norm": "admin/user-access-grants"
+        },
+        {
+          "method": "DELETE",
+          "path": "/admin/user-access-grants/${id}",
+          "norm": "admin/user-access-grants/*"
+        },
+        {
+          "method": "GET",
+          "path": "/admin/user-access-grants",
+          "norm": "admin/user-access-grants"
+        },
+        {
+          "method": "GET",
+          "path": "/approvals",
+          "norm": "approvals"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/me",
+          "norm": "auth/me"
+        },
+        {
+          "method": null,
+          "path": "/auth/me",
+          "norm": "auth/me"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "advisor",
+        "owner",
+        "accountant",
+        "superadmin",
+        "customer"
       ]
     },
     {

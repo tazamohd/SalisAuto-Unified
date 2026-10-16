@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-16
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**211 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 177 tenant-scoped tables, **0 lack a policy**.
+**213 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 179 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -609,6 +609,14 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_external` | `next_gen_technologies` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
 | `r_external` | `quality_control` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
 | `r_external` | `workflow_builder` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `p_tenant` | `org_access_policy` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `org_access_policy` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `org_access_policy` | RESTRICTIVE | ALL | `true` |
+| `r_external` | `org_access_policy` | RESTRICTIVE | ALL | `true` |
+| `p_tenant` | `user_access_grants` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `user_access_grants` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `user_access_grants` | RESTRICTIVE | ALL | `true` |
+| `r_external` | `user_access_grants` | RESTRICTIVE | ALL | `true` |
 
 ## Triggers
 

@@ -10,10 +10,15 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-14 · 41 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-16 · 46 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/admin/access-policy` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
+| PATCH | `/api/v1/admin/access-policy` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
+| GET | `/api/v1/admin/user-access-grants` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
+| PUT | `/api/v1/admin/user-access-grants` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
+| DELETE | `/api/v1/admin/user-access-grants/:id` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
 | GET | `/api/v1/customer-app/insurance` | — | token | — | — | 3 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/insurance/incidents` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/notifications` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |

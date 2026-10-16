@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-16
 
 ## Purpose and scope
 
@@ -55,7 +55,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/accounting/coa` | accounting:v | generated | — | 3 |
+| GET | `/api/v1/accounting/coa` | accounting:v | generated | — | 4 |
 | GET | `/api/v1/accounting/coa/:id` | accounting:v | generated | — | 3 |
 | GET | `/api/v1/accounting/coa/:id/history` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/coa/export` | accounting:x | generated | — | 3 |
