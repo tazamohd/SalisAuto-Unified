@@ -6,6 +6,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { ROLES, PERMS, FIELD_RULES } from '@/data/rbac'
+import { AccessPolicyPanel } from './AccessPolicyPanel'
 import type { Action } from '@/data/types'
 
 /** Human labels for the enforced modules. This is a naming table, not the list
@@ -161,6 +162,11 @@ export function RolesPermissions() {
           </div>
         </div>
       </div>
+
+      {/* The tenant's own policy first, then the shipped matrix it modifies.
+          A reader who wants to know what somebody can do has to see the
+          switch before the table, or the table reads as the whole answer. */}
+      <AccessPolicyPanel />
 
       <div className="flex flex-col gap-2.5">
         <p className="font-action text-[11px] font-bold uppercase tracking-[.05em] text-muted">

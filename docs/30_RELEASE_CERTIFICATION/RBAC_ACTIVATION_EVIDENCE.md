@@ -635,6 +635,140 @@ of `server/src/auth/routes.ts` and `server/src/auth/service.ts`:
   was verified 0 bytes before removal. `.claude/settings.json`, `CLAUDE.md`
   and `test.sh` were kept — they are user files, not artifacts.
 
+## Sprint 6 — per-user access and real branch confinement
+
+Two axes the activation effort had deliberately left alone, added together
+because neither is much use without the other: access decided per *user* rather
+than only per role, and branch confinement that holds at the database instead of
+in the app layer.
+
+### S6-1 — The per-user axis, as three selectable models
+
+`org_access_policy.access_model` (migration `0086_user_access_policy`) chooses
+how much authority `user_access_grants` carries for a tenant:
+
+| Model | What a grant means |
+|---|---|
+| `role` | Nothing. Grants are stored and ignored. **The shipped default**, so an existing deployment changes nothing by migrating. |
+| `role_user` | The role is a baseline the grant edits, in either direction. An empty `actions` is a revocation; a missing row is silence. |
+| `assigned` | The grants are the entitlement in full. A module nobody assigned is denied however generous the role is. |
+
+The mechanism is one rewritten column. `security/user-access.ts` takes the
+tenant matrix the principal already carries and replaces **the principal's own
+role column** with that user's effective grants. Every
+`requirePermission(principal, …)`, the approval ceiling, `/auth/me` and the
+SPA's nav gating read `matrix[module][principal.role]`, so all of them became
+per-user without a line changing in any of them. The other columns are left
+alone because they are what the matrix editor reads, and rewriting them would
+make one person's override look like the tenant's policy.
+
+A grant may widen as readily as it narrows, and nothing bounds it by what the
+role held. The control is the write side: the admin surface is gated on
+`requireStaticPermission(admin)`, so a granted `admin` cannot buy the authority
+to write grants — the escalation loop is closed by the same reasoning that
+keeps the matrix editor on static `PERMS`. `tests/user-access.test.ts` pins that
+case by name.
+
+What a grant does **not** move: the approval ceiling. Action letters live in the
+matrix, the ceiling lives in `ROLE_META` keyed by role, so a technician granted
+`approvals: 'va'` holds the authority and still approves nothing with a value.
+Pinned, because otherwise it reads as a bug.
+
+### S6-2 — Branch confinement, revisiting S4-3
+
+S4-3 recorded that roles with scope `all`/`org` see the whole organization at
+the database and that their branch narrowing is app-layer only, to be revisited
+"only if a business requirement makes branch confinement mandatory". That
+requirement arrived. `org_access_policy.branch_confinement` now offers:
+
+- `off` — the S4-3 behaviour, and still the default.
+- `staff` — every org-wide role except `owner` and `superadmin` is narrowed.
+- `all` — the owner is narrowed too.
+
+**No new SQL.** The `r_branch` RESTRICTIVE policy already bites for
+`branch`/`own`/`self`/`assigned`/`external`; it simply never applied to an
+org-wide role because that role never carried a qualifying scope. Confinement is
+therefore `confineScope()` handing the principal `branch` before `withTenant`
+sets `app.scope` — which means it holds for every query in the process rather
+than every query somebody remembered to filter.
+
+Two exemptions, both deliberate: `superadmin` is never confined (it is the
+cross-tenant console, and a branch-confined platform administrator is not a
+safer system but a broken one), and a user carrying **no** branch is never
+confined (narrowing them hands `r_branch` a null to match against, which denies
+every row — a lockout wearing the costume of a control). The second is a real
+operational trap, so it is tested rather than commented.
+
+### S6-3 — Honest limits
+
+- **The admin API has no UI.** `RolesPermissions.tsx` renders static `PERMS` and
+  calls no admin endpoint; the tenant matrix editor has been in that state since
+  pack Q, and these routes ship the same way. The policy and grants are settable
+  over HTTP and by nothing else today.
+- **Caches are process-local**, like the matrix cache beside them. A write
+  invalidates the instance that served it; a second API instance keeps its own
+  answer until its entry is evicted. Single-instance deployments are unaffected;
+  this is stated rather than discovered later.
+- **`assigned` fails closed on a failed grant read**, and `role_user` fails open
+  to the role. Both are the honest direction for their model, and both are
+  consequences of returning no grants rather than throwing.
+
+### Sprint 6 verification (raw outputs)
+
+Toolchain: node v22, PostgreSQL 16, `TEST_DATABASE` default. Commands run from
+`server/` with the two-role DSNs the CI job uses.
+
+`npx vitest run tests/user-access.test.ts` — the new suite, 36 assertions over
+the three models, confinement, the admin surface, the escalation loop, the
+audit rows and what `/auth/me` tells the SPA:
+
+```
+ Test Files  1 passed (1)
+      Tests  36 passed (36)
+```
+
+`npx vitest run` over the six RBAC suites (`rbac-parity`,
+`rbac-matrix-enforcement`, `authz-matrix`, `authz-sod`, `rbac-lab`,
+`isolation`) with the change in place:
+
+```
+ Test Files  6 passed (6)
+      Tests  84 passed (84)
+```
+
+Full server suite (`npx vitest run`, 216 files):
+
+```
+ Test Files  1 failed | 215 passed (216)
+      Tests  1 failed | 3591 passed (3592)
+```
+
+### S6-4 — The one failure, and why it is not Sprint 6's
+
+`tests/rls-initplan.test.ts` fails, naming twenty policies across five tables:
+`rbac_matrix`, `emerging_technologies`, `next_gen_technologies`,
+`quality_control`, `workflow_builder`. All five were created by 0079–0083,
+which copied a policy shape that predates 0078's scalar-subquery rewrite
+(DEF-012).
+
+**Verified pre-existing, not assumed.** The same run on a clean tree — Sprint 6
+stashed with `git stash -u` — produces the identical twenty-policy failure:
+
+```
+AssertionError: policies calling app_*() per row: workflow_builder.r_external,
+rbac_matrix.p_tenant, rbac_matrix.r_branch, emerging_technologies.p_tenant, …
+: expected [ Array(20) ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+```
+
+Sprint 6's own two tables are absent from that list: `0086_user_access_policy`
+writes every `app_*()` call as `(SELECT app_*())`, because this test is what
+told it to. Fixing the other twenty is a separate migration with its own risk
+and is **not** folded in here — recorded so the next reader does not mistake a
+red suite for a Sprint 6 regression, and does not mistake its absence from this
+sprint for nobody having noticed.
+
 ## Verified-vs-assumed register
 
 | Claim | Status |

@@ -71,6 +71,11 @@ async function call<TResult>(path: string, init: RequestInit = {}): Promise<TRes
 const get = <TResult>(path: string) => call<TResult>(path, { method: 'GET' })
 const post = <TResult>(path: string, body: unknown) =>
   call<TResult>(path, { method: 'POST', body: JSON.stringify(body) })
+const patch = <TResult>(path: string, body: unknown) =>
+  call<TResult>(path, { method: 'PATCH', body: JSON.stringify(body) })
+const put = <TResult>(path: string, body: unknown) =>
+  call<TResult>(path, { method: 'PUT', body: JSON.stringify(body) })
+const del = <TResult>(path: string) => call<TResult>(path, { method: 'DELETE' })
 
 /** The internal roles `POST /admin/staff` may create — mirrors the server's
  *  own `STAFF_ROLES` allowlist (`server/src/auth/service.ts`). Kept as a
@@ -121,6 +126,76 @@ export type CreateStaffResult =
 
 export function createStaff(input: CreateStaffInput): Promise<CreateStaffResult> {
   return post('admin/staff', input)
+}
+
+/* ── Access policy and per-user grants ───────────────────────────────────── */
+
+/** The tenant's access policy and the per-user grants that feed it
+ *  (`server/src/routes/access-policy.ts`).
+ *
+ *  Gated on `admin` in the **static** matrix, so the audience is `owner`,
+ *  `superadmin` and `test` for writes and those plus `manager` for reads — the
+ *  same shape `POST /admin/staff` above carries, and for the same reason: the
+ *  editor of an authorization rule cannot be gated on an authorization rule
+ *  the editor can change.
+ */
+export type AccessModel = 'role' | 'role_user' | 'assigned'
+export type BranchConfinement = 'off' | 'staff' | 'all'
+
+export interface AccessPolicy {
+  accessModel: AccessModel
+  branchConfinement: BranchConfinement
+}
+
+export interface AccessPolicyResult {
+  policy: AccessPolicy
+  /** False while the tenant has never chosen and is running the shipped
+   *  defaults. The screen says which, because "no row" and "the defaults" are
+   *  the same answer and an administrator deciding whether to change something
+   *  should know which one they are looking at. */
+  configured: boolean
+}
+
+export interface UserAccessGrant {
+  id: string
+  userId: string
+  module: string
+  actions: string
+  reason: string | null
+  updatedAt: string
+  userName: string | null
+  userRole: string | null
+}
+
+export function getAccessPolicy(): Promise<AccessPolicyResult> {
+  return get('admin/access-policy')
+}
+
+export function setAccessPolicy(patchBody: Partial<AccessPolicy>): Promise<AccessPolicyResult> {
+  return patch('admin/access-policy', patchBody)
+}
+
+export async function listUserAccessGrants(userId?: string): Promise<UserAccessGrant[]> {
+  const query = userId ? `?userId=${encodeURIComponent(userId)}` : ''
+  const result = await get<{ grants: UserAccessGrant[] }>(`admin/user-access-grants${query}`)
+  return result.grants
+}
+
+export interface PutUserAccessGrantInput {
+  userId: string
+  module: string
+  /** The six-letter alphabet, or the empty string — which is a revocation
+   *  under `role_user` and a denial under `assigned`, never "no opinion". */
+  actions: string
+  reason?: string
+}
+
+export function putUserAccessGrant(input: PutUserAccessGrantInput): Promise<{ id: string }> {
+  return put('admin/user-access-grants', input)
+}
+
+export function deleteUserAccessGrant(id: string): Promise<void> {
+  return del(`admin/user-access-grants/${encodeURIComponent(id)}`)
 }
 
 /** What to put in front of the user when a call above fails. The API's own

@@ -610,6 +610,13 @@
       "when": 1795528800000,
       "tag": "0086_rls_initplan_new_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1795528800001,
+      "tag": "0087_user_access_policy",
+      "breakpoints": true
     }
   ]
 }
