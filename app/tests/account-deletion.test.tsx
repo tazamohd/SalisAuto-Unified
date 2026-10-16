@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { arabic, renderScreen } from './helpers/render'
+import { answerSessionRead, apiCalls, sessionReadMade } from './helpers/session-read'
 
 /** Delete my account (App Store 5.1.1(v)) on a live build, through the staff
  *  profile. The point: nothing is sent until the second, password-confirmed
@@ -40,17 +41,19 @@ async function signIn(language: 'en' | 'ar' = 'en') {
   window.localStorage.setItem(REFRESH_KEY, 'stored-refresh-token')
   fetchMock.mockResolvedValueOnce(json(200, tokenPair()))
   renderScreen(Profile, { role: 'advisor', language })
-  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+  await waitFor(() => expect(apiCalls(fetchMock)).toHaveLength(1))
+  await waitFor(() => expect(sessionReadMade(fetchMock)).toBe(true))
   await screen.findByDisplayValue('Noura Al-Qahtani')
 }
 
 function lastCall() {
-  const [url, init] = fetchMock.mock.calls.at(-1) as [string, RequestInit]
+  const [url, init] = apiCalls(fetchMock).at(-1) as [string, RequestInit]
   return { url, init, body: JSON.parse(String(init.body)) as unknown }
 }
 
 beforeEach(() => {
   fetchMock.mockReset()
+  answerSessionRead(fetchMock)
   vi.stubGlobal('fetch', fetchMock)
   window.localStorage.clear()
 })
@@ -61,7 +64,7 @@ describe('Delete account — live', () => {
     await signIn()
     fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }))
     expect(screen.getByLabelText('Enter your password to confirm')).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(apiCalls(fetchMock)).toHaveLength(1)
   })
 
   it('will not send an empty password', async () => {
@@ -69,7 +72,7 @@ describe('Delete account — live', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }))
     fireEvent.click(screen.getByRole('button', { name: 'Permanently delete my account' }))
     expect(await screen.findByText('Required')).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(apiCalls(fetchMock)).toHaveLength(1)
   })
 
   it('posts the password to /auth/delete-account and ends the session', async () => {
@@ -81,7 +84,7 @@ describe('Delete account — live', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Permanently delete my account' }))
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(apiCalls(fetchMock)).toHaveLength(2))
     const { url, init, body } = lastCall()
     expect(url).toBe('https://api.test/auth/delete-account')
     expect(init.method).toBe('POST')

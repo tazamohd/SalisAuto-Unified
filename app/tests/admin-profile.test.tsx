@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
+import { answerSessionRead, apiCalls, sessionReadMade } from './helpers/session-read'
 
 /** `Profile` (admin/Profile.tsx) on a live build.
  *
@@ -54,13 +55,15 @@ async function signIn() {
   window.localStorage.setItem(REFRESH_KEY, 'stored-refresh-token')
   fetchMock.mockResolvedValueOnce(jsonResponse(200, tokenPair()))
   const result = renderScreen(Profile, { role: 'owner' })
-  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+  await waitFor(() => expect(apiCalls(fetchMock)).toHaveLength(1))
+  await waitFor(() => expect(sessionReadMade(fetchMock)).toBe(true))
   await screen.findByDisplayValue('Khalid Al-Amri')
   return result
 }
 
 beforeEach(() => {
   fetchMock.mockReset()
+  answerSessionRead(fetchMock)
   vi.stubGlobal('fetch', fetchMock)
   window.localStorage.clear()
 })
@@ -79,8 +82,8 @@ describe('Profile — live', () => {
     fireEvent.change(screen.getByLabelText('Full Name'), { target: { value: 'New Name' } })
     fireEvent.click(screen.getByText('Save Changes'))
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
-    const [, init] = fetchMock.mock.calls[1] as [string, RequestInit]
+    await waitFor(() => expect(apiCalls(fetchMock)).toHaveLength(2))
+    const [, init] = apiCalls(fetchMock)[1]
     expect(init.method).toBe('PATCH')
     expect(JSON.parse(init.body as string)).toEqual({ name: 'New Name' })
     expect(await screen.findByText('Profile updated')).toBeInTheDocument()
@@ -95,8 +98,8 @@ describe('Profile — live', () => {
     fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'a-brand-new-long-password' } })
     fireEvent.click(screen.getByText('Save Changes'))
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
-    const [, init] = fetchMock.mock.calls[1] as [string, RequestInit]
+    await waitFor(() => expect(apiCalls(fetchMock)).toHaveLength(2))
+    const [, init] = apiCalls(fetchMock)[1]
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body as string)).toEqual({
       currentPassword: 'the-old-password',
@@ -133,6 +136,6 @@ describe('Profile — live', () => {
 
     expect(await screen.findByText('At least 12 characters')).toBeInTheDocument()
     // No second call: the request was never sent.
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(apiCalls(fetchMock)).toHaveLength(1)
   })
 })
