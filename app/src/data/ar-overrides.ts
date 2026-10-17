@@ -1,4 +1,8 @@
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── Workflow Builder draft hint (BLK-013) ──────────────────────────────────
+  "A draft is saved on this device and survives a reload. Executing a workflow needs the API.":
+    "تُحفظ المسودة على هذا الجهاز وتبقى بعد إعادة التحميل. أما تنفيذ سير العمل فيتطلب الاتصال بالـ API.",
+
   // ── Account deletion (App Store 5.1.1(v), 2026-09) ─────────────────────────
   "Delete account": "حذف الحساب",
   "Delete my account": "حذف حسابي",
