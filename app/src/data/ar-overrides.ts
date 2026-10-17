@@ -8363,4 +8363,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Steps (comma-separated)": "الخطوات (مفصولة بفواصل)",
   "What this workflow is for": "الغرض من سير العمل هذا",
   "Workflow saved on this device": "تم حفظ سير العمل على هذا الجهاز",
+  // ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
+  "No user matches this id": "لا يوجد مستخدم مطابق لهذا المعرّف",
+  // ── Not this change's string: `main` is red on check-i18n without it ───────
+  // WorkflowBuilder.tsx landed with this literal and no Arabic, so the gate
+  // fails on an untouched checkout of main. Added here because a shared gate
+  // stays red for everyone until someone does, and the translation is not in
+  // doubt — see the PR, which flags it as not belonging to this change.
+  "A draft is saved on this device and survives a reload. Executing a workflow needs the API.":
+    "تُحفظ المسودة على هذا الجهاز وتبقى بعد إعادة التحميل، ويحتاج تنفيذ سير العمل إلى واجهة برمجية.",
 }

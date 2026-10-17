@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-16",
+  "generatedAt": "2026-10-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 529,
-    "cases": 5674,
+    "suites": 530,
+    "cases": 5683,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 312,
-      "UNIT_OR_API": 4153,
+      "UNIT_OR_API": 4162,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -5782,9 +5782,11 @@
         "live build: shows the split the server grouped, for the values the rows actually hold",
         "live build: names first response, resolution time and satisfaction as unmeasured",
         "renders a thread as a count of recorded entries, never as a transcript",
+        "names the person holding a ticket, rather than printing their id",
+        "keeps showing an id that matches no user, rather than hiding the problem",
         "shows an unheld ticket as unassigned rather than as a blank cell"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
         "callcenter"
@@ -10338,6 +10340,32 @@
       "touches": [],
       "touchesRoles": [
         "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
+      "file": "app/tests/workflow-builder-persistence.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Workflow Builder — draft persistence"
+      ],
+      "cases": [
+        "saves a draft through the modal into device storage",
+        "restores drafts after a reload — a fresh mount reads storage first",
+        "keeps a corrupted storage value from crashing the screen",
+        "deleting a draft removes it from storage so the next reload starts clean"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -27304,13 +27332,16 @@
       "cases": [
         "counts a new ticket into the total and into its own status and priority",
         "counts an unheld ticket as unassigned, and a held one as not",
+        "names the people holding tickets, so a row need not show a raw id",
+        "leaves the name null when the assignee id matches no user, rather than inventing one",
+        "reports only held tickets as assignees, and accounts for every one of them",
         "counts thread entries without reading them, and only for tickets that have any",
         "reports what it cannot measure as untracked rather than as zero",
         "is gated on the callcenter module, and refuses a role without it",
         "never counts, or lists, another tenant\\'s tickets",
         "serves a ticket\\'s thread as a count, never as its contents"
       ],
-      "caseCount": 7,
+      "caseCount": 10,
       "touches": [
         {
           "method": "GET",
