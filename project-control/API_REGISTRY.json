@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-16",
+  "generatedAt": "2026-10-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -40490,6 +40490,7 @@
       "audited": false,
       "capability": "CAP-AI",
       "tests": [
+        "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
         "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
       ]
     },
