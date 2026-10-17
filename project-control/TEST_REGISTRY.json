@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 530,
-    "cases": 5688,
+    "suites": 532,
+    "cases": 5706,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
-      "SECURITY": 312,
-      "UNIT_OR_API": 4167,
+      "SECURITY": 315,
+      "UNIT_OR_API": 4182,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -9954,6 +9954,9 @@
         "closes an unmapped screen rather than opening it (S3-2)",
         "denies the operational screens to the roles the matrix excludes",
         "confines the platform/cross-tenant admin screens to owner, superadmin and test",
+        "hides an entry only when its feature is explicitly off",
+        "matches a screen family, so sub-screens follow their parent",
+        "treats an absent or enabled flag as no change — absent means not configured",
         "shows a role only what it can open, and drops emptied groups entirely",
         "gives a role with no grant on a module no nav entry for that module",
         "never gives a role more than the owner sees",
@@ -10019,7 +10022,7 @@
         "navFor(): a group whose only item loses its module grant disappears",
         "omitting `grants` leaves every check on the static table (demo mode)"
       ],
-      "caseCount": 84,
+      "caseCount": 87,
       "touches": [
         {
           "method": null,
@@ -17780,6 +17783,147 @@
         "advisor",
         "parts",
         "technician",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
+      "file": "server/tests/feature-gate-paths.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "featureForPath()"
+      ],
+      "cases": [
+        "maps each gated prefix and everything beneath it",
+        "does not match a longer sibling or an unrelated path"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/ai/assistant/threads",
+          "norm": "ai/assistant/threads"
+        },
+        {
+          "method": null,
+          "path": "/ai/assistant",
+          "norm": "ai/assistant"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/orders",
+          "norm": "parts-network/orders"
+        },
+        {
+          "method": null,
+          "path": "/portal/customer/summary",
+          "norm": "portal/customer/summary"
+        },
+        {
+          "method": null,
+          "path": "/parts-networking",
+          "norm": "parts-networking"
+        },
+        {
+          "method": null,
+          "path": "/ai/assistants",
+          "norm": "ai/assistants"
+        },
+        {
+          "method": null,
+          "path": "/ai/templates",
+          "norm": "ai/templates"
+        },
+        {
+          "method": null,
+          "path": "/portal/supplier/overview",
+          "norm": "portal/supplier/overview"
+        },
+        {
+          "method": null,
+          "path": "/feature-flags",
+          "norm": "feature-flags"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
+      "file": "server/tests/feature-gate.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "no row means not configured",
+        "a switched-off feature is refused",
+        "what does not count",
+        "GET /feature-flags"
+      ],
+      "cases": [
+        "lets every gated feature through when the organization has no flags",
+        "lets an enabled flag through",
+        "refuses the assistant for staff, naming the feature rather than the role",
+        "refuses the parts network",
+        "refuses the customer portal for a customer — who cannot read the flag themselves",
+        "refuses every path under the prefix, and nothing outside it",
+        "refuses only the feature that is off",
+        "ignores a soft-deleted flag",
+        "ignores another organization’s flag",
+        "still answers an anonymous caller with 401, not the feature message",
+        "reports the caller’s own organization, only keys that have a row",
+        "reports an empty map when nothing is configured",
+        "requires a session"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/ai/assistant/threads",
+          "norm": "ai/assistant/threads"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": null,
+          "path": "/portal/customer/summary",
+          "norm": "portal/customer/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/feature-flags",
+          "norm": "feature-flags"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/assistant/threads",
+          "norm": "ai/assistant/threads"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/assistant/threads/some-id",
+          "norm": "ai/assistant/threads/some-id"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/templates",
+          "norm": "ai/templates"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/customer/summary",
+          "norm": "portal/customer/summary"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
         "customer"
       ]
     },

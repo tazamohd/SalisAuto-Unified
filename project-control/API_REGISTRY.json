@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1025,
+    "endpoints": 1026,
     "generated": 577,
-    "explicit": 448,
+    "explicit": 449,
     "unauthenticated": 23,
     "withPermissionGuard": 945,
     "withOtherNamedGuard": 15,
     "idempotent": 15,
-    "withTests": 984
+    "withTests": 985
   },
   "collections": [
     {
@@ -5196,7 +5196,9 @@
       "validates": false,
       "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS"
       ]
     },
     {
@@ -5228,7 +5230,9 @@
       "tests": [
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
-        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS"
       ]
     },
     {
@@ -5260,7 +5264,8 @@
       "tests": [
         "TS-SERVER-TESTS-ADVERSARIAL-SWEEP-TEST-TS",
         "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
-        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS"
       ]
     },
     {
@@ -6068,7 +6073,9 @@
       "validates": false,
       "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
+        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS"
       ]
     },
     {
@@ -6099,7 +6106,8 @@
       "capability": "CAP-AI",
       "tests": [
         "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
-        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS"
       ]
     },
     {
@@ -18777,6 +18785,31 @@
       ]
     },
     {
+      "id": "API-GET-FEATURE-FLAGS",
+      "method": "GET",
+      "path": "/api/v1/feature-flags",
+      "source": "server/src/routes/feature-flags.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS"
+      ]
+    },
+    {
       "id": "API-FLEETS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/fleets",
@@ -27199,6 +27232,7 @@
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS"
@@ -27251,6 +27285,7 @@
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
@@ -28072,6 +28107,7 @@
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
@@ -28134,6 +28170,7 @@
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
@@ -30602,6 +30639,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
       ]
     },
@@ -30656,6 +30695,7 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-SUPPLIER-TEST-TS"
       ]
     },
