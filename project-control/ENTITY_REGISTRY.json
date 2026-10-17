@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-16",
+  "generatedAt": "2026-10-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -38045,7 +38045,15 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "saas_plans_code_key",
+          "unique": true,
+          "columns": [
+            "code"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],

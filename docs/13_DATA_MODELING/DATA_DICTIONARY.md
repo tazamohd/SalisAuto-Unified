@@ -8,7 +8,7 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-17
 
 Every column of every table, 3378 in total.
 
@@ -3147,6 +3147,10 @@ Per-tenant feature toggles (0089) — one row per (organization, key). Nothing r
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `saas_plans_code_key` | yes | code |
 
 ## `support_tickets`
 

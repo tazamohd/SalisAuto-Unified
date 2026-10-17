@@ -2899,30 +2899,41 @@ export const featureFlags = pgTable(
     config: jsonb('config').$type<Record<string, unknown> | null>(),
   },
   (t) => ({
-    keyPerOrg: uniqueIndex('feature_flags_org_key_idx').on(t.orgId, t.featureKey),
+    keyPerOrg: uniqueIndex('feature_flags_org_key_idx')
+      .on(t.orgId, t.featureKey)
+      .where(sql`${t.deletedAt} is null`),
     byOrg: index('feature_flags_org_idx').on(t.orgId, t.branchId),
   }),
 )
 
-export const saasPlans = pgTable('saas_plans', {
-  id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
-  code: varchar('code', { length: 40 }).notNull(),
-  name: varchar('name', { length: 120 }).notNull(),
-  nameAr: varchar('name_ar', { length: 120 }),
-  description: text('description'),
-  descriptionAr: text('description_ar'),
-  /** Seats included. NULL = not stated; 0088's CHECK refuses a zero. */
-  maxUsers: integer('max_users'),
-  maxBranches: integer('max_branches'),
-  /** Minor units, like every other money column here. NULL = unpriced. */
-  monthlyPriceHalalas: money('monthly_price_halalas'),
-  sortOrder: integer('sort_order').notNull().default(0),
-  isActive: boolean('is_active').notNull().default(true),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-  deletedAt: timestamp('deleted_at', { withTimezone: true }),
-  version: integer('version').notNull().default(1),
-})
+export const saasPlans = pgTable(
+    'saas_plans',
+    {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    code: varchar('code', { length: 40 }).notNull(),
+    name: varchar('name', { length: 120 }).notNull(),
+    nameAr: varchar('name_ar', { length: 120 }),
+    description: text('description'),
+    descriptionAr: text('description_ar'),
+    /** Seats included. NULL = not stated; 0088's CHECK refuses a zero. */
+    maxUsers: integer('max_users'),
+    maxBranches: integer('max_branches'),
+    /** Minor units, like every other money column here. NULL = unpriced. */
+    monthlyPriceHalalas: money('monthly_price_halalas'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+    version: integer('version').notNull().default(1),
+  },
+  (t) => ({
+    /* Active plan codes are unique; a retired plan's code can be reissued. */
+    codeActive: uniqueIndex('saas_plans_code_key')
+      .on(t.code)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
 
 export const supportTickets = pgTable('support_tickets', {
   ...tenant,

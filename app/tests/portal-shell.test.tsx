@@ -135,6 +135,19 @@ describe('PortalShell', () => {
     expect(within(tabs as HTMLElement).getAllByRole('link')).toHaveLength(5)
   })
 
+  it('keeps every allowed tab when RBAC shrinks a deep nav back under the threshold', () => {
+    // `parts` can open only the job-card destinations of the ten. Narrowing the
+    // bar to the primary ones would drop "Technician Dashboard" for a nav short
+    // enough to have no rail, leaving the screen reachable from nowhere.
+    mount('/technician-portal', 'parts')
+    expect(document.querySelector('[data-shell-nav="rail"]')).toBeNull()
+    const inline = document.querySelector('[data-shell-nav="inline"]') as HTMLElement
+    const tabs = document.querySelector('[data-shell-nav="tabs"]') as HTMLElement
+    const allowed = within(inline).getAllByRole('link')
+    expect(allowed.length).toBeGreaterThan(1)
+    expect(within(tabs).getAllByRole('link')).toHaveLength(allowed.length)
+  })
+
   it('leaves the short portals on inline tabs, with no rail', () => {
     mount('/customer-portal', 'customer')
     expect(document.querySelector('[data-shell-nav="rail"]')).toBeNull()

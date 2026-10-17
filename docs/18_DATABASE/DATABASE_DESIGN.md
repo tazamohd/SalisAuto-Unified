@@ -8,7 +8,7 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Sources as of:** 2026-10-17
 
 PostgreSQL, accessed through Drizzle ORM. 190 tables, 3378 columns, 90 migrations.
 
@@ -288,6 +288,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `damage_assessments` | `damage_assessments_job_idx` | no | orgId, jobCardId |
 | `feature_flags` | `feature_flags_org_key_idx` | yes | orgId, featureKey |
 | `feature_flags` | `feature_flags_org_idx` | no | orgId, branchId |
+| `saas_plans` | `saas_plans_code_key` | yes | code |
 | `otp_challenges` | `otp_destination_idx` | no | destination, createdAt |
 | `gateway_payments` | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
 | `gateway_payments` | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |

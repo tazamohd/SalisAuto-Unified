@@ -11471,6 +11471,7 @@
             }
           ],
           "isUnique": true,
+          "where": "\"feature_flags\".\"deleted_at\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -24717,7 +24718,24 @@
           "default": 1
         }
       },
-      "indexes": {},
+      "indexes": {
+        "saas_plans_code_key": {
+          "name": "saas_plans_code_key",
+          "columns": [
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"saas_plans\".\"deleted_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},

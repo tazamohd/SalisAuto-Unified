@@ -338,10 +338,12 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
   /* Past the threshold the destinations go down the side on desktop, as the
    *  technician workspace's design draws them, and the phone bar narrows to
    *  the items that named themselves primary. A surface that flags none keeps
-   *  every item on the bar, so the short portals are untouched. */
+   *  every item on the bar, so the short portals are untouched, and so does a
+   *  nav that RBAC has shrunk back under the threshold: only a railed nav has
+   *  somewhere else to put the items the bar drops. */
   const railed = nav.length > RAIL_THRESHOLD
   const flagged = nav.filter((item) => item.primary)
-  const tabs = flagged.length > 0 ? flagged : nav
+  const tabs = railed && flagged.length > 0 ? flagged : nav
 
   return (
     <div data-shell="portal" className="flex min-h-viewport flex-col bg-page-alt font-ui">
