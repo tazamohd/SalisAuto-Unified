@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-16",
+  "generatedAt": "2026-10-17",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -640,7 +640,7 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 8330,
+      "bytes": 8331,
       "lines": 131,
       "type": "GENERATED",
       "archived": false,
@@ -761,8 +761,8 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 68496,
-      "lines": 1598,
+      "bytes": 69249,
+      "lines": 1618,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1542,8 +1542,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/AI.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 8524,
-      "lines": 150,
+      "bytes": 8942,
+      "lines": 158,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1850,8 +1850,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 47621,
-      "lines": 575,
+      "bytes": 47702,
+      "lines": 576,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

@@ -8355,4 +8355,21 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Organization-wide roles see every branch. This is what ships.": "الأدوار على مستوى المنشأة ترى كل الفروع. وهذا ما تُشحن به النسخة.",
   "Every organization-wide role is held to its own branch, except the owner.": "كل دور على مستوى المنشأة محصور بفرعه، عدا المالك.",
   "The owner is held to their branch too. The platform console is never confined.": "المالك محصور بفرعه أيضًا. ولا تُقيَّد لوحة المنصة أبدًا.",
+  "Check-In, Inspect, QC": "تسجيل الدخول، فحص، ضبط الجودة",
+  "Delete draft": "حذف المسودة",
+  "Drafts are saved on this device. Running a workflow needs the API.": "تُحفظ المسودات على هذا الجهاز. تشغيل سير العمل يتطلب الاتصال بواجهة API.",
+  "e.g. Pre-delivery inspection": "مثال: فحص ما قبل التسليم",
+  "Saved drafts": "المسودات المحفوظة",
+  "Steps (comma-separated)": "الخطوات (مفصولة بفواصل)",
+  "What this workflow is for": "الغرض من سير العمل هذا",
+  "Workflow saved on this device": "تم حفظ سير العمل على هذا الجهاز",
+  // ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
+  "No user matches this id": "لا يوجد مستخدم مطابق لهذا المعرّف",
+  // ── Not this change's string: `main` is red on check-i18n without it ───────
+  // WorkflowBuilder.tsx landed with this literal and no Arabic, so the gate
+  // fails on an untouched checkout of main. Added here because a shared gate
+  // stays red for everyone until someone does, and the translation is not in
+  // doubt — see the PR, which flags it as not belonging to this change.
+  "A draft is saved on this device and survives a reload. Executing a workflow needs the API.":
+    "تُحفظ المسودة على هذا الجهاز وتبقى بعد إعادة التحميل، ويحتاج تنفيذ سير العمل إلى واجهة برمجية.",
 }

@@ -31,7 +31,7 @@
  */
 import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { supportTickets } from '../db/schema'
+import { supportTickets, users } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
@@ -97,6 +97,43 @@ export function registerSupportReportRoutes(app: FastifyInstance, deps: RouteDep
         `,
       )
 
+      /* Who holds the queue, by name rather than by id.
+       *
+       * `assigned_to` stores a user id, and `present()` serves it verbatim —
+       * so the ticket list alone can only render a ULID, which identifies
+       * nobody to the person reading it. The name has to come from `users`,
+       * and the generic collection router never joins (see CollectionDef: a
+       * `present` is one row's own columns). `audit-log.ts` resolves
+       * `actor_id` the same way this does, with a left join inside the tenant
+       * transaction, so RLS decides which users are visible rather than the
+       * query.
+       *
+       * Rolled up here rather than per row for two reasons: it covers every
+       * assignee in the queue, not the page the client happens to hold — so a
+       * row on page three still resolves — and it answers a question of its
+       * own, which is who is carrying how much.
+       *
+       * `name` is null when the id matches no user this tenant can see. That
+       * is left as null rather than filled in with the id: a caller that
+       * cannot name someone should say so, not print an id dressed up as a
+       * name. */
+      const assignees = await rows<{ id: string; name: string | null; tickets: number }>(
+        tx,
+        sql`
+          select
+            ${supportTickets.assignedTo}  as id,
+            ${users.name}                 as name,
+            count(*)::int                 as tickets
+          from ${supportTickets}
+          left join ${users} on ${users.id} = ${supportTickets.assignedTo}
+            and ${users.deletedAt} is null
+          where ${supportTickets.deletedAt} is null
+            and ${supportTickets.assignedTo} is not null
+          group by 1, 2
+          order by 3 desc, 2 nulls last
+        `,
+      )
+
       return {
         tickets: num(totals?.tickets),
         unassigned: num(totals?.unassigned),
@@ -107,6 +144,13 @@ export function registerSupportReportRoutes(app: FastifyInstance, deps: RouteDep
         messages: num(totals?.messages),
         byStatus: byStatus.map((row) => ({ status: row.status, tickets: num(row.tickets) })),
         byPriority: byPriority.map((row) => ({ priority: row.priority, tickets: num(row.tickets) })),
+        /* Only the held tickets: an unheld one has no assignee to name, and is
+         * already counted by `unassigned` above. */
+        assignees: assignees.map((row) => ({
+          id: row.id,
+          name: row.name,
+          tickets: num(row.tickets),
+        })),
         /* The three figures a support dashboard is usually judged on, and none
          * of them is recorded anywhere — see this file's header. */
         firstResponseTracked: false,

@@ -90,3 +90,4 @@ export * from './ai'
 export * from './rbac-matrix'
 export * from './user-access'
 /* ── end RBAC matrix ── */
+export * from './emerging'

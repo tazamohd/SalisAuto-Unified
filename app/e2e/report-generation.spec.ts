@@ -9,7 +9,7 @@ test.describe('Report Generation (Golden Path 18)', () => {
   test('reports hub loads with the available reports and the saved-report shelf', async ({ page }) => {
     await gotoReady(page, '/reports')
     const text = await bodyText(page)
-    expect(text).toContain('Available reports')
+    expect(text).toContain('All reports')
     expect(text).toContain('Sales Reports')
     expect(text).toContain('Financial Reports')
     expect(text).toContain('Saved reports')
@@ -88,7 +88,7 @@ test.describe('Report generation lifecycle', () => {
     await seedRole(context, 'owner')
 
     await gotoReady(page, '/reports')
-    expect(await bodyText(page)).toContain('Available reports')
+    expect(await bodyText(page)).toContain('All reports')
 
     await gotoReady(page, '/financial-reports')
     expect((await bodyText(page)).length).toBeGreaterThan(0)

@@ -72,4 +72,14 @@ export const STORAGE_KEYS = {
   /** The signed-in user object (JSON), so a reload restores the session
    *  without a round-trip to `/auth/me`. */
   user: 'salis-user',
+  /** Table density — comfortable (44px rows) or compact (36px). */
+  density: 'salis-density',
+  /** Sidebar groups the user has folded, as a JSON array of labels. */
+  navCollapsed: 'salis-nav-collapsed',
+  /** Command palette history. */
+  recentSearches: 'salis-recent-searches',
+  /** Workflow Builder drafts (JSON array) — device-local until a workflow
+   *  engine exists behind the screen. Survives reloads; see
+   *  screens/admin/WorkflowBuilder.tsx. */
+  workflows: 'salis-workflows',
 } as const

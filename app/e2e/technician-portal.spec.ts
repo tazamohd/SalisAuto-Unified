@@ -88,7 +88,7 @@ test.describe('Technician portal — the hero counters', () => {
   test('the day counters resolve to numbers, not to the loading ellipsis', async ({ page }) => {
     await gotoReady(page, '/technician-portal')
 
-    const hero = page.getByLabel('Technician Portal')
+    const hero = page.getByRole('region', { name: 'Technician Portal' })
     await expect(hero).toBeVisible()
     for (const counter of ['Assigned', 'In Progress', 'Completed', 'Today']) {
       const tile = hero.locator('dl > div').filter({ hasText: counter })
