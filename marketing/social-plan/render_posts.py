@@ -84,11 +84,16 @@ def card(pid, tpl, size, lang, d, hold=False):
     p.y += max(0, free * 0.45)
     if bar or ben:
         pill(s, p, bar if ar else ben, bc if bc != tc else c["orange"], dark)
+    def say(text, size, role, weight, fill, gap, leading=1.18):
+        # Arabic cards stay right-to-left even when a line opens with Latin ("DOT 4 و DOT 5")
+        if not ar: return p.txt(text, size, role, weight, fill, gap=gap, leading=leading)
+        h = s.text(p.x0(), p.y + size, text, size, "ar", weight, fill, lang="ar", max_w=W - 2 * p.m, leading=leading, ident="t")
+        p.y += h + gap
     if kicker:
-        p.txt(kicker, 30, "body", 700, c["orange"] if bg != c["orange"] else c["navy"], gap=22)
-    p.txt(title, big, "display", 800, tc, gap=30, leading=1.2)
+        say(kicker, 30, "body", 700, c["orange"] if bg != c["orange"] else c["navy"], 22)
+    say(title, big, "display", 800, tc, 30, 1.2)
     if body:
-        p.txt(body, bs, "body", 400, bodyc, gap=0, leading=1.42)
+        say(body, bs, "body", 400, bodyc, 0, 1.42)
     # footer: sign-off + site
     y = bottom - 10
     s.line(p.m, y - 52, W - p.m, y - 52, "#FFFFFF" if dark else c["border"], 2)
