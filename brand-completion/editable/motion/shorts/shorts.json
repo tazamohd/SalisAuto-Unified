@@ -58,7 +58,7 @@
    "ar": {
     "hook": [
      "عرض السعر",
-     "يوصل جوال العميل."
+     "يوافق عليه العميل من جواله."
     ],
     "lines": [
      "كل قطعة وكل أجرة واضحة، والضريبة محسوبة بالهللة.",
@@ -68,7 +68,7 @@
    "en": {
     "hook": [
      "The estimate",
-     "goes to their phone."
+     "approved from their phone."
     ],
     "lines": [
      "Every part and labour line, with VAT to the halala.",
@@ -88,7 +88,7 @@
      "وين وصلت سيارتي؟"
     ],
     "lines": [
-     "عميلك يشوف سيارته ووين وصلت، من التطبيق.",
+     "عميلك يشوف سيارته ووين وصلت، من بوابة العميل.",
      "من الاستلام لين التسليم، خطوة بخطوة."
     ]
    },
@@ -97,7 +97,7 @@
      "Where's my car?"
     ],
     "lines": [
-     "Your customer sees their car and its stage in the app.",
+     "Your customer sees their car and its stage in the customer portal.",
      "From check-in to delivery, step by step."
     ]
    }
