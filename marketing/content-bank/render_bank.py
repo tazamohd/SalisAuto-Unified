@@ -85,8 +85,72 @@ def as_slide(d, lang, i, n):
         kicker, title = re.sub(r"\s*[–-]\s*", " إلى ", kicker), title.replace(" · ", "، ")
     return {"kind": "cover" if i == 0 else "cta" if i == n - 1 else "point", "kicker": kicker, "title": title, "body": body.strip(), "note": note.strip()}
 
-def render(svgs):
-    jobs = [{"svg": str(p), "png": str(p.with_suffix(".png"))} for p in svgs]
+WHO = {"independent-owner": ("لأصحاب الورش المستقلة", "For independent workshop owners"),
+       "multi-branch": ("للورش متعددة الفروع", "For multi-branch workshops"),
+       "service-advisor": ("لمستشاري الخدمة", "For service advisors"),
+       "accountant": ("للمحاسبين", "For workshop accountants"),
+       "fleet-manager": ("لمديري الأساطيل", "For fleet managers")}
+
+def onepager(op, lang, k=None):
+    """A4 sales sheet (794x1123 px = A4 at 96 dpi): vector PDF with live text, plus a PNG preview.
+    Type scales with k; the largest k whose content clears the footer is used."""
+    if k is None:
+        for k in (1.0, 0.96, 0.92, 0.88, 0.84, 0.8, 0.76):
+            if onepager(op, lang, -k) <= 1123 - 92: break
+        return onepager(op, lang, k)
+    dry = k < 0; k = abs(k)
+    c = colors(); d = op[lang]; ar = lang == "ar"; W, H, m = 794, 1123, 56
+    f = lambda v: v * k
+    key = op["id"].replace("onepager-", "")
+    s = Svg(f"salis-auto_one-pager_{key}_{lang}", W, H, unit="px", lang=lang, title=f"One-pager — {key} — {lang}")
+    s.rect(0, 0, W, H, c["white"], "background", ident="bg")
+    p = Post(s, lang, 44, H - 60, m=m)
+    hw = W - 2 * m
+    band = 44 + 92 + 30 + len(wrap(d["headline"], hw, "ar" if ar else "display", 800, f(42))) * f(42) * 1.2 + f(18) \
+        + len(wrap(d["sub"], hw, "ar" if ar else "body", 400, f(19))) * f(19) * 1.5 + 44
+    s.rect(0, 0, W, band, c["navy"], ident="band")
+    s.defs.append(f'<clipPath id="band-{s.name}"><rect width="{W}" height="{band:.1f}"/></clipPath>')
+    s.add("background", f'<circle cx="{60 if ar else W - 60}" cy="{band - 20:.0f}" r="210" fill="{c["blue"]}" opacity="0.25" clip-path="url(#band-{s.name})"/>')
+    s.logo(W - m - 120 if ar else m, 40, 120, "reversed")
+    s.text(m if ar else W - m, 68, WHO.get(key, ("", ""))[0 if ar else 1], 14, "body", 700, c["orange"], anchor="end", ident="persona")
+    p.y = 44 + 92
+    p.txt(d["headline"], f(42), "display", 800, "#FFFFFF", gap=f(18), leading=1.2)
+    p.txt(d["sub"], f(19), "body", 400, c["n300"], gap=0, leading=1.5)
+    p.y = band + f(44)
+    p.txt("مألوف لك؟" if ar else "Sound familiar?", f(16), "body", 700, c["orange"], gap=f(14))
+    for t in d["pains"]:
+        p.txt("— " + t, f(18), "body", 500, c["navy"], gap=f(10), leading=1.4)
+    p.y += f(34)
+    p.txt("كيف يساعد سلس أوتو" if ar else "How SALIS AUTO helps", f(16), "body", 700, c["orange"], gap=f(16))
+    cw, gap = (W - 2 * m - 20) / 2, 20
+    for row in [d["how"][i:i + 2] for i in range(0, len(d["how"]), 2)]:
+        ch = max(f(34) + f(21) * 1.25 * len(wrap(h["title"], cw - 40, "ar" if ar else "display", 800, f(21))) + f(12)
+                 + f(17) * 1.5 * len(wrap(h["body"], cw - 40, "ar" if ar else "body", 400, f(17))) + f(26) for h in row)
+        for i, h in enumerate(row):
+            x = (W - m - cw - i * (cw + gap)) if ar else (m + i * (cw + gap))
+            s.rect(x, p.y, cw, ch, c["page"], rx=12, stroke=c["border"], sw=1, ident="how-card")
+            s.rect(x + cw - 4 if ar else x, p.y + 16, 4, 28, c["blue"], ident="how-mark")
+            tx = x + cw - 20 if ar else x + 20
+            th = s.text(tx, p.y + f(34) + f(21), h["title"], f(21), "display", 800, c["navy"], max_w=cw - 40, leading=1.25, ident="how-title")
+            s.text(tx, p.y + f(34) + th + f(12) + f(17), h["body"], f(17), "body", 400, c["body"], max_w=cw - 40, leading=1.5, ident="how-body")
+        p.y += ch + gap
+    p.y += f(14)
+    sh = f(22) + f(17) * 1.45 * len(wrap(d["status_line"], W - 2 * m - 44, "ar" if ar else "body", 600, f(17))) + f(16)
+    s.rect(m, p.y, W - 2 * m, sh, "#FFF4EC", rx=10, ident="status")
+    s.rect(W - m - 5 if ar else m, p.y, 5, sh, c["orange"], ident="status-bar")
+    s.text(W - m - 22 if ar else m + 22, p.y + f(22) + f(15), d["status_line"], f(17), "body", 600, c["navy"], max_w=W - 2 * m - 44, leading=1.45, ident="status-text")
+    p.y += sh + f(34)
+    p.txt(d["cta"], f(22), "body", 700, c["blue"], gap=0, leading=1.35)
+    if dry: return p.y
+    s.line(m, H - 70, W - m, H - 70, c["border"], 1)
+    s.text(p.x0(), H - 42, "salisauto.app  ·  info@salisauto.app", 13, "body", 600, c["muted"], anchor="end" if ar else "start", lang="en", ident="contact")
+    if op.get("needs_tax_adviser_signoff"):
+        s.add("guides", f'<text x="{W/2}" y="{H-14}" text-anchor="middle" font-family="Inter" font-size="11" fill="#FF00FF">HOLD: e-invoicing wording needs tax-adviser sign-off</text>')
+    path = OUT / "one-pagers" / f"{s.name}.svg"; path.parent.mkdir(parents=True, exist_ok=True); s.save(path)
+    return path
+
+def render(svgs, pdf=False, scale=1):
+    jobs = [{"svg": str(p), "png": str(p.with_suffix(".png")), "scale": scale, **({"pdf": str(p.with_suffix(".pdf"))} if pdf else {})} for p in svgs]
     jf = OUT / "_jobs.json"; jf.write_text(json.dumps(jobs))
     subprocess.run(["node", str(BC / "scripts/render.mjs"), str(jf)], check=True, cwd=BC); jf.unlink()
     return [p.with_suffix(".png") for p in svgs]
@@ -125,6 +189,11 @@ def main(which):
                 pages[0].save(svgs[0].parent / "carousel.pdf", save_all=True, append_images=pages[1:], resolution=144)
         sheet(allp, "carousels")
         print("carousel pages:", len(allp))
+    if "one-pagers" in which:
+        ops = json.loads((HERE / "copy/one-pagers.json").read_text())
+        pngs = render([onepager(op, lang) for op in ops for lang in ("ar", "en")], pdf=True, scale=2)
+        sheet(pngs, "one-pagers", cols=5, w=360)
+        print("one-pagers:", len(pngs))
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["tips", "carousels"])
+    main(sys.argv[1:] or ["tips", "carousels", "one-pagers"])

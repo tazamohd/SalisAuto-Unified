@@ -10,7 +10,7 @@ is in [`copy/INDEX.md`](copy/INDEX.md).
 | 24 workshop tips, AR + EN | `copy/tips.json` (with captions and hashtags) | `designs/tips/<id>/`: square 1080×1080 and story 1080×1920 PNG, layered SVG |
 | 4 carousels × 8 pages, AR + EN | `copy/carousels.json` | `designs/carousels/<id>/<lang>/`: PNG pages + `carousel.pdf` for LinkedIn |
 | 6 SEO articles, AR + EN | `copy/articles/*.md` (front-matter: title, description, slug) | paste into the site or blog |
-| 5 persona one-pagers | `copy/one-pagers.json` | rendered PDFs in `designs/one-pagers/` |
+| 5 persona one-pagers | `copy/one-pagers.json` | `designs/one-pagers/`: A4 vector PDF (live text) + PNG preview |
 | Shorts batch 3 (ids 11–18) | `copy/shorts-batch3.json` | `brand-completion/exports/video/shorts/` (not committed; rebuild below) |
 
 ## Hold before posting
@@ -20,6 +20,6 @@ is in [`copy/INDEX.md`](copy/INDEX.md).
 
 ## Rebuild
 ```
-python3 marketing/content-bank/render_bank.py            # tips + carousels
+python3 marketing/content-bank/render_bank.py            # tips, carousels, one-pagers
 ```
 Review sheets: `designs/contact-sheet_*.jpg`.
