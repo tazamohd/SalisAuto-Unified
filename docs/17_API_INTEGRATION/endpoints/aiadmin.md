@@ -22,7 +22,7 @@
 | GET | `/api/v1/ai/automation/runs` | aiadmin:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/outputs` | aiadmin:v | token | — | — | 2 | `server/src/routes/ai.ts` |
 | PUT | `/api/v1/ai/settings` | aiadmin:e | token | — | — | 3 | `server/src/routes/ai.ts` |
-| POST | `/api/v1/ai/templates` | aiadmin:c | token | — | — | 2 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/templates` | aiadmin:c | token | — | — | 3 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/workflow-builder` | aiadmin:v | token | `workflowBuilder` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workflow-builder/:id` | aiadmin:v | token | `workflowBuilder` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | token | — | — | — | `server/src/routes/history.ts` |

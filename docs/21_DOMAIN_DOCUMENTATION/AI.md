@@ -57,9 +57,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | explicit | — | 1 |
-| GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 1 |
-| POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 3 |
-| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 3 |
+| GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 3 |
+| POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 5 |
+| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 4 |
 | POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | — | 3 |
 | GET | `/api/v1/ai/automation/rules` | aiadmin:v | explicit | — | 1 |
 | POST | `/api/v1/ai/automation/rules` | aiadmin:c | explicit | — | 1 |
@@ -76,8 +76,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/settings` | ai:v | explicit | — | 1 |
 | PUT | `/api/v1/ai/settings` | aiadmin:e | explicit | — | 3 |
-| GET | `/api/v1/ai/templates` | ai:v | explicit | — | 1 |
-| POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 2 |
+| GET | `/api/v1/ai/templates` | ai:v | explicit | — | 3 |
+| POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 3 |
 | GET | `/api/v1/emerging-technologies` | ai:v | generated | — | 1 |
 | GET | `/api/v1/emerging-technologies/:id` | ai:v | generated | — | 1 |
 | GET | `/api/v1/emerging-technologies/:id/history` | ai:v | explicit | — | **0** |
