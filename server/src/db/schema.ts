@@ -2861,6 +2861,49 @@ export const subscriptionRequests = pgTable('subscription_requests', {
  *  soft-deleted. Reads are open to every internal scope, because the
  *  subscription screen has to name the plan its org is on; writes are
  *  platform-only, and the customer-portal and supplier scopes read nothing. */
+/** Per-tenant feature toggles (0089) — one row per (organization, key).
+ *
+ *  Nothing reads this yet. It is the store a toggle needs, not the gate:
+ *  wiring a key into the sidebar or a route handler is a change to that
+ *  sidebar and that handler.
+ *
+ *  `enabled` has no default on purpose. A row always states its value, so an
+ *  absent row means *not configured* rather than on or off, and a reader falls
+ *  through to the behaviour the feature already has. A `DEFAULT true` would
+ *  make a missing row silently grant the feature, which is backwards for a
+ *  column whose job is to withhold one.
+ *
+ *  `featureKey` is unconstrained text by design: the six headline keys
+ *  (`aiChatbot`, `predictiveMaintenance`, `partsMarketplace`, `videoEstimates`,
+ *  `barcodeScanner`, `customerPortal`) are not the whole set — workflow,
+ *  payment-gateway and integration preferences live here too — so a CHECK
+ *  naming six would refuse the seventh. 0089 does check that the key is
+ *  trimmed and non-empty, since it is looked up by exact string.
+ *
+ *  `source` is `plan` (the org's `saasPlans` row implies it) or `override`
+ *  (set for this organization specifically), so a resolver can tell an
+ *  inherited default from a deliberate exception.
+ *
+ *  `branchId` stays null: a flag belongs to the organization, and the standard
+ *  `r_branch` policy admits a null branch, so a branch-scoped principal can
+ *  still read what their garage has. */
+export const featureFlags = pgTable(
+  'feature_flags',
+  {
+    ...tenant,
+    featureKey: varchar('feature_key', { length: 64 }).notNull(),
+    enabled: boolean('enabled').notNull(),
+    source: varchar('source', { length: 16 }).notNull(),
+    /** Per-feature settings, e.g. which external catalogues a marketplace
+     *  lookup should query. Null when the key needs none. */
+    config: jsonb('config').$type<Record<string, unknown> | null>(),
+  },
+  (t) => ({
+    keyPerOrg: uniqueIndex('feature_flags_org_key_idx').on(t.orgId, t.featureKey),
+    byOrg: index('feature_flags_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
 export const saasPlans = pgTable('saas_plans', {
   id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
   code: varchar('code', { length: 40 }).notNull(),

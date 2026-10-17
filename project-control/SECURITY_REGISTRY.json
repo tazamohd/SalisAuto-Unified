@@ -87,6 +87,7 @@
       "estimate_videos",
       "estimates",
       "expenses",
+      "feature_flags",
       "fleets",
       "franchise_units",
       "gateway_payments",
@@ -303,6 +304,7 @@
       "estimate_videos",
       "estimates",
       "expenses",
+      "feature_flags",
       "fleets",
       "franchise_units",
       "gateway_payments",
@@ -5714,6 +5716,42 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0088_saas_plans.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "feature_flags",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0089_feature_flags.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "feature_flags",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0089_feature_flags.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "feature_flags",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0089_feature_flags.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "feature_flags",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0089_feature_flags.sql"
       }
     ],
     "triggers": [
@@ -6947,6 +6985,12 @@
         "table": "saas_plans",
         "function": "bump_version",
         "file": "server/drizzle/0088_saas_plans.sql"
+      },
+      {
+        "name": "feature_flags_bump_version",
+        "table": "feature_flags",
+        "function": "bump_version",
+        "file": "server/drizzle/0089_feature_flags.sql"
       }
     ],
     "contextFunctions": [
@@ -6956,9 +7000,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 179,
-      "rlsEnabled": 214,
-      "forced": 214,
+      "tenantScopedTables": 180,
+      "rlsEnabled": 215,
+      "forced": 215,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -7051,7 +7095,8 @@
       "server/drizzle/0085_external_deny_new_tables.sql",
       "server/drizzle/0086_rls_initplan_new_tables.sql",
       "server/drizzle/0087_user_access_policy.sql",
-      "server/drizzle/0088_saas_plans.sql"
+      "server/drizzle/0088_saas_plans.sql",
+      "server/drizzle/0089_feature_flags.sql"
     ]
   },
   "authenticationSurface": [

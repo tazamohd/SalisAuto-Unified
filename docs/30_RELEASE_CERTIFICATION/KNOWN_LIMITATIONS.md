@@ -14,7 +14,7 @@ Properties of the system as it stands. Each is a deliberate position or a known 
 
 | # | Limitation | Consequence | Evidence |
 | --- | --- | --- | --- |
-| L-01 | 317 of 514 relationships have no foreign key | Orphaned references are possible; no cascade; integrity depends on application code | `server/src/db/schema.ts` |
+| L-01 | 318 of 516 relationships have no foreign key | Orphaned references are possible; no cascade; integrity depends on application code | `server/src/db/schema.ts` |
 | L-02 | 0 of 435 product screens are not connected to the API (0 no backend collection, 0 design fixtures) | Behaviour under real data, latency and error conditions is unproven for those screens | `project-control/STATUS.json` |
 | L-03 | 26 of 73 lifecycles declare states but no legal transitions | An illegal status move is refused only where a handler happens to check; none of the undeclared moves money or stock, each is listed with its reason | `packages/contract/src/entities/*.ts` + `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md` |
 | L-04 | Only 435 of 435 screens are tablet-verified | Tablet is the primary device on a workshop floor; layout regressions would not be caught | `project-control/STATUS.json` |

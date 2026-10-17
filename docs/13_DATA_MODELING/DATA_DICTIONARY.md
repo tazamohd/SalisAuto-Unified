@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-16
 
-Every column of every table, 3365 in total.
+Every column of every table, 3378 in total.
 
 ## `organizations`
 
@@ -3103,9 +3103,32 @@ An advisory damage draft. Never an estimate; never money totals.
 | `effective_at` | timestamptz | nullable | — | — | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
 
-## `saas_plans`
+## `feature_flags`
 
-The plan catalogue (0088) — a platform product, so no tenant columns. Ships empty. `maxUsers`, `maxBranches` and `monthlyPriceHalalas` are nullable and NULL means *unknown*, not unlimited and not free: what a plan costs and how many seats it carries are product facts, and neither the migration nor this file invents them. `scripts/seed.ts` inserts the two codes the seed's own organizations already use. `code` is what `organizations.plan` stores, unique among rows that are not soft-deleted. Reads are open to every internal scope, because the subscription screen has to name the plan its org is on; writes are platform-only, and the customer-portal and supplier scopes read nothing.
+Per-tenant feature toggles (0089) — one row per (organization, key). Nothing reads this yet. It is the store a toggle needs, not the gate: wiring a key into the sidebar or a route handler is a change to that sidebar and that handler. `enabled` has no default on purpose. A row always states its value, so an absent row means *not configured* rather than on or off, and a reader falls through to the behaviour the feature already has. A `DEFAULT true` would make a missing row silently grant the feature, which is backwards for a column whose job is to withhold one. `featureKey` is unconstrained text by design: the six headline keys (`aiChatbot`, `predictiveMaintenance`, `partsMarketplace`, `videoEstimates`, `barcodeScanner`, `customerPortal`) are not the whole set — workflow, payment-gateway and integration preferences live here too — so a CHECK naming six would refuse the seventh. 0089 does check that the key is trimmed and non-empty, since it is looked up by exact string. `source` is `plan` (the org's `saasPlans` row implies it) or `override` (set for this organization specifically), so a resolver can tell an inherited default from a deliberate exception. `branchId` stays null: a flag belongs to the organization, and the standard `r_branch` policy admits a null branch, so a branch-scoped principal can still read what their garage has.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `feature_key` | varchar(64) | NOT NULL | — | — | — |
+| `enabled` | boolean | NOT NULL | — | — | — |
+| `source` | varchar(16) | NOT NULL | — | — | — |
+| `config` | jsonb | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `feature_flags_org_key_idx` | yes | orgId, featureKey |
+| `feature_flags_org_idx` | no | orgId, branchId |
+
+## `saas_plans`
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

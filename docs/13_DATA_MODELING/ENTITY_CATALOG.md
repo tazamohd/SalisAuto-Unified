@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-16
 
-189 tables. 179 are tenant-scoped (carry `org_id`) and 182 have row-level security enabled and forced.
+190 tables. 180 are tenant-scoped (carry `org_id`) and 183 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -133,6 +133,7 @@
 | ENT-GARAGE-APPLICATIONS | `garage_applications` | 15 | no | no | no | no | no | **no** | — | 0 |
 | ENT-SUPPLIER-APPLICATIONS | `supplier_applications` | 13 | no | no | no | no | no | **no** | — | 0 |
 | ENT-SUBSCRIPTION-REQUESTS | `subscription_requests` | 12 | yes | no | no | no | no | yes | — | 0 |
+| ENT-FEATURE-FLAGS | `feature_flags` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SAAS-PLANS | `saas_plans` | 15 | no | no | yes | yes | no | yes | 1 | 0 |
 | ENT-SUPPORT-TICKETS | `support_tickets` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SYSTEM-HEALTH | `system_health` | 8 | no | no | no | no | no | **no** | — | 0 |

@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**214 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 179 tenant-scoped tables, **0 lack a policy**.
+**215 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 180 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -621,6 +621,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_platform` | `saas_plans` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform'` |
 | `r_self` | `saas_plans` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `saas_plans` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `feature_flags` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `feature_flags` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `feature_flags` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `feature_flags` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -831,6 +835,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `quality_control_bump_version` | `quality_control` | `bump_version` | `server/drizzle/0082_quality_control.sql` |
 | `workflow_builder_bump_version` | `workflow_builder` | `bump_version` | `server/drizzle/0083_workflow_builder.sql` |
 | `saas_plans_bump_version` | `saas_plans` | `bump_version` | `server/drizzle/0088_saas_plans.sql` |
+| `feature_flags_bump_version` | `feature_flags` | `bump_version` | `server/drizzle/0089_feature_flags.sql` |
 
 ## Sequence: a request that reads tenant data
 

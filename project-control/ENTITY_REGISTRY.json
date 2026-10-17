@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 189,
-    "tenantScoped": 179,
-    "branchScoped": 174,
-    "softDelete": 175,
-    "versioned": 176,
-    "audited": 174,
+    "entities": 190,
+    "tenantScoped": 180,
+    "branchScoped": 175,
+    "softDelete": 176,
+    "versioned": 177,
+    "audited": 175,
     "withMoneyColumns": 58,
-    "rlsEnabled": 182,
-    "columns": 3365
+    "rlsEnabled": 183,
+    "columns": 3378
   },
   "entities": [
     {
@@ -410,6 +410,7 @@
         "REL-AUTOMATION-RUNS-ORG-ID",
         "REL-DAMAGE-ASSESSMENTS-ORG-ID",
         "REL-SUBSCRIPTION-REQUESTS-ORG-ID",
+        "REL-FEATURE-FLAGS-ORG-ID",
         "REL-SUPPORT-TICKETS-ORG-ID",
         "REL-GATEWAY-PAYMENTS-ORG-ID",
         "REL-GATEWAY-REFUNDS-ORG-ID",
@@ -901,6 +902,7 @@
         "REL-AUTOMATION-RULES-BRANCH-ID",
         "REL-AUTOMATION-RUNS-BRANCH-ID",
         "REL-DAMAGE-ASSESSMENTS-BRANCH-ID",
+        "REL-FEATURE-FLAGS-BRANCH-ID",
         "REL-SUPPORT-TICKETS-BRANCH-ID",
         "REL-GATEWAY-PAYMENTS-BRANCH-ID",
         "REL-GATEWAY-REFUNDS-BRANCH-ID",
@@ -37560,10 +37562,262 @@
       ]
     },
     {
+      "id": "ENT-FEATURE-FLAGS",
+      "property": "featureFlags",
+      "table": "feature_flags",
+      "description": "Per-tenant feature toggles (0089) — one row per (organization, key). Nothing reads this yet. It is the store a toggle needs, not the gate: wiring a key into the sidebar or a route handler is a change to that sidebar and that handler. `enabled` has no default on purpose. A row always states its value, so an absent row means *not configured* rather than on or off, and a reader falls through to the behaviour the feature already has. A `DEFAULT true` would make a missing row silently grant the feature, which is backwards for a column whose job is to withhold one. `featureKey` is unconstrained text by design: the six headline keys (`aiChatbot`, `predictiveMaintenance`, `partsMarketplace`, `videoEstimates`, `barcodeScanner`, `customerPortal`) are not the whole set — workflow, payment-gateway and integration preferences live here too — so a CHECK naming six would refuse the seventh. 0089 does check that the key is trimmed and non-empty, since it is looked up by exact string. `source` is `plan` (the org's `saasPlans` row implies it) or `override` (set for this organization specifically), so a resolver can tell an inherited default from a deliberate exception. `branchId` stays null: a flag belongs to the organization, and the standard `r_branch` policy admits a null branch, so a branch-scoped principal can still read what their garage has.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "featureKey",
+          "column": "feature_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "enabled",
+          "column": "enabled",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "source",
+          "column": "source",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "config",
+          "column": "config",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "feature_flags_org_key_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "featureKey"
+          ]
+        },
+        {
+          "name": "feature_flags_org_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "branchId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-FEATURE-FLAGS-ORG-ID",
+        "REL-FEATURE-FLAGS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-SAAS-PLANS",
       "property": "saasPlans",
       "table": "saas_plans",
-      "description": "The plan catalogue (0088) — a platform product, so no tenant columns. Ships empty. `maxUsers`, `maxBranches` and `monthlyPriceHalalas` are nullable and NULL means *unknown*, not unlimited and not free: what a plan costs and how many seats it carries are product facts, and neither the migration nor this file invents them. `scripts/seed.ts` inserts the two codes the seed's own organizations already use. `code` is what `organizations.plan` stores, unique among rows that are not soft-deleted. Reads are open to every internal scope, because the subscription screen has to name the plan its org is on; writes are platform-only, and the customer-portal and supplier scopes read nothing.",
+      "description": null,
       "columns": [
         {
           "property": "id",
