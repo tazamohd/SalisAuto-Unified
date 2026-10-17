@@ -13,7 +13,7 @@ Output
 Built with the brand-package components (gen_social's frame, Post, header and footer), so fonts,
 colours and logo match the rest of the social kit. Undated: nothing here names a launch day.
 """
-import json, subprocess, sys
+import json, re, subprocess, sys
 from pathlib import Path
 from PIL import Image
 HERE = Path(__file__).resolve().parent
@@ -58,21 +58,32 @@ def slide(cid, lang, i, n, sl):
     brand_header(s, p, dark)
     s.text(1080 - p.x0(), 120, f"{i}/{n}", 26, "mono", 500, c["n300"] if dark else c["faint"], anchor="start" if ar else "end", ident="page-no", lang="en")
     fg = "#FFFFFF" if dark else c["navy"]
-    hs, bs = (88 if kind == "cover" else 72), (42 if len(b) < 180 else 36)
+    hs, bs = (92 if kind == "cover" else 84), (48 if len(b) < 140 else 42)
     hh = len(wrap(h, 1080 - 2 * p.m, "ar" if ar else "display", 800, hs)) * hs * 1.18 + 40
     bh = len(wrap(b, 1080 - 2 * p.m, "ar" if ar else "body", 400, bs)) * bs * 1.45 if b else 0
     extra = 60 if sl.get("note") else 0
     p.y += max(0, ((1200 - p.y) - (hh + bh + extra)) / 2 - 30)
     if sl.get("kicker"):
-        p.txt(sl["kicker"], 28, "body", 700, c["orange"], gap=20)
+        p.txt(sl["kicker"], 34, "body", 700, c["orange"], gap=20)
     p.txt(h, hs, "display", 800, fg, gap=40, leading=1.18)
     if b: p.txt(b, bs, "body", 400, c["n300"] if dark else c["body"], gap=36, leading=1.45)
     if sl.get("note"):
-        p.txt(sl["note"], 28, "body", 700, c["bright"] if dark else c["blue"], gap=0, leading=1.35)
+        p.txt(sl["note"], 32, "body", 700, c["bright"] if dark else c["blue"], gap=0, leading=1.35)
     s.text(p.x0(), 1300, WEB, 26, "body", 600, c["n300"] if dark else c["muted"], ident="web", anchor="end" if ar else "start", lang="en")
     s.rect(0, 1338, 1080, 12, c["orange"] if kind == "status" else c["blue"], ident="bar")
     path = OUT / "carousels" / cid / lang / f"{s.name}.svg"; path.parent.mkdir(parents=True, exist_ok=True); s.save(path)
     return path
+
+def as_slide(d, lang, i, n):
+    """copy/carousels.json slide text -> layout spec: first page is the cover, last the call to action.
+    A leading stage number ("3 · Estimate") becomes the kicker, so Arabic bidi cannot reorder it."""
+    body, _, note = d.get("body", "").partition("\n")
+    title, kicker = d["title"], ""
+    m = re.match(r"^([0-9\u0660-\u0669]+(?:[–-][0-9\u0660-\u0669]+)?)\s*·\s*(.+)$", title)
+    if m: kicker, title = ("المرحلة " if lang == "ar" else "Stage ") + m.group(1), m.group(2)
+    if lang == "ar":  # a dash between Arabic digits flips under bidi, and a dot can strand at a line end
+        kicker, title = re.sub(r"\s*[–-]\s*", " إلى ", kicker), title.replace(" · ", "، ")
+    return {"kind": "cover" if i == 0 else "cta" if i == n - 1 else "point", "kicker": kicker, "title": title, "body": body.strip(), "note": note.strip()}
 
 def render(svgs):
     jobs = [{"svg": str(p), "png": str(p.with_suffix(".png"))} for p in svgs]
@@ -107,7 +118,7 @@ def main(which):
         allp = []
         for car in cars:
             for lang in ("ar", "en"):
-                slides = car[lang]["slides"] if isinstance(car[lang], dict) else car[lang]
+                slides = [as_slide(sl[lang], lang, i, len(car["slides"])) for i, sl in enumerate(car["slides"])]
                 svgs = [slide(car["id"], lang, i + 1, len(slides), sl) for i, sl in enumerate(slides)]
                 pngs = render(svgs); allp += pngs
                 pages = [Image.open(f).convert("RGB") for f in pngs]
