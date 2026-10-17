@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-16 · 285 requirements
+**Status:** GENERATED · **Sources as of:** 2026-10-16 · 287 requirements
 
 ## What these requirements are, and what they are not
 
@@ -102,7 +102,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 
 | ID | Statement |
 | --- | --- |
-| DR-ORGANIZATIONS | `organizations` holds 16 columns, is not tenant-scoped and is protected by row-level security. |
+| DR-ORGANIZATIONS | `organizations` holds 17 columns, is not tenant-scoped and is protected by row-level security. |
 | DR-BRANCHES | `branches` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-USERS | `users` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-USER-SESSIONS | `user_sessions` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
@@ -211,6 +211,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-GARAGE-APPLICATIONS | `garage_applications` holds 15 columns, is not tenant-scoped and has **no row-level-security policy**. |
 | DR-SUPPLIER-APPLICATIONS | `supplier_applications` holds 13 columns, is not tenant-scoped and has **no row-level-security policy**. |
 | DR-SUBSCRIPTION-REQUESTS | `subscription_requests` holds 12 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-FEATURE-FLAGS | `feature_flags` holds 13 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-SAAS-PLANS | `saas_plans` holds 15 columns, is not tenant-scoped and is protected by row-level security. |
 | DR-SUPPORT-TICKETS | `support_tickets` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-SYSTEM-HEALTH | `system_health` holds 8 columns, is not tenant-scoped and has **no row-level-security policy**. |
 | DR-OTP-CHALLENGES | `otp_challenges` holds 10 columns, is not tenant-scoped and has **no row-level-security policy**. |

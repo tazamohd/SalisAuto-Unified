@@ -1744,7 +1744,16 @@ for (const s of SPEC_SCREENS) {
     title: s.title,
     route: s.route,
     surface: 'app',
-    shell: 'AppShell',
+    /* The router, not an assumption — the same correction the design loop
+     * above already makes. This branch hardcoded `AppShell`, so every spec
+     * screen a domain barrel renders in portal chrome was recorded as living
+     * in the 28-module operational sidebar: the fifteen technician portal and
+     * technician app screens, the purchase-agent and client-portal sets, all
+     * described as something the router has never done. See
+     * `lib/route-shells.mjs`, which exists because this claim had drifted
+     * once before. `AppShell` remains the fallback for a spec screen the
+     * route table never names. */
+    shell: ROUTED_SHELLS.get(s.name) ?? 'AppShell',
     ...permissionsFor(s.name),
     category: external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT',
     domain: 'featuremap',
