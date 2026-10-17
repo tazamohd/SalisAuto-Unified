@@ -161,6 +161,7 @@ import { registerWorkshopToolRoutes } from './routes/workshop-tools'
 import { registerCallCenterRoutes } from './routes/call-center'
 import { registerRbacMatrixRoutes } from './routes/rbac-matrix'
 import { registerAccessPolicyRoutes } from './routes/access-policy'
+import { registerFeatureFlagRoutes } from './routes/feature-flags'
 /* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
@@ -888,6 +889,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── RBAC matrix (admin) ── */
       registerRbacMatrixRoutes(api, { db: deps.db })
       registerAccessPolicyRoutes(api, { db: deps.db })
+      registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
     },

@@ -201,6 +201,29 @@ export function canScreen(screen: string, role: string, grants?: Readonly<Record
   return roleMeta(role).scope !== 'self' || PORTAL_SURFACE.includes(module)
 }
 
+/** Sidebar entries a tenant can switch off, by nav `key` → `feature_flags.feature_key`.
+ *
+ *  Only entries whose destination *is* the feature are listed. `videoEstimates`
+ *  and `barcodeScanner` are not here because they are capabilities inside a
+ *  screen rather than screens of their own, so there is no sidebar entry to
+ *  remove; `predictiveMaintenance` is not here because no nav entry is
+ *  unambiguously it. */
+export const NAV_FEATURE: Readonly<Record<string, string>> = {
+  'ai-assistant': 'aiChatbot',
+  'parts-network': 'partsMarketplace',
+  'customer-portal': 'customerPortal',
+}
+
+/** Is this nav entry's feature explicitly switched off for the tenant?
+ *
+ *  Only a stored `false` hides it. A flag with no row means *not configured*
+ *  (the table has no default on purpose), so the entry keeps the behaviour it
+ *  already had. Hiding is cosmetic: the route and its API still decide. */
+function featureOff(key: string | null, flags?: Readonly<Record<string, boolean>>): boolean {
+  const feature = key ? NAV_FEATURE[key] : undefined
+  return feature !== undefined && flags?.[feature] === false
+}
+
 /** Sidebar for a role. Items the role can't view are removed entirely, and a
  *  group with nothing left in it disappears too — screens never grey out
  *  (chat decision: "Hide it entirely"). */
@@ -208,11 +231,15 @@ export function navFor(
   role: string,
   nav: readonly NavGroup[] = NAV,
   grants?: Readonly<Record<string, string>>,
+  flags?: Readonly<Record<string, boolean>>,
 ): NavGroup[] {
   return nav
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => !item.screen || canScreen(item.screen, role, grants)),
+      items: group.items.filter(
+        (item) =>
+          (!item.screen || canScreen(item.screen, role, grants)) && !featureOff(item.key, flags),
+      ),
     }))
     .filter((group) => group.items.length > 0)
 }

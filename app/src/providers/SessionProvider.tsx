@@ -314,6 +314,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
    *  until `/auth/me` answers (and in demo mode, where there is no server), in
    *  which case the checks fall back to the static table. */
   const [grants, setGrants] = useState<Record<string, string> | null>(null)
+  /** The tenant's feature toggles. Null until read, and after a failed read,
+   *  which leaves every entry as it was rather than hiding any. */
+  const [flags, setFlags] = useState<Record<string, boolean> | null>(null)
 
   /* In memory only, and in a ref rather than state: the repository reads it on
    * every request, and a re-render between a refresh and the next call would
@@ -450,6 +453,34 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const modules = (result.body as { entitlements?: { modules?: Record<string, string> } | null })
         .entitlements?.modules
       setGrants(modules ?? null)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [status, user?.role])
+
+  /* Feature toggles follow the session the same way grants do. A failed read
+   * is not "everything off": the sidebar stays as the static table shapes it. */
+  useEffect(() => {
+    if (!LIVE) return
+    const token = accessTokenRef.current
+    if (status !== 'authenticated' || !token) {
+      setFlags(null)
+      return
+    }
+    let cancelled = false
+    void (async () => {
+      try {
+        const response = await fetch(`${API_URL.replace(/\/$/, '')}/feature-flags`, {
+          headers: { accept: 'application/json', authorization: `Bearer ${token}` },
+          credentials: 'include',
+        })
+        if (cancelled || !response.ok) return
+        const body = (await response.json()) as { flags?: Record<string, boolean> }
+        setFlags(body.flags ?? null)
+      } catch {
+        /* Unreachable server: keep the static sidebar. */
+      }
     })()
     return () => {
       cancelled = true
@@ -800,11 +831,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       canScreen: (screen) => canScreen(screen, role, grants ?? undefined),
       canApprove: (amountSar) => canApprove(role, amountSar, 'approvals', grants ?? undefined),
       fieldHidden: (field) => fieldHidden(field, role),
-      nav: navFor(role, undefined, grants ?? undefined),
+      nav: navFor(role, undefined, grants ?? undefined, flags ?? undefined),
     }
   }, [
     role,
     grants,
+    flags,
     baseRole,
     demoAccount,
     switchRole,
