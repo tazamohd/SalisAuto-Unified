@@ -121,17 +121,42 @@ export function SupportChatDashboard() {
       ]
     : []
 
+  /* The ticket row stores an assignee *id*; the name comes from the queue
+   * summary, which joins `users` server-side (the generic collection router
+   * never joins — a `present()` sees one row's own columns). The summary covers
+   * every assignee in the queue rather than the page held here, so a row on any
+   * page resolves. */
+  const assigneeNames = useMemo(
+    () => new Map((summary.data?.assignees ?? []).map((a) => [a.id, a.name])),
+    [summary.data],
+  )
+
+  /** The holder of a ticket, named where the platform can name them.
+   *
+   *  Three distinct states, and the difference between the last two matters:
+   *  nobody holds it, someone holds it and we know who, or someone holds it and
+   *  the id belongs to no user this tenant can see. The last one keeps showing
+   *  the id — it is the only true thing known about that holder, and hiding it
+   *  would turn a data problem into an invisible one — but it is marked as
+   *  unresolved rather than passed off as a name. */
+  function Assignee({ id }: { id: string }) {
+    if (!id) return <span className="text-muted">{t('Unassigned')}</span>
+    const name = assigneeNames.get(id)
+    if (name) return <>{name}</>
+    return (
+      <span className="font-mono text-xs text-muted" dir="ltr" title={t('No user matches this id')}>
+        {id}
+      </span>
+    )
+  }
+
   const columns: Column<Ticket>[] = [
     { header: 'Subject', cell: (r) => r.subject },
     { header: 'Status', cell: (r) => t(r.status) },
     { header: 'Priority', cell: (r) => t(r.priority) },
-    /* `present()` serves an unheld ticket's assignee as `''`, not null, so this
-     * tests truthiness — `?? '—'` would leave a blank cell. */
-    {
-      header: 'Assignee',
-      cell: (r) => r.assignee || <span className="text-muted">{t('Unassigned')}</span>,
-      code: true,
-    },
+    /* `present()` serves an unheld ticket's assignee as `''`, not null, so
+     * `Assignee` tests truthiness — `?? '—'` would leave a blank cell. */
+    { header: 'Assignee', cell: (r) => <Assignee id={r.assignee} /> },
     /* A count of recorded entries, never the entries themselves. */
     { header: 'Messages', cell: (r) => String(r.messages), className: 'text-end' },
   ]
@@ -185,7 +210,10 @@ export function SupportChatDashboard() {
           />
           <MobileCardRow label={t('Status')} value={t(r.status)} />
           <MobileCardRow label={t('Priority')} value={t(r.priority)} />
-          <MobileCardRow label={t('Assignee')} value={r.assignee || t('Unassigned')} />
+          <MobileCardRow
+            label={t('Assignee')}
+            value={r.assignee ? (assigneeNames.get(r.assignee) ?? r.assignee) : t('Unassigned')}
+          />
         </>
       )}
     />

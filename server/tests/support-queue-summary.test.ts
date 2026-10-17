@@ -37,6 +37,7 @@ interface Summary {
   messages: number
   byStatus: { status: string; tickets: number }[]
   byPriority: { priority: string; tickets: number }[]
+  assignees: { id: string; name: string | null; tickets: number }[]
   firstResponseTracked: boolean
   resolutionTimeTracked: boolean
   satisfactionTracked: boolean
@@ -144,6 +145,51 @@ describe('support queue summary', () => {
      * someone" are different backlogs, which is why this is counted on the
      * assignee column rather than derived from a status. */
     expect(after.unassigned).toBe(before.unassigned + 1)
+  })
+
+  it('names the people holding tickets, so a row need not show a raw id', async () => {
+    const owner = await tokenFor('owner', OWNER)
+    const before = await summary(owner)
+    const held = before.assignees.find((a) => a.id === SEED.systemUserId)
+
+    await insertTicket({ subject: `named ${ulid()}`, assignedTo: SEED.systemUserId })
+
+    const after = await summary(owner)
+    const own = after.assignees.find((a) => a.id === SEED.systemUserId)
+    expect(own, 'the seeded user should hold at least the ticket just filed').toBeTruthy()
+    expect(own!.tickets).toBe((held?.tickets ?? 0) + 1)
+    /* The point of the join: a name, not the id echoed back. */
+    expect(typeof own!.name).toBe('string')
+    expect(own!.name!.length).toBeGreaterThan(0)
+    expect(own!.name).not.toBe(own!.id)
+  })
+
+  it('leaves the name null when the assignee id matches no user, rather than inventing one', async () => {
+    const owner = await tokenFor('owner', OWNER)
+    const stranger = ulid()
+    await insertTicket({ subject: `orphan ${ulid()}`, assignedTo: stranger })
+
+    const body = await summary(owner)
+    const row = body.assignees.find((a) => a.id === stranger)
+    expect(row, 'an unmatched assignee is still reported, by id').toBeTruthy()
+    /* Null rather than the id: a caller that cannot name someone must say so,
+     * not hand back an id dressed up as a name. */
+    expect(row!.name).toBeNull()
+    expect(row!.tickets).toBe(1)
+  })
+
+  it('reports only held tickets as assignees, and accounts for every one of them', async () => {
+    const owner = await tokenFor('owner', OWNER)
+    await insertTicket({ subject: `unheld ${ulid()}`, assignedTo: null })
+
+    const body = await summary(owner)
+    /* An unheld ticket has nobody to name and is already counted by
+     * `unassigned`, so it must not appear here as a null id. */
+    for (const row of body.assignees) expect(row.id).toBeTruthy()
+    expect(new Set(body.assignees.map((a) => a.id)).size).toBe(body.assignees.length)
+    /* Held plus unheld is the whole queue — neither half may be lost. */
+    const held = body.assignees.reduce((sum, a) => sum + a.tickets, 0)
+    expect(held + body.unassigned).toBe(body.tickets)
   })
 
   it('counts thread entries without reading them, and only for tickets that have any', async () => {
