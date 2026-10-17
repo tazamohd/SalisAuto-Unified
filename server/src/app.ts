@@ -161,7 +161,7 @@ import { registerWorkshopToolRoutes } from './routes/workshop-tools'
 import { registerCallCenterRoutes } from './routes/call-center'
 import { registerRbacMatrixRoutes } from './routes/rbac-matrix'
 import { registerAccessPolicyRoutes } from './routes/access-policy'
-import { registerFeatureFlagRoutes } from './routes/feature-flags'
+import { registerFeatureFlagRoutes, registerFeatureGate } from './routes/feature-flags'
 /* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
@@ -744,6 +744,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerMetrics(app, { token: process.env.METRICS_TOKEN, production: deps.env.NODE_ENV === 'production' })
   await app.register(
     async (api) => {
+      /* First, so every route below sits behind it. */
+      registerFeatureGate(api, { db: deps.db }, API_PREFIX)
       registerAuth(api, auth)
       registerCollectionRoutes(api, { db: deps.db })
       /* A credit note is issued and refunded at one URL whichever document it

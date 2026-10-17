@@ -13,6 +13,7 @@ import {
   can,
   canApprove,
   canScreen,
+  featureOff,
   fieldHidden,
   isRoleId,
   navFor,
@@ -224,6 +225,8 @@ interface SessionValue {
   revokeAllDevices: () => Promise<number>
   can: (module: string, action: Action) => boolean
   canScreen: (screen: string) => boolean
+  /** Is this screen's feature switched off for the tenant? */
+  featureOff: (screen: string) => boolean
   canApprove: (amountSar?: number) => boolean
   fieldHidden: (field: string) => boolean
   /** Sidebar filtered to this role. */
@@ -829,6 +832,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       revokeAllDevices,
       can: (module, action) => can(module, action, role, grants ?? undefined),
       canScreen: (screen) => canScreen(screen, role, grants ?? undefined),
+      featureOff: (screen) => featureOff(screen, flags ?? undefined),
       canApprove: (amountSar) => canApprove(role, amountSar, 'approvals', grants ?? undefined),
       fieldHidden: (field) => fieldHidden(field, role),
       nav: navFor(role, undefined, grants ?? undefined, flags ?? undefined),

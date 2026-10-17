@@ -47,7 +47,7 @@ export function RequireAccess({
    *  frame and bottom tab bar, not the operational shell. */
   shell?: 'app' | 'customer-app' | Shell | null
 }) {
-  const { signedIn, canScreen, status, expired } = useSession()
+  const { signedIn, canScreen, featureOff, status, expired } = useSession()
   const location = useLocation()
 
   if (status === 'loading') {
@@ -62,6 +62,11 @@ export function RequireAccess({
     return <Navigate to="/login" state={{ from: location.pathname }} replace />
   }
   if (!canScreen(screen)) {
+    return <Navigate to="/unauthorized" replace />
+  }
+  /* A feature the tenant has switched off is the same answer as a screen the
+   * role cannot open: they are signed in, and the page is not theirs to see. */
+  if (featureOff(screen)) {
     return <Navigate to="/unauthorized" replace />
   }
   const Chrome = resolveShell(shell)

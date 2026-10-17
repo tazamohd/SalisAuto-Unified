@@ -14,6 +14,7 @@ import {
   canApprove,
   canScreen,
   destinationFor,
+  featureOff,
   fieldHidden,
   fieldRuleIsLive,
   isRoleId,
@@ -453,6 +454,16 @@ describe('navFor()', () => {
     expect(off).not.toContain('Parts Network')
     expect(off).not.toContain('Customer Portal')
     expect(off).toHaveLength(base.length - 3)
+  })
+
+  it('matches a screen family, so sub-screens follow their parent', () => {
+    const off = { partsMarketplace: false }
+    expect(featureOff('PartsNetwork', off)).toBe(true)
+    expect(featureOff('PartsNetwork.Orders', off)).toBe(true)
+    expect(featureOff('PartsNetworkish', off)).toBe(false)
+    expect(featureOff('CustomerPortal.Booking', { customerPortal: false })).toBe(true)
+    expect(featureOff('PartsNetwork', {})).toBe(false)
+    expect(featureOff(null, off)).toBe(false)
   })
 
   it('treats an absent or enabled flag as no change — absent means not configured', () => {
