@@ -134,6 +134,7 @@ import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
 // ── MVP-12 · Quality Control (F-045) ──
 import { registerQualityControlRoutes } from './routes/quality-control'
 import { visionScorerFor, type VisionScorer } from './integrations/vision'
+import { govAccessStatuses } from './integrations/gov'
 import {
   startApprovalReminderScheduler,
   type ApprovalReminderScheduler,
@@ -796,6 +797,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
           paymentsStatus(integrationConfig, paymentGateway),
           emailStatus(integrationConfig, emailSender),
           storageStatus(integrationConfig, mediaStore),
+          /* Government / regulated-provider ports (GV-01): one honest
+           * `configured: false` row each, no keys claimed. */
+          ...govAccessStatuses(),
         ],
       })
       registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })

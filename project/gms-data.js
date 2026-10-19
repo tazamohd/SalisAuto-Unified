@@ -670,7 +670,11 @@ export const OEM_TOOLS=[
 export const SYS_INTEGRATIONS=[
  {name:"ZATCA E-Invoicing", ar:"الفوترة الإلكترونية (زاتكا)", cat:"Government", icon:"Receipt",      status:"connected", detail:"Phase 2 clearance · 15% VAT · QR", ar_detail:"المرحلة الثانية · ضريبة 15% · رمز QR"},
  {name:"Absher Business",   ar:"أبشر أعمال",                  cat:"Government", icon:"BadgeCheck",   status:"connected", detail:"Vehicle & ownership verification",ar_detail:"التحقق من المركبة والملكية"},
- {name:"Najm Insurance",    ar:"نجم للتأمين",                 cat:"Insurance",  icon:"Shield",       status:"connected", detail:"Accident claims & fault reports",ar_detail:"مطالبات الحوادث وتقارير الخطأ"},
+ {name:"Najm Insurance",    ar:"نجم للتأمين",                 cat:"Insurance",  icon:"Shield",       status:"not_connected", detail:"Accident report lookup · access not granted",ar_detail:"الاستعلام عن تقرير الحادث · لم يُمنح الوصول"},
+ {name:"Taqdeer", ar:"تقدير", cat:"Insurance", icon:"ClipboardCheck", status:"not_connected", detail:"Damage assessment reference · access not granted", ar_detail:"مرجع تقدير الأضرار · لم يُمنح الوصول"},
+ {name:"Moroor", ar:"المرور", cat:"Government", icon:"Car", status:"not_connected", detail:"Vehicle registration & inspection status · access not granted", ar_detail:"حالة استمارة المركبة والفحص الدوري · لم يُمنح الوصول"},
+ {name:"TAM", ar:"تم", cat:"Government", icon:"FileCheck", status:"not_connected", detail:"Vehicle ownership & authorisation check · access not granted", ar_detail:"التحقق من ملكية المركبة والتفويض · لم يُمنح الوصول"},
+ {name:"MOJAZ", ar:"موجز", cat:"Vehicle data", icon:"History", status:"not_connected", detail:"Vehicle history report · access not granted", ar_detail:"تقرير تاريخ المركبة · لم يُمنح الوصول"},
  {name:"Tawuniya",          ar:"التعاونية",                   cat:"Insurance",  icon:"ShieldCheck",  status:"connected", detail:"Direct billing · pre-approval",  ar_detail:"فوترة مباشرة · موافقة مسبقة"},
  {name:"Mada / HyperPay",   ar:"مدى / هايبر باي",             cat:"Payments",   icon:"CreditCard",   status:"connected", detail:"Card, Apple Pay, STC Pay",       ar_detail:"البطاقات وApple Pay وSTC Pay"},
  {name:"SADAD",             ar:"سداد",                        cat:"Payments",   icon:"Landmark",     status:"connected", detail:"Bill payment & settlement",      ar_detail:"سداد الفواتير والتسوية"},

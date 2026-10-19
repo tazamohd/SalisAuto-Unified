@@ -21,6 +21,11 @@ questions.
 
 | Authority / provider | Status | Source file where the code stops | Port | Doc | Tasks that use it |
 | --- | --- | --- | --- | --- | --- |
+| Najm (accident reports) | not_connected | `server/src/integrations/gov/najm.ts` | `NajmPort.lookupAccidentReport` | [docs/gov-access/najm.md](najm.md) | V5-22 (defines it); insurance case intake (`server/src/routes/insurance-incidents.ts`) would consume it |
+| Taqdeer (damage assessment) | not_connected | `server/src/integrations/gov/taqdeer.ts` | `TaqdeerPort.lookupDamageAssessment` | [docs/gov-access/taqdeer.md](taqdeer.md) | V5-22 (defines it); insurance repair estimates would consume it |
+| Moroor (General Department of Traffic) | not_connected | `server/src/integrations/gov/moroor.ts` | `MoroorPort.lookupVehicleRegistration` | [docs/gov-access/moroor.md](moroor.md) | V5-22 (defines it); vehicle file and intake would consume it |
+| TAM (vehicle services; platform identity to confirm) | not_connected | `server/src/integrations/gov/tam.ts` | `TamPort.checkOwnership` | [docs/gov-access/tam.md](tam.md) | V5-22 (defines it); workshop intake would consume it |
+| MOJAZ (vehicle history reports) | not_connected | `server/src/integrations/gov/mojaz.ts` | `MojazPort.lookupVehicleHistory` | [docs/gov-access/mojaz.md](mojaz.md) | V5-22 (defines it); pre-purchase and intake inspection would consume it |
 
 ## Shared boundary
 

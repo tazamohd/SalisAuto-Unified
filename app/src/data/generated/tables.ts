@@ -1180,9 +1180,45 @@ export const SYS_INTEGRATIONS = [
     "ar": "نجم للتأمين",
     "cat": "Insurance",
     "icon": "Shield",
-    "status": "connected",
-    "detail": "Accident claims & fault reports",
-    "ar_detail": "مطالبات الحوادث وتقارير الخطأ"
+    "status": "not_connected",
+    "detail": "Accident report lookup · access not granted",
+    "ar_detail": "الاستعلام عن تقرير الحادث · لم يُمنح الوصول"
+  },
+  {
+    "name": "Taqdeer",
+    "ar": "تقدير",
+    "cat": "Insurance",
+    "icon": "ClipboardCheck",
+    "status": "not_connected",
+    "detail": "Damage assessment reference · access not granted",
+    "ar_detail": "مرجع تقدير الأضرار · لم يُمنح الوصول"
+  },
+  {
+    "name": "Moroor",
+    "ar": "المرور",
+    "cat": "Government",
+    "icon": "Car",
+    "status": "not_connected",
+    "detail": "Vehicle registration & inspection status · access not granted",
+    "ar_detail": "حالة استمارة المركبة والفحص الدوري · لم يُمنح الوصول"
+  },
+  {
+    "name": "TAM",
+    "ar": "تم",
+    "cat": "Government",
+    "icon": "FileCheck",
+    "status": "not_connected",
+    "detail": "Vehicle ownership & authorisation check · access not granted",
+    "ar_detail": "التحقق من ملكية المركبة والتفويض · لم يُمنح الوصول"
+  },
+  {
+    "name": "MOJAZ",
+    "ar": "موجز",
+    "cat": "Vehicle data",
+    "icon": "History",
+    "status": "not_connected",
+    "detail": "Vehicle history report · access not granted",
+    "ar_detail": "تقرير تاريخ المركبة · لم يُمنح الوصول"
   },
   {
     "name": "Tawuniya",
