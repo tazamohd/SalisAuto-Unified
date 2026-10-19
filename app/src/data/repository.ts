@@ -156,3 +156,5 @@ export * from './repository/apis-customer'
 export * from './repository/apis-promotions'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-blk013'
+/* ── V5-03: the Integration Center ── */
+export * from './repository/apis-integration-center'
