@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 534,
-    "cases": 5732,
+    "cases": 5734,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 315,
-      "UNIT_OR_API": 4208,
+      "UNIT_OR_API": 4210,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -26422,9 +26422,11 @@
         "takes no writes through the generic router",
         "lists the defined workflows",
         "serves /workflow-builder to the aiadmin roles and refuses the rest",
-        "takes no writes through the generic router"
+        "takes writes from the aiadmin roles and refuses the rest",
+        "refuses steps that are not an approval chain",
+        "is not deletable, because a run references its definition"
       ],
-      "caseCount": 15,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,
@@ -26510,6 +26512,11 @@
           "method": "POST",
           "path": "/workflow-builder",
           "norm": "workflow-builder"
+        },
+        {
+          "method": "DELETE",
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
         }
       ],
       "touchesRoles": [
@@ -26519,7 +26526,8 @@
         "qc",
         "hr",
         "manager",
-        "advisor"
+        "advisor",
+        "procurement"
       ]
     },
     {

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-19
 
-534 spec files containing 5732 test cases.
+534 spec files containing 5734 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 422 | 4208 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 422 | 4210 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 22 | 317 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 219 | 3008 |
+| server | 219 | 3010 |
 | app | 264 | 2323 |
 | browser | 51 | 401 |
 
@@ -528,7 +528,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/referrals.test.ts` | UNIT_OR_API | 8 | owner, advisor, technician |
 | `server/tests/refresh-cookie.test.ts` | UNIT_OR_API | 13 | manager, test |
 | `server/tests/refresh-grace.test.ts` | UNIT_OR_API | 8 | — |
-| `server/tests/registers-ah1.test.ts` | UNIT_OR_API | 15 | owner, customer, technician, qc, hr, manager, advisor |
+| `server/tests/registers-ah1.test.ts` | UNIT_OR_API | 17 | owner, customer, technician, qc, hr, manager, advisor, procurement |
 | `server/tests/registry-search-paging.test.ts` | UNIT_OR_API | 4 | owner, customer |
 | `server/tests/reorder-procurement.test.ts` | INVENTORY_INTEGRITY | 27 | procurement, owner, parts, technician, customer, accountant, hr, supplier |
 | `server/tests/report-collections.test.ts` | UNIT_OR_API | 8 | accountant, technician, manager, owner |
