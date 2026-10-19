@@ -118,12 +118,16 @@ export function presentRun(view: RunView): PresentedRun {
  *  tenant cannot see it under RLS. The second is reported through
  *  `activeChainProblem` so a screen can say the chain is unreadable rather
  *  than implying none was drawn. */
-async function activeDefinition(
+/** The organization's active row for a subject kind, whether or not the runner
+ *  can read its steps. One loader for both readers below: they ask different
+ *  questions of the same row, and two copies of this WHERE clause would be two
+ *  definitions of "the active chain". */
+async function activeRow(
   tx: Tx,
   subjectKind: WorkflowSubjectKind,
-): Promise<{ id: string; steps: WorkflowStep[] } | null> {
+): Promise<{ id: string; title: string; steps: unknown } | null> {
   const [row] = await tx
-    .select({ id: workflowBuilder.id, steps: workflowBuilder.steps })
+    .select({ id: workflowBuilder.id, title: workflowBuilder.title, steps: workflowBuilder.steps })
     .from(workflowBuilder)
     .where(
       and(
@@ -133,6 +137,14 @@ async function activeDefinition(
       ),
     )
     .limit(1)
+  return row ?? null
+}
+
+async function activeDefinition(
+  tx: Tx,
+  subjectKind: WorkflowSubjectKind,
+): Promise<{ id: string; steps: WorkflowStep[] } | null> {
+  const row = await activeRow(tx, subjectKind)
   if (!row) return null
   const parsed = parseWorkflowSteps(row.steps)
   /* An active definition the runner cannot read does not run. Refusing here —
@@ -150,17 +162,7 @@ export async function activeChainProblem(
   tx: Tx,
   subjectKind: WorkflowSubjectKind,
 ): Promise<string | null> {
-  const [row] = await tx
-    .select({ steps: workflowBuilder.steps, title: workflowBuilder.title })
-    .from(workflowBuilder)
-    .where(
-      and(
-        isNull(workflowBuilder.deletedAt),
-        eq(workflowBuilder.status, 'active'),
-        eq(workflowBuilder.appliesTo, subjectKind),
-      ),
-    )
-    .limit(1)
+  const row = await activeRow(tx, subjectKind)
   if (!row) return null
   const parsed = parseWorkflowSteps(row.steps)
   return parsed.ok ? null : `"${row.title}" is active but its steps are not an approval chain: ${parsed.reason}`
@@ -242,8 +244,9 @@ export async function liveRunsFor(
   return out
 }
 
-/** Every run for a subject, newest first — the settled ones included, because
- *  "who approved this, and when" is the question a record exists to answer. */
+/** Every run for a subject in the order they ran, oldest first — the settled
+ *  ones included, because "who approved this, and when" is the question a
+ *  record exists to answer, and a history reads forwards. */
 export async function runsForSubject(
   tx: Tx,
   subjectKind: WorkflowSubjectKind,
