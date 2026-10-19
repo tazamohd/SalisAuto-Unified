@@ -29,7 +29,7 @@ const SOLUTIONS: readonly IconCardItem[] = [
   {
     icon: 'BarChart3',
     title: 'Accounting & Finance',
-    description: 'ZATCA-compliant invoicing, payments and financial reports',
+    description: 'Invoicing built for ZATCA Phase 2, payments and financial reports',
     tint: 'navy',
   },
   {

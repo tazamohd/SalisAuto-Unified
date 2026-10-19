@@ -17,7 +17,7 @@ import { StatusBadge, type StatusKind } from './sections/StatusBadge'
  *  codebase actually shows: the generated security-headers block
  *  (`scripts/gen-headers.mjs`, checked by `npm run check-headers` and
  *  `e2e/security-headers.spec.ts`), the role/permission matrix (14 roles ×
- *  28 modules, `docs/MASTER_RBAC_MATRIX.md`), and server-side segregation of
+ *  34 modules, `docs/MASTER_RBAC_MATRIX.md`), and server-side segregation of
  *  duties on approvals (a document's creator cannot approve it themselves). */
 interface Control {
   icon: string
@@ -38,7 +38,7 @@ const IMPLEMENTED: readonly Control[] = [
     icon: 'Users',
     title: 'Role-based permissions',
     description:
-      '14 operational roles across 28 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.',
+      '14 operational roles across 34 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.',
     status: 'live',
   },
   {
@@ -72,7 +72,7 @@ const PLANNED: readonly Control[] = [
     icon: 'Lock',
     title: 'Encryption at rest',
     description:
-      'We do not yet publish a verified statement on encryption at rest for stored data — this is a required legal/technical review item, not a confirmed control. See LEGAL_REVIEW_REQUIRED.md.',
+      'We do not yet publish a verified statement on encryption at rest for stored data — this is still under review, not a confirmed control.',
     status: 'planned',
   },
   {
