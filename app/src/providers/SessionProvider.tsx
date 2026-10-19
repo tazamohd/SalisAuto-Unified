@@ -159,6 +159,25 @@ export type ChangePasswordResult =
   | { ok: true }
   | { ok: false; message: string; field?: 'current' | 'next' }
 
+/** What an impersonated session is told about itself — the server's
+ *  `impersonation` key on `GET /auth/me` (OC-07).
+ *
+ *  Null for every ordinary session, which is the shape the banner reads as
+ *  "render nothing". It names the operator on purpose: a person whose account
+ *  is being driven by platform support is entitled to know who is driving it,
+ *  and this is where they find out. */
+export interface SessionImpersonation {
+  id: string
+  actorEmail: string
+  actorName: string
+  reason: string
+  /** ISO-8601. The banner counts down to it, so the window closing is visible
+   *  rather than something the session discovers by being refused. */
+  expiresAt: string
+}
+
+export type EndImpersonationResult = { ok: true } | { ok: false; message: string }
+
 export interface SessionDevice {
   id: string
   current: boolean
@@ -231,6 +250,16 @@ interface SessionValue {
   fieldHidden: (field: string) => boolean
   /** Sidebar filtered to this role. */
   nav: NavGroup[]
+  /** Set only while platform support is acting as this user (OC-07). Null for
+   *  every ordinary session and in demo mode, where there is no server to be
+   *  impersonated through. */
+  impersonation: SessionImpersonation | null
+  /** The banner's one-click end — `POST /auth/impersonation/end`. On success
+   *  the server has revoked every session in the impersonation's family, so
+   *  this signs out locally too: the access token still in memory would keep
+   *  working until it expired, which is exactly the window the control exists
+   *  to close. */
+  endImpersonation: () => Promise<EndImpersonationResult>
 }
 
 const SessionContext = createContext<SessionValue | null>(null)
@@ -320,6 +349,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   /** The tenant's feature toggles. Null until read, and after a failed read,
    *  which leaves every entry as it was rather than hiding any. */
   const [flags, setFlags] = useState<Record<string, boolean> | null>(null)
+  /** OC-07. Read from the same `/auth/me` answer the grants come from — one
+   *  request, and the banner cannot disagree with the entitlements it is shown
+   *  beside. Cleared whenever the session is not authenticated. */
+  const [impersonation, setImpersonation] = useState<SessionImpersonation | null>(null)
 
   /* In memory only, and in a ref rather than state: the repository reads it on
    * every request, and a re-render between a refresh and the next call would
@@ -340,6 +373,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     clearStored(REFRESH_MODE_KEY)
     setUser(null)
     setGrants(null)
+    setImpersonation(null)
     setStatus(next)
   }, [])
 
@@ -447,15 +481,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const token = accessTokenRef.current
     if (status !== 'authenticated' || !token) {
       setGrants(null)
+      setImpersonation(null)
       return
     }
     let cancelled = false
     void (async () => {
       const result = await authFetch('/me', { token })
       if (cancelled || !result.ok) return
-      const modules = (result.body as { entitlements?: { modules?: Record<string, string> } | null })
-        .entitlements?.modules
-      setGrants(modules ?? null)
+      const body = result.body as {
+        entitlements?: { modules?: Record<string, string> } | null
+        impersonation?: SessionImpersonation | null
+      }
+      setGrants(body.entitlements?.modules ?? null)
+      /* OC-07. A server that does not send the key at all (an older build) is
+       * read as "no impersonation" rather than left at whatever the previous
+       * answer was, so the banner cannot outlive the session it described. */
+      setImpersonation(body.impersonation ?? null)
     })()
     return () => {
       cancelled = true
@@ -794,6 +835,34 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return revoked
   }, [clearSession])
 
+  /** OC-07. `POST /auth/impersonation/end`, then sign out locally.
+   *
+   *  Signing out is not an extra courtesy, it is the point: the server revokes
+   *  every session in the impersonation's family, but the access token already
+   *  in memory keeps working until its own `exp` — which is the window a
+   *  one-click control exists to close. The session that ran under somebody
+   *  else's identity therefore ends here and now, and the operator is returned
+   *  to login rather than left holding a token whose authority has gone.
+   *
+   *  Demo mode has no server to be impersonated through, so there is nothing
+   *  to end and it says so rather than pretending to have done something. */
+  const endImpersonation = useCallback(async (): Promise<EndImpersonationResult> => {
+    if (!LIVE || !accessTokenRef.current) {
+      return { ok: false, message: 'There is no impersonation to end in this build.' }
+    }
+    const result = await authFetch('/impersonation/end', {
+      method: 'POST',
+      body: JSON.stringify({}),
+      token: accessTokenRef.current,
+    })
+    if (!result.ok) {
+      const body = result.body as { error?: { message?: string } }
+      return { ok: false, message: body.error?.message ?? 'The impersonation could not be ended.' }
+    }
+    clearSession('anonymous')
+    return { ok: true }
+  }, [clearSession])
+
   const role: RoleId = LIVE ? (user?.role ?? DEFAULT_ROLE) : demoRole
   const baseRole: RoleId = LIVE
     ? (isRoleId(user?.baseRole) ? user.baseRole : (user?.role ?? DEFAULT_ROLE))
@@ -836,6 +905,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       canApprove: (amountSar) => canApprove(role, amountSar, 'approvals', grants ?? undefined),
       fieldHidden: (field) => fieldHidden(field, role),
       nav: navFor(role, undefined, grants ?? undefined, flags ?? undefined),
+      impersonation,
+      endImpersonation,
     }
   }, [
     role,
@@ -860,6 +931,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     listDevices,
     revokeDevice,
     revokeAllDevices,
+    impersonation,
+    endImpersonation,
   ])
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

@@ -119,3 +119,6 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- OC-07: support impersonation and time-limited accounts -- */
+export * from './impersonation'
+/* -- end OC-07 -- */

@@ -11,6 +11,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive } from '@/data/repository'
+import { DATE, formatDate } from '@/lib/format'
 import { AddStaffModal } from './AddStaffModal'
 import { actionFailureMessage, listStaff, type StaffUser } from './api'
 
@@ -89,7 +90,7 @@ const TEAM_ICON_BG: Record<string, [string, string]> = {
 }
 
 export function UsersTeams() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const [q, setQ] = useState('')
 
@@ -172,6 +173,24 @@ export function UsersTeams() {
           </Badge>
         )
       },
+    },
+    {
+      /* OC-07. Beside the status and for the same reason: the status alone
+         presents a contractor whose account lapses on Friday as active right
+         up until the day they cannot sign in. Orange, because an account that
+         is about to stop working is a thing to act on; a dash for the accounts
+         that do not end, which is most of them. */
+      header: 'Ends',
+      cell: (u) =>
+        u.expiresAt ? (
+          <span className="whitespace-nowrap text-[12px] text-salis-orange-ink">
+            {formatDate(u.expiresAt, language, DATE)}
+          </span>
+        ) : (
+          <span className="text-[12px] text-muted" aria-label={t('No end date')}>
+            —
+          </span>
+        ),
     },
   ]
 

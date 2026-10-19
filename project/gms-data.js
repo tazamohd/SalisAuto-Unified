@@ -529,7 +529,14 @@ export const PERMS={
  safety:         {owner:"vcedax",manager:"vce",hr:"v",superadmin:"v",test:"vcedax"},
  // BLK-013 packs T and U, mirrored from app/src/data/generated/rbac.ts, whose header explains both.
  timeclock:      {owner:"vcedax",manager:"vcex",technician:"vc",hr:"vex",superadmin:"v",test:"vcedax"},
- performance:    {owner:"vcedax",manager:"vce",hr:"vcedax",test:"vcedax"}
+ performance:    {owner:"vcedax",manager:"vce",hr:"vcedax",test:"vcedax"},
+ // OC-07: acting as a tenant user, from the platform console. The owner holds
+ // nothing here, deliberately: an owner who could impersonate could produce
+ // requests attributed to any of their staff. v = read the record, c = start,
+ // d = end; nothing reads e/a/x. "test" carries the full set like every other
+ // column and still cannot use it — the server also requires the "platform"
+ // data scope, which only superadmin has.
+ impersonation:  {superadmin:"vcd",test:"vcedax"}
 };
 
 // screen -> module

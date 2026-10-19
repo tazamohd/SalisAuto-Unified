@@ -11,8 +11,11 @@ import helmet from '@fastify/helmet'
 import multipart from '@fastify/multipart'
 import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyInstance } from 'fastify'
-import { INSPECTION_MEDIA_MAX_BYTES } from '@salis/contract'
-import { ApiError } from './http/errors'
+import { and, eq, isNull } from 'drizzle-orm'
+import { INSPECTION_MEDIA_MAX_BYTES, accountExpired } from '@salis/contract'
+import { ApiError, accountExpired as accountExpiredError } from './http/errors'
+import { users } from './db/schema'
+import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
@@ -81,6 +84,9 @@ import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── end pack P ── */
 /* ── BLK-013 pack Q: platform administration ── */
 import { registerPlatformRoutes } from './routes/platform'
+/* ── OC-07: support impersonation ── */
+import { registerImpersonationRoutes } from './routes/platform-impersonation'
+/* ── end OC-07 ── */
 /* ── end pack Q ── */
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { registerPayablesRoutes } from './routes/payables'
@@ -501,6 +507,50 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    *  authority. The one exception is stated where it lives: under the
    *  `assigned` model, no grants means no access, which is the honest
    *  consequence of a model where silence is denial. */
+  /** Refuses a request from an account that has passed its expiry (OC-07).
+   *
+   *  This is the "enforced on live sessions" half of time-limited accounts.
+   *  `auth/service.ts` stops an expired account at login and at every refresh,
+   *  which bounds a lapsed account to the lifetime of the access token it was
+   *  already holding — up to `ACCESS_TOKEN_TTL_MINUTES`. For an account whose
+   *  end date was decided in advance that bound is invisible, because
+   *  `signAccessToken` caps the token's own `exp` to the expiry. What is left
+   *  is the case an administrator actually cares about: an expiry moved to
+   *  *now*, mid-shift, on a session already open. This closes it.
+   *
+   *  One indexed primary-key read per authenticated request, and deliberately
+   *  **not** cached: a cached expiry is an expiry that keeps working after it
+   *  was brought forward, which is the one thing this check exists to prevent.
+   *  Nor is it caught and degraded the way the three reads below are — a
+   *  failed read here propagates as a 500. Degrading to "allow" would make the
+   *  check optional in exactly the conditions an attacker would arrange, and
+   *  degrading to "deny" would take a whole deployment down over one query;
+   *  since every handler downstream needs the same database anyway, failing
+   *  loudly costs nothing real and says what happened.
+   *
+   *  `organizations.status` is deliberately not read here. A suspended
+   *  tenant's live access tokens staying valid until they expire is pack Q's
+   *  own recorded decision, left open rather than changed in passing by this
+   *  task. */
+  const assertAccountLive = async (principal: Principal): Promise<void> => {
+    const [row] = await withTenant(deps.db, principal, (tx) =>
+      tx
+        .select({ expiresAt: users.expiresAt })
+        .from(users)
+        .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+        .limit(1),
+    )
+    /* No row is not this check's business: a token whose user is gone is
+     * handled where it always was — `/auth/me` answers "not signed in" and a
+     * tenant read returns nothing — and inventing a refusal here would change
+     * the behaviour of an unrelated case. */
+    if (row && accountExpired(row.expiresAt)) {
+      throw accountExpiredError(
+        'This account has reached its end date. Ask an administrator to extend it.',
+      )
+    }
+  }
+
   const withAccessContext = async (principal: Principal): Promise<Principal> => {
     const matrix = await loadPermissionMatrix(deps.db, principal)
     /* The tenant's access policy decides two things that have to be settled
@@ -538,6 +588,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       return
     }
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
+    /* OC-07, before the access context rather than after: an expired account
+     * must not have a permission matrix resolved for it, and the refusal must
+     * not depend on three cached reads having succeeded first. */
+    await assertAccountLive(request.principal)
     request.principal = await withAccessContext(request.principal)
   })
 
@@ -898,6 +952,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack Q: platform administration ── */
       registerPlatformRoutes(api, { db: deps.db })
       /* ── end pack Q ── */
+      /* ── OC-07: support impersonation and time-limited accounts ── */
+      registerImpersonationRoutes(api, {
+        db: deps.db,
+        service: auth.service,
+        config: auth.config,
+        production: auth.production,
+      })
+      /* ── end OC-07 ── */
       /* ── BLK-013 pack R: call center ── */
       registerCallCenterRoutes(api, { db: deps.db })
       /* ── end pack R ── */

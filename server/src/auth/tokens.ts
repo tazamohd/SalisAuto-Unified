@@ -50,6 +50,24 @@ export interface AccessTokenInput {
    *  token's lifetime rather than a refresh token's. */
   customerId?: string | null
   name?: string
+  /** OC-07. Present only when a platform operator is acting as this user.
+   *
+   *  The token is signed for the **subject** — same `sub`, same `role`, same
+   *  derived scope — and these claims ride beside it: `act` names the
+   *  operator, `imp` the `impersonation_sessions` row, `imp_exp` the deadline.
+   *  Nothing here widens anything; `security/principal.ts` reads it for the
+   *  audit trail and for the blocked-action guard.
+   *
+   *  The token's own `exp` is capped to `endsAt` when it is earlier than the
+   *  ordinary access-token lifetime, so an impersonation's last token dies
+   *  with the window rather than up to 15 minutes after it. */
+  impersonation?: {
+    id: string
+    actorUserId: string
+    actorOrgId: string
+    actorRole: RoleId
+    endsAt: Date
+  }
 }
 
 export interface TokenSigner {
@@ -131,6 +149,18 @@ export function createTokenSigner(config: {
     refreshTokenTtlSeconds: config.refreshTokenTtlSeconds,
 
     async signAccessToken(input) {
+      const impersonation = input.impersonation
+      /* Whole seconds, like every other `exp` this module writes. Rounded
+       * *down*, so the cap can never land a second past the window. */
+      const impersonationEndsAt = impersonation
+        ? Math.floor(impersonation.endsAt.getTime() / 1000)
+        : undefined
+      const issuedAt = Math.floor(Date.now() / 1000)
+      const ordinaryExpiry = issuedAt + config.accessTokenTtlSeconds
+      const expiry =
+        impersonationEndsAt === undefined
+          ? ordinaryExpiry
+          : Math.min(ordinaryExpiry, impersonationEndsAt)
       return new SignJWT({
         role: input.role,
         org_id: input.orgId,
@@ -144,13 +174,26 @@ export function createTokenSigner(config: {
          * that carries no link cannot be told from one whose link is null. */
         ...(input.customerId ? { customer_id: input.customerId } : {}),
         ...(input.name ? { name: input.name } : {}),
+        /* OC-07. `act` after RFC 8693's actor claim: who is really acting,
+         * beside the `sub` the act is attributed to. */
+        ...(impersonation
+          ? {
+              act: {
+                sub: impersonation.actorUserId,
+                org_id: impersonation.actorOrgId,
+                role: impersonation.actorRole,
+              },
+              imp: impersonation.id,
+              imp_exp: impersonationEndsAt,
+            }
+          : {}),
       })
         .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
         .setSubject(input.userId)
         .setIssuer(config.issuer)
         .setAudience(config.audience)
-        .setIssuedAt()
-        .setExpirationTime(`${config.accessTokenTtlSeconds}s`)
+        .setIssuedAt(issuedAt)
+        .setExpirationTime(expiry)
         .sign(key)
     },
 

@@ -105,6 +105,11 @@ export interface StaffUser {
   orgId: string
   branchId: string | null
   status: string
+  /** OC-07. ISO-8601 when the account stops working, null when it does not.
+   *  Optional on the type rather than required, so a response from a server
+   *  that predates the column reads as "no expiry" instead of `undefined`
+   *  leaking into a date formatter. */
+  expiresAt?: string | null
 }
 
 export async function listStaff(): Promise<StaffUser[]> {
@@ -118,6 +123,10 @@ export interface CreateStaffInput {
   role: StaffRole
   branchId?: string
   mode: 'direct' | 'invite'
+  /** OC-07. ISO-8601, or omitted for an account that does not expire. The
+   *  server refuses a date that has already passed on this path: creating an
+   *  account that could never be used is a typo every time. */
+  expiresAt?: string
 }
 
 export type CreateStaffResult =
@@ -126,6 +135,22 @@ export type CreateStaffResult =
 
 export function createStaff(input: CreateStaffInput): Promise<CreateStaffResult> {
   return post('admin/staff', input)
+}
+
+/** `PATCH /admin/staff/:id/expiry` — set, move or clear an account's end date
+ *  (OC-07).
+ *
+ *  `expiresAt: null` is how an account becomes permanent again, and the server
+ *  distinguishes it from an absent field on purpose: "make this permanent" and
+ *  "I forgot to send a value" must not be the same request. A date in the past
+ *  is accepted here and revokes that account's sessions, which is what somebody
+ *  leaving mid-shift needs. */
+export function setStaffExpiry(
+  id: string,
+  expiresAt: string | null,
+  reason?: string,
+): Promise<{ user: StaffUser }> {
+  return patch(`admin/staff/${encodeURIComponent(id)}/expiry`, { expiresAt, reason })
 }
 
 /* ── Access policy and per-user grants ───────────────────────────────────── */

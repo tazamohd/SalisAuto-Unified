@@ -7,6 +7,7 @@ import { ToastProvider } from '@/components/ui/Toast'
 import { RepositoryProvider } from '@/providers/RepositoryProvider'
 import { AppRoutes } from '@/routes'
 import { TestRoleBar } from '@/components/shell/TestRoleBar'
+import { ImpersonationBanner } from '@/components/shell/ImpersonationBanner'
 import { NativeBridge } from '@/providers/NativeProvider'
 import { PushBridge } from '@/providers/PushBridge'
 
@@ -33,6 +34,13 @@ export function App() {
                   {/* Push opt-in, registration and tap-to-open. Renders
                       nothing off native or before sign-in. */}
                   <PushBridge />
+                  {/* OC-07. Renders nothing unless platform support is
+                      acting as this account. At the app root rather than in a
+                      shell for the same reason as the role bar below: an
+                      impersonated session can be in the back office, a portal
+                      or the customer app, and a banner only one shell rendered
+                      would vanish exactly where it matters most. */}
+                  <ImpersonationBanner />
                   <AppRoutes />
                   {/* Renders nothing unless the signed-in account is the
                       all-access test identity. Mounted here rather than in a

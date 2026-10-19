@@ -205,6 +205,37 @@ export async function revokeAllSessions(
   return rows.length
 }
 
+/** Revokes every live session of **another** user — the administrative
+ *  counterpart of `revokeAllSessions`, which only ever reaches the caller's
+ *  own (OC-07).
+ *
+ *  Its one caller is `setUserExpiry`, where an expiry that has already passed
+ *  has to take effect on sessions that are already open; without this, an
+ *  account could be cut off at the front door while its live sessions carried
+ *  on refreshing until their own expiry. Returns how many were still live,
+ *  which goes into the audit row.
+ *
+ *  Deliberately **not** scope-`own`-safe by construction, because it cannot
+ *  be: the point is to reach rows `app_user()` does not own. What bounds it is
+ *  the caller's ordinary tenant context — `p_tenant` confines it to this
+ *  organization, so an id from another tenant updates nothing and reads back
+ *  as zero — and the one route that calls it, which is gated on `admin:e`.
+ *  `r_own` lets an `all`- or `branch`-scoped principal through (its predicate
+ *  narrows only `own`, `self` and `assigned`), which is exactly the set of
+ *  roles that administer a tenant's accounts. */
+export async function revokeUserSessions(
+  tx: Tx,
+  principal: Principal,
+  userId: string,
+): Promise<number> {
+  const rows = await tx
+    .update(userSessions)
+    .set({ revokedAt: new Date(), updatedBy: principal.userId })
+    .where(and(eq(userSessions.userId, userId), isNull(userSessions.revokedAt)))
+    .returning({ id: userSessions.id })
+  return rows.length
+}
+
 export interface DeviceSummary {
   id: string
   current: boolean

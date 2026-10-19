@@ -35,10 +35,12 @@ import {
   publicCustomerResend,
   publicCustomerVerify,
   publicGarageQuery,
+  userExpirySet,
   type ModuleId,
 } from '@salis/contract'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { assertNotImpersonating } from '../security/impersonation'
 import { GRANT_ACTIONS, describeAction } from '../security/actions'
 import { ceilingHalalas } from '../security/approvals'
 import { requirePermission } from '../security/permissions'
@@ -179,6 +181,10 @@ const staffCreateBody = z.object({
   role: z.enum(STAFF_ROLES as [string, ...string[]]),
   branchId: z.string().trim().min(1).max(40).optional(),
   mode: z.enum(['direct', 'invite']),
+  /* OC-07. Optional, and omitting it is what it has always meant: an account
+   * that does not expire. `null` is accepted as the same thing so a form that
+   * clears its own date field does not have to delete the key. */
+  expiresAt: z.string().datetime({ offset: true }).nullable().optional(),
 })
 
 const inviteAcceptBody = z.object({
@@ -627,9 +633,18 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     if (!user) {
       /* The token verified but the row is gone — deleted while a token was
        * still live. Not an error: an absent user is simply not signed in. */
-      return { user: null, entitlements: null }
+      return { user: null, entitlements: null, impersonation: null }
     }
-    return { user: presentUser(user), entitlements: entitlementsFor(user.role, principal.permissionMatrix) }
+    return {
+      user: presentUser(user),
+      entitlements: entitlementsFor(user.role, principal.permissionMatrix),
+      /* OC-07. Null for every ordinary session, which is the shape the client
+       * reads as "render no banner". Present only while a platform operator is
+       * acting as this user, and it carries the operator's own identity: the
+       * person whose account is being driven is entitled to know who is
+       * driving it, and the banner is where they find out. */
+      impersonation: await service.impersonationBanner(principal),
+    }
   })
 
   app.patch('/auth/me', async (request, reply) => {
@@ -651,6 +666,13 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
    *  survived a password nothing set. */
   app.post('/auth/change-password', async (request, reply) => {
     const principal = principalOf(request)
+    /* OC-07. The sharpest of the blocked actions: a password the operator
+     * chose outlives the impersonation window, so without this the feature
+     * would be a way to take an account rather than to look through its eyes.
+     * The audit row naming both parties would record the theft, not prevent
+     * it. Refused before the body is parsed — there is no shape of request
+     * that makes this allowed. */
+    assertNotImpersonating(principal, 'credentials')
     const body = parse(changePasswordBody, request.body)
     const result = await service.changePassword(
       principal,
@@ -671,6 +693,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
    *  caller can fix — rather than 403, which would read as "not allowed". */
   app.post('/auth/delete-account', veryStrictLimit, async (request, reply) => {
     const principal = principalOf(request)
+    /* OC-07. Closing the account one is borrowing is not a support action by
+     * any reading, and it is the one act on this list the subject could not
+     * undo even with help. */
+    assertNotImpersonating(principal, 'account_lifecycle')
     const body = parse(deleteAccountBody, request.body)
     const result = await service.deleteAccount(principal, { password: body.password }, facts(request))
     if (!result.ok) {
@@ -737,7 +763,13 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     const principal = principalOf(request)
     requirePermission(principal, 'admin', 'v')
     const staff = await service.listStaffUsers(principal)
-    return { users: staff.map((u) => ({ ...presentUser(u), status: u.status })) }
+    /* `expiresAt` beside `status` and for the same reason: the list is where
+     * an administrator finds out which accounts are time-limited, and one that
+     * showed only the status would present a lapsing contractor as active
+     * right up until the day they could not sign in (OC-07). */
+    return {
+      users: staff.map((u) => ({ ...presentUser(u), status: u.status, expiresAt: u.expiresAt })),
+    }
   })
 
   /** A garage's own employee account — `admin:c`, so today only `owner`,
@@ -748,6 +780,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/admin/staff', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'admin', 'c')
+    /* OC-07. An account the operator creates while impersonating survives the
+     * window with a password only the operator ever saw — the same hole as
+     * changing one, reached from the other side. */
+    assertNotImpersonating(principal, 'account_lifecycle')
     const body = parse(staffCreateBody, request.body)
     try {
       const result = await service.createStaffUser(principal, body, facts(request))
@@ -777,6 +813,51 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       }
       if (error instanceof TransportUnavailable) {
         return unavailable(reply, request, `${error.message} ${error.detail}`)
+      }
+      throw error
+    }
+  })
+
+  /** `PATCH /admin/staff/:id/expiry` — set, move or clear an account's end
+   *  date (OC-07).
+   *
+   *  Gated on `admin:e`, which is where the rest of account administration
+   *  lives: the same authority that can disable an account can date one. Not
+   *  `admin:c` — this is not creating anything — and not a new module, because
+   *  "who may administer this tenant's accounts" is a question `admin` already
+   *  answers and a second answer would be a second thing to keep in step.
+   *
+   *  404 for an id in another tenant exactly as for one that does not exist:
+   *  the service reads under the caller's own RLS context, so the two are
+   *  indistinguishable without a lookup the caller cannot make. */
+  app.patch('/admin/staff/:id/expiry', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'admin', 'e')
+    assertNotImpersonating(principal, 'account_lifecycle')
+    const { id } = request.params as { id: string }
+    const parsed = userExpirySet.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid end date.', issue?.path.join('.') || undefined)
+    }
+    try {
+      const user = await service.setUserExpiry(principal, id, parsed.data, facts(request))
+      if (!user) {
+        return reply.code(404).send({
+          error: { code: 'not_found', message: 'Account not found.', requestId: request.id },
+        })
+      }
+      return { user: { ...presentUser(user), status: user.status, expiresAt: user.expiresAt } }
+    } catch (error) {
+      if (error instanceof StaffCreationRefused) {
+        return reply.code(400).send({
+          error: {
+            code: 'bad_request',
+            message: error.message,
+            field: error.field,
+            requestId: request.id,
+          },
+        })
       }
       throw error
     }

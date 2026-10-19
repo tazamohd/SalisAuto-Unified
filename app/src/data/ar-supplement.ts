@@ -3105,4 +3105,30 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Price List": "قائمة الأسعار",
   "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
   "Contract History": "سجل العقد",
+
+  // ── OC-07: support impersonation and time-limited accounts (2026-10) ──
+  // The banner an impersonated session renders, and the account end date on
+  // the staff list and the add-staff form.
+  "Support is acting as your account": "الدعم يعمل بهوية حسابك",
+  "Acting as your account": "يعمل بهوية حسابك",
+  "Ends in": "ينتهي بعد",
+  "minute": "دقيقة",
+  "minutes": "دقيقة",
+  "This session has ended.": "انتهت هذه الجلسة.",
+  "End this impersonation now": "أنهِ انتحال الهوية الآن",
+  "End now": "أنهِ الآن",
+  "Ending...": "جارٍ الإنهاء...",
+  "There is no impersonation to end in this build.":
+    "لا يوجد انتحال هوية لإنهائه في هذه النسخة.",
+  "The impersonation could not be ended.": "تعذّر إنهاء انتحال الهوية.",
+  // "Ends" is already in ar-overrides.ts and wins there; a second copy here
+  // would be dead weight the supplement test fails on.
+  "No end date": "بلا تاريخ انتهاء",
+  "Last day this account works (optional)": "آخر يوم يعمل فيه هذا الحساب (اختياري)",
+  "Leave empty for an account that does not expire. The account stops working at the end of this day.":
+    "اتركه فارغًا لحساب لا ينتهي. يتوقف الحساب عن العمل بنهاية هذا اليوم.",
+  "Please enter the end date as YYYY-MM-DD.":
+    "يرجى إدخال تاريخ الانتهاء بالصيغة YYYY-MM-DD.",
+  "That end date has already passed. Choose a date in the future.":
+    "تاريخ الانتهاء هذا قد مضى. اختر تاريخًا في المستقبل.",
 }
