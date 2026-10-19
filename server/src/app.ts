@@ -59,6 +59,8 @@ import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicApprovalRoutes } from './routes/public-approval'
 /* ── V5-04: data retention ── */
 import { registerRetentionRoutes } from './routes/retention'
+/* ── OC-03: consent and data-subject erasure ── */
+import { registerErasureRequestRoutes } from './routes/erasure-requests'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
@@ -922,6 +924,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPublicApprovalRoutes(api, { db: deps.db })
       /* ── V5-04: data retention ── */
       registerRetentionRoutes(api, { db: deps.db })
+      /* ── OC-03: consent and data-subject erasure ── */
+      registerErasureRequestRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )

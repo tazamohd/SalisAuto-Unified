@@ -126,8 +126,18 @@ classes:
   person" — `ErasureSelector.subjectIds`, which is declared and documented and
   which **no caller passes yet**.
 
-OC-03 should implement the request side against this port rather than writing a
-second anonymiser per class. What it still needs, and this task did not build:
+**Built, 2026-10-19.** OC-03 now implements the request side against this port
+— see `docs/gov-access/identity-verification.md`. `subjectIds` is honoured by
+three of the four erasers (`leads` holds no link to a person and reports
+`not_linkable` rather than matching on a name), and the two features share
+`retention_erasures`, so they are idempotent with respect to each other: a row
+the nightly job already anonymised comes back to a request as `already_erased`
+rather than being erased twice. The identity check it needed is the
+`IdentityVerifier` port, and the question in the last paragraph below — what a
+subject request does to an exempt class — is narrowed but still open there
+(§2 and §4 of that file).
+
+What OC-03 needed and this task did not build:
 
 - The request record itself (who asked, when, how they were identified, what
   was decided, when it was done).

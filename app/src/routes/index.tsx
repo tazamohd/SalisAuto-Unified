@@ -401,6 +401,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Tools',
     'Dashboard-Widgets',
     'Data-Retention',
+    'Data-Subject-Requests',
     'SMS-Integration',
     'Sales-Guide',
   ]),

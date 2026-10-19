@@ -177,7 +177,7 @@ export async function runRetentionForOrg(input: {
           return { rowsAffected: 0, nothingDue: true as const }
         }
 
-        const applied = await eraser.apply(tx, plan, action, runId)
+        const applied = await eraser.apply(tx, plan, action, { kind: 'retention_run', runId })
 
         /* Audited in the same transaction as the erasure. `after` carries the
          * count and the cutoff, never the data that was erased — re-recording

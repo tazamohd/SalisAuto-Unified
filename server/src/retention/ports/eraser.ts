@@ -51,17 +51,37 @@ import type { Tx } from '../../db/tenant'
 
 /** What the caller is asking to have erased.
  *
- *  Exactly one of the two selectors is set. Retention passes `olderThan`; a
- *  subject request (OC-03) will pass `subjectIds`. An eraser that is handed
- *  neither throws rather than guessing, because the guess — "everything" — is
- *  the one answer that must never be reached by accident. */
+ *  Exactly one of the two selectors is set, and the two are the two features
+ *  that share this port:
+ *
+ *  - **Retention** (V5-04) passes `olderThan` — "everything older than the
+ *    policy's period".
+ *  - **A data-subject erasure request** (OC-03) passes `subjectIds` — "this
+ *    person's rows, whatever their age".
+ *
+ *  An eraser handed neither throws rather than guessing, because the guess —
+ *  "everything" — is the one answer that must never be reached by accident.
+ *  An eraser handed both throws too: the two mean different things, and
+ *  picking one silently would erase a different set than the caller asked
+ *  for. */
 export interface ErasureSelector {
   /** Rows whose class date is strictly older than this instant are due. */
   olderThan?: Date
-  /** The specific rows to erase, by the id of the class's own source table.
-   *  Reserved for OC-03; no caller passes it yet. */
+  /** The data subjects whose rows are to be erased — `customers` ids, not ids
+   *  of the eraser's own source table. Each eraser knows which of its columns
+   *  points at a customer (`subjectColumn`), and a class that has no such
+   *  column cannot honour this selector at all. */
   subjectIds?: readonly string[]
 }
+
+/** A selector after the port has worked out which of the two it is.
+ *
+ *  A discriminated union rather than two optional fields, so an eraser cannot
+ *  read the one the caller did not set. `resolveSelector` is the only way to
+ *  make one. */
+export type ResolvedSelector =
+  | { kind: 'older_than'; cutoff: Date }
+  | { kind: 'subjects'; subjectIds: readonly string[] }
 
 /** A plan: what this eraser would touch, without touching it. */
 export interface ErasurePlan {
@@ -87,6 +107,22 @@ export interface DataClassEraser {
   readonly dataClass: DataClassId
   /** The table it writes to — one of the class's own `tables`. */
   readonly sourceTable: string
+  /** The column on `sourceTable` that points at the `customers` row a data
+   *  subject *is*, or null when the class holds no such link.
+   *
+   *  This is what decides whether OC-03 can act on the class at all, and it
+   *  is a fact about the schema rather than a policy choice:
+   *
+   *  - `customers` → `id` (the subject's own row)
+   *  - `vehicles`, `call_logs` → `customer_id`
+   *  - `leads` → **null**. A lead that was never converted carries no link to
+   *    a customer record; `leads` has no `customer_id` and no path to one.
+   *    Matching on a name instead would erase the wrong people's rows, so the
+   *    eraser refuses and the request records the class as unlinkable. See
+   *    `docs/gov-access/identity-verification.md`.
+   *
+   *  Retention never reads it: an age-based sweep needs no subject. */
+  readonly subjectColumn: string | null
   /** Which rows are due, excluding any this eraser has already handled.
    *  Writes nothing. */
   plan(tx: Tx, selector: ErasureSelector): Promise<ErasurePlan>
@@ -96,7 +132,7 @@ export interface DataClassEraser {
    *  row either both land or neither does — the same boundary `withTenant`
    *  gives every other write in this system. An eraser that committed on its
    *  own could anonymise a row and then fail to record that it had. */
-  apply(tx: Tx, plan: ErasurePlan, action: RetentionAction, runId: string): Promise<ErasureOutcome>
+  apply(tx: Tx, plan: ErasurePlan, action: RetentionAction, by: ErasedBy): Promise<ErasureOutcome>
 }
 
 /** Asked for an eraser for a class the law requires us to keep.
@@ -164,20 +200,63 @@ export async function cutoffForMonths(tx: Tx, months: number): Promise<Date> {
  *  Shared by every eraser's `plan` so none of them has to decide what an empty
  *  selector means. See `ErasureSelector`: the tempting default is "everything",
  *  which is why there is none. */
-export function requireCutoff(selector: ErasureSelector): Date {
-  if (selector.subjectIds) {
-    /* Loud rather than ignored. `subjectIds` is the selector OC-03 will pass,
-     * and no eraser implements it yet; silently falling through to the cutoff
-     * branch would erase rows by AGE for a caller that asked to erase rows by
-     * PERSON — the wrong rows, with no error. */
-    throw new Error(
-      'selecting by subject is not implemented yet: no eraser honours ErasureSelector.subjectIds (OC-03)',
-    )
+export function resolveSelector(
+  selector: ErasureSelector,
+  eraser: Pick<DataClassEraser, 'dataClass' | 'subjectColumn'>,
+): ResolvedSelector {
+  const hasCutoff = selector.olderThan !== undefined
+  const hasSubjects = selector.subjectIds !== undefined
+
+  if (hasCutoff && hasSubjects) {
+    /* "Older than X" and "belonging to this person" are different row sets.
+     * Honouring one and dropping the other would erase a set the caller never
+     * asked for, so neither is honoured. */
+    throw new Error('an erasure selector carries both a cutoff and subjects: give one, not both')
+  }
+  if (hasSubjects) {
+    if (!eraser.subjectColumn) {
+      throw new SubjectSelectionUnsupported(eraser.dataClass)
+    }
+    /* An empty list is not "everyone". It is a caller that resolved no
+     * subjects, and the honest plan for it is an empty one — which
+     * `plan` returns without a query. */
+    return { kind: 'subjects', subjectIds: selector.subjectIds ?? [] }
   }
   if (!selector.olderThan) {
-    throw new Error('a retention plan needs a cutoff: an eraser will not select every row by default')
+    /* The tempting default is "every row", which is why there is none. */
+    throw new Error('an erasure plan needs a cutoff or a subject: an eraser will not select every row by default')
   }
-  return selector.olderThan
+  return { kind: 'older_than', cutoff: selector.olderThan }
+}
+
+/** Where a ledger row came from: the retention run, or the erasure request.
+ *
+ *  `retention_erasures` records both features' work, which is what makes them
+ *  idempotent *with respect to each other* — a row retention already
+ *  anonymised is not erased a second time by a subject request, and the
+ *  request's response can honestly say it was already gone. The discriminator
+ *  and the CHECK in `0104_erasure_requests.sql` keep the two ids from being
+ *  confused for one another. */
+export type ErasedBy =
+  | { kind: 'retention_run'; runId: string }
+  | { kind: 'erasure_request'; requestId: string }
+
+/** Asked to select by subject on a class that holds no link to one.
+ *
+ *  A refusal about the schema, not a failure: `leads` has no `customer_id`, so
+ *  there is no honest way to find "this person's leads". The request records
+ *  the class as unlinkable and says so in the response, rather than matching
+ *  on a name and erasing a stranger's row. */
+export class SubjectSelectionUnsupported extends Error {
+  readonly dataClass: string
+
+  constructor(dataClass: string) {
+    super(
+      `The data class "${dataClass}" holds no link to a data subject, so rows belonging to one person cannot be selected from it.`,
+    )
+    this.name = 'SubjectSelectionUnsupported'
+    this.dataClass = dataClass
+  }
 }
 
 /** The shape an anonymised value takes in a column under a UNIQUE index.
@@ -213,7 +292,7 @@ export async function claimRows(
     sourceTable: string
     sourceIds: readonly string[]
     action: RetentionAction
-    runId: string
+    by: ErasedBy
     /** The rows as they are now, keyed by id. Required for `archive`, ignored
      *  for `anonymise` — see the port header. */
     snapshots?: ReadonlyMap<string, Record<string, unknown>>
@@ -244,7 +323,9 @@ export async function claimRows(
       sourceTable: input.sourceTable,
       sourceId,
       action: input.action,
-      runId: input.runId,
+      erasedBy: input.by.kind,
+      runId: input.by.kind === 'retention_run' ? input.by.runId : null,
+      requestId: input.by.kind === 'erasure_request' ? input.by.requestId : null,
       snapshot,
     }
   })

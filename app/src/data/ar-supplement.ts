@@ -3162,4 +3162,93 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Waiting for counsel\u2019s confirmation": "في انتظار تأكيد المستشار القانوني",
   "Nothing was old enough": "لا شيء بلغ المدة",
   "This class could not be processed": "تعذّرت معالجة هذه الفئة",
+
+  // ── OC-03 data-subject erasure requests (Data Subject Requests screen, 2026-10) ──
+  // The per-class outcome reasons and the "no government access" message are
+  // NOT here: the API returns both languages for those, so the wording of a
+  // legal refusal has one source. These are the screen's own chrome.
+  "Data Subject Requests": "طلبات أصحاب البيانات",
+  "Data subject requests": "طلبات أصحاب البيانات",
+  "Requests from people asking the workshop to erase their personal data.":
+    "طلبات من أشخاص يطلبون من الورشة محو بياناتهم الشخصية.",
+  "Log a request": "تسجيل طلب",
+  "Log the request": "سجّل الطلب",
+  "Request logged": "تم تسجيل الطلب",
+  "Record the name and contact exactly as the person gave them. Matching them to a customer record is a separate step.":
+    "سجّل الاسم وبيانات الاتصال كما قدّمها الشخص تمامًا. أما مطابقته بسجل عميل فهي خطوة منفصلة.",
+  "Name as given": "الاسم كما ورد",
+  "Email or phone as given": "البريد أو الهاتف كما ورد",
+  "How it arrived": "كيف وصل الطلب",
+  "Customer record (optional)": "سجل العميل (اختياري)",
+  "Customer record identifier": "معرّف سجل العميل",
+  "Leave blank to match later": "اتركه فارغًا للمطابقة لاحقًا",
+  "What they asked for, in their words": "ما طلبه الشخص بكلماته",
+  "By email": "بالبريد الإلكتروني",
+  "By phone": "بالهاتف",
+  "In person": "حضوريًا",
+  "By letter": "بخطاب",
+  "Through the app": "عبر التطبيق",
+  "The queue": "قائمة الطلبات",
+  "No erasure requests": "لا توجد طلبات محو",
+  "Requests you log appear here with their status and what was done about them.":
+    "تظهر الطلبات التي تسجّلها هنا مع حالتها وما تم بشأنها.",
+  "Open this request": "افتح هذا الطلب",
+  "Handling this request": "معالجة هذا الطلب",
+  "Asked by": "مقدّم الطلب",
+  "Matched customer record": "سجل العميل المطابق",
+  "Not matched yet": "لم تتم المطابقة بعد",
+  "Erased — the name has been anonymised": "مُحي — أُخفي الاسم",
+  "Received": "تم الاستلام",
+  "Identity not verified": "الهوية غير مُتحقّقة",
+  "Identity verified": "تم التحقق من الهوية",
+  "Erasure carried out": "تم تنفيذ المحو",
+  "Step 1 — match the request to a customer record":
+    "الخطوة ١ — اربط الطلب بسجل عميل",
+  "Nothing can be previewed or erased until the request names a record. The name the person gave is not matched automatically: a married name or a company account would match the wrong person.":
+    "لا يمكن معاينة أي شيء أو محوه قبل أن يحدد الطلب سجلاً. ولا يُطابق الاسم الذي قدّمه الشخص تلقائيًا: فاسم بعد الزواج أو حساب باسم شركة قد يطابق الشخص الخطأ.",
+  "Match": "مطابقة",
+  "Request matched to a customer": "تم ربط الطلب بعميل",
+  "Step 2 — verify who is asking": "الخطوة ٢ — تحقّق من هوية مقدّم الطلب",
+  "Check a document and say what you saw. Erasing on an unverified request deletes a real person’s data on somebody else’s word, and it cannot be undone.":
+    "افحص وثيقة واذكر ما رأيته. فالمحو بناءً على طلب غير مُتحقّق منه يحذف بيانات شخص حقيقي بناءً على كلام غيره، ولا يمكن الرجوع عنه.",
+  "How you established the identity": "كيف تحقّقت من الهوية",
+  "Which document you saw, and how it matched the record.":
+    "ما الوثيقة التي رأيتها، وكيف طابقت السجل.",
+  "Record my own check": "سجّل تحققي بنفسي",
+  "Check against a government source": "التحقق من مصدر حكومي",
+  "Identity recorded as verified": "تم تسجيل التحقق من الهوية",
+  "Step 3 — what the erasure will do": "الخطوة ٣ — ما سيفعله المحو",
+  "Read this before erasing. It cannot be undone, and this is the last chance to notice the wrong record was matched.":
+    "اقرأ هذا قبل المحو. فلا رجوع عنه، وهذه آخر فرصة لملاحظة أن السجل المطابق خطأ.",
+  "rows": "سجلات",
+  "rows will be anonymised": "سجلات ستُخفى هويتها",
+  "Carry out the erasure": "تنفيذ المحو",
+  "Erasing...": "جارٍ المحو...",
+  "The erasure has been carried out": "تم تنفيذ المحو",
+  "Verify the identity first. Nothing can be erased until then.":
+    "تحقّق من الهوية أولاً. لا يمكن محو أي شيء قبل ذلك.",
+  "Or refuse the request": "أو ارفض الطلب",
+  "Why it is refused": "سبب الرفض",
+  "Refuse": "رفض",
+  "Refused": "مرفوض",
+  "Request refused": "تم رفض الطلب",
+  "What was done, class by class": "ما تم، فئة بفئة",
+  "This is the answer the person is owed. Every kind of data is listed, including the ones nothing happened to.":
+    "هذا هو الجواب المستحق للشخص. وتُدرج كل أنواع البيانات، ومنها ما لم يحدث له شيء.",
+  "Erased": "مُحي",
+  "Nothing held": "لا توجد بيانات",
+  "Already erased": "مُحي سابقًا",
+  "Kept — the law requires it": "محفوظ — النظام يوجب ذلك",
+  "Cannot be linked to one person": "لا يمكن ربطه بشخص واحد",
+  "Could not be processed": "تعذّرت المعالجة",
+  "What this person has consented to": "ما وافق عليه هذا الشخص",
+  "From the consent log, which records every decision they have made. Someone asking to be erased has often already withdrawn consent.":
+    "من سجل الموافقات الذي يحفظ كل قرار اتخذه. وغالبًا ما يكون من يطلب المحو قد سحب موافقته بالفعل.",
+  "Consent given": "مُنحت الموافقة",
+  "Consent withdrawn": "سُحبت الموافقة",
+  "No decision on record": "لا يوجد قرار مسجَّل",
+  "notification preferences set, of which": "تفضيل إشعارات محدَّد، منها",
+  "are switched off": "غير مُفعَّلة",
+  "That could not be done.": "تعذّر تنفيذ ذلك.",
+  "The request could not be opened.": "تعذّر فتح الطلب.",
 }

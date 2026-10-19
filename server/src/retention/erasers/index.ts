@@ -31,8 +31,10 @@ import type { Tx } from '../../db/tenant'
 import {
   ANONYMISED_PREFIX,
   claimRows,
-  requireCutoff,
+  resolveSelector,
+  SubjectSelectionUnsupported,
   type DataClassEraser,
+  type ErasedBy,
   type ErasurePlan,
   type ErasureOutcome,
   type ErasureSelector,
@@ -103,18 +105,51 @@ function olderThan(expression: SQL, cutoff: Date): SQL {
   return sql`${expression} < ${cutoff.toISOString()}::timestamptz`
 }
 
-/** The id list a plan carries, after the caller's selector is resolved. */
+/** `<subjectColumn> IN (…)` — the OC-03 predicate.
+ *
+ *  The subject is a `customers` row, and each class names the column of its
+ *  own that points at one. Written here rather than per eraser for the reason
+ *  `notAlreadyErased` is: three classes link through `customer_id` and one
+ *  through its own `id`, and the difference is a column name, not logic. */
+function belongsToSubject(table: string, subjectColumn: string, subjectIds: readonly string[]): SQL {
+  const column = sql.raw(`${table}.${subjectColumn}`)
+  return sql`${column} in ${subjectIds}`
+}
+
+/** The id list a plan carries, after the caller's selector is resolved.
+ *
+ *  Both features funnel through here, so neither can forget the idempotency
+ *  clause or the tenant predicate: the eraser supplies only the two queries
+ *  and this picks which one the selector asked for. */
 async function planIds(
   input: {
     dataClass: DataClassId
     sourceTable: string
+    subjectColumn: string | null
     selector: ErasureSelector
-    /** The query that returns the due ids. */
+    /** Rows older than the cutoff (retention). */
     due: (cutoff: Date) => Promise<{ id: string }[]>
+    /** Rows belonging to these subjects (an erasure request). */
+    forSubjects: (subjectIds: readonly string[]) => Promise<{ id: string }[]>
   },
 ): Promise<ErasurePlan> {
-  const cutoff = requireCutoff(input.selector)
-  const rows = await input.due(cutoff)
+  const resolved = resolveSelector(input.selector, {
+    dataClass: input.dataClass,
+    subjectColumn: input.subjectColumn,
+  })
+
+  let rows: { id: string }[]
+  if (resolved.kind === 'older_than') {
+    rows = await input.due(resolved.cutoff)
+  } else if (resolved.subjectIds.length === 0) {
+    /* No subjects resolved is an empty plan, not a query with an empty IN
+     * list — which PostgreSQL would reject, and which would read as a bug
+     * rather than as "nobody was named". */
+    rows = []
+  } else {
+    rows = await input.forSubjects(resolved.subjectIds)
+  }
+
   return {
     dataClass: input.dataClass,
     sourceTable: input.sourceTable,
@@ -143,11 +178,13 @@ async function planIds(
 export const customerContactEraser: DataClassEraser = {
   dataClass: 'customer_contact',
   sourceTable: 'customers',
+  subjectColumn: 'id',
 
   plan(tx, selector) {
     return planIds({
       dataClass: 'customer_contact',
       sourceTable: 'customers',
+      subjectColumn: 'id',
       selector,
       due: (cutoff) =>
         tx
@@ -161,11 +198,25 @@ export const customerContactEraser: DataClassEraser = {
               notAlreadyErased('customer_contact', 'customers'),
             ),
           ),
+      /* The subject's own row. No age condition: a person who asks for
+       * erasure is asking regardless of how recently they visited. */
+      forSubjects: (subjectIds) =>
+        tx
+          .select({ id: customers.id })
+          .from(customers)
+          .where(
+            and(
+              isNull(customers.deletedAt),
+              sameTenant('customers'),
+              belongsToSubject('customers', 'id', subjectIds),
+              notAlreadyErased('customer_contact', 'customers'),
+            ),
+          ),
     })
   },
 
-  async apply(tx, plan, action, runId) {
-    return applyWithColumns(tx, plan, action, runId, {
+  async apply(tx, plan, action, by) {
+    return applyWithColumns(tx, plan, action, by, {
       snapshotSelect: () =>
         tx
           .select()
@@ -208,11 +259,13 @@ export const customerContactEraser: DataClassEraser = {
 export const vehicleOwnerEraser: DataClassEraser = {
   dataClass: 'vehicle_owner',
   sourceTable: 'vehicles',
+  subjectColumn: 'customer_id',
 
   plan(tx, selector) {
     return planIds({
       dataClass: 'vehicle_owner',
       sourceTable: 'vehicles',
+      subjectColumn: 'customer_id',
       selector,
       due: (cutoff) =>
         tx
@@ -231,11 +284,28 @@ export const vehicleOwnerEraser: DataClassEraser = {
               notAlreadyErased('vehicle_owner', 'vehicles'),
             ),
           ),
+      /* Every vehicle filed against this customer. The `owner_name is not
+       * null or vin is not null` condition is kept: a vehicle that already
+       * carries neither has nothing to erase, and a request should not
+       * accumulate ledger rows for work that was never needed. */
+      forSubjects: (subjectIds) =>
+        tx
+          .select({ id: vehicles.id })
+          .from(vehicles)
+          .where(
+            and(
+              isNull(vehicles.deletedAt),
+              sameTenant('vehicles'),
+              belongsToSubject('vehicles', 'customer_id', subjectIds),
+              or(sql`${vehicles.ownerName} is not null`, sql`${vehicles.vin} is not null`),
+              notAlreadyErased('vehicle_owner', 'vehicles'),
+            ),
+          ),
     })
   },
 
-  async apply(tx, plan, action, runId) {
-    return applyWithColumns(tx, plan, action, runId, {
+  async apply(tx, plan, action, by) {
+    return applyWithColumns(tx, plan, action, by, {
       snapshotSelect: () =>
         tx
           .select()
@@ -266,11 +336,13 @@ export const vehicleOwnerEraser: DataClassEraser = {
 export const leadContactEraser: DataClassEraser = {
   dataClass: 'lead_contact',
   sourceTable: 'leads',
+  subjectColumn: null,
 
   plan(tx, selector) {
     return planIds({
       dataClass: 'lead_contact',
       sourceTable: 'leads',
+      subjectColumn: null,
       selector,
       due: (cutoff) =>
         tx
@@ -284,11 +356,20 @@ export const leadContactEraser: DataClassEraser = {
               notAlreadyErased('lead_contact', 'leads'),
             ),
           ),
+      /* Unreachable: `subjectColumn` is null for this class, so
+       * `resolveSelector` throws `SubjectSelectionUnsupported` before
+       * `planIds` ever calls this. It is written as a throw rather than left
+       * off the object so that the day `leads` gains a customer link, the
+       * compiler points here instead of this class silently erasing nothing
+       * for every request. */
+      forSubjects: () => {
+        throw new SubjectSelectionUnsupported('lead_contact')
+      },
     })
   },
 
-  async apply(tx, plan, action, runId) {
-    return applyWithColumns(tx, plan, action, runId, {
+  async apply(tx, plan, action, by) {
+    return applyWithColumns(tx, plan, action, by, {
       snapshotSelect: () =>
         tx
           .select()
@@ -321,11 +402,13 @@ export const leadContactEraser: DataClassEraser = {
 export const callLogContactEraser: DataClassEraser = {
   dataClass: 'call_log_contact',
   sourceTable: 'call_logs',
+  subjectColumn: 'customer_id',
 
   plan(tx, selector) {
     return planIds({
       dataClass: 'call_log_contact',
       sourceTable: 'call_logs',
+      subjectColumn: 'customer_id',
       selector,
       due: (cutoff) =>
         tx
@@ -339,11 +422,28 @@ export const callLogContactEraser: DataClassEraser = {
               notAlreadyErased('call_log_contact', 'call_logs'),
             ),
           ),
+      /* Every logged call filed against this customer. A call whose
+       * `customer_id` was never set is not reachable this way and is left to
+       * the retention clock — recorded in the request's response rather than
+       * guessed at from the phone number, which may belong to someone else by
+       * now. */
+      forSubjects: (subjectIds) =>
+        tx
+          .select({ id: callLogs.id })
+          .from(callLogs)
+          .where(
+            and(
+              isNull(callLogs.deletedAt),
+              sameTenant('call_logs'),
+              belongsToSubject('call_logs', 'customer_id', subjectIds),
+              notAlreadyErased('call_log_contact', 'call_logs'),
+            ),
+          ),
     })
   },
 
-  async apply(tx, plan, action, runId) {
-    return applyWithColumns(tx, plan, action, runId, {
+  async apply(tx, plan, action, by) {
+    return applyWithColumns(tx, plan, action, by, {
       snapshotSelect: () =>
         tx
           .select()
@@ -375,7 +475,7 @@ async function applyWithColumns(
   tx: Tx,
   plan: ErasurePlan,
   action: RetentionAction,
-  runId: string,
+  by: ErasedBy,
   io: {
     snapshotSelect: () => Promise<Record<string, unknown>[]>
     anonymise: (ids: string[], orgId: string) => Promise<unknown>
@@ -402,7 +502,7 @@ async function applyWithColumns(
     sourceTable: plan.sourceTable,
     sourceIds: plan.sourceIds,
     action,
-    runId,
+    by,
     snapshots,
   })
 

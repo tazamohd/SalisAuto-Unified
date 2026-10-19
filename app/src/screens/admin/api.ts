@@ -331,3 +331,145 @@ export async function runRetentionNow(): Promise<RetentionRun | null> {
   const result = await post<{ run: RetentionRun | null }>('retention/runs', {})
   return result.run
 }
+
+/* ── OC-03: consent and data-subject erasure ─────────────────────────────── */
+
+/** Erasure requests (`server/src/routes/erasure-requests.ts`).
+ *
+ *  Gated on `admin` like retention above — `v` to read the queue, `e` to log
+ *  and handle one — with the erasure itself behind `x`. The server enforces
+ *  all three; the screen shows the server's own message rather than hiding a
+ *  button, because the server is the one source of truth for who may erase a
+ *  customer's data. */
+export type ErasureRequestChannel = 'portal' | 'email' | 'phone' | 'in_person' | 'letter'
+
+export type ErasureRequestStatus =
+  | 'received'
+  | 'identity_pending'
+  | 'identity_verified'
+  | 'completed'
+  | 'refused'
+
+export type ErasureOutcomeKind =
+  | 'erased'
+  | 'nothing_held'
+  | 'already_erased'
+  | 'retained_by_law'
+  | 'not_linkable'
+  | 'failed'
+
+export interface ErasureRequestItem {
+  dataClass: string
+  outcome: ErasureOutcomeKind
+  rowsAffected: number
+  reason: string | null
+}
+
+export interface ErasureRequest {
+  _id: string
+  customerId: string | null
+  /** Null while unmatched — and null after a completed erasure too, because
+   *  the name it would show has been anonymised. That is the feature working,
+   *  not a gap. */
+  customerName: string | null
+  requesterName: string
+  requesterContact: string
+  channel: ErasureRequestChannel
+  receivedAt: string
+  status: ErasureRequestStatus
+  requestNote: string | null
+  identityVerifiedAt: string | null
+  identityVerifiedByName: string | null
+  identityVerificationSource: string | null
+  identityVerificationNote: string | null
+  completedAt: string | null
+  refusedAt: string | null
+  refusalReason: string | null
+  items: ErasureRequestItem[]
+}
+
+export interface ErasurePreviewItem {
+  dataClass: string
+  label: LocalizedText
+  exempt: boolean
+  tables: string[]
+  rowsFound: number
+  projectedOutcome: ErasureOutcomeKind
+  reason: LocalizedText | null
+}
+
+export interface ConsentSnapshotEntry {
+  channel: string
+  /** Null is "no decision on record", never a withdrawal. */
+  decision: string | null
+  decidedAt: string | null
+  policyVersion: string | null
+}
+
+export interface ConsentSnapshot {
+  customerId: string
+  marketing: ConsentSnapshotEntry[]
+  notificationPreferencesSet: number
+  notificationPreferencesOff: number
+}
+
+export interface ErasureRequestDetail {
+  request: ErasureRequest
+  /** Null until a customer is matched: there is nothing to preview without a
+   *  subject, and an empty list would read as "we hold no data about this
+   *  person". */
+  preview: ErasurePreviewItem[] | null
+  consent: ConsentSnapshot | null
+  officialIdentityCheck: {
+    available: boolean
+    port: string
+    integration: string
+    message: LocalizedText
+    doc: string
+  }
+}
+
+export async function listErasureRequests(): Promise<ErasureRequest[]> {
+  const result = await get<{ requests: ErasureRequest[] }>('erasure-requests')
+  return result.requests
+}
+
+export function getErasureRequest(id: string): Promise<ErasureRequestDetail> {
+  return get(`erasure-requests/${encodeURIComponent(id)}`)
+}
+
+export interface LogErasureRequestInput {
+  requesterName: string
+  requesterContact: string
+  channel: ErasureRequestChannel
+  customerId?: string | null
+  requestNote?: string | null
+}
+
+export function logErasureRequest(input: LogErasureRequestInput): Promise<ErasureRequest> {
+  return post('erasure-requests', input)
+}
+
+export function identifyErasureRequest(id: string, customerId: string): Promise<ErasureRequest> {
+  return post(`erasure-requests/${encodeURIComponent(id)}/identify`, { customerId })
+}
+
+export function verifyErasureIdentity(id: string, note: string): Promise<ErasureRequest> {
+  return post(`erasure-requests/${encodeURIComponent(id)}/verify-identity`, { note })
+}
+
+/** The official check. Expected to fail with `external_dependency_unavailable`
+ *  until government access exists; the screen shows the server's reason. */
+export function verifyErasureIdentityOfficial(id: string): Promise<ErasureRequest> {
+  return post(`erasure-requests/${encodeURIComponent(id)}/verify-identity-official`, {})
+}
+
+export function executeErasureRequest(
+  id: string,
+): Promise<{ request: ErasureRequest; rowsErased: number; classesFailed: number }> {
+  return post(`erasure-requests/${encodeURIComponent(id)}/execute`, {})
+}
+
+export function refuseErasureRequest(id: string, reason: string): Promise<ErasureRequest> {
+  return post(`erasure-requests/${encodeURIComponent(id)}/refuse`, { reason })
+}
