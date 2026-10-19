@@ -468,15 +468,24 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: workflowCreate,
     update: workflowUpdate,
     async toColumns(input, _ctx, existing) {
-      if (existing && typeof input.status === 'string') {
+      if (existing) {
         const from = String(existing.status) as WorkflowStatus
-        const to = input.status as WorkflowStatus
+        const to = typeof input.status === 'string' ? (input.status as WorkflowStatus) : from
         if (from !== to && !canWorkflowTransition(from, to)) {
           throw ruleViolated(`A ${from} workflow cannot become ${to}.`, 'status')
         }
+        /* Checked against the row as it will be *after* this patch, and on
+         * every edit that leaves it active — not only on the move to active.
+         *
+         * Both halves matter. A single PATCH may supply the steps and activate
+         * them at once, so reading the stored row alone would refuse a valid
+         * activation. And an already-active definition must not be edited into
+         * one the runner cannot use: clearing `appliesTo` would leave it
+         * `active` while matching no subject kind, so the next submission
+         * would quietly find no chain and approve in one step — the silent
+         * fallback this feature exists to prevent. An unrunnable `steps` shape
+         * is already refused by `workflowUpdate`; `appliesTo` is the hole. */
         if (to === 'active') {
-          /* Against the row as it will be after this patch, not as it was: a
-           * single PATCH may both supply the steps and activate them. */
           assertActivatable({
             steps: input.steps ?? existing.steps,
             appliesTo:

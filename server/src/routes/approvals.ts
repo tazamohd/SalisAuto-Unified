@@ -63,7 +63,7 @@ import { estimates, insuranceClaims, purchaseOrders, requisitions } from '../db/
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { sarString } from '../present'
-import { liveRun, stepStanding } from '../workflow/runner'
+import { liveRunsFor, stepStanding } from '../workflow/runner'
 import {
   ceilingHalalas,
   hasPermission,
@@ -212,9 +212,16 @@ async function requisitionItems(tx: Tx, principal: Principal): Promise<ApprovalI
     .orderBy(desc(requisitions.createdAt))
 
   const module: ModuleId = 'procurement'
+  /* One lookup for the whole page, not one per row: a queue of fifty pending
+   * requisitions used to cost a hundred queries to answer one request. */
+  const live = await liveRunsFor(
+    tx,
+    'requisition',
+    rows.map((r) => r.id),
+  )
   const items: ApprovalItem[] = []
   for (const row of rows) {
-    const run = await liveRun(tx, 'requisition', row.id)
+    const run = live.get(row.id) ?? null
     const base = standing(principal, row.estimatedTotalHalalas, module, row.submittedBy ?? null)
     const step = run ? stepStanding(principal, run) : null
     items.push({

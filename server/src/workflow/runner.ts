@@ -39,7 +39,7 @@
  *  the chain, and raising the amount would re-judge a ceiling that was already
  *  applied. The definition is configuration; a run is a record.
  */
-import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   parseWorkflowSteps,
@@ -188,6 +188,58 @@ export async function liveRun(
   const [run] = opts.forUpdate ? await base.for('update') : await base
   if (!run) return null
   return { run, steps: await stepsOf(tx, run.id) }
+}
+
+/** The live runs for many subjects at once, keyed by subject id.
+ *
+ *  The approval queue needs this: calling `liveRun` per row made two queries
+ *  per pending requisition, so a queue of fifty cost a hundred round trips to
+ *  answer one request. This is two, whatever the queue's length. Subjects with
+ *  no live run are simply absent from the map, which is the common case while
+ *  no organization has drawn a chain. */
+export async function liveRunsFor(
+  tx: Tx,
+  subjectKind: WorkflowSubjectKind,
+  subjectIds: readonly string[],
+): Promise<Map<string, RunView>> {
+  const out = new Map<string, RunView>()
+  if (subjectIds.length === 0) return out
+
+  const runs = await tx
+    .select()
+    .from(workflowRuns)
+    .where(
+      and(
+        isNull(workflowRuns.deletedAt),
+        eq(workflowRuns.subjectKind, subjectKind),
+        eq(workflowRuns.status, 'running'),
+        inArray(workflowRuns.subjectId, [...subjectIds]),
+      ),
+    )
+  if (runs.length === 0) return out
+
+  const steps = await tx
+    .select()
+    .from(workflowRunSteps)
+    .where(
+      and(
+        isNull(workflowRunSteps.deletedAt),
+        inArray(
+          workflowRunSteps.runId,
+          runs.map((r) => r.id),
+        ),
+      ),
+    )
+    .orderBy(asc(workflowRunSteps.stepIndex))
+
+  const byRun = new Map<string, StepRow[]>()
+  for (const step of steps) {
+    const bucket = byRun.get(step.runId) ?? []
+    bucket.push(step)
+    byRun.set(step.runId, bucket)
+  }
+  for (const run of runs) out.set(run.subjectId, { run, steps: byRun.get(run.id) ?? [] })
+  return out
 }
 
 /** Every run for a subject, newest first — the settled ones included, because
@@ -370,12 +422,30 @@ export async function approveStep(
  *  decided by the run ending rather than by a person, so they carry a time and
  *  no decider — which keeps the chain readable as "rejected here, and these
  *  were never reached" instead of leaving them pending forever beside a
- *  settled run. */
+ *  settled run.
+ *
+ *  One rejection ends the chain: a chain exists to add approvers, not to make
+ *  a refusal need seconding.
+ *
+ *  Only the step's role is required here — deliberately no ceiling and no
+ *  segregation-of-duties check. The single-step reject route enforces neither
+ *  (it asks for `procurement:a` and a reason, nothing more), and a chain's job
+ *  is to say *who* decides and *in what order*, not to change what a rejection
+ *  costs. Adding a ceiling here would mean a junior approver could approve
+ *  nothing and also refuse nothing, leaving a request stuck at their step with
+ *  no move available to them; adding the submitter check would stop a raiser
+ *  withdrawing their own request, which they can do today. Both would be new
+ *  rules smuggled in behind a feature about ordering. If this organization
+ *  wants a ceiling on refusals, that is a change to both paths at once.
+ *
+ *  `module` is therefore unused, and kept in the signature so the subject's
+ *  route reads the same for both decisions and so adding a rule later does not
+ *  change every caller. */
 export async function rejectRun(
   tx: Tx,
   principal: Principal,
   view: RunView,
-  module: ModuleId,
+  _module: ModuleId,
   reason: string,
 ): Promise<RunView> {
   const { run } = view
@@ -383,11 +453,6 @@ export async function rejectRun(
 
   const step = currentStepOf(view)
   requireCurrentApprover(principal, step)
-  /* A rejection is a decision on the same amount, so it takes the same
-   * authority as approving it would. Without the ceiling here, a role could
-   * kill a request it was not senior enough to approve. */
-  requireApproval(principal, run.amountHalalas, module)
-  requireDifferentApprover(principal, run.startedBy)
 
   await tx
     .update(workflowRunSteps)

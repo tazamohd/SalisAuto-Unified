@@ -407,6 +407,71 @@ describe('rejecting', () => {
   })
 })
 
+describe('an active definition cannot be edited into an idle one', () => {
+  it('refuses clearing appliesTo while the definition is active', async () => {
+    await deactivateAll()
+    const workflowId = await activateChain()
+    const owner = await h.token('owner')
+    const current = await call('GET', `/workflow-builder/${workflowId}`, owner)
+
+    /* Left unguarded this is the silent fallback the feature exists to
+     * prevent: the definition stays `active` but matches no subject kind, so
+     * the next submission finds no chain and approves in one step. */
+    const cleared = await call(
+      'PATCH',
+      `/workflow-builder/${workflowId}`,
+      owner,
+      { appliesTo: null },
+      current.body._version,
+    )
+    expect(cleared.status).toBe(422)
+    expect(JSON.stringify(cleared.body)).toMatch(/applies to/i)
+
+    /* And the chain still runs, which is the thing the refusal protects. */
+    const { submit } = await raiseAndSubmit()
+    expect(submit.body.workflow).toMatchObject({ pending: true, stepCount: 2 })
+  })
+})
+
+describe('rejecting takes exactly what the single-step path takes', () => {
+  it('lets the raiser withdraw their own request, as they can with no chain', async () => {
+    await deactivateAll()
+    /* A one-step chain naming the procurement role, raised by that role. The
+     * approve path refuses them (segregation of duties); the reject path must
+     * not, because the single-step reject route has no such rule and a chain
+     * is not the place to introduce one. */
+    await activateChain([{ key: 'only', title: 'Sign off', approverRole: 'procurement' }])
+    const proc = await h.token('procurement')
+    const created = await call('POST', '/procurement/requisitions', proc, {
+      requesterName: 'Procurement lead',
+      lines: LINES,
+    })
+    const id = created.body._id ?? created.body.id
+    await call('POST', `/procurement/requisitions/${id}/submit`, proc)
+
+    const rejected = await call('POST', `/procurement/requisitions/${id}/reject`, proc, {
+      reason: 'Raised in error',
+    })
+    expect(rejected.status, JSON.stringify(rejected.body)).toBe(200)
+    expect(rejected.body.status).toBe('rejected')
+  })
+
+  it('still refuses a role the current step does not name', async () => {
+    await deactivateAll()
+    await activateChain()
+    const { id } = await raiseAndSubmit()
+    /* The chain's ordering is the one thing a rejection does respect. */
+    const refused = await call(
+      'POST',
+      `/procurement/requisitions/${id}/reject`,
+      await h.token('accountant'),
+      { reason: 'Not this quarter' },
+    )
+    expect(refused.status).toBe(403)
+    expect(refused.body.error.message).toMatch(/decided by the procurement role/i)
+  })
+})
+
 describe('the run walks the chain it started on', () => {
   it('is unaffected by a later edit to the definition', async () => {
     await deactivateAll()
