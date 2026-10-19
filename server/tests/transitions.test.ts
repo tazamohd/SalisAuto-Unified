@@ -116,6 +116,9 @@ import { TIME_CLOCK_STATUS_TRANSITIONS, timeClockStatus } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS, performanceReviewStatus } from '@salis/contract'
 /* ── end pack U ── */
+/* ── V5-01: business registration and verification states ── */
+import { VERIFICATION_STATUS_TRANSITIONS, verificationStatus } from '@salis/contract'
+/* ── end V5-01 ── */
 
 type Table = Readonly<Record<string, readonly string[]>>
 
@@ -332,6 +335,19 @@ const CASES: readonly {
     terminal: ['acknowledged'],
   },
   /* ── end pack U ── */
+  /* ── V5-01: one of the six verification states on a business registration.
+   * Not in WIRED below: there is no writer and no collection — the platform's
+   * decision route moves it as an action, backed by 0103's trigger, exactly
+   * like `organization`. A directory status with no final state, because a
+   * verification is a statement about a moment: a CR expires and a licence
+   * lapses, so `verified` has a way back. ── */
+  {
+    key: 'verificationState',
+    table: VERIFICATION_STATUS_TRANSITIONS,
+    states: verificationStatus.options,
+    terminal: [],
+  },
+  /* ── end V5-01 ── */
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()

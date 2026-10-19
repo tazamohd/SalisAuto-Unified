@@ -156,3 +156,12 @@ export * from './repository/apis-customer'
 export * from './repository/apis-promotions'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-blk013'
+/* ── V5-01: business registration and verification states ──
+ *
+ *  Deliberately NOT re-exported here. `repository.ts` is reached from the
+ *  entry chunk, which `check-bundle` holds to 300 kB and which every first
+ *  paint downloads; the registration client is needed by two lazily loaded
+ *  admin screens and nothing else, so they import
+ *  `@/data/repository/apis-registration` directly and it lands in their chunk
+ *  instead of everybody's. The types and the two clients live there.
+ *  ── end V5-01 ── */

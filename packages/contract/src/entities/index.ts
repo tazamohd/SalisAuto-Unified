@@ -119,3 +119,6 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- V5-01: business registration and verification states -- */
+export * from './registration'
+/* -- end V5-01 -- */

@@ -37,9 +37,12 @@ import { scrub } from './audit'
 
 export interface PlatformAuditInput {
   actor: Principal
-  action: 'read' | 'transition'
-  /** `organizations` for a directory read, `organization` for one tenant. */
-  entity: 'organizations' | 'organization'
+  /** `update` is V5-01's: deciding one verification state changes a row
+   *  rather than moving a lifecycle the way a suspension does. */
+  action: 'read' | 'transition' | 'update'
+  /** `organizations` for a directory read, `organization` for one tenant,
+   *  `business_registration` for one tenant's registration (V5-01). */
+  entity: 'organizations' | 'organization' | 'business_registration'
   entityId: string | null
   before?: unknown
   after?: unknown
