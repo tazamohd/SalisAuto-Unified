@@ -1,0 +1,208 @@
+[
+ {
+  "id": "carousel-01-lifecycle",
+  "source": "docs/marketing/media/carousels/01-lifecycle.md (rewritten: removed SMS-code signature, the 48h/4h and 15min/2min figures, the e-signature at delivery and the parts-wait board colour; six stages corrected to the eight in CE-1)",
+  "evidence": "CE-1, CE-3, CE-4, CE-5, CE-7, CE-9",
+  "needs_tax_adviser_signoff": false,
+  "slides": [
+   {
+    "n": 1,
+    "ar": {"title": "بطاقة عمل وحدة · ثماني مراحل", "body": "ثماني مراحل بالترتيب، والنظام ما يسمح تتجاوز مرحلة. اسحب."},
+    "en": {"title": "One job card · eight stages", "body": "Eight stages, in order. The system refuses a skipped stage. Swipe."}
+   },
+   {
+    "n": 2,
+    "ar": {"title": "١ · الاستقبال", "body": "اللوحة والعميل والشكوى. بطاقة العمل تنفتح من هنا، وكل اللي بعدها ينضاف عليها."},
+    "en": {"title": "1 · Check-in", "body": "Plate, customer and complaint. The job card opens here, and everything after is added to it."}
+   },
+   {
+    "n": 3,
+    "ar": {"title": "٢ · الفحص", "body": "ملاحظات الفحص مع الصور على نفس البطاقة. كل ملاحظة لها صورة يشوفها العميل."},
+    "en": {"title": "2 · Inspection", "body": "Findings with photos, on the same card. Every finding has a photo the customer can see."}
+   },
+   {
+    "n": 4,
+    "ar": {"title": "٣ · عرض السعر", "body": "قطع وأجرة وضريبة. العميل يوافق من جواله، واللي فوق سقف الدور ينتظر اعتماد أعلى."},
+    "en": {"title": "3 · Estimate", "body": "Parts, labour and VAT. The customer approves from their phone; above a role's SAR ceiling, it waits."}
+   },
+   {
+    "n": 5,
+    "ar": {"title": "٤ · الإصلاح", "body": "الفني يشوف شغله على جواله، ويطلب القطعة من البطاقة نفسها."},
+    "en": {"title": "4 · Repair", "body": "The technician sees the job on their phone and requests parts from the same card."}
+   },
+   {
+    "n": 6,
+    "ar": {"title": "٥ · فحص الجودة", "body": "يعتمده فني ثاني، مو اللي صلّح. ولو فيه ملاحظة، السيارة ترجع للإصلاح."},
+    "en": {"title": "5 · Quality control", "body": "Signed off by a second technician, not the one who did the repair. If it fails, back to repair."}
+   },
+   {
+    "n": 7,
+    "ar": {"title": "٦–٨ · التسليم والفاتورة والإغلاق", "body": "فاتورة ضريبية بالهللة من بنود البطاقة، وقيدها في الدفتر، وبعدها تنقفل الشغلة."},
+    "en": {"title": "6–8 · Delivery, invoiced, closed", "body": "A VAT invoice to the halala from the card's lines, posted to the ledger. Then the job closes."}
+   },
+   {
+    "n": 8,
+    "ar": {"title": "جرّب العرض التجريبي", "body": "افتح بطاقة عمل بنفسك: app.salisauto.app\nقبل الإطلاق · بيانات تجريبية"},
+    "en": {"title": "Try the demo", "body": "Open a job card yourself: app.salisauto.app\nPre-launch · demo data"}
+   }
+  ],
+  "caption_ar": "من استلام السيارة لين إغلاق الشغلة: ثماني مراحل بالترتيب على بطاقة عمل وحدة. الاستقبال، الفحص بالصور، عرض السعر اللي يوافق عليه العميل من جواله، الإصلاح، فحص الجودة بيد فني ثاني، التسليم، الفاتورة بالهللة، والإغلاق. سلس أوتو مبني ومختبَر، وهو قبل الإطلاق. جرّبه على بيانات تجريبية: app.salisauto.app",
+  "caption_en": "From check-in to closed: eight stages, in order, on one job card. Check-in, inspection with photos, an estimate the customer approves from their phone, repair, quality control by a second technician, delivery, an invoice to the halala, closed. SALIS AUTO is built and tested, and pre-launch. Try it on demo data: app.salisauto.app",
+  "hashtags": "#سلس_أوتو #ورش_السيارات #بطاقة_عمل #SalisAuto #WorkshopManagement #JobCard"
+ },
+ {
+  "id": "carousel-02-zatca",
+  "source": "docs/marketing/media/carousels/02-zatca.md (rewritten: cover no longer titled Phase 2; seven-year retention and 'archive that proves its own integrity' removed; 'cancels and reissues' replaced by credit/debit notes per CE-5; scope slide replaced with the approved status wording)",
+  "evidence": "INT-Z1, INT-Z2, CE-5",
+  "needs_tax_adviser_signoff": true,
+  "signoff_note": "Educational slides 2-6 describe e-invoicing in general terms and slide 7 uses the approved status wording. A tax adviser must review all slides and the caption before first use. Confirm with product that corrections in the current build are credit/debit notes (see SEO_AND_WEBSITE_COPY.md 4.2 [confirm]).",
+  "slides": [
+   {
+    "n": 1,
+    "ar": {"title": "الفوترة الإلكترونية · بكلام واضح", "body": "وش تحمل الفاتورة الإلكترونية، ووين يقف سلس أوتو منها. اسحب."},
+    "en": {"title": "E-invoicing · in plain language", "body": "What an e-invoice carries, and where SALIS AUTO stands on it. Swipe."}
+   },
+   {
+    "n": 2,
+    "ar": {"title": "رمز QR", "body": "يحمل اسم البائع ورقمه الضريبي ووقت الفاتورة والإجمالي مع الضريبة ومبلغ الضريبة."},
+    "en": {"title": "The QR code", "body": "Seller name, VAT number, timestamp, total with VAT and the VAT amount, readable with a phone."}
+   },
+   {
+    "n": 3,
+    "ar": {"title": "سلسلة التجزئة", "body": "كل فاتورة تحمل بصمة الفاتورة اللي قبلها. لو انعدلت وحدة، السلسلة تنكسر ويبان."},
+    "en": {"title": "The hash chain", "body": "Each invoice carries the hash of the one before it. Change one, and the break shows."}
+   },
+   {
+    "n": 4,
+    "ar": {"title": "ملف XML والتوقيع", "body": "في المرحلة الثانية الفاتورة ملف UBL موقّع رقمياً (XAdES)، يُرسل لمنصة «فاتورة» للاعتماد أو الإبلاغ."},
+    "en": {"title": "The XML file and its signature", "body": "In Phase 2 the invoice is a UBL file, digitally signed (XAdES), sent to Fatoora for clearance or reporting."}
+   },
+   {
+    "n": 5,
+    "ar": {"title": "ما تنعدل بعد الإصدار", "body": "الفاتورة الصادرة تبقى مثل ما هي. التصحيح يكون بإشعار دائن أو مدين، والأصل يبقى في السلسلة."},
+    "en": {"title": "Unchanged after issue", "body": "An issued invoice stays as it is. Corrections go through a credit or debit note; the original stays."}
+   },
+   {
+    "n": 6,
+    "ar": {"title": "الحفظ", "body": "الفواتير وسجلاتها تنحفظ للمدة اللي يحددها النظام، وجاهزة للاسترجاع. مستشارك الضريبي يؤكد لك المدة."},
+    "en": {"title": "Retention", "body": "Invoices and records are kept for the period the regulations set, ready to retrieve. Your adviser can confirm it."}
+   },
+   {
+    "n": 7,
+    "ar": {"title": "وين نقف: المرحلة الأولى منفّذة", "body": "المرحلة الثانية مبنية ومختبَرة على بيئة محاكاة محلية، وتنتظر الربط مع منصة «فاتورة» ومراجعة المستشار الضريبي."},
+    "en": {"title": "Where we stand: Phase 1 implemented", "body": "Phase 2 is built and tested against a local mock, and is pending Fatoora onboarding and tax-adviser sign-off."}
+   },
+   {
+    "n": 8,
+    "ar": {"title": "جرّب العرض التجريبي", "body": "شوف فاتورة تصدر برمزها وتجزئتها: app.salisauto.app\nقبل الإطلاق · بيانات تجريبية"},
+    "en": {"title": "Try the demo", "body": "See an invoice issue with its QR and hash: app.salisauto.app\nPre-launch · demo data"}
+   }
+  ],
+  "caption_ar": "وش تحمل الفاتورة الإلكترونية؟ رمز QR، وسلسلة تجزئة تربط كل فاتورة باللي قبلها، وفي المرحلة الثانية ملف XML موقّع، وتصحيح بالإشعارات بدل التعديل، وحفظ للمدة النظامية. الفوترة الإلكترونية: المرحلة الأولى (رمز QR وسلسلة التجزئة) منفّذة في النظام. المرحلة الثانية (UBL وXAdES والاعتماد والإبلاغ) مبنية ومختبَرة على بيئة محاكاة محلية، وتنتظر الربط مع منصة «فاتورة» ومراجعة المستشار الضريبي قبل التشغيل. ونوصي إن مستشارك الضريبي يراجع مخرجات الفاتورة قبل ما تعتمد عليها.",
+  "caption_en": "What does an e-invoice carry? A QR code, a hash chain linking each invoice to the one before, and in Phase 2 a signed XML file, corrections by credit or debit note rather than edits, and retention for the required period. E-invoicing: ZATCA Phase 1 (QR code and hash chain) is implemented. Phase 2 (UBL, XAdES, clearance and reporting) is built and tested against a local mock, and is pending Fatoora onboarding and tax-adviser sign-off. Your tax adviser should review the invoice output before you rely on it.",
+  "hashtags": "#سلس_أوتو #الفوترة_الإلكترونية #ورش_السيارات #SalisAuto #EInvoicing #WorkshopManagement"
+ },
+ {
+  "id": "carousel-03-roles",
+  "source": "docs/marketing/media/carousels/03-roles.md (rewritten: removed 'VAT return reconciles', 'without a bookkeeper redoing the month', fleet utilisation and cost-per-vehicle, 'signs' wording and the invoice QR on the customer phone; fleet slide replaced by QC because fleet-contract features are not in CLAIMS_EVIDENCE)",
+  "evidence": "CE-1, CE-3, CE-5, CE-7, CE-9, CE-10",
+  "needs_tax_adviser_signoff": false,
+  "slides": [
+   {
+    "n": 1,
+    "ar": {"title": "بطاقة وحدة، وكل واحد بشاشته", "body": "١٤ دوراً في الورشة. كل دور يشوف نطاقه، ويعتمد بحدود صلاحيته. اسحب."},
+    "en": {"title": "One job card, every role on its own screen", "body": "14 business roles. Each sees its own scope and approves within its own limit. Swipe."}
+   },
+   {
+    "n": 2,
+    "ar": {"title": "المالك", "body": "الورشة كلها قدامه: الشغل المفتوح، والفواتير، والمخزون، ومين اعتمد وش."},
+    "en": {"title": "Owner", "body": "The whole workshop in view: open jobs, invoices, stock, and who approved what."}
+   },
+   {
+    "n": 3,
+    "ar": {"title": "مستشار الخدمة", "body": "يبني عرض السعر من نتائج الفحص، والعميل يوافق من جواله، والموافقة تنسجّل على البطاقة."},
+    "en": {"title": "Service advisor", "body": "Builds the estimate from inspection findings. The customer approves from their phone; it lands on the card."}
+   },
+   {
+    "n": 4,
+    "ar": {"title": "الفني", "body": "شغله على جواله بالعربي: وش السيارة، ووش المطلوب، ويطلب القطعة من البطاقة نفسها."},
+    "en": {"title": "Technician", "body": "Their work on their phone, in Arabic: which car, what is needed, and parts requested from the card."}
+   },
+   {
+    "n": 5,
+    "ar": {"title": "فحص الجودة", "body": "فني ثاني يعتمد الشغل. واللي نفّذ الإصلاح ما يقدر يعتمد فحصه لنفسه."},
+    "en": {"title": "Quality control", "body": "A second technician signs off. Whoever did the repair cannot pass its own QC."}
+   },
+   {
+    "n": 6,
+    "ar": {"title": "المحاسب", "body": "المبالغ محفوظة بالهللة، والفاتورة والدفعة واستلام البضاعة ترحّل قيودها في دفتر مزدوج القيد."},
+    "en": {"title": "Accountant", "body": "Amounts held in whole halalas. Invoices, payments and goods receipts post double-entry journals."}
+   },
+   {
+    "n": 7,
+    "ar": {"title": "العميل", "body": "من بوابته: يحجز موعد، ويشوف مرحلة سيارته، ويوافق على عرض السعر من جواله."},
+    "en": {"title": "Customer", "body": "From their portal: book a visit, see the car's stage, and approve the estimate from their phone."}
+   },
+   {
+    "n": 8,
+    "ar": {"title": "جرّب العرض التجريبي", "body": "ادخل بأي دور بضغطة: app.salisauto.app\nقبل الإطلاق · بيانات تجريبية"},
+    "en": {"title": "Try the demo", "body": "Sign in as any role with one click: app.salisauto.app\nPre-launch · demo data"}
+   }
+  ],
+  "caption_ar": "كل واحد في الورشة له شاشته، والكل على نفس البطاقة. المالك يشوف الصورة كاملة، ومستشار الخدمة يبني العرض، والفني يشتغل من جواله، وفحص الجودة بيد شخص ثاني، والمحاسب يلقى القيود جاهزة. ١٤ دوراً، ولكل دور سقف اعتماد بالريال. سلس أوتو مبني ومختبَر، وهو قبل الإطلاق. جرّب أي دور: app.salisauto.app",
+  "caption_en": "Everyone in the workshop has their own screen, and all of them work on the same card. The owner sees the whole picture, the advisor builds the estimate, the technician works from a phone, QC is done by someone else, and the accountant finds the journals posted. 14 roles, each with an approval ceiling in SAR. SALIS AUTO is built and tested, and pre-launch. Try any role: app.salisauto.app",
+  "hashtags": "#سلس_أوتو #ورش_السيارات #صلاحيات_الموظفين #SalisAuto #WorkshopManagement #ServiceAdvisor"
+ },
+ {
+  "id": "carousel-05-faq",
+  "source": "docs/marketing/media/carousels/05-faq.md (rewritten: removed 'most workshops run their first job card within a day', database-level isolation, 'nothing to update', 'Fatoora reporting is configured per workshop', the Starter plan and the booked-demo-only CTA)",
+  "evidence": "Product state; CE-9, CE-11, INT-Z1, INT-Z2, INT-MSG, INT-PAY; POSITIONING.md section 5",
+  "needs_tax_adviser_signoff": true,
+  "signoff_note": "Slide 5 uses the approved ZATCA short form, which POSITIONING.md section 3 says needs tax-adviser sign-off before first use.",
+  "slides": [
+   {
+    "n": 1,
+    "ar": {"title": "أسئلة يسألها أصحاب الورش", "body": "قبل ما تجرّب، هذي إجاباتنا بصراحة. اسحب."},
+    "en": {"title": "Questions workshop owners ask", "body": "Before you try it, our straight answers. Swipe."}
+   },
+   {
+    "n": 2,
+    "ar": {"title": "النظام شغّال عند ورش؟", "body": "مبني ومختبَر، وما زال قبل الإطلاق. ما عندنا عملاء نذكرهم للحين، والعرض التجريبي مفتوح لك."},
+    "en": {"title": "Is it live? Who uses it?", "body": "Built and tested, and pre-launch. No customers to name yet. The demo is open, on demo data."}
+   },
+   {
+    "n": 3,
+    "ar": {"title": "أحتاج أثبّت شي؟", "body": "لا. يشتغل من المتصفح على الكمبيوتر أو الجوال. تطبيقات المتاجر ما نُشرت للحين."},
+    "en": {"title": "Do I need to install anything?", "body": "No. It runs in the browser on a computer or phone. The store apps are not published yet."}
+   },
+   {
+    "n": 4,
+    "ar": {"title": "هل هو عربي فعلاً؟", "body": "مكتوب بالعربي أولاً ومن اليمين لليسار، والإنجليزي بجانبه. اللوحات وأرقام الفواتير تبقى بترتيبها."},
+    "en": {"title": "Is it really in Arabic?", "body": "Arabic first, right to left, English beside it. Plates and invoice numbers keep their order."}
+   },
+   {
+    "n": 5,
+    "ar": {"title": "وش وضع الفوترة الإلكترونية؟", "body": "المرحلة الأولى منفّذة · الثانية مبنية بانتظار الربط مع «فاتورة» ومراجعة المستشار الضريبي."},
+    "en": {"title": "Where does e-invoicing stand?", "body": "Phase 1 implemented · Phase 2 built, pending Fatoora onboarding and tax-adviser sign-off."}
+   },
+   {
+    "n": 6,
+    "ar": {"title": "يرسل رسائل للعميل؟ ويستقبل دفع؟", "body": "للحين لا، الرسائل وبوابات الدفع مخططة. اليوم العميل يوافق من بوابته، والدفعات تتسجل على الفاتورة."},
+    "en": {"title": "Does it message customers or take payments?", "body": "Not yet. Messaging and payment gateways are planned. Today customers approve in their portal; payments are recorded."}
+   },
+   {
+    "n": 7,
+    "ar": {"title": "وين تنحفظ بياناتي؟", "body": "ما اخترنا الاستضافة للتشغيل الفعلي للحين. نوضح مكانها كتابةً قبل ما تدخل أي بيانات من عندك."},
+    "en": {"title": "Where is my data hosted?", "body": "No production host has been chosen yet. We will state it in writing before any of your data goes in."}
+   },
+   {
+    "n": 8,
+    "ar": {"title": "جرّب العرض التجريبي", "body": "اختر دورك وادخل بضغطة: app.salisauto.app\nقبل الإطلاق · بيانات تجريبية"},
+    "en": {"title": "Try the demo", "body": "Pick a role and sign in with one click: app.salisauto.app\nPre-launch · demo data"}
+   }
+  ],
+  "caption_ar": "أسئلة نسمعها من أصحاب الورش، وإجاباتنا بدون تجميل. سلس أوتو مبني ومختبَر، وما زال قبل الإطلاق. يشتغل من المتصفح، عربي أولاً، والمرحلة الأولى من الفوترة الإلكترونية منفّذة والثانية مبنية بانتظار الربط مع «فاتورة». الرسائل وبوابات الدفع مخططة، والاستضافة ما اخترناها للحين. عندك سؤال ثاني؟ info@salisauto.app",
+  "caption_en": "Questions we hear from workshop owners, answered without polish. SALIS AUTO is built and tested, and pre-launch. It runs in the browser, Arabic first. E-invoicing Phase 1 is implemented and Phase 2 is built, pending Fatoora onboarding. Messaging and payment gateways are planned, and no production host is chosen yet. Another question? info@salisauto.app",
+  "hashtags": "#سلس_أوتو #ورش_السيارات #نظام_ورش_بالعربي #SalisAuto #WorkshopManagement #GarageSoftware"
+ }
+]

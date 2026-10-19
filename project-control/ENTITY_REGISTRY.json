@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-16",
+  "generatedAt": "2026-10-17",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 188,
-    "tenantScoped": 179,
-    "branchScoped": 174,
-    "softDelete": 174,
-    "versioned": 175,
-    "audited": 174,
-    "withMoneyColumns": 57,
-    "rlsEnabled": 181,
-    "columns": 3349
+    "entities": 190,
+    "tenantScoped": 180,
+    "branchScoped": 175,
+    "softDelete": 176,
+    "versioned": 177,
+    "audited": 175,
+    "withMoneyColumns": 58,
+    "rlsEnabled": 183,
+    "columns": 3378
   },
   "entities": [
     {
@@ -263,6 +263,21 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "saasPlanId",
+          "column": "saas_plan_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [],
@@ -285,7 +300,9 @@
       ],
       "endpoints": [],
       "collection": null,
-      "relationshipsOut": [],
+      "relationshipsOut": [
+        "REL-ORGANIZATIONS-SAAS-PLAN-ID"
+      ],
       "relationshipsIn": [
         "REL-BRANCHES-ORG-ID",
         "REL-USERS-ORG-ID",
@@ -393,6 +410,7 @@
         "REL-AUTOMATION-RUNS-ORG-ID",
         "REL-DAMAGE-ASSESSMENTS-ORG-ID",
         "REL-SUBSCRIPTION-REQUESTS-ORG-ID",
+        "REL-FEATURE-FLAGS-ORG-ID",
         "REL-SUPPORT-TICKETS-ORG-ID",
         "REL-GATEWAY-PAYMENTS-ORG-ID",
         "REL-GATEWAY-REFUNDS-ORG-ID",
@@ -884,6 +902,7 @@
         "REL-AUTOMATION-RULES-BRANCH-ID",
         "REL-AUTOMATION-RUNS-BRANCH-ID",
         "REL-DAMAGE-ASSESSMENTS-BRANCH-ID",
+        "REL-FEATURE-FLAGS-BRANCH-ID",
         "REL-SUPPORT-TICKETS-BRANCH-ID",
         "REL-GATEWAY-PAYMENTS-BRANCH-ID",
         "REL-GATEWAY-REFUNDS-BRANCH-ID",
@@ -11965,6 +11984,7 @@
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-COVERAGE-INVENTORY-TEST-TS",
         "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
+        "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
@@ -37541,6 +37561,527 @@
       "tests": [
         "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS"
       ]
+    },
+    {
+      "id": "ENT-FEATURE-FLAGS",
+      "property": "featureFlags",
+      "table": "feature_flags",
+      "description": "Per-tenant feature toggles (0089) — one row per (organization, key). Nothing reads this yet. It is the store a toggle needs, not the gate: wiring a key into the sidebar or a route handler is a change to that sidebar and that handler. `enabled` has no default on purpose. A row always states its value, so an absent row means *not configured* rather than on or off, and a reader falls through to the behaviour the feature already has. A `DEFAULT true` would make a missing row silently grant the feature, which is backwards for a column whose job is to withhold one. `featureKey` is unconstrained text by design: the six headline keys (`aiChatbot`, `predictiveMaintenance`, `partsMarketplace`, `videoEstimates`, `barcodeScanner`, `customerPortal`) are not the whole set — workflow, payment-gateway and integration preferences live here too — so a CHECK naming six would refuse the seventh. 0089 does check that the key is trimmed and non-empty, since it is looked up by exact string. `source` is `plan` (the org's `saasPlans` row implies it) or `override` (set for this organization specifically), so a resolver can tell an inherited default from a deliberate exception. `branchId` stays null: a flag belongs to the organization, and the standard `r_branch` policy admits a null branch, so a branch-scoped principal can still read what their garage has.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "featureKey",
+          "column": "feature_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "enabled",
+          "column": "enabled",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "source",
+          "column": "source",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "config",
+          "column": "config",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "feature_flags_org_key_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "featureKey"
+          ]
+        },
+        {
+          "name": "feature_flags_org_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "branchId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-FEATURE-FLAGS-ORG-ID",
+        "REL-FEATURE-FLAGS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-SAAS-PLANS",
+      "property": "saasPlans",
+      "table": "saas_plans",
+      "description": null,
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "code",
+          "column": "code",
+          "type": "varchar",
+          "via": null,
+          "length": "40",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nameAr",
+          "column": "name_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "120",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "description",
+          "column": "description",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "descriptionAr",
+          "column": "description_ar",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "maxUsers",
+          "column": "max_users",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "maxBranches",
+          "column": "max_branches",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "monthlyPriceHalalas",
+          "column": "monthly_price_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "sortOrder",
+          "column": "sort_order",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "isActive",
+          "column": "is_active",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "saas_plans_code_key",
+          "unique": true,
+          "columns": [
+            "code"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [],
+      "tenantScoped": false,
+      "branchScoped": false,
+      "softDelete": true,
+      "versioned": true,
+      "audited": false,
+      "moneyColumns": [
+        "monthly_price_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [
+        "org_id",
+        "branch_id",
+        "created_by",
+        "updated_by"
+      ],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [],
+      "relationshipsIn": [
+        "REL-ORGANIZATIONS-SAAS-PLAN-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-SUPPORT-TICKETS",

@@ -32,38 +32,6 @@ export const MAX_RECURRENCE_OCCURRENCES = 120
 export const recurrenceException = z.enum(['skipped', 'cancelled'])
 export type RecurrenceException = z.infer<typeof recurrenceException>
 
-/** `POST /appointment-series` — one booking, to be repeated.
- *
- *  The body is an ordinary `appointmentCreate` plus how often to repeat it and
- *  how long for, so a series is booked by the same form a single booking uses
- *  and cannot drift from it: every occurrence is created from this one body
- *  through the same bay rule the single booking goes through. */
-export const appointmentSeriesCreate = appointmentCreate
-  .omit({ scheduledDate: true })
-  .extend({
-    /** The first date of the series. */
-    scheduledDate: isoDate,
-    /** How often the booking repeats. */
-    frequency: recurrenceFrequency,
-    /** The last date the series may book, inclusive. Required: a series that
-     *  runs "until it is stopped" is one whose bookings pile up unseen, and
-     *  `endDate` is what bounds the list a counter reads. */
-    endDate: isoDate,
-    /** What to do when an occurrence's bay is already booked for that slot.
-     *
-     *  `skip` (the default) books every occurrence it can and reports the rest
-     *  as conflicts — the customer keeps the series and the garage keeps its
-     *  bay. `fail` refuses the whole series, so a counter who would rather
-     *  choose another bay is told to, before anything is written. Neither
-     *  books over an existing booking: that is the bay rule, unchanged. */
-    onConflict: z.enum(['skip', 'fail']).default('skip'),
-  })
-  .refine((value) => value.endDate >= value.scheduledDate, {
-    message: 'A series must end on or after its first date.',
-    path: ['endDate'],
-  })
-
-export type AppointmentSeriesCreate = z.infer<typeof appointmentSeriesCreate>
 
 /** `POST /appointment-series/:id/occurrences/skip` and `/cancel` — one date of
  *  a series, and no other. `date` must be a date the series actually reaches,
@@ -202,6 +170,39 @@ export const appointmentCreate = z.object({
   technicianName: z.string().max(160).nullable().optional(),
   status: appointmentStatus.default('awaiting'),
 })
+
+/** `POST /appointment-series` — one booking, to be repeated.
+ *
+ *  The body is an ordinary `appointmentCreate` plus how often to repeat it and
+ *  how long for, so a series is booked by the same form a single booking uses
+ *  and cannot drift from it: every occurrence is created from this one body
+ *  through the same bay rule the single booking goes through. */
+export const appointmentSeriesCreate = appointmentCreate
+  .omit({ scheduledDate: true })
+  .extend({
+    /** The first date of the series. */
+    scheduledDate: isoDate,
+    /** How often the booking repeats. */
+    frequency: recurrenceFrequency,
+    /** The last date the series may book, inclusive. Required: a series that
+     *  runs "until it is stopped" is one whose bookings pile up unseen, and
+     *  `endDate` is what bounds the list a counter reads. */
+    endDate: isoDate,
+    /** What to do when an occurrence's bay is already booked for that slot.
+     *
+     *  `skip` (the default) books every occurrence it can and reports the rest
+     *  as conflicts — the customer keeps the series and the garage keeps its
+     *  bay. `fail` refuses the whole series, so a counter who would rather
+     *  choose another bay is told to, before anything is written. Neither
+     *  books over an existing booking: that is the bay rule, unchanged. */
+    onConflict: z.enum(['skip', 'fail']).default('skip'),
+  })
+  .refine((value) => value.endDate >= value.scheduledDate, {
+    message: 'A series must end on or after its first date.',
+    path: ['endDate'],
+  })
+
+export type AppointmentSeriesCreate = z.infer<typeof appointmentSeriesCreate>
 
 export const appointmentUpdate = appointmentCreate.partial()
 

@@ -128,7 +128,7 @@ export function pendingThresholds(input: {
   fired?: readonly number[]
 }): ExpiryLeadTime[] {
   const already = new Set(input.fired ?? [])
-  return dueThresholds(input.daysLeft, input.leadTimes).filter((threshold) => !already.has(threshold))
+  return dueThresholds(input.daysLeft, input.leadTimes ?? undefined).filter((threshold) => !already.has(threshold))
 }
 
 /* ------------------------------------------------------------------ wire shapes */
@@ -190,10 +190,15 @@ export const documentCreate = z.object({
   notes: z.string().trim().max(1000).nullable().optional(),
 })
 
-export const documentUpdate = documentCreate.partial().omit({ subjectId: true })
+/* The workshop-document module (`./document`) already owns the name
+ * `documentUpdate` for its own shape, and the barrel re-exports both files, so
+ * two stars over one name is an ambiguous export. This one is named for what
+ * it is: the update of a *vehicle document* whose expiry is tracked. Nothing
+ * imported the old name — the shape was never used outside this file. */
+export const expiryDocumentUpdate = documentCreate.partial().omit({ subjectId: true })
 
 export type DocumentCreate = z.infer<typeof documentCreate>
-export type DocumentUpdate = z.infer<typeof documentUpdate>
+export type ExpiryDocumentUpdate = z.infer<typeof expiryDocumentUpdate>
 
 /** The alert list the dashboard and the screen read. `leadTimes` is the
  *  tenant's configured list, echoed so the screen can say what the numbers on

@@ -14,6 +14,7 @@ import {
   canApprove,
   canScreen,
   destinationFor,
+  featureOff,
   fieldHidden,
   fieldRuleIsLive,
   isRoleId,
@@ -438,6 +439,40 @@ describe('canScreen()', () => {
 
 describe('navFor()', () => {
   const NAV_SCREENS = NAV.flatMap((group) => group.items)
+
+  const labelsFor = (flags?: Record<string, boolean>) =>
+    navFor('owner', undefined, undefined, flags)
+      .flatMap((group) => group.items)
+      .map((item) => item.label)
+
+  it('hides an entry only when its feature is explicitly off', () => {
+    const base = labelsFor()
+    expect(base).toEqual(expect.arrayContaining(['AI Assistant', 'Parts Network', 'Customer Portal']))
+
+    const off = labelsFor({ aiChatbot: false, partsMarketplace: false, customerPortal: false })
+    expect(off).not.toContain('AI Assistant')
+    expect(off).not.toContain('Parts Network')
+    expect(off).not.toContain('Customer Portal')
+    expect(off).toHaveLength(base.length - 3)
+  })
+
+  it('matches a screen family, so sub-screens follow their parent', () => {
+    const off = { partsMarketplace: false }
+    expect(featureOff('PartsNetwork', off)).toBe(true)
+    expect(featureOff('PartsNetwork.Orders', off)).toBe(true)
+    expect(featureOff('PartsNetworkish', off)).toBe(false)
+    expect(featureOff('CustomerPortal.Booking', { customerPortal: false })).toBe(true)
+    expect(featureOff('PartsNetwork', {})).toBe(false)
+    expect(featureOff(null, off)).toBe(false)
+  })
+
+  it('treats an absent or enabled flag as no change — absent means not configured', () => {
+    const base = labelsFor()
+    expect(labelsFor({})).toEqual(base)
+    expect(labelsFor({ aiChatbot: true, partsMarketplace: true })).toEqual(base)
+    // A key with no sidebar entry cannot remove anything.
+    expect(labelsFor({ barcodeScanner: false, videoEstimates: false })).toEqual(base)
+  })
 
   it('shows a role only what it can open, and drops emptied groups entirely', () => {
     for (const role of ROLE_IDS) {

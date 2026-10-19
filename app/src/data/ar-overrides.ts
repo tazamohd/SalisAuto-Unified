@@ -34,6 +34,9 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Your marketing consent was recorded.": "تم تسجيل موافقتك على التواصل التسويقي.",
   "Your marketing consent was withdrawn.": "تم سحب موافقتك على التواصل التسويقي.",
   // ── end MM-08 ──
+  // ── Workflow Builder draft hint (BLK-013) ──────────────────────────────────
+  "A draft is saved on this device and survives a reload. Executing a workflow needs the API.":
+    "تُحفظ المسودة على هذا الجهاز وتبقى بعد إعادة التحميل. أما تنفيذ سير العمل فيتطلب الاتصال بالـ API.",
   // ── Account deletion (App Store 5.1.1(v), 2026-09) ─────────────────────────
   "Delete account": "حذف الحساب",
   "Delete my account": "حذف حسابي",
@@ -132,7 +135,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Transport security": "أمان النقل",
   "HTTPS is enforced with HSTS, a strict Content-Security-Policy, X-Frame-Options and Permissions-Policy headers on every response — checked automatically on every change.": "يُفرض بروتوكول HTTPS مع رؤوس HSTS وسياسة أمان محتوى صارمة (CSP) ورؤوس X-Frame-Options وPermissions-Policy على كل استجابة — ويُتحقق من ذلك تلقائيًا مع كل تغيير.",
   "Role-based permissions": "صلاحيات قائمة على الأدوار",
-  "14 operational roles across 28 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.": "يتحكم 14 دورًا تشغيليًا موزعة على 28 وحدة صلاحيات فيمن يمكنه رؤية كل عنصر والتصرف فيه — من مسار الفني الخاص إلى صلاحية الإدارة الكاملة.",
+  "14 operational roles across 34 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.": "يتحكم 14 دورًا تشغيليًا موزعة على 34 وحدة صلاحيات فيمن يمكنه رؤية كل عنصر والتصرف فيه — من مسار الفني الخاص إلى صلاحية الإدارة الكاملة.",
   "Branch-level access": "الوصول على مستوى الفرع",
   "A multi-branch workshop group scopes data by branch, so a branch user works with that branch’s job cards, inventory and customers, not the whole organisation’s.": "تُحدَّد البيانات حسب الفرع في مجموعات الورش متعددة الفروع، بحيث يعمل مستخدم الفرع مع بطاقات عمل ومخزون وعملاء فرعه فقط، لا مع بيانات المؤسسة بأكملها.",
   "Segregation of duties": "الفصل بين المهام",
@@ -140,7 +143,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Audit trail coverage": "تغطية سجل التدقيق",
   "Status changes and approvals are recorded against the job-card lifecycle. Extending consistent audit logging across every module is in progress.": "تُسجَّل تغييرات الحالة والاعتمادات مقابل دورة حياة بطاقة العمل. العمل جارٍ على توسيع سجلات التدقيق المتسقة لتشمل كل وحدة.",
   "Encryption at rest": "التشفير أثناء التخزين",
-  "We do not yet publish a verified statement on encryption at rest for stored data — this is a required legal/technical review item, not a confirmed control. See LEGAL_REVIEW_REQUIRED.md.": "لم ننشر بعد إفادة مؤكدة حول تشفير البيانات المخزَّنة — هذا بند يتطلب مراجعة قانونية وتقنية، وليس ضابطًا مؤكدًا. راجع ملف LEGAL_REVIEW_REQUIRED.md.",
+  "We do not yet publish a verified statement on encryption at rest for stored data — this is still under review, not a confirmed control.": "لم ننشر بعد إفادة مؤكدة حول تشفير البيانات المخزَّنة — هذا بند قيد المراجعة، وليس ضابطًا مؤكدًا.",
   "Backups and recovery": "النسخ الاحتياطي والاسترجاع",
   "A documented backup schedule and recovery-time objective are not yet published for the production environment. Confirmed details will replace this note once available.": "لم يُنشر بعد جدول موثَّق للنسخ الاحتياطي أو هدف زمني للاسترجاع لبيئة الإنتاج. ستحل التفاصيل المؤكدة محل هذه الملاحظة عند توفرها.",
   "Vulnerability management": "إدارة الثغرات الأمنية",
@@ -189,7 +192,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "APIs and webhooks": "واجهات برمجية وWebhooks",
   "Automotive and diagnostics": "السيارات والتشخيص",
   "ZATCA e-invoicing": "الفوترة الإلكترونية لهيئة الزكاة والضريبة والجمارك",
-  "ZATCA-compliant invoice generation — structured UBL format, hash chain and digital signature — is implemented. A live connection to ZATCA’s own government clearance API is not yet confirmed in this environment.": "إصدار فواتير متوافقة مع متطلبات ZATCA — بصيغة UBL منظَّمة وسلسلة تبصيم وتوقيع رقمي — مُطبَّق. لم يُؤكَّد بعد وجود اتصال فعلي بواجهة التخليص الحكومية الخاصة بـZATCA في هذه البيئة.",
+  "Invoice generation built for ZATCA Phase 2 — structured UBL format, hash chain and digital signature — is implemented. A live connection to ZATCA’s own government clearance API is not yet confirmed in this environment.": "إصدار فواتير مصمَّم للمرحلة الثانية من ZATCA — بصيغة UBL منظَّمة وسلسلة تبصيم وتوقيع رقمي — مُطبَّق. لم يُؤكَّد بعد وجود اتصال فعلي بواجهة التخليص الحكومية الخاصة بـZATCA في هذه البيئة.",
   "Mada is modelled as a recognised payment method in the platform’s data layer. A live connection to a Mada-accepting payment gateway is not yet wired in this environment.": "تُعد مدى وسيلة دفع معترفًا بها في طبقة البيانات الخاصة بالمنصة. لم يُربط بعد اتصال فعلي ببوابة دفع تقبل مدى في هذه البيئة.",
   "HyperPay is an approved payment-gateway relationship for processing card and wallet payments. Live gateway wiring is planned, not yet connected.": "تُعد HyperPay علاقة معتمدة مع بوابة دفع لمعالجة مدفوعات البطاقات والمحافظ الرقمية. الربط الفعلي بالبوابة مخطط له، وليس متصلًا بعد.",
   "Unifonic is the approved SMS/WhatsApp relationship for appointment reminders and one-time codes. A configuration screen exists in the product; no SMS provider is connected in any environment today.": "تُعد Unifonic العلاقة المعتمدة لإرسال الرسائل النصية ورسائل واتساب لتذكير المواعيد ورموز التحقق. توجد شاشة إعداد في المنتج؛ ولا يوجد مزود رسائل نصية متصل في أي بيئة حاليًا.",
@@ -366,7 +369,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "We share data with service providers who help us operate the platform — such as hosting, payment processing and messaging providers — under agreements that require them to protect it and process it only on our instructions.": "نشارك البيانات مع مزودي خدمات يساعدوننا في تشغيل المنصة — مثل مزودي الاستضافة ومعالجة المدفوعات وخدمات المراسلة — بموجب اتفاقيات تُلزمهم بحمايتها ومعالجتها وفق تعليماتنا فقط.",
   "We may disclose information where required by Saudi law or a competent authority, or to protect the rights, property or safety of our users, workshops or the public.": "قد نفصح عن المعلومات عندما يقتضي ذلك النظام السعودي أو جهة مختصة، أو لحماية حقوق مستخدمينا أو الورش أو الجمهور أو ممتلكاتهم أو سلامتهم.",
   "Where a service provider we use processes data outside the Kingdom of Saudi Arabia, we take steps consistent with PDPL requirements for cross-border transfer, including assessing the safeguards the receiving party applies before any such transfer takes place.": "عندما يعالج أحد مزودي الخدمة الذين نستخدمهم البيانات خارج المملكة العربية السعودية، نتخذ خطوات تتوافق مع متطلبات نظام حماية البيانات الشخصية (PDPL) الخاصة بالنقل عبر الحدود، بما في ذلك تقييم الضمانات التي تطبقها الجهة المستقبِلة قبل إجراء أي عملية نقل من هذا النوع.",
-  "The specific hosting regions and sub-processors involved are a required legal-review item — see LEGAL_REVIEW_REQUIRED.md — and this clause will be updated with confirmed details once that review is complete.": "تُعد مناطق الاستضافة المحددة والجهات الفرعية المعالِجة للبيانات بندًا يتطلب مراجعة قانونية — راجع ملف LEGAL_REVIEW_REQUIRED.md — وسيُحدَّث هذا البند بتفاصيل مؤكدة بمجرد اكتمال تلك المراجعة.",
+  "The specific hosting regions and sub-processors involved are still being confirmed, and this clause will be updated with confirmed details once that is complete.": "لا تزال مناطق الاستضافة المحددة والجهات الفرعية المعالِجة للبيانات قيد التأكيد، وسيُحدَّث هذا البند بتفاصيل مؤكدة بمجرد اكتمال ذلك.",
   "We keep personal data only as long as needed for the purpose it was collected for, or as required by law — for example, invoicing and tax records are retained for the period Saudi tax regulation requires — and delete or anonymise it afterward.": "نحتفظ بالبيانات الشخصية فقط للمدة اللازمة للغرض الذي جُمعت من أجله، أو وفقًا لما تقتضيه الأنظمة — فعلى سبيل المثال، تُحفظ سجلات الفوترة والضرائب للمدة التي تقتضيها الأنظمة الضريبية السعودية — ثم تُحذف أو تُجهّل هويتها بعد ذلك.",
   "We apply organisational and technical measures — including access controls, role-based permissions, encryption in transit and audit logging — to protect data against unauthorised access, loss or misuse.": "نطبق تدابير تنظيمية وتقنية — تشمل ضوابط الوصول والصلاحيات القائمة على الأدوار والتشفير أثناء النقل وسجلات التدقيق — لحماية البيانات من الوصول غير المصرح به أو الفقدان أو سوء الاستخدام.",
   "Subject to the Saudi PDPL and its implementing regulations, you may request access to the personal data we hold about you, ask us to correct or delete it, request its transfer, withdraw consent, or object to certain processing.": "وفقًا لنظام حماية البيانات الشخصية السعودي (PDPL) ولوائحه التنفيذية، يمكنك طلب الاطلاع على البيانات الشخصية التي نحتفظ بها عنك، أو طلب تصحيحها أو حذفها، أو طلب نقلها، أو سحب موافقتك، أو الاعتراض على معالجة معينة.",
@@ -427,7 +430,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "1 branch · up to 5 users · 10 GB of documents": "فرع واحد · حتى ٥ مستخدمين · ١٠ غيغابايت من المستندات",
   "1 copy": "نسخة واحدة",
   "12 of 12 lines": "١٢ من ١٢ بندًا",
-  "14 roles × 28 modules": "١٤ دورًا × ٢٨ وحدة",
+  "14 roles × 34 modules": "١٤ دورًا × ٣٤ وحدة",
   "18 SKUs": "١٨ صنفًا",
   "24 hours": "٢٤ ساعة",
   "24 hours, email": "٢٤ ساعة، عبر البريد",
@@ -785,7 +788,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Authentication": "المصادقة",
   "Authentication policies and access controls": "سياسات المصادقة وضوابط الوصول",
   "Authentication, sessions and access policies": "المصادقة والجلسات وسياسات الوصول",
-  "Authentication, the fourteen roles and the twenty-eight permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.": "المصادقة، والأدوار الأربعة عشر، ووحدات الصلاحيات الثماني والعشرون، وحزمتا اللغة العربية والإنجليزية مع تخطيط من اليمين إلى اليسار مبنيّ في الأساس لا مُلحَق لاحقًا.",
+  "Authentication, the fourteen roles and the thirty-four permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.": "المصادقة، والأدوار الأربعة عشر، ووحدات الصلاحيات الثماني والعشرون، وحزمتا اللغة العربية والإنجليزية مع تخطيط من اليمين إلى اليسار مبنيّ في الأساس لا مُلحَق لاحقًا.",
   "Author": "المؤلف",
   "Authorise it on the customer’s behalf": "اعتماده نيابة عن العميل",
   "Authorise the work": "اعتماد العمل",
@@ -1021,6 +1024,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Cert Date": "تاريخ الشهادة",
   "Certificate": "الشهادة",
   "Certification": "الاعتماد الرسمي",
+  "Production onboarding": "التأهيل للإنتاج",
   "Certifications": "الشهادات",
   "Certified": "مُعتمَد",
   "Changes in Inventory": "التغيرات في المخزون",
@@ -1696,7 +1700,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Four steps, and a different pair of hands at each end of the first two.": "أربع خطوات، وزوج يدين مختلف عند كل طرف من الخطوتين الأوليين.",
   "Four-wheel alignment": "ضبط زوايا العجلات الأربع",
   "Fourteen roles": "أربعة عشر دورًا",
-  "Fourteen roles, 28 permission modules": "أربعة عشر دورًا، و٢٨ وحدة صلاحيات",
+  "Fourteen roles, 34 permission modules": "أربعة عشر دورًا، و٣٤ وحدة صلاحيات",
   "Franchise Locations": "مواقع الامتياز",
   "Franchise Management": "إدارة الامتياز",
   "Franchise and multi-operator structure": "هيكل امتياز وتعدد مشغّلين",
@@ -1918,13 +1922,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Invoices by status": "الفواتير حسب الحالة",
   "Invoices for your services appear here.": "تظهر فواتير خدماتك هنا.",
   "Invoices in this sales report": "الفواتير في تقرير المبيعات",
-  "Invoices, payments and receipts stored in halalas, VAT computed on the server at the ZATCA rate, and the e-invoicing pipeline proven against the ZATCA sandbox.": "الفواتير والمدفوعات وسندات القبض مخزّنة بالهللات، وضريبة القيمة المضافة محسوبة على الخادم بمعدل ZATCA، ومسار الفوترة الإلكترونية مُثبَت مقابل بيئة ZATCA التجريبية.",
+  "Invoices, payments and receipts stored in halalas, VAT computed on the server at the ZATCA rate, and the ZATCA Phase 2 e-invoicing pipeline implemented.": "الفواتير والمدفوعات وسندات القبض مخزّنة بالهللات، وضريبة القيمة المضافة محسوبة على الخادم بمعدل ZATCA، ومسار الفوترة الإلكترونية للمرحلة الثانية من ZATCA منفَّذ.",
   "Invoices, payments and receipts, stored as integer halalas and rounded once at the total. Standard invoices clear with ZATCA in real time; simplified invoices are reported. VAT is computed on the server and never accepted from the browser.": "الفواتير والمدفوعات وسندات القبض، مخزّنة كهللات صحيحة ومقرَّبة مرة واحدة عند الإجمالي. الفواتير القياسية تُخلَّص مع ZATCA فوريًا؛ والمبسطة تُبلَّغ. وتُحسب ضريبة القيمة المضافة على الخادم ولا تُقبل أبدًا من المتصفح.",
   "Invoices, with the ZATCA QR": "الفواتير، برمز ZATCA",
   "IoT Dashboard": "لوحة معلومات إنترنت الأشياء",
   "IoT device monitoring and telemetry": "مراقبة أجهزة إنترنت الأشياء والقياس عن بعد",
   "Is Arabic a paid feature?": "هل العربية ميزة مدفوعة؟",
-  "Is SALIS AUTO ZATCA compliant?": "هل SALIS AUTO متوافق مع ZATCA؟",
+  "Does SALIS AUTO support ZATCA Phase 2?": "هل يدعم SALIS AUTO المرحلة الثانية من ZATCA؟",
   "Is there an API?": "هل هناك API؟",
   "Issue Invoice": "إصدار فاتورة",
   "Issue Loaner": "إصدار سيارة بديلة",
@@ -2653,7 +2657,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "No workflows configured": "لم تُهيَّأ سير عمل",
   "No zakat settings found": "لم يُعثر على إعدادات الزكاة",
   "No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions. Arabic copy is written for Arabic rather than translated into it, and a workshop system sold in Saudi Arabia that charged extra for that would deserve to be laughed at.": "لا، ولم تكن كذلك يومًا. العربية والإنجليزية كلتاهما من الدرجة الأولى، بما في ذلك الاتجاه من اليمين إلى اليسار — المجموعة نفسها من المكوّنات، وسمتان، واتجاها قراءة. والنص العربي يُكتب للعربية لا يُترجَم إليها، ونظام ورش يُباع في السعودية ويتقاضى مقابلًا إضافيًا على ذلك يستحق أن يُضحك عليه.",
-  "No. The fourteen roles, the twenty-eight permission modules, the approval ceilings and the six separated duty pairs are identical on every plan. What scales is branches, users and support — never the boundary.": "لا. الأدوار الأربعة عشر، ووحدات الصلاحيات الثماني والعشرون، وسقوف الاعتماد، وأزواج المهام الستة المفصولة، متطابقة في كل باقة. ما يتوسع هو الفروع والمستخدمون والدعم — لا الحدود أبدًا.",
+  "No. The fourteen roles, the thirty-four permission modules, the approval ceilings and the six separated duty pairs are identical on every plan. What scales is branches, users and support — never the boundary.": "لا. الأدوار الأربعة عشر، ووحدات الصلاحيات الثماني والعشرون، وسقوف الاعتماد، وأزواج المهام الستة المفصولة، متطابقة في كل باقة. ما يتوسع هو الفروع والمستخدمون والدعم — لا الحدود أبدًا.",
   "Node": "العقدة",
   "Node Status": "حالة العقدة",
   "Nodes": "العُقد",
@@ -3349,7 +3353,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "SALIS AUTO": "SALIS AUTO",
   "SALIS AUTO Workshop": "ورشة ساليس أوتو",
   "SALIS AUTO home": "الصفحة الرئيسية لـ SALIS AUTO",
-  "SALIS AUTO is Saudi Arabia's leading automotive workshop management platform. We empower garages of all sizes with powerful digital tools to streamline operations, delight customers, and grow revenue.": "SALIS AUTO هي المنصة الرائدة لإدارة ورش السيارات في المملكة العربية السعودية. نمكّن الورش بمختلف أحجامها بأدوات رقمية قوية لتبسيط العمليات وإسعاد العملاء وزيادة الإيرادات.",
   "SALIS AUTO is the all-in-one garage management system built for Saudi workshops — from single bays to franchise networks.": "SALIS AUTO هو نظام إدارة الورش الشامل المصمَّم للورش السعودية — من مسار الخدمة الواحد إلى شبكات الامتياز.",
   "SALIS AUTO on Android": "SALIS AUTO على أندرويد",
   "SALIS AUTO on iPhone and iPad": "SALIS AUTO على آيفون وآيباد",
@@ -3915,7 +3918,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "The first block is what differs between plans. The second is what does not: every plan carries the whole product, because a permission model sold in pieces is a marketing surface rather than a boundary.": "الكتلة الأولى هي ما يختلف بين الباقات. والثانية ما لا يختلف: كل باقة تحمل المنتج كاملًا، لأن نموذج صلاحيات يُباع قطعًا هو سطح تسويقي لا حدّ.",
   "The floor": "الأرضية",
   "The follow-up that never happened": "المتابعة التي لم تحدث قط",
-  "The full ZATCA Phase 2 pipeline — UBL 2.1, TLV QR, hash chain, X.509 signature, Fatoora clearance — certified against production rather than sandbox.": "مسار مرحلة ZATCA الثانية كاملًا — UBL 2.1، ورمز QR بنظام TLV، وسلسلة البصمات، وتوقيع X.509، وتخليص فاتورة — مُعتمَد مقابل بيئة الإنتاج لا البيئة التجريبية.",
+  "The ZATCA Phase 2 pipeline — UBL 2.1, TLV QR, hash chain, X.509 signature, Fatoora clearance — is implemented; production onboarding is in progress.": "مسار مرحلة ZATCA الثانية — UBL 2.1، ورمز QR بنظام TLV، وسلسلة البصمات، وتوقيع X.509، وتخليص فاتورة — منفَّذ، والتأهيل للإنتاج قيد التنفيذ.",
   "The full balance was received and the invoice is settled.": "تم استلام الرصيد كاملًا وتمت تسوية الفاتورة.",
   "The full product, not a cut-down one": "المنتج كاملًا، وليس نسخة مختصرة",
   "The full step-by-step body loads from the document store, which is not connected yet.": "يُحمَّل النص الكامل خطوة بخطوة من مخزن المستندات الذي لم يُوصَّل بعد.",
@@ -4082,7 +4085,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Tire condition": "حالة الإطارات",
   "Title": "العنوان",
   "To date": "إلى تاريخ",
-  "To digitize every automotive workshop in Saudi Arabia, enabling world-class service delivery through technology, data, and AI — aligned with Vision 2030.": "رقمنة كل ورشة سيارات في المملكة العربية السعودية، لتمكين تقديم خدمة عالمية المستوى عبر التقنية والبيانات والذكاء الاصطناعي — بما يتوافق مع رؤية 2030.",
   "Today is": "اليوم هو",
   "Today overview": "نظرة عامة على اليوم",
   "Today's Schedule": "جدول اليوم",
@@ -4743,7 +4745,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Illustrative — the shape of the flow, not a live board": "توضيحي — شكل سير العمل، لا لوحة حية",
   "JOB CARD · SIX STAGES": "بطاقة العمل · ست مراحل",
   "One number, entered once,": "رقم واحد، يُدخل مرة واحدة،",
-  "SALIS AUTO runs the workshop from check-in to a ZATCA Phase 2-cleared invoice — one job card, one audit trail, in Arabic and English on the same day. Thirteen domains, fourteen roles, one tenancy.": "ساليس أوتو يدير الورشة من الاستقبال حتى فاتورة معتمدة من مرحلة ZATCA الثانية — بطاقة عمل واحدة، وسجل تدقيق واحد، بالعربية والإنجليزية في اليوم نفسه. ثلاثة عشر مجالًا، وأربعة عشر دورًا، ومستأجر واحد.",
+  "SALIS AUTO runs the workshop from check-in to a ZATCA Phase 2 e-invoice — one job card, one audit trail, in Arabic and English on the same day. Thirteen domains, fourteen roles, one tenancy.": "ساليس أوتو يدير الورشة من الاستقبال حتى فاتورة إلكترونية للمرحلة الثانية من ZATCA — بطاقة عمل واحدة، وسجل تدقيق واحد، بالعربية والإنجليزية في اليوم نفسه. ثلاثة عشر مجالًا، وأربعة عشر دورًا، ومستأجر واحد.",
   "SALIS AUTO · Workshop management, Saudi standard": "ساليس أوتو · إدارة الورش، بالمعيار السعودي",
   "See how it works": "شاهد كيف يعمل",
   "The six-stage job card, check-in through delivery": "بطاقة العمل ذات المراحل الست، من الاستقبال حتى التسليم",
@@ -4939,8 +4941,8 @@ export const AR_OVERRIDES: Record<string, string> = {
     "تشمل باقة المؤسسات واجهة برمجة التطبيقات والوصول للتكاملات المخصصة. العقد المكشوف هو نفسه الذي يستخدمه المنتج داخليًا — المخططات وجداول الصلاحيات وقواعد العمل حزمة واحدة مشتركة لا واجهة ثانية تُصان إلى جانب الأولى.",
   "Essential is one workshop finding its feet. Professional is a group of branches that has to add up as one business. Enterprise is for an operator who needs the API, negotiated terms, and dedicated implementation.":
     "الأساسية لورشة واحدة تثبّت أقدامها. والاحترافية لمجموعة فروع يجب أن تتجمع كعمل واحد. والمؤسسات لمشغّل يحتاج واجهة برمجة التطبيقات وشروطًا تفاوضية وتنفيذًا مخصصًا.",
-  "Every invoice goes through the Phase 2 pipeline: UBL 2.1 XML, a TLV QR code, a hash chained to the invoice before it, a digital signature, and the Fatoora API — standard invoices cleared in real time, simplified invoices reported. VAT is computed on the server and never accepted from the browser, and records are retained for the period Saudi tax regulation requires.":
-    "تمر كل فاتورة عبر مسار المرحلة الثانية: XML بصيغة UBL 2.1، ورمز QR من نوع TLV، وتجزئة مرتبطة بالفاتورة السابقة لها، وتوقيع رقمي، وواجهة فاتورة. الفواتير القياسية تُخلَّص فورًا، والمبسّطة تُبلَّغ. تُحسب ضريبة القيمة المضافة على الخادم ولا تُقبل أبدًا من المتصفح، وتُحفظ السجلات للمدة التي تتطلبها الأنظمة الضريبية السعودية.",
+  "Every invoice goes through the Phase 2 pipeline: UBL 2.1 XML, a TLV QR code, a hash chained to the invoice before it, a digital signature, and the Fatoora API — standard invoices cleared in real time, simplified invoices reported. VAT is computed on the server and never accepted from the browser, and records are retained for the period Saudi tax regulation requires. The pipeline is implemented; production onboarding with ZATCA is in progress.":
+    "تمر كل فاتورة عبر مسار المرحلة الثانية: XML بصيغة UBL 2.1، ورمز QR من نوع TLV، وتجزئة مرتبطة بالفاتورة السابقة لها، وتوقيع رقمي، وواجهة فاتورة. الفواتير القياسية تُخلَّص فورًا، والمبسّطة تُبلَّغ. تُحسب ضريبة القيمة المضافة على الخادم ولا تُقبل أبدًا من المتصفح، وتُحفظ السجلات للمدة التي تتطلبها الأنظمة الضريبية السعودية. المسار منفَّذ، والتأهيل للإنتاج لدى ZATCA قيد التنفيذ.",
   "Every plan carries the whole product — the thirteen domains, the fourteen roles, Arabic and English, and ZATCA Phase 2 e-invoicing. What changes is scale and support. Figures live on the pricing page, so there is one place for them to be right.":
     "كل باقة تحمل المنتج بأكمله — المجالات الثلاثة عشر، والأدوار الأربعة عشر، والعربية والإنجليزية، والفوترة الإلكترونية بالمرحلة الثانية من هيئة الزكاة والضريبة والجمارك. ما يتغيّر هو الحجم والدعم. الأرقام موجودة في صفحة التسعير، فهناك مكان واحد لتكون صحيحة فيه.",
   "Everything in Essential": "كل ما في الأساسية",
@@ -4951,7 +4953,7 @@ export const AR_OVERRIDES: Record<string, string> = {
     "لا يُقسَّم أبدًا حسب الفئة، لأن نموذج صلاحيات أو مسار امتثال يُباع على أجزاء هو واجهة تسويقية لا حدّ فعلي.",
   "No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions, on every plan.":
     "لا، ولم تكن كذلك يومًا. العربية والإنجليزية كلتاهما من الدرجة الأولى، بما في ذلك الاتجاه من اليمين لليسار — مجموعة المكونات نفسها، وسمتان، واتجاها قراءة، في كل باقة.",
-  "No. The fourteen roles and the twenty-eight permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
+  "No. The fourteen roles and the thirty-four permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
     "لا. الأدوار الأربعة عشر ووحدات الصلاحيات الثمانية والعشرون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
   "Reminders fire off the vehicle’s own service history, so the returning customer stops being a function of who remembered to call.":
     "تنطلق التذكيرات من سجل صيانة المركبة نفسه، فيتوقف عودة العميل عن كونه رهينًا بمن تذكّر الاتصال.",
@@ -4987,9 +4989,9 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Where to find a human.": "أين تجد إنسانًا.",
 
   // PlatformArchitecture.tsx
-  "14 roles × 28 modules — the matrix": "١٤ دورًا × ٢٨ وحدة — المصفوفة",
+  "14 roles × 34 modules — the matrix": "١٤ دورًا × ٣٤ وحدة — المصفوفة",
   "A role is not a menu; it is a boundary. Twenty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
-    "الدور ليس قائمة اختيار؛ إنه حدّ. ثمانية وعشرون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
+    "الدور ليس قائمة اختيار؛ إنه حدّ. أربع وثلاثون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
   "AR / AP, bank reconciliation and budgets": "الذمم الدائنة والمدينة، والتسوية البنكية، والموازنات",
   "Assistant — natural language": "المساعد — لغة طبيعية",
   "Audit log — every change, every refusal": "سجل التدقيق — كل تغيير، كل رفض",
@@ -8408,17 +8410,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Running": "قيد التشغيل",
   "Capped": "محدود",
   "Worth": "قيمته",
-  "Pause": "إيقاف مؤقت",
   "Paused": "متوقف",
   "No uses left": "لا توجد استخدامات متبقية",
   "Unlimited": "غير محدود",
   "used": "مستخدم",
   "From": "من",
-  "to": "إلى",
   "Until": "حتى",
   "Always on": "مفعّل دائمًا",
-  "Code": "الكود",
-  "Label": "الوصف",
   "Discount codes this organization runs": "أكواد الخصم التي تشغّلها هذه المنشأة",
   "No discount codes yet": "لا توجد أكواد خصم بعد",
   "Create one below and it can be typed on any estimate or draft invoice.":
@@ -8460,4 +8458,77 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Discount codes need the live API": "أكواد الخصم تتطلب واجهة API المتصلة",
   "A code’s remaining uses are counted in the database beside the code itself, so they cannot be listed from fixtures without inventing the one number that matters.":
     "تُحسب الاستخدامات المتبقية للكود في قاعدة البيانات بجوار الكود نفسه، لذا لا يمكن عرضها من بيانات تجريبية دون اختلاق الرقم الوحيد المهم.",
+
+  // ── Job timer · workflow builder: the Arabic the screens ask for (2026-10) ──
+  // Added here so the Arabic-completeness gate covers the job-timer and
+  // workflow-builder screens while their own tasks are in flight.
+  "Approve or reject job-timer pauses": "اعتماد أو رفض إيقاف مؤقت لمؤقت العمل",
+  "No approval access": "لا يوجد وصول للاعتمادات",
+  "Only supervisors can approve job-timer pauses.":
+    "المشرفون وحدهم يمكنهم اعتماد إيقاف مؤقت لمؤقت العمل.",
+  "Pause Approvals": "اعتمادات الإيقاف المؤقت",
+  "Pauses that need approval appear here.":
+    "تظهر هنا الإيقافات المؤقتة التي تحتاج إلى اعتماد.",
+  "The job timer needs a live server": "مؤقت العمل يحتاج إلى خادم يعمل",
+  "Choose a job": "اختر مهمة عمل",
+  "Choose a reason": "اختر سببًا",
+  "Job Timer": "مؤقت العمل",
+  "Jobs assigned to you appear here.": "تظهر هنا مهام العمل المسندة إليك.",
+  "No assigned jobs": "لا توجد مهام مسندة",
+  "Pause reason": "سبب الإيقاف المؤقت",
+  "Paused for": "متوقف منذ",
+  "Reject pause": "رفض الإيقاف المؤقت",
+  "Track time on an assigned job": "سجّل الوقت على مهمة عمل مسندة",
+
+  // ── Appointment series: skipping and cancelling one date of a series ──
+  // Added here so the coverage snapshot and the Arabic-completeness gate both
+  // hold while the appointment-series task is in flight.
+  "Skip this date?": "تخطَّ هذا التاريخ؟",
+  "The booking on this date is called off. The rest of the series carries on.":
+    "يُلغى الحجز في هذا التاريخ. وتستمر بقية السلسلة.",
+  "Date skipped": "تم تخطّي التاريخ",
+  "Cancel this date?": "إلغاء هذا التاريخ؟",
+  "The booking on this date is called off and stands cancelled. The rest of the series carries on.":
+    "يُلغى الحجز في هذا التاريخ ويبقى ملغى. وتستمر بقية السلسلة.",
+  "Date cancelled": "تم إلغاء التاريخ",
+  "Stop repeating after this date?": "إيقاف التكرار بعد هذا التاريخ؟",
+  "The series ends here and the bookings after this date are called off.":
+    "تنتهي السلسلة هنا وتُلغى الحجوزات بعد هذا التاريخ.",
+  "Stop Repeating": "إيقاف التكرار",
+  "Series ended": "انتهت السلسلة",
+  "No later bookings were called off.": "لم تُلغَ أي حجوزات لاحقة.",
+  "This booking repeats": "هذا الحجز متكرر",
+  "Loading the series...": "جارٍ تحميل السلسلة...",
+  "Repeats every month": "يتكرر كل شهر",
+  "Repeats every week": "يتكرر كل أسبوع",
+  "Booked dates": "التواريخ المحجوزة",
+  "Skip This Date": "تخطَّ هذا التاريخ",
+  "Cancel This Date": "ألغِ هذا التاريخ",
+
+  // ── Appointment series: booking one that repeats ──
+  // The repeat controls on the booking form, and what the server answers
+  // when it books the dates a series names.
+  "Repeat": "التكرار",
+  "Repeat Until": "التكرار حتى",
+  "When A Date Clashes": "عند تعارض تاريخ",
+  "Repeat This Booking": "كرّر هذا الحجز",
+  "Does Not Repeat": "لا يتكرر",
+  "Every Week": "كل أسبوع",
+  "Every Month": "كل شهر",
+  "Skip The Clashing Date": "تخطَّ التاريخ المتعارض",
+  "Refuse The Whole Series": "ارفض السلسلة كاملة",
+  "The same booking is made for every date the series names. A date whose bay is already taken is not booked over — it is reported back to you.":
+    "يُنشأ الحجز نفسه لكل تاريخ تسمّيه السلسلة. ولا يُحجز فوق تاريخ مشغول رَفه، بل يُبلَّغ عنه.",
+  "Skipping books the dates it can and reports the rest. Refusing books none of them.":
+    "التخطّي يحجز ما يمكنه ويبلّغ عن الباقي. والرفض لا يحجز أيًّا منها.",
+  "Recurring booking made": "تم إنشاء حجز متكرر",
+  "Recurring bookings need a live server.": "الحجوزات المتكررة تحتاج إلى خادم يعمل",
+  // ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
+  "No user matches this id": "لا يوجد مستخدم مطابق لهذا المعرّف",
+  // ── Not this change's string: `main` is red on check-i18n without it ───────
+  // WorkflowBuilder.tsx landed with this literal and no Arabic, so the gate
+  // fails on an untouched checkout of main. Added here because a shared gate
+  // stays red for everyone until someone does, and the translation is not in
+  // doubt — see the PR, which flags it as not belonging to this change.
+  // (The key itself is translated above, with the Workflow Builder block.)
 }

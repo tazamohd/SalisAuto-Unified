@@ -57,29 +57,63 @@ export interface PortalNavItem {
   screen?: string
   /** React Router `end` matching, for the portal home tab. */
   end?: boolean
+  /** Carried by the phone tab bar. A rail-sized nav has more destinations
+   *  than a phone bar can hold at a hittable width, so it names the few that
+   *  belong on the bar. When no item in a surface sets this, every item is a
+   *  phone tab — which is what the short portals below rely on. */
+  primary?: boolean
 }
 
 export interface PortalConfig {
-  /** Route prefix that identifies this surface, e.g. `/technician-portal`. */
+  /** Route prefix that identifies this surface, e.g. `/technician-portal`.
+   *  Also the brand chip's link target, so it must be the surface's home. */
   base: string
   /** English portal name shown in the header — translated at render. */
   title: string
   /** lucide icon for the brand chip. */
   icon: string
+  /** Further route prefixes this surface claims.
+   *
+   *  `base` alone assumes a surface's screens sit under it as path segments,
+   *  the way `/customer-portal/vehicles` does. The technician screens are
+   *  registered flat — `/technician-portal-my-jobs`, not
+   *  `/technician-portal/my-jobs` — so `startsWith(`${base}/`)` missed every
+   *  one of them and fifteen built screens fell through to `UNREGISTERED`:
+   *  chrome titled "Portal" with no nav at all. Listing them here is a
+   *  statement about routes that already exist, not a second base. */
+  routes?: readonly string[]
   nav: readonly PortalNavItem[]
 }
 
+/** A nav longer than this gets a side rail on desktop instead of inline tabs.
+ *  Five is what the header row can hold beside the brand chip, the demo badge,
+ *  the language and theme toggles, the identity block and sign-out. */
+const RAIL_THRESHOLD = 5
+
 /** The portals this shell recognises by route.
  *
- *  Nav is deliberately shorter than the design's five-tab bar: the remaining
- *  tabs (Time, Parts, Profile…) are tranche-3 screens, and a tab that lands on
- *  a placeholder is a dead end wearing chrome. Tabs are added here as the
- *  screens become real. */
+ *  Every nav destination is a built screen. The technician tabs were held back
+ *  while the screens behind them were pending — "a tab that lands on a
+ *  placeholder is a dead end wearing chrome" — and are listed now because
+ *  `screens/portals/technician/` holds all fifteen as real components over
+ *  real collections. Each label is the title its own screen renders, so the
+ *  tab and the page it opens agree, and every one is already translated. */
 const SURFACES: readonly PortalConfig[] = [
   {
     base: '/technician-portal',
     title: 'Technician Portal',
     icon: 'Wrench',
+    routes: [
+      '/technician-portal-dashboard',
+      '/technician-portal-my-jobs',
+      '/technician-portal-attendance',
+      '/technician-portal-time-clock',
+      '/technician-portal-parts',
+      '/technician-portal-guides',
+      '/technician-portal-software',
+      '/technician-portal-documentation',
+      '/technician-portal-profile',
+    ],
     nav: [
       {
         to: '/technician-portal',
@@ -87,6 +121,114 @@ const SURFACES: readonly PortalConfig[] = [
         label: 'Home',
         screen: 'TechnicianPortal',
         end: true,
+        primary: true,
+      },
+      {
+        to: '/technician-portal-my-jobs',
+        icon: 'ClipboardList',
+        label: 'My Jobs',
+        screen: 'Technician-Portal-My-Jobs',
+        primary: true,
+      },
+      {
+        to: '/technician-portal-time-clock',
+        icon: 'Clock',
+        label: 'Time Clock',
+        screen: 'Technician-Portal-Time-Clock',
+        primary: true,
+      },
+      {
+        to: '/technician-portal-parts',
+        icon: 'Package',
+        label: 'Parts Requests',
+        screen: 'Technician-Portal-Parts',
+        primary: true,
+      },
+      {
+        to: '/technician-portal-dashboard',
+        icon: 'LayoutDashboard',
+        label: 'Technician Dashboard',
+        screen: 'Technician-Portal-Dashboard',
+      },
+      {
+        to: '/technician-portal-attendance',
+        icon: 'CalendarCheck',
+        label: 'Attendance',
+        screen: 'Technician-Portal-Attendance',
+      },
+      {
+        to: '/technician-portal-guides',
+        icon: 'BookOpen',
+        label: 'Repair Guides',
+        screen: 'Technician-Portal-Guides',
+      },
+      {
+        to: '/technician-portal-software',
+        icon: 'Monitor',
+        label: 'Diagnostic Software',
+        screen: 'Technician-Portal-Software',
+      },
+      {
+        to: '/technician-portal-documentation',
+        icon: 'FileText',
+        label: 'Documentation',
+        screen: 'Technician-Portal-Documentation',
+      },
+      {
+        to: '/technician-portal-profile',
+        icon: 'User',
+        label: 'Profile',
+        screen: 'Technician-Portal-Profile',
+        primary: true,
+      },
+    ],
+  },
+  {
+    /* The technician's phone surface, separate from the portal above: five
+     *  destinations sized for a thumb, not a desk. `Technician-Mobile` is the
+     *  same audience's job list and is claimed here so it keeps the app's
+     *  chrome rather than falling through to `UNREGISTERED`. */
+    base: '/technician-app-home',
+    title: 'Technician App',
+    icon: 'Smartphone',
+    routes: [
+      '/technician-app-jobs',
+      '/technician-app-clock',
+      '/technician-app-lookup',
+      '/technician-app-profile',
+      '/technician-mobile',
+    ],
+    nav: [
+      {
+        to: '/technician-app-home',
+        icon: 'Home',
+        label: 'Home',
+        screen: 'Technician-App-Home',
+        end: true,
+      },
+      {
+        to: '/technician-app-jobs',
+        icon: 'ClipboardList',
+        label: 'Jobs',
+        screen: 'Technician-App-Jobs',
+      },
+      {
+        to: '/technician-app-clock',
+        icon: 'Clock',
+        label: 'Time Clock',
+        screen: 'Technician-App-Clock',
+      },
+      {
+        to: '/technician-app-lookup',
+        icon: 'Search',
+        label: 'Parts Lookup',
+        screen: 'Technician-App-Lookup',
+      },
+      {
+        to: '/technician-app-profile',
+        icon: 'User',
+        label: 'Profile',
+        screen: 'Technician-App-Profile',
       },
     ],
   },
@@ -156,10 +298,19 @@ const UNREGISTERED: PortalConfig = {
   nav: [],
 }
 
+/** A route prefix claims a path when it is the path or its parent segment.
+ *  Never a bare `startsWith`: `/technician-portal` would then swallow
+ *  `/technician-portal-dashboard` on behalf of whichever surface came first. */
+function claims(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`)
+}
+
 function surfaceFor(pathname: string): PortalConfig {
   return (
     SURFACES.find(
-      (surface) => pathname === surface.base || pathname.startsWith(`${surface.base}/`)
+      (surface) =>
+        claims(pathname, surface.base) ||
+        (surface.routes?.some((route) => claims(pathname, route)) ?? false)
     ) ?? UNREGISTERED
   )
 }
@@ -184,6 +335,15 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
 
   const nav = config.nav.filter((item) => !item.screen || canScreen(item.screen))
   const tabbed = nav.length > 1
+  /* Past the threshold the destinations go down the side on desktop, as the
+   *  technician workspace's design draws them, and the phone bar narrows to
+   *  the items that named themselves primary. A surface that flags none keeps
+   *  every item on the bar, so the short portals are untouched, and so does a
+   *  nav that RBAC has shrunk back under the threshold: only a railed nav has
+   *  somewhere else to put the items the bar drops. */
+  const railed = nav.length > RAIL_THRESHOLD
+  const flagged = nav.filter((item) => item.primary)
+  const tabs = railed && flagged.length > 0 ? flagged : nav
 
   return (
     <div data-shell="portal" className="flex min-h-viewport flex-col bg-page-alt font-ui">
@@ -219,7 +379,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
               long demo badge and user block — onto an iPad in portrait, where
               it needed about 990px and overflowed every tablet width the sweep
               checks. See `desktop:` in tailwind.config.js. */}
-          {tabbed ? (
+          {tabbed && !railed ? (
             <nav
               aria-label={t(config.title)}
               data-shell-nav="inline"
@@ -305,23 +465,55 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
       {/* The bottom bar is `fixed`, so the page has to reserve its height
           itself — and that reservation has to include the home-indicator inset
           the bar now pads itself by, or the last row still ends up under it. */}
-      {/* `tabIndex={-1}`: the skip link's target has to be able to take
-          focus, or following the link scrolls the page and leaves focus on
-          <body>, and the next Tab starts back at the top of the chrome. */}
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className={cn(
-          'mx-auto w-full max-w-[960px] flex-1 p-4 outline-none md:p-6',
-          tabbed && 'pb-[calc(6rem+var(--safe-bottom))] desktop:pb-6'
-        )}
-      >
-        {children}
-      </main>
+      {/* A row, so a railed surface can put its nav beside the content. With
+          no rail the row holds one child and the layout is what it always
+          was: a centred column capped at the reading width. */}
+      <div className={cn('flex w-full flex-1', railed && 'mx-auto max-w-[1200px]')}>
+        {railed ? (
+          <nav
+            aria-label={t(config.title)}
+            data-shell-nav="rail"
+            className="hidden w-[232px] flex-shrink-0 flex-col gap-0.5 border-e border-border bg-sidebar p-3 desktop:flex"
+          >
+            {nav.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end ?? false}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-2.5 rounded-md px-3 py-2 font-action text-[13px] font-medium no-underline transition-colors hover:no-underline',
+                    isActive
+                      ? 'bg-salis-gradient-r text-white shadow'
+                      : 'text-heading hover:bg-salis-blue/[.08]'
+                  )
+                }
+              >
+                <Icon name={item.icon} size={16} />
+                <span className="truncate">{t(item.label)}</span>
+              </NavLink>
+            ))}
+          </nav>
+        ) : null}
+        {/* `tabIndex={-1}`: the skip link's target has to be able to take
+            focus, or following the link scrolls the page and leaves focus on
+            <body>, and the next Tab starts back at the top of the chrome. */}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={cn(
+            'w-full flex-1 p-4 outline-none md:p-6',
+            railed ? 'min-w-0' : 'mx-auto max-w-[960px]',
+            tabbed && 'pb-[calc(6rem+var(--safe-bottom))] desktop:pb-6'
+          )}
+        >
+          {children}
+        </main>
+      </div>
 
-      {/* The design's bottom tab bar, on viewports where the inline nav is
-          hidden. Rendered only when there is more than one destination — a
-          one-tab bar is chrome with nothing to say. */}
+      {/* The design's bottom tab bar, on viewports where the inline nav or
+          the rail is hidden. Rendered only when there is more than one
+          destination — a one-tab bar is chrome with nothing to say. */}
       {tabbed ? (
         <nav
           aria-label={t(config.title)}
@@ -329,7 +521,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           data-hide-on-keyboard
           className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-sidebar pb-safe-bottom ps-safe-start pe-safe-end desktop:hidden"
         >
-          {nav.map((item) => (
+          {tabs.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

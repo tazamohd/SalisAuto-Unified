@@ -328,7 +328,8 @@ describe('the opted-out channel is never used', () => {
   })
 
   it('reports an audience that is entirely opted out rather than a silent success', async () => {
-    const onlyCustomer = await insertCustomer(3_301)
+    /* A customer exists and has recorded no decision at all. */
+    await insertCustomer(3_301)
     const ruleId = await createRule(3_300)
     sent.length = 0
     const run = await call('POST', `/crm/automation/rules/${ruleId}/run`, manager)

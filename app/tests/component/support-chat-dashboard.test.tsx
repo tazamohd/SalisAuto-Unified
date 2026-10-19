@@ -56,6 +56,11 @@ const SUMMARY = {
     { priority: 'high', tickets: 18 },
     { priority: 'low', tickets: 300 },
   ],
+  assignees: [
+    { id: '01JSUPPORTAGENTAAAAAAAAAA1', name: 'Nawaf Al-Harthi', tickets: 200 },
+    /* Held by an id that matches no user this tenant can see. */
+    { id: '01JSUPPORTGHOSTAAAAAAAAAA9', name: null, tickets: 74 },
+  ],
   firstResponseTracked: false,
   resolutionTimeTracked: false,
   satisfactionTracked: false,
@@ -134,6 +139,50 @@ describe('SupportChatDashboard', () => {
     /* The count is what the wire carries: nothing validates a thread entry's
      * shape, so there is no transcript to render. */
     expect(screen.getByText('7')).toBeInTheDocument()
+  })
+
+  it('names the person holding a ticket, rather than printing their id', async () => {
+    /* The row stores an id; the name comes from the summary's server-side join.
+     * Before that join the column rendered a raw ULID, which identifies nobody
+     * to the person reading it. */
+    await seed({
+      subject: 'Invoice PDF will not open',
+      status: 'open',
+      priority: 'high',
+      assignee: '01JSUPPORTAGENTAAAAAAAAAA1',
+      messages: 2,
+    })
+    live.api = { queueSummary: async () => SUMMARY }
+    const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
+    const { container } = renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
+
+    expect(await screen.findByText('Nawaf Al-Harthi')).toBeInTheDocument()
+    expect(container.textContent).not.toContain('01JSUPPORTAGENTAAAAAAAAAA1')
+  })
+
+  it('keeps showing an id that matches no user, rather than hiding the problem', async () => {
+    /* The third state, and the one worth being careful about: somebody holds
+     * this ticket and the platform cannot say who. The id stays — it is the
+     * only true thing known about that holder — but it is never passed off as
+     * a name, and it must not read as unassigned either. */
+    await seed({
+      subject: 'Scanner will not pair',
+      status: 'open',
+      priority: 'high',
+      assignee: '01JSUPPORTGHOSTAAAAAAAAAA9',
+      messages: 1,
+    })
+    live.api = { queueSummary: async () => SUMMARY }
+    const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
+    renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
+
+    /* Scoped to this ticket's own row: the fixture collection keeps the rows
+     * seeded by earlier cases in this file, so a document-wide assertion would
+     * be reading another ticket's assignee. */
+    const row = (await screen.findByText('Scanner will not pair')).closest('tr')!
+    expect(row).toHaveTextContent('01JSUPPORTGHOSTAAAAAAAAAA9')
+    expect(row).not.toHaveTextContent('Nawaf Al-Harthi')
+    expect(row).not.toHaveTextContent('Unassigned')
   })
 
   it('shows an unheld ticket as unassigned rather than as a blank cell', async () => {

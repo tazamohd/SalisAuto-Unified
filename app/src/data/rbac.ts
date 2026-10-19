@@ -201,6 +201,34 @@ export function canScreen(screen: string, role: string, grants?: Readonly<Record
   return roleMeta(role).scope !== 'self' || PORTAL_SURFACE.includes(module)
 }
 
+/** Screens a tenant can switch off, by screen family → `feature_flags.feature_key`.
+ *
+ *  A family is the screen and its dotted sub-screens (`PartsNetwork`,
+ *  `PartsNetwork.Orders`). Only screens whose destination *is* the feature are
+ *  listed. `videoEstimates` and `barcodeScanner` are not here because they are
+ *  capabilities inside a screen rather than screens of their own;
+ *  `predictiveMaintenance` is not here because no screen is unambiguously it.
+ *
+ *  The server holds the same pairing for the API (`FEATURE_ROUTES` in
+ *  `server/src/routes/feature-flags.ts`). */
+export const SCREEN_FEATURE: Readonly<Record<string, string>> = {
+  AIAssistant: 'aiChatbot',
+  PartsNetwork: 'partsMarketplace',
+  CustomerPortal: 'customerPortal',
+}
+
+/** Is this screen's feature explicitly switched off for the tenant?
+ *
+ *  Only a stored `false` says so. A flag with no row means *not configured*
+ *  (the table has no default on purpose), so the screen keeps the behaviour it
+ *  already had. This hides and redirects; the API refuses independently. */
+export function featureOff(screen: string | null, flags?: Readonly<Record<string, boolean>>): boolean {
+  if (!screen) return false
+  const family = screen.split('.')[0] ?? screen
+  const feature = SCREEN_FEATURE[family]
+  return feature !== undefined && flags?.[feature] === false
+}
+
 /** Sidebar for a role. Items the role can't view are removed entirely, and a
  *  group with nothing left in it disappears too — screens never grey out
  *  (chat decision: "Hide it entirely"). */
@@ -208,11 +236,15 @@ export function navFor(
   role: string,
   nav: readonly NavGroup[] = NAV,
   grants?: Readonly<Record<string, string>>,
+  flags?: Readonly<Record<string, boolean>>,
 ): NavGroup[] {
   return nav
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => !item.screen || canScreen(item.screen, role, grants)),
+      items: group.items.filter(
+        (item) =>
+          (!item.screen || canScreen(item.screen, role, grants)) && !featureOff(item.screen, flags),
+      ),
     }))
     .filter((group) => group.items.length > 0)
 }

@@ -14,7 +14,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, useUpdate } from '@/data/useCollection'
-import { API_URL, ENDPOINTS, getAccessToken, isLive, type CallLogRow } from '@/data/repository'
+import { API_URL, ENDPOINTS, apiUrl, getAccessToken, isLive, type CallLogRow } from '@/data/repository'
 import {
   CALL_DIRECTIONS,
   CALL_DIRECTION_LABEL,
@@ -35,7 +35,7 @@ const labelOf = (table: Readonly<Record<string, string>>, value: string) => tabl
  *  `GET /call-logs/export`, which takes the same `q`/`filter[…]` as the list
  *  and is audited server-side. */
 function exportUrl(q: string, filter: Readonly<Record<string, string>>): string {
-  const url = new URL(`${API_URL.replace(/\/$/, '')}/${ENDPOINTS.callLogs}/export`)
+  const url = apiUrl(`${API_URL.replace(/\/$/, '')}/${ENDPOINTS.callLogs}/export`)
   url.searchParams.set('sort', 'startedAt:desc')
   if (q) url.searchParams.set('q', q)
   for (const [field, value] of Object.entries(filter)) url.searchParams.set(`filter[${field}]`, value)

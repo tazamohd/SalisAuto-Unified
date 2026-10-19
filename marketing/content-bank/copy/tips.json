@@ -1,0 +1,482 @@
+[
+ {
+  "id": "tip-01",
+  "topic": "check-in",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "صوّر السيارة قبل ما تستلم المفتاح",
+   "body": "لف حول السيارة مع العميل، وصوّر الأربع زوايا والطبلون والعداد. أي خلاف بعدين، الصورة تحسمه.",
+   "tie": "في سلس أوتو صور الفحص تنحفظ على بطاقة العمل نفسها."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Photograph the car before you take the keys",
+   "body": "Walk round with the customer and photograph all four corners, the dashboard and the mileage. Disputes end at the photo.",
+   "tie": "In SALIS AUTO, inspection photos sit on the job card itself."
+  },
+  "hashtags_ar": "#ورش_السيارات #صيانة_السيارات #نصائح_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #AutoRepair #GarageManagement #SalisAuto",
+  "caption_ar": "دقيقتين عند الاستلام توفّر عليك نقاش طويل وقت التسليم. صوّر السيارة من كل الجهات قدام العميل، وخل الصور مع ملف الشغلة. احفظ النصيحة وشاركها مع اللي على الكاونتر.",
+  "caption_en": "Two minutes at check-in saves a long argument at delivery. Photograph the car from every side with the customer watching, and keep the photos with the job. Save this for whoever runs your counter."
+ },
+ {
+  "id": "tip-02",
+  "topic": "check-in",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "اكتب الشكوى بكلام العميل نفسه",
+   "body": "«صوت من قدّام وقت الفرملة» تفيد الفني أكثر من «افحص الفرامل». اكتب اللي لاحظه العميل بالضبط.",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Write the complaint in the customer's words",
+   "body": "Noise from the front when braking tells a technician more than check brakes. Record exactly what the customer noticed.",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #استقبال_السيارات #نصائح_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #ServiceAdvisor #AutoRepair #SalisAuto",
+  "caption_ar": "الفني ما كان موجود لما العميل شرح المشكلة. اللي تكتبه على الكرت هو كل اللي يوصله. متى يطلع الصوت؟ من أي جهة؟ وهي باردة ولا حارة؟ كلمتين زيادة تختصر ساعة تشخيص.",
+  "caption_en": "The technician was not there when the customer explained the problem. What you write is all they get. When does it happen? Which side? Cold or warm engine? A few extra words can save an hour of diagnosis."
+ },
+ {
+  "id": "tip-03",
+  "topic": "check-in",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "سجّل العداد ومستوى البنزين عند الاستلام",
+   "body": "رقمين ياخذون عشر ثواني، ويردّون على أكثر سؤال يتكرر وقت التسليم: كذا كانت لما جبتها؟",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Note mileage and fuel level at check-in",
+   "body": "Two numbers, ten seconds. They answer the question you hear most at delivery: was it like this when I brought it in?",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #استقبال_السيارات #نصائح_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #CheckIn #AutoRepair #SalisAuto",
+  "caption_ar": "العداد والبنزين أسهل شي تسجله، وأكثر شي يُسأل عنه بعدين. خلها عادة ثابتة عند الاستقبال، لكل سيارة، حتى لو العميل مستعجل.",
+  "caption_en": "Mileage and fuel are the easiest things to record and the first things asked about later. Make it a fixed habit at check-in, for every car, even when the customer is in a hurry."
+ },
+ {
+  "id": "tip-04",
+  "topic": "estimates",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "لا تفك قطعة قبل موافقة العميل",
+   "body": "اتفق على السعر والشغل قبل ما تبدأ، وسجّل مين وافق ومتى. الموافقة بالتلفون تنتسى بسرعة.",
+   "tie": "في سلس أوتو العميل يوافق على عرض السعر من جواله."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "No spanner turns before the customer says yes",
+   "body": "Agree price and scope before work starts, and record who approved and when. A yes on the phone is easy to forget.",
+   "tie": "In SALIS AUTO the customer approves the estimate from their phone."
+  },
+  "hashtags_ar": "#ورش_السيارات #عرض_سعر #نصائح_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #Estimates #AutoRepair #SalisAuto",
+  "caption_ar": "أغلب الخلافات على الكاونتر سببها موافقة ما انكتبت. خلّ القاعدة واضحة للكل: ما يبدأ الشغل إلا بعد موافقة مسجّلة، بالسعر والبنود والوقت. جرّب العرض التجريبي: app.salisauto.app",
+  "caption_en": "Most counter disputes start with an approval nobody wrote down. Make the rule clear to everyone: work starts after a recorded yes, with the price, the lines and the time. Try the demo: app.salisauto.app"
+ },
+ {
+  "id": "tip-05",
+  "topic": "estimates",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "افصل القطع عن الأجرة في عرض السعر",
+   "body": "المبلغ المجمّع يفتح باب المفاصلة. البنود المفصّلة توضح وش يدفع العميل مقابله، وتسهّل الموافقة على جزء من الشغل.",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Show parts and labour as separate lines",
+   "body": "A single total invites haggling. Separate lines show what the money buys, and make it easier to approve part of the job.",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #عرض_سعر #نصائح_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #Estimates #ServiceAdvisor #SalisAuto",
+  "caption_ar": "العميل اللي يشوف رقم إجمالي بس، أول سؤال عنده: ليش؟ لكن لما يشوف القطعة بسعرها والأجرة بساعاتها، يفهم ويقرر. والوضوح هنا يبني ثقة ترجّعه لك.",
+  "caption_en": "A customer who only sees one total asks why. A customer who sees each part at its price and the labour by the hour understands and decides. Clear lines build the trust that brings them back."
+ },
+ {
+  "id": "tip-06",
+  "topic": "estimates",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "طلع عطل جديد؟ وقّف وأرسل سعر جديد",
+   "body": "الشغل الزايد بدون استئذان أسرع طريقة تخسر فيها العميل. ورّه الصورة، وعطه السعر الجديد، وانتظر رده.",
+   "tie": "في سلس أوتو عرض السعر يقدر يرجع لمرحلة الفحص."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Found something new? Stop and re-quote",
+   "body": "Extra work added without asking is the fastest way to lose a customer. Show the photo, give the new price, wait for the answer.",
+   "tie": "In SALIS AUTO an estimate can go back to inspection for a re-check."
+  },
+  "hashtags_ar": "#ورش_السيارات #عرض_سعر #نصائح_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #Estimates #AutoRepair #SalisAuto",
+  "caption_ar": "تفتح السيارة وتلقى شي ما كان بالحسبان؟ هذا طبيعي. الغلط إنك تصلّحه وتضيفه على الفاتورة بدون ما تسأل. صورة واضحة وسعر جديد، والقرار للعميل.",
+  "caption_en": "You open the car and find something nobody expected. That is normal. The mistake is fixing it and adding it to the bill without asking. A clear photo and a new price, and the decision stays with the customer."
+ },
+ {
+  "id": "tip-07",
+  "topic": "parts",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "عدّ القطع اللي تمشي بسرعة كل أسبوع",
+   "body": "الفلاتر والفحمات والمساحات. جرد أسبوعي سريع لأكثر القطع حركة يكشف النقص قبل الجرد السنوي بكثير.",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Count your fast-moving parts every week",
+   "body": "Oil filters, brake pads, wiper blades. A short weekly count of the top items catches gaps long before the yearly stocktake.",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #قطع_غيار #إدارة_المخزون #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #SpareParts #Inventory #SalisAuto",
+  "caption_ar": "ما تحتاج تجرد المخزن كله كل أسبوع. اختر العشرين قطعة اللي تطلع أكثر شي، وعدّها في نفس اليوم كل أسبوع. الفرق بين الرف والدفتر يبان بدري.",
+  "caption_en": "You do not need to count the whole store every week. Pick the twenty parts that move most and count them on the same day each week. Any gap between shelf and record shows up early."
+ },
+ {
+  "id": "tip-08",
+  "topic": "parts",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "حدّد حد أدنى لكل قطعة تتكرر",
+   "body": "قرّر أقل كمية تقبل فيها، واطلب لما توصلها. سيارة تنتظر فلتر يعني رافعة واقفة عن الشغل.",
+   "tie": "في سلس أوتو تنبيهات النقص قدامك، والطلب من نفس الشاشة."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Give every regular part a minimum level",
+   "body": "Decide the lowest quantity you accept and reorder when you hit it. A car waiting on a filter is a bay you cannot use.",
+   "tie": "SALIS AUTO shows low-stock alerts, and you reorder from the same screen."
+  },
+  "hashtags_ar": "#ورش_السيارات #قطع_غيار #إدارة_المخزون #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #SpareParts #Inventory #SalisAuto",
+  "caption_ar": "الحد الأدنى ما يحتاج معادلة معقدة. كم تصرف من القطعة في أسبوع؟ وكم ياخذ المورد عشان يوصلها؟ ابدأ من هنا وعدّل مع الوقت.",
+  "caption_en": "A minimum level does not need a complicated formula. How many do you use in a week, and how long does your supplier take to deliver? Start there and adjust as you learn."
+ },
+ {
+  "id": "tip-09",
+  "topic": "parts",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "لا تطلع قطعة من المخزن بدون رقم بطاقة",
+   "body": "القطعة اللي تطلع من الرف بدون ما تنربط بشغلة، محد يدفع حقها. خلّ رقم البطاقة شرط لصرف أي قطعة.",
+   "tie": "في سلس أوتو القطع والمشتريات على نفس سجل الشغلة."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Issue no part without a job card number",
+   "body": "Parts that leave the shelf without a job attached are parts nobody pays for. Make the job number a condition of issue.",
+   "tie": "In SALIS AUTO, parts and procurement sit on the same record as the job."
+  },
+  "hashtags_ar": "#ورش_السيارات #قطع_غيار #إدارة_المخزون #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #SpareParts #Inventory #SalisAuto",
+  "caption_ar": "أغلب نقص المخزون مو سرقة، هو قطع طلعت «مؤقتاً» وما انكتبت. قاعدة وحدة بسيطة تقفل الباب: ما فيه صرف بدون رقم شغلة.",
+  "caption_en": "Most stock losses are not theft. They are parts taken out for a moment and never written down. One simple rule closes the gap: nothing is issued without a job number."
+ },
+ {
+  "id": "tip-10",
+  "topic": "customer",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "اعط العميل موعد تسليم واحد والتزم فيه",
+   "body": "موعد واقعي تلتزم فيه أحسن من موعد قريب تخلفه. ولو تأخرت، اتصل عليه قبل ما يتصل هو.",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Promise one pickup time, and keep it",
+   "body": "A realistic time you keep beats an early time you miss. If it slips, call the customer before they call you.",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #خدمة_العملاء #نصائح_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #CustomerService #AutoRepair #SalisAuto",
+  "caption_ar": "العميل يسامح التأخير لما تبلغه بدري، وما يسامح إنه يجي ويلقى سيارته على الرافعة. حط موعد تقدر عليه، وخل عندك هامش للقطع اللي ممكن تتأخر.",
+  "caption_en": "Customers forgive a delay they hear about early. They do not forgive arriving to find the car still on the lift. Give a time you can meet, with room for a part that runs late."
+ },
+ {
+  "id": "tip-11",
+  "topic": "customer",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "ورّ العميل القطعة القديمة",
+   "body": "خلّ القطع اللي غيّرتها جاهزة يشوفها العميل، إلا إذا ما يبيها. هذي أوضح إجابة على سؤال: صدق تغيّرت؟",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Show the old part, not just the invoice",
+   "body": "Keep replaced parts ready for the customer to see, unless they decline. It is the plainest answer to: was it really changed?",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #خدمة_العملاء #نصائح_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #CustomerService #AutoRepair #SalisAuto",
+  "caption_ar": "كيس صغير فيه القطعة القديمة، وملصق عليه رقم الشغلة. تفصيل بسيط، لكنه يقول للعميل إن شغلك واضح وما عندك شي تخبيه.",
+  "caption_en": "A small bag with the old part and the job number on a label. A small detail that tells the customer your work is open and there is nothing to hide."
+ },
+ {
+  "id": "tip-12",
+  "topic": "customer",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "طمّن العميل قبل ما يتصل يسأل",
+   "body": "كلمة قصيرة كل ما تنتقل السيارة لمرحلة جديدة، من الفحص للإصلاح للجاهزية، توفّر عليك اتصالات كثيرة على الكاونتر.",
+   "tie": "في سلس أوتو العميل يشوف مرحلة سيارته من بوابته."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Update customers before they call you",
+   "body": "A short update each time the car changes stage, from inspection to repair to ready, saves calls at the counter.",
+   "tie": "In SALIS AUTO the customer sees the car's stage in their portal."
+  },
+  "hashtags_ar": "#ورش_السيارات #خدمة_العملاء #وين_سيارتي #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #CustomerService #AutoRepair #SalisAuto",
+  "caption_ar": "«وين وصلت سيارتي؟» أكثر سؤال يوصل الورشة. لما تبلغ العميل عند كل مرحلة، يقل الاتصال ويرتاح هو وترتاح أنت. جرّب العرض التجريبي: app.salisauto.app",
+  "caption_en": "Where is my car? is the question every workshop hears most. Tell the customer at each stage and the calls drop, for them and for you. Try the demo: app.salisauto.app"
+ },
+ {
+  "id": "tip-13",
+  "topic": "team",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "خلّ فني ثاني يفحص الشغل",
+   "body": "اللي صلّح السيارة أقل واحد ينتبه للي فاته. فحص سريع من زميله يمسك الغلط قبل ما يمسكه العميل.",
+   "tie": "في سلس أوتو اللي نفّذ الإصلاح ما يقدر يعتمد فحص الجودة لنفسه."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Let a second technician check the work",
+   "body": "Whoever did the repair is least likely to spot what they missed. A colleague's quick check catches it before the customer does.",
+   "tie": "In SALIS AUTO the person who did the repair cannot pass its own QC."
+  },
+  "hashtags_ar": "#ورش_السيارات #فحص_الجودة #فريق_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #QualityControl #Technicians #SalisAuto",
+  "caption_ar": "مو تشكيك في الفني، هذي طبيعة الشغل. العين اللي تعبت على السيارة ساعتين ما تشوف البرغي اللي ما انربط. خلّ فحص الجودة خطوة ثابتة بيد شخص ثاني.",
+  "caption_en": "This is not doubt in your technician. It is how work goes. Eyes that spent two hours on a car miss the bolt left loose. Make quality control a fixed step, done by someone else."
+ },
+ {
+  "id": "tip-14",
+  "topic": "team",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "ابدأ يومك باجتماع عشر دقايق",
+   "body": "وش السيارات اللي عندنا، ومين على أي رافعة، ووش القطع اللي ما وصلت. عشر دقايق الصبح توفّر عليك ربكة الظهر.",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Start the day with a ten-minute bay huddle",
+   "body": "Which cars, which bays, which parts are still missing. Ten minutes at the start saves the scramble at noon.",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #فريق_الورشة #إدارة_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #Teamwork #WorkshopManagement #SalisAuto",
+  "caption_ar": "واقفين، قدام لوحة الشغل، وبدون جوالات. كل فني يعرف سيارته وأولويته، والقطع الناقصة تنعرف من بدري. اجتماع قصير يخلي اليوم يمشي بهدوء.",
+  "caption_en": "Standing up, in front of the job board, phones away. Every technician knows their car and their priority, and missing parts surface early. A short huddle keeps the day calm."
+ },
+ {
+  "id": "tip-15",
+  "topic": "team",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "حدّد مين يعتمد وش، ولين كم",
+   "body": "اكتب المبلغ اللي يقدر كل واحد يعتمده بنفسه، واللي فوقه يرجع لمسؤول أعلى. كذا تنتهي النقاشات بعد ما يصير الشي.",
+   "tie": "في سلس أوتو لكل دور سقف اعتماد بالريال."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Set who approves what, and up to how much",
+   "body": "Write down the amount each role can approve alone. Above it, someone senior signs. It ends the arguments after the fact.",
+   "tie": "In SALIS AUTO every role has an approval ceiling in SAR."
+  },
+  "hashtags_ar": "#ورش_السيارات #إدارة_الورشة #صلاحيات_الموظفين #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #WorkshopManagement #Approvals #SalisAuto",
+  "caption_ar": "مستشار الخدمة يعتمد لين مبلغ معيّن، والمدير فوقه، والمالك للأكبر. لما تكون الحدود مكتوبة ومعروفة، الموظف يتصرف بثقة، وأنت ما تتفاجأ.",
+  "caption_en": "The service advisor approves up to one amount, the manager above that, the owner for the largest. When the limits are written down and known, staff act with confidence and you are not surprised."
+ },
+ {
+  "id": "tip-16",
+  "topic": "money",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "طلّع الفاتورة يوم تسليم السيارة",
+   "body": "الفاتورة اللي تنكتب بعد أيام تنقص بنود: الليّ الزايد، والتعبئة، ونص ساعة التشخيص. سكّرها وهي في بالك.",
+   "tie": "في سلس أوتو الفاتورة تنبني من بنود بطاقة العمل نفسها."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Invoice on the day the car leaves",
+   "body": "An invoice written days later loses lines: the extra hose, the top-up, the half hour of diagnosis. Close it while it is fresh.",
+   "tie": "In SALIS AUTO the invoice is built from the job card's own lines."
+  },
+  "hashtags_ar": "#ورش_السيارات #محاسبة_الورشة #فاتورة_ضريبية #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #Invoicing #GarageManagement #SalisAuto",
+  "caption_ar": "كل بند تنساه في الفاتورة هو شغل سويته ببلاش. خلّ الفاتورة جزء من التسليم نفسه، مو مهمة تأجلها لآخر الأسبوع.",
+  "caption_en": "Every line you forget on the invoice is work you did for nothing. Make the invoice part of the handover itself, not a task saved for the end of the week."
+ },
+ {
+  "id": "tip-17",
+  "topic": "money",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "صحّح الفاتورة بإشعار، مو بالتعديل عليها",
+   "body": "الفاتورة بعد ما تصدر تبقى مثل ما هي. أي غلط يتصحح بإشعار دائن أو مدين، عشان يبقى الأثر واضح لمحاسبك.",
+   "tie": "سلس أوتو يصدر الإشعارات الدائنة والمدينة مع الفواتير الضريبية."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Correct an invoice with a note, not an eraser",
+   "body": "Once issued, leave the invoice as it is. Fix mistakes with a credit or debit note so the trail stays clear for your accountant.",
+   "tie": "SALIS AUTO issues credit and debit notes alongside VAT invoices."
+  },
+  "hashtags_ar": "#ورش_السيارات #محاسبة_الورشة #فاتورة_ضريبية #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #Invoicing #Accounting #SalisAuto",
+  "caption_ar": "الفاتورة اللي تنعدل بعد ما يطلع العميل تخلي الحسابات ما تطابق، وتفتح أسئلة ما لها داعي. الإشعار يحفظ الأصل ويوضح التصحيح. واسأل محاسبك عن الطريقة المناسبة لورشتك.",
+  "caption_en": "An invoice edited after the customer has left leaves your books out of step and raises questions you do not need. A note keeps the original and shows the correction. Ask your accountant what suits your workshop."
+ },
+ {
+  "id": "tip-18",
+  "topic": "money",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "خلّ فلوس الورشة في حساب الورشة",
+   "body": "لما تخلط دخل الورشة بمصاريفك الشخصية، ما تعرف هل الورشة فعلاً تربح. حساب واحد، وكل دفعة مسجّلة.",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Keep workshop money in the workshop account",
+   "body": "Mixing takings with personal spending hides whether the workshop actually makes money. One account, every payment recorded.",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #محاسبة_الورشة #إدارة_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #SmallBusiness #Accounting #SalisAuto",
+  "caption_ar": "ورشة مليانة سيارات ما تعني بالضرورة ورشة تربح. افصل حساب الورشة عن حسابك، وسجّل كل دفعة داخلة وطالعة، وبعد شهرين بتشوف الصورة الحقيقية.",
+  "caption_en": "A workshop full of cars is not always a workshop making money. Separate the workshop account from your own, record every payment in and out, and in two months you will see the real picture."
+ },
+ {
+  "id": "tip-19",
+  "topic": "safety",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "تأكد من نقاط الرفع قبل كل رفعة",
+   "body": "استخدم نقاط الرفع اللي يحددها المصنّع، وتأكد إن الأذرع الأربع راكبة صح قبل ما ترفع. ثواني بس.",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Check the lift points before every lift",
+   "body": "Use the maker's lift points and confirm all four arms are seated before raising. It takes seconds.",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #السلامة_في_الورشة #فريق_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopSafety #Technicians #AutoRepair #SalisAuto",
+  "caption_ar": "ارفع شوي، وقّف، وتأكد إن السيارة ثابتة، وبعدين كمّل. وافحص الرافعة نفسها بشكل دوري مثل ما يوصي المصنّع. السلامة في الورشة تبدأ من هالعادات الصغيرة.",
+  "caption_en": "Raise a little, stop, check the car is stable, then carry on. Inspect the lift itself as often as its maker recommends. Workshop safety starts with small habits like these."
+ },
+ {
+  "id": "tip-20",
+  "topic": "safety",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "رتّب الشغل الثقيل على حسب حر الصيف",
+   "body": "خلّ الشغل المتعب في الأوقات الأبرد، ووفّر موية باردة في كل مكان شغل، وانتبه للموظفين الجدد بالذات.",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Plan the heavy jobs around the summer heat",
+   "body": "Schedule the hardest physical work for cooler hours, keep cold water in every bay, and watch new staff closely.",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #السلامة_في_الورشة #فريق_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopSafety #Teamwork #AutoRepair #SalisAuto",
+  "caption_ar": "حر الصيف عندنا ما يتهاون فيه. الدوخة والصداع علامات لازم تنأخذ بجد. وزّع الشغل الثقيل، وخلّ فيه استراحات قصيرة في مكان بارد.",
+  "caption_en": "Summer heat here is not to be taken lightly. Dizziness and headaches are signs to act on. Spread the heavy work and build in short breaks somewhere cool."
+ },
+ {
+  "id": "tip-21",
+  "topic": "safety",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "كيابل الهايبرد والكهربا مو لأي أحد",
+   "body": "الكيابل البرتقالية جهد عالي، ما يلمسها إلا فني مدرّب. اتبع خطوات العزل من المصنّع قبل أي شغل قريب منها.",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Hybrid and EV cables are not for everyone",
+   "body": "Orange cables carry high voltage. Only trained staff touch them, and only after the maker's isolation steps.",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #السلامة_في_الورشة #سيارات_هايبرد #سلس_أوتو",
+  "hashtags_en": "#WorkshopSafety #HybridCars #EV #SalisAuto",
+  "caption_ar": "عدد سيارات الهايبرد والكهربا في الشارع يزيد، وبتوصل ورشتك. حدّد من الحين مين المدرّب عليها، وعلّم السيارة بوضوح وقت الشغل عليها.",
+  "caption_en": "More hybrid and electric cars are on the road, and they will reach your bays. Decide now who is trained to work on them, and mark the car clearly while it is being worked on."
+ },
+ {
+  "id": "tip-22",
+  "topic": "records",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "احفظ سجل صيانة لكل سيارة",
+   "body": "وش انسوّى، وعلى أي عداد، وبأي قطع. الزيارة الجاية تبدأ من معلومات، مو من الذاكرة.",
+   "tie": "في سلس أوتو كل مركبة لها سجل بلوحتها وعدادها."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Keep a service history for every vehicle",
+   "body": "What was done, at what mileage, with which parts. The next visit starts from facts, not from memory.",
+   "tie": "In SALIS AUTO each vehicle keeps its record, with plate and mileage."
+  },
+  "hashtags_ar": "#ورش_السيارات #سجل_الصيانة #إدارة_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #ServiceHistory #GarageManagement #SalisAuto",
+  "caption_ar": "العميل يرتاح لما تقول له «آخر مرة غيّرنا الفحمات على عداد كذا». السجل يخليك تنصحه صح، ويخليه يرجع لك بدل ما يدور غيرك.",
+  "caption_en": "Customers relax when you can say: we last changed the pads at this mileage. A history lets you advise them properly, and gives them a reason to come back to you."
+ },
+ {
+  "id": "tip-23",
+  "topic": "records",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "احتفظ بكل فاتورة وكل إيصال مورّد",
+   "body": "فواتير البيع وإيصالات الموردين هي أساس دفاترك. خلها كاملة وسهلة توصلها، واسأل محاسبك عن مدة الحفظ المطلوبة.",
+   "tie": ""
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Keep every invoice and supplier receipt",
+   "body": "Sales invoices and supplier receipts are your books. Keep them complete, and ask your accountant how long to keep them.",
+   "tie": ""
+  },
+  "hashtags_ar": "#ورش_السيارات #محاسبة_الورشة #سجلات_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #Records #Accounting #SalisAuto",
+  "caption_ar": "الكرتون اللي ورا الكاونتر مو أرشيف. رتّب الفواتير والإيصالات بالتاريخ أو الرقم، وخلها في مكان واحد. لما يسألك المحاسب عن ورقة، تطلعها في دقيقة.",
+  "caption_en": "The box behind the counter is not an archive. File invoices and receipts by date or number, in one place. When your accountant asks for a document, you find it in a minute."
+ },
+ {
+  "id": "tip-24",
+  "topic": "records",
+  "ar": {
+   "kicker": "نصيحة للورشة",
+   "title": "سجّل مين غيّر وش، ومتى",
+   "body": "الأسعار، والخصومات، وأرقام المخزون. لما يتغير رقم، الاسم اللي جنبه يحل أغلب الأسئلة قبل ما تصير خلاف.",
+   "tie": "في سلس أوتو كل تعديل مسجّل باسم اللي سواه."
+  },
+  "en": {
+   "kicker": "Workshop tip",
+   "title": "Write down who changed what, and when",
+   "body": "Prices, discounts, stock counts. When a number changes, the name next to it settles most questions before they become disputes.",
+   "tie": "In SALIS AUTO every change is recorded with who made it."
+  },
+  "hashtags_ar": "#ورش_السيارات #إدارة_الورشة #سجلات_الورشة #سلس_أوتو",
+  "hashtags_en": "#WorkshopTips #Records #WorkshopManagement #SalisAuto",
+  "caption_ar": "مو عشان تحاسب أحد، عشان تفهم وش صار. لما يكون كل تعديل له اسم ووقت، الفريق يشتغل براحة، والأسئلة تنحل بهدوء. جرّب العرض التجريبي: app.salisauto.app",
+  "caption_en": "Not to blame anyone, but to understand what happened. When every change has a name and a time, the team works with confidence and questions get settled calmly. Try the demo: app.salisauto.app"
+ }
+]

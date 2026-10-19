@@ -58,7 +58,7 @@
    "ar": {
     "hook": [
      "عرض السعر",
-     "يوصل جوال العميل."
+     "يوافق عليه العميل من جواله."
     ],
     "lines": [
      "كل قطعة وكل أجرة واضحة، والضريبة محسوبة بالهللة.",
@@ -68,7 +68,7 @@
    "en": {
     "hook": [
      "The estimate",
-     "goes to their phone."
+     "approved from their phone."
     ],
     "lines": [
      "Every part and labour line, with VAT to the halala.",
@@ -88,7 +88,7 @@
      "وين وصلت سيارتي؟"
     ],
     "lines": [
-     "عميلك يشوف سيارته ووين وصلت، من التطبيق.",
+     "عميلك يشوف سيارته ووين وصلت، من بوابة العميل.",
      "من الاستلام لين التسليم، خطوة بخطوة."
     ]
    },
@@ -97,7 +97,7 @@
      "Where's my car?"
     ],
     "lines": [
-     "Your customer sees their car and its stage in the app.",
+     "Your customer sees their car and its stage in the customer portal.",
      "From check-in to delivery, step by step."
     ]
    }
@@ -293,6 +293,850 @@
     "lines": [
      "Vehicles with their plates, mileage and status.",
      "And customers with their numbers and spend, on one record."
+    ]
+   }
+  },
+  {
+   "id": "11-bay-board-and-calendar",
+   "evidence": "CE-2 appointments; CE-1 stage flow; service bay dashboard screen",
+   "clips": [
+    "calendar",
+    "jobcards"
+   ],
+   "ar": {
+    "hook": [
+     "مين على أي رافعة؟"
+    ],
+    "lines": [
+     "المواعيد على التقويم، وكل سيارة في مكانها.",
+     "وكل بطاقة توضح لك المرحلة اللي وصلتها السيارة."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Which car",
+     "is on which bay?"
+    ],
+    "lines": [
+     "Appointments on the calendar, and every car in its slot.",
+     "And each job card shows the stage that car has reached."
+    ]
+   }
+  },
+  {
+   "id": "12-second-technician-qc",
+   "evidence": "CE-1 stage flow (QC stage, QC can return a car to repair); CE-3 separation of duties",
+   "clips": [
+    "jobdetail",
+    "qc"
+   ],
+   "ar": {
+    "hook": [
+     "مين يفحص",
+     "شغل الفني؟"
+    ],
+    "lines": [
+     "فحص الجودة مرحلة على البطاقة، ما تنتجاوز.",
+     "واللي صلّح السيارة ما يقدر يعتمد فحصها لنفسه."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Who checks",
+     "the technician's work?"
+    ],
+    "lines": [
+     "Quality control is a stage on the card. It cannot be skipped.",
+     "And whoever did the repair cannot pass its own QC."
+    ]
+   }
+  },
+  {
+   "id": "13-parts-reorder",
+   "evidence": "CE-6 parts, inventory and procurement; CE-9 supplier portal",
+   "clips": [
+    "inventory"
+   ],
+   "ar": {
+    "hook": [
+     "القطعة خلصت…",
+     "وبعدين؟"
+    ],
+    "lines": [
+     "تنبيهات النقص توضح لك وش ناقص في المخزون.",
+     "وأمر الشراء يوصل المورّد، ويشوفه من بوابته."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Out of a part.",
+     "Now what?"
+    ],
+    "lines": [
+     "Low-stock alerts show what is running out.",
+     "The purchase order reaches the supplier, who sees it in their portal."
+    ]
+   }
+  },
+  {
+   "id": "14-roles-and-spending-limits",
+   "evidence": "CE-3 role spending limits; CE-10 14 business roles, 34 permission modules",
+   "clips": [
+    "roles"
+   ],
+   "ar": {
+    "hook": [
+     "كل واحد…",
+     "وحدوده."
+    ],
+    "lines": [
+     "١٤ دوراً في الورشة، ولكل دور سقف اعتماد بالريال.",
+     "وعرض السعر اللي فوق السقف ينتظر اعتماد من صلاحيته أعلى."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Every role,",
+     "its own limit."
+    ],
+    "lines": [
+     "14 roles, each with an approval ceiling in SAR.",
+     "An estimate above the ceiling waits for someone more senior."
+    ]
+   }
+  },
+  {
+   "id": "15-paper-to-platform",
+   "evidence": "CE-1 one job card, stage flow; change history by user (POSITIONING.md section 5)",
+   "clips": [
+    "jobcards",
+    "jobdetail"
+   ],
+   "ar": {
+    "hook": [
+     "الورقة تضيع…",
+     "البطاقة لا."
+    ],
+    "lines": [
+     "كرت الاستقبال، وعرض السعر، والفاتورة، صاروا بطاقة وحدة.",
+     "وكل تعديل عليها مسجّل باسم اللي سواه."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Paper gets lost.",
+     "The job card does not."
+    ],
+    "lines": [
+     "The check-in sheet, the estimate and the invoice, now one job card.",
+     "And every change on it is recorded with who made it."
+    ]
+   }
+  },
+  {
+   "id": "16-vin-decoding",
+   "evidence": "INT-VIN VIN decoding, implemented offline (app/src/screens/workshop/VinDecoder.tsx: manufacturer, region and country, model-year code, check digit; does not decode the model)",
+   "clips": [
+    "vin",
+    "vehicles"
+   ],
+   "ar": {
+    "hook": [
+     "رقم الشاصي…",
+     "وش يقول؟"
+    ],
+    "lines": [
+     "يقرأ الشركة المصنّعة والبلد وسنة الموديل، بدون خدمة خارجية.",
+     "والرقم الصحيح ينحفظ على سجل المركبة."
+    ]
+   },
+   "en": {
+    "hook": [
+     "The VIN.",
+     "What does it say?"
+    ],
+    "lines": [
+     "Manufacturer, country and model year, decoded without an outside service.",
+     "And a valid VIN is saved onto the vehicle's record."
+    ]
+   }
+  },
+  {
+   "id": "17-kiosk-check-in",
+   "evidence": "CE-9 kiosk portal (app/src/screens/portals/KioskCheckIn.tsx: identify by plate or phone, exact match only, choose vehicle, choose service)",
+   "clips": [
+    "kiosk"
+   ],
+   "ar": {
+    "hook": [
+     "العميل وصل…",
+     "والكاونتر زحمة."
+    ],
+    "lines": [
+     "من شاشة الاستقبال الذاتي يكتب لوحته أو جواله، ويختار سيارته والخدمة.",
+     "وما تطلع له إلا سيارة تطابق اللي كتبه بالضبط."
+    ]
+   },
+   "en": {
+    "hook": [
+     "The customer is here.",
+     "The counter is busy."
+    ],
+    "lines": [
+     "At the kiosk they type a plate or phone number, then pick the car and the service.",
+     "And it only offers a car that matches exactly."
+    ]
+   }
+  },
+  {
+   "id": "18-journal-from-invoices",
+   "evidence": "CE-7 double-entry postings from invoices, payments and goods receipt; CE-5 integer halalas",
+   "clips": [
+    "invoices",
+    "journal"
+   ],
+   "ar": {
+    "hook": [
+     "الفاتورة طلعت…",
+     "والقيد؟"
+    ],
+    "lines": [
+     "كل فاتورة ودفعة واستلام بضاعة يرحّل قيده في الدفتر.",
+     "مدين ودائن، بالهللة، بدون إعادة كتابة."
+    ]
+   },
+   "en": {
+    "hook": [
+     "The invoice is out.",
+     "And the journal?"
+    ],
+    "lines": [
+     "Every invoice, payment and goods receipt posts its own journal.",
+     "Debit and credit, to the halala, with nothing retyped."
+    ]
+   }
+  },
+  {
+   "id": "R-M01-01",
+   "evidence": "Descriptor and master slogan (SLOGANS.md); status wording (CLAIMS_EVIDENCE.md product state, approved wording); CE-1 job cards; CE-9 customer portal",
+   "clips": [
+    "dashboard",
+    "jobcards",
+    "custportal"
+   ],
+   "ar": {
+    "hook": [
+     "أهلاً،",
+     "إحنا سلس أوتو."
+    ],
+    "lines": [
+     "نظام لإدارة ورش السيارات، مصمَّم للورش السعودية.",
+     "مبني ومختبَر، وما زال قبل الإطلاق. جرّبه على بيانات تجريبية."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Hello.",
+     "We are SALIS AUTO."
+    ],
+    "lines": [
+     "Workshop management, built for Saudi workshops.",
+     "Built and tested, still pre-launch. Try it on demo data."
+    ]
+   }
+  },
+  {
+   "id": "R-M01-02",
+   "evidence": "CE-1 job cards, CE-3 estimates, CE-5 VAT invoices, CE-6 inventory (built); integrations table: SMS/WhatsApp messaging planned (no provider / mock adapter), payment gateways planned (no adapter)",
+   "clips": [
+    "jobcards",
+    "invoices",
+    "inventory"
+   ],
+   "ar": {
+    "hook": [
+     "وش جاهز؟",
+     "ووش مخطط؟"
+    ],
+    "lines": [
+     "مبني ومختبَر: بطاقة العمل، وعرض السعر، والفاتورة، والمخزون.",
+     "مخطط: الرسائل للعملاء والدفع الإلكتروني. بدون مواعيد، لين نقدر نلتزم فيها."
+    ]
+   },
+   "en": {
+    "hook": [
+     "What's built?",
+     "What's planned?"
+    ],
+    "lines": [
+     "Built and tested: job cards, estimates, invoices, stock.",
+     "Planned: customer messaging and online payment. No dates until we can keep them."
+    ]
+   }
+  },
+  {
+   "id": "R-M01-03",
+   "evidence": "CE-1 job cards with an enforced stage flow (check-in, inspection, estimate, repair, QC, delivery, invoiced, closed); CE-3 customer approval screen",
+   "clips": [
+    "jobcards",
+    "jobdetail",
+    "approval",
+    "qc",
+    "invoicedetail"
+   ],
+   "ar": {
+    "hook": [
+     "ثماني مراحل…",
+     "بالترتيب."
+    ],
+    "lines": [
+     "استقبال، فحص، عرض سعر، إصلاح، جودة، تسليم، فاتورة، إغلاق.",
+     "وما تقدر تقفز مرحلة، ولا حتى بالغلط."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Eight stages.",
+     "In order."
+    ],
+    "lines": [
+     "Check-in, inspection, estimate, repair, QC, delivery, invoiced, closed.",
+     "And no stage can be skipped, not even by mistake."
+    ]
+   }
+  },
+  {
+   "id": "R-M01-04",
+   "evidence": "CE-10 role-based access, 14 business roles; CE-9 technician and customer portals; CE-7 double-entry postings; carousel-03-roles",
+   "clips": [
+    "roles",
+    "techportal",
+    "custportal",
+    "journal"
+   ],
+   "ar": {
+    "hook": [
+     "بطاقة وحدة…",
+     "وكل واحد بشاشته."
+    ],
+    "lines": [
+     "المالك، والمستشار، والفني، والمحاسب، والعميل من بوابته.",
+     "١٤ دوراً، وكل دور يشوف نطاقه."
+    ]
+   },
+   "en": {
+    "hook": [
+     "One job card.",
+     "Everyone on their own screen."
+    ],
+    "lines": [
+     "Owner, advisor, technician, accountant, and the customer in their portal.",
+     "14 roles, each seeing its own scope."
+    ]
+   }
+  },
+  {
+   "id": "R-M02-01",
+   "evidence": "CE-1 job cards with an enforced stage flow (one card per car, plate and complaint at check-in)",
+   "clips": [
+    "jobcards",
+    "jobdetail"
+   ],
+   "ar": {
+    "hook": [
+     "أول يوم مطر…",
+     "وكل السيارات وصلت مرة وحدة."
+    ],
+    "lines": [
+     "كل سيارة تدخل تنفتح لها بطاقة، باللوحة والشكوى.",
+     "وكل البطاقات ومراحلها قدامك في شاشة وحدة."
+    ]
+   },
+   "en": {
+    "hook": [
+     "First rainy day.",
+     "Every car arrives at once."
+    ],
+    "lines": [
+     "Every car that comes in gets a job card, with its plate and complaint.",
+     "And every card and its stage sits on one screen."
+    ]
+   }
+  },
+  {
+   "id": "R-M02-02",
+   "evidence": "CE-1 job card (complaint at check-in, tip-02); CE-9 technician portal (today's job, the car, what is needed)",
+   "clips": [
+    "jobdetail",
+    "techportal"
+   ],
+   "ar": {
+    "hook": [
+     "المساحات تزغرط…",
+     "بس وقت المطر؟"
+    ],
+    "lines": [
+     "اكتب الشكوى بكلام العميل على بطاقة العمل.",
+     "والفني يشوف وش المطلوب على جواله."
+    ]
+   },
+   "en": {
+    "hook": [
+     "The wipers judder…",
+     "only in the rain?"
+    ],
+    "lines": [
+     "Write the complaint in the customer's words on the job card.",
+     "And the technician sees what is needed on their phone."
+    ]
+   }
+  },
+  {
+   "id": "R-M02-03",
+   "evidence": "CE-4 inspection findings with photos; CE-3 customer approval screen; tip-06 tie (estimate can go back to inspection)",
+   "clips": [
+    "jobdetail",
+    "approval"
+   ],
+   "ar": {
+    "hook": [
+     "لقيت عطل…",
+     "ما كان بالحسبان؟"
+    ],
+    "lines": [
+     "سجّل الملاحظة بصورتها على نفس البطاقة.",
+     "والعميل يوافق على عرض السعر الجديد من جواله."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Found something",
+     "nobody expected?"
+    ],
+    "lines": [
+     "Record the finding with its photo on the same job card.",
+     "The customer approves the new estimate from their phone."
+    ]
+   }
+  },
+  {
+   "id": "R-M02-04",
+   "evidence": "CE-3 role spending limits and separation of duties; CE-10 roles; carousel-03 (who approved what)",
+   "clips": [
+    "approval",
+    "roles"
+   ],
+   "ar": {
+    "hook": [
+     "عرض السعر…",
+     "فوق سقفك؟"
+    ],
+    "lines": [
+     "مستشار الخدمة يعتمد لين سقفه، واللي فوقه ينتظر صلاحية أعلى.",
+     "ومين اعتمد وش، مسجّل."
+    ]
+   },
+   "en": {
+    "hook": [
+     "An estimate",
+     "above your ceiling?"
+    ],
+    "lines": [
+     "The advisor approves up to their ceiling; above it, the estimate waits for higher authority.",
+     "And who approved what is on record."
+    ]
+   }
+  },
+  {
+   "id": "R-M02-05",
+   "evidence": "CE-6 parts, inventory and procurement (stock, value, low-stock alerts; short 08)",
+   "clips": [
+    "inventory"
+   ],
+   "ar": {
+    "hook": [
+     "جرد آخر السنة…",
+     "من وين تبدأ؟"
+    ],
+    "lines": [
+     "الكميات وقيمة المخزون قدامك في شاشة وحدة.",
+     "وتنبيهات النقص توضح لك وش تطلب قبل السنة الجديدة."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Year-end stocktake.",
+     "Where do you start?"
+    ],
+    "lines": [
+     "Quantities and stock value on one screen.",
+     "And low-stock alerts show what to reorder before the new year."
+    ]
+   }
+  },
+  {
+   "id": "R-M02-06",
+   "evidence": "CE-8 customers and vehicles registry (plate, mileage); CE-1 job card for any job; tip-22 tie",
+   "clips": [
+    "vehicles",
+    "jobcards"
+   ],
+   "ar": {
+    "hook": [
+     "قبل الكشتة…",
+     "فحص على بطاقة."
+    ],
+    "lines": [
+     "سيارة العميل بسجلها: اللوحة والعداد.",
+     "وفحص قبل الرحلة على بطاقة عمل، مثل أي شغلة."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Before the desert trip,",
+     "a check on a job card."
+    ],
+    "lines": [
+     "The customer's car with its record: plate and mileage.",
+     "A pre-trip check gets a job card, like any other job."
+    ]
+   }
+  },
+  {
+   "id": "R-M02-07",
+   "evidence": "CE-5 VAT invoices in integer halalas; tip-16 tie (invoice built from the job card's own lines). Confirm in the demo while recording",
+   "clips": [
+    "jobdetail",
+    "invoicedetail"
+   ],
+   "ar": {
+    "hook": [
+     "الفاتورة…",
+     "من البطاقة نفسها."
+    ],
+    "lines": [
+     "بنود القطع والأجرة تنتقل من البطاقة للفاتورة، بدون إعادة كتابة.",
+     "والضريبة محسوبة بالهللة."
+    ]
+   },
+   "en": {
+    "hook": [
+     "The invoice,",
+     "straight from the job card."
+    ],
+    "lines": [
+     "Parts and labour lines carry from the card to the invoice, with nothing retyped.",
+     "And VAT is worked out to the halala."
+    ]
+   }
+  },
+  {
+   "id": "R-M02-08",
+   "evidence": "Dashboard (short 05); carousel-03 owner slide (open jobs, invoices); CE-10 role scope; CE-3 approval limits",
+   "clips": [
+    "dashboard",
+    "roles"
+   ],
+   "ar": {
+    "hook": [
+     "المالك برا الورشة…",
+     "والشغل وين وصل؟"
+    ],
+    "lines": [
+     "لوحة التحكم تجمع لك الشغل المفتوح والفواتير.",
+     "وكل دور يشوف نطاقه، ويعتمد بحدود صلاحيته."
+    ]
+   },
+   "en": {
+    "hook": [
+     "The owner is out.",
+     "Where has the work got to?"
+    ],
+    "lines": [
+     "The dashboard brings together open jobs and invoices.",
+     "And each role sees its own scope and approves within its limit."
+    ]
+   }
+  },
+  {
+   "id": "R-M02-09",
+   "evidence": "CE-7 double-entry postings from invoices and payments; CE-5 integer halalas (short 18)",
+   "clips": [
+    "invoices",
+    "journal"
+   ],
+   "ar": {
+    "hook": [
+     "قبل ما تقفل السنة…",
+     "وين القيود؟"
+    ],
+    "lines": [
+     "كل فاتورة ودفعة رحّلت قيدها في الدفتر.",
+     "مدين ودائن بالهللة، والمحاسب يبدأ من المستند."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Before you close the year,",
+     "where are the journals?"
+    ],
+    "lines": [
+     "Every invoice and payment has posted its journal.",
+     "Debit and credit to the halala, and the accountant starts from the document."
+    ]
+   }
+  },
+  {
+   "id": "R-M02-10",
+   "evidence": "CE-9 technician portal (short 09) and customer portal stage view (short 03); stage, not live tracking",
+   "clips": [
+    "techportal",
+    "tracking"
+   ],
+   "ar": {
+    "hook": [
+     "بطاقة وحدة…",
+     "وشاشتين."
+    ],
+    "lines": [
+     "الفني يشوف شغلته ومرحلتها على جواله.",
+     "والعميل يشوف مرحلة سيارته من بوابة العميل."
+    ]
+   },
+   "en": {
+    "hook": [
+     "One job card,",
+     "two screens."
+    ],
+    "lines": [
+     "The technician sees the job and its stage on their phone.",
+     "The customer sees the car's stage in the customer portal."
+    ]
+   }
+  },
+  {
+   "id": "R-M03-01",
+   "evidence": "CE-1 stage flow (the QC stage can return a car to repair, per shorts.json 12 evidence); CE-3 separation of duties",
+   "clips": [
+    "jobdetail",
+    "qc"
+   ],
+   "ar": {
+    "hook": [
+     "الشغلة رجعت…",
+     "من الجودة."
+    ],
+    "lines": [
+     "فحص الجودة ما عدّى؟ السيارة ترجع للإصلاح، وكل شي مسجّل على البطاقة.",
+     "واللي صلّح ما يقدر يعتمد فحصها لنفسه."
+    ]
+   },
+   "en": {
+    "hook": [
+     "QC sent it",
+     "back."
+    ],
+    "lines": [
+     "QC didn't pass? The car goes back to repair, and the card records it.",
+     "And whoever did the repair cannot pass its own QC."
+    ]
+   }
+  },
+  {
+   "id": "R-M03-02",
+   "evidence": "CE-3 role spending limits and separation of duties; CE-10 14 business roles",
+   "clips": [
+    "roles",
+    "jobdetail"
+   ],
+   "ar": {
+    "hook": [
+     "العرض فوق",
+     "حدّك؟"
+    ],
+    "lines": [
+     "كل دور له سقف اعتماد بالريال.",
+     "واللي فوق السقف يوقف، وينتظر اعتماد من صلاحيته أعلى."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Above your",
+     "limit?"
+    ],
+    "lines": [
+     "Every role has an approval ceiling in SAR.",
+     "Anything above it stops and waits for someone more senior."
+    ]
+   }
+  },
+  {
+   "id": "R-M03-03",
+   "evidence": "CE-6 parts, inventory and procurement; CE-7 double-entry postings from goods receipt; CE-5 integer halalas",
+   "clips": [
+    "inventory",
+    "journal"
+   ],
+   "ar": {
+    "hook": [
+     "البضاعة وصلت…",
+     "والقيد؟"
+    ],
+    "lines": [
+     "تسجّل استلام البضاعة من المورّد في المخزون.",
+     "والقيد يترحّل في الدفتر لحاله، بالهللة."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Goods in.",
+     "And the journal?"
+    ],
+    "lines": [
+     "Record the goods receipt from the supplier in stock.",
+     "The journal posts itself, to the halala."
+    ]
+   }
+  },
+  {
+   "id": "R-M03-04",
+   "evidence": "CE-1 job cards with stage flow; CE-2 appointments",
+   "clips": [
+    "jobcards",
+    "calendar"
+   ],
+   "ar": {
+    "hook": [
+     "أول أسبوع مطر…",
+     "والسيارات كثيرة."
+    ],
+    "lines": [
+     "كل سيارة لها بطاقة، وكل بطاقة توضح مرحلتها.",
+     "والمواعيد الجاية على التقويم، قدامك."
+    ]
+   },
+   "en": {
+    "hook": [
+     "The first rainy week.",
+     "Cars everywhere."
+    ],
+    "lines": [
+     "Every car has a card, and every card shows its stage.",
+     "And the coming bookings are on the calendar."
+    ]
+   }
+  },
+  {
+   "id": "R-M03-05",
+   "evidence": "CE-9 kiosk portal (KioskCheckIn: plate or phone, exact match, choose vehicle and service); CE-1 job cards. Line 2 states no measured result",
+   "clips": [
+    "kiosk",
+    "jobcards"
+   ],
+   "ar": {
+    "hook": [
+     "صباح بارد…",
+     "والكاونتر زحمة."
+    ],
+    "lines": [
+     "العميل يكتب لوحته أو جواله في شاشة الاستقبال الذاتي، ويختار سيارته والخدمة.",
+     "والكاونتر يتفرغ للسيارات اللي تحتاج كلام."
+    ]
+   },
+   "en": {
+    "hook": [
+     "A cold morning.",
+     "A busy counter."
+    ],
+    "lines": [
+     "At the self check-in kiosk the customer types a plate or phone number, then picks the car and the service.",
+     "And the counter stays with the cars that need a conversation."
+    ]
+   }
+  },
+  {
+   "id": "R-M03-06",
+   "evidence": "CE-10 role-based access (14 roles, data scope per role); CE-9 technician portal; carousels.json carousel-03-roles slides 2 and 4",
+   "clips": [
+    "roles",
+    "techportal",
+    "dashboard"
+   ],
+   "ar": {
+    "hook": [
+     "كل واحد…",
+     "شاشته."
+    ],
+    "lines": [
+     "الفني يشوف شغله على جواله، والمالك يشوف الورشة كلها.",
+     "١٤ دوراً، وكل دور يشوف نطاقه بس."
+    ]
+   },
+   "en": {
+    "hook": [
+     "Everyone,",
+     "their own screen."
+    ],
+    "lines": [
+     "The technician sees his jobs on his phone; the owner sees the whole workshop.",
+     "14 roles, each seeing only its own scope."
+    ]
+   }
+  },
+  {
+   "id": "R-M03-07",
+   "evidence": "CLAIMS_EVIDENCE product state (built and tested, pre-launch); CE-1, CE-3, CE-5, CE-7; integrations: SMS/OTP, WhatsApp messaging, payment gateways and email delivery planned",
+   "clips": [
+    "dashboard",
+    "jobcards",
+    "invoices"
+   ],
+   "ar": {
+    "hook": [
+     "وش جاهز؟",
+     "ووش مخطط؟"
+    ],
+    "lines": [
+     "مبني ومختبَر: البطاقة بمراحلها الثماني، والموافقات، والفواتير بالهللة والقيود.",
+     "مخطط: الرسائل للعميل، والدفع، والإيميل. وكله قبل الإطلاق."
+    ]
+   },
+   "en": {
+    "hook": [
+     "What's built?",
+     "What's planned?"
+    ],
+    "lines": [
+     "Built and tested: the eight-stage card, approvals, invoices to the halala and journals.",
+     "Planned: customer messaging, payments and email. All pre-launch."
+    ]
+   }
+  },
+  {
+   "id": "R-M03-08",
+   "evidence": "CE-9 technician portal; CE-6 parts and procurement; carousels.json carousel-03-roles slide 4 (parts requested from the card); tips.json tip-09 tie. Confirm the request flow on screen before recording",
+   "clips": [
+    "techportal",
+    "inventory"
+   ],
+   "ar": {
+    "hook": [
+     "الفني يحتاج قطعة…",
+     "من وين يطلبها؟"
+    ],
+    "lines": [
+     "من نفس البطاقة على جواله، بدون ما يرجع للكاونتر.",
+     "والقطعة تنربط بالشغلة نفسها."
+    ]
+   },
+   "en": {
+    "hook": [
+     "The technician needs a part.",
+     "Where does he ask?"
+    ],
+    "lines": [
+     "From the same job card on his phone, without walking to the counter.",
+     "And the part is tied to that job."
     ]
    }
   }

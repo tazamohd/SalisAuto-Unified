@@ -26,7 +26,10 @@ TAGS = {"jobcards": ("بطاقات العمل", "Job cards"), "jobdetail": ("ب�
         "calendar": ("تقويم الورشة", "Workshop calendar"), "dashboard": ("لوحة التحكم", "Dashboard"),
         "invoices": ("الفواتير", "Invoices"), "invoicedetail": ("الفاتورة", "Invoice"), "inventory": ("المخزون", "Inventory"),
         "custportal": ("بوابة العميل", "Customer portal"), "custappts": ("حجوزات العميل", "Customer bookings"),
-        "techportal": ("جوال الفني", "Technician's phone"), "vehicles": ("المركبات", "Vehicles"), "customers": ("العملاء", "Customers")}
+        "techportal": ("جوال الفني", "Technician's phone"), "vehicles": ("المركبات", "Vehicles"), "customers": ("العملاء", "Customers"),
+        "roles": ("الأدوار والصلاحيات", "Roles & permissions"), "vin": ("فك رقم الهيكل", "VIN decoder"),
+        "kiosk": ("الاستقبال الذاتي", "Self check-in"), "journal": ("القيود اليومية", "Journal entries"),
+        "bays": ("منصات الخدمة", "Service bays"), "purchaseorders": ("أوامر الشراء", "Purchase orders")}
 
 def timeline(short, lang, voice, rec):
     items = voice[f"{short['id']}_{lang}"]
@@ -141,7 +144,7 @@ def main():
     voice = {} if a.bilingual else json.loads((voice_dir / "voice.json").read_text())
     lottie = json.loads((ROOT / "exports/lottie/salis-auto_logo-intro_reversed.json").read_text())
     for short in CFG["shorts"]:
-        if a.only and short["id"] != a.only: continue
+        if a.only and short["id"] not in a.only.split(","): continue
         for lang in (("bi",) if a.bilingual else ("ar", "en")):
             if a.lang and lang != a.lang: continue
             tl = timeline_bi(short, rec) if lang == "bi" else timeline(short, lang, voice, rec); tl["lottie"] = lottie

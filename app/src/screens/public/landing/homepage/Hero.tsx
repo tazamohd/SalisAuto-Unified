@@ -17,7 +17,7 @@ export function Hero({ t }: { t: T }) {
             {t('One number, entered once,')} <em>{t('carried everywhere.')}</em>
           </h1>
           <p className="salis-home-hero-lede rise">
-            {t('SALIS AUTO runs the workshop from check-in to a ZATCA Phase 2-cleared invoice — one job card, one audit trail, in Arabic and English on the same day. Thirteen domains, fourteen roles, one tenancy.')}
+            {t('SALIS AUTO runs the workshop from check-in to a ZATCA Phase 2 e-invoice — one job card, one audit trail, in Arabic and English on the same day. Thirteen domains, fourteen roles, one tenancy.')}
           </p>
           <div className="salis-home-hero-actions rise">
             <Link

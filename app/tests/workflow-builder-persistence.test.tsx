@@ -14,9 +14,10 @@ import { STORAGE_KEYS } from '@/lib/storage'
  *  2. it survives a reload — a fresh mount (what a page reload is) reads
  *     storage first and restores the list without any server round-trip.
  *
- *  Run counts and "last run" stay the built-in cards' fixture facts; a saved
- *  draft never invents them. Deleting a draft removes it from storage so the
- *  next reload starts clean. */
+ *  The screen carries no built-in workflows of its own — the table beside the
+ *  drafts is the `workflowBuilder` collection, empty until the API defines one —
+ *  and a saved draft never invents run counts or a "last run". Deleting a draft
+ *  removes it from storage so the next reload starts clean. */
 
 const KEY = STORAGE_KEYS.workflows
 
@@ -64,8 +65,7 @@ describe('Workflow Builder — draft persistence', () => {
     )
     const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
     renderScreen(WorkflowBuilder, { role: 'owner' })
-    // "Approve" also appears in the built-in Invoice Approval card; scope to
-    // the restored draft's list.
+    // The restored draft's three steps are all on screen.
     expect(screen.getByText('Rebuild estimate flow')).toBeInTheDocument()
     expect(screen.getByText('Estimate')).toBeInTheDocument()
     expect(screen.getAllByText('Approve').length).toBeGreaterThanOrEqual(1)
@@ -75,8 +75,8 @@ describe('Workflow Builder — draft persistence', () => {
     window.localStorage.setItem(KEY, '{not json')
     const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
     renderScreen(WorkflowBuilder, { role: 'owner' })
-    // The built-in cards still render; no saved-drafts section appears.
-    expect(screen.getByText('Job Card Lifecycle')).toBeInTheDocument()
+    // The screen still loads and renders; no saved-drafts section appears.
+    expect(await screen.findByText('No workflows defined yet')).toBeInTheDocument()
     expect(screen.queryByLabelText(/saved drafts/i)).not.toBeInTheDocument()
   })
 

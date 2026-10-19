@@ -595,7 +595,10 @@ describe('isolation and refusal', () => {
 
   it('refuses both new reads without a token', async () => {
     for (const path of ['/bi/reports/revenue-by-service', '/crm/reports/first-visit-conversion']) {
-      expect((await h.get(path)).status, path).toBe(401)
+      /* No `authorization` header at all: the harness exposes the app, and a
+       * request without a bearer must be refused before any row is read. */
+      const res = await h.app.inject({ method: 'GET', url: `/api/v1${path}` })
+      expect(res.statusCode, path).toBe(401)
     }
   })
 })

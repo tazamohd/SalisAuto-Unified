@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Sources as of:** 2026-10-17
 
-PostgreSQL, accessed through Drizzle ORM. 188 tables, 3349 columns, 88 migrations.
+PostgreSQL, accessed through Drizzle ORM. 190 tables, 3378 columns, 90 migrations.
 
 ## Migrations
 
@@ -104,24 +104,26 @@ PostgreSQL, accessed through Drizzle ORM. 188 tables, 3349 columns, 88 migration
 | `server/drizzle/0085_external_deny_new_tables.sql` | — |
 | `server/drizzle/0086_rls_initplan_new_tables.sql` | — |
 | `server/drizzle/0087_user_access_policy.sql` | — |
+| `server/drizzle/0088_saas_plans.sql` | — |
+| `server/drizzle/0089_feature_flags.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 213 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 213 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 215 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 215 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 23 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 213 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 215 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 174 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 57 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 176 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 58 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **197 of 513** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 316 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **198 of 516** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 318 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -284,6 +286,9 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `automation_rules` | `automation_rules_event_idx` | no | orgId, event, enabled |
 | `automation_runs` | `automation_runs_org_created_idx` | no | orgId, createdAt |
 | `damage_assessments` | `damage_assessments_job_idx` | no | orgId, jobCardId |
+| `feature_flags` | `feature_flags_org_key_idx` | yes | orgId, featureKey |
+| `feature_flags` | `feature_flags_org_idx` | no | orgId, branchId |
+| `saas_plans` | `saas_plans_code_key` | yes | code |
 | `otp_challenges` | `otp_destination_idx` | no | destination, createdAt |
 | `gateway_payments` | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
 | `gateway_payments` | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |

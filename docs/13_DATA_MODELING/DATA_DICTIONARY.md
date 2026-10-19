@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-17
 
-Every column of every table, 3349 in total.
+Every column of every table, 3378 in total.
 
 ## `organizations`
 
@@ -34,6 +34,7 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `status_reason` | text | nullable | — | — | — |
 | `status_changed_at` | timestamptz | nullable | — | — | — |
 | `status_changed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `saas_plan_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 ## `branches`
 
@@ -3101,6 +3102,55 @@ An advisory damage draft. Never an estimate; never money totals.
 | `reviewed_at` | timestamptz | nullable | — | — | — |
 | `effective_at` | timestamptz | nullable | — | — | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
+
+## `feature_flags`
+
+Per-tenant feature toggles (0089) — one row per (organization, key). Nothing reads this yet. It is the store a toggle needs, not the gate: wiring a key into the sidebar or a route handler is a change to that sidebar and that handler. `enabled` has no default on purpose. A row always states its value, so an absent row means *not configured* rather than on or off, and a reader falls through to the behaviour the feature already has. A `DEFAULT true` would make a missing row silently grant the feature, which is backwards for a column whose job is to withhold one. `featureKey` is unconstrained text by design: the six headline keys (`aiChatbot`, `predictiveMaintenance`, `partsMarketplace`, `videoEstimates`, `barcodeScanner`, `customerPortal`) are not the whole set — workflow, payment-gateway and integration preferences live here too — so a CHECK naming six would refuse the seventh. 0089 does check that the key is trimmed and non-empty, since it is looked up by exact string. `source` is `plan` (the org's `saasPlans` row implies it) or `override` (set for this organization specifically), so a resolver can tell an inherited default from a deliberate exception. `branchId` stays null: a flag belongs to the organization, and the standard `r_branch` policy admits a null branch, so a branch-scoped principal can still read what their garage has.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `feature_key` | varchar(64) | NOT NULL | — | — | — |
+| `enabled` | boolean | NOT NULL | — | — | — |
+| `source` | varchar(16) | NOT NULL | — | — | — |
+| `config` | jsonb | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `feature_flags_org_key_idx` | yes | orgId, featureKey |
+| `feature_flags_org_idx` | no | orgId, branchId |
+
+## `saas_plans`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `code` | varchar(40) | NOT NULL | — | — | — |
+| `name` | varchar(120) | NOT NULL | — | — | — |
+| `name_ar` | varchar(120) | nullable | — | — | — |
+| `description` | text | nullable | — | — | — |
+| `description_ar` | text | nullable | — | — | — |
+| `max_users` | integer | nullable | — | — | — |
+| `max_branches` | integer | nullable | — | — | — |
+| `monthly_price_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `sort_order` | integer | NOT NULL | — | 0 | — |
+| `is_active` | boolean | NOT NULL | — | true | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `saas_plans_code_key` | yes | code |
 
 ## `support_tickets`
 
