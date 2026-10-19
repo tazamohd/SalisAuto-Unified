@@ -22,8 +22,8 @@ import { REGISTRY } from '../src/data/generated/master-registry'
  *  column, which is an intention and was wrong for some forty feature-map
  *  portal routes that really render in PortalShell. Operational screens get
  *  the persistent sidebar above 860px and the menu button at or below it,
- *  never both; portals swap their inline nav for the bottom tab bar on the
- *  same line; the public site swaps its nav for the menu button; the customer
+ *  never both; portals swap their inline nav (or side rail) for the bottom tab bar on
+ *  the same line; the public site swaps its nav for the menu button; the customer
  *  app stays a centred phone column, as designed; and every route renders
  *  real content into its main region rather than an empty frame. These are
  *  the failures a screenshot diff cannot argue with and a reviewer keeps
@@ -136,12 +136,18 @@ async function layoutProblems(page: Page): Promise<string[]> {
       if (!mobile && !sidebar) problems.push('no persistent sidebar at a desktop width')
       if (!mobile && menu) problems.push('the mobile menu button is showing at a desktop width')
     } else if (shell === 'portal') {
-      const hasNav = document.querySelector('[data-shell-nav="tabs"], [data-shell-nav="inline"]')
+      const hasNav = document.querySelector(
+        '[data-shell-nav="tabs"], [data-shell-nav="inline"], [data-shell-nav="rail"]',
+      )
       if (hasNav) {
+        /* A portal with more destinations than fit a header line (PortalShell's
+         * RAIL_THRESHOLD) keeps them in a side rail instead of the inline nav.
+         * Either is its persistent nav above the mobile line. */
         const tabs = any('[data-shell-nav="tabs"]')
         const inline = any('[data-shell-nav="inline"]')
-        if (mobile && (!tabs || inline)) problems.push('the portal should show its bottom tab bar, not its inline nav')
-        if (!mobile && (tabs || !inline)) problems.push('the portal should show its inline nav, not its bottom tab bar')
+        const rail = any('[data-shell-nav="rail"]')
+        if (mobile && (!tabs || inline || rail)) problems.push('the portal should show its bottom tab bar, not its inline nav or side rail')
+        if (!mobile && (tabs || !(inline || rail))) problems.push('the portal should show its inline nav or side rail, not its bottom tab bar')
       }
     } else if (shell === 'public') {
       /* The public header has its own line, 1120px (COMPACT_HEADER_QUERY in
