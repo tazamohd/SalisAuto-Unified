@@ -10,7 +10,7 @@
 
 # API — ai
 
-**Status:** GENERATED · **Sources as of:** 2026-10-08 · 26 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-17 · 26 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,9 +20,9 @@
 | GET | `/api/v1/ai/agents/export` | ai:x | token | `aiAgents` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | token | — | — | 2 | `server/src/routes/ai.ts` |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/assistant/threads` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| POST | `/api/v1/ai/assistant/threads` | ai:v | token | — | — | 3 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | token | — | — | 3 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/assistant/threads` | ai:v | token | — | — | 3 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/assistant/threads` | ai:v | token | — | — | 5 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | token | — | — | 4 | `server/src/routes/ai.ts` |
 | POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | token | — | — | 3 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/conversations` | ai:v | token | `conversations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/conversations/:id` | ai:v | token | `conversations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -31,7 +31,7 @@
 | POST | `/api/v1/ai/explain` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | token | — | — | 1 | `server/src/routes/ai-reports.ts` |
 | GET | `/api/v1/ai/settings` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/templates` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/templates` | ai:v | token | — | — | 3 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/emerging-technologies` | ai:v | token | `emergingTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/emerging-technologies/:id` | ai:v | token | `emergingTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/emerging-technologies/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |

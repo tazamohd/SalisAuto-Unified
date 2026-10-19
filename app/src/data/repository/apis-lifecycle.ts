@@ -138,6 +138,18 @@ export interface SupportPriorityCount extends SupportTicketGroup {
   priority: string
 }
 
+/** One person holding tickets, and how many.
+ *
+ *  `name` is null when the stored assignee id matches no user this tenant can
+ *  see. The server leaves it null rather than echoing the id back as a name, so
+ *  a caller that cannot name someone says so instead of printing an id dressed
+ *  up as one. */
+export interface SupportAssignee {
+  id: string
+  name: string | null
+  tickets: number
+}
+
 /** `GET /support/reports/queue-summary` — the support queue counted over every
  *  ticket (§A10).
  *
@@ -155,6 +167,10 @@ export interface SupportQueueSummary {
   messages: number
   byStatus: readonly SupportStatusCount[]
   byPriority: readonly SupportPriorityCount[]
+  /** Every assignee in the queue, not just the page the client holds — so a
+   *  ticket on any page can be shown against a name. Unheld tickets are absent:
+   *  they have nobody to name, and `unassigned` already counts them. */
+  assignees: readonly SupportAssignee[]
   firstResponseTracked: boolean
   resolutionTimeTracked: boolean
   satisfactionTracked: boolean

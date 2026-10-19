@@ -63,6 +63,7 @@ import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderb
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
+import { registerGatePassRoutes } from './routes/gate-pass'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
@@ -171,6 +172,7 @@ import { registerWorkshopToolRoutes } from './routes/workshop-tools'
 import { registerCallCenterRoutes } from './routes/call-center'
 import { registerRbacMatrixRoutes } from './routes/rbac-matrix'
 import { registerAccessPolicyRoutes } from './routes/access-policy'
+import { registerFeatureFlagRoutes, registerFeatureGate } from './routes/feature-flags'
 /* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
@@ -753,6 +755,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerMetrics(app, { token: process.env.METRICS_TOKEN, production: deps.env.NODE_ENV === 'production' })
   await app.register(
     async (api) => {
+      /* First, so every route below sits behind it. */
+      registerFeatureGate(api, { db: deps.db }, API_PREFIX)
       registerAuth(api, auth)
       registerCollectionRoutes(api, { db: deps.db })
       /* A credit note is issued and refunded at one URL whichever document it
@@ -786,6 +790,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopRoutes(api, { db: deps.db, notifier })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
+      /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
+      registerGatePassRoutes(api, { db: deps.db })
       registerCannedJobRoutes(api, { db: deps.db })
       registerHistoryRoutes(api, { db: deps.db })
       registerAuditLogRoutes(api, { db: deps.db })
@@ -908,6 +914,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── RBAC matrix (admin) ── */
       registerRbacMatrixRoutes(api, { db: deps.db })
       registerAccessPolicyRoutes(api, { db: deps.db })
+      registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
     },

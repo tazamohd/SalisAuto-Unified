@@ -76,7 +76,7 @@ function plans(t: T): readonly Plan[] {
 
 const CARRIED: readonly string[] = [
   'Thirteen functional domains',
-  'Fourteen roles, twenty-eight permission modules',
+  'Fourteen roles, thirty-four permission modules',
   'Separation of duties, enforced server-side',
   'ZATCA Phase 2 e-invoicing',
   'VAT computed server-side',
@@ -116,8 +116,8 @@ function replaced(t: T): readonly { title: string; body: string }[] {
 function questions(t: T): readonly { question: string; answer: string }[] {
   return [
     {
-      question: t('Is SALIS AUTO ZATCA compliant?'),
-      answer: t('Every invoice goes through the Phase 2 pipeline: UBL 2.1 XML, a TLV QR code, a hash chained to the invoice before it, a digital signature, and the Fatoora API — standard invoices cleared in real time, simplified invoices reported. VAT is computed on the server and never accepted from the browser, and records are retained for the period Saudi tax regulation requires.'),
+      question: t('Does SALIS AUTO support ZATCA Phase 2?'),
+      answer: t('Every invoice goes through the Phase 2 pipeline: UBL 2.1 XML, a TLV QR code, a hash chained to the invoice before it, a digital signature, and the Fatoora API — standard invoices cleared in real time, simplified invoices reported. VAT is computed on the server and never accepted from the browser, and records are retained for the period Saudi tax regulation requires. The pipeline is implemented; production onboarding with ZATCA is in progress.'),
     },
     {
       question: t('Is Arabic a paid feature?'),
@@ -125,7 +125,7 @@ function questions(t: T): readonly { question: string; answer: string }[] {
     },
     {
       question: t('Does the permission model change between plans?'),
-      answer: t('No. The fourteen roles and the twenty-eight permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.'),
+      answer: t('No. The fourteen roles and the thirty-four permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.'),
     },
     {
       question: t('Can we run more than one branch?'),

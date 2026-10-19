@@ -105,6 +105,58 @@ describe('PortalShell', () => {
     expect(screen.getByText('vendor body')).toBeInTheDocument()
   })
 
+  it('claims the technician screens registered as flat routes', () => {
+    // These are `/technician-portal-my-jobs`, not `/technician-portal/my-jobs`,
+    // so matching on `base` plus a path separator missed all fifteen of them
+    // and they rendered as UNREGISTERED: chrome titled "Portal", no nav.
+    mount('/technician-portal-my-jobs', 'technician')
+    expect(screen.getByText('Technician Portal')).toBeInTheDocument()
+    expect(screen.queryByText('Portal')).toBeNull()
+  })
+
+  it('keeps the technician app on its own surface, apart from the portal', () => {
+    mount('/technician-app-lookup', 'technician')
+    expect(screen.getByText('Technician App')).toBeInTheDocument()
+    const nav = screen.getAllByRole('navigation', { name: 'Technician App' })[0]
+    expect(within(nav).getAllByRole('link')).toHaveLength(5)
+  })
+
+  it('gives a deep nav a rail, and the phone bar only its primary tabs', () => {
+    mount('/technician-portal', 'technician')
+    const rail = document.querySelector('[data-shell-nav="rail"]')
+    expect(rail).not.toBeNull()
+    // Every built technician portal destination, down the side.
+    expect(within(rail as HTMLElement).getAllByRole('link')).toHaveLength(10)
+    // Inline header tabs would not fit beside the identity block, so a railed
+    // surface does not render them.
+    expect(document.querySelector('[data-shell-nav="inline"]')).toBeNull()
+    // The phone bar narrows to five, each still wide enough to hit.
+    const tabs = document.querySelector('[data-shell-nav="tabs"]')
+    expect(within(tabs as HTMLElement).getAllByRole('link')).toHaveLength(5)
+  })
+
+  it('keeps every allowed tab when RBAC shrinks a deep nav back under the threshold', () => {
+    // `parts` can open only the job-card destinations of the ten. Narrowing the
+    // bar to the primary ones would drop "Technician Dashboard" for a nav short
+    // enough to have no rail, leaving the screen reachable from nowhere.
+    mount('/technician-portal', 'parts')
+    expect(document.querySelector('[data-shell-nav="rail"]')).toBeNull()
+    const inline = document.querySelector('[data-shell-nav="inline"]') as HTMLElement
+    const tabs = document.querySelector('[data-shell-nav="tabs"]') as HTMLElement
+    const allowed = within(inline).getAllByRole('link')
+    expect(allowed.length).toBeGreaterThan(1)
+    expect(within(tabs).getAllByRole('link')).toHaveLength(allowed.length)
+  })
+
+  it('leaves the short portals on inline tabs, with no rail', () => {
+    mount('/customer-portal', 'customer')
+    expect(document.querySelector('[data-shell-nav="rail"]')).toBeNull()
+    expect(document.querySelector('[data-shell-nav="inline"]')).not.toBeNull()
+    // No item flags itself primary, so the bar keeps all three.
+    const tabs = document.querySelector('[data-shell-nav="tabs"]')
+    expect(within(tabs as HTMLElement).getAllByRole('link')).toHaveLength(3)
+  })
+
   it('still renders working chrome for a portal route nobody registered', () => {
     mount('/unmapped-portal', 'owner')
     expect(screen.getByText('portal body')).toBeInTheDocument()

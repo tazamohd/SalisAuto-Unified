@@ -1,7 +1,7 @@
 import * as T from '../generated/tables'
 import { type EntityMeta, RepositoryError, type RepositoryErrorCode } from './types'
 import type { WithMeta } from './rows'
-import { accessToken, type ErrorBody, request } from './http'
+import { accessToken, apiUrl, type ErrorBody, request } from './http'
 import { API_URL } from './active'
 
 /* One slice of `../repository.ts`, the module every importer uses. BLK-013
@@ -298,7 +298,7 @@ export function createPublicApi(baseUrl: string): PublicApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
     async garages(query) {
-      const url = new URL(`${root}/public/garages`)
+      const url = apiUrl(`${root}/public/garages`)
       if (query.lat !== undefined) url.searchParams.set('lat', String(query.lat))
       if (query.lng !== undefined) url.searchParams.set('lng', String(query.lng))
       if (query.q) url.searchParams.set('q', query.q)
@@ -418,7 +418,7 @@ export function createTowingApi(baseUrl: string): TowingApi {
       return request<TowingSummary>(`${root}/towing/summary`)
     },
     async routePlan(startId) {
-      const url = new URL(`${root}/towing/route-plan`)
+      const url = apiUrl(`${root}/towing/route-plan`)
       if (startId) url.searchParams.set('startId', startId)
       return request<RoutePlan>(url.toString())
     },
@@ -552,7 +552,7 @@ export function createVideoEstimatesApi(baseUrl: string): VideoEstimatesApi {
       return request<VideoEstimatesOverview>(`${root}/video-estimates`)
     },
     async upload(estimateId, file, caption) {
-      const url = new URL(`${root}/estimates/${encodeURIComponent(estimateId)}/videos`)
+      const url = apiUrl(`${root}/estimates/${encodeURIComponent(estimateId)}/videos`)
       if (caption) url.searchParams.set('caption', caption)
       const form = new FormData()
       form.append('file', file)

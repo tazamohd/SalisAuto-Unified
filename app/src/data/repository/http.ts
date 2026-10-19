@@ -37,8 +37,18 @@ export function getAccessToken(): string | null | undefined {
   return accessToken()
 }
 
+/** Parse an API URL. `VITE_API_URL` may be origin-relative (`/api/v1`, the
+ *  docker-compose build, where nginx proxies `/api/`), and `new URL` rejects a
+ *  relative string without a base — so resolve against the page origin. An
+ *  absolute URL ignores the base. */
+export function apiUrl(href: string): URL {
+  /* `globalThis`, not `window`: the server's tsconfig (no DOM lib) also compiles this file. */
+  const location = (globalThis as { location?: { origin?: string } }).location
+  return new URL(href, location?.origin)
+}
+
 export function buildUrl(base: string, path: string, query: Query = {}): string {
-  const url = new URL(`${base.replace(/\/$/, '')}/${path}`)
+  const url = apiUrl(`${base.replace(/\/$/, '')}/${path}`)
   if (query.page !== undefined) url.searchParams.set('page', String(query.page))
   if (query.pageSize !== undefined) url.searchParams.set('pageSize', String(query.pageSize))
   if (query.sort) url.searchParams.set('sort', query.sort)

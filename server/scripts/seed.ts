@@ -48,6 +48,10 @@ export const SEED = {
    *  tests can mint a token for the one user who maps to a technician row —
    *  the mapping the own-scope RLS policy resolves through (F-015). */
   techUserId: '01JAAAAAAAAAAAAAAAAAAAUSR2',
+  /** The two plan-catalogue rows (0088), one per plan code the organizations
+   *  below carry. Fixed so a test can assert the link without a lookup. */
+  starterPlanId: '01JAAAAAAAAAAAAAAAAAAPLN01',
+  enterprisePlanId: '01JAAAAAAAAAAAAAAAAAAPLN02',
   /** The date the design's appointment board depicts. */
   appointmentDate: '2026-07-26',
   invoiceWithDetail: 'INV-2026-0142',
@@ -2204,6 +2208,21 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
  *  have a real neighbour to fail to reach — a test that crosses into an empty
  *  tenant proves nothing. */
 export async function seedAll(tx: Tx): Promise<void> {
+  /* The two plan codes the organizations below already carry (0088). Names
+   * only: a price and a seat limit are product facts nobody has stated, and a
+   * seed inventing them would put a number on a screen that no one chose. The
+   * columns stay NULL, which `saas_plans` defines as unknown. */
+  await tx.insert(s.saasPlans).values([
+    { id: SEED.starterPlanId, code: 'starter', name: 'Starter', nameAr: 'المبتدئة', sortOrder: 1 },
+    {
+      id: SEED.enterprisePlanId,
+      code: 'enterprise',
+      name: 'Enterprise',
+      nameAr: 'المؤسسات',
+      sortOrder: 2,
+    },
+  ])
+
   await tx.insert(s.organizations).values([
     /* vatNumber: issuing an invoice reads this and refuses without one
      * (routes/invoices.ts) — a real ZATCA-format registration (15 digits,
@@ -2214,9 +2233,18 @@ export async function seedAll(tx: Tx): Promise<void> {
       name: 'SALIS AUTO Riyadh',
       slug: 'salis-riyadh',
       plan: 'enterprise',
+      /* 0088 backfills this by matching `plan` against the catalogue, but it
+       * runs before any of these rows exist, so the seed sets it itself. */
+      saasPlanId: SEED.enterprisePlanId,
       vatNumber: '300123456700003',
     },
-    { id: SEED.otherOrgId, name: 'Neighbouring Garage', slug: 'neighbour', plan: 'starter' },
+    {
+      id: SEED.otherOrgId,
+      name: 'Neighbouring Garage',
+      slug: 'neighbour',
+      plan: 'starter',
+      saasPlanId: SEED.starterPlanId,
+    },
   ])
 
   await tx.insert(s.branches).values([

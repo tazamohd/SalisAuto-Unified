@@ -8,7 +8,7 @@
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-16 · 8 tables
 
 ### ENTERPRISE
 
@@ -27,6 +27,7 @@ erDiagram
     text status_reason
     timestamptz status_changed_at
     varchar status_changed_by
+    varchar saas_plan_id FK
   }
   branches {
     varchar id PK

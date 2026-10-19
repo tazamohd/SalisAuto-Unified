@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-16 · 46 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-17 · 47 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,6 +30,7 @@
 | DELETE | `/api/v1/devices/push-token` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | POST | `/api/v1/devices/push-token` | — | token | — | — | 3 | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | — | token | — | — | 1 | `server/src/routes/push.ts` |
+| GET | `/api/v1/feature-flags` | — | token | — | — | 2 | `server/src/routes/feature-flags.ts` |
 | GET | `/api/v1/notification-preferences` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | GET | `/api/v1/org-settings/effective` | — | token | — | — | 1 | `server/src/routes/org-settings.ts` |
@@ -45,8 +46,8 @@
 | GET | `/api/v1/portal/customer/reminders` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/customer/reviews` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
 | POST | `/api/v1/portal/customer/reviews` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/customer/summary` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
-| GET | `/api/v1/portal/supplier/overview` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/customer/summary` | — | token | — | — | 3 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/supplier/overview` | — | token | — | — | 2 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/technician/documentation` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/technician/parts` | — | token | — | — | 1 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/portal/technician/software` | — | token | — | — | 1 | `server/src/routes/portal.ts` |

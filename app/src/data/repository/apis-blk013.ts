@@ -1,7 +1,7 @@
 import type { EntityMeta, Paged, Query } from './types'
 import type { TimeClockEntryRow } from './rows'
 import type { CallLogRow } from './rows-blk013'
-import { buildUrl, request } from './http'
+import { apiUrl, buildUrl, request } from './http'
 import { API_URL } from './active'
 import type { SubscriptionRequestRow } from './accessors'
 
@@ -550,7 +550,7 @@ export function createCreditNotesApi(baseUrl: string): CreditNotesApi {
     async list(query = {}) {
       /* The standard list query (`page`, `pageSize`, `sort`, `q`, `filter[…]`),
        * appended outside the template for the same reason as `summary`. */
-      const search = new URL(buildUrl(root, 'credit-notes', query)).search.replace(/^\?/, '')
+      const search = apiUrl(buildUrl(root, 'credit-notes', query)).search.replace(/^\?/, '')
       return request<CreditNotesPage>(`${root}/credit-notes?` + search)
     },
     async get(id) {

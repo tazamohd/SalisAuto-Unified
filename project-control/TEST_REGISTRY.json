@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-16",
+  "generatedAt": "2026-10-19",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 529,
-    "cases": 5674,
+    "suites": 533,
+    "cases": 5709,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
-      "SECURITY": 312,
-      "UNIT_OR_API": 4153,
+      "SECURITY": 315,
+      "UNIT_OR_API": 4185,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -2828,6 +2828,30 @@
       ],
       "caseCount": 3,
       "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-SRC-DATA-REPOSITORY-HTTP-TEST-TS",
+      "file": "app/src/data/repository/http.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "buildUrl",
+        "apiUrl"
+      ],
+      "cases": [
+        "resolves an origin-relative base against the page origin",
+        "leaves an absolute base untouched",
+        "accepts relative and absolute hrefs"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/x",
+          "norm": "x"
+        }
+      ],
       "touchesRoles": []
     },
     {
@@ -5782,9 +5806,11 @@
         "live build: shows the split the server grouped, for the values the rows actually hold",
         "live build: names first response, resolution time and satisfaction as unmeasured",
         "renders a thread as a count of recorded entries, never as a transcript",
+        "names the person holding a ticket, rather than printing their id",
+        "keeps showing an id that matches no user, rather than hiding the problem",
         "shows an unheld ticket as unassigned rather than as a blank cell"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
         "callcenter"
@@ -8072,9 +8098,14 @@
         "filters nav items by the RBAC screen gate",
         "toggles the interface language from the header",
         "binds an unregistered surface through portalShellFor without editing the table",
+        "claims the technician screens registered as flat routes",
+        "keeps the technician app on its own surface, apart from the portal",
+        "gives a deep nav a rail, and the phone bar only its primary tabs",
+        "keeps every allowed tab when RBAC shrinks a deep nav back under the threshold",
+        "leaves the short portals on inline tabs, with no rail",
         "still renders working chrome for a portal route nobody registered"
       ],
-      "caseCount": 8,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -8108,6 +8139,21 @@
         },
         {
           "method": null,
+          "path": "/technician-portal-my-jobs",
+          "norm": "technician-portal-my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/my-jobs",
+          "norm": "technician-portal/my-jobs"
+        },
+        {
+          "method": null,
+          "path": "/technician-app-lookup",
+          "norm": "technician-app-lookup"
+        },
+        {
+          "method": null,
           "path": "/unmapped-portal",
           "norm": "unmapped-portal"
         }
@@ -8116,6 +8162,7 @@
         "customer",
         "technician",
         "procurement",
+        "parts",
         "owner"
       ]
     },
@@ -9931,6 +9978,9 @@
         "closes an unmapped screen rather than opening it (S3-2)",
         "denies the operational screens to the roles the matrix excludes",
         "confines the platform/cross-tenant admin screens to owner, superadmin and test",
+        "hides an entry only when its feature is explicitly off",
+        "matches a screen family, so sub-screens follow their parent",
+        "treats an absent or enabled flag as no change — absent means not configured",
         "shows a role only what it can open, and drops emptied groups entirely",
         "gives a role with no grant on a module no nav entry for that module",
         "never gives a role more than the owner sees",
@@ -9996,7 +10046,7 @@
         "navFor(): a group whose only item loses its module grant disappears",
         "omitting `grants` leaves every check on the static table (demo mode)"
       ],
-      "caseCount": 84,
+      "caseCount": 87,
       "touches": [
         {
           "method": null,
@@ -10338,6 +10388,32 @@
       "touches": [],
       "touchesRoles": [
         "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
+      "file": "app/tests/workflow-builder-persistence.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Workflow Builder — draft persistence"
+      ],
+      "cases": [
+        "saves a draft through the modal into device storage",
+        "restores drafts after a reload — a fresh mount reads storage first",
+        "keeps a corrupted storage value from crashing the screen",
+        "deleting a draft removes it from storage so the next reload starts clean"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -17731,6 +17807,147 @@
         "advisor",
         "parts",
         "technician",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-FEATURE-GATE-PATHS-TEST-TS",
+      "file": "server/tests/feature-gate-paths.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "featureForPath()"
+      ],
+      "cases": [
+        "maps each gated prefix and everything beneath it",
+        "does not match a longer sibling or an unrelated path"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/ai/assistant/threads",
+          "norm": "ai/assistant/threads"
+        },
+        {
+          "method": null,
+          "path": "/ai/assistant",
+          "norm": "ai/assistant"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/orders",
+          "norm": "parts-network/orders"
+        },
+        {
+          "method": null,
+          "path": "/portal/customer/summary",
+          "norm": "portal/customer/summary"
+        },
+        {
+          "method": null,
+          "path": "/parts-networking",
+          "norm": "parts-networking"
+        },
+        {
+          "method": null,
+          "path": "/ai/assistants",
+          "norm": "ai/assistants"
+        },
+        {
+          "method": null,
+          "path": "/ai/templates",
+          "norm": "ai/templates"
+        },
+        {
+          "method": null,
+          "path": "/portal/supplier/overview",
+          "norm": "portal/supplier/overview"
+        },
+        {
+          "method": null,
+          "path": "/feature-flags",
+          "norm": "feature-flags"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
+      "file": "server/tests/feature-gate.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "no row means not configured",
+        "a switched-off feature is refused",
+        "what does not count",
+        "GET /feature-flags"
+      ],
+      "cases": [
+        "lets every gated feature through when the organization has no flags",
+        "lets an enabled flag through",
+        "refuses the assistant for staff, naming the feature rather than the role",
+        "refuses the parts network",
+        "refuses the customer portal for a customer — who cannot read the flag themselves",
+        "refuses every path under the prefix, and nothing outside it",
+        "refuses only the feature that is off",
+        "ignores a soft-deleted flag",
+        "ignores another organization’s flag",
+        "still answers an anonymous caller with 401, not the feature message",
+        "reports the caller’s own organization, only keys that have a row",
+        "reports an empty map when nothing is configured",
+        "requires a session"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/ai/assistant/threads",
+          "norm": "ai/assistant/threads"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": null,
+          "path": "/portal/customer/summary",
+          "norm": "portal/customer/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/feature-flags",
+          "norm": "feature-flags"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/assistant/threads",
+          "norm": "ai/assistant/threads"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/assistant/threads/some-id",
+          "norm": "ai/assistant/threads/some-id"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/templates",
+          "norm": "ai/templates"
+        },
+        {
+          "method": "GET",
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/customer/summary",
+          "norm": "portal/customer/summary"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
         "customer"
       ]
     },
@@ -27304,13 +27521,16 @@
       "cases": [
         "counts a new ticket into the total and into its own status and priority",
         "counts an unheld ticket as unassigned, and a held one as not",
+        "names the people holding tickets, so a row need not show a raw id",
+        "leaves the name null when the assignee id matches no user, rather than inventing one",
+        "reports only held tickets as assignees, and accounts for every one of them",
         "counts thread entries without reading them, and only for tickets that have any",
         "reports what it cannot measure as untracked rather than as zero",
         "is gated on the callcenter module, and refuses a role without it",
         "never counts, or lists, another tenant\\'s tickets",
         "serves a ticket\\'s thread as a count, never as its contents"
       ],
-      "caseCount": 7,
+      "caseCount": 10,
       "touches": [
         {
           "method": "GET",

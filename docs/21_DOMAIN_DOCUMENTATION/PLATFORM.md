@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-10-17
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 151 screens, 186 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 151 screens, 187 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -143,6 +143,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/documents/bulk-update` | admin:e | generated | — | 1 |
 | GET | `/api/v1/documents/export` | admin:x | generated | — | 2 |
 | POST | `/api/v1/documents/upload` | admin:c | explicit | — | 2 |
+| GET | `/api/v1/feature-flags` | — | explicit | — | 2 |
 | GET | `/api/v1/franchise/royalty-summary` | admin:v | explicit | — | 1 |
 | GET | `/api/v1/franchise/units` | admin:v | generated | — | 2 |
 | POST | `/api/v1/franchise/units` | admin:c | generated | — | 2 |
@@ -193,8 +194,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/members/bulk-delete` | network:d | generated | — | 2 |
 | POST | `/api/v1/parts-network/members/bulk-update` | network:e | generated | — | 2 |
 | GET | `/api/v1/parts-network/members/export` | network:x | generated | — | 3 |
-| GET | `/api/v1/parts-network/orders` | network:v | generated | — | 6 |
-| POST | `/api/v1/parts-network/orders` | network:c | generated | — | 7 |
+| GET | `/api/v1/parts-network/orders` | network:v | generated | — | 7 |
+| POST | `/api/v1/parts-network/orders` | network:c | generated | — | 8 |
 | DELETE | `/api/v1/parts-network/orders/:id` | network:d | generated | — | 3 |
 | GET | `/api/v1/parts-network/orders/:id` | network:v | generated | — | 3 |
 | PATCH | `/api/v1/parts-network/orders/:id` | network:e | generated | — | 4 |
@@ -212,8 +213,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/quotations/bulk-delete` | network:d | generated | — | 2 |
 | POST | `/api/v1/parts-network/quotations/bulk-update` | network:e | generated | — | 3 |
 | GET | `/api/v1/parts-network/quotations/export` | network:x | generated | — | 4 |
-| GET | `/api/v1/parts-network/requests` | network:v | generated | — | 15 |
-| POST | `/api/v1/parts-network/requests` | network:c | generated | — | 8 |
+| GET | `/api/v1/parts-network/requests` | network:v | generated | — | 16 |
+| POST | `/api/v1/parts-network/requests` | network:c | generated | — | 9 |
 | DELETE | `/api/v1/parts-network/requests/:id` | network:d | generated | — | 3 |
 | GET | `/api/v1/parts-network/requests/:id` | network:v | generated | — | 3 |
 | PATCH | `/api/v1/parts-network/requests/:id` | network:e | generated | — | 4 |
@@ -232,8 +233,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/portal/customer/reminders` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/reviews` | — | explicit | — | 1 |
 | POST | `/api/v1/portal/customer/reviews` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/customer/summary` | — | explicit | — | 1 |
-| GET | `/api/v1/portal/supplier/overview` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/summary` | — | explicit | — | 3 |
+| GET | `/api/v1/portal/supplier/overview` | — | explicit | — | 2 |
 | GET | `/api/v1/portal/technician/documentation` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/technician/parts` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/technician/software` | — | explicit | — | 1 |
@@ -432,7 +433,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **102 of 151 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **7 of 186 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **7 of 187 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`templateStatus`, `franchiseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

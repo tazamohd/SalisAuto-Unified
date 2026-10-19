@@ -1,9 +1,10 @@
 import { Navigate, useLocation } from 'react-router-dom'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useSession } from '@/providers/SessionProvider'
 import { AppShell } from '@/components/shell/AppShell'
 import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import type { Shell } from '@/screens/registry'
+import { PILOT_SCREENS } from '@/lib/pilot-screens'
 
 /** Guards an operational route.
  *
@@ -47,8 +48,20 @@ export function RequireAccess({
    *  frame and bottom tab bar, not the operational shell. */
   shell?: 'app' | 'customer-app' | Shell | null
 }) {
-  const { signedIn, canScreen, status, expired } = useSession()
+  const { signedIn, canScreen, featureOff, status, expired } = useSession()
   const location = useLocation()
+
+  /* Marks the document while a pilot-flow screen is open so the phone
+   * touch-target rule in styles/index.css reaches it and nothing else. An
+   * attribute rather than a wrapper element: a wrapper would sit between the
+   * shell's <main> and the screen and change what `space-y-*` and `:first-child`
+   * see. */
+  const pilot = PILOT_SCREENS.has(screen)
+  useEffect(() => {
+    if (!pilot) return
+    document.body.setAttribute('data-pilot-touch', '')
+    return () => document.body.removeAttribute('data-pilot-touch')
+  }, [pilot])
 
   if (status === 'loading') {
     /* Deliberately nothing rather than a spinner: this resolves in one request
@@ -62,6 +75,11 @@ export function RequireAccess({
     return <Navigate to="/login" state={{ from: location.pathname }} replace />
   }
   if (!canScreen(screen)) {
+    return <Navigate to="/unauthorized" replace />
+  }
+  /* A feature the tenant has switched off is the same answer as a screen the
+   * role cannot open: they are signed in, and the page is not theirs to see. */
+  if (featureOff(screen)) {
     return <Navigate to="/unauthorized" replace />
   }
   const Chrome = resolveShell(shell)

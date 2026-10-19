@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-10-17
 
 ## Purpose and scope
 
@@ -57,9 +57,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | explicit | — | 2 |
 | POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | explicit | — | 1 |
-| GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 1 |
-| POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 3 |
-| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 3 |
+| GET | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 3 |
+| POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 5 |
+| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 4 |
 | POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | — | 3 |
 | GET | `/api/v1/ai/automation/rules` | aiadmin:v | explicit | — | 1 |
 | POST | `/api/v1/ai/automation/rules` | aiadmin:c | explicit | — | 1 |
@@ -76,8 +76,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/settings` | ai:v | explicit | — | 1 |
 | PUT | `/api/v1/ai/settings` | aiadmin:e | explicit | — | 3 |
-| GET | `/api/v1/ai/templates` | ai:v | explicit | — | 1 |
-| POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 2 |
+| GET | `/api/v1/ai/templates` | ai:v | explicit | — | 3 |
+| POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 3 |
 | GET | `/api/v1/emerging-technologies` | ai:v | generated | — | 1 |
 | GET | `/api/v1/emerging-technologies/:id` | ai:v | generated | — | 1 |
 | GET | `/api/v1/emerging-technologies/:id/history` | ai:v | explicit | — | **0** |
@@ -86,7 +86,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/next-gen-technologies/:id` | ai:v | generated | — | 1 |
 | GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | explicit | — | **0** |
 | GET | `/api/v1/next-gen-technologies/export` | ai:x | generated | — | 1 |
-| GET | `/api/v1/workflow-builder` | aiadmin:v | generated | — | 1 |
+| GET | `/api/v1/workflow-builder` | aiadmin:v | generated | — | 2 |
 | GET | `/api/v1/workflow-builder/:id` | aiadmin:v | generated | — | **0** |
 | GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | explicit | — | **0** |
 | GET | `/api/v1/workflow-builder/export` | aiadmin:x | generated | — | **0** |
@@ -100,6 +100,14 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ### `pendingActionStatus` (ai)
 
 **State set only** — states: `pending`, `confirmed`, `rejected`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `emergingTechStatus` (emerging)
+
+**State set only** — states: `Production`, `Beta`, `Pilot`, `Research`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `nextGenStatus` (emerging)
+
+**State set only** — states: `In Progress`, `Planned`, `Research`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -133,7 +141,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 - **9 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **5 of 39 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`pendingActionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **3 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **9 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
