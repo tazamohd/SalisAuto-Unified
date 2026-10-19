@@ -18,6 +18,7 @@ production capacity figure. Date: 2026-10-19.
 | Monitoring and alert list | review of `/metrics`, `/health`, `/ready` and `ON_CALL.md` §5 | [`MONITORING_ALERTS.md`](MONITORING_ALERTS.md) | recorded — alert stack is **[H]** not yet provisioned |
 | Deployment procedure | review of `deploy/staging/` and the deploy workflows | [`DEPLOYMENT_PROCEDURE.md`](DEPLOYMENT_PROCEDURE.md) | recorded |
 | Release approval checklist | — | [`RELEASE_APPROVAL_CHECKLIST.md`](RELEASE_APPROVAL_CHECKLIST.md) | recorded — approval is a human action |
+| Full server suite (context for the rows above) | `cd server && npx vitest run` | this row | **PASS** — 218 files, 3614 tests, 1145 s |
 
 The restore-drill record in this directory is the readiness-run evidence; the
 operational record CI and RB-12 read stays at
