@@ -8,6 +8,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 import {
+  checkInPolicy,
   jobAssignBody,
   jobPriority,
   jobService,
@@ -16,7 +17,7 @@ import {
 } from '@salis/contract'
 import { checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
-import { appointments, jobCards, technicians } from '../db/schema'
+import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../db/schema'
 import { assertTransition, jobCode } from '../writers'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
@@ -25,7 +26,9 @@ import { collectionByKey } from '../registry'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { requireSodClear } from '../security/sod'
 import { presentRow, type RouteDeps } from './collections'
+import { readOrgDecision } from './org-decisions'
 import { events } from '../notify/events'
+import { accrueDeliveredForJob } from '../commissions'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -110,6 +113,22 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         })
       }
 
+      /* CC-09: completing check-in (`checkin → inspection`) honours the
+       * garage's check-in policy. The screen blocks the same way, but this is
+       * the gate a direct API call cannot skip. */
+      if (parsed.data.to === 'inspection') {
+        const [requirePhoto, requireCondition] = await Promise.all([
+          readOrgDecision(tx, principal.orgId, 'workshop.checkInRequirePhoto'),
+          readOrgDecision(tx, principal.orgId, 'workshop.checkInConditionLog'),
+        ])
+        if ((requirePhoto || requireCondition) && !(await hasCheckinWalkaroundPhoto(tx, before.id))) {
+          throw ruleViolated(
+            'This workshop requires the check-in walkaround photo before the vehicle can move to inspection.',
+            'photo',
+          )
+        }
+      }
+
       const [after] = await tx
         .update(jobCards)
         .set({
@@ -121,6 +140,12 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         .where(and(eq(jobCards.id, before.id), eq(jobCards.version, before.version)))
         .returning()
       if (!after) throw conflict('This job changed since you loaded it.')
+
+      /* CC-07: reaching `delivered` (stage `closed`) is the `delivered` trigger
+       * for every issued invoice of this job. */
+      if (after.status === 'delivered') {
+        await accrueDeliveredForJob(tx, principal, after)
+      }
 
       await writeAudit(tx, {
         actor: principal,
@@ -182,6 +207,32 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         ...metaOf(request),
       })
       return presentRow(def(), principal, after as Record<string, unknown>)
+    })
+  })
+
+  /** `GET /workshop/check-in-policy` — the effective per-garage check-in
+   *  policy (CC-09). Read by the check-in screen; customers and suppliers are
+   *  refused, and any workshop staff who can view job cards may read it. */
+  app.get('/workshop/check-in-policy', async (request) => {
+    const principal = principalOf(request)
+    if (principal.scope === 'self' || principal.scope === 'external') {
+      throw forbidden('Workshop check-in policy is read by workshop staff.')
+    }
+    requirePermission(principal, 'jobcards', 'v')
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const [requirePhoto, conditionLog, addOnSuggestions, lateArrivalApproval] = await Promise.all([
+        readOrgDecision(tx, principal.orgId, 'workshop.checkInRequirePhoto'),
+        readOrgDecision(tx, principal.orgId, 'workshop.checkInConditionLog'),
+        readOrgDecision(tx, principal.orgId, 'workshop.checkInAddOnSuggestions'),
+        readOrgDecision(tx, principal.orgId, 'workshop.checkInLateArrivalApproval'),
+      ])
+      return checkInPolicy.parse({
+        requirePhoto: requirePhoto ?? false,
+        conditionLog: conditionLog ?? false,
+        addOnSuggestions: addOnSuggestions ?? false,
+        lateArrivalApproval: lateArrivalApproval ?? false,
+      })
     })
   })
 
@@ -351,6 +402,34 @@ async function assignedTechUserId(tx: Tx, assignedTechId: string | null): Promis
     .where(and(eq(technicians.id, assignedTechId), isNull(technicians.deletedAt)))
     .limit(1)
   return tech?.userId ?? null
+}
+
+/** Whether the check-in walkaround has been recorded with at least one photo.
+ *  The check-in screen records the exterior-condition walkaround as an
+ *  `inspection_findings` row (category `Walkaround`) whose first capture both
+ *  creates the finding and uploads into it, so "mandatory photo" and
+ *  "condition log" both mean this record exists with at least one media row. */
+async function hasCheckinWalkaroundPhoto(tx: Tx, jobCardId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: inspectionFindings.id })
+    .from(inspectionFindings)
+    .innerJoin(
+      inspectionMedia,
+      and(
+        eq(inspectionMedia.findingId, inspectionFindings.id),
+        eq(inspectionMedia.jobCardId, inspectionFindings.jobCardId),
+      ),
+    )
+    .where(
+      and(
+        eq(inspectionFindings.jobCardId, jobCardId),
+        eq(inspectionFindings.category, 'Walkaround'),
+        isNull(inspectionFindings.deletedAt),
+        isNull(inspectionMedia.deletedAt),
+      ),
+    )
+    .limit(1)
+  return row !== undefined
 }
 
 async function loadJob(

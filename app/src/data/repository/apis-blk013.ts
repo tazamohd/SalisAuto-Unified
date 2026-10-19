@@ -110,6 +110,35 @@ export function createOrgSettingsApi(baseUrl: string): OrgSettingsApi {
 export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettingsApi(API_URL) : null
 /* ── end pack P ── */
 
+/* ── CC-09: workshop check-in policy ── */
+
+/** The effective per-garage check-in policy, read from
+ *  `GET /workshop/check-in-policy` (`server/src/routes/workshop.ts`). Every
+ *  flag is a boolean; false means the rule is off. Live only, with no fixture
+ *  mock — an invented policy would be a gate the real workshop never set. */
+export interface CheckInPolicy {
+  requirePhoto: boolean
+  conditionLog: boolean
+  addOnSuggestions: boolean
+  lateArrivalApproval: boolean
+}
+
+export interface CheckInPolicyApi {
+  read(): Promise<CheckInPolicy>
+}
+
+export function createCheckInPolicyApi(baseUrl: string): CheckInPolicyApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async read() {
+      return request<CheckInPolicy>(`${root}/workshop/check-in-policy`)
+    },
+  }
+}
+
+export const checkInPolicyApi: CheckInPolicyApi | null = API_URL ? createCheckInPolicyApi(API_URL) : null
+/* ── end CC-09 ── */
+
 /* ── BLK-013 pack Q: platform administration ── */
 
 /** The platform operator's tenant directory and audit feed (`/platform/*`,
@@ -805,3 +834,147 @@ export interface PerformanceReviewRow extends EntityMeta {
 }
 
 /* ── end pack U ── */
+
+/* ── CC-01: per-job timer with pause reasons ── */
+
+export type JobTimerStatus = 'running' | 'paused' | 'stopped'
+export type JobPauseStatus = 'auto' | 'pending' | 'approved' | 'rejected'
+
+/** A job timer, as `GET /job-timer/current` presents it. Minutes only. */
+export interface JobTimerEntryRow extends EntityMeta {
+  technicianId: string
+  technicianName: string
+  jobCardId: string
+  jobCode: string
+  startedAt: string
+  endedAt: string | null
+  status: JobTimerStatus
+  pausedMinutes: number
+  netMinutes: number | null
+}
+
+export interface JobPauseRow extends EntityMeta {
+  jobTimeEntryId: string
+  reasonCode: string
+  reasonLabelEn: string
+  reasonLabelAr: string
+  note: string | null
+  status: JobPauseStatus
+  startedAt: string
+  endedAt: string | null
+  minutes: number | null
+  approvedAt: string | null
+  rejectedAt: string | null
+  rejectionNote: string | null
+}
+
+export interface JobPauseReasonRow {
+  _id: string | null
+  code: string
+  labelEn: string
+  labelAr: string
+  needsApproval: boolean
+  requiresNote: boolean
+  sort: number
+}
+
+export interface JobTimerCurrent {
+  serverNow: string
+  linked: boolean
+  technician: { id: string; name: string } | null
+  entry: JobTimerEntryRow | null
+  activePause: JobPauseRow | null
+  settings: { requireOpenShift: boolean; configured: boolean }
+}
+
+export interface JobTimerSettings {
+  requireOpenShift: boolean
+  configured: boolean
+}
+
+export interface JobTimerPauseInput {
+  reasonCode: string
+  note?: string
+}
+
+export interface JobTimerApi {
+  current(): Promise<JobTimerCurrent>
+  reasons(): Promise<{ reasons: JobPauseReasonRow[] }>
+  settings(): Promise<JobTimerSettings>
+  updateSettings(input: { requireOpenShift: boolean }): Promise<JobTimerSettings>
+  start(jobCardId: string): Promise<JobTimerEntryRow>
+  pause(input: JobTimerPauseInput): Promise<{ entry: JobTimerEntryRow; pause: JobPauseRow }>
+  resume(): Promise<{ entry: JobTimerEntryRow; pause: JobPauseRow }>
+  stop(): Promise<{ entry: JobTimerEntryRow }>
+  pendingPauses(): Promise<{ rows: Array<JobPauseRow & { technicianName: string; jobCode: string }> }>
+  approvePause(id: string, note?: string): Promise<JobPauseRow>
+  rejectPause(id: string, note: string): Promise<JobPauseRow>
+}
+
+export function createJobTimerApi(baseUrl: string): JobTimerApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async current() {
+      return request<JobTimerCurrent>(`${root}/job-timer/current`)
+    },
+    async reasons() {
+      return request<{ reasons: JobPauseReasonRow[] }>(`${root}/job-timer/reasons`)
+    },
+    async settings() {
+      return request<JobTimerSettings>(`${root}/job-timer/settings`)
+    },
+    async updateSettings(input) {
+      return request<JobTimerSettings>(`${root}/job-timer/settings`, {
+        method: 'PUT',
+        body: JSON.stringify(input),
+      })
+    },
+    async start(jobCardId) {
+      return request<JobTimerEntryRow>(`${root}/job-timer/start`, {
+        method: 'POST',
+        body: JSON.stringify({ jobCardId }),
+      })
+    },
+    async pause(input) {
+      return request<{ entry: JobTimerEntryRow; pause: JobPauseRow }>(`${root}/job-timer/pause`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async resume() {
+      return request<{ entry: JobTimerEntryRow; pause: JobPauseRow }>(`${root}/job-timer/resume`, {
+        method: 'POST',
+        body: '{}',
+      })
+    },
+    async stop() {
+      return request<{ entry: JobTimerEntryRow }>(`${root}/job-timer/stop`, {
+        method: 'POST',
+        body: '{}',
+      })
+    },
+    async pendingPauses() {
+      return request<{ rows: Array<JobPauseRow & { technicianName: string; jobCode: string }> }>(
+        `${root}/job-timer/pauses/pending`,
+      )
+    },
+    async approvePause(id, note) {
+      return request<JobPauseRow>(`${root}/job-timer/pauses/${encodeURIComponent(id)}/approve`, {
+        method: 'POST',
+        body: JSON.stringify(note ? { note } : {}),
+      })
+    },
+    async rejectPause(id, note) {
+      return request<JobPauseRow>(`${root}/job-timer/pauses/${encodeURIComponent(id)}/reject`, {
+        method: 'POST',
+        body: JSON.stringify({ note }),
+      })
+    },
+  }
+}
+
+/** The per-job timer (CC-01), live only. Null on the fixtures with no mock: an
+ *  invented running timer is exactly the defect the gap state refuses. */
+export const jobTimerApi: JobTimerApi | null = API_URL ? createJobTimerApi(API_URL) : null
+
+/* ── end CC-01 ── */

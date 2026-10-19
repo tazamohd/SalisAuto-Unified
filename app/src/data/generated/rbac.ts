@@ -1325,6 +1325,12 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Client-Portal-Live-Tracking": "portalcustomer",
   "Client-Portal-Reminders": "portalcustomer",
   "Client-Portal-Review-Chat": "portalcustomer",
+  // MM-08 — "Client-Portal-Notification-Preferences" reads and writes
+  // `server/src/routes/customer-notification-preferences.ts`, which requires
+  // `portalcustomer:v` AND the `self` scope. Gating the screen on the portal
+  // module means no role opens a screen whose reads would answer 403, and the
+  // self-scope check inside the route keeps it to the caller's own rows.
+  "Client-Portal-Notification-Preferences": "portalcustomer",
   "Customer-App-Booking": "portalcustomer",
   "Customer-App-Vehicles": "portalcustomer",
   "Customer-App-Payments": "portalcustomer",
@@ -1454,6 +1460,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Accounts-Payable": "accounting",
   "Refund-Management": "invoices",
   "Technician-Portal-Time-Clock": "timeclock",
+  "Technician-Portal-Job-Timer": "timeclock",
+  "Supervisor-Job-Timer-Approvals": "timeclock",
   "Technician-App-Clock": "timeclock",
   "Technician-Portal-Attendance": "timeclock",
   "Technician-Portal-Profile": "portaltech",

@@ -121,6 +121,7 @@ import {
   towTrucks,
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { recordOdometerReading } from './odometer'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
@@ -153,6 +154,10 @@ import { STAFF_WRITERS } from './staff-writers'
 export interface WriteContext {
   tx: Tx
   principal: Principal
+  /** The ULID the generic create route is about to write. Present only on
+   *  create, so a writer that records a side-effect row can link it back to the
+   *  row being created (the job card → its check-in odometer reading). */
+  newId?: string
 }
 
 export interface Writer {
@@ -209,6 +214,15 @@ const RAW_WRITERS: Record<string, Writer> = {
       const merged = { ...(existing ?? {}), ...value }
       if ((merged.latMicro == null) !== (merged.lngMicro == null)) {
         throw badRequest('A pin needs both a latitude and a longitude.', 'lngMicro')
+      }
+      /* The contract refuses a geofence split inside one body; a PATCH that
+       * sends only the centre onto a branch with no geofence stored is half a
+       * fence too, and only the merged row can say so. */
+      if (
+        (merged.geofenceLatMicro == null) !== (merged.geofenceLngMicro == null) ||
+        (merged.geofenceLatMicro == null) !== (merged.geofenceRadiusM == null)
+      ) {
+        throw badRequest('A geofence needs a latitude, a longitude and a radius.', 'geofenceRadiusM')
       }
       return value
     },
@@ -283,6 +297,23 @@ const RAW_WRITERS: Record<string, Writer> = {
           .where(and(eq(technicians.id, value.assignedTechId), isNull(technicians.deletedAt)))
           .limit(1)
         if (!tech) throw badRequest('No such technician in this organization.', 'assignedTechId')
+      }
+      const odometerOverride = value.odometerOverride as
+        | { reason: string; supervisorId?: string }
+        | null
+        | undefined
+      delete value.odometerOverride
+      /* Check-in is the first of the three odometer capture points. The reading
+       * is recorded against the vehicle the job card names, and the job card's
+       * own ULID is the link — the generic route hands it to us as `ctx.newId`. */
+      if (!existing && typeof value.odometerKm === 'number' && typeof value.vehicleId === 'string') {
+        await recordOdometerReading(ctx.tx, ctx.principal, {
+          vehicleId: value.vehicleId,
+          jobCardId: ctx.newId ?? null,
+          source: 'checkin',
+          km: value.odometerKm,
+          override: odometerOverride,
+        })
       }
       return value
     },
@@ -1033,8 +1064,33 @@ const RAW_WRITERS: Record<string, Writer> = {
   deliverySignoffs: {
     create: deliverySignoffCreate,
     update: deliverySignoffUpdate,
-    async toColumns(input) {
-      return { ...input }
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      const odometerOverride = value.odometerOverride as
+        | { reason: string; supervisorId?: string }
+        | null
+        | undefined
+      delete value.odometerOverride
+      /* Delivery is the third odometer capture point. The reading is on the
+       * sign-off's `odometerOut`; the vehicle is the job card's. */
+      if (existing && typeof value.odometerOut === 'number') {
+        const jobCardId = String(existing.jobCardId)
+        const [job] = await ctx.tx
+          .select({ vehicleId: jobCards.vehicleId })
+          .from(jobCards)
+          .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
+          .limit(1)
+        if (job?.vehicleId) {
+          await recordOdometerReading(ctx.tx, ctx.principal, {
+            vehicleId: job.vehicleId,
+            jobCardId,
+            source: 'delivery',
+            km: value.odometerOut,
+            override: odometerOverride,
+          })
+        }
+      }
+      return value
     },
   },
 

@@ -617,6 +617,76 @@
       "when": 1795528800001,
       "tag": "0087_user_access_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1795528800002,
+      "tag": "0088_appointment_series",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1795528800002,
+      "tag": "0089_customer_notification_preferences",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1795528800003,
+      "tag": "0090_vehicle_driver_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1795615200000,
+      "tag": "0091_attendance_location_biometric",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1795615200001,
+      "tag": "0092_job_timer",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1795615200002,
+      "tag": "0093_commissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1795615200000,
+      "tag": "0094_fuel_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1795615200003,
+      "tag": "0095_odometer_readings",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1795615200004,
+      "tag": "0096_plan_catalogue",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1795615200005,
+      "tag": "0097_promotions",
+      "breakpoints": true
     }
   ]
 }

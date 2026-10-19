@@ -1,4 +1,39 @@
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── MM-08 · Client Portal > Notification preferences ──
+  // The per-channel, per-event grid and the marketing consent. The grid labels
+  // are full sentences ("Invoices by WhatsApp") rather than the row and column
+  // headers joined, because each switch is a control in its own right and a
+  // screen reader has to be able to name it without seeing the table around it.
+  "Notification Preferences": "تفضيلات الإشعارات",
+  "Choose what the workshop may contact you about, and how.": "اختر ما يمكن للورشة إخبارك به، وكيف.",
+  "Turning a switch off means the workshop will not use that channel for that kind of message.":
+    "إيقاف المفتاح يعني أن الورشة لن تستخدم هذه القناة لهذا النوع من الرسائل.",
+  "Service updates": "تحديثات الخدمة",
+  "Service updates by SMS": "تحديثات الخدمة عبر الرسائل النصية",
+  "Service updates by email": "تحديثات الخدمة عبر البريد الإلكتروني",
+  "Service updates by WhatsApp": "تحديثات الخدمة عبر واتساب",
+  "Estimates by SMS": "التقديرات عبر الرسائل النصية",
+  "Estimates by email": "التقديرات عبر البريد الإلكتروني",
+  "Estimates by WhatsApp": "التقديرات عبر واتساب",
+  "Invoices by SMS": "الفواتير عبر الرسائل النصية",
+  "Invoices by email": "الفواتير عبر البريد الإلكتروني",
+  "Invoices by WhatsApp": "الفواتير عبر واتساب",
+  "Appointments by SMS": "المواعيد عبر الرسائل النصية",
+  "Appointments by email": "المواعيد عبر البريد الإلكتروني",
+  "Appointments by WhatsApp": "المواعيد عبر واتساب",
+  "Messages by SMS": "رسائل الورشة عبر الرسائل النصية",
+  "Messages by email": "رسائل الورشة عبر البريد الإلكتروني",
+  "Messages by WhatsApp": "رسائل الورشة عبر واتساب",
+  "Marketing contact needs your consent, so it stays off until you allow it here. Allowing it is recorded with the date and the notice it was given against, and you can withdraw it at any time.":
+    "يحتاج التواصل التسويقي إلى موافقتك، لذلك يبقى معطلًا حتى تسمح به هنا. يُسجَّل السماح مع التاريخ ونص الإشعار الذي أُعطيت بموافقته، ويمكنك سحبه في أي وقت.",
+  "Allow marketing": "السماح بالتسويق",
+  "Allow marketing by SMS": "السماح بالتسويق عبر الرسائل النصية",
+  "Allow marketing by email": "السماح بالتسويق عبر البريد الإلكتروني",
+  "Allow marketing by WhatsApp": "السماح بالتسويق عبر واتساب",
+  "No decision recorded yet.": "لم يُسجَّل أي قرار بعد.",
+  "Your marketing consent was recorded.": "تم تسجيل موافقتك على التواصل التسويقي.",
+  "Your marketing consent was withdrawn.": "تم سحب موافقتك على التواصل التسويقي.",
+  // ── end MM-08 ──
   // ── Account deletion (App Store 5.1.1(v), 2026-09) ─────────────────────────
   "Delete account": "حذف الحساب",
   "Delete my account": "حذف حسابي",
@@ -8363,4 +8398,66 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Steps (comma-separated)": "الخطوات (مفصولة بفواصل)",
   "What this workflow is for": "الغرض من سير العمل هذا",
   "Workflow saved on this device": "تم حفظ سير العمل على هذا الجهاز",
+  // ── MM-11 · Promotions and discount codes ──
+  // The running offers: what a code is worth, when it runs, and how much of it
+  // is left. "Unlimited" is written out rather than shown as an empty figure —
+  // a cap that cannot be seen is a cap nobody can respect.
+  "Discount Codes": "أكواد الخصم",
+  "Offers with caps": "عروض بحدود استخدام",
+  "Codes": "الأكواد",
+  "Running": "قيد التشغيل",
+  "Capped": "محدود",
+  "Worth": "قيمته",
+  "Pause": "إيقاف مؤقت",
+  "Paused": "متوقف",
+  "No uses left": "لا توجد استخدامات متبقية",
+  "Unlimited": "غير محدود",
+  "used": "مستخدم",
+  "From": "من",
+  "to": "إلى",
+  "Until": "حتى",
+  "Always on": "مفعّل دائمًا",
+  "Code": "الكود",
+  "Label": "الوصف",
+  "Discount codes this organization runs": "أكواد الخصم التي تشغّلها هذه المنشأة",
+  "No discount codes yet": "لا توجد أكواد خصم بعد",
+  "Create one below and it can be typed on any estimate or draft invoice.":
+    "أنشئ كودًا بالأسفل ليُكتب على أي تقدير أو فاتورة مسودة.",
+  "What the caps count": "ما الذي تحسبه الحدود",
+  "A total cap counts every use across the company; a per-customer cap counts one customer’s uses. A cap is spent when a code is applied to an estimate or an invoice, and given back if the code is removed again before the document is approved or issued.":
+    "الحد الإجمالي يحسب كل استخدام في المنشأة، وحد لكل عميل يحسب استخدامات عميل واحد. ويُستهلك الحد عند تطبيق الكود على تقدير أو فاتورة، ويُعاد إذا أُزيل الكود قبل اعتماد المستند أو إصداره.",
+  "Reading the discount codes…": "جارٍ قراءة أكواد الخصم…",
+  "Could not read the discount codes": "تعذر قراءة أكواد الخصم",
+  "Discount code saved": "تم حفظ كود الخصم",
+  "Could not save the discount code": "تعذر حفظ كود الخصم",
+  "Pause discount code": "إيقاف كود الخصم مؤقتًا",
+  "Resume discount code": "استئناف كود الخصم",
+  "Creating or pausing a code needs the settings edit permission.":
+    "إنشاء كود أو إيقافه مؤقتًا يتطلب صلاحية تعديل الإعدادات.",
+  "New discount code": "كود خصم جديد",
+  "Discount code created": "تم إنشاء كود الخصم",
+  "Could not create the discount code": "تعذر إنشاء كود الخصم",
+  "Creating…": "جارٍ الإنشاء…",
+  "Create code": "إنشاء الكود",
+  "Percentage": "نسبة مئوية",
+  "Percentage off": "النسبة المخصومة",
+  "Fixed amount (SAR)": "مبلغ ثابت (ريال)",
+  "Amount off in SAR": "المبلغ المخصوم بالريال",
+  "Maximum off one document (SAR)": "أقصى خصم لمستند واحد (ريال)",
+  "Maximum off one document in SAR": "أقصى خصم لمستند واحد بالريال",
+  "Maximum uses in total": "أقصى عدد استخدامات إجمالًا",
+  "Maximum uses per customer": "أقصى عدد استخدامات لكل عميل",
+  "Minimum subtotal (SAR)": "أدنى إجمالي فرعي (ريال)",
+  "Minimum subtotal in SAR": "أدنى إجمالي فرعي بالريال",
+  "Starts on": "يبدأ في",
+  "Ends on": "ينتهي في",
+  "Any": "الكل",
+  "No ceiling": "بدون حد أقصى",
+  "SPRING10": "SPRING10",
+  "Spring offer": "عرض الربيع",
+  "A code needs four characters, a label and a value above zero.":
+    "الكود يحتاج أربعة أحرف على الأقل ووصفًا وقيمة أكبر من صفر.",
+  "Discount codes need the live API": "أكواد الخصم تتطلب واجهة API المتصلة",
+  "A code’s remaining uses are counted in the database beside the code itself, so they cannot be listed from fixtures without inventing the one number that matters.":
+    "تُحسب الاستخدامات المتبقية للكود في قاعدة البيانات بجوار الكود نفسه، لذا لا يمكن عرضها من بيانات تجريبية دون اختلاق الرقم الوحيد المهم.",
 }

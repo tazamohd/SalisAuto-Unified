@@ -102,6 +102,9 @@ import {
 /* ── BLK-013 pack T: time & attendance ── */
 import { TIME_CLOCK_STATUS_TRANSITIONS } from '../entities/time-clock'
 /* ── end pack T ── */
+/* ── CC-01: per-job timer with pause reasons ── */
+import { JOB_TIMER_STATUS_TRANSITIONS } from '../entities/job-timer'
+/* ── end CC-01 ── */
 import type { RuleFailure } from './money'
 /* ── BLK-013 pack Q: platform administration ── */
 import { ORGANIZATION_STATUS_TRANSITIONS } from '../entities/organization'
@@ -162,6 +165,9 @@ export type LifecycleKey =
   /* ── BLK-013 pack T: time & attendance ── */
   | 'timeClockEntry'
   /* ── end pack T ── */
+  /* ── CC-01: per-job timer with pause reasons ── */
+  | 'jobTimer'
+  /* ── end CC-01 ── */
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   | 'performanceReview'
   /* ── end pack U ── */
@@ -470,6 +476,17 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'Clock in, clock out and breaks are punches; a manager voids an entry with a reason.',
   },
   /* ── end pack T ── */
+  /* ── CC-01: per-job timer with pause reasons ── */
+  jobTimer: {
+    table: JOB_TIMER_STATUS_TRANSITIONS,
+    label: 'A job timer',
+    field: 'status',
+    /* Start, pause, resume and stop are all actions on
+     * `routes/job-timer.ts`; no generic edit moves a timer. */
+    editable: [],
+    editHint: 'Start, pause, resume and stop are the job timer actions.',
+  },
+  /* ── end CC-01 ── */
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   /* Both moves are actions: submit freezes the ratings (reviewer or HR), and
    * acknowledge is the employee's alone. Nothing is set by an edit. Staff

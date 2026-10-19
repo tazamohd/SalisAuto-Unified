@@ -33,9 +33,12 @@ import type { Database } from '../db/client'
 import {
   appointments,
   branches,
+  cannedJobLines,
+  cannedJobs,
   chartOfAccounts,
   customerFeedback,
   customers,
+  invoiceLines,
   invoices,
   jobCards,
   journalEntries,
@@ -556,6 +559,314 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
         },
         rows: all.slice(0, 100),
         rowLimit: 100,
+      }
+    })
+  })
+
+  /* ---------------------------------------- GET /bi/reports/revenue-by-service
+   * Revenue by canned job / service category, taken from the **paid invoice
+   * lines** of the period: the lines of every live invoice (not `draft`, not
+   * `cancelled`) that has money recorded against it, dated by `created_at` —
+   * the same rule `/invoices/summary` and the rest of this file use.
+   *
+   * How a line is attributed to a category, and why it is the only rule
+   * available: nothing in the schema links an invoice line to a canned job.
+   * `canned_job_lines` are copied verbatim into an estimate when a package is
+   * applied (`drizzle` comment on the table) and are never referenced live
+   * afterwards, so a catalog price change cannot move an invoice someone
+   * already priced from it — which also means there is no id to join on. The
+   * recorded trace of a package on an invoice is therefore the line's own
+   * description, and that is what is matched, case- and space-insensitively,
+   * against the catalog's bundle lines.
+   *
+   * A line is counted in a category only when its description matches bundle
+   * lines belonging to **exactly one** category in this organization. A
+   * description that two categories both contain, or that no package contains,
+   * is `Uncategorised` — a real amount, shown in its own row rather than
+   * dropped or guessed into the nearest category. Everything sums to the
+   * invoices' own subtotals; `reconciliation` carries both sides of that
+   * identity so a reader can check it rather than take it.
+   *
+   * Rounding: a line's value is `qty × unit price` in milli-halalas, and a
+   * category's is that group's sum divided by 1000 once, half-up — the same
+   * arithmetic `computeInvoiceTotals` applies to an invoice. Each category is
+   * divided once, so the categories can differ from the invoice-side total by
+   * the rounding of each group; `netRoundingHalalas` and `paidRoundingHalalas`
+   * are exactly that difference, not a gap.
+   *
+   * `paidHalalas` per category is the money received on those lines' invoices,
+   * shared out in proportion to each line's share of its invoice's own net
+   * subtotal — a part-paid invoice splits, and its shares add back to its
+   * `paid_halalas` exactly. A fully discounted invoice cannot have money
+   * against it, so no line is ever left without a share.
+   *
+   * Gated on `execreports:v` with the rest of the BI reads. */
+  app.get('/bi/reports/revenue-by-service', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'execreports', 'v')
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const period = await resolvePeriod(tx, principal, request)
+
+      /* The catalog index: a bundle-line description and the categories that
+       * contain it. `categories` is the count of *distinct* ones, so a
+       * description shared by two packages of one category still attributes,
+       * and one shared across two categories does not. */
+      const catalog = sql`
+        select lower(btrim(${cannedJobLines.description})) as description,
+               count(distinct ${cannedJobs.category})::int as categories,
+               min(${cannedJobs.category}) as category
+          from ${cannedJobLines}
+          join ${cannedJobs}
+            on ${cannedJobs.id} = ${cannedJobLines.cannedJobId}
+           and ${cannedJobs.orgId} = ${cannedJobLines.orgId}
+         where ${cannedJobLines.deletedAt} is null
+           and ${cannedJobs.deletedAt} is null
+           and ${cannedJobs.category} is not null
+           and btrim(${cannedJobs.category}) <> ''
+         group by 1`
+
+      const attributed = sql`
+        select ${invoiceLines.invoiceId} as invoice_id,
+               ${invoices.subtotalHalalas} as subtotal,
+               ${invoices.paidHalalas} as paid,
+               case when catalog.categories = 1 then catalog.category end as category,
+               ${invoiceLines.qty} * ${invoiceLines.unitPriceHalalas} as milli
+          from ${invoiceLines}
+          join ${invoices}
+            on ${invoices.id} = ${invoiceLines.invoiceId}
+           and ${invoices.orgId} = ${invoiceLines.orgId}
+          left join (${catalog}) as catalog
+            on catalog.description = lower(btrim(${invoiceLines.description}))
+         where ${invoiceLines.deletedAt} is null
+           and ${LIVE_INVOICE}
+           and ${invoices.paidHalalas} > 0
+           and ${onDate(invoices.createdAt, period)}`
+
+      const byCategory = await rows<{
+        category: string
+        lines: number
+        invoices: number
+        net: number | string
+        paid: number | string
+      }>(tx, sql`
+        select coalesce(category, 'uncategorised') as category,
+               count(*)::int as lines,
+               count(distinct invoice_id)::int as invoices,
+               round(sum(milli) / 1000) as net,
+               round(coalesce(sum(milli * paid / nullif(subtotal, 0)), 0)) as paid
+          from (${attributed}) as a
+         group by 1
+         order by 4 desc, 1`)
+
+      /* Per invoice, with the same one-division-per-invoice arithmetic the
+       * invoice's own `subtotal_halalas` was computed with. */
+      const totals = await rows<{
+        invoices: number
+        lines: number
+        net: number | string
+        subtotal: number | string
+        paid: number | string
+      }>(tx, sql`
+        select count(*)::int as invoices,
+               sum(lines)::int as lines,
+               coalesce(sum(net), 0) as net,
+               coalesce(sum(subtotal), 0) as subtotal,
+               coalesce(sum(paid), 0) as paid
+          from (
+            select invoice_id, subtotal, paid, count(*)::int as lines,
+                   round(sum(milli) / 1000) as net
+              from (${attributed}) as a
+             group by 1, 2, 3
+          ) as per_invoice`)
+
+      const t = totals[0]
+      const lineNet = num(t?.net)
+      const invoiceSubtotal = num(t?.subtotal)
+      const invoicePaid = num(t?.paid)
+      const categories = byCategory.map((r) => ({
+        category: r.category,
+        lines: num(r.lines),
+        invoices: num(r.invoices),
+        netHalalas: num(r.net),
+        paidHalalas: num(r.paid),
+        shareOfNetBps: lineNet === 0 ? null : Math.round((num(r.net) * 10_000) / lineNet),
+        shareOfPaidBps: invoicePaid === 0 ? null : Math.round((num(r.paid) * 10_000) / invoicePaid),
+      }))
+      const categoryNet = categories.reduce((s, c) => s + c.netHalalas, 0)
+      const categoryPaid = categories.reduce((s, c) => s + c.paidHalalas, 0)
+      const uncategorised = categories.find((c) => c.category === 'uncategorised')
+
+      return {
+        period,
+        basis: {
+          invoices: 'paid',
+          datedBy: 'invoices.created_at',
+          excludedStatuses: ['draft', 'cancelled'],
+          categorySource: 'canned_jobs.category',
+          attribution:
+            'A line is counted in a category when its description matches a canned-job bundle line belonging to exactly one category in this organization. Every other line is Uncategorised.',
+        },
+        byCategory: categories,
+        uncategorised: uncategorised
+          ? { lines: uncategorised.lines, netHalalas: uncategorised.netHalalas, paidHalalas: uncategorised.paidHalalas }
+          : { lines: 0, netHalalas: 0, paidHalalas: 0 },
+        reconciliation: {
+          invoices: num(t?.invoices),
+          lines: num(t?.lines),
+          /* The invoices' own subtotals, and the same lines re-added here. */
+          invoiceSubtotalHalalas: invoiceSubtotal,
+          lineNetHalalas: lineNet,
+          categoryNetHalalas: categoryNet,
+          netRoundingHalalas: categoryNet - lineNet,
+          invoicePaidHalalas: invoicePaid,
+          categoryPaidHalalas: categoryPaid,
+          paidRoundingHalalas: categoryPaid - invoicePaid,
+        },
+      }
+    })
+  })
+
+  /* ------------------------------------ GET /crm/reports/first-visit-conversion
+   * First-Visit Conversion, from the customers' own visit records.
+   *
+   * **The definition this report uses, stated once so the screen and the test
+   * read the same sentence:**
+   *
+   * - A **visit** is a job card. A job card is the record of a workshop visit;
+   *   an invoice is a billing document, and a customer may have one without a
+   *   visit, so nothing here is derived from money.
+   * - A customer's **first visit** is their earliest recorded job card, read as
+   *   a UTC calendar date (`created_at`). The cohort of a period is the
+   *   customers whose first visit falls inside it.
+   * - A customer is **converted** when they have a *further* job card — one
+   *   opened strictly after the first — no more than N days after it, where N
+   *   is `crm.firstVisitReturnDays` (D-018).
+   *
+   * N is the organization's, and there is no default for it, for the same
+   * reason D-017 has none: a window this code chose would be a definition
+   * nobody made. While it is unset the cohort is still reported — it is a
+   * count of recorded first visits, not a judgement — but nobody is counted as
+   * converted and no rate is produced; `converted` and every rate are null and
+   * the decision id travels with them.
+   *
+   * `returnedEver` is the same cohort counted without the window: anyone who
+   * came back at all. The two figures together say whether a rate is limited
+   * by the window or by the customers who never came back.
+   *
+   * The trend is by month of **first** visit, the cohort's own month, not by
+   * month of the return: a conversion is attributed to the month the customer
+   * arrived in, and a later month never revises an earlier one. A month
+   * appears only when a first visit falls in it.
+   *
+   * Gated on `crm:v`, beside `GET /crm/reports/customer-value`, on the same
+   * screen. */
+  app.get('/crm/reports/first-visit-conversion', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'crm', 'v')
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const period = await resolvePeriod(tx, principal, request)
+      const returnDays = (await readOrgDecision(
+        tx,
+        principal.orgId,
+        'crm.firstVisitReturnDays',
+      )) as number | null
+
+      const visits = sql`
+        select ${jobCards.customerId} as customer_id,
+               (${jobCards.createdAt} at time zone 'UTC')::date as visit_on
+          from ${jobCards}
+         where ${jobCards.deletedAt} is null and ${jobCards.customerId} is not null`
+      const firsts = sql`
+        select customer_id, min(visit_on) as first_on
+          from (${visits}) as v
+         group by 1`
+      const returns = sql`
+        select v.customer_id, min(v.visit_on) as returned_on
+          from (${visits}) as v
+          join (${firsts}) as f
+            on f.customer_id = v.customer_id and v.visit_on > f.first_on
+         group by 1`
+
+      const cohort = sql`
+        select f.customer_id, f.first_on, r.returned_on,
+               ${returnDays === null
+                 ? sql`null::boolean as converted`
+                 : sql`(r.returned_on is not null and r.returned_on <= f.first_on + ${returnDays}::int) as converted`}
+          from (${firsts}) as f
+          left join (${returns}) as r on r.customer_id = f.customer_id`
+
+      const inPeriod = onDay(sql`c.first_on`, period)
+      const bps = (part: number, whole: number) => (whole === 0 ? null : Math.round((part * 10_000) / whole))
+
+      const monthly = await rows<{
+        month: string
+        first_visits: number
+        converted: number
+        returned_ever: number
+      }>(tx, sql`
+        select to_char(c.first_on, 'YYYY-MM') as month,
+               count(*)::int as first_visits,
+               count(*) filter (where c.converted is true)::int as converted,
+               count(*) filter (where c.returned_on is not null)::int as returned_ever
+          from (${cohort}) as c
+         where ${inPeriod}
+         group by 1 order by 1`)
+
+      const [totals] = await rows<{ first_visits: number; converted: number; returned_ever: number }>(
+        tx,
+        sql`
+        select count(*)::int as first_visits,
+               count(*) filter (where c.converted is true)::int as converted,
+               count(*) filter (where c.returned_on is not null)::int as returned_ever
+          from (${cohort}) as c
+         where ${inPeriod}`,
+      )
+
+      const firstVisits = num(totals?.first_visits)
+      const converted = returnDays === null ? null : num(totals?.converted)
+      const returnedEver = num(totals?.returned_ever)
+
+      return {
+        period,
+        definition: {
+          visit: 'A visit is a job card — the record of a workshop visit. An invoice is a billing document and is not used here.',
+          firstVisit:
+            'A customer’s first visit is their earliest recorded job card, read as a UTC calendar date. The cohort of a period is the customers whose first visit falls inside it.',
+          converted:
+            'A customer counts as converted when a further job card — one opened strictly after the first — was opened within the return window below.',
+          datedBy: 'job_cards.created_at (UTC calendar date)',
+          byMonth: 'By month of first visit, so a later return never revises an earlier month.',
+        },
+        returnWindow: {
+          days: returnDays,
+          configured: returnDays !== null,
+          decision: 'D-018',
+          settingKey: 'crm.firstVisitReturnDays',
+        },
+        counts: {
+          firstVisits,
+          converted,
+          returnedEver,
+          conversionRateBps: converted === null ? null : bps(converted, firstVisits),
+          returnedEverRateBps: bps(returnedEver, firstVisits),
+        },
+        byMonth: monthly.map((r) => {
+          const visitsInMonth = num(r.first_visits)
+          const convertedInMonth = returnDays === null ? null : num(r.converted)
+          const everInMonth = num(r.returned_ever)
+          return {
+            month: r.month,
+            firstVisits: visitsInMonth,
+            converted: convertedInMonth,
+            returnedEver: everInMonth,
+            conversionRateBps: convertedInMonth === null ? null : bps(convertedInMonth, visitsInMonth),
+            returnedEverRateBps: bps(everInMonth, visitsInMonth),
+          }
+        }),
+        /* The monthly split sums back to the period's counts. */
+        monthlyReconciles: monthly.reduce((s, r) => s + num(r.first_visits), 0) === firstVisits,
       }
     })
   })

@@ -7,6 +7,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Invoice paid in full": "سُددت الفاتورة بالكامل",
   "Part at or below its reorder point": "قطعة عند حد إعادة الطلب أو دونه",
 
+  // ── CC-09 workshop check-in policy (2026-10) ──
+  "A check-in photo is required by this workshop before continuing.":
+    "تشترط هذه الورشة التقاط صورة استلام قبل المتابعة.",
+
   // ── Privacy Policy v1.3: location, map tiles, ZATCA e-invoicing (2026-10) ──
   // Clause text reaches t() by variable through LegalDocument.
   "Finding a garage near you":

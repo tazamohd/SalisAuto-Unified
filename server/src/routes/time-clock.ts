@@ -34,7 +34,9 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
   IF_MATCH_VERSION_HEADER,
+  timeClockAttendancePunch,
   timeClockCorrection,
+  timeClockLocationApproval,
   timeClockPolicyUpdate,
   timeClockPunch,
   timeClockSummaryQuery,
@@ -50,8 +52,10 @@ import {
   workedMinutes,
 } from '@salis/contract/rules'
 import type { z } from 'zod'
+import type { AuthenticationResponseJSON } from '@simplewebauthn/server'
 import { writeAudit } from '../audit/audit'
-import { technicians, timeClockEntries, timeClockPolicies } from '../db/schema'
+import { PasskeyRefused, type WebAuthnService } from '../auth/webauthn'
+import { branches, technicians, timeClockEntries, timeClockPolicies } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -69,6 +73,153 @@ const MAX_SUMMARY_DAYS = 62
 const LIVE = ['open', 'on_break'] as const
 
 type EntryRow = typeof timeClockEntries.$inferSelect
+type AttendancePunch = z.infer<typeof timeClockAttendancePunch>
+
+interface TimeClockDeps extends RouteDeps {
+  webauthn: WebAuthnService
+}
+
+interface AttendanceSettings {
+  requireLocation: boolean
+  requireBiometric: boolean
+  geofenceLatMicro: number | null
+  geofenceLngMicro: number | null
+  geofenceRadiusM: number | null
+  pdplNoticeAr: string | null
+  pdplNoticeEn: string | null
+}
+
+interface AttendanceEvidence {
+  latMicro: number | null
+  lngMicro: number | null
+  accuracyM: number | null
+  locationStatus: 'inside' | 'outside' | null
+  outsideReason: string | null
+  biometricVerified: boolean | null
+  biometricCredentialId: string | null
+  approvalStatus: 'none' | 'pending'
+}
+
+const EMPTY_ATTENDANCE: AttendanceSettings = {
+  requireLocation: false,
+  requireBiometric: false,
+  geofenceLatMicro: null,
+  geofenceLngMicro: null,
+  geofenceRadiusM: null,
+  pdplNoticeAr: null,
+  pdplNoticeEn: null,
+}
+
+/** The branch's attendance settings, or the all-off default when the caller has
+ *  no branch or the branch has no row. Read under RLS, so a tenant only ever
+ *  sees its own garage. */
+async function attendanceSettings(tx: Tx, principal: Principal): Promise<AttendanceSettings> {
+  if (!principal.branchId) return EMPTY_ATTENDANCE
+  const [row] = await tx
+    .select({
+      requireLocation: branches.requireLocation,
+      requireBiometric: branches.requireBiometric,
+      geofenceLatMicro: branches.geofenceLatMicro,
+      geofenceLngMicro: branches.geofenceLngMicro,
+      geofenceRadiusM: branches.geofenceRadiusM,
+      pdplNoticeAr: branches.pdplNoticeAr,
+      pdplNoticeEn: branches.pdplNoticeEn,
+    })
+    .from(branches)
+    .where(
+      and(
+        eq(branches.id, principal.branchId),
+        eq(branches.orgId, principal.orgId),
+        isNull(branches.deletedAt),
+      ),
+    )
+    .limit(1)
+  return row ?? EMPTY_ATTENDANCE
+}
+
+/** Great-circle distance in metres between two integer micro-degree fixes. */
+function haversineM(aLatMicro: number, aLngMicro: number, bLatMicro: number, bLngMicro: number): number {
+  const rad = (micro: number) => (micro / 1_000_000) * (Math.PI / 180)
+  const lat1 = rad(aLatMicro)
+  const lat2 = rad(bLatMicro)
+  const dLat = lat2 - lat1
+  const dLng = rad(bLngMicro) - rad(aLngMicro)
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
+  return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+
+/** Enforces this punch's location and biometric rules and returns the columns
+ *  to write. A refused punch throws before any row is created or moved. */
+async function evaluateAttendance(
+  tx: Tx,
+  principal: Principal,
+  webauthn: WebAuthnService,
+  body: AttendancePunch,
+): Promise<AttendanceEvidence> {
+  const settings = await attendanceSettings(tx, principal)
+  const evidence: AttendanceEvidence = {
+    latMicro: null,
+    lngMicro: null,
+    accuracyM: null,
+    locationStatus: null,
+    outsideReason: null,
+    biometricVerified: null,
+    biometricCredentialId: null,
+    approvalStatus: 'none',
+  }
+
+  if (settings.requireLocation) {
+    if (!body.location) throw ruleViolated('Location permission is required to punch.', 'location')
+    evidence.latMicro = body.location.latMicro
+    evidence.lngMicro = body.location.lngMicro
+    evidence.accuracyM = body.location.accuracyM
+    if (
+      settings.geofenceLatMicro == null ||
+      settings.geofenceLngMicro == null ||
+      settings.geofenceRadiusM == null
+    ) {
+      throw ruleViolated('The attendance geofence is not configured for this garage.', 'location')
+    }
+    const distanceM = haversineM(
+      body.location.latMicro,
+      body.location.lngMicro,
+      settings.geofenceLatMicro,
+      settings.geofenceLngMicro,
+    )
+    if (distanceM <= settings.geofenceRadiusM) {
+      evidence.locationStatus = 'inside'
+    } else {
+      const reason = body.outsideReason?.trim()
+      if (!reason) throw ruleViolated('A reason is required when punching outside the garage.', 'outsideReason')
+      evidence.locationStatus = 'outside'
+      evidence.outsideReason = reason
+      evidence.approvalStatus = 'pending'
+    }
+  } else if (body.location) {
+    /* Record a fix the device offers even when the check is off, but never
+     * enforce the fence. */
+    evidence.latMicro = body.location.latMicro
+    evidence.lngMicro = body.location.lngMicro
+    evidence.accuracyM = body.location.accuracyM
+  }
+
+  if (settings.requireBiometric) {
+    if (!body.biometric) throw ruleViolated('Device verification is required to punch.', 'biometric')
+    try {
+      const verified = await webauthn.verifyPunch(principal, {
+        challengeId: body.biometric.challengeId,
+        response: body.biometric.response as unknown as AuthenticationResponseJSON,
+      })
+      evidence.biometricVerified = verified.verified
+      evidence.biometricCredentialId = verified.credentialId
+    } catch (error) {
+      if (error instanceof PasskeyRefused) throw ruleViolated(error.message, 'biometric')
+      throw error
+    }
+  }
+
+  return evidence
+}
 
 function def() {
   const found = collectionByKey('timeClockEntries')
@@ -170,7 +321,8 @@ async function transitionAudit(
   })
 }
 
-export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): void {
+export function registerTimeClockRoutes(app: FastifyInstance, deps: TimeClockDeps): void {
+  const { webauthn } = deps
   /* ------------------------------------------------------------- current */
   app.get('/time-clock/current', async (request) => {
     const principal = principalOf(request)
@@ -193,6 +345,7 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
             .limit(1)
         : []
       const { id: _id, version: _version, ...values } = policy
+      const settings = await attendanceSettings(tx, principal)
       return {
         serverNow: new Date(nowMs).toISOString(),
         linked: technician !== null,
@@ -202,6 +355,13 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
           ? needsCorrection(entry.clockInAt.getTime(), nowMs, policy.maxShiftMinutes)
           : false,
         policy: values,
+        attendance: {
+          requireLocation: settings.requireLocation,
+          requireBiometric: settings.requireBiometric,
+          geofenceConfigured: settings.geofenceLatMicro !== null,
+          pdplNoticeAr: settings.pdplNoticeAr,
+          pdplNoticeEn: settings.pdplNoticeEn,
+        },
       }
     })
   })
@@ -210,12 +370,13 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
   app.post('/time-clock/clock-in', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'c')
-    const body = parseBody(timeClockPunch, request.body)
+    const body = parseBody(timeClockAttendancePunch, request.body)
 
     const created = await withTenant(deps.db, principal, async (tx) => {
       const technician = await requireTechnician(tx, principal)
       if (await liveEntry(tx, technician.id)) throw conflict('You are already clocked in.')
       const policy = await loadTimeClockPolicy(tx, principal.orgId)
+      const attendance = await evaluateAttendance(tx, principal, webauthn, body)
       let row: EntryRow | undefined
       try {
         ;[row] = await tx
@@ -235,6 +396,14 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
             workDate: sql`(now() at time zone ${policy.timeZone})::date`,
             status: 'open',
             note: body.note ?? null,
+            latMicro: attendance.latMicro,
+            lngMicro: attendance.lngMicro,
+            accuracyM: attendance.accuracyM,
+            locationStatus: attendance.locationStatus,
+            outsideReason: attendance.outsideReason,
+            biometricVerified: attendance.biometricVerified,
+            biometricCredentialId: attendance.biometricCredentialId,
+            approvalStatus: attendance.approvalStatus,
             createdBy: principal.userId,
             updatedBy: principal.userId,
           } as never)
@@ -264,7 +433,7 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
   app.post('/time-clock/clock-out', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'c')
-    const body = parseBody(timeClockPunch, request.body)
+    const body = parseBody(timeClockAttendancePunch, request.body)
 
     return withTenant(deps.db, principal, async (tx) => {
       const technician = await requireTechnician(tx, principal)
@@ -272,6 +441,7 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
       if (!before) throw conflict('You are not clocked in.')
       assertTransition('timeClockEntry', before.status, 'closed', { via: 'action', allowSame: false })
       const policy = await loadTimeClockPolicy(tx, principal.orgId)
+      const attendance = await evaluateAttendance(tx, principal, webauthn, body)
       const nowMs = await dbNowMs(tx)
       /* A break still running is folded in at the clock-out. */
       const running =
@@ -288,6 +458,16 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
           breakMinutes,
           workedMinutes: workedMinutes(before.clockInAt.getTime(), nowMs, breakMinutes, policy.paidBreaks),
           note: body.note ?? before.note,
+          clockOutLatMicro: attendance.latMicro,
+          clockOutLngMicro: attendance.lngMicro,
+          clockOutAccuracyM: attendance.accuracyM,
+          clockOutLocationStatus: attendance.locationStatus,
+          clockOutOutsideReason: attendance.outsideReason,
+          clockOutBiometricVerified: attendance.biometricVerified,
+          clockOutBiometricCredentialId: attendance.biometricCredentialId,
+          /* An outside clock-out re-opens approval; an inside one never clears
+           * an approval already owed for the clock-in. */
+          approvalStatus: attendance.approvalStatus === 'pending' ? 'pending' : before.approvalStatus,
           updatedBy: principal.userId,
         } as never)
         .where(and(eq(timeClockEntries.id, before.id), eq(timeClockEntries.version, before.version)))
@@ -425,6 +605,47 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
         .returning()
       if (!after) throw conflict('This time entry changed since it was loaded.')
       await transitionAudit(tx, principal, request, before, after, input.reason)
+      return present(principal, after)
+    })
+  })
+
+  /* -------------------------------------------------- location approval */
+  app.post('/time-clock/entries/:id/location-approval', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, MODULE, 'e')
+    const input = parseBody(timeClockLocationApproval, request.body)
+    const { id } = request.params as { id: string }
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const found = await findOne(tx, def(), id)
+      const before = found as unknown as EntryRow
+      if (before.userId === principal.userId) {
+        throw forbidden('You cannot approve your own outside punch; another manager must.')
+      }
+      if (before.approvalStatus === 'none') throw conflict('This punch does not need a location approval.')
+      if (before.approvalStatus !== 'pending') throw conflict('This punch has already been decided.')
+      const [after] = await tx
+        .update(timeClockEntries)
+        .set({
+          approvalStatus: input.approved ? 'approved' : 'rejected',
+          approvedAt: sql`now()`,
+          approvedBy: principal.userId,
+          approvalReason: input.reason?.trim() || null,
+          updatedBy: principal.userId,
+        } as never)
+        .where(and(eq(timeClockEntries.id, before.id), eq(timeClockEntries.version, before.version)))
+        .returning()
+      if (!after) throw conflict('This time entry changed since it was loaded.')
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'update',
+        entity: ENTITY,
+        entityId: String(after.id),
+        before,
+        after,
+        reason: input.reason ?? null,
+        ...metaOf(request),
+      })
       return present(principal, after)
     })
   })

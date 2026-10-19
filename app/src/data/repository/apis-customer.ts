@@ -290,6 +290,86 @@ export function createCustomerInboxApi(baseUrl: string): CustomerInboxApi {
 
 export const customerInboxApi: CustomerInboxApi | null = API_URL ? createCustomerInboxApi(API_URL) : null
 
+/* ── MM-08 · notification preferences and marketing consent ──
+ * `GET /customer-app/notification-preferences` — the whole channel × event grid
+ * with each event's default filled in, so the screen renders a complete matrix
+ * without re-implementing the rule that marketing defaults off.
+ * `defaultEnabled` travels with every row for that reason.
+ * The wire shapes are transcribed from
+ * `packages/contract/src/entities/customer-notification-preferences.ts`. */
+export type NotificationChannel = 'email' | 'sms' | 'whatsapp'
+export type NotificationEvent =
+  | 'service'
+  | 'estimate'
+  | 'invoice'
+  | 'appointment'
+  | 'message'
+  | 'marketing'
+
+export interface CustomerNotificationPreferenceView {
+  channel: NotificationChannel
+  event: NotificationEvent
+  enabled: boolean
+  /** What this row is with no preference recorded. Marketing is false. */
+  defaultEnabled: boolean
+  /** Null until the customer has actually changed this switch. */
+  updatedAt: string | null
+}
+
+export interface MarketingConsentView {
+  channel: NotificationChannel
+  granted: boolean
+  decidedAt: string | null
+  policyVersion: string | null
+  source: string | null
+}
+
+export interface CustomerNotificationPreferences {
+  rows: CustomerNotificationPreferenceView[]
+  consent: MarketingConsentView[]
+  policyVersion: string
+  marketingRequiresConsent: boolean
+  /** Channels the customer has expressed nothing on yet. */
+  unconfigured: NotificationChannel[]
+  /** False when the account is not linked to a customer record, so the grid is
+   *  all defaults and a change could not be saved anywhere. */
+  linked: boolean
+}
+
+export interface CustomerNotificationPreferencesApi {
+  read(): Promise<CustomerNotificationPreferences>
+  set(channel: NotificationChannel, event: NotificationEvent, enabled: boolean): Promise<CustomerNotificationPreferenceView & { changed: boolean }>
+  /** Granting or withdrawing marketing consent. This is the only way to turn
+   *  marketing on: the server refuses the preference route for it, because a
+   *  marketing opt-in without a recorded decision is not consent. */
+  consent(input: { channel: NotificationChannel; granted: boolean; locale: 'ar' | 'en' }): Promise<MarketingConsentView>
+}
+
+export function createCustomerNotificationPreferencesApi(baseUrl: string): CustomerNotificationPreferencesApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async read() {
+      return request<CustomerNotificationPreferences>(`${root}/customer-app/notification-preferences`)
+    },
+    async set(channel, event, enabled) {
+      return request<CustomerNotificationPreferenceView & { changed: boolean }>(
+        `${root}/customer-app/notification-preferences/${encodeURIComponent(channel)}/${encodeURIComponent(event)}`,
+        { method: 'PUT', body: JSON.stringify({ enabled }) },
+      )
+    },
+    async consent(input) {
+      return request<MarketingConsentView>(`${root}/customer-app/notification-preferences/marketing-consent`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+  }
+}
+
+export const customerNotificationPreferencesApi: CustomerNotificationPreferencesApi | null = API_URL
+  ? createCustomerNotificationPreferencesApi(API_URL)
+  : null
+
 /** `GET /customer-app/marketplace` — real catalogue rows: the workshop's
  *  services (no price column exists for them) and the parts and packages staff
  *  flagged customer-visible. `checkout` is false: nothing takes an order or a

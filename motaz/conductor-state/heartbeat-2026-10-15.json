@@ -1,0 +1,13 @@
+{
+  "head": "1b88c3aac",
+  "taskCompletion": "none-inferred",
+  "codexFiveHourUsedPercent": 2,
+  "monitorStatus": "blocked-missing-script",
+  "releaseVerification": "not-performed",
+  "recordQuotaStatus": "unavailable; dashboard receipt refreshed",
+  "workerLaunch": "disabled-pending-preflight",
+  "codexWeeklyUsedPercent": 0,
+  "heartbeatAt": "2026-10-15T13:31:14.644Z",
+  "otherProviderQuotas": "not-refreshed",
+  "quotaEvidence": "Live get_usage_limits response this heartbeat"
+}
