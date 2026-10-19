@@ -86,6 +86,14 @@ export function Login() {
         toast.show({ title: t('Sign in failed'), description: result.message, error: true })
         return
       }
+      if (result.mustChangePassword) {
+        /* An administrator reset this password, so the server refuses every
+         * other route to this session (OC-05/T13). Landing them on a dashboard
+         * would show a screen full of failed requests; this is the one page
+         * that works. */
+        navigate('/force-password-change', { replace: true })
+        return
+      }
       /* Where they land follows from the role the server returned, never from
        * anything typed into this form. */
       navigate(destinationFor(result.role), { replace: true })

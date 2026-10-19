@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-436 capabilities · 436 rendering · 0 placeholder · 307 data-backed.
+437 capabilities · 437 rendering · 0 placeholder · 308 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -70,6 +70,7 @@
 | FleetContract | `/fleet-contract` | app | vehicles | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
 | FleetManagement | `/fleet-management` | app | vehicles | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
 | FlowSpec | `/flow-spec` | reference | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | REFERENCE_ONLY |
+| ForcePasswordChange | `/force-password-change` | app | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | ForgotPassword | `/forgot-password` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | GlobalSearch | `/global-search` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | DATA_BACKED |
 | HRPayroll | `/hrpayroll` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |

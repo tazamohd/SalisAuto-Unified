@@ -1,28 +1,28 @@
 {
   "generatedAt": "2026-10-19",
   "totals": {
-    "capabilities": 436,
-    "product": 377,
+    "capabilities": 437,
+    "product": 378,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 436,
+    "rendered": 437,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 307,
-    "e2eCovered": 436,
+    "dataBacked": 308,
+    "e2eCovered": 437,
     "contentAsserted": 436,
-    "renderedWithoutAssertion": 0,
+    "renderedWithoutAssertion": 1,
     "hasLoadingState": 311,
     "hasErrorState": 305,
     "hasEmptyState": 312,
     "hasSuccessState": 80,
-    "axeSwept": 436,
+    "axeSwept": 437,
     "successStateOwed": 0,
-    "tabletVerified": 436,
-    "arabicVerified": 436,
+    "tabletVerified": 437,
+    "arabicVerified": 437,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -42,7 +42,7 @@
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 72,
-      "DATA_BACKED": 215,
+      "DATA_BACKED": 216,
       "TESTED": 65,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 25,
@@ -72,12 +72,12 @@
       "dataBacked": 2
     },
     "app": {
-      "total": 313,
-      "rendered": 313,
+      "total": 314,
+      "rendered": 314,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 313,
-      "dataBacked": 282
+      "e2e": 314,
+      "dataBacked": 283
     },
     "call-center": {
       "total": 2,
@@ -146,12 +146,12 @@
       "dataBacked": 2
     },
     "admin": {
-      "total": 25,
-      "rendered": 25,
+      "total": 26,
+      "rendered": 26,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 25,
-      "dataBacked": 20
+      "e2e": 26,
+      "dataBacked": 21
     },
     "ai": {
       "total": 11,
@@ -252,12 +252,12 @@
   },
   "byModule": {
     "ungated": {
-      "total": 98,
-      "rendered": 98,
+      "total": 99,
+      "rendered": 99,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 98,
-      "dataBacked": 3
+      "e2e": 99,
+      "dataBacked": 4
     },
     "settings": {
       "total": 13,

@@ -108,6 +108,13 @@ const PUBLIC_SCREENS: Record<string, ComponentType> = {
   AccountLocked: lazyNamed(() => import('@/screens/auth/StatusScreens'), 'AccountLocked'),
   LogoutConfirmation,
   ForgotPassword: lazyNamed(() => import('@/screens/auth/PasswordScreens'), 'ForgotPassword'),
+  /* Listed here, with the unauthenticated chain, rather than among the gated
+   * screens: a session being forced to change its password may open no other
+   * screen, so a role check on this one could only ever send it somewhere it
+   * is also refused. The screen itself needs the session — `changePassword`
+   * sends the access token — and a signed-out visitor is told so rather than
+   * shown a form that cannot work. */
+  ForcePasswordChange: lazyNamed(() => import('@/screens/auth/PasswordScreens'), 'ForcePasswordChange'),
   ResetPassword: lazyNamed(() => import('@/screens/auth/PasswordScreens'), 'ResetPassword'),
   OTPVerification: lazyNamed(() => import('@/screens/auth/VerificationScreens'), 'OTPVerification'),
   TwoFactorVerification: lazyNamed(() => import('@/screens/auth/VerificationScreens'), 'TwoFactorVerification'),

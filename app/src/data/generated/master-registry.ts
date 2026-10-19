@@ -1235,6 +1235,27 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-ForcePasswordChange",
+    "name": "ForcePasswordChange",
+    "title": "ForcePasswordChange",
+    "route": "/force-password-change",
+    "surface": "app",
+    "shell": "none",
+    "module": "ungated",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [
+      "NO_CONTENT_ASSERTION"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-ForgotPassword",
     "name": "ForgotPassword",
     "title": "ForgotPassword",

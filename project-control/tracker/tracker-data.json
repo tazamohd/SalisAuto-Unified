@@ -892,6 +892,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "ForcePasswordChange",
+          "route": "/force-password-change",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "GlobalSearch",
           "route": "/global-search",
           "status": "built",
@@ -4039,8 +4048,8 @@
     }
   ],
   "totals": {
-    "total": 436,
-    "built": 436,
+    "total": 437,
+    "built": 437,
     "designedMobile": 114
   }
 }

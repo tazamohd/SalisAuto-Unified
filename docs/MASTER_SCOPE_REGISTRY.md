@@ -8,28 +8,28 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 436 |
-| product | 377 |
+| capabilities | 437 |
+| product | 378 |
 | reference only | 28 |
 | external dependency | 31 |
-| rendered | 436 |
+| rendered | 437 |
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
 | no backend | 0 |
-| data backed | 307 |
-| e2e covered | 436 |
+| data backed | 308 |
+| e2e covered | 437 |
 | content asserted | 436 |
-| rendered without assertion | 0 |
+| rendered without assertion | 1 |
 | has loading state | 311 |
 | has error state | 305 |
 | has empty state | 312 |
 | has success state | 80 |
-| axe swept | 436 |
+| axe swept | 437 |
 | success state owed | 0 |
-| tablet verified | 436 |
-| arabic verified | 436 |
+| tablet verified | 437 |
+| arabic verified | 437 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
@@ -49,7 +49,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 30 | 30 | 0 | 0 | 30 |
-| app | 313 | 313 | 0 | 0 | 313 |
+| app | 314 | 314 | 0 | 0 | 314 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 9 | 9 | 0 | 0 | 9 |
@@ -63,7 +63,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Domain | Agent | Group | Progress | Rendering | Total |
 |---|---|---|---|---|---|
 | Auth & onboarding | 06 | G3 | `████████████████████` 100% | 30 | 30 |
-| Administration | 25 | G9 | `████████████████████` 100% | 25 | 25 |
+| Administration | 25 | G9 | `████████████████████` 100% | 26 | 26 |
 | AI & automation | 15 | G9 | `████████████████████` 100% | 11 | 11 |
 | Workshop & Mini ERP | 08 | G5 | `████████████████████` 100% | 22 | 22 |
 | Accounting & reporting | 12 | G7 | `████████████████████` 100% | 23 | 23 |
@@ -115,5 +115,5 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | superadmin | 5 | 5 |
 | technicians | 6 | 6 |
 | timeclock | 3 | 3 |
-| ungated | 98 | 98 |
+| ungated | 99 | 99 |
 | vehicles | 17 | 17 |
