@@ -561,10 +561,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    *  never reach this hook at all — `isPublicAuthPath` returns before it, so
    *  signing out always works. Everything else is refused: a temporary
    *  password somebody else chose buys the chance to replace it and nothing
-   *  more. */
+   *  more.
+   *
+   *  Keyed on method **and** path, not path alone: `/auth/me` is a GET that
+   *  reads and a PATCH that renames the account, and a credential two people
+   *  hold has no business editing a profile. */
   const PASSWORD_CHANGE_ALLOWED = new Set([
-    `${API_PREFIX}/auth/change-password`,
-    `${API_PREFIX}/auth/me`,
+    `POST ${API_PREFIX}/auth/change-password`,
+    `GET ${API_PREFIX}/auth/me`,
   ])
 
   app.addHook('onRequest', async (request) => {
@@ -597,7 +601,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
      * `GET` is not exempt: the credential is shared, and a shared credential
      * reading the customer list is the disclosure, not the write that might
      * follow it. */
-    if (request.principal.mustChangePassword && !PASSWORD_CHANGE_ALLOWED.has(path)) {
+    if (
+      request.principal.mustChangePassword &&
+      !PASSWORD_CHANGE_ALLOWED.has(`${request.method} ${path}`)
+    ) {
       throw new ApiError(
         'password_change_required',
         'Your password was reset by an administrator. Choose a new password before continuing.',

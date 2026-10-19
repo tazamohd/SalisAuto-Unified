@@ -59,7 +59,7 @@ interface Call {
   deviceId?: string
 }
 
-function request(method: 'GET' | 'POST', url: string, body: unknown, call: Call = {}) {
+function request(method: 'GET' | 'POST' | 'PATCH', url: string, body: unknown, call: Call = {}) {
   return app.inject({
     method,
     url: `/api/v1${url}`,
@@ -75,6 +75,7 @@ function request(method: 'GET' | 'POST', url: string, body: unknown, call: Call 
 
 const post = (url: string, body: unknown, call: Call = {}) => request('POST', url, body ?? {}, call)
 const get = (url: string, call: Call = {}) => request('GET', url, undefined, call)
+const patch = (url: string, body: unknown, call: Call = {}) => request('PATCH', url, body ?? {}, call)
 
 function login(email: string, password: string, call: Call = {}) {
   return post('/auth/login', { email, password }, call)
@@ -254,6 +255,21 @@ describe('T13 — an administrative reset forces a password change', () => {
       { token },
     )
     expect(out.statusCode, out.body).toBe(200)
+  })
+
+  it('refuses to let such a session rename the account', async () => {
+    const reset = await post(`/admin/staff/${staffId}/reset-password`, {}, { token: await ownerToken() })
+    const temporary = reset.json().temporaryPassword as string
+    const signIn = await login(staffEmail, temporary, { deviceId: 'advisor-device-id-000001' })
+    const token = signIn.json().accessToken as string
+
+    /* `/auth/me` is a GET that reads and a PATCH that renames, so the gate is
+     * keyed on the method too: a credential two people hold may read who it is
+     * and change nothing else. */
+    expect((await get('/auth/me', { token })).statusCode).toBe(200)
+    const renamed = await patch('/auth/me', { name: 'Someone Else Entirely' }, { token })
+    expect(renamed.statusCode).toBe(403)
+    expect(renamed.json().error.code).toBe('password_change_required')
   })
 
   it('clears the flag for good once the password is changed', async () => {
