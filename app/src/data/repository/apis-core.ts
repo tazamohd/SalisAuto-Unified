@@ -1,6 +1,6 @@
 import type { EntityMeta } from './types'
 import type { ObdReadingRow } from './rows'
-import { request } from './http'
+import { apiUrl, request } from './http'
 
 /* One slice of `../repository.ts`, the module every importer uses. Bespoke
  * live-only APIs: approvals, history, audit log, finance and CRM totals,
@@ -162,7 +162,7 @@ export function createAuditLogApi(baseUrl: string): AuditLogApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
     async list(query = {}) {
-      const url = new URL(`${root}/audit-log`)
+      const url = apiUrl(`${root}/audit-log`)
       if (query.category) url.searchParams.set('category', query.category)
       if (query.q) url.searchParams.set('q', query.q)
       if (query.limit) url.searchParams.set('limit', String(query.limit))
@@ -305,7 +305,7 @@ export function reportUrl(
   path: string,
   query: Record<string, string | undefined> = {},
 ): string {
-  const url = new URL(`${base.replace(/\/$/, '')}/${path}`)
+  const url = apiUrl(`${base.replace(/\/$/, '')}/${path}`)
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== '') url.searchParams.set(key, value)
   }

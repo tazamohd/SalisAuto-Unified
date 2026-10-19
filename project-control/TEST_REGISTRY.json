@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17",
+  "generatedAt": "2026-10-19",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 532,
-    "cases": 5706,
+    "suites": 533,
+    "cases": 5709,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 315,
-      "UNIT_OR_API": 4182,
+      "UNIT_OR_API": 4185,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -2828,6 +2828,30 @@
       ],
       "caseCount": 3,
       "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-SRC-DATA-REPOSITORY-HTTP-TEST-TS",
+      "file": "app/src/data/repository/http.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "buildUrl",
+        "apiUrl"
+      ],
+      "cases": [
+        "resolves an origin-relative base against the page origin",
+        "leaves an absolute base untouched",
+        "accepts relative and absolute hrefs"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/x",
+          "norm": "x"
+        }
+      ],
       "touchesRoles": []
     },
     {
