@@ -237,6 +237,36 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
+  /* V5-05: who stands in which relation to a vehicle — owner, operator,
+   * driver, company, payer and the rest (`drizzle/0104`). Gated on
+   * `vehicles`, like `drivers`: a role that may see the car may see who owns,
+   * drives and pays for it. No lifecycle: `isActive` and the date window say
+   * whether a role holds, and any row may be switched either way. */
+  define({
+    key: 'vehicleParties',
+    path: 'vehicle-parties',
+    table: s.vehicleParties,
+    module: 'vehicles',
+    entity: 'vehicle_party',
+    search: ['partyName'],
+    sortable: ['role', 'partyName', 'startsOn', 'endsOn', 'createdAt'],
+    filterable: ['vehicleId', 'role', 'partyKind', 'partyId', 'isActive'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      vehicleId: row.vehicleId,
+      role: row.role,
+      partyKind: row.partyKind,
+      partyId: row.partyId,
+      partyName: row.partyName,
+      startsOn: isoDateOf(row.startsOn),
+      endsOn: isoDateOf(row.endsOn),
+      isActive: row.isActive,
+      notes: row.notes ?? null,
+    }),
+  }),
+
   define({
     key: 'fleets',
     path: 'fleets',

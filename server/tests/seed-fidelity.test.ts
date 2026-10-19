@@ -24,6 +24,12 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  is written by the workshop, one driver at a time, so the collection
    *  serves an empty set until one is added through `POST /drivers`. */
   drivers: [],
+  /** No design fixture — vehicle party roles are new (V5-05). 0104 copies
+   *  existing owner/driver/fleet links in, but the migration runs before the
+   *  seed loads any vehicle, so the seeded database has nothing to copy and
+   *  the collection is empty until a role is recorded through
+   *  `POST /vehicle-parties`. */
+  vehicleParties: [],
   invoices: T.INVOICES,
   invoiceLines: T.INVOICE_LINES,
   invoicePayments: T.INVOICE_PAYMENTS,
@@ -428,6 +434,10 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * entry gives: an agent logging a call is the only thing that fills it.
        * `_id` and `_version` are exercised in tests/call-logs.test.ts. */
       if (def.key === 'callLogs') continue
+      /* ── V5-05 ── vehicleParties starts empty for the reason its FIXTURES
+       * entry gives. `_id` and `_version` are exercised against rows written
+       * through the API in tests/vehicle-parties.test.ts. */
+      if (def.key === 'vehicleParties') continue
       /* ── BLK-013 pack S: accounts payable & refunds ──
        * supplierBills starts genuinely empty, and every row is born from the
        * bespoke create route, never the seed. Exercised end to end in
