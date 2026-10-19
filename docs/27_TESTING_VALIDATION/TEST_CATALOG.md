@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-19
 
-533 spec files containing 5709 test cases.
+534 spec files containing 5729 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 421 | 4185 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 422 | 4205 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 22 | 317 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 218 | 2987 |
-| app | 264 | 2321 |
+| server | 219 | 3005 |
+| app | 264 | 2323 |
 | browser | 51 | 401 |
 
 ## Suites
@@ -196,7 +196,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/reference-arabic.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/referral-program.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/component/refund-management.test.tsx` | UNIT_OR_API | 5 | accountant |
-| `app/tests/component/registers-ah1.test.tsx` | UNIT_OR_API | 13 | owner |
+| `app/tests/component/registers-ah1.test.tsx` | UNIT_OR_API | 15 | owner |
 | `app/tests/component/retained-earnings.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/component/RouteLoader.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/routing-optimizer.test.tsx` | UNIT_OR_API | 4 | advisor |
@@ -565,6 +565,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/vin-decode.test.ts` | UNIT_OR_API | 15 | — |
 | `server/tests/vin-decoder.test.ts` | UNIT_OR_API | 11 | advisor, technician, parts, owner, manager, customer, callcenter |
 | `server/tests/warehouse-zones.test.ts` | UNIT_OR_API | 16 | parts, technician, customer |
+| `server/tests/workflow-runs.test.ts` | UNIT_OR_API | 18 | owner, procurement, accountant, manager |
 | `server/tests/workshop-ops-rules.test.ts` | CONTRACT | 9 | — |
 | `server/tests/workshop-ops.test.ts` | UNIT_OR_API | 33 | owner, technician, manager, qc, accountant, frontdesk, hr, advisor, customer |
 | `server/tests/workshop-qc.test.ts` | UNIT_OR_API | 7 | qc, manager, technician, hr |

@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-17
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-19
 
-Every column of every table, 3378 in total.
+Every column of every table, 3418 in total.
 
 ## `organizations`
 
@@ -5343,8 +5343,72 @@ Workflow Builder — visual workflow designer definitions. One row per workflow 
 | `description` | text | nullable | — | — | — |
 | `steps` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
 | `status` | varchar(32) | NOT NULL | — | 'draft' | — |
+| `applies_to` | varchar(32) | nullable | — | — | — |
 | `run_count` | integer | NOT NULL | — | 0 | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `workflow_builder_org_idx` | no | orgId, branchId |
+
+## `workflow_runs`
+
+One subject walking one definition's steps in order (V5-09, `drizzle/0090`). `stepsSnapshot` is the chain as it stood when the run started. Editing or archiving the definition afterwards must not rewrite what a half-decided run is walking, nor what a settled one says happened — without the snapshot, inserting a step mid-run would silently un-approve a requisition that had already cleared the chain. `amountHalalas` is likewise the subject's amount as it stood at the start: it is what each step's approval ceiling is checked against, so the figure that authority was judged on has to be the figure the record keeps. `currentStep` indexes `stepsSnapshot` while the run is `running`, and equals `stepCount` once every step has been decided.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `workflow_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `subject_kind` | varchar(32) | NOT NULL | — | — | — |
+| `subject_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `subject_reference` | varchar(64) | NOT NULL | — | — | — |
+| `steps_snapshot` | jsonb | NOT NULL | — | — | — |
+| `step_count` | integer | NOT NULL | — | — | — |
+| `current_step` | integer | NOT NULL | — | 0 | — |
+| `status` | varchar(16) | NOT NULL | — | 'running' | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `started_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `started_at` | timestamptz | NOT NULL | — | now() | — |
+| `settled_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `workflow_runs_org_idx` | no | orgId, branchId, status |
+| `workflow_runs_subject_idx` | no | orgId, subjectKind, subjectId |
+
+## `workflow_run_steps`
+
+One row per step of a run, all written when the run starts, so the whole chain — decided and not yet decided — is visible from the first moment. A decision fills in `decision`, `decidedBy` and `decidedAt`; it never inserts or removes a row, so the record of what the chain was cannot drift from the record of what was decided. `skipped` is what the steps after a rejection become: decided by the run ending rather than by a person, so they carry a time and no decider.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `run_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `step_index` | integer | NOT NULL | — | — | — |
+| `step_key` | varchar(40) | NOT NULL | — | — | — |
+| `step_title` | varchar(200) | NOT NULL | — | — | — |
+| `approver_role` | varchar(32) | NOT NULL | — | — | — |
+| `decision` | varchar(16) | NOT NULL | — | 'pending' | — |
+| `decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
+| `reason` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `workflow_run_steps_run_index_idx` | yes | runId, stepIndex |
+| `workflow_run_steps_org_idx` | no | orgId, branchId |

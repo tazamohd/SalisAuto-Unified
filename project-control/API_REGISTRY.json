@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17",
+  "generatedAt": "2026-10-19",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1026,
-    "generated": 577,
-    "explicit": 449,
+    "endpoints": 1030,
+    "generated": 580,
+    "explicit": 450,
     "unauthenticated": 23,
-    "withPermissionGuard": 945,
+    "withPermissionGuard": 949,
     "withOtherNamedGuard": 15,
     "idempotent": 15,
-    "withTests": 985
+    "withTests": 990
   },
   "collections": [
     {
@@ -2888,16 +2888,17 @@
         "status"
       ],
       "filterable": [
-        "status"
+        "status",
+        "appliesTo"
       ],
       "codeColumn": null,
       "defaultSort": {
         "column": "createdAt",
         "dir": "desc"
       },
-      "writable": false,
+      "writable": true,
       "bespoke": false,
-      "deletable": true
+      "deletable": false
     },
     {
       "key": "callLogs",
@@ -6696,7 +6697,8 @@
       "capability": "CAP-GOVERNANCE",
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
-        "TS-SERVER-TESTS-USER-ACCESS-TEST-TS"
+        "TS-SERVER-TESTS-USER-ACCESS-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
     {
@@ -31407,7 +31409,8 @@
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
     {
@@ -31454,7 +31457,8 @@
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
-        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
+        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
     {
@@ -31526,7 +31530,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
     {
@@ -31618,7 +31623,8 @@
       "validates": false,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
     {
@@ -31651,7 +31657,38 @@
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PROCUREMENT-REQUISITIONS-ID-WORKFLOW",
+      "method": "GET",
+      "path": "/api/v1/procurement/requisitions/:id/workflow",
+      "source": "server/src/routes/procurement.ts",
+      "kind": "EXPLICIT",
+      "domain": "procurement",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "procurement",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "procurement",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PROCUREMENT",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
     {
@@ -31698,7 +31735,8 @@
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
-        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
+        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
     {
@@ -40520,7 +40558,8 @@
         "status"
       ],
       "filterable": [
-        "status"
+        "status",
+        "appliesTo"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40531,7 +40570,47 @@
       "capability": "CAP-AI",
       "tests": [
         "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
-        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS"
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWBUILDER-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/workflow-builder",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "aiadmin",
+      "purpose": "Create one row — workflow_builder.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "aiadmin",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_builder",
+      "table": "workflowBuilder",
+      "search": [
+        "title"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status",
+        "appliesTo"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-APP-TESTS-WORKFLOW-BUILDER-PERSISTENCE-TEST-TSX",
+        "TS-SERVER-TESTS-REGISTERS-AH1-TEST-TS",
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
       ]
     },
     {
@@ -40557,7 +40636,8 @@
         "status"
       ],
       "filterable": [
-        "status"
+        "status",
+        "appliesTo"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40566,7 +40646,46 @@
       "idempotent": false,
       "audited": false,
       "capability": "CAP-AI",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-WORKFLOWBUILDER-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/workflow-builder/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "aiadmin",
+      "purpose": "Update one row (optimistic concurrency on version) — workflow_builder.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "aiadmin",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_builder",
+      "table": "workflowBuilder",
+      "search": [
+        "title"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status",
+        "appliesTo"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-WORKFLOW-BUILDER-ID-HISTORY",
@@ -40597,6 +40716,41 @@
       "tests": []
     },
     {
+      "id": "API-WORKFLOWBUILDER-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/workflow-builder/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "aiadmin",
+      "purpose": "Apply one patch to many rows — workflow_builder.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "aiadmin",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "workflow_builder",
+      "table": "workflowBuilder",
+      "search": [
+        "title"
+      ],
+      "sortable": [
+        "createdAt",
+        "status"
+      ],
+      "filterable": [
+        "status",
+        "appliesTo"
+      ],
+      "defaultSort": {
+        "column": "createdAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
       "id": "API-WORKFLOWBUILDER-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/workflow-builder/export",
@@ -40619,7 +40773,8 @@
         "status"
       ],
       "filterable": [
-        "status"
+        "status",
+        "appliesTo"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -40628,7 +40783,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-AI",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS"
+      ]
     },
     {
       "id": "API-WORKSHOPTOOLCHECKOUTS-GET-LIST",

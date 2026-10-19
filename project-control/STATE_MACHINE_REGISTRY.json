@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17",
+  "generatedAt": "2026-10-19",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 75,
-    "withDeclaredTransitions": 47,
-    "stateSetOnly": 28
+    "machines": 77,
+    "withDeclaredTransitions": 48,
+    "stateSetOnly": 29
   },
   "machines": [
     {
@@ -2181,6 +2181,45 @@
       "evidence": "packages/contract/src/entities/warranty.ts"
     },
     {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WORKFLOW-WORKFLOW_TRANSITIONS",
+      "entity": "workflow",
+      "name": "WORKFLOW_TRANSITIONS",
+      "statement": "The definition state machine. Archiving is one-way: a chain that has run is history, and reviving it would make \"which definition decided this run\" depend on when the question is asked.",
+      "states": [
+        "draft",
+        "active",
+        "archived"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "active"
+        },
+        {
+          "from": "draft",
+          "to": "archived"
+        },
+        {
+          "from": "active",
+          "to": "draft"
+        },
+        {
+          "from": "active",
+          "to": "archived"
+        },
+        {
+          "from": "archived",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "archived"
+      ],
+      "evidence": "packages/contract/src/entities/workflow.ts"
+    },
+    {
       "id": "SM-AI-pendingActionStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "ai",
@@ -2516,6 +2555,23 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/vin.ts"
+    },
+    {
+      "id": "SM-WORKFLOW-workflowRunStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workflow",
+      "name": "workflowRunStatus",
+      "statement": "A run's own state. `running` is the only state in which a step can be decided; the other two are settled and keep the run as a record. There is deliberately no `cancelled`. A run ends when its subject is decided, and the only wired subject cannot leave the state its run was started for: `REQUISITION_STATUS_TRANSITIONS` sends `submitted` to `approved` or `rejected` and nowhere else, so there is no return-to-draft to cancel a run for and no re-submission to start a second one. A status nothing can reach would read like a case that had been handled. Wiring a subject whose lifecycle *can* retract a submission means adding it then, together with the code that sets it.",
+      "states": [
+        "running",
+        "approved",
+        "rejected"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workflow.ts"
     },
     {
       "id": "SM-WORKSHOP-OPS-serviceBayStatus",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-16",
+  "generatedAt": "2026-10-19",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -219,6 +219,8 @@
       "waste_disposals",
       "webauthn_credentials",
       "workflow_builder",
+      "workflow_run_steps",
+      "workflow_runs",
       "workshop_photos",
       "workshop_tool_checkouts",
       "workshop_tools",
@@ -436,6 +438,8 @@
       "waste_disposals",
       "webauthn_credentials",
       "workflow_builder",
+      "workflow_run_steps",
+      "workflow_runs",
       "workshop_photos",
       "workshop_tool_checkouts",
       "workshop_tools",
@@ -5752,6 +5756,78 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0089_feature_flags.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "workflow_runs",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0090_workflow_runs.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "workflow_runs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0090_workflow_runs.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "workflow_runs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0090_workflow_runs.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "workflow_runs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0090_workflow_runs.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "workflow_run_steps",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0090_workflow_runs.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "workflow_run_steps",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0090_workflow_runs.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "workflow_run_steps",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0090_workflow_runs.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "workflow_run_steps",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0090_workflow_runs.sql"
       }
     ],
     "triggers": [
@@ -6991,6 +7067,18 @@
         "table": "feature_flags",
         "function": "bump_version",
         "file": "server/drizzle/0089_feature_flags.sql"
+      },
+      {
+        "name": "workflow_runs_bump_version",
+        "table": "workflow_runs",
+        "function": "bump_version",
+        "file": "server/drizzle/0090_workflow_runs.sql"
+      },
+      {
+        "name": "workflow_run_steps_bump_version",
+        "table": "workflow_run_steps",
+        "function": "bump_version",
+        "file": "server/drizzle/0090_workflow_runs.sql"
       }
     ],
     "contextFunctions": [
@@ -7000,9 +7088,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 180,
-      "rlsEnabled": 215,
-      "forced": 215,
+      "tenantScopedTables": 182,
+      "rlsEnabled": 217,
+      "forced": 217,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -7096,7 +7184,8 @@
       "server/drizzle/0086_rls_initplan_new_tables.sql",
       "server/drizzle/0087_user_access_policy.sql",
       "server/drizzle/0088_saas_plans.sql",
-      "server/drizzle/0089_feature_flags.sql"
+      "server/drizzle/0089_feature_flags.sql",
+      "server/drizzle/0090_workflow_runs.sql"
     ]
   },
   "authenticationSurface": [

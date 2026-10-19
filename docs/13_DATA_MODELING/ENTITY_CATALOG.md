@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-10-19
 
-190 tables. 180 are tenant-scoped (carry `org_id`) and 183 have row-level security enabled and forced.
+192 tables. 182 are tenant-scoped (carry `org_id`) and 185 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -213,7 +213,9 @@
 | ENT-EMERGING-TECHNOLOGIES | `emerging_technologies` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-NEXT-GEN-TECHNOLOGIES | `next_gen_technologies` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-QUALITY-CONTROL | `quality_control` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-WORKFLOW-BUILDER | `workflow_builder` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-WORKFLOW-BUILDER | `workflow_builder` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-WORKFLOW-RUNS | `workflow_runs` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-WORKFLOW-RUN-STEPS | `workflow_run_steps` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 

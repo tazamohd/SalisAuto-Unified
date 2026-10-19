@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 533,
-    "cases": 5709,
+    "suites": 534,
+    "cases": 5729,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 315,
-      "UNIT_OR_API": 4185,
+      "UNIT_OR_API": 4205,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -5424,15 +5424,17 @@
         "lists the served rows",
         "empty register: the honest empty state, never the retired gap copy",
         "lists inspections with their outcome",
-        "translates persisted status and result values",
+        "shows a pending inspection as pending, not failed",
+        "reports a genuinely failed inspection as Failed",
         "paginates inspections beyond the first page",
         "empty register: the honest empty state, never the retired gap copy",
         "lists the defined workflows with their status and run count",
         "arabic: the empty states render translated, with no English left",
         "arabic: served rows keep their translated chrome in Arabic mode",
-        "arabic: quality check statuses and results are translated"
+        "arabic: a pending check shows its translated status, not a failure",
+        "arabic: a failed check translates its result to فشل"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -28673,6 +28675,107 @@
         "parts",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKFLOW-RUNS-TEST-TS",
+      "file": "server/tests/workflow-runs.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "with no active chain, approval is exactly what it was",
+        "activating a definition",
+        "a submission starts a run",
+        "walking the chain",
+        "a chain never relaxes the checks a single step made",
+        "rejecting",
+        "the run walks the chain it started on",
+        "the approval queue",
+        "tenant isolation"
+      ],
+      "cases": [
+        "approves a requisition in one step and reports no workflow",
+        "still refuses an amount above the approving role ceiling",
+        "refuses a definition that does not say what it applies to",
+        "refuses steps that are not an approval chain",
+        "reports an unrunnable definition as not runnable rather than silently idle",
+        "allows only one active definition per subject kind",
+        "writes the whole chain as pending steps and counts the run",
+        "refuses a caller who is not the current step approver",
+        "leaves the requisition submitted after the first of two signatures",
+        "approves the requisition on the final signature",
+        "refuses a second decision once the chain has settled",
+        "refuses the step approver when they raised the request",
+        "refuses a step whose amount is above the named role ceiling",
+        "settles the run where it stood and skips the steps never reached",
+        "is unaffected by a later edit to the definition",
+        "offers the button only to the current step approver",
+        "reports no workflow on a source that has no runner",
+        "shows another organization none of the runs, and no chain for our id"
+      ],
+      "caseCount": 18,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/procurement/requisitions",
+          "norm": "procurement/requisitions"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/requisitions/${id}/submit",
+          "norm": "procurement/requisitions/*/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "PATCH",
+          "path": "/workflow-builder/${id}",
+          "norm": "workflow-builder/*"
+        },
+        {
+          "method": "GET",
+          "path": "/workflow-builder",
+          "norm": "workflow-builder"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/requisitions/${id}/approve",
+          "norm": "procurement/requisitions/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/workflow-builder/${created.body._id ?? created.body.id}",
+          "norm": "workflow-builder/*"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/requisitions/${id}",
+          "norm": "procurement/requisitions/*"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/requisitions/${id}/reject",
+          "norm": "procurement/requisitions/*/reject"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/requisitions/${id}/workflow",
+          "norm": "procurement/requisitions/*/workflow"
+        },
+        {
+          "method": "GET",
+          "path": "/approvals",
+          "norm": "approvals"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement",
+        "accountant",
+        "manager"
       ]
     },
     {

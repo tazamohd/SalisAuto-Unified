@@ -8,11 +8,11 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-10-17
+**Status:** GENERATED · **Sources as of:** 2026-10-19
 
 ## What is and is not declared
 
-75 lifecycles exist in the contract. **47 declares a machine-readable transition table**; the other 28 declare a set of states with no table of legal moves.
+77 lifecycles exist in the contract. **48 declares a machine-readable transition table**; the other 29 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -1332,6 +1332,31 @@ stateDiagram-v2
 
 Terminal states: `expired`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
+## workflow — `WORKFLOW_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/workflow.ts` · 3 states, 5 legal transitions
+
+The definition state machine. Archiving is one-way: a chain that has run is history, and reviving it would make "which definition decided this run" depend on when the question is asked.
+
+```mermaid
+stateDiagram-v2
+  draft --> active
+  draft --> archived
+  active --> draft
+  active --> archived
+  archived --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `active` |
+| `draft` | `archived` |
+| `active` | `draft` |
+| `active` | `archived` |
+| `archived` | _terminal_ |
+
+Terminal states: `archived`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
 ## Lifecycles with states but no declared transition table
 
 Each lifecycle is classified below only where it has been reviewed; an unclassified lifecycle remains unassessed and must not be counted as a PR-14 closure.
@@ -1525,6 +1550,16 @@ States: `valid` · `invalid` · `not_applicable`
 Money or stock: no — a computed validation result (valid/invalid/not_applicable) — nothing transitions; it is recalculated.
 
 Guarded by: `checkReceipt` (packages/contract/src/rules/inventory.ts), `checkReceive` (packages/contract/src/rules/procurement.ts).
+
+### workflow — `workflowRunStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workflow.ts`
+
+States: `running` · `approved` · `rejected`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
 ### workshop-ops — `serviceBayStatus`
 

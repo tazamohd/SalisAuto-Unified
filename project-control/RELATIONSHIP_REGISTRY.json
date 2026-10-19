@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-16",
+  "generatedAt": "2026-10-19",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 516,
-    "declared": 198,
-    "inferred": 318,
-    "orphanReferenceColumns": 62
+    "relationships": 520,
+    "declared": 200,
+    "inferred": 320,
+    "orphanReferenceColumns": 65
   },
   "orphanReferences": [
     {
@@ -261,6 +261,18 @@
     {
       "table": "insurance_claim_supplements",
       "column": "authorization_id"
+    },
+    {
+      "table": "workflow_runs",
+      "column": "workflow_id"
+    },
+    {
+      "table": "workflow_runs",
+      "column": "subject_id"
+    },
+    {
+      "table": "workflow_run_steps",
+      "column": "run_id"
     }
   ],
   "relationships": [
@@ -7992,6 +8004,66 @@
     {
       "id": "REL-WORKFLOW-BUILDER-BRANCH-ID",
       "from": "workflow_builder",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-WORKFLOW-RUNS-ORG-ID",
+      "from": "workflow_runs",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-WORKFLOW-RUNS-BRANCH-ID",
+      "from": "workflow_runs",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-WORKFLOW-RUN-STEPS-ORG-ID",
+      "from": "workflow_run_steps",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-WORKFLOW-RUN-STEPS-BRANCH-ID",
+      "from": "workflow_run_steps",
       "fromColumn": "branch_id",
       "to": "branches",
       "toColumn": "id",

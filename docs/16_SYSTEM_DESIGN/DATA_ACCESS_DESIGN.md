@@ -14,13 +14,13 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Sources as of:** 2026-10-19
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 104 collections once. `server/src/routes/collections.ts` generates 577 endpoints from those descriptions — list, export, detail, and for the 55 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 104 collections once. `server/src/routes/collections.ts` generates 580 endpoints from those descriptions — list, export, detail, and for the 56 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 176 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 178 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -151,7 +151,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | emergingTechnologies | `/emerging-technologies` | ai | read-only | 2 | 2 | 2 |
 | nextGenTechnologies | `/next-gen-technologies` | ai | read-only | 2 | 2 | 2 |
 | qualityControl | `/quality-control` | jobcards | read-only | 2 | 2 | 1 |
-| workflowBuilder | `/workflow-builder` | aiadmin | read-only | 1 | 2 | 1 |
+| workflowBuilder | `/workflow-builder` | aiadmin | yes | 1 | 2 | 2 |
 | callLogs | `/call-logs` | callcenter | yes | 7 | 8 | 9 |
 | supplierBills | `/accounting/supplier-bills` | accounting | read-only | 3 | 7 | 3 |
 | timeClockEntries | `/time-clock/entries` | timeclock | read-only | 2 | 5 | 3 |

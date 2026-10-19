@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17",
+  "generatedAt": "2026-10-19",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 1026,
-    "endpointsTotal": 1026
+    "endpointsMapped": 1030,
+    "endpointsTotal": 1030
   },
   "capabilities": [
     {
@@ -592,7 +592,7 @@
       ],
       "objective": "OBJ-MARGIN",
       "objectiveName": "Protect parts and labour margin",
-      "endpointCount": 31,
+      "endpointCount": 32,
       "endpoints": [
         "API-GET-PROCUREMENT-DELIVERIES",
         "API-PURCHASEORDERS-GET-LIST",
@@ -614,6 +614,7 @@
         "API-GET-PROCUREMENT-REQUISITIONS-ID-LINES",
         "API-POST-PROCUREMENT-REQUISITIONS-ID-REJECT",
         "API-POST-PROCUREMENT-REQUISITIONS-ID-SUBMIT",
+        "API-GET-PROCUREMENT-REQUISITIONS-ID-WORKFLOW",
         "API-REQUISITIONS-GETEXPORT",
         "API-SUPPLIERS-GET-LIST",
         "API-SUPPLIERS-POST-LIST",
@@ -1620,7 +1621,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 39,
+      "endpointCount": 42,
       "endpoints": [
         "API-AIAGENTS-GET-LIST",
         "API-AIAGENTS-GETID",
@@ -1658,8 +1659,11 @@
         "API-GET-NEXT-GEN-TECHNOLOGIES-ID-HISTORY",
         "API-NEXTGENTECHNOLOGIES-GETEXPORT",
         "API-WORKFLOWBUILDER-GET-LIST",
+        "API-WORKFLOWBUILDER-POST-LIST",
         "API-WORKFLOWBUILDER-GETID",
+        "API-WORKFLOWBUILDER-PATCHID",
         "API-GET-WORKFLOW-BUILDER-ID-HISTORY",
+        "API-WORKFLOWBUILDER-POSTBULK-UPDATE",
         "API-WORKFLOWBUILDER-GETEXPORT"
       ],
       "screenCount": 22,
