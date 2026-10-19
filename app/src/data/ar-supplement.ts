@@ -1,5 +1,46 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── GV-02: vehicle and driver document verification (2026-10) ──
+  // The panel on the vehicle register (VehicleDriverDocumentsPanel). The
+  // refusal wording for the official check is NOT here: the server sends it in
+  // both languages (GOV_ACCESS_NOT_CONFIGURED_MESSAGE) so the button's reason
+  // cannot drift from the API's own.
+  "Documents and verification": "المستندات والتوثيق",
+  "Documents need the API": "تحتاج المستندات إلى الاتصال بالخدمة",
+  "Connect the API to read the documents on this vehicle and to record a check.":
+    "اتصل بالخدمة لقراءة مستندات هذه المركبة وتسجيل عملية تحقق.",
+  "Loading documents...": "جارٍ تحميل المستندات...",
+  "No documents on record": "لا توجد مستندات مسجلة",
+  "Registration, insurance and periodic inspection are recorded by hand.":
+    "تُسجَّل الاستمارة والتأمين والفحص الدوري يدويًا.",
+  // "Verified", "Reference" and "Expires" already carry Arabic in
+  // AR_OVERRIDES ("مُتحقَّق منه", "المرجع", "تنتهي الصلاحية"), which wins the
+  // merge — repeating them here would be a dead entry that hides the live one
+  // (tests/i18n-supplement.test.ts pins that).
+  "Unverified": "غير موثّق",
+  "Check failed": "فشل التحقق",
+  "Vehicle registration": "استمارة المركبة",
+  "Insurance policy": "وثيقة التأمين",
+  "Periodic inspection": "الفحص الدوري",
+  "Driving licence": "رخصة القيادة",
+  "Iqama": "الإقامة",
+  "No reference number recorded": "لم يُسجَّل رقم مرجعي",
+  "Nobody has checked this document yet.": "لم يتحقق أحد من هذا المستند بعد.",
+  "Checked by a staff member": "تحقَّق منه أحد الموظفين",
+  "Checked against an official source": "تم التحقق من مصدر رسمي",
+  "Source not recorded": "لم يُسجَّل المصدر",
+  "Record a check by hand": "تسجيل تحقق يدوي",
+  "Verify with official source": "التحقق من المصدر الرسمي",
+  "What did you check, and what did you see?": "ما الذي تحققت منه، وما الذي رأيته؟",
+  "A reason is required: a verification nobody explained cannot be audited later.":
+    "السبب مطلوب: لا يمكن تدقيق توثيق بلا تفسير لاحقًا.",
+  "Mark verified": "تحديد كموثّق",
+  "Mark not verified": "تحديد كغير موثّق",
+  "Document marked verified": "تم تحديد المستند كموثّق",
+  "Document marked not verified": "تم تحديد المستند كغير موثّق",
+  "Could not record the check": "لم يتم تسجيل عملية التحقق",
+  "Could not reach the official source": "لم يتم الوصول إلى المصدر الرسمي",
+
   // ── Notification event titles (server/src/notify/events.ts), 2026-10 ──
   // Stored once in English on the row; NotificationCenter renders t(title).
   "Job ready for delivery": "أمر عمل جاهز للتسليم",
