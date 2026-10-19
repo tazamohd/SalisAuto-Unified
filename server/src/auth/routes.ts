@@ -214,9 +214,15 @@ export function facts(request: FastifyRequest): RequestFacts {
  *  that is not one we could have written is replaced rather than hashed: see
  *  `isDeviceId`.
  *
- *  Only the endpoints that open a session call this. Everything else uses
- *  plain `facts`, because a cookie set on an arbitrary data request would start
- *  correlating devices for requests that are not sign-ins.
+ *  Only the endpoints that open a session *against an existing account* call
+ *  this: login, and the second-factor, passkey and SSO paths. Everything else
+ *  uses plain `facts`, because a cookie set on an arbitrary data request would
+ *  start correlating devices for requests that are not sign-ins.
+ *
+ *  `POST /auth/register` is deliberately not one of them. A brand-new account
+ *  has no device history to compare against, so registration records no device
+ *  and raises no alert; setting the correlator there would buy nothing, since
+ *  the owner's first actual sign-in is a new device either way.
  *
  *  The cookie is not a credential — it authorizes nothing and proves nothing —
  *  so setting it needs no consent banner and losing it costs nothing but an
@@ -368,10 +374,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/auth/register', veryStrictLimit, async (request, reply) => {
     const body = parse(registerBody, request.body)
     try {
-      const { tokens, user, organizationKind } = await service.register(
-        body,
-        signInFacts(request, reply, production),
-      )
+      const { tokens, user, organizationKind } = await service.register(body, facts(request))
       /* The kind rides along so the client can land the new owner on the
        * screen their kind of business exists for, without a second request. */
       return sendTokens(request, reply, 201, tokens, user, { organizationKind })

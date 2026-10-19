@@ -479,6 +479,86 @@ describe('T22 — a sign-in from an unknown device alerts the account holder', (
   })
 })
 
+describe('the device correlator and the refresh cookie coexist', () => {
+  it('sets both on a first sign-in under the cookie refresh transport', async () => {
+    /* Both are written with `reply.header('set-cookie', …)`, which Fastify
+     * collects into an array rather than overwriting — but the two writers sit
+     * in different functions, and a regression here would silently drop the
+     * refresh cookie and end every session at the first refresh. */
+    const previous = process.env.AUTH_REFRESH_TRANSPORT
+    process.env.AUTH_REFRESH_TRANSPORT = 'cookie'
+    try {
+      const cookieApp = await buildApp({ db: handle.db, env, securityAlerts: memoryAlerts() })
+      await cookieApp.ready()
+      try {
+        const response = await cookieApp.inject({
+          method: 'POST',
+          url: '/api/v1/auth/login',
+          headers: { 'content-type': 'application/json', 'user-agent': SAFARI_IOS },
+          payload: JSON.stringify({ email: staffEmail, password: PASSWORD }),
+        })
+        expect(response.statusCode, response.body).toBe(200)
+        const raw = response.headers['set-cookie']
+        const all = Array.isArray(raw) ? raw : [String(raw)]
+        expect(all.some((line) => line.startsWith(`${DEVICE_COOKIE}=`))).toBe(true)
+        expect(all.some((line) => line.startsWith('salis_rt='))).toBe(true)
+        /* The correlator is not a credential, so it is not scoped to the auth
+         * path the way the refresh token is — it has to be present wherever a
+         * sign-in is attempted from. */
+        const device = all.find((line) => line.startsWith(`${DEVICE_COOKIE}=`)) as string
+        expect(device).toContain('Path=/;')
+        expect(device).toContain('HttpOnly')
+        expect(device).toContain('SameSite=Lax')
+      } finally {
+        await cookieApp.close()
+      }
+    } finally {
+      if (previous === undefined) delete process.env.AUTH_REFRESH_TRANSPORT
+      else process.env.AUTH_REFRESH_TRANSPORT = previous
+    }
+  })
+})
+
+describe('a deleted account leaves no sign-in history behind', () => {
+  it('deletes the device rows with the account', async () => {
+    /* A fresh account, because this one is about to be unusable. Created
+     * directly so the suite's two fixtures survive. */
+    const created = await post(
+      '/admin/staff',
+      { name: 'Temporary Hire', email: `devices-${Date.now()}@salisauto.sa`, role: 'parts', mode: 'direct' },
+      { token: await ownerToken() },
+    )
+    expect(created.statusCode, created.body).toBe(201)
+    const email = created.json().user.email as string
+    const userId = created.json().user.id as string
+    const temporary = created.json().temporaryPassword as string
+
+    /* A temporary password an administrator issued carries the same flag an
+     * explicit reset does, so the way out is the first thing this account does. */
+    const first = await login(email, temporary, { userAgent: CHROME_ANDROID, deviceId: 'a-leaving-employee-01' })
+    expect(first.json().user.mustChangePassword).toBe(true)
+    await post(
+      '/auth/change-password',
+      { currentPassword: temporary, newPassword: NEXT_PASSWORD },
+      { token: first.json().accessToken as string },
+    )
+
+    const second = await login(email, NEXT_PASSWORD, { userAgent: CHROME_ANDROID, deviceId: 'a-leaving-employee-01' })
+    expect(second.statusCode, second.body).toBe(200)
+    expect(await deviceRowsOf(userId)).not.toHaveLength(0)
+
+    const deleted = await post(
+      '/auth/delete-account',
+      { password: NEXT_PASSWORD },
+      { token: second.json().accessToken as string },
+    )
+    expect(deleted.statusCode, deleted.body).toBe(200)
+    /* An account whose name and email have just been overwritten must not leave
+     * behind a list of the devices the person used. */
+    expect(await deviceRowsOf(userId)).toHaveLength(0)
+  })
+})
+
 describe('familyOf — what counts as the same device', () => {
   it('names the browser and the platform, and drops every version', () => {
     expect(familyOf(CHROME_ANDROID)).toBe('Chrome on Android')

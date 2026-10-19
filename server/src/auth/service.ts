@@ -38,6 +38,7 @@ import {
   organizations,
   services,
   technicians,
+  userLoginDevices,
   userMfa,
   users,
 } from '../db/schema'
@@ -2382,6 +2383,12 @@ export function createAuthService(deps: AuthDeps) {
          * principal and nobody else, which is exactly who is asking. */
         const devices = await tx.delete(deviceTokens).returning({ id: deviceTokens.id })
         await tx.delete(notificationPreferences)
+        /* The sign-in history goes with the account (OC-05/T22). Same `r_user`
+         * shape as the two above — the policy narrows the bare DELETE to this
+         * principal's own rows whatever its scope — and an account whose name
+         * and email have just been overwritten must not leave behind a list of
+         * the devices the person used. */
+        await tx.delete(userLoginDevices)
         const sessionsRevoked = await revokeAllSessions(tx, principal)
 
         await tx
