@@ -5092,3 +5092,65 @@ export const workflowBuilder = pgTable('workflow_builder', {
 }, (t) => ({ byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId) }))
 
 /* ── end pack AH1 ── */
+
+/* ------------------------------------------- OC-03: privacy (consent & DSR) --
+ *
+ * `drizzle/0090_oc03_consent_erasure.sql` is the source of truth for the RLS
+ * policies, the status/enum CHECKs and the version triggers; these definitions
+ * only type the columns. Two registers under the `compliance` module:
+ *   - `consent_records` — one standing per (subject, purpose); withdrawing is a
+ *     flip of `granted`, and the audit log is the history of the flips.
+ *   - `data_subject_requests` — the PDPL rights log. An `erasure` that reaches
+ *     `completed` anonymises the subject's data no exemption keeps (the writer
+ *     does it in the request's transaction); the exempt classes it preserved
+ *     are recorded on the row. */
+
+/** A data subject's consent to one purpose. The subject is a link
+ *  (`customer_id`), never a copy of their name, so there is nothing here to
+ *  erase when the customer is. Unique per (org, customer, purpose). */
+export const consentRecords = pgTable('consent_records', {
+  ...tenant,
+  customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+  purpose: varchar('purpose', { length: 40 }).notNull(),
+  granted: boolean('granted').notNull(),
+  channel: varchar('channel', { length: 24 }),
+  basis: varchar('basis', { length: 32 }),
+  /** Derived from the move into `granted = true`. */
+  grantedAt: timestamp('granted_at', { withTimezone: true }),
+  /** Derived from the move into `granted = false`. */
+  withdrawnAt: timestamp('withdrawn_at', { withTimezone: true }),
+  evidenceNote: text('evidence_note'),
+}, (t) => ({
+  byOrg: index('consent_records_org_idx').on(t.orgId, t.branchId),
+  bySubject: index('consent_records_customer_idx').on(t.orgId, t.customerId),
+  /** One standing per subject and purpose; a second create collides here (409)
+   *  and the first is updated instead. */
+  subjectPurpose: uniqueIndex('consent_records_org_customer_purpose_idx').on(t.orgId, t.customerId, t.purpose),
+}))
+
+/** A data-subject request (PDPL rights). `exemptions_applied` records, on a
+ *  completed erasure, the classes of record the law required the controller to
+ *  keep — the proof an erasure kept only what it had to. */
+export const dataSubjectRequests = pgTable('data_subject_requests', {
+  ...tenant,
+  code: varchar('code', { length: 32 }).notNull(),
+  requestType: varchar('request_type', { length: 24 }).notNull(),
+  status: varchar('status', { length: 24 }).notNull().default('received'),
+  subjectName: varchar('subject_name', { length: 200 }).notNull(),
+  subjectContact: varchar('subject_contact', { length: 254 }),
+  customerId: varchar('customer_id', { length: ULID_LENGTH }),
+  details: text('details'),
+  dueDate: date('due_date'),
+  verifiedAt: timestamp('verified_at', { withTimezone: true }),
+  startedAt: timestamp('started_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  rejectedAt: timestamp('rejected_at', { withTimezone: true }),
+  rejectionReason: text('rejection_reason'),
+  handledBy: varchar('handled_by', { length: ULID_LENGTH }),
+  exemptionsApplied: jsonb('exemptions_applied'),
+  recordsAffected: integer('records_affected'),
+}, (t) => ({
+  byOrg: index('data_subject_requests_org_idx').on(t.orgId, t.branchId),
+  codeUnique: uniqueIndex('data_subject_requests_org_code_idx').on(t.orgId, t.code),
+  bySubject: index('data_subject_requests_customer_idx').on(t.orgId, t.customerId),
+}))

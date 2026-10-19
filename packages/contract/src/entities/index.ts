@@ -91,3 +91,6 @@ export * from './rbac-matrix'
 export * from './user-access'
 /* ── end RBAC matrix ── */
 export * from './emerging'
+/* ── OC-03: privacy (consent & data-subject requests) ── */
+export * from './privacy'
+/* ── end OC-03 ── */

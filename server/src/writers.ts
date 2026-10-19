@@ -122,6 +122,7 @@ import {
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
+import { PRIVACY_WRITERS } from './privacy-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
 // ── BLK-013 wave 2 · pack AH2 ──
@@ -1043,6 +1044,12 @@ const RAW_WRITERS: Record<string, Writer> = {
    * and records, and contracts. Each enforces its explicit transition table;
    * see `compliance-writers.ts`. */
   ...COMPLIANCE_WRITERS,
+
+  /* OC-03: consent and data-subject requests. The DSR writer enforces the
+   * rights-request transition table and, on a completed erasure, anonymises the
+   * subject's non-exempt data in the request's transaction; see
+   * `privacy-writers.ts`. */
+  ...PRIVACY_WRITERS,
 
   // ── BLK-013 wave 2 · pack AD ──
   /* Towing (BLK-013). RBAC (`jobcards:c/e/d`), tenant RLS, audit and

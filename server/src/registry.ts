@@ -2092,6 +2092,77 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     },
   }),
 
+  /* ------------------------------------------ OC-03: privacy (consent & DSR)
+   *
+   * Two registers under the `compliance` module. Writable through the generic
+   * router; the writers in `privacy-writers.ts` enforce the DSR transition
+   * table and the erasure side effect. The DSR `overdue` flag is derived on
+   * read from `dueDate` and whether the request is finished — never a column,
+   * so it cannot go stale. */
+  define({
+    key: 'consentRecords',
+    path: 'privacy/consent',
+    table: s.consentRecords,
+    module: 'compliance',
+    entity: 'consent_record',
+    search: ['customerId', 'purpose'],
+    sortable: ['purpose', 'granted', 'grantedAt', 'withdrawnAt', 'createdAt'],
+    filterable: ['purpose', 'granted', 'channel', 'basis', 'customerId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.id,
+      customerId: row.customerId,
+      purpose: row.purpose,
+      granted: row.granted,
+      channel: row.channel ?? null,
+      basis: row.basis ?? null,
+      grantedAt: isoTimestamp(row.grantedAt),
+      withdrawnAt: isoTimestamp(row.withdrawnAt),
+      evidenceNote: row.evidenceNote ?? null,
+    }),
+  }),
+
+  define({
+    key: 'dataSubjectRequests',
+    path: 'privacy/requests',
+    table: s.dataSubjectRequests,
+    module: 'compliance',
+    entity: 'data_subject_request',
+    search: ['code', 'subjectName', 'subjectContact', 'details'],
+    sortable: ['code', 'requestType', 'status', 'dueDate', 'createdAt'],
+    filterable: ['status', 'requestType', 'customerId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => {
+      const dueDate = isoDateOf(row.dueDate)
+      const finished = row.status === 'completed' || row.status === 'rejected'
+      return {
+        ...meta(row),
+        id: row.code,
+        code: row.code,
+        requestType: row.requestType,
+        status: row.status,
+        subjectName: row.subjectName,
+        subjectContact: row.subjectContact ?? null,
+        customerId: row.customerId ?? null,
+        details: row.details ?? null,
+        dueDate,
+        overdue: isOverdue(dueDate, finished),
+        verifiedAt: isoTimestamp(row.verifiedAt),
+        startedAt: isoTimestamp(row.startedAt),
+        completedAt: isoTimestamp(row.completedAt),
+        rejectedAt: isoTimestamp(row.rejectedAt),
+        rejectionReason: row.rejectionReason ?? null,
+        handledBy: row.handledBy ?? null,
+        exemptionsApplied: row.exemptionsApplied ?? null,
+        recordsAffected: row.recordsAffected ?? null,
+      }
+    },
+  }),
+
   /* --------------------------------------------------------------------- AI */
   define({
     key: 'aiAgents',
