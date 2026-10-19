@@ -60,11 +60,27 @@ DO $$ BEGIN
     FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
--- RESTRICT, not CASCADE (the rule 0077 settled for release gate RB-11): users
--- are soft-deleted, and no hard delete may silently take rows with it.
+-- CASCADE, and this is the one place this table departs from the RESTRICT rule
+-- 0077 settled for release gate RB-11 — so the reason is written here rather
+-- than left to be rediscovered.
+--
+-- RB-11's hazard is a hard delete *silently taking content with it*: a push
+-- registration somebody made, a business record somebody needs. A row here is
+-- neither. It is a digest and a browser-family label whose entire meaning is
+-- "this user has signed in from this device"; with the user row gone it says
+-- nothing about anybody, and nothing can be recovered from it. The event itself
+-- is already recorded in `audit_log`, which carries no foreign key and is
+-- append-only, so the history survives the cascade.
+--
+-- RESTRICT here would also be actively wrong: it makes every hard delete of a
+-- `users` row fail as soon as that user has ever signed in, which turns a new
+-- alerting feature into a blocker on an unrelated administrative operation
+-- (`tests/customer-registration.test.ts` deletes a user in its fixture and is
+-- what caught it). `POST /auth/delete-account` deletes these rows explicitly
+-- anyway, so the ordinary path never relies on the cascade.
 DO $$ BEGIN
   ALTER TABLE "user_login_devices" ADD CONSTRAINT "user_login_devices_user_id_users_id_fk"
-    FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;
+    FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 -- The one question this table is asked, on every single sign-in: have I seen

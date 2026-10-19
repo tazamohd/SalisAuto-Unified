@@ -291,7 +291,14 @@ export const userSessions = pgTable(
  *  The cookie is a correlator, not a credential: holding it proves nothing and
  *  authorizes nothing. Clearing it makes the next sign-in look new, which is
  *  the safe direction for this feature to fail in — an alert too many, never
- *  one too few. */
+ *  one too few.
+ *
+ *  The `user_id` foreign key cascades, which is the one departure from the
+ *  RESTRICT rule 0077 settled; `drizzle/0103` says why at length. In short: a
+ *  digest and a browser-family label mean nothing once the account they belong
+ *  to is gone, the event is already in the append-only audit log, and RESTRICT
+ *  would make every hard delete of a `users` row fail the moment that user had
+ *  ever signed in. */
 export const userLoginDevices = pgTable(
   'user_login_devices',
   {
