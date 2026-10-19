@@ -1,4 +1,25 @@
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── MM-09 · Gate pass ──
+  "Gate Pass": "تصريح الخروج",
+  "Gate Pass Scanner": "ماسح تصريح الخروج",
+  "Gate pass code": "رمز تصريح الخروج",
+  "Issue Gate Pass": "إصدار تصريح خروج",
+  "Loading gate pass...": "جارٍ تحميل تصريح الخروج...",
+  "The gate pass could not be loaded": "تعذّر تحميل تصريح الخروج",
+  "No gate pass has been issued for this vehicle yet.": "لم يُصدَر تصريح خروج لهذه المركبة بعد.",
+  "Could not issue the gate pass": "تعذّر إصدار تصريح الخروج",
+  "No gate pass matches this code.": "لا يوجد تصريح خروج مطابق لهذا الرمز.",
+  "This pass was already used or has expired, or the vehicle is not ready for collection.":
+    "هذا التصريح استُخدم من قبل أو انتهت صلاحيته، أو أن المركبة غير جاهزة للتسليم.",
+  "Your role cannot release vehicles.": "دورك لا يتيح تسليم المركبات.",
+  "The request could not be completed.": "تعذّر إتمام الطلب.",
+  "Vehicle left the yard": "غادرت المركبة الساحة",
+  "Ready to scan": "جاهز للمسح",
+  "Left the yard at": "وقت المغادرة",
+  "Point the camera at the gate pass QR code.": "وجّه الكاميرا نحو رمز QR الخاص بتصريح الخروج.",
+  "Scan QR": "مسح رمز QR",
+  "Release Vehicle": "تسليم المركبة",
+  "Vehicle released": "تم تسليم المركبة",
   // ── MM-08 · Client Portal > Notification preferences ──
   // The per-channel, per-event grid and the marketing consent. The grid labels
   // are full sentences ("Invoices by WhatsApp") rather than the row and column

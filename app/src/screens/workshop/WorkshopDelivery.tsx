@@ -20,6 +20,7 @@ import { RepositoryError, type DeliverySignoffChecklist } from '@/data/repositor
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { StageNotice, stageBusy } from './StageNotice'
 import { useJobStage } from './useJobStage'
+import { GatePassIssuePanel } from './GatePassPanels'
 
 type ChecklistKey = 'customerNotified' | 'keysReturned' | 'documentsReady' | 'invoiceAttached' | 'cleaned' | 'qualityCheck'
 
@@ -293,6 +294,8 @@ export function WorkshopDelivery() {
               />
             </div>
           </Panel>
+
+          <GatePassIssuePanel jobCardId={jobCardId} />
         </div>
       </div>
 
