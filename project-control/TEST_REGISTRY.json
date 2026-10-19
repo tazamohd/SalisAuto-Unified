@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 534,
-    "cases": 5729,
+    "cases": 5732,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 315,
-      "UNIT_OR_API": 4205,
+      "UNIT_OR_API": 4208,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -28689,6 +28689,8 @@
         "walking the chain",
         "a chain never relaxes the checks a single step made",
         "rejecting",
+        "an active definition cannot be edited into an idle one",
+        "rejecting takes exactly what the single-step path takes",
         "the run walks the chain it started on",
         "the approval queue",
         "tenant isolation"
@@ -28708,12 +28710,15 @@
         "refuses the step approver when they raised the request",
         "refuses a step whose amount is above the named role ceiling",
         "settles the run where it stood and skips the steps never reached",
+        "refuses clearing appliesTo while the definition is active",
+        "lets the raiser withdraw their own request, as they can with no chain",
+        "still refuses a role the current step does not name",
         "is unaffected by a later edit to the definition",
         "offers the button only to the current step approver",
         "reports no workflow on a source that has no runner",
         "shows another organization none of the runs, and no chain for our id"
       ],
-      "caseCount": 18,
+      "caseCount": 21,
       "touches": [
         {
           "method": "POST",
