@@ -268,6 +268,64 @@ export const vehicles = pgTable(
   }),
 )
 
+/** Vehicle party roles (V5-05). Who a vehicle's people and organizations are,
+ *  by the role each one holds, so owner, operator, driver and payer are
+ *  independent of one another: the driver need not be the owner, and the owner
+ *  need not be the party billed.
+ *
+ *  The directory link `vehicles.customer_id` / `owner_name` stays the owner of
+ *  record and is migrated to a `legal_owner` row here (0090); the other roles
+ *  are additive. A party is either a `customers` row or an `organizations` row,
+ *  named by `party_type` + `party_id`; `party_name` is the denormalised label
+ *  kept for display the way `vehicles.owner_name` is. One party may hold
+ *  several roles at once (owner, employee of a company, beneficiary), and one
+ *  role may be held by several parties — except an exact (role, party) pairing,
+ *  which 0090's partial unique index admits only once while active, so adding
+ *  the same role to the same party twice is a no-op rather than a duplicate.
+ *
+ *  `active` plus the `start_date`/`end_date` window say whether a role is
+ *  current; a role that ended keeps its row for history. `role`, `party_type`
+ *  and the date order are bounded by CHECKs in 0090. */
+export const vehicleParties = pgTable(
+  'vehicle_parties',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /** One of `VEHICLE_PARTY_ROLES` (contract). 0090's CHECK is the authority:
+     *  `legal_owner` · `registered_operator` · `authorized_driver` · `company`
+     *  · `responsible_payer` · `beneficiary` · `approval_authority` ·
+     *  `warranty_provider` · `insurance_provider`. */
+    role: varchar('role', { length: 24 }).notNull(),
+    /** `customer` · `organization` — which table `party_id` points into. */
+    partyType: varchar('party_type', { length: 16 }).notNull(),
+    /** The `customers.id` or `organizations.id` this role belongs to. No FK:
+     *  it is polymorphic, and `vehicles.customer_id` carries none either —
+     *  existence is checked under the caller's RLS context at write time, the
+     *  way the job card's `assigned_tech_id` is. */
+    partyId: varchar('party_id', { length: ULID_LENGTH }).notNull(),
+    /** Denormalised party label for display, like `vehicles.owner_name`. */
+    partyName: varchar('party_name', { length: 200 }),
+    /** The day the role began, and the day it ended — null while current. */
+    startDate: date('start_date'),
+    endDate: date('end_date'),
+    active: boolean('active').notNull().default(true),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('vehicle_parties_org_idx').on(t.orgId, t.branchId),
+    byVehicle: index('vehicle_parties_vehicle_idx').on(t.orgId, t.vehicleId, t.role),
+    /** At most one live row per (vehicle, role, party): the same role may go to
+     *  many parties and a party may hold many roles, but not the identical
+     *  pairing twice. Partial on the soft-delete and `active` flags so a role
+     *  that ended, or a row retired, frees the pairing to be set again. */
+    oneActivePerPairing: uniqueIndex('vehicle_parties_pairing_idx')
+      .on(t.orgId, t.vehicleId, t.role, t.partyId)
+      .where(sql`${t.deletedAt} is null and ${t.active}`),
+  }),
+)
+
 export const services = pgTable('services', {
   ...tenant,
   icon: varchar('icon', { length: 64 }).notNull(),
