@@ -67,8 +67,8 @@ As-dispatched packet:
 OWNER: `A02-RB09-security`
 FILES: `app/package.json`, `app/package-lock.json`, `project-control/RELEASE_GATES.json`, `project-control/mvp/P0_BLOCKERS.*`, `project-control/mvp/EXECUTION_STATUS.*`
 MODEL OPTIONS:
-- Fast/cheap: `gpt-6-luna` or Ruflo `haiku` for audit classification, advisory grouping, and dashboard patch.
-- Strong/review: `gpt-6.1-sol` or Ruflo `sonnet` for breaking migration plan and test impact.
+- Fast/cheap: Claude Sonnet 5.5 (`claude-sonnet-5-5`) for audit classification, advisory grouping, and dashboard patch.
+- Strong/review: Claude Opus 5.5 (`claude-opus-5-5`) for breaking migration plan and test impact.
 CHANGE: Decide remaining RB-09 path after Capacitor 8.5.2, source-map-js 1.2.2, and Vitest 5.0.3 removed current criticals from the package-lock state.
 TEST: Successful `npm audit --json`; app `npm run typecheck`; focused app test slice if sandbox permits.
 BLOCKED: Tailwind 4, React Router 7, and Capacitor CLI/xcode path are breaking migrations; final audit JSON previously hit `ECONNRESET`; focused Vitest run hit sandbox read denial.
@@ -79,7 +79,7 @@ NEXT: If no critical/prod high remains, prepare governance exception or breaking
 OWNER: `A02-RB09-security`
 FILES: `app/` styles/config touched by the Tailwind major, `app/package.json`, `app/package-lock.json`, `project-control/RELEASE_GATES.json`
 MODEL OPTIONS:
-- Strong/review: `gpt-6.1-sol` or Ruflo `sonnet` for the migration and CSS parity verification.
+- Strong/review: Claude Opus 5.5 (`claude-opus-5-5`) for the migration and CSS parity verification.
 CHANGE: Retire app dev-highs (braces GHSA-vfj7-8cjw-p6xm, postcss-selector-parser GHSA-rj75-hqrm-r3gf, chokidar/micromatch/fast-glob chain).
 TEST: Build CSS parity check; visual/UX gate green; `npm audit` shows 0 high in the tailwind chain.
 BLOCKED: None known.
@@ -90,7 +90,7 @@ NEXT: On pass, RB-09 residual highs shrink to the router/CLI items.
 OWNER: `A02-RB09-security`
 FILES: `app/` router usage, `app/package.json`, `app/package-lock.json`, `project-control/RELEASE_GATES.json`
 MODEL OPTIONS:
-- Strong/review: `gpt-6.1-sol` or Ruflo `sonnet` for the migration; route/nav journey review.
+- Strong/review: Claude Opus 5.5 (`claude-opus-5-5`) for the migration; route/nav journey review.
 CHANGE: Retire prod moderates GHSA-wrjc-x8rr-h8h6 (open redirect via backslash in Link/useNavigate) and GHSA-337j-9hxr-rhxg (deserializeErrors, SSR-only).
 TEST: Route/nav journey tests green; no user-controlled string flows into navigate/Link targets; audit shows react-router clean.
 BLOCKED: None known.
@@ -101,7 +101,7 @@ NEXT: On pass, only T-RB09-04 remains in the RB-09 residual set.
 OWNER: `A02-RB09-security`
 FILES: `app/package.json` (overrides only if justified), `project-control/RELEASE_GATES.json`
 MODEL OPTIONS:
-- Strong/review: `gpt-6.1-sol` or Ruflo `sonnet` for API-compat evaluation.
+- Strong/review: Claude Opus 5.5 (`claude-opus-5-5`) for API-compat evaluation.
 CHANGE: GHSA-w5hq-g745-h8pq via xcode→uuid<11.1.1: watch upstream for an xcode/uuid bump; evaluate an npm overrides pin only after an API-compat check. Do NOT take npm's suggested @capacitor/cli 8.4.3 downgrade (below the 8.5.1 security line, off the 8.5.2 aligned toolchain).
 TEST: Advisory gone without downgrade; app build/typecheck unaffected.
 BLOCKED: None known.
@@ -117,8 +117,8 @@ As-dispatched packet:
 OWNER: `A01 Evidence Control`
 FILES: `docs/_WRITING/02_full_topics/10_integrations.md`, `docs/_WRITING/03_wave1_expansion/New folder/01_cicd_pipeline.md`, `project-control/RISK_REGISTER.json`, `project-control/RELEASE_GATES.json`, `project-control/mvp/P0_BLOCKERS.*`
 MODEL OPTIONS:
-- Fast/cheap: `gpt-6-luna` or Ruflo `haiku` for finding triage and false-positive classification.
-- Strong/review: `gpt-6.1-sol` or Ruflo `sonnet` for redaction/rotation evidence and gate rerun.
+- Fast/cheap: Claude Sonnet 5.5 (`claude-sonnet-5-5`) for finding triage and false-positive classification.
+- Strong/review: Claude Opus 5.5 (`claude-opus-5-5`) for redaction/rotation evidence and gate rerun.
 CHANGE: RB-10 flipped PASS→FAIL on 2026-10-07: 2 findings — `docs/_WRITING/02_full_topics/10_integrations.md:265` [stripe-live-key], `docs/_WRITING/03_wave1_expansion/New folder/01_cicd_pipeline.md:442` [private-key-block] (both files untracked; locations only, no matched text recorded). Classify each: redact real secrets from the working tree, or document the false positive. Also: rotation of the three chat-exposed PATs is NOT evidenced while RISK_REGISTER R-03 says 'mitigated' — obtain/record rotation proof or correct R-03 to open.
 TEST: Secret scan rerun → 0 findings or documented FPs; R-03 backed by a rotation record; RELEASE_GATES.json regenerated with RB-10 PASS.
 BLOCKED: None (files local). Treat rotation as NOT DONE until evidence exists.
@@ -129,8 +129,8 @@ NEXT: RB-10 recovery restores the gate baseline; if findings prove real, open B-
 OWNER: `A03-RB11-db`
 FILES: `server/drizzle/0084_push_user_fk_restrict.sql`, `server/drizzle/meta/0084_snapshot.json`, `server/src/db/schema.ts`, `project-control/RELEASE_GATES.json`, `project-control/mvp/P0_BLOCKERS.*`, `project-control/mvp/EXECUTION_STATUS.*`
 MODEL OPTIONS:
-- Fast/cheap: `gpt-6-luna` or Ruflo `haiku` for credential/env inventory without exposing secrets.
-- Strong/review: `gpt-6.1-sol` or Ruflo `sonnet` for RLS-safe DB provisioning and server-suite plan.
+- Fast/cheap: Claude Sonnet 5.5 (`claude-sonnet-5-5`) for credential/env inventory without exposing secrets.
+- Strong/review: Claude Opus 5.5 (`claude-opus-5-5`) for RLS-safe DB provisioning and server-suite plan.
 CHANGE: Turn RB-11 from UNCHECKABLE to PASS by running focused account-deletion and server-suite evidence under owner/app roles.
 TEST: `npm run check-migrations`; focused `account-deletion`; release-gates server-backed suite or deterministic shard.
 BLOCKED: PostgreSQL service is running on 5432/55432, but known local `.env` points to closed 5433 and tested common credentials failed; Docker unavailable.
@@ -141,8 +141,8 @@ NEXT: Obtain valid local DB credentials or provision isolated PostgreSQL; then r
 OWNER: `A05-RB03-qa`
 FILES: `project-control/GOLDEN_PATHS.json`, `project-control/STATUS.json`, `project-control/RELEASE_GATES.json`, `project-control/mvp/*GOLDEN*`, `app/e2e/**`, Playwright config files
 MODEL OPTIONS:
-- Fast/cheap: `gpt-6-luna` or Ruflo `haiku` for artifact contradiction audit and rerun plan.
-- Strong/review: `gpt-6.1-sol` or `gpt-6-astra` for Playwright runner repair if execution/reporting is broken.
+- Fast/cheap: Claude Sonnet 5.5 (`claude-sonnet-5-5`) for artifact contradiction audit and rerun plan.
+- Strong/review: Claude Opus 5.5 (`claude-opus-5-5`) for Playwright runner repair if execution/reporting is broken.
 CHANGE: Reconcile RB-03 by rerunning or correctly classifying golden paths from one current run.
 TEST: Quiet golden-path command; regenerate `GOLDEN_PATHS.json`, `STATUS.json`, release docs from the same evidence.
 BLOCKED: Current release gates still report RB-03 FAIL/inconsistent evidence.
@@ -153,8 +153,8 @@ NEXT: Produce exact rerun command and resource constraints; hand runner repair t
 OWNER: `A00-observer`
 FILES: `project-control/mvp/AGENT_TASK_QUEUE_2026-10-07.md`, `project-control/mvp/EXECUTION_STATUS.json`, `project-control/mvp/EXECUTION_STATUS.md`, `project-control/mvp/P0_BLOCKERS.*`, `project-control/mvp/DAY2_EXECUTION_STATUS_2026-10-07.md`
 MODEL OPTIONS:
-- Fast/cheap: `gpt-6-luna` or Ruflo `haiku` for status sync and queue maintenance.
-- Strong/review: `gpt-6.1-sol` for evidence consistency checks before release claims.
+- Fast/cheap: Claude Sonnet 5.5 (`claude-sonnet-5-5`) for status sync and queue maintenance.
+- Strong/review: Claude Opus 5.5 (`claude-opus-5-5`) for evidence consistency checks before release claims.
 CHANGE: Keep dashboard current after every worker result.
 TEST: JSON parse for status files; compare queue top item with `EXECUTION_STATUS.activeLoop.nextTask`.
 BLOCKED: None.
@@ -165,8 +165,8 @@ NEXT: On each worker completion, update files first, then assign the next queue 
 OWNER: `A11 API/Subscription/Provider Intake`
 FILES: `project-control/mvp/MICROSOFT_SUBSCRIPTION_UTILIZATION_2026-10-07.md`, `project-control/mvp/AGENT_TASK_QUEUE_2026-10-07.md`, `project-control/mvp/EXECUTION_STATUS.*`
 MODEL OPTIONS:
-- Fast/cheap: `gpt-6-luna` or Ruflo `haiku` for subscription checklist and task extraction.
-- Strong/review: `gpt-6.1-sol` for mapping the verified subscription to SALIS evidence, calendar, board, and Azure DB usage.
+- Fast/cheap: Claude Sonnet 5.5 (`claude-sonnet-5-5`) for subscription checklist and task extraction.
+- Strong/review: Claude Opus 5.5 (`claude-opus-5-5`) for mapping the verified subscription to SALIS evidence, calendar, board, and Azure DB usage.
 CHANGE: Verify the Microsoft subscription type and turn available Microsoft services into SALIS delivery leverage.
 TEST: User confirms plan name/owner status; Microsoft-backed folder/calendar/board/Azure option is either created or explicitly blocked.
 BLOCKED: Exact Microsoft license not verified; connector/sign-in not attached in this chat.
