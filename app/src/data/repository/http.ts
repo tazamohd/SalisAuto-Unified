@@ -42,7 +42,9 @@ export function getAccessToken(): string | null | undefined {
  *  relative string without a base — so resolve against the page origin. An
  *  absolute URL ignores the base. */
 export function apiUrl(href: string): URL {
-  return new URL(href, typeof window === 'undefined' ? undefined : window.location.origin)
+  /* `globalThis`, not `window`: the server's tsconfig (no DOM lib) also compiles this file. */
+  const location = (globalThis as { location?: { origin?: string } }).location
+  return new URL(href, location?.origin)
 }
 
 export function buildUrl(base: string, path: string, query: Query = {}): string {
