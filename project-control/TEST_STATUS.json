@@ -6,14 +6,14 @@
       "present": true,
       "covered": 6,
       "of": 435,
-      "note": "258 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
+      "note": "259 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
     },
     "component": {
       "runner": "vitest+RTL",
       "present": true,
-      "covered": 126,
+      "covered": 125,
       "of": 435,
-      "note": "126 screen(s) are imported and rendered by a .test.tsx under app/tests. tests/route-smoke.test.tsx is deliberately excluded: it names screens in a string list and renders them through the router, asserting only that something rendered, so counting it would credit every route with the weakest possible test."
+      "note": "125 screen(s) are imported and rendered by a .test.tsx under app/tests. tests/route-smoke.test.tsx is deliberately excluded: it names screens in a string list and renders them through the router, asserting only that something rendered, so counting it would credit every route with the weakest possible test."
     },
     "integration": {
       "runner": "vitest+MSW",
