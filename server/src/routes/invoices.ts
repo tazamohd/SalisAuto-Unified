@@ -66,6 +66,7 @@ import { collectionByKey } from '../registry'
 import { redact, requireApproval, requirePermission } from '../security/permissions'
 import { count, meta, sarString } from '../present'
 import { assertTransition } from '../writers'
+import { resolvePayerForBilling } from '../vehicle-parties'
 import { presentRow, type RouteDeps } from './collections'
 import { events } from '../notify/events'
 import { pihOf, v1Hash } from '../zatca/chain'
@@ -238,6 +239,22 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
          * quietly: see DF-002 in project-control/DOCUMENTATION_FINDINGS.json. */
         if (input.jobCardId) await assertJobInvoiceable(tx, input.jobCardId)
 
+        /* Who pays (V5-05): an invoice for a known vehicle raised without a
+         * customer named is billed to the responsible payer recorded on that
+         * vehicle — the `responsible_payer` party, or the `legal_owner` when
+         * none is set. Only fills the gap: a caller that names a customer keeps
+         * it, and a vehicle with no payer or owner recorded leaves the
+         * caller's `customerName` as sent. */
+        let billingCustomerId: string | null = input.customerId ?? null
+        let billingCustomerName: string = input.customerName
+        if (input.vehicleId && !input.customerId) {
+          const payer = await resolvePayerForBilling(tx, input.vehicleId)
+          if (payer?.customerId) {
+            billingCustomerId = payer.customerId
+            billingCustomerName = payer.customerName
+          }
+        }
+
         const totals = computeInvoiceTotals(
           input.lines.map((line: (typeof input.lines)[number]) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
           input.discountHalalas,
@@ -251,8 +268,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             orgId: principal.orgId,
             branchId: principal.branchId,
             code: await nextCode(tx, 'INV'),
-            customerId: input.customerId ?? null,
-            customerName: input.customerName,
+            customerId: billingCustomerId,
+            customerName: billingCustomerName,
             jobCardId: input.jobCardId ?? null,
             vehicleId: input.vehicleId ?? null,
             dueDate: input.dueDate,

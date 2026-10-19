@@ -235,6 +235,12 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  starts empty. Exercised end to end in tests/supplier-bills.test.ts. */
   supplierBills: [],
   /* ── end pack S ── */
+  /* Vehicle party roles (V5-05): no design fixture and no seeded row. The
+   * owner backfill in 0090 fills the table from pre-existing vehicles, but the
+   * test database is migrated before it is seeded, so the backfill sees no
+   * vehicles and the collection starts empty; roles are added through the
+   * Vehicle screen. Exercised with real rows in tests/vehicle-parties.test.ts. */
+  vehicleParties: [],
   /* ── BLK-013 pack T: time & attendance ── */
   /** No design fixture, and deliberately not seeded: attendance nobody punched
    *  would be fabrication. Every row is born from `POST /time-clock/clock-in`
@@ -425,6 +431,9 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * tests/supplier-bills.test.ts. */
       if (def.key === 'supplierBills') continue
       /* ── end pack S ── */
+      /* Vehicle party roles (V5-05) start empty in a seeded database (see the
+       * FIXTURES note). Exercised in tests/vehicle-parties.test.ts. */
+      if (def.key === 'vehicleParties') continue
       /* ── BLK-013 pack T: time & attendance ── */
       /* timeClockEntries starts empty for the bespoke-route reason: every row
        * is born from a clock-in punch. Exercised in tests/time-clock.test.ts. */
