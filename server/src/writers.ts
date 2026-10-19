@@ -11,6 +11,13 @@ import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from './db/document-sequences'
+import { assertActivatable } from './workflow/runner'
+import {
+  canWorkflowTransition,
+  workflowCreate,
+  workflowUpdate,
+  type WorkflowStatus,
+} from '@salis/contract'
 import {
   appointmentCreate,
   appointmentUpdate,
@@ -444,6 +451,43 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: departmentCreate,
     update: departmentUpdate,
     toColumns: passthrough,
+  },
+
+  /* Workflow definitions (V5-09). The chain itself is validated by the
+   * contract's `workflowSteps`; what this writer adds is the rule the schema
+   * cannot express — a definition may only become `active` if the runner can
+   * actually walk it and it says what it applies to. Without that check an
+   * owner could activate a drawing, and the first submission after it would
+   * quietly find no runnable chain and approve in one step, which is the exact
+   * silent-fallback this feature exists to avoid.
+   *
+   * `status` moves through the generic PATCH rather than a transition route
+   * (it is configuration, not a document lifecycle), so the transition table
+   * is checked here. */
+  workflowBuilder: {
+    create: workflowCreate,
+    update: workflowUpdate,
+    async toColumns(input, _ctx, existing) {
+      if (existing && typeof input.status === 'string') {
+        const from = String(existing.status) as WorkflowStatus
+        const to = input.status as WorkflowStatus
+        if (from !== to && !canWorkflowTransition(from, to)) {
+          throw ruleViolated(`A ${from} workflow cannot become ${to}.`, 'status')
+        }
+        if (to === 'active') {
+          /* Against the row as it will be after this patch, not as it was: a
+           * single PATCH may both supply the steps and activate them. */
+          assertActivatable({
+            steps: input.steps ?? existing.steps,
+            appliesTo:
+              input.appliesTo !== undefined
+                ? (input.appliesTo as string | null)
+                : ((existing.appliesTo as string | null) ?? null),
+          })
+        }
+      }
+      return { ...input }
+    },
   },
 
   feedback: {

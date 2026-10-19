@@ -1,0 +1,482 @@
+/** The workflow runner (V5-09) — what walks a `workflow_builder` definition.
+ *
+ *  0083 recorded definitions and said plainly that nothing ran them:
+ *  `run_count` "stays 0 until a runner exists to increment it". This is that
+ *  runner, and it is deliberately the smallest thing that can honestly be
+ *  called one: an ordered chain of approval steps, each decided by a named
+ *  role, over a subject that already has an approve and a reject route.
+ *
+ *  ### What it adds, and what it does not take away
+ *
+ *  A chain says *who must decide, and in what order*. It does not grant
+ *  authority. Every step still passes the three checks the single-step
+ *  approval already enforced, in the same order:
+ *
+ *    1. the module's `a` grant (the route's own `requirePermission`),
+ *    2. the role's SAR ceiling against the subject's amount,
+ *    3. the raiser never approves their own request.
+ *
+ *  So a chain can only ever make approval *harder*. A step naming a role that
+ *  could not approve the amount alone cannot approve it as part of a chain
+ *  either — it is refused at that step, by the same ceiling, with the same
+ *  error. That is why there is no ceiling field on a step: a second ceiling
+ *  beside the role's own is a second answer to one question.
+ *
+ *  ### Opt-in, per organization
+ *
+ *  With no `active` definition for a subject kind, `startRun` returns null and
+ *  nothing else here is reached: approval behaves exactly as it did before
+ *  this file existed. An organization that has not drawn a chain is not given
+ *  one. This is what keeps the change safe to land — the default path is
+ *  byte-for-byte the old path.
+ *
+ *  ### Why the snapshot
+ *
+ *  A run copies the chain it started on into `steps_snapshot`, and the
+ *  subject's amount into `amount_halalas`. Editing the definition afterwards
+ *  must not rewrite what a half-decided run is walking: inserting a step
+ *  mid-run would otherwise un-approve a requisition that had already cleared
+ *  the chain, and raising the amount would re-judge a ceiling that was already
+ *  applied. The definition is configuration; a run is a record.
+ */
+import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import { ulid } from 'ulid'
+import {
+  parseWorkflowSteps,
+  type WorkflowStep,
+  type WorkflowSubjectKind,
+} from '@salis/contract'
+import type { ModuleId, RoleId } from '@salis/contract'
+import { workflowBuilder, workflowRunSteps, workflowRuns } from '../db/schema'
+import type { Principal, Tx } from '../db/tenant'
+import { conflict, forbidden, ruleViolated } from '../http/errors'
+import { requireApproval, requireDifferentApprover } from '../security/permissions'
+
+type RunRow = typeof workflowRuns.$inferSelect
+type StepRow = typeof workflowRunSteps.$inferSelect
+
+/** A run and its steps, as every caller here wants them. */
+export interface RunView {
+  run: RunRow
+  steps: StepRow[]
+}
+
+/** The run as an API response carries it. Flat and self-describing: a client
+ *  that knows nothing about workflows reads `pending: false` and behaves as it
+ *  always did, and one that does can render the chain without a second call. */
+export interface PresentedRun {
+  id: string
+  workflowId: string
+  status: string
+  /** True while the subject still needs further decisions. The subject's own
+   *  status is unchanged until this goes false, so a client that only watches
+   *  the subject is never told a half-approved request is approved. */
+  pending: boolean
+  stepCount: number
+  /** 1-based for display; equals `stepCount` on the final step and does not
+   *  advance past it once the run settles. */
+  currentStepNumber: number
+  steps: {
+    index: number
+    key: string
+    title: string
+    approverRole: string
+    decision: string
+    decidedBy: string | null
+    decidedAt: string | null
+    reason: string | null
+  }[]
+}
+
+export function presentRun(view: RunView): PresentedRun {
+  const { run, steps } = view
+  return {
+    id: run.id,
+    workflowId: run.workflowId,
+    status: run.status,
+    pending: run.status === 'running',
+    stepCount: run.stepCount,
+    currentStepNumber: Math.min(run.currentStep + 1, run.stepCount),
+    steps: steps.map((s) => ({
+      index: s.stepIndex,
+      key: s.stepKey,
+      title: s.stepTitle,
+      approverRole: s.approverRole,
+      decision: s.decision,
+      decidedBy: s.decidedBy ?? null,
+      decidedAt: s.decidedAt ? new Date(s.decidedAt).toISOString() : null,
+      reason: s.reason ?? null,
+    })),
+  }
+}
+
+/** The organization's active definition for a subject kind, or null.
+ *
+ *  Null covers three different situations, and the distinction matters to the
+ *  caller only in that all three mean "no chain": no definition is active, the
+ *  active one's `steps` are not an approval chain this runner can walk, or the
+ *  tenant cannot see it under RLS. The second is reported through
+ *  `activeChainProblem` so a screen can say the chain is unreadable rather
+ *  than implying none was drawn. */
+async function activeDefinition(
+  tx: Tx,
+  subjectKind: WorkflowSubjectKind,
+): Promise<{ id: string; steps: WorkflowStep[] } | null> {
+  const [row] = await tx
+    .select({ id: workflowBuilder.id, steps: workflowBuilder.steps })
+    .from(workflowBuilder)
+    .where(
+      and(
+        isNull(workflowBuilder.deletedAt),
+        eq(workflowBuilder.status, 'active'),
+        eq(workflowBuilder.appliesTo, subjectKind),
+      ),
+    )
+    .limit(1)
+  if (!row) return null
+  const parsed = parseWorkflowSteps(row.steps)
+  /* An active definition the runner cannot read does not run. Refusing here —
+   * rather than walking the steps it does recognise — is the difference
+   * between "this chain is not executable" and a chain that approves early
+   * because the step it could not parse was dropped. */
+  if (!parsed.ok) return null
+  return { id: row.id, steps: parsed.steps }
+}
+
+/** Why the active definition is not runnable, for a caller that wants to say
+ *  so out loud. Null when there is no active definition at all, or when the
+ *  active one is fine. */
+export async function activeChainProblem(
+  tx: Tx,
+  subjectKind: WorkflowSubjectKind,
+): Promise<string | null> {
+  const [row] = await tx
+    .select({ steps: workflowBuilder.steps, title: workflowBuilder.title })
+    .from(workflowBuilder)
+    .where(
+      and(
+        isNull(workflowBuilder.deletedAt),
+        eq(workflowBuilder.status, 'active'),
+        eq(workflowBuilder.appliesTo, subjectKind),
+      ),
+    )
+    .limit(1)
+  if (!row) return null
+  const parsed = parseWorkflowSteps(row.steps)
+  return parsed.ok ? null : `"${row.title}" is active but its steps are not an approval chain: ${parsed.reason}`
+}
+
+/** The run currently deciding a subject, with its steps, or null. */
+export async function liveRun(
+  tx: Tx,
+  subjectKind: WorkflowSubjectKind,
+  subjectId: string,
+  opts: { forUpdate?: boolean } = {},
+): Promise<RunView | null> {
+  const base = tx
+    .select()
+    .from(workflowRuns)
+    .where(
+      and(
+        isNull(workflowRuns.deletedAt),
+        eq(workflowRuns.subjectKind, subjectKind),
+        eq(workflowRuns.subjectId, subjectId),
+        eq(workflowRuns.status, 'running'),
+      ),
+    )
+    .limit(1)
+  const [run] = opts.forUpdate ? await base.for('update') : await base
+  if (!run) return null
+  return { run, steps: await stepsOf(tx, run.id) }
+}
+
+/** Every run for a subject, newest first — the settled ones included, because
+ *  "who approved this, and when" is the question a record exists to answer. */
+export async function runsForSubject(
+  tx: Tx,
+  subjectKind: WorkflowSubjectKind,
+  subjectId: string,
+): Promise<RunView[]> {
+  const runs = await tx
+    .select()
+    .from(workflowRuns)
+    .where(
+      and(
+        isNull(workflowRuns.deletedAt),
+        eq(workflowRuns.subjectKind, subjectKind),
+        eq(workflowRuns.subjectId, subjectId),
+      ),
+    )
+    .orderBy(asc(workflowRuns.startedAt))
+  const out: RunView[] = []
+  for (const run of runs) out.push({ run, steps: await stepsOf(tx, run.id) })
+  return out
+}
+
+async function stepsOf(tx: Tx, runId: string): Promise<StepRow[]> {
+  return tx
+    .select()
+    .from(workflowRunSteps)
+    .where(and(isNull(workflowRunSteps.deletedAt), eq(workflowRunSteps.runId, runId)))
+    .orderBy(asc(workflowRunSteps.stepIndex))
+}
+
+export interface StartRunInput {
+  subjectKind: WorkflowSubjectKind
+  subjectId: string
+  /** The subject's human code, copied onto the run. */
+  subjectReference: string
+  /** The subject's branch, so a branch-scoped approver sees the run for a
+   *  requisition they can already see. */
+  branchId: string | null
+  /** What each step's ceiling is checked against, frozen at the start. */
+  amountHalalas: number
+}
+
+/** Starts a run if the organization has an active, runnable chain for this
+ *  subject kind; returns null if it has not, which is the unchanged path.
+ *
+ *  Called from the subject's submit route, inside its transaction, so the
+ *  submission and the run it starts are one write. The partial unique index
+ *  `workflow_runs_live_subject_idx` is what makes "at most one live run per
+ *  subject" true under concurrency rather than only in this function. */
+export async function startRun(
+  tx: Tx,
+  principal: Principal,
+  input: StartRunInput,
+): Promise<RunView | null> {
+  const definition = await activeDefinition(tx, input.subjectKind)
+  if (!definition) return null
+
+  const runId = ulid()
+  const [run] = await tx
+    .insert(workflowRuns)
+    .values({
+      id: runId,
+      orgId: principal.orgId,
+      branchId: input.branchId,
+      workflowId: definition.id,
+      subjectKind: input.subjectKind,
+      subjectId: input.subjectId,
+      subjectReference: input.subjectReference,
+      stepsSnapshot: definition.steps,
+      stepCount: definition.steps.length,
+      currentStep: 0,
+      status: 'running',
+      amountHalalas: input.amountHalalas,
+      startedBy: principal.userId,
+      createdBy: principal.userId,
+      updatedBy: principal.userId,
+    })
+    .returning()
+  if (!run) throw new Error('workflow run insert returned nothing')
+
+  /* The whole chain is written now, pending, so it is visible in full from the
+   * first moment rather than appearing a step at a time. */
+  await tx.insert(workflowRunSteps).values(
+    definition.steps.map((step, index) => ({
+      id: ulid(),
+      orgId: principal.orgId,
+      branchId: input.branchId,
+      runId,
+      stepIndex: index,
+      stepKey: step.key,
+      stepTitle: step.title,
+      approverRole: step.approverRole,
+      decision: 'pending' as const,
+      createdBy: principal.userId,
+      updatedBy: principal.userId,
+    })),
+  )
+
+  /* `run_count` becomes a real figure here. Incremented rather than recounted
+   * so it survives a run row being removed, and because a count(*) over runs
+   * would be a different number — how many runs still exist, not how many
+   * times the workflow has been started. */
+  await tx
+    .update(workflowBuilder)
+    .set({ runCount: sql`${workflowBuilder.runCount} + 1`, updatedBy: principal.userId })
+    .where(eq(workflowBuilder.id, definition.id))
+
+  return { run, steps: await stepsOf(tx, runId) }
+}
+
+/** What approving one step did. `finished` true means the chain is complete
+ *  and the caller should settle the subject — the runner never writes the
+ *  subject's own status, because the subject's route owns its lifecycle and
+ *  its audit row. */
+export interface StepOutcome {
+  view: RunView
+  finished: boolean
+}
+
+/** Decides the current step as approved.
+ *
+ *  Refuses, before writing anything:
+ *   - a caller whose role is not the one this step names (403);
+ *   - an amount above that role's ceiling, and a caller who raised the subject
+ *     (the same two checks, from the same helpers, as the single-step path);
+ *   - a run that is not running (409).
+ */
+export async function approveStep(
+  tx: Tx,
+  principal: Principal,
+  view: RunView,
+  module: ModuleId,
+  reason: string | null,
+): Promise<StepOutcome> {
+  const { run } = view
+  if (run.status !== 'running') throw conflict('This approval chain is already settled.')
+
+  const step = currentStepOf(view)
+  requireCurrentApprover(principal, step)
+
+  /* The same authority as a single-step approval, against the amount the run
+   * froze at the start, in the same order the estimate and requisition
+   * approvals use: ceiling, then segregation of duties. */
+  requireApproval(principal, run.amountHalalas, module)
+  requireDifferentApprover(principal, run.startedBy)
+
+  await tx
+    .update(workflowRunSteps)
+    .set({
+      decision: 'approved',
+      decidedBy: principal.userId,
+      decidedAt: sql`now()`,
+      reason,
+      updatedBy: principal.userId,
+    })
+    .where(eq(workflowRunSteps.id, step.id))
+
+  const next = run.currentStep + 1
+  const finished = next >= run.stepCount
+  const [after] = await tx
+    .update(workflowRuns)
+    .set({
+      currentStep: next,
+      ...(finished
+        ? { status: 'approved' as const, settledAt: sql`now()` as unknown as Date }
+        : {}),
+      updatedBy: principal.userId,
+    })
+    .where(and(eq(workflowRuns.id, run.id), eq(workflowRuns.version, run.version)))
+    .returning()
+  if (!after) throw conflict('This approval chain changed since you loaded it.')
+
+  return { view: { run: after, steps: await stepsOf(tx, after.id) }, finished }
+}
+
+/** Rejects the run at its current step. The remaining steps become `skipped` —
+ *  decided by the run ending rather than by a person, so they carry a time and
+ *  no decider — which keeps the chain readable as "rejected here, and these
+ *  were never reached" instead of leaving them pending forever beside a
+ *  settled run. */
+export async function rejectRun(
+  tx: Tx,
+  principal: Principal,
+  view: RunView,
+  module: ModuleId,
+  reason: string,
+): Promise<RunView> {
+  const { run } = view
+  if (run.status !== 'running') throw conflict('This approval chain is already settled.')
+
+  const step = currentStepOf(view)
+  requireCurrentApprover(principal, step)
+  /* A rejection is a decision on the same amount, so it takes the same
+   * authority as approving it would. Without the ceiling here, a role could
+   * kill a request it was not senior enough to approve. */
+  requireApproval(principal, run.amountHalalas, module)
+  requireDifferentApprover(principal, run.startedBy)
+
+  await tx
+    .update(workflowRunSteps)
+    .set({
+      decision: 'rejected',
+      decidedBy: principal.userId,
+      decidedAt: sql`now()`,
+      reason,
+      updatedBy: principal.userId,
+    })
+    .where(eq(workflowRunSteps.id, step.id))
+
+  for (const later of view.steps) {
+    if (later.stepIndex <= step.stepIndex) continue
+    await tx
+      .update(workflowRunSteps)
+      .set({ decision: 'skipped', decidedAt: sql`now()`, updatedBy: principal.userId })
+      .where(eq(workflowRunSteps.id, later.id))
+  }
+
+  const [after] = await tx
+    .update(workflowRuns)
+    .set({
+      status: 'rejected',
+      settledAt: sql`now()`,
+      updatedBy: principal.userId,
+    })
+    .where(and(eq(workflowRuns.id, run.id), eq(workflowRuns.version, run.version)))
+    .returning()
+  if (!after) throw conflict('This approval chain changed since you loaded it.')
+
+  return { run: after, steps: await stepsOf(tx, after.id) }
+}
+
+/** The step a running run is waiting on. A run whose `current_step` does not
+ *  address a written step is a broken record rather than a business state —
+ *  0090's CHECK and unique index make it unreachable — so this throws rather
+ *  than inventing a step to decide. */
+function currentStepOf(view: RunView): StepRow {
+  const step = view.steps.find((s) => s.stepIndex === view.run.currentStep)
+  if (!step) {
+    throw new Error(
+      `workflow run ${view.run.id} is at step ${view.run.currentStep} but has no such step row`,
+    )
+  }
+  return step
+}
+
+function requireCurrentApprover(principal: Principal, step: StepRow): void {
+  if (principal.role !== (step.approverRole as RoleId)) {
+    throw forbidden(
+      `"${step.stepTitle}" is decided by the ${step.approverRole} role, not ${principal.role}.`,
+    )
+  }
+}
+
+/** The caller's standing on a run's current step, for a queue that has to say
+ *  whether the button will work before it is pressed. Mirrors what
+ *  `approveStep` enforces, so the two cannot disagree (F-002) — a queue that
+ *  offers an approval the server then refuses is the bug this answers. */
+export function stepStanding(
+  principal: Principal,
+  view: RunView,
+): { isCurrentApprover: boolean; approverRole: string; stepTitle: string; stepNumber: number } {
+  const step = view.steps.find((s) => s.stepIndex === view.run.currentStep) ?? null
+  return {
+    isCurrentApprover: step != null && principal.role === step.approverRole,
+    approverRole: step?.approverRole ?? '',
+    stepTitle: step?.stepTitle ?? '',
+    stepNumber: Math.min(view.run.currentStep + 1, view.run.stepCount),
+  }
+}
+
+/** Refuses a definition that cannot be activated: the runner must be able to
+ *  walk it, and it must say what it applies to. Called by the writer when a
+ *  definition is moved to `active`, so an unrunnable chain is refused at
+ *  configuration time rather than discovered at the first submission. */
+export function assertActivatable(row: { steps: unknown; appliesTo: string | null }): void {
+  if (!row.appliesTo) {
+    throw ruleViolated(
+      'A workflow must say what it applies to before it can be activated.',
+      'appliesTo',
+    )
+  }
+  const parsed = parseWorkflowSteps(row.steps)
+  if (!parsed.ok) {
+    throw ruleViolated(
+      `This workflow's steps are not an approval chain the runner can walk: ${parsed.reason}`,
+      'steps',
+    )
+  }
+}

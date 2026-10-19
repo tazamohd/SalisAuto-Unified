@@ -91,3 +91,6 @@ export * from './rbac-matrix'
 export * from './user-access'
 /* ── end RBAC matrix ── */
 export * from './emerging'
+
+/* ── V5-09: workflow definitions and runs ── */
+export * from './workflow'
