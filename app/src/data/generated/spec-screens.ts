@@ -2568,5 +2568,27 @@ export const SPEC_SCREENS: readonly SpecScreen[] = [
     "group": "Client Portal",
     "designScreen": null,
     "screenshot": "spec-shots/236-Client-Portal-Notification-Preferences.png"
+  },
+  {
+    "id": "237",
+    "name": "Privacy-Requests",
+    "title": "Privacy Requests",
+    "route": "/privacy-requests",
+    "purpose": "Consent on record, and what data subjects have asked for.",
+    "roles": "Garage Owner, Garage Manager",
+    "group": "Compliance",
+    "designScreen": null,
+    "screenshot": "spec-shots/237-Privacy-Requests.png"
+  },
+  {
+    "id": "238",
+    "name": "Client-Portal-Privacy-Requests",
+    "title": "Client Portal Privacy Requests",
+    "route": "/client-portal-privacy-requests",
+    "purpose": "Ask to see, correct or erase the data the workshop holds about you.",
+    "roles": "Customer",
+    "group": "Client Portal",
+    "designScreen": null,
+    "screenshot": "spec-shots/238-Client-Portal-Privacy-Requests.png"
   }
 ]

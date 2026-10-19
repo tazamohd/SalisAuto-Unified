@@ -26,6 +26,8 @@ import { ClientPortalAppointments } from '../portals/client/ClientPortalAppointm
 import { ClientPortalInvoices } from '../portals/client/ClientPortalInvoices'
 import { ClientPortalProfile } from '../portals/client/ClientPortalProfile'
 import { ClientPortalNotificationPreferences } from '../portals/client/ClientPortalNotificationPreferences'
+/* -- OC-03: PDPL data-subject requests -- */
+import { ClientPortalPrivacyRequests } from '../portals/client/ClientPortalPrivacyRequests'
 import { ClientPortalServiceHistory } from '../portals/client/ClientPortalServiceHistory'
 import { ClientPortalLiveTracking } from '../portals/client/ClientPortalLiveTracking'
 import { ClientPortalReminders } from '../portals/client/ClientPortalReminders'
@@ -88,6 +90,7 @@ export const SCREENS: DomainScreens = {
   'Client-Portal-Reminders': { component: ClientPortalReminders, shell: PortalShell },
   'Client-Portal-Review-Chat': { component: ClientPortalReviewChat, shell: PortalShell },
   'Client-Portal-Notification-Preferences': { component: ClientPortalNotificationPreferences, shell: PortalShell },
+  'Client-Portal-Privacy-Requests': { component: ClientPortalPrivacyRequests, shell: PortalShell },
   'Technician-Portal-Dashboard': { component: TechnicianPortalDashboard, shell: PortalShell },
   'Technician-Portal-My-Jobs': { component: TechnicianPortalMyJobs, shell: PortalShell },
   'Technician-Portal-Time-Clock': { component: TechnicianPortalTimeClock, shell: PortalShell },

@@ -45,6 +45,8 @@ import {
   WARRANTY_STATUS_TRANSITIONS,
   /* ── MM-01: driver master record ── */
   DRIVER_STATUS_TRANSITIONS,
+  DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS,
+  dataSubjectRequestStatus,
   driverStatus,
   appointmentStatus,
   crmTaskStatus,
@@ -295,6 +297,16 @@ const CASES: readonly {
    * no final state, so a driver who comes back onto the roster is not
    * refused. ── */
   { key: 'driver', table: DRIVER_STATUS_TRANSITIONS, states: driverStatus.options, terminal: [] },
+  /* ── OC-03: PDPL data-subject requests. Forward only, and all three endings
+   * are final: a completed erasure cannot be reopened, because the data it
+   * anonymised is gone and a reopened request would promise work that can no
+   * longer be done. A second ask is a new request. ── */
+  {
+    key: 'dataSubjectRequest',
+    table: DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS,
+    states: dataSubjectRequestStatus.options,
+    terminal: ['completed', 'refused', 'withdrawn'],
+  },
   /* ── BLK-013 pack Q: platform administration. Not in WIRED below: there is
    * no writer — `routes/platform.ts` moves it as an action, backed by 0036's
    * trigger. ── */

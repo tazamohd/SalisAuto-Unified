@@ -154,5 +154,7 @@ export * from './repository/accessors'
 export * from './repository/apis-finance-portal'
 export * from './repository/apis-customer'
 export * from './repository/apis-promotions'
+/* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
+export * from './repository/apis-pdpl'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-blk013'

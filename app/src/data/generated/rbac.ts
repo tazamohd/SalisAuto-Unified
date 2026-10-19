@@ -1129,6 +1129,16 @@ export const RBAC_UNGATED: readonly string[] = [
 // `portalcustomer:v` AND the `self` scope. Gating the screen on the portal
 // module means no role opens a screen whose reads would answer 403, and the
 // self-scope check inside the route keeps it to the caller's own rows.
+// OC-03 — "Privacy-Requests" reads and writes `server/src/routes/pdpl.ts`'s
+// staff half, which requires the `compliance` module: `v` to read the queue and
+// the consent register, `e` to move a request, `c` to set the response period
+// and `d` to carry out an erasure. That is the module the obligations register
+// and the waste-disposal records already use, so a tenant that has decided who
+// answers for compliance has already decided who answers for this, and no grant
+// in PERMS moved. "Client-Portal-Privacy-Requests" is the data subject's own
+// half and is gated on `portalcustomer`, exactly as the notification
+// preferences beside it: the route requires `portalcustomer:v` AND the `self`
+// scope, so no role opens a screen whose reads would answer 403.
 // The note lives above the object on purpose: `scripts/build-registry.mjs`
 // reads this map by slicing the literal and parsing it as JSON, so a comment
 // *inside* the braces would break the registry build.
@@ -1334,6 +1344,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Client-Portal-Reminders": "portalcustomer",
   "Client-Portal-Review-Chat": "portalcustomer",
   "Client-Portal-Notification-Preferences": "portalcustomer",
+  "Client-Portal-Privacy-Requests": "portalcustomer",
   "Customer-App-Booking": "portalcustomer",
   "Customer-App-Vehicles": "portalcustomer",
   "Customer-App-Payments": "portalcustomer",
@@ -1408,6 +1419,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Dynamic-Pricing": "inventory",
   "Intelligent-Price-Optimizer": "inventory",
   "Equipment-Calibration": "quality",
+  "Privacy-Requests": "compliance",
   "Technician-Management": "technicians",
   "AR-Repair-Guide": "technicians",
   "Technician-Performance": "hr",

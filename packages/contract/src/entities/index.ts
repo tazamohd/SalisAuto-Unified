@@ -119,3 +119,6 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
+export * from './pdpl'
+/* -- end OC-03 -- */

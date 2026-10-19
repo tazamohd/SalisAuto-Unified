@@ -3,28 +3,28 @@
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 436,
-    "product": 377,
+    "capabilities": 438,
+    "product": 379,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 436,
+    "rendered": 438,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 307,
-    "e2eCovered": 436,
-    "contentAsserted": 436,
+    "dataBacked": 309,
+    "e2eCovered": 438,
+    "contentAsserted": 438,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 311,
-    "hasErrorState": 305,
-    "hasEmptyState": 312,
+    "hasLoadingState": 313,
+    "hasErrorState": 307,
+    "hasEmptyState": 314,
     "hasSuccessState": 80,
-    "axeSwept": 436,
+    "axeSwept": 438,
     "successStateOwed": 0,
-    "tabletVerified": 436,
-    "arabicVerified": 436,
+    "tabletVerified": 438,
+    "arabicVerified": 438,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -145,14 +145,13 @@
       "dataBacked": true,
       "dataSource": [
         "branches",
-        "crm/loyalty/summary",
-        "diagnostics/devices/:id",
         "integrations",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
-        "organization"
+        "organization",
+        "security/summary"
       ],
       "crud": {
         "create": false,
@@ -362,7 +361,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "crm/loyalty/settings"
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -505,13 +504,12 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointment-reminders/:id/send",
         "assistant/actions/:id/confirm",
+        "assistant/actions/:id/reject",
         "assistant/threads",
-        "crm/loyalty/settings",
-        "insurance-claims/:id/reject",
-        "support/chat/threads",
-        "support/chat/threads/:id"
+        "assistant/threads/:id",
+        "assistant/threads/:id/messages",
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -731,8 +729,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "estimates",
-        "org-decisions"
+        "approvals",
+        "estimates"
       ],
       "crud": {
         "create": false,
@@ -1028,7 +1026,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "org-decisions"
+        "audit-log"
       ],
       "crud": {
         "create": false,
@@ -1099,7 +1097,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "crm/loyalty/settings"
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -1165,8 +1163,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/referrals",
-        "org-decisions"
+        "backup/drills"
       ],
       "crud": {
         "create": false,
@@ -2372,7 +2369,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview"
+        "customer-app/insurance"
       ],
       "crud": {
         "create": false,
@@ -2593,9 +2590,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-app/notifications",
         "customer-app/notifications/:id/read",
-        "customer-app/notifications/read-all",
-        "org-decisions"
+        "customer-app/notifications/read-all"
       ],
       "crud": {
         "create": false,
@@ -2890,7 +2887,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview",
+        "customer-app/wallet",
         "customer-app/wallet/tokens",
         "customer-app/wallet/tokens/:id"
       ],
@@ -6673,9 +6670,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/settings",
-        "job-timer/settings",
-        "outputs"
+        "outputs",
+        "settings"
       ],
       "crud": {
         "create": false,
@@ -7049,7 +7045,6 @@
         "diagnostics/devices/:id/readings",
         "diagnostics/integrations",
         "dtcCodes",
-        "estimates/:id",
         "obdDevices"
       ],
       "crud": {
@@ -12067,13 +12062,12 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview",
-        "diagnostics/devices/:id",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
-        "organization"
+        "organization",
+        "subscription"
       ],
       "crud": {
         "create": false,
@@ -12484,7 +12478,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview",
+        "subscription",
         "subscription/requests"
       ],
       "crud": {
@@ -15662,11 +15656,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/notification-preferences",
         "customers",
         "inspectionFindings",
         "inspectionMedia",
-        "vehicles"
+        "vehicles",
+        "workshop/check-in-policy"
       ],
       "crud": {
         "create": false,
@@ -16723,7 +16717,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview",
         "crm/referrals",
         "crm/referrals/:id/cancel",
         "crm/referrals/:id/reward",
@@ -16943,10 +16936,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "appointment-reminders",
         "appointment-reminders/:id/send",
         "appointments",
-        "appointments/:id/reminders",
-        "org-decisions"
+        "appointments/:id/reminders"
       ],
       "crud": {
         "create": false,
@@ -17705,7 +17698,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "video-estimates"
+        "vehicle-health"
       ],
       "crud": {
         "create": false,
@@ -17933,10 +17926,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "vehicles",
         "vin/decode",
         "vin/decodes/:id/save-to-vehicle",
+        "vin/decodes/summary",
         "vinDecodes"
       ],
       "crud": {
@@ -18243,9 +18236,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "towProviders",
-        "towRequests"
+        "towRequests",
+        "towing/summary"
       ],
       "crud": {
         "create": true,
@@ -18321,10 +18314,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
         "towProviders",
         "towRequests",
-        "towTrucks"
+        "towTrucks",
+        "towing/summary"
       ],
       "crud": {
         "create": true,
@@ -18628,7 +18621,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
+        "diagnostics/hub-summary",
         "obdDevices",
         "obdReadings"
       ],
@@ -19545,8 +19538,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "invoices",
-        "org-decisions"
+        "credit-notes",
+        "invoices"
       ],
       "crud": {
         "create": false,
@@ -20776,7 +20769,7 @@
       "title": "Vendor Supplier Portal",
       "route": "/vendor-supplier-portal",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalsupplier",
       "permissions": [
         "owner:v",
@@ -21069,7 +21062,7 @@
       "title": "Purchase Agent Dashboard",
       "route": "/purchase-agent-dashboard",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21144,7 +21137,7 @@
       "title": "Purchase Agent Tasks",
       "route": "/purchase-agent-tasks",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21217,7 +21210,7 @@
       "title": "Purchase Agent Quotations",
       "route": "/purchase-agent-quotations",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21291,7 +21284,7 @@
       "title": "Purchase Agent Payments",
       "route": "/purchase-agent-payments",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21364,7 +21357,7 @@
       "title": "Purchase Agent Delivery",
       "route": "/purchase-agent-delivery",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21437,7 +21430,7 @@
       "title": "Purchase Agent Orders",
       "route": "/purchase-agent-orders",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21510,7 +21503,7 @@
       "title": "Purchase Agent Suppliers",
       "route": "/purchase-agent-suppliers",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21583,7 +21576,7 @@
       "title": "Purchase Agent Inventory",
       "route": "/purchase-agent-inventory",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21656,7 +21649,7 @@
       "title": "Purchase Agent Price Compare",
       "route": "/purchase-agent-price-compare",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "network",
       "permissions": [
         "owner:vcedax",
@@ -21728,7 +21721,7 @@
       "title": "Purchase Agent Tracking",
       "route": "/purchase-agent-tracking",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21801,7 +21794,7 @@
       "title": "Purchase Agent Reports",
       "route": "/purchase-agent-reports",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "procurement",
       "permissions": [
         "owner:vcedax",
@@ -21837,7 +21830,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary"
+        "procurement/reports/summary"
       ],
       "crud": {
         "create": false,
@@ -21874,7 +21867,7 @@
       "title": "Technician Portal Dashboard",
       "route": "/technician-portal-dashboard",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "jobcards",
       "permissions": [
         "owner:vcedax",
@@ -21950,7 +21943,7 @@
       "title": "Technician Portal My Jobs",
       "route": "/technician-portal-my-jobs",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "jobcards",
       "permissions": [
         "owner:vcedax",
@@ -22026,7 +22019,7 @@
       "title": "Technician Portal Time Clock",
       "route": "/technician-portal-time-clock",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "timeclock",
       "permissions": [
         "owner:vcedax",
@@ -22060,14 +22053,14 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary",
-        "job-timer/current",
         "time-clock/break/end",
         "time-clock/break/start",
         "time-clock/clock-in",
         "time-clock/clock-out",
+        "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
+        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -22105,7 +22098,7 @@
       "title": "Technician Portal Parts",
       "route": "/technician-portal-parts",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22177,7 +22170,7 @@
       "title": "Technician Portal Documentation",
       "route": "/technician-portal-documentation",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22249,7 +22242,7 @@
       "title": "Technician Portal Profile",
       "route": "/technician-portal-profile",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22284,7 +22277,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "budgets/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -22323,7 +22315,7 @@
       "title": "Technician Portal Attendance",
       "route": "/technician-portal-attendance",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "timeclock",
       "permissions": [
         "owner:vcedax",
@@ -22357,8 +22349,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary",
-        "job-timer/current",
+        "time-clock/current",
+        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -22396,7 +22388,7 @@
       "title": "Technician Portal Guides",
       "route": "/technician-portal-guides",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22468,7 +22460,7 @@
       "title": "Technician Portal Software",
       "route": "/technician-portal-software",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22759,7 +22751,7 @@
       "title": "Technician Mobile",
       "route": "/technician-mobile",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "jobcards",
       "permissions": [
         "owner:vcedax",
@@ -22835,7 +22827,7 @@
       "title": "Technician App Home",
       "route": "/technician-app-home",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -22908,7 +22900,7 @@
       "title": "Technician App Jobs",
       "route": "/technician-app-jobs",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "jobcards",
       "permissions": [
         "owner:vcedax",
@@ -22984,7 +22976,7 @@
       "title": "Technician App Clock",
       "route": "/technician-app-clock",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "timeclock",
       "permissions": [
         "owner:vcedax",
@@ -23018,14 +23010,14 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary",
-        "job-timer/current",
         "time-clock/break/end",
         "time-clock/break/start",
         "time-clock/clock-in",
         "time-clock/clock-out",
+        "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
+        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -23063,7 +23055,7 @@
       "title": "Technician App Lookup",
       "route": "/technician-app-lookup",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -23135,7 +23127,7 @@
       "title": "Technician App Profile",
       "route": "/technician-app-profile",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portaltech",
       "permissions": [
         "owner:v",
@@ -23170,7 +23162,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "budgets/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -23869,7 +23860,7 @@
       "title": "Customer App Booking",
       "route": "/customer-app-booking",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -23942,7 +23933,7 @@
       "title": "Customer App Vehicles",
       "route": "/customer-app-vehicles",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24015,7 +24006,7 @@
       "title": "Customer App Payments",
       "route": "/customer-app-payments",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24088,7 +24079,7 @@
       "title": "Portal Dashboard",
       "route": "/portal-dashboard",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24161,7 +24152,7 @@
       "title": "Portal Appointments",
       "route": "/portal-appointments",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24234,7 +24225,7 @@
       "title": "Portal Invoices",
       "route": "/portal-invoices",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24307,7 +24298,7 @@
       "title": "Portal Vehicles",
       "route": "/portal-vehicles",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -24380,7 +24371,7 @@
       "title": "Portal Communications",
       "route": "/portal-communications",
       "surface": "app",
-      "shell": "PortalShell",
+      "shell": "AppShell",
       "module": "portalcustomer",
       "permissions": [
         "owner:v",
@@ -26061,8 +26052,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "accounting/payables/summary",
         "chartOfAccounts",
-        "crm/loyalty/summary",
         "purchaseOrders",
         "supplierBills",
         "suppliers"
@@ -27122,7 +27113,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -27479,7 +27469,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "budgets",
         "crm/automation/rules",
         "crm/automation/rules/:id",
         "crm/automation/rules/:id/run",
@@ -28136,7 +28125,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -28208,7 +28196,6 @@
       "dataBacked": true,
       "dataSource": [
         "accounting/tax/return",
-        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -28279,7 +28266,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -30184,8 +30170,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/referrals",
-        "org-decisions"
+        "backup/drills"
       ],
       "crud": {
         "create": false,
@@ -30332,9 +30317,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary",
-        "diagnostics/devices/:id",
-        "organization"
+        "organization",
+        "security/summary"
       ],
       "crud": {
         "create": false,
@@ -30481,7 +30465,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary"
+        "security/summary"
       ],
       "crud": {
         "create": false,
@@ -31065,8 +31049,153 @@
       "dataBacked": true,
       "dataSource": [
         "customer-app/notification-preferences",
-        "customer-app/notification-preferences/marketing-consent",
-        "org-decisions/:id"
+        "customer-app/notification-preferences/:id/:id",
+        "customer-app/notification-preferences/marketing-consent"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "F-237",
+      "name": "Privacy-Requests",
+      "title": "Privacy Requests",
+      "route": "/privacy-requests",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "compliance",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vce",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": "project/spec-shots/237-Privacy-Requests.png",
+      "mobileType": "B-responsive",
+      "purpose": "Consent on record, and what data subjects have asked for.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "pdpl/consent-register",
+        "pdpl/requests",
+        "pdpl/requests/:id",
+        "pdpl/settings"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "F-238",
+      "name": "Client-Portal-Privacy-Requests",
+      "title": "Client Portal Privacy Requests",
+      "route": "/client-portal-privacy-requests",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "advisor:v",
+        "frontdesk:v",
+        "callcenter:v",
+        "customer:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": "project/spec-shots/238-Client-Portal-Privacy-Requests.png",
+      "mobileType": "B-responsive",
+      "purpose": "Ask to see, correct or erase the data the workshop holds about you.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "customer-app/privacy-requests"
       ],
       "crud": {
         "create": false,

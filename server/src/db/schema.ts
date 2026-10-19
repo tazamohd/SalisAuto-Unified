@@ -409,6 +409,15 @@ export const customers = pgTable(
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
     notes: text('notes'),
+    /** OC-03 (0103): when this customer's personal fields were overwritten
+     *  under a completed erasure request. Set, it means `name`, `phone`,
+     *  `email` and `notes` here are redaction markers rather than a person —
+     *  so a second erasure finds the work done, a screen can say "erased"
+     *  instead of rendering the marker as a name, and an import cannot quietly
+     *  refill a name the subject asked us to remove. Erasure anonymises and
+     *  never deletes: the row stays because the invoices that reference it
+     *  must (`docs/pdpl-erasure-plan.md`). */
+    anonymisedAt: timestamp('anonymised_at', { withTimezone: true }),
   },
   (t) => ({
     byOrg: index('customers_org_idx').on(t.orgId, t.branchId),
@@ -6019,3 +6028,124 @@ export const discountCodeRedemptions = pgTable(
 )
 
 /* ── end MM-11 ── */
+
+/* ───────────────────────────────── OC-03 (N50): PDPL consent and requests ──
+ *
+ * `drizzle/0103_pdpl_consent_and_requests.sql` is the source of truth for the
+ * policies, the CHECKs and the append-only triggers; these definitions only
+ * type the columns. The field-by-field erasure plan is
+ * `docs/pdpl-erasure-plan.md`. */
+
+/** The consent register's own store — for purposes that have no other one.
+ *
+ *  **Two purposes are deliberately absent.** `ai_processing` lives in
+ *  `aiOrgSettings.pdplOptIn` / `consentAt` / `consentBy` (0041) and `marketing`
+ *  lives in `marketingConsentRecords` (0091); the register endpoint reads both
+ *  from there, and a CHECK on this table refuses either purpose so the product
+ *  cannot end up with two answers to "did they consent". What this table holds
+ *  is `attendance_location`: 0093 captures a coordinate on a punch and shows
+ *  the branch's PDPL notice, and nothing until now recorded the employee's
+ *  answer to it.
+ *
+ *  Append-only, like `marketingConsentRecords`: a withdrawal is a new row
+ *  carrying `withdrawnAt`, never an edit of the grant, so the newest row for a
+ *  subject × purpose × channel is the whole answer. `subjectId` points at
+ *  `organizations`, `customers` or `users` by `subjectKind`, so it carries no
+ *  foreign key — the writer resolves the subject under RLS first. */
+export const consentRecords = pgTable(
+  'consent_records',
+  {
+    ...tenant,
+    /** `organization` · `customer` · `employee`. */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    /** `attendance_location` — the purposes stored here. */
+    purpose: varchar('purpose', { length: 32 }).notNull(),
+    /** `platform` · `email` · `sms` · `whatsapp`. */
+    channel: varchar('channel', { length: 16 }).notNull().default('platform'),
+    /** The notice wording the decision was taken against. */
+    textVersion: varchar('text_version', { length: 16 }).notNull(),
+    /** Exactly one of these two is set (`consent_records_decision_check`). */
+    grantedAt: timestamp('granted_at', { withTimezone: true }),
+    withdrawnAt: timestamp('withdrawn_at', { withTimezone: true }),
+    /** `ai_settings` · `portal_toggle` · `attendance_notice` · `staff_recorded`. */
+    source: varchar('source', { length: 24 }).notNull(),
+    /** Where an off-system decision came from. Required for `staff_recorded`,
+     *  which has no other evidence. */
+    note: text('note'),
+  },
+  (t) => ({
+    latest: index('consent_records_latest_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.purpose,
+      t.channel,
+      t.createdAt,
+    ),
+    byOrg: index('consent_records_org_idx').on(t.orgId, t.purpose, t.createdAt),
+  }),
+)
+
+/** The per-tenant response period, and nothing else.
+ *
+ *  `responseDays` is **nullable with no default on purpose**: a PDPL response
+ *  period is a question for counsel in the tenant's jurisdiction, and a default
+ *  here would be this product asserting a deadline it has no authority to
+ *  assert. Unset means no request of this tenant's carries a due date at all. */
+export const pdplRequestSettings = pgTable(
+  'pdpl_request_settings',
+  {
+    ...tenant,
+    responseDays: integer('response_days'),
+  },
+  (t) => ({
+    orgUnique: uniqueIndex('pdpl_request_settings_org_idx').on(t.orgId),
+  }),
+)
+
+/** A data subject's access, correction or erasure request.
+ *
+ *  `dueOn` and `responseDaysApplied` are both set or both null
+ *  (`data_subject_requests_due_on_requires_period_check`), so a reader can
+ *  always reconstruct how a due date was arrived at and can never be shown one
+ *  the product invented. `erasureReport` is what the anonymiser actually did,
+ *  table by table, plus every table it left alone and why — written by the
+ *  erasure action and never by a client. */
+export const dataSubjectRequests = pgTable(
+  'data_subject_requests',
+  {
+    ...tenant,
+    /** `organization` · `customer` · `employee`. */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    /** `access` · `correction` · `erasure`. */
+    type: varchar('type', { length: 16 }).notNull(),
+    /** `received` · `verifying` · `in_progress` · `completed` · `refused`
+     *  · `withdrawn` (`DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`). */
+    status: varchar('status', { length: 16 }).notNull().default('received'),
+    detail: text('detail').notNull(),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    dueOn: date('due_on'),
+    responseDaysApplied: integer('response_days_applied'),
+    handledBy: varchar('handled_by', { length: ULID_LENGTH }),
+    outcomeNote: text('outcome_note'),
+    erasureReport: jsonb('erasure_report'),
+  },
+  (t) => ({
+    queue: index('data_subject_requests_queue_idx').on(t.orgId, t.status, t.dueOn),
+    bySubject: index('data_subject_requests_subject_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.createdAt,
+    ),
+    /** One open request of a kind per subject: a double click is not two asks,
+     *  and two open erasures would race each other through the anonymiser. */
+    oneOpen: uniqueIndex('data_subject_requests_one_open_idx')
+      .on(t.orgId, t.subjectKind, t.subjectId, t.type)
+      .where(sql`${t.status} in ('received','verifying','in_progress') and ${t.deletedAt} is null`),
+  }),
+)
+
+/* ── end OC-03 ── */

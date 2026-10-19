@@ -8,28 +8,28 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 436 |
-| product | 377 |
+| capabilities | 438 |
+| product | 379 |
 | reference only | 28 |
 | external dependency | 31 |
-| rendered | 436 |
+| rendered | 438 |
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
 | no backend | 0 |
-| data backed | 307 |
-| e2e covered | 436 |
-| content asserted | 436 |
+| data backed | 309 |
+| e2e covered | 438 |
+| content asserted | 438 |
 | rendered without assertion | 0 |
-| has loading state | 311 |
-| has error state | 305 |
-| has empty state | 312 |
+| has loading state | 313 |
+| has error state | 307 |
+| has empty state | 314 |
 | has success state | 80 |
-| axe swept | 436 |
+| axe swept | 438 |
 | success state owed | 0 |
-| tablet verified | 436 |
-| arabic verified | 436 |
+| tablet verified | 438 |
+| arabic verified | 438 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
@@ -49,7 +49,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 30 | 30 | 0 | 0 | 30 |
-| app | 313 | 313 | 0 | 0 | 313 |
+| app | 315 | 315 | 0 | 0 | 315 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 9 | 9 | 0 | 0 | 9 |
@@ -75,7 +75,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Parts & inventory | 10 | G6 | `████████████████████` 100% | 10 | 10 |
 | Public website | 17 | G11 | `████████████████████` 100% | 40 | 40 |
 | Procurement | 11 | G6 | `████████████████████` 100% | 1 | 1 |
-| Feature map (no design) | 08–17 | G12 | `████████████████████` 100% | 203 | 203 |
+| Feature map (no design) | 08–17 | G12 | `████████████████████` 100% | 205 | 205 |
 
 ## By RBAC module
 
@@ -89,7 +89,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | approvals | 1 | 1 |
 | audit | 1 | 1 |
 | callcenter | 4 | 4 |
-| compliance | 2 | 2 |
+| compliance | 3 | 3 |
 | crm | 26 | 26 |
 | customers | 4 | 4 |
 | dashboard | 12 | 12 |
@@ -103,7 +103,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | kiosk | 1 | 1 |
 | network | 13 | 13 |
 | payments | 3 | 3 |
-| portalcustomer | 34 | 34 |
+| portalcustomer | 35 | 35 |
 | portalprocure | 2 | 2 |
 | portalsupplier | 3 | 3 |
 | portaltech | 10 | 10 |

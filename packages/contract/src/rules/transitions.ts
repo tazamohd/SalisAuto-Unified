@@ -92,6 +92,9 @@ import { SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS } from '../entities/subscriptio
 import { FLEET_CONTRACT_STATUS_TRANSITIONS } from '../entities/fleet'
 import { VEHICLE_STATUS_TRANSITIONS } from '../entities/vehicle'
 import { DRIVER_STATUS_TRANSITIONS } from '../entities/driver'
+/* ── OC-03: PDPL data-subject requests ── */
+import { DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS } from '../entities/pdpl'
+/* ── end OC-03 ── */
 import {
   INSURANCE_CLAIM_STATUS_TRANSITIONS,
   INSURANCE_POLICY_STATUS_TRANSITIONS,
@@ -175,6 +178,9 @@ export type LifecycleKey =
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   | 'performanceReview'
   /* ── end pack U ── */
+  /* ── OC-03: PDPL data-subject requests ── */
+  | 'dataSubjectRequest'
+  /* ── end OC-03 ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -515,6 +521,19 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'Submit it, or have the employee acknowledge it.',
   },
   /* ── end pack U ── */
+  /* ── OC-03: PDPL data-subject requests ── */
+  dataSubjectRequest: {
+    table: DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS,
+    label: 'A data-subject request',
+    field: 'status',
+    /* Nothing is set by a plain edit. Every move carries something an edit
+     * cannot: accepting the identity, carrying out the erasure, or stating the
+     * outcome that closing one requires. */
+    editable: [],
+    editHint:
+      'Move it with the request action, which records who handled it and what was done.',
+  },
+  /* ── end OC-03 ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {

@@ -4034,13 +4034,31 @@
           "mobileDone": false,
           "source": "spec",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Privacy Requests",
+          "route": "/privacy-requests",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Client Portal Privacy Requests",
+          "route": "/client-portal-privacy-requests",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
         }
       ]
     }
   ],
   "totals": {
-    "total": 436,
-    "built": 436,
+    "total": 438,
+    "built": 438,
     "designedMobile": 114
   }
 }
