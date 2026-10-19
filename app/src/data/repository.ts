@@ -92,7 +92,7 @@ export {
   WAREHOUSE_ZONE_FIXTURE,
   mockRepository,
 } from './repository/mock'
-export { createHttpRepository, getAccessToken, setAccessTokenProvider } from './repository/http'
+export { apiUrl, createHttpRepository, getAccessToken, setAccessTokenProvider } from './repository/http'
 export {
   createApprovalLinksApi,
   createApprovalsApi,
