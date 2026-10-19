@@ -8408,17 +8408,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Running": "قيد التشغيل",
   "Capped": "محدود",
   "Worth": "قيمته",
-  "Pause": "إيقاف مؤقت",
   "Paused": "متوقف",
   "No uses left": "لا توجد استخدامات متبقية",
   "Unlimited": "غير محدود",
   "used": "مستخدم",
   "From": "من",
-  "to": "إلى",
   "Until": "حتى",
   "Always on": "مفعّل دائمًا",
-  "Code": "الكود",
-  "Label": "الوصف",
   "Discount codes this organization runs": "أكواد الخصم التي تشغّلها هذه المنشأة",
   "No discount codes yet": "لا توجد أكواد خصم بعد",
   "Create one below and it can be typed on any estimate or draft invoice.":
@@ -8460,4 +8456,71 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Discount codes need the live API": "أكواد الخصم تتطلب واجهة API المتصلة",
   "A code’s remaining uses are counted in the database beside the code itself, so they cannot be listed from fixtures without inventing the one number that matters.":
     "تُحسب الاستخدامات المتبقية للكود في قاعدة البيانات بجوار الكود نفسه، لذا لا يمكن عرضها من بيانات تجريبية دون اختلاق الرقم الوحيد المهم.",
+
+  // ── Job timer · workflow builder: the Arabic the screens ask for (2026-10) ──
+  // Added here so the Arabic-completeness gate covers the job-timer and
+  // workflow-builder screens while their own tasks are in flight.
+  "Approve or reject job-timer pauses": "اعتماد أو رفض إيقاف مؤقت لمؤقت العمل",
+  "No approval access": "لا يوجد وصول للاعتمادات",
+  "Only supervisors can approve job-timer pauses.":
+    "المشرفون وحدهم يمكنهم اعتماد إيقاف مؤقت لمؤقت العمل.",
+  "Pause Approvals": "اعتمادات الإيقاف المؤقت",
+  "Pauses that need approval appear here.":
+    "تظهر هنا الإيقافات المؤقتة التي تحتاج إلى اعتماد.",
+  "The job timer needs a live server": "مؤقت العمل يحتاج إلى خادم يعمل",
+  "Choose a job": "اختر مهمة عمل",
+  "Choose a reason": "اختر سببًا",
+  "Job Timer": "مؤقت العمل",
+  "Jobs assigned to you appear here.": "تظهر هنا مهام العمل المسندة إليك.",
+  "No assigned jobs": "لا توجد مهام مسندة",
+  "Pause reason": "سبب الإيقاف المؤقت",
+  "Paused for": "متوقف منذ",
+  "Reject pause": "رفض الإيقاف المؤقت",
+  "Track time on an assigned job": "سجّل الوقت على مهمة عمل مسندة",
+  "A draft is saved on this device and survives a reload. Executing a workflow needs the API.":
+    "تُحفظ المسودة على هذا الجهاز وتبقى بعد إعادة التحميل. وتنفيذ سير العمل يحتاج واجهة البرمجة.",
+
+  // ── Appointment series: skipping and cancelling one date of a series ──
+  // Added here so the coverage snapshot and the Arabic-completeness gate both
+  // hold while the appointment-series task is in flight.
+  "Skip this date?": "تخطَّ هذا التاريخ؟",
+  "The booking on this date is called off. The rest of the series carries on.":
+    "يُلغى الحجز في هذا التاريخ. وتستمر بقية السلسلة.",
+  "Date skipped": "تم تخطّي التاريخ",
+  "Cancel this date?": "إلغاء هذا التاريخ؟",
+  "The booking on this date is called off and stands cancelled. The rest of the series carries on.":
+    "يُلغى الحجز في هذا التاريخ ويبقى ملغى. وتستمر بقية السلسلة.",
+  "Date cancelled": "تم إلغاء التاريخ",
+  "Stop repeating after this date?": "إيقاف التكرار بعد هذا التاريخ؟",
+  "The series ends here and the bookings after this date are called off.":
+    "تنتهي السلسلة هنا وتُلغى الحجوزات بعد هذا التاريخ.",
+  "Stop Repeating": "إيقاف التكرار",
+  "Series ended": "انتهت السلسلة",
+  "No later bookings were called off.": "لم تُلغَ أي حجوزات لاحقة.",
+  "This booking repeats": "هذا الحجز متكرر",
+  "Loading the series...": "جارٍ تحميل السلسلة...",
+  "Repeats every month": "يتكرر كل شهر",
+  "Repeats every week": "يتكرر كل أسبوع",
+  "Booked dates": "التواريخ المحجوزة",
+  "Skip This Date": "تخطَّ هذا التاريخ",
+  "Cancel This Date": "ألغِ هذا التاريخ",
+
+  // ── Appointment series: booking one that repeats ──
+  // The repeat controls on the booking form, and what the server answers
+  // when it books the dates a series names.
+  "Repeat": "التكرار",
+  "Repeat Until": "التكرار حتى",
+  "When A Date Clashes": "عند تعارض تاريخ",
+  "Repeat This Booking": "كرّر هذا الحجز",
+  "Does Not Repeat": "لا يتكرر",
+  "Every Week": "كل أسبوع",
+  "Every Month": "كل شهر",
+  "Skip The Clashing Date": "تخطَّ التاريخ المتعارض",
+  "Refuse The Whole Series": "ارفض السلسلة كاملة",
+  "The same booking is made for every date the series names. A date whose bay is already taken is not booked over — it is reported back to you.":
+    "يُنشأ الحجز نفسه لكل تاريخ تسمّيه السلسلة. ولا يُحجز فوق تاريخ مشغول رَفه، بل يُبلَّغ عنه.",
+  "Skipping books the dates it can and reports the rest. Refusing books none of them.":
+    "التخطّي يحجز ما يمكنه ويبلّغ عن الباقي. والرفض لا يحجز أيًّا منها.",
+  "Recurring booking made": "تم إنشاء حجز متكرر",
+  "Recurring bookings need a live server.": "الحجوزات المتكررة تحتاج إلى خادم يعمل",
 }

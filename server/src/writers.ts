@@ -22,6 +22,10 @@ import {
   customerUpdate,
   declinedJobCreate,
   declinedJobUpdate,
+  /* ── MM-01: driver master record ── */
+  driverCreate,
+  driverUpdate,
+  /* ── end MM-01 ── */
   departmentCreate,
   departmentUpdate,
   deliverySignoffCreate,
@@ -254,6 +258,45 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
       else if (!value.ownerName && !existing) value.ownerName = ''
       fillVehicleLabel(value, 'makeModel')
+      return value
+    },
+  },
+
+  /* MM-01: the driver master record.
+   *
+   *  The assigned vehicle is resolved here, under the caller's RLS context:
+   *  a foreign org's vehicle id and a missing one are the same 404, so a
+   *  driver can never be pointed at somebody else's car. The label and the
+   *  plate are read from that row, never from the body — the roster and the
+   *  vehicle register cannot disagree about who is on which car. */
+  drivers: {
+    create: driverCreate,
+    update: driverUpdate,
+    lifecycle: 'driver',
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      if ('vehicleId' in value) {
+        const vehicleId = value.vehicleId
+        if (vehicleId == null || vehicleId === '') {
+          /* Unassigned: the copy of the label and the plate goes with it. */
+          value.vehicleLabel = null
+          value.vehiclePlate = null
+        } else {
+          const [vehicle] = await ctx.tx
+            .select({ plate: vehicles.plate, makeModel: vehicles.makeModel })
+            .from(vehicles)
+            .where(and(eq(vehicles.id, String(vehicleId)), isNull(vehicles.deletedAt)))
+            .limit(1)
+          if (!vehicle) throw notFound('Vehicle')
+          value.vehicleLabel = `${vehicle.makeModel} · ${vehicle.plate}`
+          value.vehiclePlate = vehicle.plate
+        }
+      } else if (!existing) {
+        /* A driver added with no vehicle yet: no label and no plate, rather
+         * than a stale pair left over from a body that did not carry them. */
+        value.vehicleLabel = null
+        value.vehiclePlate = null
+      }
       return value
     },
   },

@@ -17,8 +17,8 @@
  *     enrolment, and time & attendance (the technician punch ledger);
  *   - supply — supplier, warehouse zone, warranty, and the parts network's
  *     member, request, quotation and order;
- *   - customers — vehicle, fleet contract (on `contractStatus`), CRM task, and
- *     the tenant's subscription request;
+ *   - customers — vehicle, driver (MM-01), fleet contract (on `contractStatus`),
+ *     CRM task, and the tenant's subscription request;
  *   - call center — the call log (logged → follow-up → resolved; pack R).
  *
  *  Four rules shape every table:
@@ -91,6 +91,7 @@ import { CRM_TASK_STATUS_TRANSITIONS } from '../entities/crm'
 import { SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS } from '../entities/subscription'
 import { FLEET_CONTRACT_STATUS_TRANSITIONS } from '../entities/fleet'
 import { VEHICLE_STATUS_TRANSITIONS } from '../entities/vehicle'
+import { DRIVER_STATUS_TRANSITIONS } from '../entities/driver'
 import {
   INSURANCE_CLAIM_STATUS_TRANSITIONS,
   INSURANCE_POLICY_STATUS_TRANSITIONS,
@@ -153,6 +154,9 @@ export type LifecycleKey =
   | 'subscriptionRequest'
   | 'fleetContract'
   | 'vehicle'
+  /* ── MM-01: driver master record ── */
+  | 'driver'
+  /* ── end MM-01 ── */
   /* ── BLK-013 pack Q: platform administration ── */
   | 'organization'
   /* ── end pack Q ── */
@@ -404,6 +408,17 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     field: 'status',
     editable: ['active', 'service', 'inactive'],
   },
+  /* ── MM-01: driver master record ── */
+  /* A directory status, like the vehicle's: a driver is on the road, away
+   * from it, stood down, or no longer driving here. Every state is editable —
+   * the move is a roster change, not a document that needs an action. */
+  driver: {
+    table: DRIVER_STATUS_TRANSITIONS,
+    label: 'A driver',
+    field: 'status',
+    editable: ['active', 'on_leave', 'suspended', 'inactive'],
+  },
+  /* ── end MM-01 ── */
   fleetContract: {
     table: FLEET_CONTRACT_STATUS_TRANSITIONS,
     label: 'A fleet contract',

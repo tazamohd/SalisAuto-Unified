@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-10-16",
+  "generatedAt": "2026-10-19",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 435,
-    "product": 376,
+    "capabilities": 436,
+    "product": 377,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 435,
+    "rendered": 436,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 306,
-    "e2eCovered": 435,
-    "contentAsserted": 435,
+    "dataBacked": 307,
+    "e2eCovered": 436,
+    "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 310,
-    "hasErrorState": 304,
-    "hasEmptyState": 311,
+    "hasLoadingState": 311,
+    "hasErrorState": 305,
+    "hasEmptyState": 312,
     "hasSuccessState": 80,
-    "axeSwept": 435,
+    "axeSwept": 436,
     "successStateOwed": 0,
-    "tabletVerified": 435,
-    "arabicVerified": 435,
+    "tabletVerified": 436,
+    "arabicVerified": 436,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -145,9 +145,9 @@
       "dataBacked": true,
       "dataSource": [
         "branches",
+        "crm/loyalty/summary",
         "diagnostics/devices/:id",
         "integrations",
-        "integrations/oem-subscriptions/summary",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
@@ -2372,7 +2372,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "video-estimates"
+        "bi/reports/overview"
       ],
       "crud": {
         "create": false,
@@ -2890,9 +2890,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "bi/reports/overview",
         "customer-app/wallet/tokens",
-        "customer-app/wallet/tokens/:id",
-        "video-estimates"
+        "customer-app/wallet/tokens/:id"
       ],
       "crud": {
         "create": false,
@@ -6674,8 +6674,8 @@
       "dataBacked": true,
       "dataSource": [
         "crm/loyalty/settings",
-        "outputs",
-        "settings"
+        "job-timer/settings",
+        "outputs"
       ],
       "crud": {
         "create": false,
@@ -12067,13 +12067,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "bi/reports/overview",
         "diagnostics/devices/:id",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
-        "organization",
-        "video-estimates"
+        "organization"
       ],
       "crud": {
         "create": false,
@@ -12484,8 +12484,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "subscription/requests",
-        "video-estimates"
+        "bi/reports/overview",
+        "subscription/requests"
       ],
       "crud": {
         "create": false,
@@ -15662,7 +15662,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-app/notification-preferences",
         "customers",
+        "inspectionFindings",
+        "inspectionMedia",
         "vehicles"
       ],
       "crud": {
@@ -16720,11 +16723,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "bi/reports/overview",
         "crm/referrals",
         "crm/referrals/:id/cancel",
         "crm/referrals/:id/reward",
-        "crm/referrals/codes",
-        "video-estimates"
+        "crm/referrals/codes"
       ],
       "crud": {
         "create": false,
@@ -16796,7 +16799,7 @@
       "dataBacked": true,
       "dataSource": [
         "crm/loyalty/settings",
-        "integrations/oem-subscriptions/summary"
+        "crm/loyalty/summary"
       ],
       "crud": {
         "create": false,
@@ -21834,7 +21837,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary"
+        "crm/loyalty/summary"
       ],
       "crud": {
         "create": false,
@@ -22057,12 +22060,12 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
+        "crm/loyalty/summary",
+        "job-timer/current",
         "time-clock/break/end",
         "time-clock/break/start",
         "time-clock/clock-in",
         "time-clock/clock-out",
-        "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
         "timeClockEntries"
@@ -22281,7 +22284,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/:id",
+        "budgets/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -22354,8 +22357,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
-        "time-clock/current",
+        "crm/loyalty/summary",
+        "job-timer/current",
         "timeClockEntries"
       ],
       "crud": {
@@ -23015,12 +23018,12 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary",
+        "crm/loyalty/summary",
+        "job-timer/current",
         "time-clock/break/end",
         "time-clock/break/start",
         "time-clock/clock-in",
         "time-clock/clock-out",
-        "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
         "timeClockEntries"
@@ -23167,7 +23170,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/:id",
+        "budgets/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -26059,7 +26062,7 @@
       "dataBacked": true,
       "dataSource": [
         "chartOfAccounts",
-        "integrations/oem-subscriptions/summary",
+        "crm/loyalty/summary",
         "purchaseOrders",
         "supplierBills",
         "suppliers"
@@ -26204,8 +26207,7 @@
       "dataSource": [
         "accounting/reports/statements",
         "budgets",
-        "budgets/:id/transition",
-        "integrations/oem-subscriptions"
+        "budgets/:id/transition"
       ],
       "crud": {
         "create": false,
@@ -27477,11 +27479,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "budgets",
         "crm/automation/rules",
         "crm/automation/rules/:id",
         "crm/automation/rules/:id/run",
-        "crm/automation/runs:id",
-        "integrations/oem-subscriptions"
+        "crm/automation/runs:id"
       ],
       "crud": {
         "create": false,
@@ -30330,8 +30332,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "crm/loyalty/summary",
         "diagnostics/devices/:id",
-        "integrations/oem-subscriptions/summary",
         "organization"
       ],
       "crud": {
@@ -30479,7 +30481,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integrations/oem-subscriptions/summary"
+        "crm/loyalty/summary"
       ],
       "crud": {
         "create": false,
@@ -30996,6 +30998,81 @@
         "read": true,
         "update": true,
         "delete": true
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "F-236",
+      "name": "Client-Portal-Notification-Preferences",
+      "title": "Client Portal Notification Preferences",
+      "route": "/client-portal-notification-preferences",
+      "surface": "app",
+      "shell": "AppShell",
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "advisor:v",
+        "frontdesk:v",
+        "callcenter:v",
+        "customer:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": "project/spec-shots/236-Client-Portal-Notification-Preferences.png",
+      "mobileType": "B-responsive",
+      "purpose": "Choose what the workshop may contact you about, and how.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "customer-app/notification-preferences",
+        "customer-app/notification-preferences/marketing-consent",
+        "org-decisions/:id"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
       },
       "approval": false,
       "export": false,

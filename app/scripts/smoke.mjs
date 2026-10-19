@@ -1511,6 +1511,7 @@ const EXPECTED_TEXT = {
   '/customer-portal/vehicles': "CustomerPortal · Vehicles",
   '/find-a-garage': "PublicPortal · FindGarage",
   '/customer-register': "CustomerRegister",
+  '/client-portal-notification-preferences': "Client Portal Notification Preferences",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

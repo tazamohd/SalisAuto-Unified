@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Modal } from '@/components/ui/Modal'
 import { Textarea } from '@/components/ui/Textarea'
-import { EmptyState, ErrorState, Loading, ReadOnlyNotice, TableSkeleton } from '@/components/ui/States'
+import { EmptyState, ErrorState, ReadOnlyNotice, TableSkeleton } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -73,7 +73,7 @@ export function SupervisorJobTimerApprovals() {
                   </p>
                 </div>
                 <div className="flex flex-shrink-0 gap-2">
-                  <Button size="sm" disabled={approve.isPending || reject.isPending} onClick={() => approve.mutate(row._id)}>
+                  <Button size="sm" disabled={approve.isPending || reject.isPending} onClick={() => { if (row._id) approve.mutate(row._id) }}>
                     <Icon name="Save" size={14} />
                     {t('Approve')}
                   </Button>
@@ -99,7 +99,7 @@ export function SupervisorJobTimerApprovals() {
             <Button variant="outline" onClick={() => { setRejecting(null); reject.reset() }}>
               {t('Cancel')}
             </Button>
-            <Button disabled={note.trim().length === 0 || reject.isPending} onClick={() => rejecting && reject.mutate({ id: rejecting._id, note: note.trim() })}>
+            <Button disabled={note.trim().length === 0 || reject.isPending} onClick={() => { if (rejecting?._id) reject.mutate({ id: rejecting._id, note: note.trim() }) }}>
               {t('Reject')}
             </Button>
           </>

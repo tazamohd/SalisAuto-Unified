@@ -82,6 +82,11 @@ export const errorEnvelope = z.object({
     field: z.string().optional(),
     /** Correlates a client report with a server log line. */
     requestId: z.string().optional(),
+    /** Both languages of the refusal, for the errors that carry one — the
+     *  government-access refusals, where the reason a check cannot be run is
+     *  the whole message. A client renders the language it needs rather than
+     *  keeping its own copy of the wording in step with the server's. */
+    messages: z.object({ en: z.string(), ar: z.string() }).optional(),
   }),
 })
 

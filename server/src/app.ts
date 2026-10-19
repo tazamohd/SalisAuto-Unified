@@ -70,6 +70,8 @@ import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 import { registerVinRoutes } from './routes/vin'
 import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
+/* ── GV-02: vehicle and driver document verification ── */
+import { registerDocumentVerificationRoutes } from './routes/document-verification'
 import { registerEstimateVideoRoutes } from './routes/estimate-videos'
 import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
 import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
@@ -156,6 +158,8 @@ import { registerReferralRoutes } from './routes/referrals'
 import { registerPromotionRoutes } from './routes/promotions'
 import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
 import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+/* ── MM-10: recurring appointments ── */
+import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
 import { registerChatRoutes } from './routes/chat'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { createLocalDocumentStore } from './storage/documents'
@@ -853,11 +857,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPromotionRoutes(api, { db: deps.db })
       registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
       registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      /* ── MM-10: recurring appointments ── */
+      registerAppointmentSeriesRoutes(api, { db: deps.db })
       registerChatRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AD ──
       registerVinRoutes(api, { db: deps.db })
       registerTowingRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
+      /* ── GV-02: vehicle and driver document verification ── */
+      registerDocumentVerificationRoutes(api, { db: deps.db })
       registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
       registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
       registerOemSubscriptionRoutes(api, { db: deps.db })

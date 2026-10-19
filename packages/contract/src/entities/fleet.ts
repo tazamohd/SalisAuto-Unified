@@ -228,8 +228,11 @@ export const fleetVersionRow = appRow({
   decidedBy: z.string(),
   decidedAt: z.string(),
   reason: z.string(),
-  /** True for the version whose terms the live contract currently carries. */
-  current: z.boolean(),
+  /** True for the newest **approved** version — the last set of terms an
+   *  approver accepted. It is not a claim that the live row still carries them:
+   *  a renewal or a direct edit moves the row on, and the history says so
+   *  rather than the row being rewritten to match. */
+  latestApproved: z.boolean(),
   tiers: z.array(
     z.object({
       id: z.string(),

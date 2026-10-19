@@ -128,7 +128,9 @@ export function pendingThresholds(input: {
   fired?: readonly number[]
 }): ExpiryLeadTime[] {
   const already = new Set(input.fired ?? [])
-  return dueThresholds(input.daysLeft, input.leadTimes).filter((threshold) => !already.has(threshold))
+  return dueThresholds(input.daysLeft, input.leadTimes ?? undefined).filter(
+    (threshold) => !already.has(threshold),
+  )
 }
 
 /* ------------------------------------------------------------------ wire shapes */

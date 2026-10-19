@@ -945,6 +945,8 @@ export type AppointmentRow = WithMeta<(typeof T.APPOINTMENTS)[number]> & {
   vin?: string | null
   technicianId?: string | null
   customerId?: string | null
+  /** The series this booking is one date of, or null for a one-off (MM-10). */
+  seriesId?: string | null
 }
 
 /** The VAT breakdown and document chain `GET /invoices` serves beside the

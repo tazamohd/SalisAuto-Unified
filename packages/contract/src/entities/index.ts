@@ -15,6 +15,9 @@ export * from './declined-job'
 export * from './inspection'
 export * from './approval'
 export * from './deliverySignoff'
+/* -- MM-09: QR gate pass — the one-time release of a vehicle from the yard -- */
+export * from './gatePass'
+/* -- end MM-09 -- */
 export * from './odometer'
 export * from './cannedJob'
 export * from './fleet'
@@ -63,6 +66,13 @@ export * from './oem-subscription'
 // ── BLK-013 wave 2 · pack AH2 ──
 export * from './document-template'
 export * from './document'
+/* `document-expiry` and `document` both declare a `documentUpdate`, and two
+ * star exports of one name are an ambiguity the compiler refuses. The
+ * document's is the one the writers (`writers-admin.ts`) and the screens use,
+ * so it is named explicitly: an explicit re-export wins over a star export,
+ * and the expiry entity's version stays reachable from its own module. */
+export { documentUpdate } from './document'
+export type { DocumentUpdate } from './document'
 export * from './franchise'
 export * from './workshop-tool'
 export * from './sales-playbook'
@@ -106,3 +116,6 @@ export * from './document-verification'
 /* -- MM-11: promotions and discount codes -- */
 export * from './promotion'
 /* -- end MM-11 -- */
+/* -- MM-01: driver master record -- */
+export * from './driver'
+/* -- end MM-01 -- */
