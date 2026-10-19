@@ -44,7 +44,9 @@ import {
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
+import { AlertUndeliverable, unconfiguredAlerts, type SecurityAlertSink } from './alerts'
 import type { AuthConfig } from './config'
+import { deviceIdentity, recordLoginDevice } from './devices'
 import {
   ResendTooSoon,
   issueChallenge,
@@ -73,6 +75,7 @@ import {
   revokeAllSessions,
   revokeFamily,
   revokeSession,
+  revokeUserSessions,
   type DeviceSummary,
 } from './sessions'
 import { InvalidRefreshToken, digestsMatch, hashSecret, type TokenSigner } from './tokens'
@@ -118,6 +121,11 @@ export interface AuthenticatedUser {
    *  so unlinking an account takes effect within an access token's lifetime. */
   customerId: string | null
   status: string
+  /** An administrator reset this account's password, so the credential it just
+   *  signed in with is one somebody else chose and knows. Read from `users` on
+   *  every login and refresh, and carried into the access token, so clearing it
+   *  takes effect within the token's lifetime. */
+  mustChangePassword: boolean
 }
 
 /** The only role permitted to act as another one. */
@@ -218,6 +226,12 @@ export interface RequestFacts {
   ip?: string
   userAgent?: string
   requestId?: string
+  /** The `salis_did` correlator the route read from the request's cookies, or
+   *  the fresh one it is about to set (OC-05/T22). A correlator, never a
+   *  credential: `auth/devices.ts` says what it is and is not. Absent for a
+   *  caller that keeps no cookies, which makes every sign-in look like a new
+   *  device — an alert too many rather than one too few. */
+  deviceId?: string
 }
 
 /** What a sign-in attempt is counted against. `account` is the normalised
@@ -414,6 +428,10 @@ export interface AuthDeps {
   signer: TokenSigner
   transport: OtpTransport
   throttle: LoginThrottle
+  /** Where a new-device sign-in alert goes (OC-05/T22). Defaults to the
+   *  refusing sink, which records the alert as undelivered rather than
+   *  pretending it was sent. */
+  alerts?: SecurityAlertSink
   /** Whether `POST /auth/switch-role` is served at all. Off in production
    *  (`buildAuth` passes `NODE_ENV !== 'production'`): the test account is a
    *  development and QA instrument, and a deployment that happens to carry one
@@ -462,6 +480,7 @@ function toUser(row: UserRow): AuthenticatedUser {
     branchId: row.branchId,
     customerId: row.customerId ?? null,
     status: row.status,
+    mustChangePassword: row.mustChangePassword === true,
   }
 }
 
@@ -529,6 +548,7 @@ async function uniqueSlug(tx: Tx, orgName: string, email: string): Promise<strin
 
 export function createAuthService(deps: AuthDeps) {
   const { db, config, signer, transport, throttle, allowRoleSwitch } = deps
+  const alerts = deps.alerts ?? unconfiguredAlerts
 
   /** Issues a token pair and the session row behind it. */
   async function openSession(
@@ -569,6 +589,7 @@ export function createAuthService(deps: AuthDeps) {
         branchId: user.branchId,
         customerId: user.customerId,
         name: user.name,
+        mustChangePassword: user.mustChangePassword,
       })
       return {
         accessToken,
@@ -578,6 +599,94 @@ export function createAuthService(deps: AuthDeps) {
         sessionId,
       }
     })
+  }
+
+  /** Records which device a sign-in came from and alerts the account holder
+   *  when it is one they have not used before (OC-05/T22).
+   *
+   *  **It never fails a sign-in.** Every step is inside the try: a database
+   *  error recording the device, an SMTP relay that is down, a deployment with
+   *  no email provider at all — none of them is a reason to refuse someone who
+   *  proved their password. A failure is logged as an audit row and the
+   *  sign-in proceeds, which is the whole trade this feature makes: it is a
+   *  notification, not a second factor.
+   *
+   *  **The audit row is written whether or not the email went out, and says
+   *  which.** `emailed: false` with a reason is the honest record of an
+   *  unconfigured deployment; a row claiming an alert nobody sent would be
+   *  worse than no row.
+   *
+   *  A caller with no device correlator — no cookies, a server-to-server
+   *  client — is not recorded and not alerted. Fingerprinting a sign-in on the
+   *  user agent alone would put every such caller on one "device" and silence
+   *  the alert for all of them.
+   *
+   *  Runs under the signing-in user's own principal: `r_user`
+   *  (`drizzle/0103`) admits no other. */
+  async function noteSignInDevice(
+    user: AuthenticatedUser,
+    facts: RequestFacts,
+    method: SignInMethod,
+  ): Promise<void> {
+    if (!facts.deviceId) return
+    const principal = principalOf(user)
+    try {
+      const identity = deviceIdentity(facts.deviceId, facts.userAgent)
+      const device = await withTenant(db, principal, (tx) =>
+        recordLoginDevice(tx, principal, { identity, ip: facts.ip ?? null }),
+      )
+      if (!device.isNew) return
+
+      const at = new Date()
+      let emailed = false
+      let reason: string | null = null
+      try {
+        await alerts.newDevice({
+          email: user.email,
+          name: user.name,
+          deviceLabel: device.label,
+          ip: facts.ip ?? null,
+          at,
+        })
+        emailed = true
+      } catch (error) {
+        reason =
+          error instanceof AlertUndeliverable
+            ? `${error.message} ${error.detail}`
+            : error instanceof Error
+              ? error.message
+              : String(error)
+      }
+
+      await withTenant(db, principal, (tx) =>
+        writeAudit(tx, {
+          actor: principal,
+          action: 'create',
+          /* `session`, like the login row beside it, so the audit-log screen's
+           * `auth` category picks it up without a fourth notion of what counts
+           * as an authentication event (`routes/audit-log.ts`). */
+          entity: 'session',
+          entityId: device.id,
+          after: {
+            event: 'new_device',
+            method,
+            device: device.label,
+            transport: alerts.name,
+            emailed,
+            ...(reason ? { reason } : {}),
+          },
+          ...facts,
+        }),
+      )
+    } catch (error) {
+      /* Nothing here may cost a sign-in, so the last resort is a log line
+       * rather than a throw. Logging it (instead of swallowing it) is what
+       * keeps a persistently broken alert path discoverable. */
+      process.stderr.write(
+        `[new-device alert] sign-in recorded without an alert for user ${user.id}: ` +
+          `${error instanceof Error ? error.message : String(error)}\n`,
+      )
+    }
   }
 
   async function startSession(
@@ -596,6 +705,11 @@ export function createAuthService(deps: AuthDeps) {
         ...facts,
       })
     })
+    /* After the session exists and its audit row is committed: the alert is
+     * about a sign-in that happened, and awaiting it here (rather than leaving
+     * it to float) is what makes the audit row a reliable record of whether
+     * anybody was told. */
+    await noteSignInDevice(user, facts, method)
     return { tokens, user }
   }
 
@@ -1270,6 +1384,13 @@ export function createAuthService(deps: AuthDeps) {
               name,
               role,
               passwordHash,
+              /* The temporary password below is shown to the administrator
+               * who created the account, so they know it too. The new
+               * employee signs in with it and gets exactly one thing: the
+               * change-password screen (OC-05/T13). Without this, a
+               * credential two people hold would stay a working login for as
+               * long as nobody got round to changing it. */
+              mustChangePassword: true,
               status: 'active',
               createdBy: principal.userId,
               updatedBy: principal.userId,
@@ -1281,7 +1402,7 @@ export function createAuthService(deps: AuthDeps) {
             action: 'create',
             entity: 'user',
             entityId: userId,
-            after: { event: 'staff_created', email, role, mode: 'direct' },
+            after: { event: 'staff_created', email, role, mode: 'direct', mustChangePassword: true },
             ...facts,
           })
           return toUser(row as UserRow)
@@ -1768,6 +1889,7 @@ export function createAuthService(deps: AuthDeps) {
         branchId: user.branchId,
         customerId: user.customerId,
         name: user.name,
+        mustChangePassword: user.mustChangePassword,
       })
       return {
         tokens: {
@@ -1924,7 +2046,14 @@ export function createAuthService(deps: AuthDeps) {
       const principal = principalOf(user)
       const hashed = await hashPassword(input.password, config)
       await withTenant(db, principal, async (tx) => {
-        await tx.update(users).set({ passwordHash: hashed, updatedBy: user.id }).where(eq(users.id, user.id))
+        await tx
+          .update(users)
+          /* Cleared: the recovery link proved the mailbox, and the password
+           * behind it is one only the account holder knows. Leaving the flag
+           * set after a self-service reset would send someone who just chose a
+           * password to a screen asking them to choose one. */
+          .set({ passwordHash: hashed, mustChangePassword: false, updatedBy: user.id })
+          .where(eq(users.id, user.id))
         /* Every device, including the one doing the reset. A password changed
          * because it may have leaked is worthless if the sessions opened with
          * it survive. */
@@ -1942,20 +2071,29 @@ export function createAuthService(deps: AuthDeps) {
     },
 
     /** Sets a password directly. Used by administrative provisioning and by the
-     *  test suite; never reachable without an already-authorized caller. */
+     *  test suite; never reachable without an already-authorized caller.
+     *
+     *  `mustChange` is **off by default**, and that default is the interesting
+     *  decision. This method is how provisioning and the test suite put a
+     *  password on an account, and neither is an administrator handing a
+     *  colleague a credential they both now know. The flag belongs to that act
+     *  specifically — `resetStaffPassword` below, and the temporary password
+     *  `createStaffUser` issues — not to every write of a password hash. */
     async setPassword(
       actor: Principal,
       target: { userId: string },
       password: string,
       facts: RequestFacts,
+      options: { mustChange?: boolean } = {},
     ): Promise<void> {
       const policy = checkPasswordPolicy(password)
       if (policy) throw new AuthFailure('invalid_credentials', policy.message)
       const hashed = await hashPassword(password, config)
+      const mustChange = options.mustChange === true
       await withTenant(db, actor, async (tx) => {
         const updated = await tx
           .update(users)
-          .set({ passwordHash: hashed, updatedBy: actor.userId })
+          .set({ passwordHash: hashed, mustChangePassword: mustChange, updatedBy: actor.userId })
           .where(and(eq(users.id, target.userId), isNull(users.deletedAt)))
           .returning({ id: users.id })
         if (updated.length === 0) {
@@ -1966,10 +2104,71 @@ export function createAuthService(deps: AuthDeps) {
           action: 'update',
           entity: 'user',
           entityId: target.userId,
-          after: { event: 'password_set' },
+          after: { event: 'password_set', mustChangePassword: mustChange },
           ...facts,
         })
       })
+    },
+
+    /** `POST /admin/staff/:id/reset-password` — an administrator resets one of
+     *  their organization's staff passwords (OC-05/T13).
+     *
+     *  Three things happen together, and each is there for a reason:
+     *
+     *  1. **A generated temporary password**, returned once and persisted
+     *     nowhere in plaintext — the same shape `createStaffUser`'s direct mode
+     *     already uses. The administrator never chooses it: a password a person
+     *     invents for someone else is a password they will reuse for the next
+     *     person.
+     *  2. **`must_change_password`**, because the administrator knows this
+     *     credential. Signing in with it buys nothing but the chance to replace
+     *     it (`app.ts` refuses every other route), so a reset cannot be used to
+     *     *become* a colleague — only to let them back in.
+     *  3. **Every one of the target's sessions is revoked.** A reset is done
+     *     because the old credential is suspect, and the sessions opened with
+     *     it are exactly what must end. It is also what makes (2) immediate: an
+     *     access token issued before the reset carries no flag, and killing the
+     *     session is what stops it being refreshed into a new one.
+     *
+     *  Refusing to reset one's *own* password here is deliberate: the holder of
+     *  an account proves the current password through
+     *  `POST /auth/change-password`, and an administrator who could hand
+     *  themselves a temporary one would have an authenticated path around that
+     *  check — and around the audit trail it leaves. The RLS-scoped update is
+     *  what confines this to the caller's own organization: another tenant's
+     *  user matches no row and gets the same `not_found` an absent one does.
+     */
+    async resetStaffPassword(
+      actor: Principal,
+      target: { userId: string },
+      facts: RequestFacts,
+    ): Promise<{ ok: true; temporaryPassword: string; sessionsRevoked: number } | { ok: false; code: 'not_found' | 'self' }> {
+      if (target.userId === actor.userId) return { ok: false, code: 'self' }
+
+      const temporaryPassword = generateTemporaryPassword()
+      const hashed = await hashPassword(temporaryPassword, config)
+      const outcome = await withTenant(db, actor, async (tx) => {
+        const updated = await tx
+          .update(users)
+          .set({ passwordHash: hashed, mustChangePassword: true, updatedBy: actor.userId })
+          .where(and(eq(users.id, target.userId), isNull(users.deletedAt)))
+          .returning({ id: users.id })
+        if (updated.length === 0) return null
+        const sessionsRevoked = await revokeUserSessions(tx, actor, target.userId)
+        await writeAudit(tx, {
+          actor,
+          action: 'update',
+          entity: 'user',
+          entityId: target.userId,
+          /* No password and no hash in the payload — `writeAudit` redacts both
+           * by key, and nothing here hands it one to redact. */
+          after: { event: 'password_reset_by_admin', mustChangePassword: true, sessionsRevoked },
+          ...facts,
+        })
+        return { sessionsRevoked }
+      })
+      if (!outcome) return { ok: false, code: 'not_found' }
+      return { ok: true, temporaryPassword, sessionsRevoked: outcome.sessionsRevoked }
     },
 
     /** `POST /auth/request-otp` — the issuing half of `verify-otp`. */
@@ -2082,7 +2281,9 @@ export function createAuthService(deps: AuthDeps) {
       await withTenant(db, principal, async (tx) => {
         await tx
           .update(users)
-          .set({ passwordHash: hashed, updatedBy: principal.userId })
+          /* The flag's one exit: the caller proved the current password and
+           * chose the next one, so the credential is theirs alone again. */
+          .set({ passwordHash: hashed, mustChangePassword: false, updatedBy: principal.userId })
           .where(eq(users.id, principal.userId))
         const revoked = await revokeAllSessions(tx, principal)
         await writeAudit(tx, {

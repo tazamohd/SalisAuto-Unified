@@ -27,6 +27,14 @@ export interface Principal {
   customerId?: string | null
   /** Display name, used for audit readability only. */
   name?: string
+  /** The account must replace its password before it may do anything else
+   *  (OC-05/T13). Resolved from the access token's `must_change_password`
+   *  claim in `security/principal.ts`; the authentication hook in `app.ts`
+   *  refuses every route but the change-password endpoint and `GET /auth/me`
+   *  while it is true. Absent means "nothing set it", which every principal
+   *  built outside the request path (a seed, a job, a test) is — and those are
+   *  not sign-ins, so they are never confined by it. */
+  mustChangePassword?: boolean
   /** This tenant's effective permission matrix — static `PERMS` with the org's
    *  own `rbac_matrix` cells overlaid, resolved once per request by the
    *  authentication hook in `app.ts`.

@@ -20,7 +20,7 @@ import type { MessageLedger } from './messaging'
 import type { IntegrationStatus } from './obd'
 import { renderEmail, type EmailTemplate, type Locale } from './templates'
 
-export type EmailPurpose = 'otp' | 'reset' | 'invite' | 'receipt'
+export type EmailPurpose = 'otp' | 'reset' | 'invite' | 'receipt' | 'new_device'
 
 export interface EmailMessage {
   to: string
