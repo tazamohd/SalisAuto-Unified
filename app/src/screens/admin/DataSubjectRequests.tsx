@@ -157,7 +157,7 @@ export function DataSubjectRequests() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        icon="UserX"
+        icon="UserMinus"
         title={t('Data Subject Requests')}
         subtitle={t('Requests from people asking the workshop to erase their personal data.')}
       />
@@ -683,7 +683,7 @@ function PreviewCard({
           <span dir="ltr">{totalRows}</span> {t('rows will be anonymised')}
         </p>
         <Button variant="primary" disabled={busy || !canErase} onClick={onExecute}>
-          <Icon name="UserX" size={15} />
+          <Icon name="UserMinus" size={15} />
           {busy ? t('Erasing...') : t('Carry out the erasure')}
         </Button>
       </div>

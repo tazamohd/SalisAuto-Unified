@@ -3203,12 +3203,12 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Identity verified": "تم التحقق من الهوية",
   "Erasure carried out": "تم تنفيذ المحو",
   "Step 1 — match the request to a customer record":
-    "الخطوة ١ — اربط الطلب بسجل عميل",
+    "الخطوة 1 — اربط الطلب بسجل عميل",
   "Nothing can be previewed or erased until the request names a record. The name the person gave is not matched automatically: a married name or a company account would match the wrong person.":
     "لا يمكن معاينة أي شيء أو محوه قبل أن يحدد الطلب سجلاً. ولا يُطابق الاسم الذي قدّمه الشخص تلقائيًا: فاسم بعد الزواج أو حساب باسم شركة قد يطابق الشخص الخطأ.",
   "Match": "مطابقة",
   "Request matched to a customer": "تم ربط الطلب بعميل",
-  "Step 2 — verify who is asking": "الخطوة ٢ — تحقّق من هوية مقدّم الطلب",
+  "Step 2 — verify who is asking": "الخطوة 2 — تحقّق من هوية مقدّم الطلب",
   "Check a document and say what you saw. Erasing on an unverified request deletes a real person’s data on somebody else’s word, and it cannot be undone.":
     "افحص وثيقة واذكر ما رأيته. فالمحو بناءً على طلب غير مُتحقّق منه يحذف بيانات شخص حقيقي بناءً على كلام غيره، ولا يمكن الرجوع عنه.",
   "How you established the identity": "كيف تحقّقت من الهوية",
@@ -3217,10 +3217,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Record my own check": "سجّل تحققي بنفسي",
   "Check against a government source": "التحقق من مصدر حكومي",
   "Identity recorded as verified": "تم تسجيل التحقق من الهوية",
-  "Step 3 — what the erasure will do": "الخطوة ٣ — ما سيفعله المحو",
+  "Step 3 — what the erasure will do": "الخطوة 3 — ما سيفعله المحو",
   "Read this before erasing. It cannot be undone, and this is the last chance to notice the wrong record was matched.":
     "اقرأ هذا قبل المحو. فلا رجوع عنه، وهذه آخر فرصة لملاحظة أن السجل المطابق خطأ.",
-  "rows": "سجلات",
   "rows will be anonymised": "سجلات ستُخفى هويتها",
   "Carry out the erasure": "تنفيذ المحو",
   "Erasing...": "جارٍ المحو...",
