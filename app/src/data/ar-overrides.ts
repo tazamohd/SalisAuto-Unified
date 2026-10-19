@@ -8479,8 +8479,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Paused for": "متوقف منذ",
   "Reject pause": "رفض الإيقاف المؤقت",
   "Track time on an assigned job": "سجّل الوقت على مهمة عمل مسندة",
-  "A draft is saved on this device and survives a reload. Executing a workflow needs the API.":
-    "تُحفظ المسودة على هذا الجهاز وتبقى بعد إعادة التحميل. وتنفيذ سير العمل يحتاج واجهة البرمجة.",
 
   // ── Appointment series: skipping and cancelling one date of a series ──
   // Added here so the coverage snapshot and the Arabic-completeness gate both
