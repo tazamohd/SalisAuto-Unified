@@ -119,3 +119,6 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- GV-01: identity verification -- */
+export * from './identity-verification'
+/* -- end GV-01 -- */
