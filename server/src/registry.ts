@@ -37,6 +37,8 @@ import {
   isoTimestamp,
 } from './compliance-derive'
 import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
+/* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
+import { context, openStored } from './security/encrypted-fields'
 
 /** The row as it comes out of the driver. Each `define` call below narrows it
  *  to the table's own inferred type; the erased form is what the generic
@@ -214,6 +216,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     table: s.drivers,
     module: 'vehicles',
     entity: 'driver',
+    /* `licenceNumber` is sealed at rest (OC-02), so it is searched through its
+     * blind index — by whole number, not by fragment. `query.ts` makes that
+     * swap from `security/encrypted-fields.ts`; the other three are plain
+     * columns and still match on substring. */
     search: ['name', 'licenceNumber', 'vehicleLabel', 'vehiclePlate'],
     sortable: ['name', 'licenceExpiresOn', 'status', 'createdAt'],
     filterable: ['status', 'vehicleId'],
@@ -222,11 +228,14 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     present: (row) => ({
       ...meta(row),
       name: row.name,
-      licenceNumber: row.licenceNumber,
+      /* Sealed at rest; opened here so the roster shows what is on the card to
+       * the roles already permitted to read it. Sealing changed where the
+       * plaintext lives, not who may see it. */
+      licenceNumber: openStored(row.licenceNumber as string | null, context('drivers', 'licence_number')),
       /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
        * today to say whether the licence is still inside its term. */
       licenceExpiresOn: isoDateOf(row.licenceExpiresOn),
-      iqamaNumber: row.iqamaNumber ?? null,
+      iqamaNumber: openStored(row.iqamaNumber as string | null, context('drivers', 'iqama_number')),
       iqamaExpiresOn: isoDateOf(row.iqamaExpiresOn),
       vehicleId: row.vehicleId ?? null,
       vehicleLabel: row.vehicleLabel ?? null,

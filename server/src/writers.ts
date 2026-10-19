@@ -125,6 +125,8 @@ import {
   towTrucks,
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+/* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
+import { blindIndexOrNull, context, sealOrNull } from './security/encrypted-fields'
 import { recordOdometerReading } from './odometer'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
@@ -275,6 +277,25 @@ const RAW_WRITERS: Record<string, Writer> = {
     lifecycle: 'driver',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
+      /* OC-02: the two identifier columns are sealed at rest, so the plaintext
+       * the contract validated is replaced here and never reaches the insert.
+       * `in` rather than a truthiness test because `update` is partial: a body
+       * that does not mention the licence must leave the stored one alone,
+       * which is a different thing from a body that sends null. */
+      if ('licenceNumber' in value) {
+        const licence = value.licenceNumber == null ? null : String(value.licenceNumber)
+        value.licenceNumber = sealOrNull(licence, context('drivers', 'licence_number'))
+        /* The blind index moves with the value or the two disagree, and the
+         * disagreement would show up as a driver who cannot be found by the
+         * licence now on their row. */
+        value.licenceNumberBidx = blindIndexOrNull(licence, context('drivers', 'licence_number'))
+      }
+      if ('iqamaNumber' in value) {
+        value.iqamaNumber = sealOrNull(
+          value.iqamaNumber == null ? null : String(value.iqamaNumber),
+          context('drivers', 'iqama_number'),
+        )
+      }
       if ('vehicleId' in value) {
         const vehicleId = value.vehicleId
         if (vehicleId == null || vehicleId === '') {

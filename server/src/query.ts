@@ -13,6 +13,7 @@ import {
   eq,
   getTableColumns,
   ilike,
+  inArray,
   isNull,
   or,
   type SQL,
@@ -21,6 +22,8 @@ import type { PgColumn } from 'drizzle-orm/pg-core'
 import type { ListQuery, PageMeta } from '@salis/contract'
 import { badRequest, notFound } from './http/errors'
 import type { CollectionDef } from './registry'
+/* OC-02: sealed columns are searched through a keyed blind index. */
+import { contextOf, fieldCrypto, sealedFieldFor } from './security/encrypted-fields'
 import type { Tx } from './db/tenant'
 
 type Columns = Record<string, PgColumn>
@@ -80,10 +83,29 @@ export async function listRows(
 
   if (query.q) {
     const term = `%${query.q.replace(/[%_]/g, (m: string) => `\\${m}`)}%`
-    const matches = def.search
-      .map((name) => cols[name])
-      .filter((col): col is PgColumn => Boolean(col))
-      .map((col) => ilike(col, term))
+    const matches: SQL[] = []
+    for (const name of def.search) {
+      /* A sealed column (OC-02) holds ciphertext, so `ilike` over it matches
+       * nothing — and would do so *silently*, which is the failure mode worth
+       * spending code to avoid: the roster would simply stop finding people by
+       * licence number with no error anywhere. Such a column is matched
+       * through its blind index instead, and a sealed column with no blind
+       * index is not searchable at all and is skipped rather than pretended
+       * at. */
+      const sealed = sealedFieldFor(def.table, name)
+      if (sealed) {
+        if (!sealed.blindIndexProperty) continue
+        const indexCol = cols[sealed.blindIndexProperty]
+        if (!indexCol) continue
+        /* Whole-value match, and across every configured key version so that
+         * rotating the key does not black out search while
+         * `reencrypt-fields` is still running. */
+        matches.push(inArray(indexCol, fieldCrypto().blindIndexCandidates(query.q, contextOf(sealed))))
+        continue
+      }
+      const col = cols[name]
+      if (col) matches.push(ilike(col, term))
+    }
     if (matches.length > 0) {
       const combined = or(...matches)
       if (combined) conditions.push(combined)
