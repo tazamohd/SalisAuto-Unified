@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-19
 
-533 spec files containing 5709 test cases.
+534 spec files containing 5722 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 421 | 4185 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 422 | 4198 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 22 | 317 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 21 | 288 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 218 | 2987 |
-| app | 264 | 2321 |
+| server | 219 | 2998 |
+| app | 264 | 2323 |
 | browser | 51 | 401 |
 
 ## Suites
@@ -196,7 +196,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/reference-arabic.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/referral-program.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/component/refund-management.test.tsx` | UNIT_OR_API | 5 | accountant |
-| `app/tests/component/registers-ah1.test.tsx` | UNIT_OR_API | 13 | owner |
+| `app/tests/component/registers-ah1.test.tsx` | UNIT_OR_API | 15 | owner |
 | `app/tests/component/retained-earnings.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/component/RouteLoader.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/routing-optimizer.test.tsx` | UNIT_OR_API | 4 | advisor |
@@ -445,6 +445,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/estimate-otp.test.ts` | UNIT_OR_API | 16 | customer, manager, advisor, frontdesk, technician, supplier |
 | `server/tests/estimate-status-patch-regression.test.ts` | UNIT_OR_API | 3 | advisor, accountant |
 | `server/tests/export.test.ts` | UNIT_OR_API | 8 | owner, advisor, parts, technician, customer |
+| `server/tests/feature-flag-admin.test.ts` | UNIT_OR_API | 11 | manager, advisor, owner |
 | `server/tests/feature-gate-paths.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/feature-gate.test.ts` | UNIT_OR_API | 13 | owner, customer |
 | `server/tests/finance-ledgers.test.ts` | FINANCIAL_INTEGRITY | 12 | hr, owner, advisor, manager, accountant |

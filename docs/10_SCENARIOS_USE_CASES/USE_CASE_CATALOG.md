@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Sources as of:** 2026-10-19
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-187 behavioural use cases.
+188 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,6 +27,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-POST | POST /accounting/supplier-bills/:id/post | owner, accountant, test | accounting:a | yes | — | — | — | `server/src/routes/payables.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-VOID | POST /accounting/supplier-bills/:id/void | owner, superadmin, manager, accountant, test | accounting:v | yes | — | — | — | `server/src/routes/payables.ts` |
 | UC-PATCH-ADMIN-ACCESS-POLICY | PATCH /admin/access-policy | — | public / auth | — | — | — | — | `server/src/routes/access-policy.ts` |
+| UC-DELETE-ADMIN-FEATURE-FLAGS-KEY | DELETE /admin/feature-flags/:key | — | public / auth | — | — | — | yes | `server/src/routes/feature-flags.ts` |
 | UC-POST-ADMIN-RBAC-MATRIX | POST /admin/rbac-matrix | — | public / auth | — | — | — | yes | `server/src/routes/rbac-matrix.ts` |
 | UC-DELETE-ADMIN-RBAC-MATRIX-MODULE-ROLE | DELETE /admin/rbac-matrix/:module/:role | — | public / auth | — | — | — | yes | `server/src/routes/rbac-matrix.ts` |
 | UC-PATCH-ADMIN-RBAC-MATRIX-MODULE-ROLE | PATCH /admin/rbac-matrix/:module/:role | — | public / auth | — | — | — | yes | `server/src/routes/rbac-matrix.ts` |

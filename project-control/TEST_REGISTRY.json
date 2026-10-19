@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 533,
-    "cases": 5709,
+    "suites": 534,
+    "cases": 5722,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 315,
-      "UNIT_OR_API": 4185,
+      "UNIT_OR_API": 4198,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -5424,15 +5424,17 @@
         "lists the served rows",
         "empty register: the honest empty state, never the retired gap copy",
         "lists inspections with their outcome",
-        "translates persisted status and result values",
+        "shows a pending inspection as pending, not failed",
+        "reports a genuinely failed inspection as Failed",
         "paginates inspections beyond the first page",
         "empty register: the honest empty state, never the retired gap copy",
         "lists the defined workflows with their status and run count",
         "arabic: the empty states render translated, with no English left",
         "arabic: served rows keep their translated chrome in Arabic mode",
-        "arabic: quality check statuses and results are translated"
+        "arabic: a pending check shows its translated status, not a failure",
+        "arabic: a failed check translates its result to فشل"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -17808,6 +17810,81 @@
         "parts",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-FEATURE-FLAG-ADMIN-TEST-TS",
+      "file": "server/tests/feature-flag-admin.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who may use it",
+        "writing a flag",
+        "the gate sees a write at once",
+        "deleting a flag",
+        "what it refuses",
+        "tenancy"
+      ],
+      "cases": [
+        "lets a manager read the flags but not write or delete them",
+        "refuses a role with no admin authority at all",
+        "creates it as an override, then updates the same row",
+        "takes over a flag a plan implied, and says so",
+        "keeps a feature\\'s config through a toggle, and replaces it only when sent",
+        "shows up in the list, and in the client\\'s own read",
+        "writes an audit row naming the before and after",
+        "refuses the assistant after the flag goes off and lets it through when deleted",
+        "is a soft delete that frees the key for a new row, and is audited",
+        "is 404 for a flag that is not there",
+        "neither lists nor touches another organization\\'s flag"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": null,
+          "path": "/admin/feature-flags",
+          "norm": "admin/feature-flags"
+        },
+        {
+          "method": "GET",
+          "path": "/admin/feature-flags",
+          "norm": "admin/feature-flags"
+        },
+        {
+          "method": "PUT",
+          "path": "/admin/feature-flags/aiChatbot",
+          "norm": "admin/feature-flags/aiChatbot"
+        },
+        {
+          "method": "DELETE",
+          "path": "/admin/feature-flags/aiChatbot",
+          "norm": "admin/feature-flags/aiChatbot"
+        },
+        {
+          "method": "PUT",
+          "path": "/admin/feature-flags/partsMarketplace",
+          "norm": "admin/feature-flags/partsMarketplace"
+        },
+        {
+          "method": "GET",
+          "path": "/feature-flags",
+          "norm": "feature-flags"
+        },
+        {
+          "method": "GET",
+          "path": "/ai/assistant/threads",
+          "norm": "ai/assistant/threads"
+        },
+        {
+          "method": "PUT",
+          "path": "/admin/feature-flags/${key}",
+          "norm": "admin/feature-flags/*"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "advisor",
+        "owner"
       ]
     },
     {

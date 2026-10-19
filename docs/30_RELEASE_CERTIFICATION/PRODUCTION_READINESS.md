@@ -9,7 +9,7 @@
 
 # Production readiness
 
-**Sources as of:** 2026-10-17 · **13 of 15 criteria met**
+**Sources as of:** 2026-10-19 · **13 of 15 criteria met**
 
 Each criterion names the evidence that decided it. No criterion is marked met on judgement alone.
 
@@ -26,7 +26,7 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 | PR-09 | RTL hazards are at zero | yes | rtlHazards: 0 |
 | PR-10 | Arabic is verified on every screen | yes | arabicVerified: 435 of 435 |
 | PR-11 | Tablet layouts are verified | yes | tabletVerified: 435 of 435 |
-| PR-12 | Every endpoint has a test matched to it | **no** | 41 of 1026 unmatched by normalised path and method |
+| PR-12 | Every endpoint has a test matched to it | **no** | 41 of 1029 unmatched by normalised path and method |
 | PR-13 | No open release blocker | yes | project-control/BLOCKERS.json |
 | PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 47 of 75 declared |
 | PR-15 | A requirements baseline exists that traces to stated business need | yes | project-control/REQUIREMENTS_BASELINE.json — PRD SA-REQ-PRD-001 Approved, SRS SA-REQ-SRS-001 Approved; 13 requirement units traced to capabilities, roles and tests; dispositions implemented; owner countersignature PENDING (RC scope acceptance still requires the owner decision) |
