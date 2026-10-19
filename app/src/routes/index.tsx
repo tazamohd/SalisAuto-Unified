@@ -389,6 +389,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Subscription',
     'SuperAdmin',
     'Templates',
+    // ── V5-02 · brand identity and the branded document engine ──
+    'Brand-Identity',
     'UsersTeams',
     'WorkflowBuilder',
     'Data-Import-Export',

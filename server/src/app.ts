@@ -165,6 +165,8 @@ import { registerChatRoutes } from './routes/chat'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { createLocalDocumentStore } from './storage/documents'
 import { registerDocumentRoutes } from './routes/documents'
+import { registerBrandProfileRoutes } from './routes/brand-profile'
+import { registerBrandedDocumentRoutes } from './routes/branded-documents'
 import { registerDocumentTemplateRoutes } from './routes/document-templates'
 import { registerFranchiseRoutes } from './routes/franchise'
 import { registerWorkshopToolRoutes } from './routes/workshop-tools'
@@ -881,6 +883,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db: deps.db,
         documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
       })
+      /* ── V5-02: brand identity and the branded document engine ── */
+      const brandDocumentStore = createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR)
+      registerBrandProfileRoutes(api, { db: deps.db })
+      registerBrandedDocumentRoutes(api, { db: deps.db, documentStore: brandDocumentStore, email: emailSender, env: deps.env })
+      /* ── end V5-02 ── */
       registerFranchiseRoutes(api, { db: deps.db })
       registerWorkshopToolRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AC ──

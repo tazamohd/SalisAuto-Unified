@@ -720,6 +720,13 @@
       "when": 1795615200008,
       "tag": "0102_drivers",
       "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1795615200009,
+      "tag": "0103_brand_profiles",
+      "breakpoints": true
     }
   ]
 }

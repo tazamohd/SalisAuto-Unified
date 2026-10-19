@@ -8433,5 +8433,24 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": "project/spec-shots/236-Client-Portal-Notification-Preferences.png"
+  },
+  {
+    "screenId": "F-237",
+    "name": "Brand-Identity",
+    "title": "Brand Identity",
+    "route": "/brand-identity",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "admin",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": "project/spec-shots/237-Brand-Identity.png"
   }
 ]

@@ -1,28 +1,28 @@
 {
   "generatedAt": "2026-10-19",
   "totals": {
-    "capabilities": 436,
-    "product": 377,
+    "capabilities": 437,
+    "product": 378,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 436,
+    "rendered": 437,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 307,
-    "e2eCovered": 436,
-    "contentAsserted": 436,
+    "dataBacked": 308,
+    "e2eCovered": 437,
+    "contentAsserted": 437,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 311,
-    "hasErrorState": 305,
-    "hasEmptyState": 312,
+    "hasLoadingState": 312,
+    "hasErrorState": 306,
+    "hasEmptyState": 313,
     "hasSuccessState": 80,
-    "axeSwept": 436,
+    "axeSwept": 437,
     "successStateOwed": 0,
-    "tabletVerified": 436,
-    "arabicVerified": 436,
+    "tabletVerified": 437,
+    "arabicVerified": 437,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -30,7 +30,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 63,
-    "crudRead": 223,
+    "crudRead": 224,
     "crudUpdate": 63,
     "crudDelete": 40,
     "unregisteredDesigns": 0,
@@ -42,7 +42,7 @@
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 72,
-      "DATA_BACKED": 215,
+      "DATA_BACKED": 216,
       "TESTED": 65,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 25,
@@ -72,12 +72,12 @@
       "dataBacked": 2
     },
     "app": {
-      "total": 313,
-      "rendered": 313,
+      "total": 314,
+      "rendered": 314,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 313,
-      "dataBacked": 282
+      "e2e": 314,
+      "dataBacked": 283
     },
     "call-center": {
       "total": 2,
@@ -242,12 +242,12 @@
       "dataBacked": 1
     },
     "featuremap": {
-      "total": 203,
-      "rendered": 203,
+      "total": 204,
+      "rendered": 204,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 203,
-      "dataBacked": 177
+      "e2e": 204,
+      "dataBacked": 178
     }
   },
   "byModule": {
@@ -348,12 +348,12 @@
       "dataBacked": 11
     },
     "admin": {
-      "total": 10,
-      "rendered": 10,
+      "total": 11,
+      "rendered": 11,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 10,
-      "dataBacked": 8
+      "e2e": 11,
+      "dataBacked": 9
     },
     "callcenter": {
       "total": 4,

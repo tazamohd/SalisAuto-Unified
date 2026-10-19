@@ -4034,13 +4034,22 @@
           "mobileDone": false,
           "source": "spec",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Brand Identity",
+          "route": "/brand-identity",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
         }
       ]
     }
   ],
   "totals": {
-    "total": 436,
-    "built": 436,
+    "total": 437,
+    "built": 437,
     "designedMobile": 114
   }
 }

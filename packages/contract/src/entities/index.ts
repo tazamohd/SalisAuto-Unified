@@ -119,3 +119,6 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- V5-02: brand identity and the branded document engine -- */
+export * from './brand-profile'
+/* -- end V5-02 -- */

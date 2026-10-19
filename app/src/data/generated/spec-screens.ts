@@ -2568,5 +2568,16 @@ export const SPEC_SCREENS: readonly SpecScreen[] = [
     "group": "Client Portal",
     "designScreen": null,
     "screenshot": "spec-shots/236-Client-Portal-Notification-Preferences.png"
+  },
+  {
+    "id": "237",
+    "name": "Brand-Identity",
+    "title": "Brand Identity",
+    "route": "/brand-identity",
+    "purpose": "Brand the documents the workshop hands a customer, without being able to change the parts the law fixes.",
+    "roles": "Owner",
+    "group": "Admin",
+    "designScreen": null,
+    "screenshot": "spec-shots/237-Brand-Identity.png"
   }
 ]

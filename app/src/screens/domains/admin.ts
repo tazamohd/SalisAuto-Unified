@@ -7,6 +7,7 @@ import { AutomationRules } from '../admin/AutomationRules'
 import { Backup } from '../admin/Backup'
 import { Subscription } from '../admin/Subscription'
 import { Templates } from '../admin/Templates'
+import { BrandIdentity } from '../admin/BrandIdentity'
 import { WorkflowBuilder } from '../admin/WorkflowBuilder'
 import { SuperAdmin } from '../admin/SuperAdmin'
 import { DataImportExport } from '../admin/DataImportExport'
@@ -30,6 +31,8 @@ export const SCREENS: DomainScreens = {
   Subscription,
   SuperAdmin,
   Templates,
+  // ── V5-02 ──
+  'Brand-Identity': BrandIdentity,
   UsersTeams,
   WorkflowBuilder,
   'Data-Import-Export': DataImportExport,

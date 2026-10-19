@@ -8,28 +8,28 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 436 |
-| product | 377 |
+| capabilities | 437 |
+| product | 378 |
 | reference only | 28 |
 | external dependency | 31 |
-| rendered | 436 |
+| rendered | 437 |
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
 | no backend | 0 |
-| data backed | 307 |
-| e2e covered | 436 |
-| content asserted | 436 |
+| data backed | 308 |
+| e2e covered | 437 |
+| content asserted | 437 |
 | rendered without assertion | 0 |
-| has loading state | 311 |
-| has error state | 305 |
-| has empty state | 312 |
+| has loading state | 312 |
+| has error state | 306 |
+| has empty state | 313 |
 | has success state | 80 |
-| axe swept | 436 |
+| axe swept | 437 |
 | success state owed | 0 |
-| tablet verified | 436 |
-| arabic verified | 436 |
+| tablet verified | 437 |
+| arabic verified | 437 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
@@ -37,7 +37,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
 | crud create | 63 |
-| crud read | 223 |
+| crud read | 224 |
 | crud update | 63 |
 | crud delete | 40 |
 | unregistered designs | 0 |
@@ -49,7 +49,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 30 | 30 | 0 | 0 | 30 |
-| app | 313 | 313 | 0 | 0 | 313 |
+| app | 314 | 314 | 0 | 0 | 314 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 9 | 9 | 0 | 0 | 9 |
@@ -75,14 +75,14 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Parts & inventory | 10 | G6 | `████████████████████` 100% | 10 | 10 |
 | Public website | 17 | G11 | `████████████████████` 100% | 40 | 40 |
 | Procurement | 11 | G6 | `████████████████████` 100% | 1 | 1 |
-| Feature map (no design) | 08–17 | G12 | `████████████████████` 100% | 203 | 203 |
+| Feature map (no design) | 08–17 | G12 | `████████████████████` 100% | 204 | 204 |
 
 ## By RBAC module
 
 | Module | Capabilities | Rendering |
 |---|---|---|
 | accounting | 33 | 33 |
-| admin | 10 | 10 |
+| admin | 11 | 11 |
 | ai | 16 | 16 |
 | aiadmin | 6 | 6 |
 | appointments | 5 | 5 |
