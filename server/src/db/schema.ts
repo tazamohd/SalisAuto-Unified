@@ -1777,6 +1777,14 @@ export const chartOfAccounts = pgTable(
   (t) => ({ codePerOrg: uniqueIndex('coa_org_code_idx').on(t.orgId, t.code) }),
 )
 
+/** The general-ledger entry header.
+ *
+ *  A posted entry is append-only in the database (OC-01, `drizzle/0103`):
+ *  triggers refuse UPDATE, DELETE and TRUNCATE once `status` is `'posted'`, on
+ *  this table and on `journal_lines`. A correction is a new, reversing entry —
+ *  which is already the only correction `accounting/credit-effects.ts` makes.
+ *  A draft entry is ordinary editable data; `journal_lines_balanced`
+ *  (`drizzle/0031`) is the rule that governs it. */
 export const journalEntries = pgTable(
   'journal_entries',
   {
@@ -1819,6 +1827,12 @@ export const journalEntries = pgTable(
  *  `accountCode` sits beside `accountId` on purpose: the code is what a person
  *  reads on a trial balance and what the posting rules are written against, and
  *  it stays legible on the row if the account is later renamed.
+ *
+ *  Two database-level rules apply, neither of them modelled here because
+ *  drizzle-kit does not model triggers: the lines of one entry must balance
+ *  (`journal_lines_balanced`, `drizzle/0031`, checked at COMMIT), and the lines
+ *  of a *posted* entry cannot be changed, deleted or truncated at all (OC-01,
+ *  `drizzle/0103`).
  */
 export const journalLines = pgTable(
   'journal_lines',
