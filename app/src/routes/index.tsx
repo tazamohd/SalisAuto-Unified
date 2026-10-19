@@ -400,6 +400,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Data-Backup',
     'Tools',
     'Dashboard-Widgets',
+    'Data-Retention',
     'SMS-Integration',
     'Sales-Guide',
   ]),

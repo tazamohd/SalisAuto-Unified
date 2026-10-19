@@ -1306,6 +1306,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Video-Estimates": "estimates",
   "OEM-Software-Subscriptions": "settings",
   "Document-Management": "admin",
+  "Data-Retention": "admin",
   "Franchise-Management": "admin",
   "Globalization-Layer": "settings",
   "Tools": "inventory",

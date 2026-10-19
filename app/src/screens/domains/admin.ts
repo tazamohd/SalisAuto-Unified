@@ -18,6 +18,7 @@ import { DocumentOCR } from '../admin/DocumentOCR'
 import { DataBackup } from '../admin/DataBackup'
 import { Tools } from '../admin/Tools'
 import { DashboardWidgets } from '../admin/DashboardWidgets'
+import { DataRetention } from '../admin/DataRetention'
 import { SMSIntegration } from '../integrations/SMSIntegration'
 import { SalesGuide } from '../integrations/SalesGuide'
 
@@ -41,6 +42,8 @@ export const SCREENS: DomainScreens = {
   'Data-Backup': DataBackup,
   Tools,
   'Dashboard-Widgets': DashboardWidgets,
+  /* V5-04: data retention policies and the last run. */
+  'Data-Retention': DataRetention,
   'SMS-Integration': SMSIntegration,
   'Sales-Guide': SalesGuide,
 }

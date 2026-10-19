@@ -211,3 +211,123 @@ export function actionFailureMessage(error: unknown, fallback: string): string {
 }
 
 export { RepositoryError }
+
+/* ── V5-04: data retention ───────────────────────────────────────────────── */
+
+/** The retention policies, the runs and "run now"
+ *  (`server/src/routes/retention.ts`).
+ *
+ *  Gated on `admin` like the two surfaces above, so the audience is `owner`,
+ *  `superadmin` and `test` for writes and those plus `manager` for reads.
+ *  "Run now" erases data, so the server gates it on `e` rather than `v` — a
+ *  manager can read a policy and cannot trigger one.
+ *
+ *  The types mirror `@salis/contract`'s retention entities rather than
+ *  importing them, the way `STAFF_ROLES` above mirrors the server's allowlist:
+ *  the app and the API are separate packages, and the server is the one that
+ *  enforces the shape. */
+export interface LocalizedText {
+  en: string
+  ar: string
+}
+
+export type RetentionAction = 'anonymise' | 'archive'
+
+export type RetentionSkipReason =
+  | 'exempt'
+  | 'no_policy'
+  | 'disabled'
+  | 'no_period'
+  | 'counsel_not_confirmed'
+  | 'nothing_due'
+  | 'failed'
+
+export interface RetentionPolicy {
+  _id: string
+  dataClass: string
+  retentionMonths: number | null
+  action: RetentionAction
+  enabled: boolean
+  counselConfirmedAt: string | null
+  counselConfirmedBy: string | null
+  counselConfirmedByName: string | null
+  counselNote: string | null
+}
+
+export interface RetentionClassView {
+  dataClass: string
+  label: LocalizedText
+  description: LocalizedText
+  tables: string[]
+  countedFrom: LocalizedText
+  exempt: boolean
+  exemptReason: LocalizedText | null
+  suggestedAction: RetentionAction | null
+  /** Null when this tenant has never set a policy for the class. */
+  policy: RetentionPolicy | null
+  /** Whether the job would act on this class tonight. The server computes it,
+   *  so the screen never has to re-derive the three-way condition. */
+  active: boolean
+}
+
+export interface RetentionRunItem {
+  dataClass: string
+  action: RetentionAction | null
+  rowsAffected: number
+  skipReason: RetentionSkipReason | null
+  error: string | null
+}
+
+export interface RetentionRun {
+  _id: string
+  trigger: 'schedule' | 'manual'
+  status: 'completed' | 'failed'
+  startedAt: string
+  finishedAt: string | null
+  rowsAnonymised: number
+  rowsArchived: number
+  classesActed: number
+  classesSkipped: number
+  classesFailed: number
+  items: RetentionRunItem[]
+}
+
+export interface RetentionOverview {
+  classes: RetentionClassView[]
+  /** The product's position on retention periods, in both languages. Rendered
+   *  rather than restated here, so the API and the screen cannot disagree
+   *  about the wording of a legal caveat. */
+  counselNotice: LocalizedText
+  lastRun: RetentionRun | null
+}
+
+export function getRetentionOverview(): Promise<RetentionOverview> {
+  return get('retention/policies')
+}
+
+export interface PutRetentionPolicyInput {
+  /** Null switches the period off; the policy stays and stops acting. */
+  retentionMonths: number | null
+  action: RetentionAction
+  enabled: boolean
+  counselConfirmed: boolean
+  /** Required by the server when confirming. */
+  counselNote?: string | null
+}
+
+export function putRetentionPolicy(
+  dataClass: string,
+  input: PutRetentionPolicyInput,
+): Promise<RetentionClassView> {
+  return put(`retention/policies/${encodeURIComponent(dataClass)}`, input)
+}
+
+export async function listRetentionRuns(): Promise<RetentionRun[]> {
+  const result = await get<{ runs: RetentionRun[] }>('retention/runs')
+  return result.runs
+}
+
+export async function runRetentionNow(): Promise<RetentionRun | null> {
+  const result = await post<{ run: RetentionRun | null }>('retention/runs', {})
+  return result.run
+}
