@@ -31,14 +31,28 @@ const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
   connected: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   pending: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   available: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
+  /** A government or regulated-provider port with no access agreement behind
+   *  it (`docs/gov-access/REGISTER.md`). Neutral, not orange: it is not an
+   *  error, it is the honest state until the authority grants access. */
+  not_connected: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
+}
+
+/** Display labels for the status values `GET /integrations` returns. An
+ *  unknown value falls back to its own text rather than to a claim. */
+const STATUS_LABELS: Record<string, string> = {
+  connected: 'Connected',
+  pending: 'Pending',
+  available: 'Available',
+  not_connected: 'Not connected',
 }
 
 function StatusBadge({ value }: { value: string }) {
   const { t } = usePreferences()
   const style = STATUS_STYLES[value] ?? STATUS_STYLES.available
+  const label = STATUS_LABELS[value] ?? value
   return (
     <Badge background={style.bg} color={style.fg}>
-      {t(value.charAt(0).toUpperCase() + value.slice(1))}
+      {t(label)}
     </Badge>
   )
 }
