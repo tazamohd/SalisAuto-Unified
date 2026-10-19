@@ -24,6 +24,7 @@ import {
   type AnyPgColumn,
   bigint,
   boolean,
+  cidr,
   date,
   doublePrecision,
   foreignKey,
@@ -5621,6 +5622,12 @@ export const orgAccessPolicy = pgTable(
     ...tenant,
     accessModel: varchar('access_model', { length: 16 }).notNull().default('role'),
     branchConfinement: varchar('branch_confinement', { length: 16 }).notNull().default('off'),
+    /** OC-06. The switch for `admin_ip_allowlist`, on the row that already
+     *  holds one-per-organization access configuration rather than in a table
+     *  of its own for one boolean. Off by default and off for every existing
+     *  row, so an upgrade changes nobody's sign-in: a tenant types its ranges
+     *  in first and turns the list on when it is ready. */
+    adminIpAllowlistEnabled: boolean('admin_ip_allowlist_enabled').notNull().default(false),
     updatedBy: varchar('updated_by', { length: ULID_LENGTH }).notNull(),
   },
   (t) => ({
@@ -5656,6 +5663,38 @@ export const userAccessGrants = pgTable(
     byUser: index('user_access_grants_user_idx').on(t.orgId, t.userId),
   }),
 )
+
+/* ── OC-06: the administrator IP allowlist ── */
+
+/** One allowed network per row. Inert until
+ *  `org_access_policy.admin_ip_allowlist_enabled` is true.
+ *
+ *  `cidr`, not `varchar`: the column refuses anything that is not a network,
+ *  stores it masked (`10.0.0.5/8` is kept as `10.0.0.0/8`), and lets the match
+ *  be `$ip::inet <<= cidr` — PostgreSQL's own containment, rather than address
+ *  arithmetic written twice and agreeing by luck. It also makes the two
+ *  families behave: an IPv4 address is never contained in an IPv6 range, which
+ *  is the correct answer and not one a string comparison would have reached.
+ *
+ *  Organization-owned, like the policy row it hangs off: `branch_id` is always
+ *  null, so a branch-scoped administrator reads the same list the owner does.
+ *  Nobody signs in "to a branch". */
+export const adminIpAllowlist = pgTable(
+  'admin_ip_allowlist',
+  {
+    ...tenant,
+    cidr: cidr('cidr').notNull(),
+    label: varchar('label', { length: 120 }),
+    updatedBy: varchar('updated_by', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    oncePerOrg: uniqueIndex('admin_ip_allowlist_org_cidr_idx')
+      .on(t.orgId, t.cidr)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/* ── end OC-06 ── */
 
 export const rbacMatrix = pgTable(
   'rbac_matrix',
