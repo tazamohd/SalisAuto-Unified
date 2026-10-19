@@ -55,8 +55,9 @@ See `docs/DEPLOYMENT.md` §2.
   [`BACKUP_RESTORE_DRILL.json`](BACKUP_RESTORE_DRILL.json) — **PASS** on this
   run (readiness evidence; the operational record lives at
   `project-control/BACKUP_RESTORE_DRILL.json`).
-- The API refuses to boot as a superuser role (`server/src/index.ts`), so a
-  mis-wired `DATABASE_URL` cannot silently disable RLS.
+- The API refuses to connect as a superuser or BYPASSRLS role
+  (`server/src/db/client.ts`), so a mis-wired `DATABASE_URL` cannot silently
+  disable RLS.
 - `METRICS_TOKEN` set if the environment is scraped
   ([`MONITORING_ALERTS.md`](MONITORING_ALERTS.md)).
 
