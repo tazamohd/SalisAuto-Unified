@@ -256,6 +256,50 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-Technician-Portal-Job-Timer",
+    "name": "Technician-Portal-Job-Timer",
+    "title": "Technician-Portal-Job-Timer",
+    "route": "/technician-portal-job-timer",
+    "surface": "app",
+    "shell": "PortalShell",
+    "module": "timeclock",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "A-designed",
+    "status": "DATA_BACKED",
+    "flags": [
+      "MOBILE_MISSING",
+      "DESKTOP_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": "project/Technician-Portal-Job-Timer.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Supervisor-Job-Timer-Approvals",
+    "name": "Supervisor-Job-Timer-Approvals",
+    "title": "Supervisor-Job-Timer-Approvals",
+    "route": "/supervisor-job-timer-approvals",
+    "surface": "app",
+    "shell": "PortalShell",
+    "module": "timeclock",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "A-designed",
+    "status": "DATA_BACKED",
+    "flags": [
+      "MOBILE_MISSING",
+      "DESKTOP_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": "project/Supervisor-Job-Timer-Approvals.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-AuditLog",
     "name": "AuditLog",
     "title": "AuditLog",

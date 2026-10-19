@@ -865,6 +865,24 @@
           "category": "PRODUCT"
         },
         {
+          "name": "Technician-Portal-Job-Timer",
+          "route": "/technician-portal-job-timer",
+          "status": "built",
+          "mobile": "designed",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Supervisor-Job-Timer-Approvals",
+          "route": "/supervisor-job-timer-approvals",
+          "status": "built",
+          "mobile": "designed",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "AuditLog",
           "route": "/audit-log",
           "status": "built",
@@ -4039,8 +4057,8 @@
     }
   ],
   "totals": {
-    "total": 436,
-    "built": 436,
-    "designedMobile": 114
+    "total": 438,
+    "built": 438,
+    "designedMobile": 116
   }
 }
