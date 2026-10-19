@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { DetailPage, type DetailRecord, type DetailStat } from '@/components/shell/DetailPage'
+import { DetailPage, type DetailRecord, type DetailSection, type DetailStat } from '@/components/shell/DetailPage'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -10,6 +10,7 @@ import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { Comments, type Comment } from '@/components/ui/Comments'
 import { MediaGallery, type MediaItem } from '@/components/ui/MediaGallery'
 import { useToast } from '@/components/ui/Toast'
+import { useModal } from '@/components/ui/Modal'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -17,6 +18,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { EstimateStatusBadge, VehicleStatusBadge } from './badges'
 import { VehicleFormModal } from './VehicleForm'
+import { VehiclePartyFormModal } from './VehiclePartyForm'
+import { ROLE_LABELS } from './vehicle-party-roles'
 import { derived, rowId } from './writes'
 
 /** Vehicle 360 — `VehicleDetail.dc.html` and `.Mobile.dc.html`.
@@ -46,6 +49,7 @@ import { derived, rowId } from './writes'
  *  them. */
 type Vehicle = RowOf<'vehicles'>
 type Job = RowOf<'jobs'>
+type VehicleParty = RowOf<'vehicleParties'>
 
 export function VehicleDetail() {
   const { t } = usePreferences()
@@ -56,6 +60,9 @@ export function VehicleDetail() {
   const [params] = useSearchParams()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  /* The party-roles panel: `null` closed, `{}` adding, `{ party }` editing. */
+  const [partyModal, setPartyModal] = useState<{ party?: VehicleParty } | null>(null)
+  const { confirm } = useModal()
 
   const ref = params.get('id') ?? params.get('plate') ?? ''
 
@@ -76,6 +83,19 @@ export function VehicleDetail() {
   const jobs = useCollection('jobs', byVehicle, panelOpts)
   const estimates = useCollection('estimates', byVehicle, panelOpts)
   const remove = useDelete('vehicles')
+
+  /* Party roles (V5-05) are joined by id, not searched by label like the jobs
+   * and estimates above — the vehicle's key is known once the record loads. */
+  const vehicleKey = vehicle ? (rowId(vehicle) ?? '') : ''
+  const partiesQuery = useCollection(
+    'vehicleParties',
+    { filter: { vehicleId: vehicleKey }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(vehicleKey) },
+  )
+  const removeParty = useDelete('vehicleParties')
+  const canEditParties = can('vehicles', 'e')
+  const parties = partiesQuery.data ?? []
+
   const worked = (jobs.data ?? []).filter((row: Job) => vehicleMake && row.veh === vehicleMake)
   const quoted = (estimates.data ?? []).filter((row) => vehicleMake && row.veh === vehicleMake)
 
@@ -203,6 +223,121 @@ export function VehicleDetail() {
     badge: <EstimateStatusBadge value={estimate.status} />,
   }))
 
+  async function handleRemoveParty(partyRow: VehicleParty) {
+    const agreed = await confirm({
+      title: t('Remove role?'),
+      description: t(ROLE_LABELS[partyRow.role]),
+      icon: 'Trash2',
+      confirmLabel: t('Remove'),
+      destructive: true,
+      variant: 'lifecycle',
+    })
+    if (!agreed) return
+    const partyRowId = rowId(partyRow)
+    if (!partyRowId) return
+    try {
+      await removeParty.mutateAsync({ id: partyRowId })
+      toast.show({ title: t('Role removed'), description: vehicle?.plate ?? '' })
+    } catch (cause) {
+      toast.show({
+        title: t('Remove failed'),
+        description: cause instanceof Error ? cause.message : String(cause),
+        error: true,
+      })
+    }
+  }
+
+  /** The role's date window, shown left-to-right whichever way the UI reads. */
+  const partyDates = (partyRow: VehicleParty): string => {
+    if (partyRow.startDate && partyRow.endDate) return `${partyRow.startDate} – ${partyRow.endDate}`
+    return partyRow.startDate ?? partyRow.endDate ?? ''
+  }
+
+  const partyRolesPanel = (
+    <div className="flex flex-col gap-2">
+      {partiesQuery.isLoading ? (
+        <p className="text-[13px] text-muted">{t('Loading...')}</p>
+      ) : parties.length === 0 ? (
+        <p className="text-[13px] text-muted">{t('No party roles recorded yet.')}</p>
+      ) : (
+        parties.map((partyRow: VehicleParty) => (
+          <div
+            key={partyRow._id}
+            className="flex items-center gap-3 rounded-lg border border-border px-3 py-2"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[13px] font-semibold text-heading">{t(ROLE_LABELS[partyRow.role])}</span>
+                {partyRow.active ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-salis-blue">
+                    <Icon name="CheckCircle" size={12} />
+                    {t('Active')}
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-semibold text-muted">{t('Ended')}</span>
+                )}
+              </div>
+              <div className="truncate text-[12px] text-muted">
+                {partyRow.partyName ?? ''}
+                {partyDates(partyRow) ? <span dir="ltr"> · {partyDates(partyRow)}</span> : null}
+              </div>
+            </div>
+            {canEditParties ? (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label={t('Edit role')}
+                  onClick={() => setPartyModal({ party: partyRow })}
+                  className="rounded-md p-1.5 text-muted hover:text-heading"
+                >
+                  <Icon name="Pencil" size={14} />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('Remove role')}
+                  onClick={() => void handleRemoveParty(partyRow)}
+                  className="rounded-md p-1.5 text-muted hover:text-salis-orange"
+                >
+                  <Icon name="Trash2" size={14} />
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ))
+      )}
+      {canEditParties ? (
+        <div>
+          <Button variant="subtle" onClick={() => setPartyModal({})}>
+            <Icon name="UserPlus" size={14} />
+            {t('Add role')}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  )
+
+  const detailSections: DetailSection[] = [
+    {
+      id: 'party-roles',
+      title: 'Party roles',
+      icon: 'Users',
+      span: 'half',
+      children: partyRolesPanel,
+    },
+    ...(mediaItems.length > 0 && !isMobile
+      ? [
+          {
+            id: 'photos',
+            title: 'Vehicle Photos',
+            icon: 'Camera',
+            on: 'desktop' as const,
+            span: 'full' as const,
+            children: <MediaGallery items={mediaItems} columns={4} />,
+          } satisfies DetailSection,
+        ]
+      : []),
+  ]
+
   return (
     <>
       <DetailPage
@@ -264,20 +399,7 @@ export function VehicleDetail() {
             <Attachments files={attachments} title={t('Documents')} />
           ) : undefined
         }
-        sections={
-          mediaItems.length > 0 && !isMobile
-            ? [
-                {
-                  id: 'photos',
-                  title: 'Vehicle Photos',
-                  icon: 'Camera',
-                  on: 'desktop' as const,
-                  span: 'full' as const,
-                  children: <MediaGallery items={mediaItems} columns={4} />,
-                },
-              ]
-            : undefined
-        }
+        sections={detailSections}
         related={[
           {
             id: 'jobs',
@@ -311,6 +433,16 @@ export function VehicleDetail() {
 
       {editing ? (
         <VehicleFormModal open onClose={() => setEditing(false)} vehicle={vehicle} />
+      ) : null}
+
+      {partyModal && vehicleKey ? (
+        <VehiclePartyFormModal
+          open
+          onClose={() => setPartyModal(null)}
+          vehicleId={vehicleKey}
+          vehiclePlate={vehicle.plate}
+          party={partyModal.party}
+        />
       ) : null}
 
       {deleting ? (

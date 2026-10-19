@@ -3024,4 +3024,31 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "completed QC for": "أكمل فحص الجودة لـ",
   "recorded payment": "سجّل دفعة",
   "started repair on": "بدأ الإصلاح في",
+
+  // ── Vehicle party roles (V5-05) ────────────────────────────────────────────
+  // The Vehicle screen's roles panel and the Add/Edit role form.
+  "Party roles": "أدوار الأطراف",
+  "No party roles recorded yet.": "لا توجد أدوار مسجّلة بعد.",
+  "Add role": "إضافة دور",
+  "Edit role": "تعديل الدور",
+  "Remove role": "إزالة الدور",
+  "Remove role?": "إزالة الدور؟",
+  "Remove failed": "تعذّرت الإزالة",
+  "Role added": "تمت إضافة الدور",
+  "Role updated": "تم تحديث الدور",
+  "Role removed": "تمت إزالة الدور",
+  "Start date": "تاريخ البدء",
+  "End date": "تاريخ الانتهاء",
+  "Optional. When the role began.": "اختياري. متى بدأ الدور.",
+  "Optional. When the role ended.": "اختياري. متى انتهى الدور.",
+  // The nine roles (ROLE_LABELS in screens/registry/vehicle-party-roles.ts),
+  // reached through t() by variable.
+  "Legal owner": "المالك القانوني",
+  "Registered operator": "المشغّل المسجّل",
+  "Authorised driver": "سائق مُفوَّض",
+  "Responsible payer": "الجهة المسؤولة عن الدفع",
+  "Beneficiary": "المستفيد",
+  "Approval authority": "جهة الاعتماد",
+  "Warranty provider": "مزوّد الضمان",
+  "Insurance provider": "مزوّد التأمين",
 }

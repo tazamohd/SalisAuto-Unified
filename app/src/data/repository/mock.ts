@@ -61,6 +61,7 @@ import type {
   TyreRow,
   TyreSetRow,
   VehicleChecklistRow,
+  VehiclePartyRow,
   VehicleWalkaroundRow,
   WorkshopPhotoRow,
 } from './rows-blk013'
@@ -601,6 +602,7 @@ export const mockRepository: Repository = {
    * the console used to make up. Every row is born from an agent logging a
    * call against the live API. */
   callLogs: fixture<CallLogRow>([]),
+  vehicleParties: fixture<VehiclePartyRow>([]),
   /* ── end pack R ── */
   /* ── BLK-013 pack S: accounts payable & refunds ──
    * No fixture: every supplier bill is born from the bespoke create route
