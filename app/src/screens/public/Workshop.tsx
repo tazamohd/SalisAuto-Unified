@@ -49,7 +49,7 @@ const FEATURES: readonly IconCardItem[] = [
   {
     icon: 'CarFront',
     title: 'Delivery',
-    description: 'Seamless handover with invoice generation and feedback collection',
+    description: 'Handover with invoice generation and feedback collection',
     tint: 'bright',
   },
 ]

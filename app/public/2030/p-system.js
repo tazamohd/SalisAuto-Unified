@@ -30,7 +30,7 @@
       mods: [['Service reminders', 'condition-based'], ['Campaigns: SMS, email, WhatsApp', 'unchanged'], ['Loyalty', 'unchanged']] },
     { key: 'bounds', name: 'Boundaries', then: 'Administration', ring: 1,
       blurb: 'Organisation, branch, user. Eleven branches on one tenancy, each seeing its own floor, with the group able to see all of it and nobody able to see across.',
-      mods: [['Organisation, branch, user', 'unchanged'], ['14 roles, 28 modules', 'unchanged'], ['Branch settings', 'unchanged']] },
+      mods: [['Organisation, branch, user', 'unchanged'], ['14 roles, 34 modules', 'unchanged'], ['Branch settings', 'unchanged']] },
     { key: 'identity', name: 'Identity', then: 'Authentication', ring: 1,
       blurb: 'Who signed in, on what, and what they were allowed to do. The least glamorous subsystem on this page and the one a regulator asks about first.',
       mods: [['Password policy', 'unchanged'], ['SMS OTP', 'unchanged'], ['Session control', 'unchanged']] },

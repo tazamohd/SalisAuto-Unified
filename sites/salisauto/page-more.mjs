@@ -173,7 +173,7 @@ const SUPPORT_ROWS = [
 ];
 const supportTable = `
 <div class="tablewrap"><table>
-  <thead><tr><th>${t('Tier', 'الخطة')}</th><th>${t('Channel', 'القناة')}</th><th>${t('First response', 'أول رد')}</th><th>${t('Uptime', 'التوافر')}</th><th>${t('Backup', 'النسخ الاحتياطي')}</th></tr></thead>
+  <thead><tr><th>${t('Tier', 'الخطة')}</th><th>${t('Channel', 'القناة')}</th><th>${t('First response', 'أول رد')}</th><th>${t('Uptime target', 'هدف التوافر')}</th><th>${t('Backup', 'النسخ الاحتياطي')}</th></tr></thead>
   <tbody>${SUPPORT_ROWS.map(([n, na, c, ca, r, ra, u, b, ba]) =>
     `<tr><td><b>${t(n, na)}</b></td><td>${t(c, ca)}</td><td class="mono" dir="ltr">${t(r, ra)}</td><td class="mono" dir="ltr">${u}</td><td>${t(b, ba)}</td></tr>`).join('')}</tbody>
 </table></div>`;

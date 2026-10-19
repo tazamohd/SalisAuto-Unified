@@ -94,7 +94,7 @@
   /* ── Chrono rail ─────────────────────────────────────────────────── */
   var ERAS = [
     ['2026', 'Shipping now', 'The job card, and everything hanging off it',
-     'Check-in, multi-point inspection with severity, an estimate signed on the customer&rsquo;s phone, ZATCA Phase 2 e-invoicing, parts, CRM, HR and three portals. Fourteen roles, twenty-eight modules, and an audit row for every change.'],
+     'Check-in, multi-point inspection with severity, an estimate signed on the customer&rsquo;s phone, ZATCA Phase 2 e-invoicing, parts, CRM, HR and three portals. Fourteen roles, thirty-four modules, and an audit row for every change.'],
     ['2027', 'Next', 'The port, read on every visit',
      'The OBD integration stops being optional. Every car that comes in has its codes and live values pulled at check-in and written to the vehicle record — so the history stops being what somebody remembered to type.'],
     ['2028', 'Then', 'Stock ordered against the diary, not a minimum',

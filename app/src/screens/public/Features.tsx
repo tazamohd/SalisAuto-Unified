@@ -15,7 +15,7 @@ const OPERATIONS: readonly IconCardItem[] = [
 ]
 
 const BUSINESS: readonly IconCardItem[] = [
-  { icon: 'FileText', title: 'ZATCA e-Invoicing', description: 'Phase-2 compliant electronic invoicing with QR code generation', tint: 'blue' },
+  { icon: 'FileText', title: 'ZATCA e-Invoicing', description: 'Electronic invoicing built for ZATCA Phase 2, with QR code generation', tint: 'blue' },
   { icon: 'BarChart3', title: 'Financial Reports', description: 'Profit & loss, balance sheet and cash flow at your fingertips', tint: 'bright' },
   { icon: 'Users', title: 'CRM Pipeline', description: 'Lead tracking, follow-ups and customer lifecycle management', tint: 'orange' },
   { icon: 'BadgeDollarSign', title: 'HR & Payroll', description: 'Employee records, attendance tracking and salary processing', tint: 'navy' },
