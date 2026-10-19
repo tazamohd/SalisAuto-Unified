@@ -121,6 +121,7 @@ import {
   towTrucks,
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { assertFleetContractUsable } from './fleet-contract'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
@@ -269,6 +270,11 @@ const RAW_WRITERS: Record<string, Writer> = {
           )
         }
         value.code = jobCode()
+        /* SALIS §12 rule 2: opening a job card for a fleet customer is a
+         * transaction raised against its service contract, so the contract
+         * must be usable now. A no-op for a walk-in or an individual customer;
+         * runs only on create, not on a later edit of an open card. */
+        await assertFleetContractUsable(ctx.tx, value.customerId as string | undefined)
       }
       fillVehicleLabel(value, 'vehicleLabel')
       /* The same check `POST /jobs/:id/assign` makes: `assigned_tech_id` has
