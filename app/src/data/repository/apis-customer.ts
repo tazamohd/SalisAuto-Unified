@@ -185,7 +185,7 @@ export type ImportEntityKey = 'customers' | 'vehicles' | 'parts'
  *  field names, not the export's presented keys (`IMPORT_SPECS`). */
 export const IMPORT_COLUMNS: Readonly<Record<ImportEntityKey, readonly string[]>> = {
   customers: ['name', 'phone', 'email', 'type', 'notes'],
-  vehicles: ['plate', 'makeModel', 'customerId', 'ownerName', 'vin', 'mileageKm', 'status'],
+  vehicles: ['plate', 'makeModel', 'customerId', 'ownerName', 'vin', 'mileageKm', 'tankCapacityLitres', 'status'],
   parts: ['name', 'sku', 'priceHalalas', 'costHalalas', 'reorderLevel', 'backorderable', 'openingStock'],
 }
 

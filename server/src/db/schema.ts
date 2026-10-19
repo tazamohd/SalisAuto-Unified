@@ -447,6 +447,58 @@ export const vehicles = pgTable(
   }),
 )
 
+/** MM-01 (N03): the driver master record.
+ *
+ *  A person who drives one of the workshop's vehicles: who they are, the
+ *  driving licence they hold and the day it runs out, and the vehicle they
+ *  are assigned to.
+ *
+ *  **This table holds no credential, and may never grow one.** A driver is not
+ *  an account: there is no password, no email, no token and no sign-in state
+ *  here. A member of staff who also drives has a row in `users` — which does
+ *  hold credentials — and a row here; the two are separate records that happen
+ *  to describe the same person, and joining them would give a roster entry a
+ *  way into the system.
+ *
+ *  The licence number is the number as printed on the card. Recording it is
+ *  not a claim that the card is genuine: checking it against the authority is
+ *  a separate concern with its own boundary (`docs/gov-access/REGISTER.md`,
+ *  G-01 and G-03) and is not performed here. */
+export const drivers = pgTable(
+  'drivers',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    /** The driving licence number, as printed. */
+    licenceNumber: varchar('licence_number', { length: 40 }).notNull(),
+    /** The last day the licence is inside its term. Not nullable: a driver
+     *  whose expiry nobody recorded is a driver nobody can warn (MM-02 reads
+     *  this date, and it cannot warn about a date that was never written). */
+    licenceExpiresOn: date('licence_expires_on').notNull(),
+    /** The residence permit, when the driver holds one. Independent of the
+     *  licence — the two expire on different days, and MM-02 tracks them as
+     *  separate kinds. */
+    iqamaNumber: varchar('iqama_number', { length: 40 }),
+    iqamaExpiresOn: date('iqama_expires_on'),
+    /** The vehicle this driver is assigned to. A soft link, like
+     *  `tyre_sets.vehicle_id`: the id points at a row the caller can see, and
+     *  the server fills the label and the plate from it, so the roster and the
+     *  vehicle register cannot disagree about who is on which car. */
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }),
+    vehiclePlate: varchar('vehicle_plate', { length: 16 }),
+    phone: varchar('phone', { length: 32 }),
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('drivers_org_idx').on(t.orgId, t.branchId),
+    /** One licence per tenant: the same card cannot sit on two drivers. */
+    licencePerOrg: uniqueIndex('drivers_org_licence_idx').on(t.orgId, t.licenceNumber),
+    byVehicle: index('drivers_vehicle_idx').on(t.orgId, t.vehicleId),
+  }),
+)
+
 /** GV-02 (N01, N03): the paper a workshop holds about a car and about the
  *  person who drives it — registration, insurance, periodic inspection for the
  *  vehicle; driving licence and iqama for the driver.
@@ -887,6 +939,47 @@ export const deliverySignoffs = pgTable(
   },
   (t) => ({
     byJob: index('delivery_signoffs_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** A gate pass — the one-time permission for a vehicle to leave the yard
+ *  (MM-09).
+ *
+ *  The delivery sign-off says the customer took the keys; this says when the
+ *  car actually crossed the gate. The advisor issues a pass at the delivery
+ *  desk, the customer shows the code, and the guard's scan marks the vehicle
+ *  out — which spends the pass. `status` therefore only ever moves
+ *  `issued → used`, and the route that moves it is the only route that can.
+ *
+ *  `code` is stored in the clear, unlike `approval_links.token_hash`: a pass
+ *  has to be re-readable at the desk (the customer lost their phone, the
+ *  printer jammed), and the code is not a secret the customer must not have —
+ *  it is the thing they show the guard. The single-use guarantee comes from
+ *  the status transition, not from the code's secrecy. */
+export const gatePasses = pgTable(
+  'gate_passes',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    /** What the customer shows and the guard scans. */
+    code: varchar('code', { length: 64 }).notNull(),
+    /** `issued` — printed, not yet spent. `used` — the vehicle has left. */
+    status: varchar('status', { length: 16 }).notNull().default('issued'),
+    /** When the pass stops being spendable. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /** When the vehicle left the yard — null until the pass is spent. */
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    /** The guard who let the vehicle out. */
+    usedBy: varchar('used_by', { length: ULID_LENGTH }),
+    /** Denormalised from the job card at issue time, so the guard's list names
+     *  the vehicle and its customer without a join per row. */
+    vehicleLabel: varchar('vehicle_label', { length: 200 }),
+    customerName: varchar('customer_name', { length: 200 }),
+    jobCardCode: varchar('job_card_code', { length: 64 }),
+  },
+  (t) => ({
+    byJob: index('gate_passes_job_idx').on(t.orgId, t.jobCardId),
+    byCode: uniqueIndex('gate_passes_code_idx').on(t.orgId, t.code),
   }),
 )
 

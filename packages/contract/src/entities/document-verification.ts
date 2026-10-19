@@ -158,9 +158,11 @@ export type LocalizedMessage = z.infer<typeof localizedMessage>
  *  disabled. Both halves are stated rather than implied, because a disabled
  *  control with no reason reads as a bug. */
 export const officialVerificationAvailability = z.object({
-  /** False until an adapter for an official source is registered and
-   *  configured. Nothing in this repository sets it to true. */
-  available: z.literal(false),
+  /** False until an adapter for an official source is registered **and**
+   *  configured. Nothing in this repository sets it to true — the day one
+   *  does, an authority has actually answered, and that is the only thing
+   *  that may flip it. */
+  available: z.boolean(),
   /** The port a future adapter implements — named so the screen, the API
    *  catalogue and `docs/gov-access/REGISTER.md` all point at one thing. */
   port: z.literal('DocumentVerifier'),

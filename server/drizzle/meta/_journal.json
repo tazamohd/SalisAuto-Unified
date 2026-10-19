@@ -1,6 +1,4 @@
 {
-  "version": "7",
-  "dialect": "postgresql",
   "entries": [
     {
       "idx": 0,
@@ -635,78 +633,99 @@
     {
       "idx": 90,
       "version": "7",
-      "when": 1795528801003,
+      "when": 1795528800002,
       "tag": "0090_appointment_series",
       "breakpoints": true
     },
     {
       "idx": 91,
       "version": "7",
-      "when": 1795528802003,
-      "tag": "0091_document_expiry_alerts",
+      "when": 1795528800002,
+      "tag": "0091_customer_notification_preferences",
       "breakpoints": true
     },
     {
       "idx": 92,
       "version": "7",
-      "when": 1795528803003,
-      "tag": "0092_customer_notification_preferences",
+      "when": 1795528800003,
+      "tag": "0092_vehicle_driver_documents",
       "breakpoints": true
     },
     {
       "idx": 93,
       "version": "7",
-      "when": 1795528804003,
-      "tag": "0093_vehicle_driver_documents",
+      "when": 1795615200000,
+      "tag": "0093_attendance_location_biometric",
       "breakpoints": true
     },
     {
       "idx": 94,
       "version": "7",
-      "when": 1795528805003,
-      "tag": "0094_attendance_location_biometric",
+      "when": 1795615200001,
+      "tag": "0094_job_timer",
       "breakpoints": true
     },
     {
       "idx": 95,
       "version": "7",
-      "when": 1795528806003,
-      "tag": "0095_job_timer",
+      "when": 1795615200002,
+      "tag": "0095_commissions",
       "breakpoints": true
     },
     {
       "idx": 96,
       "version": "7",
-      "when": 1795528807003,
-      "tag": "0096_commissions",
+      "when": 1795615200000,
+      "tag": "0096_fuel_logs",
       "breakpoints": true
     },
     {
       "idx": 97,
       "version": "7",
-      "when": 1795528808003,
-      "tag": "0097_fuel_logs",
+      "when": 1795615200003,
+      "tag": "0097_odometer_readings",
       "breakpoints": true
     },
     {
       "idx": 98,
       "version": "7",
-      "when": 1795528809003,
-      "tag": "0098_odometer_readings",
+      "when": 1795615200004,
+      "tag": "0098_plan_catalogue",
       "breakpoints": true
     },
     {
       "idx": 99,
       "version": "7",
-      "when": 1795528810003,
-      "tag": "0099_plan_catalogue",
+      "when": 1795615200005,
+      "tag": "0099_promotions",
       "breakpoints": true
     },
     {
       "idx": 100,
       "version": "7",
-      "when": 1795528811003,
-      "tag": "0100_promotions",
+      "when": 1795615200006,
+      "tag": "0100_fleet_contract_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1795615200007,
+      "tag": "0101_gate_passes",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1795615200008,
+      "tag": "0102_drivers",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1795615201008,
+      "tag": "0103_document_expiry_alerts",
       "breakpoints": true
     }
   ]

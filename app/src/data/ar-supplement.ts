@@ -3028,4 +3028,81 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "completed QC for": "أكمل فحص الجودة لـ",
   "recorded payment": "سجّل دفعة",
   "started repair on": "بدأ الإصلاح في",
+
+  // ── MM-06: fleet contract extras — price list, SLA, contract history (2026-10) ──
+  // The contract's price list, its downtime promises and the history of both.
+  // A revision is a proposal and waits for an approver, so the wording says
+  // "proposed" and "in force" rather than claiming a price that is not agreed.
+  "Proposed price list — not in force until an approver accepts it.":
+    "قائمة أسعار مقترحة — لا تسري حتى يعتمدها معتمد.",
+  "Price list in force, from the latest approved revision.":
+    "قائمة الأسعار السارية، من آخر نسخة معتمدة.",
+  "Per Visit": "لكل زيارة",
+  "Per Vehicle": "لكل مركبة",
+  "Per Vehicle / Month": "لكل مركبة / شهريًا",
+  "Per Hour": "لكل ساعة",
+  "Per Kilometre": "لكل كيلومتر",
+  "Loading the price list...": "جارٍ تحميل قائمة الأسعار...",
+  "No price list is on record for this fleet. Propose a revision with its price bands.":
+    "لا توجد قائمة أسعار مسجلة لهذا الأسطول. اقترح نسخة جديدة بنطاقات الأسعار.",
+  "Loading utilisation...": "جارٍ تحميل نسبة الاستخدام...",
+  "The utilisation and the service promise come from the API. Set VITE_API_URL to see them.":
+    "نسبة الاستخدام ووعد الخدمة يأتيان من واجهة البرمجة. عيّن VITE_API_URL لعرضهما.",
+  "Utilisation now": "نسبة الاستخدام الآن",
+  "Vehicles in the workshop": "مركبات في الورشة",
+  "No vehicles are linked to this fleet through its customer accounts yet, so there is no utilisation to report.":
+    "لا توجد مركبات مرتبطة بهذا الأسطول عبر حسابات العملاء بعد، فلا يوجد ما يُبلَّغ عنه من نسبة استخدام.",
+  "No downtime promise is on record for this fleet yet.":
+    "لا يوجد وعد بزمن التوقف مسجل لهذا الأسطول بعد.",
+  "Standard Repair": "إصلاح عادي",
+  "Major Repair": "إصلاح رئيسي",
+  "Oldest open job": "أقدم أمر عمل مفتوح",
+  "Breached": "مُخلَف",
+  "Loading the contract history...": "جارٍ تحميل سجل العقد...",
+  "No revision of this contract has been proposed yet.":
+    "لم تُقترح أي نسخة جديدة من هذا العقد بعد.",
+  "Revision": "نسخة",
+  "Proposed by": "اقترحها",
+  "Rejected by": "رفضها",
+  "Decide this revision": "قرّر هذه النسخة",
+  "A revision is a proposal. It waits in the contract’s history until an approver accepts it.":
+    "النسخة الجديدة اقتراح، وتنتظر في سجل العقد حتى يعتمدها معتمد.",
+  "What this revision changes": "ما الذي تغيّره هذه النسخة",
+  "New contract value": "قيمة العقد الجديدة",
+  "New end date": "تاريخ النهاية الجديد",
+  "Price bands": "نطاقات الأسعار",
+  "Add a band": "أضف نطاقًا",
+  "No price bands in this revision. The contract keeps the bands it has.":
+    "لا توجد نطاقات أسعار في هذه النسخة. يحتفظ العقد بالنطاقات الحالية.",
+  "Priced per": "التسعير لكل",
+  "From unit": "من الوحدة",
+  "To unit (exclusive)": "إلى الوحدة (غير مشمولة)",
+  "Downtime promises": "وعود زمن التوقف",
+  "Add a promise": "أضف وعدًا",
+  "No promise in this revision. The contract keeps the ones it has.":
+    "لا يوجد وعد في هذه النسخة. يحتفظ العقد بالوعود الحالية.",
+  "Promise": "وعد",
+  "Repair class": "فئة الإصلاح",
+  "Maximum downtime (hours)": "أقصى زمن توقف (ساعات)",
+  "Proposing...": "جارٍ الاقتراح...",
+  "Propose a revision": "اقترح نسخة جديدة",
+  "The revision could not be proposed.": "تعذّر اقتراح النسخة الجديدة.",
+  "Revision proposed": "تم اقتراح نسخة جديدة",
+  "It waits for an approver before it changes anything.":
+    "تنتظر معتمدًا قبل أن تغيّر شيئًا.",
+  "Approve — the terms go in force": "اعتماد — تسري الشروط",
+  "Reject — the contract stays as it is": "رفض — يبقى العقد كما هو",
+  "Decide revision": "قرار النسخة",
+  "Required when rejecting. A decision is recorded once, so say what it turns on.":
+    "مطلوب عند الرفض. يُسجَّل القرار مرة واحدة، فاذكر ما يحسمه.",
+  "Recording...": "جارٍ التسجيل...",
+  "Record the decision": "سجّل القرار",
+  "The revision could not be decided.": "تعذّر البتّ في النسخة الجديدة.",
+  "Revision approved": "تم اعتماد النسخة الجديدة",
+  "Revision rejected": "تم رفض النسخة الجديدة",
+  "The decision is recorded in the contract’s history.":
+    "يُسجَّل القرار في سجل العقد.",
+  "Price List": "قائمة الأسعار",
+  "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
+  "Contract History": "سجل العقد",
 }

@@ -1124,6 +1124,14 @@ export const RBAC_UNGATED: readonly string[] = [
 // `invoices:v` but is self-scoped, so canScreen confines it to its portal —
 // and the server's r_self deny would give it an empty list regardless.
 // ── end pack S ──
+// MM-08 — "Client-Portal-Notification-Preferences" reads and writes
+// `server/src/routes/customer-notification-preferences.ts`, which requires
+// `portalcustomer:v` AND the `self` scope. Gating the screen on the portal
+// module means no role opens a screen whose reads would answer 403, and the
+// self-scope check inside the route keeps it to the caller's own rows.
+// The note lives above the object on purpose: `scripts/build-registry.mjs`
+// reads this map by slicing the literal and parsing it as JSON, so a comment
+// *inside* the braces would break the registry build.
 export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
@@ -1325,11 +1333,6 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Client-Portal-Live-Tracking": "portalcustomer",
   "Client-Portal-Reminders": "portalcustomer",
   "Client-Portal-Review-Chat": "portalcustomer",
-  // MM-08 — "Client-Portal-Notification-Preferences" reads and writes
-  // `server/src/routes/customer-notification-preferences.ts`, which requires
-  // `portalcustomer:v` AND the `self` scope. Gating the screen on the portal
-  // module means no role opens a screen whose reads would answer 403, and the
-  // self-scope check inside the route keeps it to the caller's own rows.
   "Client-Portal-Notification-Preferences": "portalcustomer",
   "Customer-App-Booking": "portalcustomer",
   "Customer-App-Vehicles": "portalcustomer",
