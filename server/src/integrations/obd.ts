@@ -18,6 +18,10 @@
  */
 import type { IntegrationConfig, IntegrationStatus } from './config'
 
+/** Re-exported because the other adapters in this folder import the type from
+ *  here; it is declared in `config.ts`, beside the configuration it reports. */
+export type { IntegrationStatus }
+
 /** A command's outcome, whichever command it was. */
 export interface ObdResult {
   deviceId: string

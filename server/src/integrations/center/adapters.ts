@@ -1,0 +1,249 @@
+/** The three reference adapters (V5-03).
+ *
+ *  ZATCA e-invoicing, the card gateway and the SMS/WhatsApp provider are the
+ *  only three integrations this build can actually talk to, so they are the
+ *  three the Center reports on honestly — and the shape every later adapter
+ *  copies.
+ *
+ *  **Nothing here changes how any of them behaves.** Each adapter reads state
+ *  those modules already compute: `IntegrationConfig`'s `zatcaConfigured` /
+ *  `paymentsConfigured` / `messagingConfigured` and `missing` lists
+ *  (`integrations/config.ts`), the gateway's and transport's own `configured`
+ *  and `name` (`integrations/payments.ts`, `integrations/messaging.ts`), and
+ *  for ZATCA the organization's own EGS-unit row (`zatca/service.ts`
+ *  `activeUnit`). No request is routed through this file, no credential is
+ *  re-read from a new place, and the existing ZATCA and payment tests are
+ *  untouched by it.
+ *
+ *  **Mode is read from configuration, never assumed.** A mock transport
+ *  reports `sandbox`; ZATCA's `sandbox`, `simulation` and `mock` modes report
+ *  `sandbox`; only `production` with complete credentials reports `live`. The
+ *  three mock transports exist already and are how the test suite runs — the
+ *  Center labels them rather than hiding them, which is the whole point of
+ *  having a `sandbox` status at all.
+ */
+import { eq } from 'drizzle-orm'
+import { zatcaEgsUnits } from '../../db/schema'
+import type { Tx } from '../../db/tenant'
+import type { IntegrationConfig } from '../config'
+import type { MessagingTransport } from '../messaging'
+import type { PaymentGateway } from '../payments'
+import type { IntegrationAdapter, IntegrationHealthResult } from './port'
+
+/** What every adapter here is handed. A transaction is included because the
+ *  ZATCA adapter asks the organization's own onboarding state; the other two
+ *  do not use it. */
+export interface AdapterDeps {
+  config: IntegrationConfig
+  gateway: PaymentGateway
+  messaging: MessagingTransport
+  tx: Tx
+}
+
+/** The ZATCA mode → the mode a status may claim. `off` is not a mode: there
+ *  is nothing to be in sandbox of. */
+function zatcaMode(mode: IntegrationConfig['ZATCA_MODE']): 'sandbox' | 'live' | null {
+  if (mode === 'off') return null
+  return mode === 'production' ? 'live' : 'sandbox'
+}
+
+/** ZATCA e-invoicing (catalog key `zatca`, register row G-06).
+ *
+ *  Two things have to be true, and they are different things: the deployment
+ *  must be configured for a Fatoora environment (`ZATCA_MODE`, the key-
+ *  encryption key, a base URL), and *this organization* must have onboarded
+ *  an EGS unit in it. A deployment configured for production where the
+ *  workshop has not onboarded is `needs_credentials`, not `live` — the
+ *  workshop cannot clear an invoice, and saying otherwise is the lie this
+ *  task removes.
+ *
+ *  Onboarding is left exactly where it is (`routes/zatca.ts`, which mints and
+ *  seals the unit's key material per organization). This adapter reads the
+ *  row and writes nothing. */
+export function zatcaAdapter(deps: AdapterDeps): IntegrationAdapter {
+  return {
+    key: 'zatca',
+    supportsSync: false,
+    async health(): Promise<IntegrationHealthResult> {
+      const { config } = deps
+      if (config.ZATCA_MODE === 'off') {
+        return {
+          ok: false,
+          mode: null,
+          missingCredentialKeys: ['ZATCA_MODE'],
+          detail: {
+            en: 'ZATCA e-invoicing is switched off in this deployment, so no invoice is signed or cleared.',
+            ar: 'الفوترة الإلكترونية لزاتكا مُعطّلة في هذا النظام، فلا يتم توقيع أو إرسال أي فاتورة.',
+          },
+        }
+      }
+      if (!config.zatcaConfigured) {
+        return {
+          ok: false,
+          mode: null,
+          missingCredentialKeys: config.zatcaMissing,
+          detail: {
+            en: `ZATCA is selected but this deployment is missing ${config.zatcaMissing.join(', ')}, so signing refuses.`,
+            ar: `تم اختيار زاتكا لكن هذا النظام تفتقده الإعدادات التالية: ${config.zatcaMissing.join(', ')}، لذلك يُرفض التوقيع.`,
+          },
+        }
+      }
+      const [unit] = await deps.tx
+        .select({ id: zatcaEgsUnits.id, environment: zatcaEgsUnits.environment })
+        .from(zatcaEgsUnits)
+        .where(eq(zatcaEgsUnits.status, 'active'))
+        .limit(1)
+      if (!unit) {
+        return {
+          ok: false,
+          mode: null,
+          /* Not a missing environment key: the deployment is configured and
+           * the workshop's own onboarding is what is outstanding. Named as
+           * the act it is, so the screen can send someone to the right
+           * place. */
+          missingCredentialKeys: ['zatca_egs_onboarding'],
+          detail: {
+            en: 'This deployment is configured for ZATCA, but this workshop has not onboarded an e-invoicing unit yet, so nothing can be signed for it.',
+            ar: 'هذا النظام مُهيّأ لزاتكا، لكن هذه الورشة لم تسجّل وحدة فوترة إلكترونية بعد، فلا يمكن توقيع أي شيء لها.',
+          },
+        }
+      }
+      const mode = zatcaMode(config.ZATCA_MODE)
+      return {
+        ok: true,
+        mode,
+        missingCredentialKeys: [],
+        detail:
+          mode === 'live'
+            ? {
+                en: `Onboarded and clearing invoices against ZATCA production (unit environment: ${unit.environment}).`,
+                ar: `مسجّلة وتُرسل الفواتير إلى بيئة زاتكا الإنتاجية (بيئة الوحدة: ${unit.environment}).`,
+              }
+            : {
+                en: `Onboarded against the ZATCA ${config.ZATCA_MODE} environment. Invoices cleared here are test documents and carry no legal effect.`,
+                ar: `مسجّلة في بيئة زاتكا (${config.ZATCA_MODE}). الفواتير المُرسلة هنا مستندات اختبارية وليس لها أثر قانوني.`,
+              },
+      }
+    },
+  }
+}
+
+/** The card payment gateway (catalog key `card_gateway`).
+ *
+ *  `paymentsStatus` already answers "is the gateway live" for the diagnostics
+ *  surface; this says the same thing in the Center's vocabulary. The mock
+ *  gateway is `sandbox` and labelled: it pays a checkout on confirm and
+ *  charges no card, which is a sandbox exactly. */
+export function cardGatewayAdapter(deps: AdapterDeps): IntegrationAdapter {
+  return {
+    key: 'card_gateway',
+    supportsSync: false,
+    async health(): Promise<IntegrationHealthResult> {
+      const { config, gateway } = deps
+      if (gateway.name === 'moyasar' && gateway.configured) {
+        return {
+          ok: true,
+          mode: 'live',
+          missingCredentialKeys: [],
+          detail: {
+            en: 'Live card gateway: hosted checkout and tokenised cards, webhooks verified, and every capture re-read from the provider before money is recorded.',
+            ar: 'بوابة دفع فعلية: صفحة دفع مُستضافة وبطاقات مُرمّزة، مع التحقق من الإشعارات وإعادة قراءة كل عملية تحصيل من المزوّد قبل تسجيل المبلغ.',
+          },
+        }
+      }
+      if (gateway.name === 'mock') {
+        return {
+          ok: true,
+          mode: 'sandbox',
+          missingCredentialKeys: [],
+          detail: {
+            en: 'Sandbox gateway: a checkout is marked paid on confirm and flagged as a mock. No card is charged and no money moves.',
+            ar: 'بوابة اختبارية: تُعتبر عملية الدفع مكتملة عند التأكيد وتُوسم كعملية وهمية. لا تُخصم أي بطاقة ولا تنتقل أي أموال.',
+          },
+        }
+      }
+      const missing = config.missing.payments
+      return {
+        ok: false,
+        mode: null,
+        missingCredentialKeys: missing.length > 0 ? missing : ['PAYMENT_GATEWAY'],
+        detail:
+          missing.length > 0
+            ? {
+                en: `A live gateway is selected but this deployment is missing ${missing.join(', ')}, so checkout refuses rather than taking a payment it cannot capture.`,
+                ar: `تم اختيار بوابة فعلية لكن هذا النظام تفتقده الإعدادات التالية: ${missing.join(', ')}، لذلك يُرفض الدفع بدلًا من قبول مبلغ لا يمكن تحصيله.`,
+              }
+            : {
+                en: 'No card gateway is configured in this deployment. Checkout and refunds refuse until one is.',
+                ar: 'لا توجد بوابة دفع مُهيّأة في هذا النظام. يُرفض الدفع والاسترجاع حتى تُهيّأ واحدة.',
+              },
+      }
+    },
+  }
+}
+
+/** SMS and WhatsApp (catalog key `sms_whatsapp`).
+ *
+ *  One entry for both channels because they are one provider account here:
+ *  WhatsApp rides on the SMS credentials plus its own, and with the WhatsApp
+ *  half missing an SMS send still works. The detail says which channels are
+ *  actually available rather than implying both. */
+export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
+  return {
+    key: 'sms_whatsapp',
+    supportsSync: false,
+    async health(): Promise<IntegrationHealthResult> {
+      const { config, messaging } = deps
+      if (messaging.name === 'unifonic' && messaging.configured) {
+        return {
+          ok: true,
+          mode: 'live',
+          missingCredentialKeys: [],
+          detail: config.whatsappConfigured
+            ? {
+                en: 'Live messaging: SMS through the approved sender name, and WhatsApp through the pre-approved templates.',
+                ar: 'مراسلة فعلية: رسائل نصية عبر اسم المُرسل المعتمد، وواتساب عبر القوالب المعتمدة مسبقًا.',
+              }
+            : {
+                en: 'Live messaging: SMS through the approved sender name. WhatsApp is not configured, so a WhatsApp send refuses and SMS keeps working.',
+                ar: 'مراسلة فعلية: رسائل نصية عبر اسم المُرسل المعتمد. واتساب غير مُهيّأ، لذلك يُرفض الإرسال عبر واتساب وتبقى الرسائل النصية تعمل.',
+              },
+        }
+      }
+      if (messaging.name === 'mock') {
+        return {
+          ok: true,
+          mode: 'sandbox',
+          missingCredentialKeys: [],
+          detail: {
+            en: 'Sandbox messaging: a send is recorded and flagged as a mock. No message reaches a phone.',
+            ar: 'مراسلة اختبارية: يُسجّل الإرسال ويُوسم كعملية وهمية. لا تصل أي رسالة إلى هاتف.',
+          },
+        }
+      }
+      const missing = config.missing.messaging
+      return {
+        ok: false,
+        mode: null,
+        missingCredentialKeys: missing.length > 0 ? missing : ['MESSAGING_TRANSPORT'],
+        detail:
+          missing.length > 0
+            ? {
+                en: `A live provider is selected but this deployment is missing ${missing.join(', ')}, so a send refuses rather than reporting a message it never sent.`,
+                ar: `تم اختيار مزوّد فعلي لكن هذا النظام تفتقده الإعدادات التالية: ${missing.join(', ')}، لذلك يُرفض الإرسال بدلًا من الإبلاغ عن رسالة لم تُرسل.`,
+              }
+            : {
+                en: 'No messaging provider is configured in this deployment. Campaigns and one-time codes to a phone refuse until one is.',
+                ar: 'لا يوجد مزوّد مراسلة مُهيّأ في هذا النظام. تُرفض الحملات ورموز التحقق إلى الهاتف حتى يُهيّأ واحد.',
+              },
+      }
+    },
+  }
+}
+
+/** The adapters this build ships, by catalog key. Three — and the catalog
+ *  lists thirty, which is why `hasAdapter` is on every row. */
+export function shippedAdapters(deps: AdapterDeps): Map<string, IntegrationAdapter> {
+  const list = [zatcaAdapter(deps), cardGatewayAdapter(deps), messagingAdapter(deps)]
+  return new Map(list.map((adapter) => [adapter.key, adapter]))
+}

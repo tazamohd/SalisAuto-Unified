@@ -198,6 +198,32 @@ const schema = z.object({
   VISION_QC_MODEL_TOKEN: z.string().default(''),
 })
 
+/** One adapter's deployment-wide state, as `GET /diagnostics/integrations`
+ *  reports it and as every `*Status()` function in this folder returns it.
+ *
+ *  Declared here, beside the configuration it is computed from, and
+ *  re-exported by `obd.ts` because that is where the other adapters import it
+ *  from. `configured` is the honest answer — false for the OBD bridge and the
+ *  SMS transport in every deployment this code has run in — and `requires`
+ *  names the keys that would change it, never their values.
+ *
+ *  The Integration Center (`integrations/center/`) reports the same facts per
+ *  organization and in its own four-word vocabulary; this is the
+ *  deployment-wide view those adapters read. */
+export interface IntegrationStatus {
+  /** The adapter's id (`payments`, `messaging`, `obd`, …). */
+  id: string
+  configured: boolean
+  /** Environment keys the adapter needs, by name. */
+  requires: readonly string[]
+  /** One line a deployment check can print: what this adapter will actually
+   *  do in this deployment, including refusing. */
+  state: string
+  /** What is on the other end, in words — for an operator reading a status
+   *  list without knowing the code. */
+  dependency: string
+}
+
 export interface IntegrationConfig extends z.infer<typeof schema> {
   /** True only when a real bridge is wired — never true today, because no live
    *  adapter exists. Recorded so the status surface has one honest answer. */

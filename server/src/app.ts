@@ -73,6 +73,8 @@ import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
 /* ── GV-02: vehicle and driver document verification ── */
 import { registerDocumentVerificationRoutes } from './routes/document-verification'
+/* ── V5-03: the Integration Center ── */
+import { registerIntegrationCenterRoutes } from './routes/integration-center'
 import { registerEstimateVideoRoutes } from './routes/estimate-videos'
 import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
 import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
@@ -872,6 +874,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerVehicleHealthRoutes(api, { db: deps.db })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
+      /* ── V5-03: the Integration Center — one status model for every
+       * integration. Reads the same config, gateway and transport the rest of
+       * the app already uses; it reports on them and changes nothing. */
+      registerIntegrationCenterRoutes(api, {
+        db: deps.db,
+        config: integrationConfig,
+        authConfig: auth.config,
+        gateway: paymentGateway,
+        messaging: messagingTransport,
+      })
       registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
       registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
       registerOemSubscriptionRoutes(api, { db: deps.db })
