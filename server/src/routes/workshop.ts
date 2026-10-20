@@ -13,13 +13,15 @@ import {
   jobPriority,
   jobService,
   jobTransitionBody,
+  type CheckInPolicy,
   type JobStage,
 } from '@salis/contract'
-import { checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
+import { checkCheckInPolicy, checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../db/schema'
 import { assertTransition, jobCode } from '../writers'
 import { withTenant, type Tx } from '../db/tenant'
+import { orgTimeZone } from '../db/org-timezone'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
@@ -115,19 +117,27 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       }
 
       /* CC-09: completing check-in (`checkin → inspection`) honours the
-       * garage's check-in policy. The screen blocks the same way, but this is
-       * the gate a direct API call cannot skip. */
+       * garage's check-in policy. The decision itself is the contract's pure
+       * `checkCheckInPolicy`, so the screen and this route cannot drift and
+       * the rule is tested without a database; everything here is the facts it
+       * judges. The screen blocks on the same two walkaround flags, but this
+       * is the gate a direct API call cannot skip.
+       *
+       * "Approved" for a late arrival means a principal holding `jobcards:a`
+       * completed the check-in: the transition's audit row already names them
+       * and carries the reason they typed, so the approval is on the record
+       * without a second queue to clear. */
       if (parsed.data.to === 'inspection') {
-        const [requirePhoto, requireCondition] = await Promise.all([
-          readOrgDecision(tx, principal.orgId, 'workshop.checkInRequirePhoto'),
-          readOrgDecision(tx, principal.orgId, 'workshop.checkInConditionLog'),
-        ])
-        if ((requirePhoto || requireCondition) && !(await hasCheckinWalkaroundPhoto(tx, before.id))) {
-          throw ruleViolated(
-            'This workshop requires the check-in walkaround photo before the vehicle can move to inspection.',
-            'photo',
-          )
-        }
+        const policy = await readCheckInPolicy(tx, principal.orgId)
+        const walkaround = await walkaroundState(tx, before.id)
+        const failure = checkCheckInPolicy(policy, {
+          ...walkaround,
+          minutesLate: policy.lateArrivalApproval
+            ? await minutesPastBookedArrival(tx, principal.orgId, before.appointmentId)
+            : null,
+          actorMayApprove: hasPermission(principal, 'jobcards', 'a'),
+        })
+        if (failure) throw ruleViolated(failure.message, failure.field)
       }
 
       const [after] = await tx
@@ -227,20 +237,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     }
     requirePermission(principal, 'jobcards', 'v')
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const [requirePhoto, conditionLog, addOnSuggestions, lateArrivalApproval] = await Promise.all([
-        readOrgDecision(tx, principal.orgId, 'workshop.checkInRequirePhoto'),
-        readOrgDecision(tx, principal.orgId, 'workshop.checkInConditionLog'),
-        readOrgDecision(tx, principal.orgId, 'workshop.checkInAddOnSuggestions'),
-        readOrgDecision(tx, principal.orgId, 'workshop.checkInLateArrivalApproval'),
-      ])
-      return checkInPolicy.parse({
-        requirePhoto: requirePhoto ?? false,
-        conditionLog: conditionLog ?? false,
-        addOnSuggestions: addOnSuggestions ?? false,
-        lateArrivalApproval: lateArrivalApproval ?? false,
-      })
-    })
+    return withTenant(deps.db, principal, async (tx) => readCheckInPolicy(tx, principal.orgId))
   })
 
   /** `POST /appointments/:id/job-card` — the third of the joins DF-007 names.
@@ -411,20 +408,50 @@ async function assignedTechUserId(tx: Tx, assignedTechId: string | null): Promis
   return tech?.userId ?? null
 }
 
-/** Whether the check-in walkaround has been recorded with at least one photo.
- *  The check-in screen records the exterior-condition walkaround as an
- *  `inspection_findings` row (category `Walkaround`) whose first capture both
- *  creates the finding and uploads into it, so "mandatory photo" and
- *  "condition log" both mean this record exists with at least one media row. */
-async function hasCheckinWalkaroundPhoto(tx: Tx, jobCardId: string): Promise<boolean> {
+/** The garage's effective check-in policy (CC-09). Every flag is a
+ *  `workshop.*` org decision with no default, so an unset key is "off" — a
+ *  garage that was never asked the question is not held to the answer. Read by
+ *  `GET /workshop/check-in-policy` for the screen and by the
+ *  `checkin → inspection` transition for the gate, from this one place so the
+ *  two cannot disagree. */
+async function readCheckInPolicy(tx: Tx, orgId: string): Promise<CheckInPolicy> {
+  const [requirePhoto, conditionLog, addOnSuggestions, lateArrivalApproval] = await Promise.all([
+    readOrgDecision(tx, orgId, 'workshop.checkInRequirePhoto'),
+    readOrgDecision(tx, orgId, 'workshop.checkInConditionLog'),
+    readOrgDecision(tx, orgId, 'workshop.checkInAddOnSuggestions'),
+    readOrgDecision(tx, orgId, 'workshop.checkInLateArrivalApproval'),
+  ])
+  return checkInPolicy.parse({
+    requirePhoto: requirePhoto ?? false,
+    conditionLog: conditionLog ?? false,
+    addOnSuggestions: addOnSuggestions ?? false,
+    lateArrivalApproval: lateArrivalApproval ?? false,
+  })
+}
+
+/** The check-in walkaround as recorded so far: whether the exterior-condition
+ *  record exists at all, and how many photos hang off it. The check-in screen
+ *  records the walkaround as an `inspection_findings` row (category
+ *  `Walkaround`) and uploads each capture into it, so the condition log is the
+ *  finding and the mandatory photo is its media — two policy flags over one
+ *  record, counted across every walkaround finding on the job rather than
+ *  whichever one came back first. */
+async function walkaroundState(
+  tx: Tx,
+  jobCardId: string,
+): Promise<{ conditionLogged: boolean; walkaroundPhotos: number }> {
   const [row] = await tx
-    .select({ id: inspectionFindings.id })
+    .select({
+      findings: sql<string>`count(distinct ${inspectionFindings.id})`,
+      photos: sql<string>`count(${inspectionMedia.id})`,
+    })
     .from(inspectionFindings)
-    .innerJoin(
+    .leftJoin(
       inspectionMedia,
       and(
         eq(inspectionMedia.findingId, inspectionFindings.id),
         eq(inspectionMedia.jobCardId, inspectionFindings.jobCardId),
+        isNull(inspectionMedia.deletedAt),
       ),
     )
     .where(
@@ -432,11 +459,40 @@ async function hasCheckinWalkaroundPhoto(tx: Tx, jobCardId: string): Promise<boo
         eq(inspectionFindings.jobCardId, jobCardId),
         eq(inspectionFindings.category, 'Walkaround'),
         isNull(inspectionFindings.deletedAt),
-        isNull(inspectionMedia.deletedAt),
       ),
     )
+  return {
+    conditionLogged: Number(row?.findings ?? 0) > 0,
+    walkaroundPhotos: Number(row?.photos ?? 0),
+  }
+}
+
+/** How many minutes past its booked start the vehicle is being checked in, or
+ *  null when there is no booking to be late for — a walk-in job card, or one
+ *  whose appointment has since been deleted. `checkCheckInPolicy` reads null
+ *  as "not late", which is the honest answer when no slot was promised.
+ *
+ *  The booking is a local date plus minutes past midnight, so it is compared
+ *  against the organization's own wall clock (`org_settings.timezone`, through
+ *  `orgTimeZone`, which falls back to Asia/Riyadh when unset), not
+ *  the server's: a 9:00 slot in Riyadh is late at 9:16 Riyadh time wherever
+ *  this process happens to run. Measured at the moment check-in completes,
+ *  which is the moment the policy asks about. */
+async function minutesPastBookedArrival(
+  tx: Tx,
+  orgId: string,
+  appointmentId: string | null,
+): Promise<number | null> {
+  if (!appointmentId) return null
+  const timeZone = await orgTimeZone(tx, orgId)
+  const [row] = await tx
+    .select({
+      minutesLate: sql<string>`extract(epoch from ((now() at time zone ${timeZone}) - (${appointments.scheduledDate}::timestamp + make_interval(mins => ${appointments.startMinute})))) / 60`,
+    })
+    .from(appointments)
+    .where(and(eq(appointments.id, appointmentId), isNull(appointments.deletedAt)))
     .limit(1)
-  return row !== undefined
+  return row ? Number(row.minutesLate) : null
 }
 
 export async function loadJob(

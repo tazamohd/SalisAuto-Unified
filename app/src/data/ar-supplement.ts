@@ -10,6 +10,21 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── CC-09 workshop check-in policy (2026-10) ──
   "A check-in photo is required by this workshop before continuing.":
     "تشترط هذه الورشة التقاط صورة استلام قبل المتابعة.",
+  "This workshop requires the exterior-condition walkaround to be recorded before continuing.":
+    "تشترط هذه الورشة تسجيل جولة فحص الحالة الخارجية قبل المتابعة.",
+  "Add-On Suggestions": "اقتراحات الخدمات الإضافية",
+  "Offer these to the customer and mark what they accepted. The advisor prices them on the estimate.":
+    "اعرضها على العميل وحدِّد ما قَبِله، ويسعّرها مستشار الخدمة في عرض السعر.",
+  "No service packages on file": "لا توجد حزم خدمة مسجلة",
+  "This workshop asks the counter to offer add-ons at check-in, but no active package is priced yet. Create one under Canned Jobs.":
+    "تطلب هذه الورشة عرض الخدمات الإضافية عند الاستلام، ولا توجد حزمة مفعّلة ومسعّرة بعد. أنشئ واحدة من صفحة الأعمال الجاهزة.",
+
+  // ── CC-09 customer decline on the public approval link (2026-10) ──
+  "Tell the workshop a little more": "أخبر الورشة بالمزيد",
+  "Pick a reason to continue": "اختر سببًا للمتابعة",
+  "Add a few words for the workshop": "أضف كلمات قليلة للورشة",
+  "Send my decline": "إرسال الرفض",
+  "Send my request": "إرسال الطلب",
 
   // ── Privacy Policy v1.3: location, map tiles, ZATCA e-invoicing (2026-10) ──
   // Clause text reaches t() by variable through LegalDocument.
