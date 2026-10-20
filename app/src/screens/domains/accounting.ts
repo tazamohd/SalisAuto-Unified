@@ -27,6 +27,8 @@ import { InsuranceReports, LoanReports } from '../accounting/GapReports'
  *  composition. These are the designed screens that were still awaiting a build. */
 import { GeneralLedger } from '../accounting/GeneralLedger'
 import { TrialBalance } from '../accounting/TrialBalance'
+// ── MM-05: per-vehicle and per-fleet cost report ──
+import { VehicleCostReport } from '../accounting/VehicleCostReport'
 import { BalanceSheet } from '../accounting/BalanceSheet'
 import { IncomeStatement } from '../accounting/IncomeStatement'
 import { CashFlowStatement } from '../accounting/CashFlowStatement'
@@ -65,6 +67,8 @@ export const SCREENS: DomainScreens = {
   LoanReports,
   'General-Ledger': GeneralLedger,
   'Trial-Balance': TrialBalance,
+  // ── MM-05 ── invoices and fuel per vehicle and per fleet, from the server's sums.
+  'Vehicle-Cost-Report': VehicleCostReport,
   'Balance-Sheet': BalanceSheet,
   'Income-Statement': IncomeStatement,
   'Cash-Flow-Statement': CashFlowStatement,

@@ -1,4 +1,27 @@
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── MM-05 · Vehicle Cost Report ──
+  // The cost of keeping a vehicle or a fleet on the road: workshop invoices
+  // (parts, labour, fees, net of credit notes) plus fuel, summed by the server.
+  "Vehicle Cost Report": "تقرير تكلفة المركبات",
+  "Vehicle cost report": "تقرير تكلفة المركبات",
+  "Invoices and fuel per vehicle and per fleet": "الفواتير والوقود لكل مركبة ولكل أسطول",
+  "Vehicle costs are summed by the server over your whole organization. Connect the API to see them — no figures are estimated here.":
+    "يجمع الخادم تكاليف المركبات على مستوى مؤسستك كلها. اربط واجهة البرمجة لعرضها — لا تُقدَّر أي أرقام هنا.",
+  "Group by": "تجميع حسب",
+  "All fleets": "كل الأساطيل",
+  "All vehicles": "كل المركبات",
+  "Filter by fleet": "تصفية حسب الأسطول",
+  "Filter by vehicle": "تصفية حسب المركبة",
+  "Loading the vehicle costs…": "جارٍ تحميل تكاليف المركبات…",
+  "No costs in this range": "لا توجد تكاليف في هذه الفترة",
+  "Invoices that name no vehicle or job are not in the table:": "الفواتير التي لا تحدد مركبة أو أمر عمل ليست ضمن الجدول:",
+  "This device cannot save files.": "لا يمكن لهذا الجهاز حفظ الملفات.",
+  "Total cost": "إجمالي التكلفة",
+  "Workshop invoices": "فواتير الورشة",
+  "Invoices net of credits, plus fuel": "الفواتير بعد الإشعارات الدائنة، مضافًا إليها الوقود",
+  "Including VAT": "شاملة ضريبة القيمة المضافة",
+  "With costs in range": "لها تكاليف في الفترة",
+  "Credited": "المُخصَّم بإشعار دائن",
   // ── MM-08 · Client Portal > Notification preferences ──
   // The per-channel, per-event grid and the marketing consent. The grid labels
   // are full sentences ("Invoices by WhatsApp") rather than the row and column
