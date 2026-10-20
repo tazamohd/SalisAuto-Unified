@@ -338,6 +338,28 @@ export interface TimeClockEntryRow extends EntityMeta {
   correctionReason: string | null
   originalClockInAt: string | null
   originalClockOutAt: string | null
+  /* The punch-time attendance evidence (CC-05). Micro-degrees, recorded once
+   * at the instant of the punch and never between punches, so these are the
+   * only coordinates the time clock holds. `null` throughout when the garage
+   * had the location check off — an absence, not a zero.
+   *
+   * The verified credential id is deliberately absent: the server stores it
+   * but does not present it, so a screen cannot fingerprint a colleague's
+   * device from a punch list. */
+  latMicro: number | null
+  lngMicro: number | null
+  accuracyM: number | null
+  locationStatus: 'inside' | 'outside' | null
+  outsideReason: string | null
+  biometricVerified: boolean | null
+  approvalStatus: 'none' | 'pending' | 'approved' | 'rejected'
+  approvedAt: string | null
+  clockOutLatMicro: number | null
+  clockOutLngMicro: number | null
+  clockOutAccuracyM: number | null
+  clockOutLocationStatus: 'inside' | 'outside' | null
+  clockOutOutsideReason: string | null
+  clockOutBiometricVerified: boolean | null
 }
 /* ── end pack T ── */
 
