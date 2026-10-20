@@ -210,6 +210,12 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   franchiseUnits: [],
   workshopTools: [],
   workshopToolCheckouts: [],
+  /** No design fixture — the request-and-approve step before a checkout is new
+   *  (GL-10), and nothing is seeded into it: a request is born from
+   *  `POST /workshop-tools/:id/requests`, so the collection serves an empty set
+   *  until a technician asks for a tool. Exercised with real rows in
+   *  tests/workshop-tool-requests.test.ts. */
+  workshopToolRequests: [],
   salesPlaybookEntries: [],
   // ── BLK-013 wave 2 · pack AC ──
   /** Workshop operations A. No design fixture for any of these, and no seeded
