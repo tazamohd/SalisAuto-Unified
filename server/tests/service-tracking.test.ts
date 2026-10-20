@@ -190,7 +190,7 @@ describe('one notification per event', () => {
     const w = await newWorld({ expectedMinutes: 120 })
     const started = await call('POST', '/job-timer/start', w.techToken, { jobCardId: w.jobId })
     expect(started.statusCode, started.body).toBe(201)
-    expect((await inbox(w.customerId)).map((r) => r.title)).toEqual(['Work has started'])
+    expect((await inbox(w.customerId)).map((r) => r.title)).toEqual([serviceMoveMessage('started', 'ar', w.jobCode).title])
     expect(await moves(w.jobId)).toHaveLength(1)
 
     await call('POST', '/job-timer/stop', w.techToken, {})
