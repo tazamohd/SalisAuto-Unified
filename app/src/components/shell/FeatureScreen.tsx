@@ -26,11 +26,14 @@ export function FeatureHeader({
   title,
   subtitle,
   actions,
+  badge,
 }: {
   icon: string
   title: string
   subtitle?: string
   actions?: ReactNode
+  /** A pill beside the title — the Live/Demo badge on the dashboards. */
+  badge?: ReactNode
 }) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
@@ -48,14 +51,17 @@ export function FeatureHeader({
           <Icon name={icon} size={isMobile ? 20 : 26} />
         </div>
         <div className="min-w-0">
-          <h1
-            className={cn(
-              'font-display font-black tracking-[-0.02em] text-heading',
-              isMobile ? 'text-xl' : 'text-[34px] leading-[1.15]'
-            )}
-          >
-            {t(title)}
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1
+              className={cn(
+                'font-display font-black tracking-[-0.02em] text-heading',
+                isMobile ? 'text-xl' : 'text-[34px] leading-[1.15]'
+              )}
+            >
+              {t(title)}
+            </h1>
+            {badge}
+          </div>
           {subtitle ? (
             <p className={cn('text-muted', isMobile ? 'text-xs' : 'mt-0.5 text-sm')}>{t(subtitle)}</p>
           ) : null}

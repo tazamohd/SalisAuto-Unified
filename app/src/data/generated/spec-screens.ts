@@ -2,7 +2,7 @@
 // Source: project/gms-data.js (the design bundle's source of truth).
 import type { SpecScreen } from '../types'
 
-/** The product’s full feature map — 232 screens parsed from
+/** The product's full feature map — 234 screens parsed from
  *  project/spec/. 30 have a matching `.dc.html` design;
  *  the rest have only a screenshot and a templated spec. */
 export const SPEC_SCREENS: readonly SpecScreen[] = [
@@ -2563,10 +2563,32 @@ export const SPEC_SCREENS: readonly SpecScreen[] = [
     "name": "Client-Portal-Notification-Preferences",
     "title": "Client Portal Notification Preferences",
     "route": "/client-portal-notification-preferences",
-    "purpose": "Choose what the workshop may contact you about, and how.",
+    "purpose": "Choose what the workshop may contact the customer about, and on which channel.",
     "roles": "Customer",
     "group": "Client Portal",
     "designScreen": null,
     "screenshot": "spec-shots/236-Client-Portal-Notification-Preferences.png"
+  },
+  {
+    "id": "237",
+    "name": "Fuel-Log",
+    "title": "Fuel Log",
+    "route": "/fuel-log",
+    "purpose": "Record what each vehicle was put in, and reconcile the fills against the previous one.",
+    "roles": "Owner, Fleet Manager, Service Advisor",
+    "group": "Fleet",
+    "designScreen": null,
+    "screenshot": "spec-shots/237-Fuel-Log.png"
+  },
+  {
+    "id": "238",
+    "name": "Vehicle-Cost-Report",
+    "title": "Vehicle Cost Report",
+    "route": "/vehicle-cost-report",
+    "purpose": "Total cost of ownership per vehicle and per fleet: work, parts, fuel, insurance and towing over a date range, with CSV export.",
+    "roles": "Garage Manager, Accountant",
+    "group": "Vehicle Management",
+    "designScreen": null,
+    "screenshot": "spec-shots/238-Vehicle-Cost-Report.png"
   }
 ]
