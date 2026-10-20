@@ -133,6 +133,7 @@ export const RULES = [
   { match: 'user-documentation/', action: 'KEEP', target: '23_BUSINESS_OPERATIONS', why: 'Role guides for end users.' },
   { match: 'departments/', action: 'KEEP', target: '23_BUSINESS_OPERATIONS', why: 'Departmental operating documents.' },
   { match: 'customer/', action: 'KEEP', target: '25_SALES_MARKETING_CUSTOMER_SUCCESS', why: 'Customer-facing account guides.' },
+  { match: 'salis/', action: 'KEEP', target: '04_PROJECT_MANAGEMENT', why: 'V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name.' },
   { match: 'developer/', action: 'KEEP', target: '16_SYSTEM_DESIGN', why: 'Developer onboarding; a different audience from the architecture.' },
   { match: 'testing/', action: 'MOVE', target: '27_TESTING_VALIDATION', why: 'Test plans.' },
   { match: 'brand-kit/', action: 'KEEP', target: '20_UI_UX_EXPERIENCE', why: 'Vector masters and their notes.' },

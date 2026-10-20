@@ -114,6 +114,7 @@ The earlier drafts of this manifest classified folders and left the documents si
 | `docs/brand-kit/` | `KEEP` | Vector masters; the notes travel with the assets. |
 | `docs/unification/` | `ARCHIVE` | Consolidation records dated up to 2026-09-20 — historical by nature. `ARCHITECTURE_DECISIONS.md` is the exception: each decision still in force becomes an ADR in `31_…` first. |
 | `docs/research/` | `ARCHIVE` | Tooling research, not product documentation. |
+| `docs/salis/` | `KEEP` | V5 task-programme working records: the measured discovery findings and the list of actions only a person can take. The task briefs write to these paths by name, so they stay where they are; indexed from `04_…`. The executable form of this rule is the `salis/` entry in `tools/docs/lib/migration.mjs`. |
 
 ### Non-document assets
 
