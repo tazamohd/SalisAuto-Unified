@@ -33,6 +33,11 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  by `src/odometer.ts` from its three capture points, so the collection
    *  serves an empty set until a check-in records the first reading. */
   odometerReadings: [],
+  /** No design fixture — the fuel log is new (MM-04) and a fill is a receipt:
+   *  rows are born from the bespoke import/create writer the schema reserves
+   *  for `routes/fuel-logs.ts`, never seeded, so the collection serves an
+   *  empty set until a fill is recorded. */
+  fuelLogs: [],
   invoices: T.INVOICES,
   invoiceLines: T.INVOICE_LINES,
   invoicePayments: T.INVOICE_PAYMENTS,
@@ -466,6 +471,12 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * roster and gate passes have no row-exercising suite yet, which their
        * feature tasks still owe. */
       if (['drivers', 'gatePasses', 'odometerReadings'].includes(def.key)) continue
+      /* ── MM-04: the fuel log starts genuinely empty, for the reason its
+       * FIXTURES entry gives — a fill is written only by the bespoke
+       * import/create writer the schema reserves for `routes/fuel-logs.ts`,
+       * which that feature's server lane still owes along with a
+       * row-exercising suite. */
+      if (def.key === 'fuelLogs') continue
       /* ── MM-10: a series is born from `POST /appointment-series`, nothing is
        * seeded. `_id`/`_version` are exercised against real rows in
        * tests/appointment-series.test.ts. */
