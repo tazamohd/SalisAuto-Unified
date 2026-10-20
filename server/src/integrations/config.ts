@@ -198,29 +198,35 @@ const schema = z.object({
   VISION_QC_MODEL_TOKEN: z.string().default(''),
 })
 
-/** One adapter's deployment-wide state, as `GET /diagnostics/integrations`
- *  reports it and as every `*Status()` function in this folder returns it.
+/** How one integration answers "is it live, and what does it need to be".
  *
- *  Declared here, beside the configuration it is computed from, and
- *  re-exported by `obd.ts` because that is where the other adapters import it
- *  from. `configured` is the honest answer — false for the OBD bridge and the
- *  SMS transport in every deployment this code has run in — and `requires`
- *  names the keys that would change it, never their values.
+ *  Every adapter's `status()` returns this shape — the OBD bridge, email,
+ *  messaging, payments, vision and push alike — so the diagnostics screen and
+ *  the readiness check read one list instead of six bespoke answers.
  *
- *  The Integration Center (`integrations/center/`) reports the same facts per
- *  organization and in its own four-word vocabulary; this is the
- *  deployment-wide view those adapters read. */
+ *  It lives here, beside `IntegrationConfig`, because it is the *other half* of
+ *  the same question: what the deployment is configured with, and what it can
+ *  actually do. The adapters import it from here rather than from each other,
+ *  so no adapter's status shape is the one every other adapter has to agree
+ *  with.
+ *
+ *  This is the **deployment-wide** view. The Integration Center
+ *  (`integrations/center/`) reports the same facts per organization, in its
+ *  own four-word vocabulary, and reads these adapters rather than replacing
+ *  them. */
 export interface IntegrationStatus {
-  /** The adapter's id (`payments`, `messaging`, `obd`, …). */
+  /** Which integration this is: `obd`, `email`, `messaging`, `payments`,
+   *  `vision_qc`, `push`. */
   id: string
+  /** True only when a real adapter is wired and its credentials are set. */
   configured: boolean
-  /** Environment keys the adapter needs, by name. */
+  /** The environment variables that would have to be present for it to be
+   *  live. Empty for an integration that needs nothing. */
   requires: readonly string[]
-  /** One line a deployment check can print: what this adapter will actually
-   *  do in this deployment, including refusing. */
+  /** A sentence saying what the integration is doing right now — including
+   *  that it is a mock, when it is one. */
   state: string
-  /** What is on the other end, in words — for an operator reading a status
-   *  list without knowing the code. */
+  /** What this integration depends on outside this codebase. */
   dependency: string
 }
 

@@ -27,7 +27,7 @@ Source files where our code stops:
   `needs_credentials` · `sandbox` · `live`. Nothing reaches `sandbox` or
   `live` without a credential set on record *and* a health check that passed
   in that mode. The rule is one function in the contract, and the table's
-  `integrations_live_needs_health_check` CHECK (drizzle/0103) holds the column
+  `integrations_live_needs_health_check` CHECK (drizzle/0104) holds the column
   to it, so a seed, a repair script or a restore cannot write the claim back
   in.
 - **The catalog is a catalog.** Thirty entries, three adapters. Every entry
