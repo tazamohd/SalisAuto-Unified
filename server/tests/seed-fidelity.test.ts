@@ -24,6 +24,14 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  is written by the workshop, one driver at a time, so the collection
    *  serves an empty set until one is added through `POST /drivers`. */
   drivers: [],
+  /** No design fixture — the gate pass is new (MM-09), and nothing is seeded
+   *  into it: a pass is minted only by `POST /job-cards/:id/gate-pass` and
+   *  spent by `POST /gate-passes/scan`, and the generic router offers no
+   *  create at all, so the collection serves an empty set until a delivery
+   *  desk releases a vehicle. Verified against a seeded database: `GET
+   *  /gate-passes` returns 0 rows. Exercised with a real issued pass in
+   *  tests/driver-gate-pass-envelope.test.ts. */
+  gatePasses: [],
   invoices: T.INVOICES,
   invoiceLines: T.INVOICE_LINES,
   invoicePayments: T.INVOICE_PAYMENTS,
@@ -237,6 +245,15 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   storedItems: [],
   loanerVehicles: [],
   loanerAgreements: [],
+  /** No design fixture — the odometer history is new (CC-04), and nothing is
+   *  seeded into it: `server/src/odometer.ts` is its only writer, called from
+   *  the three capture points (job card check-in, walkaround, delivery
+   *  sign-off). The seeded job cards were opened with a label only and carry a
+   *  null `odometer_km`, so the seed has no reading to record. Verified
+   *  against a seeded database: `GET /odometer-readings` returns 0 rows.
+   *  Exercised with a real row in tests/workshop-ops.test.ts, where a check-in
+   *  walkaround carrying an odometer reading writes one. */
+  odometerReadings: [],
   /* ── BLK-013 pack R: call center ── No design fixture and no seeded row:
    * every call log is born from an agent logging a call through the Agent
    * Console, so the collection is empty until someone does. A seeded call would
@@ -371,6 +388,21 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * estimateLines fixture to decline from (Sprint 1, P0). It is exercised
        * end to end, with a row present, in tests/declined-jobs.test.ts. */
       if (def.key === 'declinedJobs') continue
+      /* `drivers` and `gatePasses` start genuinely empty for the reasons their
+       * FIXTURES entries above give: a roster is written one driver at a time
+       * through `POST /drivers`, and a pass is minted only by
+       * `POST /job-cards/:id/gate-pass`. The seed writes neither, so there is
+       * no row here to look at. Their `_id` and `_version` are asserted on
+       * rows those two write paths created, read back through the collection
+       * endpoint, in tests/driver-gate-pass-envelope.test.ts. */
+      if (def.key === 'drivers' || def.key === 'gatePasses') continue
+      /* Same reasoning for two more the FIXTURES map above already records as
+       * unseeded: a series is born from `POST /appointment-series` and a tool
+       * request from `POST /workshop-tools/:id/requests`, never from the seed. Their `_id`
+       * is read off real rows through the generic collection in
+       * tests/appointment-series.test.ts and
+       * tests/workshop-tool-requests.test.ts. */
+      if (def.key === 'appointmentSeries' || def.key === 'workshopToolRequests') continue
       /* Same reasoning: inspectionFindings/inspectionMedia start genuinely
        * empty, and every row is born from the bespoke DVHC routes, never the
        * seed. Exercised end to end in tests/inspection-findings.test.ts. */
