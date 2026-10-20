@@ -29,10 +29,6 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  (`src/routes/gate-pass.ts`), never seeded, so the collection serves an
    *  empty set until a delivery mints one. */
   gatePasses: [],
-  /** No design fixture — the odometer history is new (CC-04) and written only
-   *  by `src/odometer.ts` from its three capture points, so the collection
-   *  serves an empty set until a check-in records the first reading. */
-  odometerReadings: [],
   /** No design fixture — the fuel log is new (MM-04) and a fill is a receipt:
    *  rows are born from the bespoke import/create writer the schema reserves
    *  for `routes/fuel-logs.ts`, never seeded, so the collection serves an
