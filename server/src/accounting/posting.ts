@@ -131,7 +131,7 @@ export async function postJournalEntry(
   const totalCredit = lines.reduce((sum, line) => sum + line.creditHalalas, 0)
 
   /* Header first, as a draft, then the lines, then posted — in that order, and
-   * the order matters. `drizzle/0104` makes a posted entry append-only in the
+   * the order matters. `drizzle/0106` makes a posted entry append-only in the
    * database: INSERT, UPDATE and DELETE of its lines are all refused, INSERT
    * included because a balanced pair of added lines would otherwise rewrite
    * what a posted entry reports while satisfying `journal_lines_balanced`.

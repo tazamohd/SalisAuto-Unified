@@ -1,5 +1,5 @@
 /** OC-01 — a posted journal entry is append-only, enforced by PostgreSQL
- *  (drizzle/0103).
+ *  (drizzle/0106).
  *
  *  `drizzle/0031` made the ledger's arithmetic the database's business: an
  *  entry whose debits do not equal its credits cannot commit. It says nothing
@@ -484,7 +484,7 @@ describe('a draft entry is still editable, and still has to balance', () => {
 /* ══════════════════════════════ corrections: a reversing entry ═══ */
 
 describe('the posting path writes its lines before the entry is posted', () => {
-  /** The ordering drizzle/0104 forces on `postJournalEntry`, asserted through
+  /** The ordering drizzle/0106 forces on `postJournalEntry`, asserted through
    *  the API rather than by reading the function: if the header were written as
    *  `'posted'` up front, the function's own line insert would be the first
    *  thing the INSERT rule rejected and issuing an invoice would 500. */

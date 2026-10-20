@@ -203,7 +203,7 @@ function insertLines(tx: Tx, lines: LineSpec[]) {
 /** A committed, balanced two-line entry: D100 / C100.
  *
  *  Draft, not posted. The blocks below edit and delete this entry's lines to
- *  show the *balance* rule rejecting them, and OC-01 (drizzle/0103) froze a
+ *  show the *balance* rule rejecting them, and OC-01 (drizzle/0106) froze a
  *  posted entry against UPDATE and DELETE outright — on a posted entry those
  *  statements would now be refused by the immutability trigger with 42501
  *  before the balance trigger ever ran at COMMIT, and this file would be
