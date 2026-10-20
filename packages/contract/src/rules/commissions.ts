@@ -123,12 +123,27 @@ export function computeCommission(rule: CommissionRuleInput, ctx: CommissionInvo
 
 /** The amount to reverse from one accrued commission line when a credit note
  *  credits `reversedBaseHalalas` of the line's own base. Proportional, half-up,
- *  and never larger than the original accrual, so rounding cannot invent pay. */
+ *  and never larger than the original accrual, so rounding cannot invent pay.
+ *
+ *  `invoiceFullyCredited` exists for the one case a proportion cannot express.
+ *  A fixed-amount rule pays its amount whatever the base, so an accrual can
+ *  sit on a base of zero — a labour-based fixed rule on a parts-only invoice.
+ *  Its credited base is then zero too, which is indistinguishable from "nothing
+ *  was credited" from the ratio alone, and the employee kept commission on a
+ *  cancelled invoice. The caller knows which it is, so it says. */
 export function commissionReversalHalalas(
   accrued: { baseKind: CommissionBase; baseAmountHalalas: number; amountHalalas: number },
   reversedBaseHalalas: number,
+  opts: { invoiceFullyCredited?: boolean } = {},
 ): number {
-  if (reversedBaseHalalas <= 0 || accrued.amountHalalas <= 0 || accrued.baseAmountHalalas <= 0) return 0
+  if (accrued.amountHalalas <= 0) return 0
+  // No proportion of a zero base is meaningful, so the whole accrual is the
+  // only honest answer when the invoice is gone, and standing pat is the only
+  // honest answer when it is not.
+  if (accrued.baseAmountHalalas <= 0) {
+    return opts.invoiceFullyCredited ? accrued.amountHalalas : 0
+  }
+  if (reversedBaseHalalas <= 0) return 0
   const reversed = roundHalfUp((accrued.amountHalalas * reversedBaseHalalas) / accrued.baseAmountHalalas)
   return Math.min(Math.max(0, reversed), accrued.amountHalalas)
 }

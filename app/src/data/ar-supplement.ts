@@ -3156,6 +3156,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
   "Contract History": "سجل العقد",
 
+<<<<<<< HEAD
   // ── CC-03: the technician answers an assignment (W9 · N20), 2026-10 ──
   // The four notification titles the server files (notify/events.ts), then the
   // offer panel and the technician's three answers.
@@ -3194,4 +3195,53 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The assigner reads this and decides what happens next.":
     "يقرأ مَن أسند العمل هذا النص ويقرر الخطوة التالية.",
   "Send to the assigner": "إرسال إلى مَن أسند العمل",
+=======
+  // ── CC-07 technician and advisor commissions (2026-10) ──
+  // app/src/screens/hr/Commissions.tsx, on the payroll workspace.
+  "Commission rules": "قواعد العمولة",
+  "What technicians and advisors earn, and when it is earned":
+    "ما يستحقه الفنيون ومستشارو الخدمة، ومتى يُستحق",
+  "No commission rules yet": "لا توجد قواعد عمولة بعد",
+  "No commission rules to show": "لا توجد قواعد عمولة لعرضها",
+  "With no rules, no commission is accrued and payroll totals are unaffected.":
+    "بدون قواعد لا تُستحق أي عمولة، ولا تتأثر إجماليات الرواتب.",
+  "Commission rules decide what an invoice pays a technician or an advisor, and the lines they earn are derived by the server inside the invoice’s own transaction. Connect a live API to read and set them.":
+    "تحدد قواعد العمولة ما تصرفه الفاتورة للفني أو لمستشار الخدمة، وتُستخرج بنود العمولة على الخادم داخل معاملة الفاتورة نفسها. اربط واجهة برمجية فعلية لقراءتها وضبطها.",
+  "Loading commission rules...": "جارٍ تحميل قواعد العمولة...",
+  "Connect a live API to add a rule": "اربط واجهة برمجية فعلية لإضافة قاعدة",
+  "Your role cannot add a commission rule": "دورك لا يسمح بإضافة قاعدة عمولة",
+  "Your role cannot edit a commission rule": "دورك لا يسمح بتعديل قاعدة عمولة",
+  "Could not add the rule": "تعذّرت إضافة القاعدة",
+  // "Could not change the rule" is already in ar-overrides.ts, which wins.
+  "Commission rule added": "تمت إضافة قاعدة عمولة",
+  "New commission rule": "قاعدة عمولة جديدة",
+  "Earned by": "يستحقها",
+  "Applies to": "تنطبق على",
+  "Every invoice": "كل فاتورة",
+  "One canned job": "خدمة جاهزة واحدة",
+  "Select a service": "اختر خدمة",
+  "Select a canned job": "اختر خدمة جاهزة",
+  "No canned jobs are loaded to choose from.": "لا توجد خدمات جاهزة محمّلة للاختيار منها.",
+  "A percentage of the base": "نسبة من الأساس",
+  "A fixed amount": "مبلغ ثابت",
+  "Stored in basis points, so a half percent is exact.":
+    "تُخزَّن بنقاط الأساس، فنصف في المئة يكون دقيقًا.",
+  "Base": "الأساس",
+  "Invoice net is the subtotal less discount, before VAT — commission is never paid on collected tax.":
+    "صافي الفاتورة هو المجموع الجزئي ناقص الخصم قبل ضريبة القيمة المضافة — ولا تُصرف عمولة على الضريبة المحصَّلة.",
+  "Always pay this employee (optional)": "اصرفها دائمًا لهذا الموظف (اختياري)",
+  "Resolve from the job or the estimate": "يُحدَّد من أمر العمل أو عرض السعر",
+  "Left unset, the server resolves the technician from the job card and the advisor from the estimate.":
+    "إن تُرك فارغًا، يحدد الخادم الفني من أمر العمل ومستشار الخدمة من عرض السعر.",
+  "10% of labour to the technician": "10% من أجور العمل للفني",
+  "Commission statement": "كشف العمولة",
+  "Commission for this period": "عمولة هذه الفترة",
+  "Loading commission...": "جارٍ تحميل العمولة...",
+  "No commission was earned in this period. Payroll is unaffected.":
+    "لم تُستحق أي عمولة في هذه الفترة، ولا تتأثر الرواتب.",
+  "Commission is summed on the server. Connect a live API to read this period’s statement.":
+    "تُجمع العمولة على الخادم. اربط واجهة برمجية فعلية لقراءة كشف هذه الفترة.",
+  "Enter an employee’s net commission as their allowances on this run. A reversed commission lowers it.":
+    "أدخل صافي عمولة الموظف كبدلات له في هذه الدورة، والعمولة المرتجعة تخفضه.",
+>>>>>>> worktree-agent-a80f7343065a23147
 }
