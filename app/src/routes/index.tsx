@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import type { ComponentType } from 'react'
 import { SCREENS } from '@/data/generated/screens'
-import { SPEC_SCREENS } from '@/data/generated/spec-screens'
+import { SPEC_ROUTES } from '@/data/generated/spec-routes'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { RequireAccess } from './RequireAccess'
 import { PendingScreen } from '@/screens/PendingScreen'
@@ -637,7 +637,7 @@ export function AppRoutes() {
             a reference screenshot under project/spec-shots/, so the route and nav
             entry exist and PendingScreen names what to build from. Screens that
             do have a design are already routed above. */}
-        {SPEC_SCREENS.filter((spec) => !spec.designScreen).map((spec) => {
+        {SPEC_ROUTES.filter((spec) => !spec.designScreen).map((spec) => {
           // A domain that has built the real screen outranks both the kit and the
           // placeholder — that is how a feature-map route graduates.
           const owned = SCREEN_ENTRIES[spec.name]

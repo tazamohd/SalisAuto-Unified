@@ -2,7 +2,7 @@
 // Source: project/gms-data.js (the design bundle's source of truth).
 import type { SpecScreen } from '../types'
 
-/** The product’s full feature map — 232 screens parsed from
+/** The product's full feature map — 233 screens parsed from
  *  project/spec/. 30 have a matching `.dc.html` design;
  *  the rest have only a screenshot and a templated spec. */
 export const SPEC_SCREENS: readonly SpecScreen[] = [
@@ -2563,7 +2563,7 @@ export const SPEC_SCREENS: readonly SpecScreen[] = [
     "name": "Client-Portal-Notification-Preferences",
     "title": "Client Portal Notification Preferences",
     "route": "/client-portal-notification-preferences",
-    "purpose": "Choose what the workshop may contact you about, and how.",
+    "purpose": "Choose what the workshop may contact the customer about, and on which channel.",
     "roles": "Customer",
     "group": "Client Portal",
     "designScreen": null,

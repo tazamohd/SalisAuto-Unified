@@ -344,6 +344,28 @@ function emitSpecScreens() {
   })
 
   const withDesign = rows.filter((r) => r.designScreen).length
+
+  // The route table needs four fields per spec to declare a route and decide
+  // what renders on it; it does not need the prose. Emitting that slice
+  // separately is what keeps the full table out of the entry chunk — see the
+  // comment in src/routes/FeatureScreenRoute.tsx, which is the only importer
+  // of spec-screens.ts and is itself lazy.
+  emit(
+    'spec-routes.ts',
+    `import type { SpecScreen } from '../types'\n\n` +
+      `/** The route-declaration slice of the feature map: ${rows.length} rows carrying only\n` +
+      ` *  what \`routes/index.tsx\` needs at route-declaration time. The rest of each\n` +
+      ` *  spec — title, purpose, roles, group, screenshot — stays in\n` +
+      ` *  \`spec-screens.ts\`, which only the lazy \`FeatureScreenRoute\` chunk imports.\n` +
+      ` *  Keeping them apart is a bundle-budget requirement, not a style choice: the\n` +
+      ` *  full table is the single largest thing the entry chunk used to carry, and\n` +
+      ` *  \`npm run check-bundle\` holds the entry to 300 kB. */\n` +
+      `export type SpecRoute = Pick<SpecScreen, 'id' | 'name' | 'route' | 'designScreen'>\n\n` +
+      `export const SPEC_ROUTES: readonly SpecRoute[] = ${lit(
+        rows.map((r) => ({ id: r.id, name: r.name, route: r.route, designScreen: r.designScreen }))
+      )}\n`
+  )
+
   emit(
     'spec-screens.ts',
     `import type { SpecScreen } from '../types'\n\n` +

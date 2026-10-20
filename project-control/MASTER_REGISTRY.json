@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19",
+  "generatedAt": "2026-10-20",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -31034,7 +31034,7 @@
       "designMobileSource": null,
       "featureMapSource": "project/spec-shots/236-Client-Portal-Notification-Preferences.png",
       "mobileType": "B-responsive",
-      "purpose": "Choose what the workshop may contact you about, and how.",
+      "purpose": "Choose what the workshop may contact the customer about, and on which channel.",
       "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
