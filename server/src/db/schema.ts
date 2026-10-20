@@ -882,9 +882,33 @@ export const inspectionFindings = pgTable(
     /** The estimate line this finding was priced onto, once one exists. */
     estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH }),
     recordedBy: varchar('recorded_by', { length: ULID_LENGTH }),
+    /** GL-06 review flow — `INSPECTION_FINDING_REVIEW_TRANSITIONS` in the
+     *  contract. Each stage stamps its own actor and time; the CHECKs in
+     *  `drizzle/0104_inspection_finding_review.sql` refuse a state whose
+     *  earlier stamps are missing, and RLS shows a customer only the
+     *  advisor-released states. */
+    reviewStatus: varchar('review_status', { length: 24 }).notNull().default('recorded'),
+    checkRequestedBy: varchar('check_requested_by', { length: ULID_LENGTH }),
+    checkRequestedAt: timestamp('check_requested_at', { withTimezone: true }),
+    checkRequestNote: text('check_request_note'),
+    supervisorDecidedBy: varchar('supervisor_decided_by', { length: ULID_LENGTH }),
+    supervisorDecidedAt: timestamp('supervisor_decided_at', { withTimezone: true }),
+    supervisorNote: text('supervisor_note'),
+    advisorReleasedBy: varchar('advisor_released_by', { length: ULID_LENGTH }),
+    advisorReleasedAt: timestamp('advisor_released_at', { withTimezone: true }),
+    /** The advisor's price for the work, as put on the estimate line. */
+    customerPriceHalalas: money('customer_price_halalas'),
+    /** Null when the answer came through the public approval link, which has
+     *  no signed-in user; `customerDecisionSource` says which path it was. */
+    customerDecidedBy: varchar('customer_decided_by', { length: ULID_LENGTH }),
+    customerDecidedAt: timestamp('customer_decided_at', { withTimezone: true }),
+    customerDecisionSource: varchar('customer_decision_source', { length: 16 }),
   },
   (t) => ({
     byJob: index('inspection_findings_job_idx').on(t.orgId, t.jobCardId),
+    /* The supervisor and advisor queues filter on the stage. */
+    byReview: index('inspection_findings_review_idx').on(t.orgId, t.reviewStatus),
+    byEstimateLine: index('inspection_findings_estimate_line_idx').on(t.orgId, t.estimateLineId),
   }),
 )
 

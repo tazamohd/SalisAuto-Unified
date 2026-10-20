@@ -36,8 +36,10 @@ import {
   feedbackUpdate,
   fleetCreate,
   fleetUpdate,
+  CUSTOMER_VISIBLE_REVIEW_STATUSES,
   inspectionFindingCreate,
   inspectionFindingUpdate,
+  type InspectionFindingReviewStatus,
   inspectionMediaCreate,
   inspectionMediaUpdate,
   jobCardCreate,
@@ -1084,7 +1086,19 @@ const RAW_WRITERS: Record<string, Writer> = {
   inspectionFindings: {
     create: inspectionFindingCreate,
     update: inspectionFindingUpdate,
-    async toColumns(input) {
+    /* GL-06: once an advisor has released a finding, what the customer reads
+     * is the advisor's wording on an estimate line at the advisor's price. A
+     * later PATCH of the customer-facing fields would put unreviewed words in
+     * front of the customer, so it is refused. The internal note stays
+     * editable — the customer never sees it. `reviewStatus` itself is not in
+     * `inspectionFindingUpdate`, so no PATCH moves a finding past a gate. */
+    async toColumns(input, _ctx, existing) {
+      if (existing && CUSTOMER_VISIBLE_REVIEW_STATUSES.includes(existing.reviewStatus as InspectionFindingReviewStatus)) {
+        const frozen = ['customerNote', 'severity', 'estimateLineId'].filter((key) => key in input)
+        if (frozen.length > 0) {
+          throw conflict('This finding has been released to the customer; its customer wording, severity and estimate line are fixed.')
+        }
+      }
       return { ...input }
     },
   },

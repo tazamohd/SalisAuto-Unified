@@ -28,6 +28,7 @@ import {
   DECLINED_JOB_STATUS_TRANSITIONS,
   EMPLOYMENT_STATUS_TRANSITIONS,
   FLEET_CONTRACT_STATUS_TRANSITIONS,
+  INSPECTION_FINDING_REVIEW_TRANSITIONS,
   INSPECTION_MEDIA_STAGE_TRANSITIONS,
   JOB_STATUS_TRANSITIONS,
   LEAVE_STATUS_TRANSITIONS,
@@ -51,6 +52,7 @@ import {
   declinedJobStatus,
   employmentStatus,
   fleetContractStatus,
+  inspectionFindingReviewStatus,
   inspectionMediaStage,
   jobStatus,
   leaveStatus,
@@ -214,6 +216,14 @@ const CASES: readonly {
     states: inspectionMediaStage.options,
     terminal: ['before', 'after'],
   },
+  /* ── GL-06: findings review flow ── */
+  {
+    key: 'inspectionFindingReview',
+    table: INSPECTION_FINDING_REVIEW_TRANSITIONS,
+    states: inspectionFindingReviewStatus.options,
+    terminal: ['supervisor_declined', 'customer_approved', 'customer_declined'],
+  },
+  /* ── end GL-06 ── */
   {
     key: 'declinedJob',
     table: DECLINED_JOB_STATUS_TRANSITIONS,
@@ -572,11 +582,12 @@ describe('checkTransition · the remaining lifecycles are wired to their writers
     })
   }
 
-  it('every lifecycle field is status, except the fleet contract, the media stage and the ZATCA submission', () => {
+  it('every lifecycle field is status, except the fleet contract, the media stage, the finding review and the ZATCA submission', () => {
     for (const [key, lifecycle] of Object.entries(LIFECYCLES)) {
       if (key === 'fleetContract') expect(lifecycle.field).toBe('contractStatus')
       else if (key === 'jobStage') expect(lifecycle.field).toBe('to')
       else if (key === 'inspectionMediaStage') expect(lifecycle.field).toBe('stage')
+      else if (key === 'inspectionFindingReview') expect(lifecycle.field).toBe('reviewStatus')
       else if (key === 'invoiceZatca') expect(lifecycle.field).toBe('zatcaStatus')
       else expect(lifecycle.field, key).toBe('status')
     }
