@@ -1,13 +1,22 @@
-/** Writes the security headers into the three deploy configs.
+/** Writes the security headers into every deploy config that serves the SPA.
  *
  *      node scripts/gen-headers.mjs            rewrite the configs
  *      node scripts/gen-headers.mjs --check    fail if they have drifted
  *
- *  The headers are defined once in `app/security-headers.mjs`. nginx and Vercel
- *  each want them in a different syntax, and hand-maintaining two copies of a
+ *  The headers are defined once in `app/security-headers.mjs`. nginx, Vercel and
+ *  Apache each want them in a different syntax, and hand-maintaining copies of a
  *  security policy is how one of them ends up a year out of date while everyone
  *  reads the other. The generated regions are fenced by marker comments so the
  *  rest of each file stays hand-written.
+ *
+ *  Four files, because four of them serve the same bundle: `nginx.conf` for the container, `vercel.json` for a deploy rooted at
+ *  the repository, `app/vercel.json` for one rooted at `app/`, and
+ *  `app/public/.htaccess` for the shared-hosting build. The last two were the
+ *  demonstration of why this is generated: both had drifted to `geolocation=()`
+ *  and an `img-src` without the map tile host, so "garages near me" and the
+ *  garage map were dead on those two hosts only, with nothing in the build to
+ *  say so. `sites/salisauto/` is a different application with its own policy and
+ *  is deliberately not written from here.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -77,6 +86,13 @@ const nginxSwBody =
   entries.map(([k, v]) => `        add_header ${k} "${v}" always;`).join('\n') +
   '\n    }'
 
+// ── Apache ──────────────────────────────────────────────────────────────────
+// `always` is the Apache spelling too: `Header set` skips error responses,
+// `Header always set` does not.
+const apacheBody = entries
+  .map(([k, v]) => `  Header always set ${k} "${v}"`)
+  .join('\n')
+
 const targets = []
 
 // nginx.conf — fenced region inside the server block
@@ -115,13 +131,28 @@ const targets = []
   targets.push({ file, src, next })
 }
 
-// vercel.json — whole-file rewrite of the `headers` key, formatting preserved
-{
-  const file = path.join(ROOT, 'vercel.json')
+// vercel.json — whole-file rewrite of the `headers` key, formatting preserved.
+// Both configs exist because a Vercel project can be rooted at the repository
+// or at `app/`, and whichever one is not in use is the one that goes stale.
+for (const relative of ['vercel.json', path.join('app', 'vercel.json')]) {
+  const file = path.join(ROOT, relative)
   const src = fs.readFileSync(file, 'utf8')
   const json = JSON.parse(src)
   json.headers = vercelHeaders
   targets.push({ file, src, next: JSON.stringify(json, null, 2) + '\n' })
+}
+
+// app/public/.htaccess — fenced region inside the mod_headers block.
+// Vite copies `public/` into `dist/` verbatim, so this ships with the bundle.
+{
+  const file = path.join(ROOT, 'app', 'public', '.htaccess')
+  const src = fs.readFileSync(file, 'utf8')
+  const next = splice(src, `  # ${BEGIN}`, `  # ${END}`, apacheBody + '\n')
+  if (next === null) {
+    console.error(`gen-headers: app/public/.htaccess is missing its "${BEGIN}" markers.`)
+    process.exit(1)
+  }
+  targets.push({ file, src, next })
 }
 
 /** Compare on content, not on line endings.
@@ -137,7 +168,9 @@ const drifted = targets.filter((t) => eol(t.src) !== eol(t.next))
 
 if (CHECK) {
   if (drifted.length === 0) {
-    console.log(`gen-headers: OK — ${entries.length} headers, both deploy configs in sync.`)
+    console.log(
+      `gen-headers: OK — ${entries.length} headers, all ${targets.length} deploy configs in sync.`
+    )
     process.exit(0)
   }
   console.error(
