@@ -8,6 +8,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
+import { computeInvoiceTotals } from '@salis/contract/rules'
 import { commissionLines, commissionRules, employees, invoiceLines, invoices, payrollRuns } from '../src/db/schema'
 import type { Tx } from '../src/db/tenant'
 import { startHarness, SEED, type Harness } from './harness'
@@ -56,9 +57,21 @@ async function employeeId(): Promise<string> {
   })
 }
 
-async function makeInvoice(over: { totalHalalas?: number; labourHalalas?: number } = {}): Promise<{ invoiceId: string; lineId: string }> {
-  const total = over.totalHalalas ?? 100_000
-  const labour = over.labourHalalas ?? total
+/** An issued, unpaid invoice with one labour line, inserted directly so the
+ *  accrual and reversal can be exercised without walking a job card to
+ *  delivery.
+ *
+ *  The header is computed from the line by the contract's own
+ *  `computeInvoiceTotals` — the same function `POST /invoices` uses — rather
+ *  than written by hand. A hand-written header with `taxHalalas: 0` is an
+ *  invoice the product cannot produce (every invoice is priced at the standard
+ *  15% VAT), and `POST /invoices/:id/credit-notes` rightly refuses to credit a
+ *  document whose lines and header disagree. So the caller is told the total
+ *  and pays that, not the subtotal: the labour line is the commission base,
+ *  `totalHalalas` is what clears the balance. */
+async function makeInvoice(): Promise<{ invoiceId: string; lineId: string; totalHalalas: number }> {
+  const labour = 100_000
+  const header = computeInvoiceTotals([{ qty: 1, unitPriceHalalas: labour }], 0)
   return scoped(async (tx) => {
     const invoiceId = ulid()
     const lineId = ulid()
@@ -70,10 +83,10 @@ async function makeInvoice(over: { totalHalalas?: number; labourHalalas?: number
       customerName: 'Commission Test Customer',
       dueDate: '2026-08-01',
       status: 'unpaid',
-      subtotalHalalas: total,
-      taxHalalas: 0,
-      discountHalalas: 0,
-      totalHalalas: total,
+      subtotalHalalas: header.subtotalHalalas,
+      taxHalalas: header.taxHalalas,
+      discountHalalas: header.discountHalalas,
+      totalHalalas: header.totalHalalas,
       paidHalalas: 0,
       issuedAt: new Date(),
       createdBy: SEED.systemUserId,
@@ -92,7 +105,7 @@ async function makeInvoice(over: { totalHalalas?: number; labourHalalas?: number
       createdBy: SEED.systemUserId,
       updatedBy: SEED.systemUserId,
     })
-    return { invoiceId, lineId }
+    return { invoiceId, lineId, totalHalalas: header.totalHalalas }
   })
 }
 
@@ -150,12 +163,12 @@ describe('commission accrual and reversal', () => {
   it('leaves commission lines and payroll totals untouched when there are no rules', async () => {
     const owner = await harness.token('owner')
     const before = await payrollTotals()
-    const { invoiceId } = await makeInvoice()
+    const { invoiceId, totalHalalas } = await makeInvoice()
 
     const res = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/invoices/${invoiceId}/payments`,
-      ...json(owner, { amountHalalas: 100_000, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `no-rules-${invoiceId}` }),
+      ...json(owner, { amountHalalas: totalHalalas, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `no-rules-${invoiceId}` }),
     })
     expect(res.statusCode, res.body).toBe(201)
 
@@ -167,12 +180,12 @@ describe('commission accrual and reversal', () => {
     const owner = await harness.token('owner')
     const employee = await employeeId()
     await makeRule(employee, 'paid')
-    const { invoiceId } = await makeInvoice()
+    const { invoiceId, totalHalalas } = await makeInvoice()
 
     const res = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/invoices/${invoiceId}/payments`,
-      ...json(owner, { amountHalalas: 100_000, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `pay-${invoiceId}` }),
+      ...json(owner, { amountHalalas: totalHalalas, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `pay-${invoiceId}` }),
     })
     expect(res.statusCode, res.body).toBe(201)
 
@@ -182,6 +195,7 @@ describe('commission accrual and reversal', () => {
       status: 'accrued',
       trigger: 'paid',
       baseKind: 'labour',
+      // 10% of the labour line — the VAT on the header is not commissionable.
       baseAmountHalalas: 100_000,
       amountHalalas: 10_000,
       employeeId: employee,
@@ -192,12 +206,12 @@ describe('commission accrual and reversal', () => {
     const owner = await harness.token('owner')
     const employee = await employeeId()
     await makeRule(employee, 'paid')
-    const { invoiceId, lineId } = await makeInvoice()
+    const { invoiceId, lineId, totalHalalas } = await makeInvoice()
 
     const pay = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/invoices/${invoiceId}/payments`,
-      ...json(owner, { amountHalalas: 100_000, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `rev-pay-${invoiceId}` }),
+      ...json(owner, { amountHalalas: totalHalalas, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `rev-pay-${invoiceId}` }),
     })
     expect(pay.statusCode, pay.body).toBe(201)
 
