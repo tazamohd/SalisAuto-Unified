@@ -727,6 +727,20 @@
       "when": 1795615201008,
       "tag": "0103_document_expiry_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1795615201009,
+      "tag": "0104_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1795615201010,
+      "tag": "0105_erasure_requests",
+      "breakpoints": true
     }
   ]
 }
