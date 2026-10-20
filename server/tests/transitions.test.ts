@@ -101,6 +101,7 @@ import {
 import { ApiError } from '../src/http/errors'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { SUPPLIER_BILL_STATUS_TRANSITIONS, supplierBillStatus } from '@salis/contract'
+import { JOB_TIMER_STATUS_TRANSITIONS, jobTimerStatus } from '@salis/contract'
 /* ── end pack S ── */
 import { STATUS_FOR_STAGE } from '../src/routes/workshop'
 /* ── BLK-013 pack R: call center ── */
@@ -332,6 +333,14 @@ const CASES: readonly {
     terminal: ['acknowledged'],
   },
   /* ── end pack U ── */
+  /* CC-01. `running` and `paused` each reach the other and both stop; a
+   *  stopped timer is final — the technician starts a new one on the job. */
+  {
+    key: 'jobTimer',
+    table: JOB_TIMER_STATUS_TRANSITIONS,
+    states: jobTimerStatus.options,
+    terminal: ['stopped'],
+  },
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()

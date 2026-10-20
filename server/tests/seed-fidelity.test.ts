@@ -208,6 +208,13 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   documentTemplates: [],
   documents: [],
   franchiseUnits: [],
+  /** No design fixture — a gate pass is printed at the counter when a vehicle
+   *  is ready for collection (0101), so the collection serves an empty set
+   *  until `POST /job-cards/:id/gate-pass` issues one. */
+  gatePasses: [],
+  /** No design fixture — a reading is taken off the dash at check-in or at
+   *  delivery, so the collection serves an empty set until one is recorded. */
+  odometerReadings: [],
   workshopTools: [],
   workshopToolCheckouts: [],
   salesPlaybookEntries: [],
@@ -428,6 +435,17 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * entry gives: an agent logging a call is the only thing that fills it.
        * `_id` and `_version` are exercised in tests/call-logs.test.ts. */
       if (def.key === 'callLogs') continue
+      /* drivers (MM-01) and gatePasses (0101) start genuinely empty for the
+       * bespoke-write reason: the roster is written one driver at a time, and a
+       * pass is printed when a vehicle is ready for collection. Both are
+       * exercised against real written rows in
+       * tests/roster-and-gate-pass-rows.test.ts. */
+      if (def.key === 'drivers' || def.key === 'gatePasses') continue
+      /* ── MM-10 ── appointmentSeries starts genuinely empty: a plan is a
+       * booking someone makes, and a seeded one would invent a standing
+       * arrangement. `_id`/`_version` are exercised against series created
+       * through `POST /appointment-series` in tests/appointment-series.test.ts. */
+      if (def.key === 'appointmentSeries') continue
       /* ── BLK-013 pack S: accounts payable & refunds ──
        * supplierBills starts genuinely empty, and every row is born from the
        * bespoke create route, never the seed. Exercised end to end in
