@@ -42,7 +42,10 @@ export interface JobStageValue {
    *  decides what the screen offers (§36). */
   mayAdvance: boolean
   /** Requests the move. Resolves true only when the server persisted it. */
-  advance: (to: JobStage, options?: { reason?: string; then?: string }) => Promise<boolean>
+  advance: (
+    to: JobStage,
+    options?: { reason?: string; then?: string; lateArrivalApproved?: boolean }
+  ) => Promise<boolean>
   /** Clears a refusal so the user can change something and try again. */
   dismissError: () => void
 }
@@ -75,13 +78,18 @@ export function useJobStage(): JobStageValue {
   const job = jobs.data as JobRow | undefined
 
   const advance = useCallback(
-    async (to: JobStage, options: { reason?: string; then?: string } = {}) => {
+    async (
+      to: JobStage,
+      options: { reason?: string; then?: string; lateArrivalApproved?: boolean } = {}
+    ) => {
       if (!job) return false
       setStatus('saving')
       setError(null)
       setRefused(false)
       try {
-        await transitionJob(job._id ?? job.id, to, options.reason)
+        await transitionJob(job._id ?? job.id, to, options.reason, {
+          lateArrivalApproved: options.lateArrivalApproved,
+        })
       } catch (cause) {
         setStatus('error')
         setRefused(isRefusal(cause))

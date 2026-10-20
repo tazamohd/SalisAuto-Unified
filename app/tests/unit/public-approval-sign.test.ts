@@ -34,3 +34,32 @@ describe('approvalLinkSign reject reason', () => {
     expect(result.success).toBe(true)
   })
 })
+
+/** W10: the reason codes the public screen offers are exactly the codes the
+ *  contract accepts. A label change is free; a code the server would refuse is
+ *  caught here rather than by a customer whose decline bounces. */
+describe('the public screen offers only codes the contract accepts', () => {
+  const OFFERED = ['cost', 'timing', 'second_opinion', 'not_urgent', 'trust', 'other'] as const
+
+  it('accepts every code the decline panel can send', () => {
+    for (const reasonCategory of OFFERED) {
+      const result = approvalLinkSign.safeParse({
+        ...base,
+        action: 'reject',
+        reason: 'Not this time',
+        reasonCategory,
+      })
+      expect(result.success, reasonCategory).toBe(true)
+    }
+  })
+
+  it('still refuses a code the contract does not know', () => {
+    const result = approvalLinkSign.safeParse({
+      ...base,
+      action: 'reject',
+      reason: 'Not this time',
+      reasonCategory: 'no_such_code',
+    })
+    expect(result.success).toBe(false)
+  })
+})

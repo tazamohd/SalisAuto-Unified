@@ -10,6 +10,28 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── CC-09 workshop check-in policy (2026-10) ──
   "A check-in photo is required by this workshop before continuing.":
     "تشترط هذه الورشة التقاط صورة استلام قبل المتابعة.",
+  "Add-On Suggestions": "خدمات إضافية مقترحة",
+  "Declined earlier by this customer": "رفضها العميل سابقاً",
+  "Nothing to suggest for this vehicle": "لا توجد مقترحات لهذه المركبة",
+  "This workshop offers add-on suggestions at check-in. Nothing this customer declined earlier on this vehicle is still open, so there is nothing to re-offer.":
+    "تعرض هذه الورشة خدمات إضافية مقترحة عند الاستلام. ولا يوجد عمل رفضه هذا العميل سابقاً على هذه المركبة ولا يزال مفتوحاً، فلا شيء لإعادة عرضه.",
+  "Late Arrival": "وصول متأخر",
+  "If this vehicle came in after its booked slot, this workshop requires an approval before check-in can complete. Only staff who may approve job cards can give one.":
+    "إذا وصلت هذه المركبة بعد موعدها المحجوز، فإن هذه الورشة تشترط الموافقة قبل إتمام الاستلام. ولا يمنحها إلا من يملك صلاحية الموافقة على أوامر العمل.",
+  "Approve this late arrival": "الموافقة على هذا الوصول المتأخر",
+
+  // ── CC-09 W10: the customer's own decline on the public approval link ──
+  "Too expensive": "التكلفة مرتفعة",
+  "Not the right time": "الوقت غير مناسب",
+  "I want a second opinion": "أريد رأياً ثانياً",
+  "It doesn't seem urgent": "لا يبدو الأمر عاجلاً",
+  "I am not sure this is needed": "لست متأكداً من الحاجة إلى ذلك",
+  "Another reason": "سبب آخر",
+  "Tell the workshop a little more": "أخبر الورشة بالمزيد",
+  "Confirm decline": "تأكيد الرفض",
+  "Choose a reason to continue": "اختر سبباً للمتابعة",
+  "Add a few words about why": "أضف كلمات توضح السبب",
+  "Send this request": "إرسال الطلب",
 
   // ── Privacy Policy v1.3: location, map tiles, ZATCA e-invoicing (2026-10) ──
   // Clause text reaches t() by variable through LegalDocument.

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
+import { Toggle } from '@/components/ui/Toggle'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
@@ -20,6 +21,10 @@ import { useJobStage } from './useJobStage'
 import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
 
 const FUEL_LEVELS = ['1/4', '1/2', '3/4', 'Full'] as const
+/** The declined-job statuses still worth re-offering at the counter. A job
+ *  already taken up (`approved_later`), refused for good or expired is not a
+ *  suggestion any more. */
+const OPEN_DECLINE_STATUSES = ['declined', 'follow_up_scheduled', 'contacted', 'reconsidering']
 const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GPS device'] as const
 
 /** Stage 1 of the workshop loop — receive the vehicle and open the job card.
@@ -64,10 +69,31 @@ export function WorkshopCheckIn() {
     enabled: checkInPolicyApi !== null,
   })
 
+  const requirePhoto = policy.data?.requirePhoto === true
+  const requireCondition = policy.data?.conditionLog === true
+  const offersAddOns = policy.data?.addOnSuggestions === true
+  /* Only a card opened from a booking can be a late arrival, which is exactly
+   * what the server's rule says — so a walk-in is never asked to approve one. */
+  const lateNeedsApproval =
+    policy.data?.lateArrivalApproval === true && Boolean(stage.job?.appointmentId)
+
+  /* CC-09: the add-on suggestions this garage offers at check-in are the work
+   * this customer was already quoted and said no to — the garage's own
+   * `declined_jobs` rows, searched by customer the same way the customer and
+   * vehicle lookups above are, and narrowed to this vehicle below. Nothing is
+   * suggested that was not quoted and refused, so there is no invented list of
+   * "recommended" services anywhere in this screen. */
+  const declined = useCollection(
+    'declinedJobs',
+    { q: stage.job?.cust ?? '', pageSize: MAX_PAGE_SIZE },
+    { enabled: offersAddOns && Boolean(stage.job?.cust) },
+  )
+
   const [odometer, setOdometer] = useState('')
   const [fuel, setFuel] = useState<string>('1/2')
   const [issues, setIssues] = useState('')
   const [belongings, setBelongings] = useState<readonly string[]>([])
+  const [lateApproved, setLateApproved] = useState(false)
 
   const isLoading = stage.loading || customers.isLoading || vehicles.isLoading
   const loadError = customers.error || vehicles.error
@@ -88,9 +114,19 @@ export function WorkshopCheckIn() {
   const hasWalkaroundPhoto = Boolean(
     walkaroundFinding?._id && media.some((row) => row.findingId === walkaroundFinding._id),
   )
-  const requirePhoto = policy.data?.requirePhoto === true
-  const requireCondition = policy.data?.conditionLog === true
   const blockedByPhoto = (requirePhoto || requireCondition) && !hasWalkaroundPhoto
+
+  /* This vehicle's own open declines. Matched exactly on the names the job
+   * card carries, like the customer and vehicle above: the search is a
+   * contains match, so another customer's rows can come back in it. */
+  const addOns = offersAddOns
+    ? (declined.data ?? []).filter(
+        (row) =>
+          row.customer === job?.cust &&
+          row.vehicle === job?.veh &&
+          OPEN_DECLINE_STATUSES.includes(row.status),
+      )
+    : []
 
   async function complete() {
     const noted = [
@@ -101,7 +137,11 @@ export function WorkshopCheckIn() {
     ]
       .filter(Boolean)
       .join(' · ')
-    await stage.advance('inspection', { reason: noted.slice(0, 500), then: '/workshop-inspection' })
+    await stage.advance('inspection', {
+      reason: noted.slice(0, 500),
+      then: '/workshop-inspection',
+      lateArrivalApproved: lateApproved,
+    })
   }
 
 
@@ -258,6 +298,55 @@ export function WorkshopCheckIn() {
               </div>
             </div>
           </Panel>
+
+          {offersAddOns ? (
+            <Panel icon="Lightbulb" title={t('Add-On Suggestions')}>
+              {addOns.length > 0 ? (
+                <ul className="flex flex-col gap-2">
+                  {addOns.map((row) => (
+                    <li
+                      key={row._id}
+                      className="flex items-start justify-between gap-3 rounded-lg border border-border bg-surface-subtle p-3"
+                    >
+                      <span className="flex flex-col gap-0.5">
+                        <span className="font-action text-[13px] font-medium text-heading">
+                          {row.description}
+                        </span>
+                        <span className="text-[11px] text-muted">
+                          {t('Declined earlier by this customer')}
+                        </span>
+                      </span>
+                      <span dir="ltr" className="font-mono text-[13px] font-extrabold text-heading">
+                        {row.value}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState
+                  icon="Lightbulb"
+                  title={t('Nothing to suggest for this vehicle')}
+                  description={t('This workshop offers add-on suggestions at check-in. Nothing this customer declined earlier on this vehicle is still open, so there is nothing to re-offer.')}
+                />
+              )}
+            </Panel>
+          ) : null}
+
+          {lateNeedsApproval ? (
+            <Panel icon="Clock" title={t('Late Arrival')}>
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-[12px] text-muted">
+                  {t('If this vehicle came in after its booked slot, this workshop requires an approval before check-in can complete. Only staff who may approve job cards can give one.')}
+                </p>
+                <Toggle
+                  on={lateApproved}
+                  label={t('Approve this late arrival')}
+                  disabled={stageBusy(stage)}
+                  onToggle={() => setLateApproved((prev) => !prev)}
+                />
+              </div>
+            </Panel>
+          ) : null}
 
           {blockedByPhoto ? (
             <p role="alert" className="font-action text-sm text-salis-orange-ink">

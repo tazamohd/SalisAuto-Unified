@@ -224,6 +224,16 @@ export const ORG_DECISIONS = {
     decision: 'D-093',
     description: 'Whether a late arrival needs approval before check-in proceeds.',
   },
+  /* The grace that makes `workshop.checkInLateArrivalApproval` usable: without
+   * one, a car received a minute after its booked slot needs an approval. Zero
+   * when unset, the same default the time-clock's own `lateGraceMinutes`
+   * carries, so "late" means the same thing in both places. */
+  'workshop.checkInLateArrivalGraceMinutes': {
+    schema: z.number().int().min(0).max(240),
+    module: 'settings',
+    decision: 'D-094',
+    description: 'How many minutes past a booked slot a vehicle may arrive before it counts as late.',
+  },
 } as const satisfies Record<string, OrgDecisionDef>
 
 /** Whether the runtime recognises `value` as an IANA time zone. */

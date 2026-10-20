@@ -8,6 +8,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 import {
+  appointmentStartsAt,
   checkInPolicy,
   jobAssignBody,
   jobPriority,
@@ -20,7 +21,7 @@ import { writeAudit } from '../audit/audit'
 import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../db/schema'
 import { assertTransition, jobCode } from '../writers'
 import { withTenant, type Tx } from '../db/tenant'
-import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+import { approvalRequired, badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { hasPermission, requirePermission } from '../security/permissions'
@@ -116,16 +117,39 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       /* CC-09: completing check-in (`checkin → inspection`) honours the
        * garage's check-in policy. The screen blocks the same way, but this is
        * the gate a direct API call cannot skip. */
+      let minutesLate: number | null = null
       if (parsed.data.to === 'inspection') {
-        const [requirePhoto, requireCondition] = await Promise.all([
+        const [requirePhoto, requireCondition, lateNeedsApproval, grace] = await Promise.all([
           readOrgDecision(tx, principal.orgId, 'workshop.checkInRequirePhoto'),
           readOrgDecision(tx, principal.orgId, 'workshop.checkInConditionLog'),
+          readOrgDecision(tx, principal.orgId, 'workshop.checkInLateArrivalApproval'),
+          readOrgDecision(tx, principal.orgId, 'workshop.checkInLateArrivalGraceMinutes'),
         ])
         if ((requirePhoto || requireCondition) && !(await hasCheckinWalkaroundPhoto(tx, before.id))) {
           throw ruleViolated(
             'This workshop requires the check-in walkaround photo before the vehicle can move to inspection.',
             'photo',
           )
+        }
+        /* A vehicle received after its booked slot needs someone's approval
+         * before it joins the day's work, when the garage asks for one. Two
+         * things have to be true, and neither substitutes for the other: the
+         * approval is *deliberate* (a flag on the request, never inferred from
+         * the transition going through), and the person giving it may approve
+         * job cards at all — a technician holds `e` and not `a`, so they must
+         * fetch an advisor or a manager rather than wave the car through. */
+        /* Only the check-in itself: `estimate → inspection` is a legal
+         * back-step, and a car already in the shop is not arriving. */
+        if (lateNeedsApproval && before.stage === 'checkin') {
+          minutesLate = lateArrivalMinutes(before, grace ?? 0)
+          if (minutesLate !== null) {
+            if (parsed.data.lateArrivalApproved !== true) {
+              throw approvalRequired(
+                `This vehicle arrived ${minutesLate} minutes after its booked slot, which this workshop requires an approval for.`,
+              )
+            }
+            requirePermission(principal, 'jobcards', 'a')
+          }
         }
       }
 
@@ -153,7 +177,13 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         entity: 'job_card',
         entityId: after.id,
         before: { stage: before.stage, status: before.status },
-        after: { stage: after.stage, status: after.status },
+        after: {
+          stage: after.stage,
+          status: after.status,
+          /* Who approved the late arrival is the actor on this very entry, so
+           * only how late the car was needs recording. */
+          ...(minutesLate === null ? {} : { lateArrivalApproved: true, minutesLate }),
+        },
         reason: parsed.data.reason ?? null,
         ...metaOf(request),
       })
@@ -313,6 +343,10 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           branchId: appointment.branchId ?? principal.branchId,
           code: jobCode(),
           appointmentId: appointment.id,
+          /* The booked instant, copied onto the card so the late-arrival rule
+           * reads it without reading `appointments` back through whatever
+           * scope the caller happens to hold (0104). */
+          bookedStartAt: appointmentStartsAt(appointment.scheduledDate, appointment.startMinute),
           customerId: appointment.customerId,
           customerName: appointment.customerName,
           vehicleId: appointment.vehicleId,
@@ -430,6 +464,27 @@ async function hasCheckinWalkaroundPhoto(tx: Tx, jobCardId: string): Promise<boo
     )
     .limit(1)
   return row !== undefined
+}
+
+/** How many minutes after its booked slot the vehicle was received, or `null`
+ *  when no approval is owed — it arrived inside the garage's grace, or the card
+ *  has no booked time at all and so cannot be late for one (a car that arrived
+ *  at the counter is not a late arrival).
+ *
+ *  Both sides come off the job card: `bookedStartAt` was copied from the
+ *  appointment when the card was opened from it, and `createdAt` is when the
+ *  card was opened, which is when the vehicle was received. Reading the
+ *  booking back out of `appointments` instead would make the rule depend on
+ *  whether the caller's scope can see that row — see 0104.
+ */
+function lateArrivalMinutes(
+  job: { bookedStartAt: Date | string | null; createdAt: Date | string },
+  graceMinutes: number,
+): number | null {
+  if (job.bookedStartAt === null) return null
+  const bookedAt = new Date(job.bookedStartAt).getTime()
+  const late = Math.floor((new Date(job.createdAt).getTime() - bookedAt) / 60_000)
+  return late > graceMinutes ? late : null
 }
 
 async function loadJob(

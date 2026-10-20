@@ -618,6 +618,12 @@ export const jobCards = pgTable(
      *  (DF-007). A partial unique index makes one appointment produce at most
      *  one live job card. Null for a car that arrived at the counter. */
     appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
+    /** The instant the booking behind this card was due to start, copied here
+     *  when the card was opened from it (0104). Null for a car that arrived at
+     *  the counter. It lives on the card rather than being read back from
+     *  `appointments` because the late-arrival rule (CC-09) must not depend on
+     *  whether the reader's scope can see the booking — see 0104. */
+    bookedStartAt: timestamp('booked_start_at', { withTimezone: true }),
     /** The service bay the car is in (BLK-013 wave 2 · pack AC). Set through
      *  `PUT /jobs/:id/bay`, never the generic PATCH. A bay's occupancy is read
      *  from this column on a job in a live stage — see `service_bays`. */

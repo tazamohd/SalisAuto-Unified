@@ -144,6 +144,13 @@ export const jobCardUpdate = jobCardCreate.partial().omit({ stage: true, status:
 export const jobTransitionBody = z.object({
   to: jobStage,
   reason: z.string().max(500).optional(),
+  /** CC-09: the receiver's explicit approval of a late arrival, required by
+   *  `checkin → inspection` when the garage asks for one
+   *  (`workshop.checkInLateArrivalApproval`) and the vehicle came in after its
+   *  booked slot. Sending it on an arrival that is not late changes nothing —
+   *  the server decides whether an approval was needed, and records that it
+   *  was given. */
+  lateArrivalApproved: z.boolean().optional(),
 })
 
 export const jobAssignBody = z.object({ techId: ulid })

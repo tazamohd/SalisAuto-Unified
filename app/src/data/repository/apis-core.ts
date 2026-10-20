@@ -625,6 +625,10 @@ export interface PublicSignInput {
   consent?: boolean
   acceptedLineIds?: string[]
   reason?: string
+  /** Required on `reject` (W10): the declined-job reason code the rejection is
+   *  recorded under, so a decline from the customer's own link buckets in the
+   *  declined-jobs report exactly as a staff decline does. */
+  reasonCategory?: 'cost' | 'timing' | 'second_opinion' | 'not_urgent' | 'trust' | 'other'
   challengeId: string
 }
 

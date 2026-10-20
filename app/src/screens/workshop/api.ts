@@ -126,9 +126,16 @@ async function get<TResult>(path: string): Promise<TResult> {
 export function transitionJob(
   ref: string,
   to: JobStage,
-  reason?: string
+  reason?: string,
+  /** CC-09: the receiver's explicit approval of a late arrival. Sent only when
+   *  given; the server decides whether one was owed and records that it was. */
+  options: { lateArrivalApproved?: boolean } = {}
 ): Promise<Record<string, unknown>> {
-  return post(`jobs/${encodeURIComponent(ref)}/transition`, reason ? { to, reason } : { to })
+  return post(`jobs/${encodeURIComponent(ref)}/transition`, {
+    to,
+    ...(reason ? { reason } : {}),
+    ...(options.lateArrivalApproved === true ? { lateArrivalApproved: true } : {}),
+  })
 }
 
 /** Assigns a technician. Separate from a PATCH because the route verifies the

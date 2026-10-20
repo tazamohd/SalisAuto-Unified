@@ -52,6 +52,9 @@ export type JobRow = RowOf<'jobs'> & {
   vehicleModel?: string | null
   vehicleYear?: number | null
   odometerKm?: number | null
+  /** The booking this card was opened from, when it came from one (DF-007).
+   *  Null at the counter, absent on a fixture row. */
+  appointmentId?: string | null
   _id?: string
   _version?: number
   _createdAt?: string
