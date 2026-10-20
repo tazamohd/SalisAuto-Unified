@@ -130,20 +130,44 @@ function instantOf(value: string | null): number | null {
  *  The failure names `code` because that is the field the request body carries;
  *  the caller renames nothing. A caller that wants a different field (a form
  *  with `promoCode`) rewrites it once, where it knows the name. */
+/** Why a code was refused.
+ *
+ *  `cap_reached` and `customer_cap_reached` are set apart from the rest on
+ *  purpose: they are not a rule the caller can fix by changing the request, they
+ *  are the answer "someone else got there first" — the same condition the
+ *  database guard raises when an apply loses the race. Everything else is a
+ *  property of the code or the document the caller can act on. The route maps
+ *  the two groups onto different HTTP answers, and reads this field rather than
+ *  matching on the message, so rewording a refusal cannot silently change a
+ *  status code. */
+export type DiscountRefusalReason =
+  | 'paused'
+  | 'document_has_code'
+  | 'not_started'
+  | 'ended'
+  | 'min_subtotal'
+  | 'cap_reached'
+  | 'customer_cap_reached'
+
+/** A `RuleFailure` that also says which refusal it is. The `code`/`message`/
+ *  `field` shape is unchanged, so every existing reader keeps working. */
+export type DiscountCodeFailure = RuleFailure & { reason: DiscountRefusalReason }
+
 export function checkDiscountCode(args: {
   facts: DiscountFacts
   subtotalHalalas: number
   nowIso: string
   /** Set when a document already carries a code — one code per document. */
   documentHasCode?: boolean
-}): RuleFailure | null {
+}): DiscountCodeFailure | null {
   const { facts } = args
   if (facts.status !== 'active') {
-    return { code: 'rule_violated', message: 'That discount code is paused.', field: 'code' }
+    return { code: 'rule_violated', reason: 'paused', message: 'That discount code is paused.', field: 'code' }
   }
   if (args.documentHasCode) {
     return {
       code: 'rule_violated',
+      reason: 'document_has_code',
       message: 'This document already has a discount code on it.',
       field: 'code',
     }
@@ -154,6 +178,7 @@ export function checkDiscountCode(args: {
   if (startsAt !== null && now !== null && now < startsAt) {
     return {
       code: 'rule_violated',
+      reason: 'not_started',
       message: `That discount code starts on ${facts.startsAt}.`,
       field: 'code',
     }
@@ -161,6 +186,7 @@ export function checkDiscountCode(args: {
   if (endsAt !== null && now !== null && now > endsAt) {
     return {
       code: 'rule_violated',
+      reason: 'ended',
       message: `That discount code ended on ${facts.endsAt}.`,
       field: 'code',
     }
@@ -168,16 +194,23 @@ export function checkDiscountCode(args: {
   if (facts.minSubtotalHalalas !== null && args.subtotalHalalas < facts.minSubtotalHalalas) {
     return {
       code: 'rule_violated',
+      reason: 'min_subtotal',
       message: `That discount code needs a subtotal of at least ${facts.minSubtotalHalalas} halalas.`,
       field: 'code',
     }
   }
   if (facts.maxRedemptions !== null && facts.redeemedCount >= facts.maxRedemptions) {
-    return { code: 'rule_violated', message: 'That discount code has reached its limit.', field: 'code' }
+    return {
+      code: 'rule_violated',
+      reason: 'cap_reached',
+      message: 'That discount code has reached its limit.',
+      field: 'code',
+    }
   }
   if (facts.maxPerCustomer !== null && facts.customerRedemptionCount >= facts.maxPerCustomer) {
     return {
       code: 'rule_violated',
+      reason: 'customer_cap_reached',
       message: 'That customer has already used this discount code.',
       field: 'code',
     }
@@ -219,7 +252,7 @@ export function quoteDiscountCode(args: {
   subtotalHalalas: number
   nowIso: string
   documentHasCode?: boolean
-}): { discountHalalas: number; totals: { subtotalHalalas: number; discountHalalas: number } } | RuleFailure {
+}): { discountHalalas: number; totals: { subtotalHalalas: number; discountHalalas: number } } | DiscountCodeFailure {
   const failure = checkDiscountCode({
     facts: args.facts,
     subtotalHalalas: args.subtotalHalalas,

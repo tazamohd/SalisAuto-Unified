@@ -52,7 +52,13 @@ import {
   discountCodeValidateBody,
   type DiscountCodeRow,
 } from '@salis/contract'
-import { computeInvoiceTotals, discountAvailability, quoteDiscountCode, type DiscountFacts } from '@salis/contract/rules'
+import {
+  computeInvoiceTotals,
+  discountAvailability,
+  quoteDiscountCode,
+  type DiscountCodeFailure,
+  type DiscountFacts,
+} from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import {
@@ -251,6 +257,23 @@ export function capError(error: unknown): unknown {
   return error
 }
 
+/** The HTTP answer a refusal deserves.
+ *
+ *  The two cap reasons are *contention* — the code ran out, or this customer
+ *  already spent theirs — which is the same 409 `capError` gives when an apply
+ *  loses the race to the database guard. Before this, winning the pre-check and
+ *  losing the race answered differently (422 against 409) for one identical
+ *  condition, so a caller could not tell "you may not" from "someone beat you".
+ *  Every other reason is a rule about this request, which stays a 422.
+ *
+ *  Keyed on `reason`, never on the message, so rewording a refusal cannot move
+ *  a status code. */
+function discountRefusal(failure: DiscountCodeFailure): unknown {
+  return failure.reason === 'cap_reached' || failure.reason === 'customer_cap_reached'
+    ? conflict(failure.message)
+    : ruleViolated(failure.message, failure.field)
+}
+
 /** The catalogue is read from both the estimate and the invoice side, so either
  *  grant opens it. `requirePermission` takes one module; this takes the pair,
  *  because an accountant who may not open estimates still has to be able to
@@ -325,7 +348,7 @@ async function applyCode(args: {
     nowIso: now,
     documentHasCode: document.discountCodeId !== null,
   })
-  if ('code' in quoted) throw ruleViolated(quoted.message, quoted.field)
+  if ('code' in quoted) throw discountRefusal(quoted)
 
   const totals = await recompute(tx, table, where, quoted.discountHalalas)
   const documentTable = kind === 'estimate' ? estimates : invoices
@@ -435,7 +458,7 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
     })
   })
 
-  app.post('/discount-codes', async (request) => {
+  app.post('/discount-codes', async (request, reply) => {
     const principal = principalOf(request)
     /* Org configuration, so `settings:e` — owner, superadmin, manager — and not
      * a module an advisor holds. Pricing an offer is the company's decision. */
@@ -473,6 +496,8 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
         after: presentCode(created[0]),
         ...metaOf(request),
       })
+      /* A create answers 201, like every other create on this API. */
+      reply.code(201)
       return { row: presentCode(created[0]) }
     })
   })
@@ -539,7 +564,7 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
         subtotalHalalas: input.subtotalHalalas,
         nowIso: new Date().toISOString(),
       })
-      if ('code' in quoted) throw ruleViolated(quoted.message, quoted.field)
+      if ('code' in quoted) throw discountRefusal(quoted)
       /* The same `computeInvoiceTotals` call the apply route makes, with the
        * same discount — so the figures a screen shows while someone types the
        * code are the figures that end up stored. VAT lands on the net, which is
