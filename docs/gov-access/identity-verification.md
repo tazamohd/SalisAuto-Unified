@@ -17,7 +17,7 @@ legal advice, and nothing in the product is either.
 | Registry (`gov_api` deliberately absent) | `server/src/gov/adapters/registry.ts` |
 | Erasure-request engine | `server/src/retention/erasure-request-service.ts` |
 | Routes, including the refused official check | `server/src/routes/erasure-requests.ts` |
-| Tables | `server/drizzle/0104_erasure_requests.sql` |
+| Tables | `server/drizzle/0105_erasure_requests.sql` |
 | Screen | `app/src/screens/admin/DataSubjectRequests.tsx` |
 | Tests | `server/tests/erasure-requests.test.ts` |
 

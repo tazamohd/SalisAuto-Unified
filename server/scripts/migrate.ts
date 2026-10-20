@@ -135,7 +135,7 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
        * and the archive of what it held, so it is append-only on the same
        * footing as the audit log — a ledger that can be edited is not evidence
        * that anything was erased, and an archive that can be edited is not an
-       * archive. Triggers in `drizzle/0103_retention.sql` refuse UPDATE,
+       * archive. Triggers in `drizzle/0104_retention.sql` refuse UPDATE,
        * DELETE and TRUNCATE for every role including the owner; this makes the
        * intent visible in the grant table too. The job only ever inserts. */
       await db.execute(sql.raw(`revoke update, delete on retention_erasures from "${role}"`))

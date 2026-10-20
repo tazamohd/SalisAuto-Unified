@@ -37,7 +37,7 @@ import { localizedMessage, type LocalizedMessage } from './document-verification
  *  `portal` is a channel, not a route: a customer may say "I asked through the
  *  app", and a member of staff records that. There is no portal endpoint that
  *  files one, because who may read a request mid-flight is an access question
- *  nobody has answered — see the RLS note in `0104_erasure_requests.sql`. */
+ *  nobody has answered — see the RLS note in `0105_erasure_requests.sql`. */
 export const erasureRequestChannel = z.enum(['portal', 'email', 'phone', 'in_person', 'letter'])
 export type ErasureRequestChannel = z.infer<typeof erasureRequestChannel>
 
@@ -108,7 +108,7 @@ export const erasureOutcome = z.enum([
 export type ErasureOutcomeKind = z.infer<typeof erasureOutcome>
 
 /** The outcomes that owe an explanation. The server requires a reason for
- *  each, and the CHECK in `0104_erasure_requests.sql` refuses the row without
+ *  each, and the CHECK in `0105_erasure_requests.sql` refuses the row without
  *  one. */
 export const OUTCOMES_NEEDING_REASON: readonly ErasureOutcomeKind[] = [
   'retained_by_law',

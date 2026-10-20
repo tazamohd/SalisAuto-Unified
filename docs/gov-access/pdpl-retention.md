@@ -21,7 +21,7 @@ on the admin screen and returned by the API.
 | The run engine | `server/src/retention/service.ts` |
 | The scheduled job | `server/src/jobs/retention.ts` |
 | The routes | `server/src/routes/retention.ts` |
-| The tables | `server/drizzle/0103_retention.sql` |
+| The tables | `server/drizzle/0104_retention.sql` |
 | The admin screen | `app/src/screens/admin/DataRetention.tsx` |
 | The tests | `server/tests/retention.test.ts` |
 
@@ -78,7 +78,7 @@ Four classes are exempt in code — `marketing_consent`, `audit_trail`,
 `tax_invoice`, `accounting_ledger` — and the exemption is a property of the
 class, not a tenant setting, so there is no checkbox that can switch it off.
 The list is pinned in three places (the contract's `DATA_CLASSES`, the CHECK in
-`0103_retention.sql`, and the route) and `tests/retention.test.ts` asserts the
+`0104_retention.sql`, and the route) and `tests/retention.test.ts` asserts the
 first two are identical rather than merely similar.
 
 **Questions:**
@@ -168,7 +168,7 @@ not a correctness one, and the engine would not change.
 1. That no period is defaulted anywhere. `grep -n "retentionMonths" ` across the
    contract, the migration and the screen; every default should be null, empty
    or absent.
-2. That the exempt list in `0103_retention.sql`'s
+2. That the exempt list in `0104_retention.sql`'s
    `retention_policies_not_exempt_check` matches `EXEMPT_DATA_CLASSES`. The test
    `'agrees with the database CHECK about which classes are exempt'` asserts it,
    but it is worth reading once by eye.

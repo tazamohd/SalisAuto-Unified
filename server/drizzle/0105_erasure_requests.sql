@@ -28,8 +28,8 @@
 -- makes the two features idempotent **with respect to each other**: a row the
 -- nightly job already anonymised is not erased a second time by a request, and
 -- the request's response says `already_erased` rather than claiming credit for
--- it. That needs three columns on a table 0103 created, so they are ALTERed in
--- here rather than by editing 0103 — a shipped migration does not change a
+-- it. That needs three columns on a table 0104 created, so they are ALTERed in
+-- here rather than by editing 0104 — a shipped migration does not change a
 -- database that has already applied it.
 --
 -- Nothing here decides a legal question. Whether retaining a record under a

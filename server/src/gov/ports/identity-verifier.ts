@@ -17,7 +17,7 @@
  *  1. **A verification is evidence, not a boolean.** `verify` returns a time,
  *     a source, and a note saying how the identity was established. An
  *     adapter that could only answer "yes" does not implement this port, and
- *     the CHECK in `0104_erasure_requests.sql` refuses a request row whose
+ *     the CHECK in `0105_erasure_requests.sql` refuses a request row whose
  *     verification carries no note.
  *
  *  2. **An adapter that cannot reach its authority says so.** Asking for an

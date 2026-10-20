@@ -6153,7 +6153,7 @@ export const retentionErasures = pgTable(
     sourceId: varchar('source_id', { length: ULID_LENGTH }).notNull(),
     /** `anonymise` · `archive`. */
     action: varchar('action', { length: 16 }).notNull(),
-    /** Which feature did it — `retention_run` or `erasure_request` (0104).
+    /** Which feature did it — `retention_run` or `erasure_request` (0105).
      *
      *  Both write here, and that is the point: the ledger is what makes the
      *  two **idempotent with respect to each other**. A row the retention job

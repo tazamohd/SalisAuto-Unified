@@ -235,7 +235,7 @@ export function resolveSelector(
  *  idempotent *with respect to each other* — a row retention already
  *  anonymised is not erased a second time by a subject request, and the
  *  request's response can honestly say it was already gone. The discriminator
- *  and the CHECK in `0104_erasure_requests.sql` keep the two ids from being
+ *  and the CHECK in `0105_erasure_requests.sql` keep the two ids from being
  *  confused for one another. */
 export type ErasedBy =
   | { kind: 'retention_run'; runId: string }
@@ -283,7 +283,7 @@ export const ANONYMISED_PREFIX = 'anon:'
  *  one transaction.
  *
  *  `snapshot` is the pre-anonymisation row for `archive` and null for
- *  `anonymise`; the CHECK in `0103_retention.sql` pins that correspondence. */
+ *  `anonymise`; the CHECK in `0104_retention.sql` pins that correspondence. */
 export async function claimRows(
   tx: Tx,
   input: {
@@ -305,7 +305,7 @@ export async function claimRows(
     if (input.action === 'archive') {
       snapshot = input.snapshots?.get(sourceId) ?? null
       /* Thrown rather than defaulted to `{}`. An empty snapshot would satisfy
-       * the CHECK in `0103_retention.sql` and read as a successful archive
+       * the CHECK in `0104_retention.sql` and read as a successful archive
        * while holding none of the row it claimed to keep — the one failure
        * that would make `archive` a lie. Throwing rolls the whole class back,
        * so the source row is not anonymised either, and the error lands on

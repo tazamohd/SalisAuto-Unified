@@ -22,7 +22,7 @@
  *  **`execute` is the irreversible one, and it is fenced four times.** The
  *  route checks the status, checks the identity verification, checks a subject
  *  is matched, and requires `admin:x` rather than `admin:e`; the CHECK in
- *  `0104_erasure_requests.sql` refuses a completed row missing any of the
+ *  `0105_erasure_requests.sql` refuses a completed row missing any of the
  *  first three. Four fences for one action, because the failure being
  *  prevented is erasing a third party's data on the word of whoever wrote in,
  *  and nobody can put that back.
