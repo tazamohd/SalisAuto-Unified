@@ -209,9 +209,13 @@ describe('GET /bi/reports/overview', () => {
       netIncomeHalalas: st.body.profitAndLoss.netIncomeHalalas,
     })
     expect(body.ledger).toEqual({ revenueHalalas: 2000_00, expenseHalalas: 1200_00, netIncomeHalalas: 800_00 })
-    /* The monthly split sums back to the period's figures. */
+    /* The monthly split sums back to the period's figures. `monthly` carries
+     * one row per month ANY source has activity in: the ledger (May, August),
+     * this suite's paid/issued invoices (June), and its first-visit job cards
+     * (March, June, July). Only the ledger rows carry revenue and expense, so
+     * the sums below still reconcile to the period's P&L. */
     const months = body.monthly as { month: string; revenueHalalas: number; expenseHalalas: number }[]
-    expect(months.map((m) => m.month)).toEqual(['2019-05', '2019-08'])
+    expect(months.map((m) => m.month)).toEqual(['2019-03', '2019-05', '2019-06', '2019-07', '2019-08'])
     expect(months.reduce((s, m) => s + m.revenueHalalas, 0)).toBe(2000_00)
     expect(months.reduce((s, m) => s + m.expenseHalalas, 0)).toBe(1200_00)
     expect(body.completionDatesTracked).toBe(false)
@@ -373,11 +377,13 @@ describe('GET /bi/reports/revenue-by-service', () => {
     expect(byCategory.maintenance.netHalalas).toBe(16_000)
     expect(byCategory.maintenance.lines).toBe(1)
     expect(byCategory.maintenance.invoices).toBe(1)
-    expect(byCategory.brakes.netHalalas).toBe(15_000)
-    // Nothing in the catalog holds this description, so it is counted and
-    // shown, never dropped or guessed into a neighbouring category.
-    expect(byCategory.uncategorised.netHalalas).toBe(5_000)
-    expect(body.uncategorised.lines).toBe(1)
+    // "Brake pads front" sits in the brakes package AND the tyres one, so it
+    // must not attribute to either (the rule the seed states); together with
+    // the wheel alignment the catalog never names, it is counted and shown
+    // under uncategorised, never dropped or guessed into a category.
+    expect(byCategory.brakes).toBeUndefined()
+    expect(byCategory.uncategorised.netHalalas).toBe(20_000)
+    expect(body.uncategorised.lines).toBe(2)
   })
 
   it('reconciles to the invoices: the categories are the invoices’ own lines and money', async () => {
@@ -400,11 +406,10 @@ describe('GET /bi/reports/revenue-by-service', () => {
     const paidSum = body.byCategory.reduce((s: number, row: { paidHalalas: number }) => s + row.paidHalalas, 0)
     expect(netSum).toBe(rec.lineNetHalalas)
     expect(paidSum).toBe(rec.invoicePaidHalalas)
-    // A fully paid invoice splits exactly in each line's share of its net:
-    // 160/360, 150/360 and 50/360 of 414.00.
-    expect(body.byCategory.map((row: { paidHalalas: number }) => row.paidHalalas)).toEqual([
-      16_000, 18_400, 15_000, 17_250, 5_000, 5_750,
-    ])
+    // A fully paid invoice splits exactly in each category's share of its net:
+    // uncategorised 200/360 and maintenance 160/360 of 414.00, ordered by net
+    // descending the way the report lists them.
+    expect(body.byCategory.map((row: { paidHalalas: number }) => row.paidHalalas)).toEqual([23_000, 18_400])
   })
 
   it('shares sum to the whole', async () => {
@@ -432,7 +437,8 @@ describe('GET /bi/reports/revenue-by-service', () => {
       (await getService()).byCategory.map((row: { category: string }) => [row.category, row]),
     )
     expect(byCategory.tyres).toBeUndefined()
-    expect(byCategory.brakes.lines).toBe(1)
+    expect(byCategory.brakes).toBeUndefined()
+    expect(byCategory.uncategorised.lines).toBe(2)
   })
 
   it('dates by the invoice’s own created_at, like /invoices/summary', async () => {
@@ -462,6 +468,17 @@ describe('GET /crm/reports/first-visit-conversion', () => {
   }
   const setWindow = async (days: number | null) => {
     const owner = await h.token('owner')
+    if (days === null) {
+      /* Unset is DELETE, as the org-decisions route defines it: the key's
+       * schema is a positive integer, so a PUT of null is refused by design. */
+      const res = await h.app.inject({
+        method: 'DELETE',
+        url: '/api/v1/org-decisions/crm.firstVisitReturnDays',
+        headers: auth(owner),
+      })
+      expect(res.statusCode, res.body).toBe(200)
+      return
+    }
     expect((await put('crm.firstVisitReturnDays', days, owner)).status).toBe(200)
   }
 
