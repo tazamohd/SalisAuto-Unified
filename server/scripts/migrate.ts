@@ -126,7 +126,7 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       /* MM-08: the marketing-consent record is PDPL evidence, so it is
        * append-only on the same footing as the audit log — a consent that could
        * be rewritten evidences nothing. Statement-level triggers in
-       * `drizzle/0088_customer_notification_preferences.sql` refuse UPDATE,
+       * `drizzle/0091_customer_notification_preferences.sql` refuse UPDATE,
        * DELETE and TRUNCATE; this makes the intent visible in the grant table
        * too. A change of mind is a NEW record, never an edit of the old one. */
       await db.execute(sql.raw(`revoke update, delete on marketing_consent_records from "${role}"`))

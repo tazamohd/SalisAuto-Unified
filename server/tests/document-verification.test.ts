@@ -277,12 +277,26 @@ describe('vehicle and driver documents (GV-02)', () => {
     const token = await harness.token('advisor')
     const vehicleId = await aVehicle(harness)
 
+    /* A well-formed id that names nothing: the lookup runs, finds no vehicle
+     * in this tenant, and answers 404 — the same answer another tenant's
+     * vehicle gets, so the status never reveals which of the two it was. */
     const missing = await api.post('/vehicle-driver-documents', token, {
+      subject: 'vehicle',
+      subjectId: '01JZZZZZZZZZZZZZZZZZZZZZZZ',
+      documentType: 'registration',
+    })
+    expect(missing.statusCode, missing.body).toBe(404)
+
+    /* An id that is not a ULID at all is a malformed request, not a missing
+     * subject, and is refused before any lookup: 400. The split is the
+     * repository's convention — `platform-admin.test.ts` pins the same pair on
+     * the same pair of inputs. */
+    const malformed = await api.post('/vehicle-driver-documents', token, {
       subject: 'vehicle',
       subjectId: 'ZZZZZZZZZZZZZZZZZZZZZZZZZZ',
       documentType: 'registration',
     })
-    expect(missing.statusCode).toBe(404)
+    expect(malformed.statusCode, malformed.body).toBe(400)
 
     const ok = await api.post('/vehicle-driver-documents', token, {
       subject: 'vehicle',
