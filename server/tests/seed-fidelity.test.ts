@@ -282,6 +282,13 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    * coverage test (every app collection has a fixture entry) honest. */
   rbacMatrix: [],
   /* ── end pack Q ── */
+  /** No design fixture and nothing seeded for either: a gate pass is issued
+   *  only by `POST /job-cards/:id/gate-pass` (routes/gate-pass.ts) for a
+   *  delivered job, and an odometer reading is captured only at check-in,
+   *  walkaround or delivery (src/odometer.ts, CC-04). A seeded one would be a
+   *  release or a reading that never happened, so both start empty. */
+  gatePasses: [],
+  odometerReadings: [],
 }
 
 /** The compliance registers (pack AF): new, unseeded, and filled only by
@@ -455,6 +462,10 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * routes that write cells are exercised in
        * tests/rbac-matrix-enforcement.test.ts. */
       if (def.key === 'rbacMatrix') continue
+      /* A collection that serves no rows (its FIXTURES entry says why) has no
+       * row to inspect; the per-collection test above already holds it to
+       * exactly zero. */
+      if (FIXTURES[def.key]!.length + (SEED_COHERENCE_EXTRAS[def.key] ?? 0) === 0) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,
