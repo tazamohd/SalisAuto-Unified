@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-10-19'
+export const REGISTRY_GENERATED_AT = '2026-10-20'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -196,6 +196,63 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": true,
     "designSource": "project/ApprovalInbox.dc.html",
     "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-DeclinedJobs",
+    "name": "DeclinedJobs",
+    "title": "DeclinedJobs",
+    "route": "/declined-jobs",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "estimates",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "TESTED",
+    "flags": [],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-CannedJobs",
+    "name": "CannedJobs",
+    "title": "CannedJobs",
+    "route": "/canned-jobs",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "estimates",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "TESTED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-HealthCheckReport",
+    "name": "HealthCheckReport",
+    "title": "HealthCheckReport",
+    "route": "/customer-portal/health-check-report",
+    "surface": "app",
+    "shell": "PortalShell",
+    "module": "jobcards",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "A-designed",
+    "status": "PRODUCTION_READY",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": "project/HealthCheckReport.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -815,6 +872,44 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-CustomerPortal.Vehicles",
+    "name": "CustomerPortal.Vehicles",
+    "title": "CustomerPortal · Vehicles",
+    "route": "/customer-portal/vehicles",
+    "surface": "portal",
+    "shell": "PortalShell",
+    "module": "portalcustomer",
+    "category": "PRODUCT",
+    "domain": "portals",
+    "owner": "16",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-CustomerRegister",
+    "name": "CustomerRegister",
+    "title": "CustomerRegister",
+    "route": "/customer-register",
+    "surface": "auth",
+    "shell": "none",
+    "module": "ungated",
+    "category": "PRODUCT",
+    "domain": "auth",
+    "owner": "06",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-Customers",
     "name": "Customers",
     "title": "Customers",
@@ -891,25 +986,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": true,
     "designSource": "project/Dashboard.dc.html",
     "designMobileSource": "project/Dashboard.Mobile.dc.html",
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-DeclinedJobs",
-    "name": "DeclinedJobs",
-    "title": "DeclinedJobs",
-    "route": "/declined-jobs",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "estimates",
-    "category": "PRODUCT",
-    "domain": "admin",
-    "owner": "—",
-    "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [],
-    "inNav": true,
-    "designSource": null,
-    "designMobileSource": null,
     "featureMapSource": null
   },
   {
@@ -2443,6 +2519,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-PublicPortal.FindGarage",
+    "name": "PublicPortal.FindGarage",
+    "title": "PublicPortal · FindGarage",
+    "route": "/find-a-garage",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": "ungated",
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-PublicPortal.CRM",
     "name": "PublicPortal.CRM",
     "title": "PublicPortal · CRM",
@@ -2542,25 +2637,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "CONTENT_ONLY"
     ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-PublicPortal.FindGarage",
-    "name": "PublicPortal.FindGarage",
-    "title": "PublicPortal · FindGarage",
-    "route": "/find-a-garage",
-    "surface": "public",
-    "shell": "PublicShell",
-    "module": "ungated",
-    "category": "PRODUCT",
-    "domain": "website",
-    "owner": "17",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -3518,7 +3594,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "PRODUCTION_READY",
+    "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
     "designSource": "project/SystemIntegrations.dc.html",

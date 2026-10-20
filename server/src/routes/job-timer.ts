@@ -25,9 +25,6 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
   JOB_PAUSE_REASON_DEFAULTS,
-  JOB_TIMER_SETTINGS_DEFAULTS,
-  elapsedWholeMinutes,
-  jobNetMinutes,
   jobPauseApprove,
   jobPauseReject,
   jobTimerPause,
@@ -36,6 +33,11 @@ import {
   jobTimerStart,
   jobTimerStop,
 } from '@salis/contract'
+/* The rules live in the `rules` namespace of the contract, not at its root:
+ * `@salis/contract` re-exports them as `export * as rules`, so a rule is
+ * imported from `@salis/contract/rules` — the way every other route imports
+ * one. */
+import { JOB_TIMER_SETTINGS_DEFAULTS, elapsedWholeMinutes, jobNetMinutes } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import {
   jobCards,
@@ -61,13 +63,23 @@ const LIVE = ['running', 'paused'] as const
 type EntryRow = typeof jobTimeEntries.$inferSelect
 type PauseRow = typeof jobPauses.$inferSelect
 
-function parseBody<T extends { safeParse: (v: unknown) => unknown }>(schema: T, body: unknown) {
+/** The shape `safeParse` answers with. Declared here rather than left to
+ *  inference, so the `success` branch narrows: with `safeParse` typed as
+ *  returning `unknown`, `parsed.success` is `unknown` and the guard below
+ *  cannot narrow it. */
+interface ParseOutcome {
+  success: boolean
+  data?: unknown
+  error?: { issues: Array<{ message: string; path: (string | number)[] }> }
+}
+
+function parseBody<T extends { safeParse: (v: unknown) => ParseOutcome }>(schema: T, body: unknown) {
   const parsed = schema.safeParse(body ?? {})
   if (!parsed.success) {
-    const issue = (parsed as { error: { issues: Array<{ message: string; path: (string | number)[] }> } }).error.issues[0]
+    const issue = parsed.error?.issues[0]
     throw badRequest(issue?.message ?? 'Invalid request body.', issue?.path.join('.') || undefined)
   }
-  return (parsed as { data: unknown }).data as Record<string, unknown>
+  return parsed.data as Record<string, unknown>
 }
 
 function iso(value: Date | null | undefined): string | null {

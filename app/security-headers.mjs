@@ -97,7 +97,32 @@ export const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
 
   /** Deny the hardware this application never asks for. A workshop system that
-   *  suddenly wants a microphone is a compromised one. */
+   *  suddenly wants a microphone is a compromised one.
+   *
+   *  ── camera and microphone, checked rather than assumed (audit N53) ──────
+   *
+   *  Both stay fully denied, and the screens that look like they need them do
+   *  not. This header gates the media-capture APIs — `getUserMedia`,
+   *  `getDisplayMedia`, `MediaRecorder`, `BarcodeDetector`. Nothing under
+   *  `app/src` calls any of them. Every capture path in a browser is an
+   *  `<input type="file">`, and the `capture="environment"` hint on it
+   *  (`components/ui/CameraCapture.tsx`) opens the phone's own camera app
+   *  through the file picker — a picker no Permissions-Policy governs. On a
+   *  device the same screens go through `@capacitor/camera` and
+   *  `@capacitor/barcode-scanner` inside the native WebView, which loads the
+   *  bundle from the app package and never sees an HTTP response header at
+   *  all.
+   *
+   *  So kiosk check-in, walkaround photos, inspection photo and video
+   *  evidence, part barcodes and VIN labels all work under `camera=()`, and
+   *  widening it would hand an injected script a camera in exchange for
+   *  nothing. `microphone=()` has no caller on either half.
+   *
+   *  The one condition that changes this is gated rather than remembered:
+   *  `scripts/check-permissions-policy.mjs` fails the build as soon as a
+   *  media-capture call appears in `app/src` while the matching feature is
+   *  denied, and names the token to add. The route list and the exact header
+   *  are in `docs/19_SECURITY/PERMISSIONS_POLICY.md`. */
   'Permissions-Policy': [
     'accelerometer=()',
     'autoplay=()',

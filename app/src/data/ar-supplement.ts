@@ -1,96 +1,11 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
-  // ── MM-13: the Live/Demo badge, revenue by service type, first-visit
-  //    conversion (2026-10). The two definition sentences are the server's
-  //    own words (server/src/routes/bi-reports.ts) — the screen renders
-  //    exactly what the server says a conversion is, so the dictionary
-  //    carries that sentence rather than a paraphrase of it. ──
-  "Live data": "بيانات مباشرة",
-  "Demo data": "بيانات تجريبية",
-  "This dashboard reads live data from the API.":
-    "تقرأ لوحة المعلومات هذه بيانات مباشرة من واجهة البرمجة.",
-  "This dashboard shows demo data; no live source is configured.":
-    "تعرض لوحة المعلومات هذه بيانات تجريبية؛ لا يوجد مصدر مباشر مُهيّأ.",
-  "Loading revenue by service type...":
-    "جارٍ تحميل الإيرادات حسب نوع الخدمة...",
-  "Revenue by service type is unavailable":
-    "الإيرادات حسب نوع الخدمة غير متاحة",
-  "The server did not return this report. Try again, or check that the API is reachable.":
-    "لم يُرجِع الخادم هذا التقرير. أعد المحاولة أو تحقّق من إمكانية الوصول إلى واجهة البرمجة.",
-  "Service Category": "فئة الخدمة",
-  "Share Of Net": "حصة الصافي",
-  "No paid invoice line was raised in this period.":
-    "لم تُرفع أي بند فاتورة مدفوعة في هذه الفترة.",
-  "The categories are the invoices": "الفئات هي الفواتير نفسها",
-  "The categories below add up to the same money the invoices themselves carry:":
-    "الفئات أدناه تجمع إلى نفس المبالغ التي تحملها الفواتير نفسها:",
-  "Categories, net": "الفئات، صافي",
-  "Invoices, subtotal": "الفواتير، المجموع الفرعي",
-  "Categories, paid": "الفئات، مُسدَّد",
-  "Invoices, paid": "الفواتير، مُسدَّد",
-  "Invoices in this period:": "الفواتير في هذه الفترة:",
-  "— invoice lines:": "— بنود الفاتورة:",
-  "The difference is each category’s own rounding:":
-    "الفرق هو تقريب كل فئة على حدة:",
-  "Revenue by service type": "الإيرادات حسب نوع الخدمة",
-  "The paid invoice lines, grouped by the package category their description belongs to":
-    "بنود الفواتير المدفوعة، مجمّعةً حسب فئة الباقة التي ينتمي إليها وصفها",
-  "Loading first-visit conversion...":
-    "جارٍ تحميل تحويل الزيارة الأولى...",
-  "First-visit conversion is unavailable":
-    "تحويل الزيارة الأولى غير متاح",
-  "First Visits": "الزيارات الأولى",
-  "Customers whose first visit falls in this period":
-    "العملاء الذين تقع زيارتهم الأولى في هذه الفترة",
-  "Returned within the window below": "عادوا ضمن النافذة أدناه",
-  "No return window is configured": "لا توجد نافذة عودة مُهيّأة",
-  "Converted over first visits": "المحوَّلون على الزيارات الأولى",
-  "Came Back At All": "عادوا في أي وقت",
-  "Returned at any time, window aside": "عادوا في أي وقت، بصرف النظر عن النافذة",
-  "What counts as a conversion": "ما الذي يُعدّ تحويلًا",
-  "Return window:": "نافذة العودة:",
-  "How many days after a first visit counts as a return is the organization’s decision, and it has not been set, so nobody is counted as converted.":
-    "عدد الأيام بعد الزيارة الأولى التي تُعدّ عودة هو قرار المنشأة، ولم يُحدَّد بعد، لذلك لا يُحتسب أحد كمحوَّل.",
-  "First visits by month": "الزيارات الأولى شهريًا",
-  "Conversion by month": "التحويل شهريًا",
-  "No first visit was recorded in this period.":
-    "لم تُسجَّل أي زيارة أولى في هذه الفترة.",
-  "First-visit conversion": "تحويل الزيارة الأولى",
-  "How many of the customers who first came in came back":
-    "كم من العملاء الذين جاؤوا أول مرة عادوا لاحقًا",
-  "First-visit conversion by month": "تحويل الزيارة الأولى شهريًا",
-  "A customer counts as converted when a further job card — one opened strictly after the first — was opened within the return window below.":
-    "يُعدّ العميل محوَّلًا عندما يُفتح أمر عمل آخر — فُتح بعد الأولى تمامًا — ضمن نافذة العودة الموضّحة أدناه.",
-  "A customer's first visit is their earliest recorded job card, read as a UTC calendar date. The cohort of a period is the customers whose first visit falls inside it.":
-    "الزيارة الأولى للعميل هي أول أمر عمل مسجَّل له، مقروءةً كتاريخ تقويمي بتوقيت UTC. مجموعة الفترة هي العملاء الذين تقع زيارتهم الأولى داخلها.",
-
   // ── Notification event titles (server/src/notify/events.ts), 2026-10 ──
   // Stored once in English on the row; NotificationCenter renders t(title).
   "Job ready for delivery": "أمر عمل جاهز للتسليم",
   "Customer approved an estimate": "وافق العميل على عرض سعر",
   "Invoice paid in full": "سُددت الفاتورة بالكامل",
   "Part at or below its reorder point": "قطعة عند حد إعادة الطلب أو دونه",
-  "A document is close to its expiry date": "مستند قريب من تاريخ انتهاء صلاحيته",
-
-  // ── MM-02: document expiry alerts (2026-10) ──
-  "Documents Close to Expiry": "مستندات قاربت على الانتهاء",
-  "No documents close to expiry": "لا توجد مستندات قاربت على الانتهاء",
-  "The list of documents could not be loaded.": "تعذّر تحميل قائمة المستندات.",
-  "Expires Today": "تنتهي اليوم",
-  "One Day Left": "بقي يوم واحد",
-  "Showing the first alerts. There are more.": "يتم عرض التنبيهات الأولى، وهناك المزيد.",
-  "Expiry dates": "تواريخ الانتهاء",
-  "Expiry dates are recorded by the server": "تواريخ الانتهاء يُسجّلها الخادم",
-  "The day a document runs out is a fact the server holds:":
-    "اليوم الذي ينتهي فيه المستند حقيقة يحتفظ بها الخادم:",
-  "No expiry dates recorded for this vehicle.": "لا توجد تواريخ انتهاء مسجّلة لهذه المركبة.",
-  "Reference number": "رقم المرجع",
-  "As printed on the document": "كما هو مطبوع على المستند",
-  "Cancel": "إلغاء",
-  "Record a document": "تسجيل مستند",
-  "Document recorded": "تم تسجيل المستند",
-  "The document was not recorded.": "لم يتم تسجيل المستند.",
-  "Document not recorded": "لم يُسجَّل المستند",
 
   // ── CC-09 workshop check-in policy (2026-10) ──
   "A check-in photo is required by this workshop before continuing.":
@@ -2986,12 +2901,14 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Bank reconciliation": "تسوية البنك",
   "BI Dashboard": "لوحة مؤشرات الأعمال",
   "Call center": "مركز الاتصال",
+  "Canned jobs": "الأعمال الجاهزة",
   "Conversation history": "سجل المحادثات",
   "Cookie policy": "سياسة ملفات الارتباط",
   "CRM Calendar": "تقويم العلاقات",
   "CRM Tasks": "مهام العلاقات",
   "Customer feedback": "ملاحظات العملاء",
   "Customer portal": "بوابة العملاء",
+  "Customer register": "تسجيل العملاء",
   "Declined jobs": "الأعمال المرفوضة",
   "Diagnostic report": "تقرير التشخيص",
   "Email marketing": "التسويق بالبريد",
@@ -3002,7 +2919,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Fleet contract": "عقد الأسطول",
   "Flow spec": "مواصفات التدفق",
   "Forgot password": "نسيت كلمة المرور",
-  "Gate pass": "تصريح الخروج",
   "HR Payroll": "رواتب الموارد البشرية",
   "Invoice create": "إنشاء فاتورة",
   "Invoice preview": "معاينة الفاتورة",
@@ -3112,6 +3028,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "completed QC for": "أكمل فحص الجودة لـ",
   "recorded payment": "سجّل دفعة",
   "started repair on": "بدأ الإصلاح في",
+  "OBD bridge": "جسر OBD",
+  "One-time codes (OTP)": "رموز التحقق لمرة واحدة (OTP)",
+  "SMS / WhatsApp messaging": "رسائل SMS / واتساب",
+  "Payment gateway": "بوابة الدفع",
+  "Card tokeniser": "محوّل بيانات البطاقة",
+  "Media storage": "تخزين الوسائط",
+  "Vision QC": "فحص الجودة بالرؤية",
+  "Credentials are present; requests reach the real provider.": "بيانات الاعتماد متوفرة؛ تصل الطلبات إلى المزوّد الفعلي.",
+  "Development transport: responses are simulated and flagged mock.": "قناة تطوير: الردود محاكاة وموسومة بأنها وهمية.",
+  "No credentials in this deployment; actions that need it are refused.": "لا توجد بيانات اعتماد في هذا النشر؛ تُرفض الإجراءات التي تحتاجها.",
+  "Integration status is reported by the live API, which this build is not connected to.": "حالة التكاملات يُبلِّغ عنها الخادم المباشر، وهذه النسخة غير متصلة به.",
 
   // ── MM-06: fleet contract extras — price list, SLA, contract history (2026-10) ──
   // The contract's price list, its downtime promises and the history of both.
@@ -3190,42 +3117,357 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
   "Contract History": "سجل العقد",
 
+  // ── V5-04 data retention (Data Retention screen, 2026-10) ──
+  // The counsel notice, the exemption reasons and the class labels are NOT
+  // here: the API returns both languages for those, so the wording of a legal
+  // caveat has one source. These are the screen's own chrome.
+  "Data Retention": "الاحتفاظ بالبيانات",
+  "Data retention": "الاحتفاظ بالبيانات",
+  "How long each kind of data this workshop holds is kept, and what the last run did.":
+    "المدة التي تُحفظ فيها كل نوع من البيانات التي تحتفظ بها الورشة، وما قامت به آخر عملية تنفيذ.",
+  "Run retention now": "تنفيذ الاحتفاظ الآن",
+  "Running...": "جارٍ التنفيذ...",
+  "Confirm retention periods with counsel": "أكّد مدد الاحتفاظ مع المستشار القانوني",
+  "Policies that will run": "السياسات التي ستُنفَّذ",
+  "Rows handled on the last run": "السجلات المعالجة في آخر تنفيذ",
+  "Has not run yet": "لم يُنفَّذ بعد",
+  "started by hand": "تنفيذ يدوي",
+  "Policies you can set": "السياسات التي يمكنك تحديدها",
+  "No data classes to configure": "لا توجد فئات بيانات لإعدادها",
+  "Every data class this workshop holds is one the law requires it to keep.":
+    "كل فئة بيانات تحتفظ بها الورشة يوجب النظام الاحتفاظ بها.",
+  "Records the law requires you to keep": "السجلات التي يوجب النظام الاحتفاظ بها",
+  "These are listed so you can see they are never erased. No retention policy can be set for them.":
+    "تُعرض هنا لتتأكد من أنها لا تُمحى أبدًا. ولا يمكن تحديد سياسة احتفاظ لها.",
+  "Always kept": "محفوظة دائمًا",
+  "Always kept — the law requires this record": "محفوظة دائمًا — النظام يوجب هذا السجل",
+  "Will run": "ستُنفَّذ",
+  "Will not run": "لن تُنفَّذ",
+  "Counted from": "تُحسب من",
+  "Tables covered": "الجداول المشمولة",
+  "Keep for (months)": "مدة الحفظ (أشهر)",
+  "What happens when due": "ما يحدث عند انتهاء المدة",
+  "Anonymise in place": "إخفاء الهوية في مكانها",
+  "Archive, then anonymise": "الأرشفة ثم إخفاء الهوية",
+  "Policy switched on": "السياسة مُفعَّلة",
+  "Counsel has confirmed this period": "أكّد المستشار القانوني هذه المدة",
+  "What counsel confirmed (required when confirming)":
+    "ما أكّده المستشار القانوني (مطلوب عند التأكيد)",
+  "Reference the advice this period comes from.": "اذكر المرجع الذي استُندت إليه هذه المدة.",
+  "Save policy": "حفظ السياسة",
+  "No policy set yet.": "لم تُحدَّد سياسة بعد.",
+  "No retention period has been set.": "لم تُحدَّد مدة احتفاظ.",
+  "The policy is switched off.": "السياسة غير مُفعَّلة.",
+  "Counsel has not confirmed this period yet.": "لم يؤكّد المستشار القانوني هذه المدة بعد.",
+  "Retention policy saved": "تم حفظ سياسة الاحتفاظ",
+  "The policy could not be saved.": "تعذّر حفظ السياسة.",
+  "Retention run finished": "انتهى تنفيذ الاحتفاظ",
+  "The retention run could not be started.": "تعذّر بدء تنفيذ الاحتفاظ.",
+  "No retention information was returned.": "لم تُرجَع أي معلومات عن الاحتفاظ.",
+  "What the last run did": "ما قام به آخر تنفيذ",
+  "could not be processed": "تعذّرت معالجتها",
+  "anonymised": "أُخفيت هويتها",
+  "No policy set": "لا سياسة محددة",
+  "No period set": "لا مدة محددة",
+  "Policy switched off": "السياسة غير مُفعَّلة",
+  "Waiting for counsel\u2019s confirmation": "في انتظار تأكيد المستشار القانوني",
+  "Nothing was old enough": "لا شيء بلغ المدة",
+  "This class could not be processed": "تعذّرت معالجة هذه الفئة",
+
+  // ── OC-03 data-subject erasure requests (Data Subject Requests screen, 2026-10) ──
+  // The per-class outcome reasons and the "no government access" message are
+  // NOT here: the API returns both languages for those, so the wording of a
+  // legal refusal has one source. These are the screen's own chrome.
+  "Data Subject Requests": "طلبات أصحاب البيانات",
+  "Data subject requests": "طلبات أصحاب البيانات",
+  "Requests from people asking the workshop to erase their personal data.":
+    "طلبات من أشخاص يطلبون من الورشة محو بياناتهم الشخصية.",
+  "Log a request": "تسجيل طلب",
+  "Log the request": "سجّل الطلب",
+  "Request logged": "تم تسجيل الطلب",
+  "Record the name and contact exactly as the person gave them. Matching them to a customer record is a separate step.":
+    "سجّل الاسم وبيانات الاتصال كما قدّمها الشخص تمامًا. أما مطابقته بسجل عميل فهي خطوة منفصلة.",
+  "Name as given": "الاسم كما ورد",
+  "Email or phone as given": "البريد أو الهاتف كما ورد",
+  "How it arrived": "كيف وصل الطلب",
+  "Customer record (optional)": "سجل العميل (اختياري)",
+  "Customer record identifier": "معرّف سجل العميل",
+  "Leave blank to match later": "اتركه فارغًا للمطابقة لاحقًا",
+  "What they asked for, in their words": "ما طلبه الشخص بكلماته",
+  "By email": "بالبريد الإلكتروني",
+  "By phone": "بالهاتف",
+  "In person": "حضوريًا",
+  "By letter": "بخطاب",
+  "Through the app": "عبر التطبيق",
+  "The queue": "قائمة الطلبات",
+  "No erasure requests": "لا توجد طلبات محو",
+  "Requests you log appear here with their status and what was done about them.":
+    "تظهر الطلبات التي تسجّلها هنا مع حالتها وما تم بشأنها.",
+  "Open this request": "افتح هذا الطلب",
+  "Handling this request": "معالجة هذا الطلب",
+  "Asked by": "مقدّم الطلب",
+  "Matched customer record": "سجل العميل المطابق",
+  "Not matched yet": "لم تتم المطابقة بعد",
+  "Erased — the name has been anonymised": "مُحي — أُخفي الاسم",
+  "Received": "تم الاستلام",
+  "Identity not verified": "الهوية غير مُتحقّقة",
+  "Identity verified": "تم التحقق من الهوية",
+  "Erasure carried out": "تم تنفيذ المحو",
+  "Step 1 — match the request to a customer record":
+    "الخطوة 1 — اربط الطلب بسجل عميل",
+  "Nothing can be previewed or erased until the request names a record. The name the person gave is not matched automatically: a married name or a company account would match the wrong person.":
+    "لا يمكن معاينة أي شيء أو محوه قبل أن يحدد الطلب سجلاً. ولا يُطابق الاسم الذي قدّمه الشخص تلقائيًا: فاسم بعد الزواج أو حساب باسم شركة قد يطابق الشخص الخطأ.",
+  "Match": "مطابقة",
+  "Request matched to a customer": "تم ربط الطلب بعميل",
+  "Step 2 — verify who is asking": "الخطوة 2 — تحقّق من هوية مقدّم الطلب",
+  "Check a document and say what you saw. Erasing on an unverified request deletes a real person’s data on somebody else’s word, and it cannot be undone.":
+    "افحص وثيقة واذكر ما رأيته. فالمحو بناءً على طلب غير مُتحقّق منه يحذف بيانات شخص حقيقي بناءً على كلام غيره، ولا يمكن الرجوع عنه.",
+  "How you established the identity": "كيف تحقّقت من الهوية",
+  "Which document you saw, and how it matched the record.":
+    "ما الوثيقة التي رأيتها، وكيف طابقت السجل.",
+  "Record my own check": "سجّل تحققي بنفسي",
+  "Check against a government source": "التحقق من مصدر حكومي",
+  "Identity recorded as verified": "تم تسجيل التحقق من الهوية",
+  "Step 3 — what the erasure will do": "الخطوة 3 — ما سيفعله المحو",
+  "Read this before erasing. It cannot be undone, and this is the last chance to notice the wrong record was matched.":
+    "اقرأ هذا قبل المحو. فلا رجوع عنه، وهذه آخر فرصة لملاحظة أن السجل المطابق خطأ.",
+  "rows will be anonymised": "سجلات ستُخفى هويتها",
+  "Carry out the erasure": "تنفيذ المحو",
+  "Erasing...": "جارٍ المحو...",
+  "The erasure has been carried out": "تم تنفيذ المحو",
+  "Verify the identity first. Nothing can be erased until then.":
+    "تحقّق من الهوية أولاً. لا يمكن محو أي شيء قبل ذلك.",
+  "Or refuse the request": "أو ارفض الطلب",
+  "Why it is refused": "سبب الرفض",
+  "Refuse": "رفض",
+  "Refused": "مرفوض",
+  "Request refused": "تم رفض الطلب",
+  "What was done, class by class": "ما تم، فئة بفئة",
+  "This is the answer the person is owed. Every kind of data is listed, including the ones nothing happened to.":
+    "هذا هو الجواب المستحق للشخص. وتُدرج كل أنواع البيانات، ومنها ما لم يحدث له شيء.",
+  "Erased": "مُحي",
+  "Nothing held": "لا توجد بيانات",
+  "Already erased": "مُحي سابقًا",
+  "Kept — the law requires it": "محفوظ — النظام يوجب ذلك",
+  "Cannot be linked to one person": "لا يمكن ربطه بشخص واحد",
+  "Could not be processed": "تعذّرت المعالجة",
+  "What this person has consented to": "ما وافق عليه هذا الشخص",
+  "From the consent log, which records every decision they have made. Someone asking to be erased has often already withdrawn consent.":
+    "من سجل الموافقات الذي يحفظ كل قرار اتخذه. وغالبًا ما يكون من يطلب المحو قد سحب موافقته بالفعل.",
+  "Consent given": "مُنحت الموافقة",
+  "Consent withdrawn": "سُحبت الموافقة",
+  "No decision on record": "لا يوجد قرار مسجَّل",
+  "notification preferences set, of which": "تفضيل إشعارات محدَّد، منها",
+  "are switched off": "غير مُفعَّلة",
+  "That could not be done.": "تعذّر تنفيذ ذلك.",
+  "The request could not be opened.": "تعذّر فتح الطلب.",
+
+  // ── MM-13: the Live/Demo badge, revenue by service type, first-visit
+  //    conversion (2026-10). The two definition sentences are the server's
+  //    own words (server/src/routes/bi-reports.ts) — the screen renders
+  //    exactly what the server says a conversion is, so the dictionary
+  //    carries that sentence rather than a paraphrase of it. ──
+  "Live data": "بيانات مباشرة",
+
+  "Demo data": "بيانات تجريبية",
+
+  "This dashboard reads live data from the API.":
+    "تقرأ لوحة المعلومات هذه بيانات مباشرة من واجهة البرمجة.",
+
+  "This dashboard shows demo data; no live source is configured.":
+    "تعرض لوحة المعلومات هذه بيانات تجريبية؛ لا يوجد مصدر مباشر مُهيّأ.",
+
+  "Loading revenue by service type...":
+    "جارٍ تحميل الإيرادات حسب نوع الخدمة...",
+
+  "Revenue by service type is unavailable":
+    "الإيرادات حسب نوع الخدمة غير متاحة",
+
+  "The server did not return this report. Try again, or check that the API is reachable.":
+    "لم يُرجِع الخادم هذا التقرير. أعد المحاولة أو تحقّق من إمكانية الوصول إلى واجهة البرمجة.",
+
+  "Service Category": "فئة الخدمة",
+
+  "Share Of Net": "حصة الصافي",
+
+  "No paid invoice line was raised in this period.":
+    "لم تُرفع أي بند فاتورة مدفوعة في هذه الفترة.",
+
+  "The categories are the invoices": "الفئات هي الفواتير نفسها",
+
+  "The categories below add up to the same money the invoices themselves carry:":
+    "الفئات أدناه تجمع إلى نفس المبالغ التي تحملها الفواتير نفسها:",
+
+  "Categories, net": "الفئات، صافي",
+
+  "Invoices, subtotal": "الفواتير، المجموع الفرعي",
+
+  "Categories, paid": "الفئات، مُسدَّد",
+
+  "Invoices, paid": "الفواتير، مُسدَّد",
+
+  "Invoices in this period:": "الفواتير في هذه الفترة:",
+
+  "— invoice lines:": "— بنود الفاتورة:",
+
+  "The difference is each category’s own rounding:":
+    "الفرق هو تقريب كل فئة على حدة:",
+
+  "Revenue by service type": "الإيرادات حسب نوع الخدمة",
+
+  "The paid invoice lines, grouped by the package category their description belongs to":
+    "بنود الفواتير المدفوعة، مجمّعةً حسب فئة الباقة التي ينتمي إليها وصفها",
+
+  "Loading first-visit conversion...":
+    "جارٍ تحميل تحويل الزيارة الأولى...",
+
+  "First-visit conversion is unavailable":
+    "تحويل الزيارة الأولى غير متاح",
+
+  "First Visits": "الزيارات الأولى",
+
+  "Customers whose first visit falls in this period":
+    "العملاء الذين تقع زيارتهم الأولى في هذه الفترة",
+
+  "Returned within the window below": "عادوا ضمن النافذة أدناه",
+
+  "No return window is configured": "لا توجد نافذة عودة مُهيّأة",
+
+  "Converted over first visits": "المحوَّلون على الزيارات الأولى",
+
+  "Came Back At All": "عادوا في أي وقت",
+
+  "Returned at any time, window aside": "عادوا في أي وقت، بصرف النظر عن النافذة",
+
+  "What counts as a conversion": "ما الذي يُعدّ تحويلًا",
+
+  "Return window:": "نافذة العودة:",
+
+  "How many days after a first visit counts as a return is the organization’s decision, and it has not been set, so nobody is counted as converted.":
+    "عدد الأيام بعد الزيارة الأولى التي تُعدّ عودة هو قرار المنشأة، ولم يُحدَّد بعد، لذلك لا يُحتسب أحد كمحوَّل.",
+
+  "First visits by month": "الزيارات الأولى شهريًا",
+
+  "Conversion by month": "التحويل شهريًا",
+
+  "No first visit was recorded in this period.":
+    "لم تُسجَّل أي زيارة أولى في هذه الفترة.",
+
+  "First-visit conversion": "تحويل الزيارة الأولى",
+
+  "How many of the customers who first came in came back":
+    "كم من العملاء الذين جاؤوا أول مرة عادوا لاحقًا",
+
+  "First-visit conversion by month": "تحويل الزيارة الأولى شهريًا",
+
+  "A customer counts as converted when a further job card — one opened strictly after the first — was opened within the return window below.":
+    "يُعدّ العميل محوَّلًا عندما يُفتح أمر عمل آخر — فُتح بعد الأولى تمامًا — ضمن نافذة العودة الموضّحة أدناه.",
+
+  "A customer's first visit is their earliest recorded job card, read as a UTC calendar date. The cohort of a period is the customers whose first visit falls inside it.":
+    "الزيارة الأولى للعميل هي أول أمر عمل مسجَّل له، مقروءةً كتاريخ تقويمي بتوقيت UTC. مجموعة الفترة هي العملاء الذين تقع زيارتهم الأولى داخلها.",
+
+  "A document is close to its expiry date": "مستند قريب من تاريخ انتهاء صلاحيته",
+
+  // ── MM-02: document expiry alerts (2026-10) ──
+  "Documents Close to Expiry": "مستندات قاربت على الانتهاء",
+
+  "No documents close to expiry": "لا توجد مستندات قاربت على الانتهاء",
+
+  "The list of documents could not be loaded.": "تعذّر تحميل قائمة المستندات.",
+
+  "Expires Today": "تنتهي اليوم",
+
+  "One Day Left": "بقي يوم واحد",
+
+  "Showing the first alerts. There are more.": "يتم عرض التنبيهات الأولى، وهناك المزيد.",
+
+  "Expiry dates": "تواريخ الانتهاء",
+
+  "Expiry dates are recorded by the server": "تواريخ الانتهاء يُسجّلها الخادم",
+
+  "The day a document runs out is a fact the server holds:":
+    "اليوم الذي ينتهي فيه المستند حقيقة يحتفظ بها الخادم:",
+
+  "No expiry dates recorded for this vehicle.": "لا توجد تواريخ انتهاء مسجّلة لهذه المركبة.",
+
+  "Reference number": "رقم المرجع",
+
+  "As printed on the document": "كما هو مطبوع على المستند",
+
+  "Cancel": "إلغاء",
+
+  "Record a document": "تسجيل مستند",
+
+  "Document recorded": "تم تسجيل المستند",
+
+  "The document was not recorded.": "لم يتم تسجيل المستند.",
+
+  "Document not recorded": "لم يُسجَّل المستند",
+
+  "Gate pass": "تصريح الخروج",
+
   // ── MM-05: the per-vehicle cost report ──
   // The screen's own words. The two definition sentences are the server's
   // (server/src/routes/vehicle-costs.ts) — the screen renders exactly what the
   // server says the buckets are, so the dictionary carries those sentences
   // rather than a paraphrase of them.
   "Vehicle Cost Report": "تقرير تكلفة المركبات",
+
   "Vehicle cost report": "تقرير تكلفة المركبات",
+
   "Total cost of ownership per vehicle and per fleet": "إجمالي تكلفة الملكية لكل مركبة ولكل أسطول",
+
   "Total cost": "إجمالي التكلفة",
+
   "Work": "العمل",
+
   "Cost per km": "التكلفة لكل كم",
+
   "Per fleet": "حسب الأسطول",
+
   "Fleet cost report": "تقرير تكلفة الأسطول",
+
   "Export sheet": "ورقة التصدير",
+
   "Some work in this range names no vehicle you can see, so it is reported apart from the vehicles rather than spread across them:":
     "بعض الأعمال في هذه الفترة لا تذكر مركبة تستطيع رؤيتها، لذا يُبلَّغ عنها على حدة بدل توزيعها على المركبات:",
+
   "No fleet": "لا يوجد أسطول",
+
   "No fleets yet": "لا توجد أساطيل بعد",
+
   "Across the selected range": "خلال الفترة المحددة",
+
   "What the workshop billed": "ما أحصّلته الورشة",
+
   "What the fuel cost": "ما كلّفه الوقود",
+
   "What the premiums cost": "ما كلّفته الأقساط",
+
   "What the tow trucks charged": "ما حمّلته شاحنات السحب",
+
   "Every vehicle in your scope, most expensive first": "كل مركبة في نطاقك، الأغلى أولًا",
+
   "Vehicles grouped by the fleet they belong to": "المركبات مجمّعة حسب الأسطول الذي تنتمي إليه",
+
   "A fleet appears here once a customer of yours is placed in one.":
     "يظهر الأسطول هنا بمجرد إدراج أحد عملائك في أسطول.",
+
   "The list stops at 200 vehicles; the totals above cover every vehicle in your scope.":
     "تتوقف القائمة عند 200 مركبة؛ أما الإجماليات أعلاه فتغطي كل مركبة في نطاقك.",
+
   "Loading the cost report…": "جارٍ تحميل تقرير التكلفة…",
+
   "The cost report is computed by the server": "يُحتسب تقرير التكلفة على الخادم",
+
   "How the total is built": "كيف يُبنى الإجمالي",
+
   "It rolls up invoices, invoice lines, fuel logs, insurance policies and tow requests across every vehicle, which needs the API this build does not have:":
     "يجمع الفواتير وبنود الفواتير وسجلات الوقود ووثائق التأمين وطلبات السحب لكل المركبات، وهذا يحتاج واجهة البرمجة التي لا تتوفر في هذه النسخة:",
+
   "The four buckets do not overlap: work is what the workshop billed, fuel what the pump billed, insurance what the insurer charged, and towing what the tow truck charged. Parts and labour are a breakdown of the work subtotal, not money added on top of it — a report that added them on top would count every part twice. A halala the split cannot place is reported as unallocated rather than absorbed into a bucket to make the columns tie.":
     "الفئات الأربع لا تتداخل: العمل هو ما أحصّلته الورشة، والوقود ما أحصّلته المضخة، والتأمين ما أحصّلته شركة التأمين، والسحب ما حمّلته شاحنة السحب. والأجزاء والأجور تفصيلٌ للمجموع الفرعي للعمل، وليست مالًا يُضاف فوقه — فالتقرير الذي يضيفها فوقه سيحتسب كل قطعة مرتين. والهللة التي لا يستطيع التفصيل تحديدها تُبلَّغ كـ«غير موزَّعة»، بدل ابتلاعها في فئة واحدة لإظهار الأعمدة متطابقة.",
+
   "Cost per kilometre needs a distance covered inside the range, which needs an odometer reading before the range started. A vehicle without one shows the figure as not measured, never as zero — a zero would say the car was free to drive. A tow request with no fee recorded adds nothing to the towing total and is counted separately, so the money nobody recorded stays visible.":
     "تحتاج تكلفة الكيلومتر إلى مسافة مقطوعة داخل الفترة، وتحتاج هذه إلى قراءة عدّاد قبل بداية الفترة. والمركبة التي لا تملك هذه القراءة تُظهر الرقم كـ«غير مقيس»، لا كصفر — فالصفر كان يعني أن السيارة مجانية في القيادة. ولا يضيف طلب السحب الذي لم يُسجَّل رسمه شيئًا إلى إجمالي السحب، بل يُحسَب على حدة، فيبقى المال الذي لم يسجّله أحد ظاهرًا.",
 
@@ -3234,13 +3476,21 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // server demands before it will record a reading below the vehicle's
   // highest earlier one.
   "Odometer History": "سجل العدّاد",
+
   "No odometer readings yet": "لا توجد قراءات للعدّاد بعد",
+
   "A reading is recorded at check-in, at a walkaround and at delivery.":
     "تُسجَّل القراءة عند الاستلام، وعند الجولة الميدانية، وعند التسليم.",
+
   "Rollback override": "تجاوز باعتماد المشرف",
+
   "Supervisor override reason": "سبب الاعتماد من المشرف",
+
   "Only if the reading is lower than the vehicle’s last one.":
     "فقط إذا كانت القراءة أقل من آخر قراءة للمركبة.",
+
   "A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.":
     "تُرفض القراءة الأقل من أعلى قراءة سابقة للمركبة دون سبب من المشرف.",
+
 }
+

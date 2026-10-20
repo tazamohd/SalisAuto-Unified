@@ -344,13 +344,34 @@ function emitSpecScreens() {
   })
 
   const withDesign = rows.filter((r) => r.designScreen).length
+  // Split on the entry-chunk boundary: `routes/index.tsx` needs only enough to
+  // declare the routes (id, name, title, route, designScreen), so that is all
+  // `spec-screens.ts` carries and all the first paint downloads. The prose —
+  // purpose, roles, group, screenshot — moves to `spec-screen-details.ts`,
+  // which `FeatureScreenRoute` imports behind its existing `React.lazy`
+  // boundary on the first feature-map navigation (check-bundle.mjs, F-047).
+  const refs = rows.map(({ id, name, title, route, designScreen }) => ({ id, name, title, route, designScreen }))
+  const details = Object.fromEntries(
+    rows.map(({ id, purpose, roles, group, screenshot }) => [id, { purpose, roles, group, screenshot }]),
+  )
   emit(
     'spec-screens.ts',
-    `import type { SpecScreen } from '../types'\n\n` +
+    `import type { SpecScreenRef } from '../types'\n\n` +
       `/** The product's full feature map — ${rows.length} screens parsed from\n` +
       ` *  project/spec/. ${withDesign} have a matching \`.dc.html\` design;\n` +
-      ` *  the rest have only a screenshot and a templated spec. */\n` +
-      `export const SPEC_SCREENS: readonly SpecScreen[] = ${lit(rows)}\n`
+      ` *  the rest have only a screenshot and a templated spec.\n` +
+      ` *  Routing fields only; the prose is in \`spec-screen-details.ts\`,\n` +
+      ` *  loaded lazily so it stays out of the entry chunk. */\n` +
+      `export const SPEC_SCREENS: readonly SpecScreenRef[] = ${lit(refs)}\n`
+  )
+  emit(
+    'spec-screen-details.ts',
+    `import type { SpecScreenDetails } from '../types'\n\n` +
+      `/** The feature map's prose — purpose, roles, nav group, screenshot —\n` +
+      ` *  keyed by spec id. Imported only behind \`FeatureScreenRoute\`'s lazy\n` +
+      ` *  boundary; a static import from the route table would put all of it\n` +
+      ` *  back into the first paint (check-bundle.mjs). */\n` +
+      `export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = ${lit(details)}\n`
   )
   console.log(`  (${rows.length} spec screens, ${withDesign} with a design)`)
 }
