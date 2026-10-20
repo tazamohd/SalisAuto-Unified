@@ -279,7 +279,7 @@ describe('vehicle and driver documents (GV-02)', () => {
 
     const missing = await api.post('/vehicle-driver-documents', token, {
       subject: 'vehicle',
-      subjectId: 'ZZZZZZZZZZZZZZZZZZZZZZZZZZ',
+      subjectId: ulid(), // well formed, and no such vehicle
       documentType: 'registration',
     })
     expect(missing.statusCode).toBe(404)
