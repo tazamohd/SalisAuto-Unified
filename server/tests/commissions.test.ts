@@ -57,8 +57,11 @@ async function employeeId(): Promise<string> {
 }
 
 async function makeInvoice(over: { totalHalalas?: number; labourHalalas?: number } = {}): Promise<{ invoiceId: string; lineId: string }> {
-  const total = over.totalHalalas ?? 100_000
-  const labour = over.labourHalalas ?? total
+  // The header is what the line adds up to (VAT 15% on the net), as an issued
+  // invoice's is: a credit note refuses an invoice whose lines and header disagree.
+  const net = over.totalHalalas ?? 100_000
+  const labour = over.labourHalalas ?? net
+  const tax = Math.round(net * 0.15)
   return scoped(async (tx) => {
     const invoiceId = ulid()
     const lineId = ulid()
@@ -70,10 +73,10 @@ async function makeInvoice(over: { totalHalalas?: number; labourHalalas?: number
       customerName: 'Commission Test Customer',
       dueDate: '2026-08-01',
       status: 'unpaid',
-      subtotalHalalas: total,
-      taxHalalas: 0,
+      subtotalHalalas: net,
+      taxHalalas: tax,
       discountHalalas: 0,
-      totalHalalas: total,
+      totalHalalas: net + tax,
       paidHalalas: 0,
       issuedAt: new Date(),
       createdBy: SEED.systemUserId,
@@ -155,7 +158,7 @@ describe('commission accrual and reversal', () => {
     const res = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/invoices/${invoiceId}/payments`,
-      ...json(owner, { amountHalalas: 100_000, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `no-rules-${invoiceId}` }),
+      ...json(owner, { amountHalalas: 115_000, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `no-rules-${invoiceId}` }),
     })
     expect(res.statusCode, res.body).toBe(201)
 
@@ -172,7 +175,7 @@ describe('commission accrual and reversal', () => {
     const res = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/invoices/${invoiceId}/payments`,
-      ...json(owner, { amountHalalas: 100_000, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `pay-${invoiceId}` }),
+      ...json(owner, { amountHalalas: 115_000, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `pay-${invoiceId}` }),
     })
     expect(res.statusCode, res.body).toBe(201)
 
@@ -197,7 +200,7 @@ describe('commission accrual and reversal', () => {
     const pay = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/invoices/${invoiceId}/payments`,
-      ...json(owner, { amountHalalas: 100_000, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `rev-pay-${invoiceId}` }),
+      ...json(owner, { amountHalalas: 115_000, method: 'Cash', paidOn: '2026-07-01' }, { 'idempotency-key': `rev-pay-${invoiceId}` }),
     })
     expect(pay.statusCode, pay.body).toBe(201)
 
