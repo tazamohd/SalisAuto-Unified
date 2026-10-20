@@ -10,7 +10,7 @@
   "certifiable": true,
   "reconciledAt": "2026-10-08",
   "reconciledAgainst": {
-    "releaseGates": "project-control/RELEASE_GATES.json generatedAt 2026-10-08T01:39:08.704Z — 14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true",
+    "releaseGates": "project-control/RELEASE_GATES.json generatedAt 2026-10-13T17:42:46.156Z — 14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true",
     "goldenPaths": "project-control/GOLDEN_PATHS.json generatedAt 2026-10-07T18:49:47.305Z — 23/23 passing, 0 failing, 0 unwritten, projects desktop+mobile"
   },
   "blockers": [
@@ -30,7 +30,7 @@
       "status": "RESOLVED",
       "severity": "P0",
       "acceptance": "RB-11 PASS after server suite completes under a real non-superuser RLS environment",
-      "resolution": "Server suite ran to completion against a real PostgreSQL (owner postgres / non-superuser app role salis_app). RELEASE_GATES.json (2026-10-08T01:39:08.704Z) reports RB-11 PASS: 7 mapped assertions across 3 files, schema scan of 86 migrations shows 230 foreign keys, 0 ON DELETE CASCADE, 0 destructive statements, 284 deleted_at references. RLS in force (rolsuper=false, rolbypassrls=false)."
+      "resolution": "Server suite ran to completion against a real PostgreSQL (owner postgres / non-superuser app role salis_app). RELEASE_GATES.json (2026-10-13T17:42:46.156Z) reports RB-11 PASS: 7 mapped assertions across 3 files; schema scan shows 225 foreign keys, 0 ON DELETE CASCADE, 0 destructive statements, 285 deleted_at references. RLS in force (rolsuper=false, rolbypassrls=false)."
     },
     {
       "id": "B-P0-03",

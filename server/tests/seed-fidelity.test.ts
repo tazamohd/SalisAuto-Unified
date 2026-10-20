@@ -231,6 +231,12 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   storedItems: [],
   loanerVehicles: [],
   loanerAgreements: [],
+  /** No design fixture — the odometer history is new (CC-04). Nothing is
+   *  seeded: every row is born from a real capture — the job card's check-in,
+   *  a digital walkaround, the delivery sign-off — so the collection serves
+   *  an empty set until a reading is taken. Exercised with real rows in
+   *  tests/odometer.test.ts. */
+  odometerReadings: [],
   /* ── BLK-013 pack R: call center ── No design fixture and no seeded row:
    * every call log is born from an agent logging a call through the Agent
    * Console, so the collection is empty until someone does. A seeded call would
