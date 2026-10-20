@@ -41,7 +41,7 @@ This EULA is provided in English and Arabic. In the event of conflict between th
 |-----------------------------|----------------------------------------------------------|
 | Vehicle Tracking            | View service status, job card progress, and repair history for registered vehicles |
 | Service Booking             | Schedule workshop appointments, request service quotes, and manage bookings |
-| Payment                     | View invoices, make payments via Stripe, and access payment history |
+| Payment                     | View invoices, make payments via Moyasar, and access payment history |
 | Feedback                    | Submit service feedback and quality ratings for completed jobs |
 | Communication               | Receive notifications about service progress, appointment reminders, and promotional offers |
 | Profile Management          | Update personal information, contact details, and communication preferences |
@@ -95,13 +95,13 @@ You shall not, and shall not permit any third party to:
 
 ## 6. In-App Purchases and Payments
 
-6.1. The App may facilitate payments for workshop services, including invoices for repairs, parts, and labor. All payments are processed through Stripe, our third-party payment processor.
+6.1. The App may facilitate payments for workshop services, including invoices for repairs, parts, and labor. All payments are processed through Moyasar, our third-party payment processor.
 
 6.2. All prices displayed in the App are in Saudi Riyals (SAR). Value Added Tax (VAT) at the rate of 15% is included or displayed separately as applicable, in accordance with ZATCA regulations.
 
 6.3. All monetary calculations within the App are performed using integer halalas (1 SAR = 100 halalas) to ensure precision and prevent rounding errors.
 
-6.4. Payment processing is subject to Stripe's terms of service and privacy policy. SALIS AUTO does not store credit card numbers or full payment card details.
+6.4. Payment processing is subject to Moyasar's terms of service and privacy policy. SALIS AUTO does not store credit card numbers or full payment card details.
 
 6.5. Invoices processed through the App comply with ZATCA Phase 2 e-invoicing requirements, including QR code generation with TLV-encoded data (seller name, VAT number, timestamp, total, and VAT amount) and UBL 2.1 XML format.
 

@@ -367,4 +367,33 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
       notes: row.notes ?? null,
     }),
   }),
+
+  /** Odometer history and rollback check (CC-04). Read-only through the generic
+   *  router: every row is written by `server/src/odometer.ts` from the three
+   *  capture points, and a rollback is refused unless its capture carried a
+   *  supervisor override. Gated on `vehicles` — the vehicle screen lists it. */
+  define({
+    key: 'odometerReadings',
+    path: 'odometer-readings',
+    table: s.odometerReadings,
+    module: 'vehicles',
+    entity: 'odometer_reading',
+    search: ['overrideReason'],
+    sortable: ['recordedAt', 'km', 'source'],
+    filterable: ['vehicleId', 'jobCardId', 'source', 'flagged'],
+    defaultSort: { column: 'recordedAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      vehicleId: row.vehicleId,
+      jobCardId: row.jobCardId ?? null,
+      source: row.source,
+      km: count(row.km),
+      recordedBy: row.recordedBy ?? null,
+      recordedAt: iso(row.recordedAt),
+      flagged: row.flagged,
+      overrideBy: row.overrideBy ?? null,
+      overrideReason: row.overrideReason ?? null,
+      overrideAt: iso(row.overrideAt),
+    }),
+  }),
 ]

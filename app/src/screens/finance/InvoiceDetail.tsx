@@ -206,6 +206,40 @@ export function InvoiceDetail() {
             />
           </div>
         ) : (
+          isMobile ? (
+            /* Five columns in 358px wrap every word of the item name, so on a
+             * phone each line reads as a small card: item and amount on top,
+             * code and qty × unit price beneath. */
+            <ul className="m-0 flex list-none flex-col p-0">
+              {lines.map((line, index) => (
+                <li
+                  key={`${line.part || line.desc}-${index}`}
+                  className="flex flex-col gap-1 border-t border-border px-[18px] py-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 text-sm text-body">
+                      {rtl && line.ar ? line.ar : line.desc}
+                    </span>
+                    <Money
+                      sar={fromHalalas(roundHalfUp(line.qty * lineUnitHalalas(line)))}
+                      className="flex-shrink-0 font-semibold text-heading"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-3 text-xs text-muted">
+                    <span className="font-mono" dir="ltr">
+                      {line.part || '—'}
+                    </span>
+                    <span className="flex items-center gap-1" dir="ltr">
+                      <span className="font-mono">
+                        {line.qty} ×
+                      </span>
+                      <Money sar={fromHalalas(lineUnitHalalas(line))} />
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <thead>
@@ -251,6 +285,7 @@ export function InvoiceDetail() {
               </tbody>
             </table>
           </div>
+          )
         )}
         {!serverId && lines.length > 0 ? (
           <p className="border-t border-border px-[18px] py-2.5 text-[11px] text-muted">

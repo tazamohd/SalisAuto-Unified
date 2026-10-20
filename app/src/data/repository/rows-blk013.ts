@@ -92,6 +92,22 @@ export interface VehicleWalkaroundRow extends EntityMeta {
   recordedBy: string | null
 }
 
+/** One odometer reading in a vehicle's history (CC-04). Written by the server
+ *  from the three capture points, never through a screen; `flagged` marks a
+ *  rollback the supervisor overrode. */
+export interface OdometerReadingRow extends EntityMeta {
+  vehicleId: string
+  jobCardId: string | null
+  source: 'checkin' | 'walkaround' | 'delivery'
+  km: number
+  recordedBy: string | null
+  recordedAt: string | null
+  flagged: boolean
+  overrideBy: string | null
+  overrideReason: string | null
+  overrideAt: string | null
+}
+
 export interface TyreSetRow extends EntityMeta {
   vehicleId: string
   vehicleLabel: string

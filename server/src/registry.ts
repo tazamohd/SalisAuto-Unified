@@ -137,6 +137,13 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       phone: row.phone ?? '',
       latMicro: row.latMicro ?? null,
       lngMicro: row.lngMicro ?? null,
+      geofenceLatMicro: row.geofenceLatMicro ?? null,
+      geofenceLngMicro: row.geofenceLngMicro ?? null,
+      geofenceRadiusM: row.geofenceRadiusM ?? null,
+      requireLocation: row.requireLocation,
+      requireBiometric: row.requireBiometric,
+      pdplNoticeAr: row.pdplNoticeAr ?? null,
+      pdplNoticeEn: row.pdplNoticeEn ?? null,
     }),
   }),
 
@@ -194,6 +201,39 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       vehicleSeries: row.vehicleSeries ?? null,
       vehicleModel: row.vehicleModel ?? null,
       vehicleYear: row.vehicleYear ?? null,
+    }),
+  }),
+
+  /* MM-01: the driver master record. Gated on `vehicles` — the same module
+   * the vehicle register is, because a driver is read next to the car they
+   * are assigned to, and a role that may see the fleet may see who drives
+   * it. */
+  define({
+    key: 'drivers',
+    path: 'drivers',
+    table: s.drivers,
+    module: 'vehicles',
+    entity: 'driver',
+    search: ['name', 'licenceNumber', 'vehicleLabel', 'vehiclePlate'],
+    sortable: ['name', 'licenceExpiresOn', 'status', 'createdAt'],
+    filterable: ['status', 'vehicleId'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      name: row.name,
+      licenceNumber: row.licenceNumber,
+      /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
+       * today to say whether the licence is still inside its term. */
+      licenceExpiresOn: isoDateOf(row.licenceExpiresOn),
+      iqamaNumber: row.iqamaNumber ?? null,
+      iqamaExpiresOn: isoDateOf(row.iqamaExpiresOn),
+      vehicleId: row.vehicleId ?? null,
+      vehicleLabel: row.vehicleLabel ?? null,
+      vehiclePlate: row.vehiclePlate ?? null,
+      phone: row.phone ?? null,
+      status: row.status,
+      notes: row.notes ?? null,
     }),
   }),
 
@@ -310,6 +350,48 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       mins: count(row.durationMins),
       scheduledDate: row.scheduledDate,
       startMinute: count(row.startMinute),
+      /* The series this booking is one date of, or null for a one-off (0088). */
+      seriesId: row.seriesId ?? null,
+    }),
+  }),
+
+  /* A booking that repeats. Read-only through the generic router: the plan
+   * is written by the series route, which materialises the bookings it
+   * promises and checks the bay for each of them — a write that reads other
+   * rows, so it is not the generic field write the collection router does. */
+  define({
+    key: 'appointmentSeries',
+    path: 'appointment-series',
+    table: s.appointmentSeries,
+    module: 'appointments',
+    entity: 'appointment_series',
+    search: ['customerName', 'vehicleLabel', 'plate', 'serviceLabel', 'technicianName'],
+    sortable: ['scheduledDate', 'endDate', 'status', 'createdAt'],
+    filterable: ['status', 'frequency', 'bay', 'technicianId'],
+    defaultSort: { column: 'scheduledDate', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      time: row.timeLabel,
+      cust: row.customerName,
+      veh: row.vehicleLabel,
+      vehicleBrand: row.vehicleBrand ?? null,
+      vehicleSeries: row.vehicleSeries ?? null,
+      vehicleModel: row.vehicleModel ?? null,
+      vehicleYear: row.vehicleYear ?? null,
+      vin: row.vin ?? null,
+      plate: row.plate,
+      svc: row.serviceLabel,
+      bay: row.bay,
+      tech: row.technicianName ?? '',
+      technicianId: row.technicianId ?? null,
+      customerId: row.customerId ?? null,
+      mins: count(row.durationMins),
+      scheduledDate: row.scheduledDate,
+      endDate: row.endDate,
+      startMinute: count(row.startMinute),
+      frequency: row.frequency,
+      status: row.status,
+      firstAppointmentId: row.firstAppointmentId ?? null,
     }),
   }),
 
@@ -528,6 +610,38 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       mimeType: row.mimeType,
       sizeBytes: row.sizeBytes,
       url: `delivery-signoffs/${row.id}/signature`,
+    }),
+  }),
+
+  /* A gate pass — the one-time permission for a vehicle to leave the yard
+   * (MM-09). Read-only through the generic router: a pass is born from
+   * `POST /job-cards/:id/gate-pass` and spent by `POST /gate-passes/scan`
+   * (`server/src/routes/gate-pass.ts`), and there is no `PATCH` in between —
+   * which is what makes the pass single-use. A generic `PATCH` that could set
+   * `status` would let anyone holding `jobcards:e` mint a second exit for a
+   * pass that was already spent, so the collection offers reads and the two
+   * bespoke routes own every write. `usedBy` is the guard who let the vehicle
+   * out: the row says not only that the car left but who released it. */
+  define({
+    key: 'gatePasses',
+    path: 'gate-passes',
+    table: s.gatePasses,
+    module: 'jobcards',
+    entity: 'gate_pass',
+    search: ['code', 'vehicleLabel', 'customerName', 'jobCardCode'],
+    sortable: ['expiresAt', 'usedAt', 'createdAt'],
+    filterable: ['jobCardId', 'status'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      jobCardId: row.jobCardId,
+      code: row.code,
+      status: row.status,
+      expiresAt: row.expiresAt ? new Date(row.expiresAt as string | Date).toISOString() : null,
+      vehicleLabel: row.vehicleLabel ?? null,
+      customerName: row.customerName ?? null,
+      jobCardCode: row.jobCardCode ?? null,
+      usedAt: row.usedAt ? new Date(row.usedAt as string | Date).toISOString() : null,
     }),
   }),
 
@@ -3188,6 +3302,20 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       correctionReason: row.correctionReason ?? null,
       originalClockInAt: row.originalClockInAt ? isoInstant(row.originalClockInAt) : null,
       originalClockOutAt: row.originalClockOutAt ? isoInstant(row.originalClockOutAt) : null,
+      latMicro: row.latMicro ?? null,
+      lngMicro: row.lngMicro ?? null,
+      accuracyM: row.accuracyM ?? null,
+      locationStatus: row.locationStatus ?? null,
+      outsideReason: row.outsideReason ?? null,
+      biometricVerified: row.biometricVerified ?? null,
+      approvalStatus: row.approvalStatus,
+      approvedAt: row.approvedAt ? isoInstant(row.approvedAt) : null,
+      clockOutLatMicro: row.clockOutLatMicro ?? null,
+      clockOutLngMicro: row.clockOutLngMicro ?? null,
+      clockOutAccuracyM: row.clockOutAccuracyM ?? null,
+      clockOutLocationStatus: row.clockOutLocationStatus ?? null,
+      clockOutOutsideReason: row.clockOutOutsideReason ?? null,
+      clockOutBiometricVerified: row.clockOutBiometricVerified ?? null,
     }),
   }),
   /* ── end pack T ── */

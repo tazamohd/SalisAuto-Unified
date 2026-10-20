@@ -17,6 +17,7 @@
 import { z } from 'zod'
 import { ulid } from '../primitives'
 import { appRow } from './common'
+import { odometerOverride } from './odometer'
 
 /** The six items `WorkshopDelivery.tsx`'s checklist already walks. A plain
  *  boolean map rather than an array of `{label, checked}` rows — there is
@@ -44,6 +45,9 @@ export const deliverySignoffCreate = z.never()
 export const deliverySignoffUpdate = z.object({
   checklist: deliverySignoffChecklist.optional(),
   odometerOut: z.number().int().nonnegative().max(9_999_999).nullable().optional(),
+  /** Carried when the delivery reading is a rollback; recorded on
+   *  `odometer_readings` by the writer and stripped from this row. */
+  odometerOverride: odometerOverride.optional(),
 })
 export type DeliverySignoffUpdate = z.infer<typeof deliverySignoffUpdate>
 

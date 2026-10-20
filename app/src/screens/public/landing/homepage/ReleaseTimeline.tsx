@@ -13,19 +13,19 @@ function releases(t: T): readonly EraRow[] {
       year: '0.1.0',
       status: t('Alpha'),
       headline: t('Foundations'),
-      body: t('Authentication, the fourteen roles and the twenty-eight permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.'),
+      body: t('Authentication, the fourteen roles and the thirty-four permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.'),
     },
     {
       year: '0.4.0',
       status: t('Alpha'),
       headline: t('Finance, and the first cleared invoice'),
-      body: t('Invoices, payments and receipts stored in halalas, VAT computed on the server at the ZATCA rate, and the e-invoicing pipeline proven against the ZATCA sandbox.'),
+      body: t('Invoices, payments and receipts stored in halalas, VAT computed on the server at the ZATCA rate, and the ZATCA Phase 2 e-invoicing pipeline implemented.'),
     },
     {
       year: '0.8.0',
       status: t('Beta'),
-      headline: t('Certification'),
-      body: t('The full ZATCA Phase 2 pipeline — UBL 2.1, TLV QR, hash chain, X.509 signature, Fatoora clearance — certified against production rather than sandbox.'),
+      headline: t('Production onboarding'),
+      body: t('The ZATCA Phase 2 pipeline — UBL 2.1, TLV QR, hash chain, X.509 signature, Fatoora clearance — is implemented; production onboarding is in progress.'),
     },
     {
       year: '1.0.0',

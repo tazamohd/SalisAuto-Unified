@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SALIS Master Platform, Explained</title>
+<style>
+:root{--bg:#0a0a0c;--alt:#0e0e11;--text:#f5f5f7;--muted:#8a8a93;--accent:#DA7756;--blue:#6ba4d9;--green:#7dbb7d;--purple:#a98ee0;--gold:#d9b86b;--panel:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.09)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:16px/1.6 -apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif}
+.glow{position:fixed;inset:-20% -10% auto -10%;height:70vh;background:radial-gradient(ellipse at 50% 20%,rgba(218,119,86,.09),transparent 60%);pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+section{padding:56px 20px}
+.alt{background:var(--alt)}
+.grid-bg{background-image:radial-gradient(circle,rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(40px,6vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1.02;margin:0;background:linear-gradient(100deg,#f5f5f7 30%,var(--accent) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+h2{font-size:30px;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.promise{font-size:18px;color:var(--muted);max-width:64ch;margin:0}
+.hero{padding-top:56px;padding-bottom:24px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.diagram{border:1px solid var(--border);border-radius:18px;background:rgba(10,10,12,.7);padding:10px}
+.diagram svg{width:100%;height:auto;display:block;overflow:visible}
+.cap{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:12px 16px;font-size:15px;min-height:50px;display:flex;align-items:center;gap:10px}
+.cap::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.lead{color:var(--muted);max-width:68ch;margin:0}
+.lead b{color:var(--text)}
+.t{fill:#f5f5f7;font-size:13px;font-weight:600}
+.t2{fill:#f5f5f7;font-size:12px;font-weight:600}
+.s{fill:#8a8a93;font-size:11px}
+.chip{fill:#f5f5f7;font-size:11px;font-weight:600}
+.num{font-size:10.5px;font-weight:700;letter-spacing:.08em}
+.zone{font-size:11px;letter-spacing:.14em;font-weight:600}
+.flow{stroke-dasharray:6 8;animation:flow 1.6s linear infinite}
+.flow.slow{animation-duration:2.6s}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.glowpulse{animation:pulse 3.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{50%{opacity:.5}}
+.node{cursor:pointer;transition:filter .2s}
+.node:hover,.node:focus-visible,.node.on{filter:brightness(1.3) drop-shadow(0 0 6px rgba(218,119,86,.45));outline:none}
+.takeaway{border:1px solid rgba(218,119,86,.45);background:linear-gradient(135deg,rgba(218,119,86,.10),rgba(107,164,217,.08));border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.takeaway ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.takeaway li{font-size:17px}
+.takeaway li b{color:var(--accent)}
+.js .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease}
+.js .reveal.visible{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.flow,.glowpulse{animation:none}.js .reveal{opacity:1;transform:none;transition:none}}
+footer{padding:28px 20px 48px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<main>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="label">SALIS · Master Product Vision v5.0</div>
+    <h1>One platform, four layers, every party connected</h1>
+    <p class="promise">Start with the picture. Each diagram below explains one part of the document: how a business joins, how parts are bought, how an insurance claim moves, how a repair is settled, and how the build is phased.</p>
+  </div>
+</section>
+
+<section class="grid-bg" style="padding-top:8px">
+  <div class="wrap">
+    <div class="legend">
+      <span><i class="sw" style="background:#7dbb7d"></i>Participants</span>
+      <span><i class="sw" style="background:#a98ee0"></i>Layer 3 · Digital networks</span>
+      <span><i class="sw" style="background:#6ba4d9"></i>Layer 2 · Twelve shared systems</span>
+      <span><i class="sw" style="background:#DA7756"></i>Layer 1 · Specialized systems</span>
+      <span><i class="sw" style="background:#d9b86b"></i>Layer 4 · Platform foundation</span>
+    </div>
+    <div class="diagram" data-cap="cap0"><svg viewBox="0 0 1000 600" role="img" aria-label="SALIS four layers: participants, digital networks, shared systems, specialized systems and platform foundation">
+      <defs>
+        <marker id="aA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#DA7756"/></marker>
+        <marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6ba4d9"/></marker>
+        <marker id="aP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a98ee0"/></marker>
+        <marker id="aG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7dbb7d"/></marker>
+        <filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+      </defs>
+
+      <rect x="10" y="160" width="980" height="80" rx="14" fill="rgba(169,142,224,0.06)" stroke="rgba(169,142,224,0.25)"/>
+      <rect x="10" y="256" width="980" height="70" rx="14" fill="rgba(107,164,217,0.06)" stroke="rgba(107,164,217,0.25)"/>
+      <rect x="10" y="378" width="980" height="90" rx="14" fill="rgba(218,119,86,0.06)" stroke="rgba(218,119,86,0.25)"/>
+      <rect x="20" y="500" width="960" height="48" rx="12" fill="#d9b86b" opacity="0.25" filter="url(#gl)" class="glowpulse"/>
+      <rect x="10" y="494" width="980" height="60" rx="14" fill="rgba(217,184,107,0.10)" stroke="rgba(217,184,107,0.4)"/>
+
+      <!-- Participant to network connectors -->
+      <path d="M230 90 C230 130 95 128 95 170" fill="none" stroke="#7dbb7d" stroke-width="1.8" class="flow" marker-end="url(#aG)"/>
+      <path d="M500 90 C500 130 257 128 257 170" fill="none" stroke="#7dbb7d" stroke-width="1.8" class="flow" marker-end="url(#aG)"/>
+      <path d="M770 90 C770 130 419 128 419 170" fill="none" stroke="#7dbb7d" stroke-width="1.8" class="flow slow" marker-end="url(#aG)"/>
+      <path d="M770 90 C770 120 743 130 743 170" fill="none" stroke="#7dbb7d" stroke-width="1.8" class="flow" marker-end="url(#aG)"/>
+      <path d="M770 90 C800 130 905 128 905 170" fill="none" stroke="#7dbb7d" stroke-width="1.8" class="flow slow" marker-end="url(#aG)"/>
+
+      <!-- Network to shared systems connectors -->
+      <path d="M95 226 C95 246 140 246 140 266" fill="none" stroke="#a98ee0" stroke-width="1.8" class="flow" marker-end="url(#aP)"/>
+      <path d="M257 226 C257 246 860 246 860 266" fill="none" stroke="#a98ee0" stroke-width="1.8" class="flow slow" marker-end="url(#aP)"/>
+      <path d="M419 226 C419 246 380 246 380 266" fill="none" stroke="#a98ee0" stroke-width="1.8" class="flow" marker-end="url(#aP)"/>
+      <path d="M581 226 C581 250 300 250 300 266" fill="none" stroke="#a98ee0" stroke-width="1.8" class="flow slow" marker-end="url(#aP)"/>
+      <path d="M743 226 C743 246 620 246 620 266" fill="none" stroke="#a98ee0" stroke-width="1.8" class="flow" marker-end="url(#aP)"/>
+      <path d="M905 226 C905 246 940 246 940 266" fill="none" stroke="#a98ee0" stroke-width="1.8" class="flow" marker-end="url(#aP)"/>
+
+      <!-- Specialized systems to shared systems connectors -->
+      <path d="M72 388 C72 360 60 352 60 316" fill="none" stroke="#6ba4d9" stroke-width="1.8" class="flow" marker-end="url(#aB)"/>
+      <path d="M80 388 C100 360 140 352 140 316" fill="none" stroke="#6ba4d9" stroke-width="1.8" class="flow slow" marker-end="url(#aB)"/>
+      <path d="M179 388 C179 340 380 340 380 316" fill="none" stroke="#6ba4d9" stroke-width="1.8" class="flow" marker-end="url(#aB)"/>
+      <path d="M286 388 C286 360 300 352 300 316" fill="none" stroke="#6ba4d9" stroke-width="1.8" class="flow slow" marker-end="url(#aB)"/>
+      <path d="M500 388 C500 340 220 340 220 316" fill="none" stroke="#6ba4d9" stroke-width="1.8" class="flow" marker-end="url(#aB)"/>
+      <path d="M821 388 C821 354 940 354 940 316" fill="none" stroke="#55555e" stroke-width="1.4" stroke-dasharray="4 5"/>
+
+      <!-- Specialized systems to foundation -->
+      <path d="M72 446 L72 500" stroke="#d9b86b" stroke-width="1.4" stroke-dasharray="4 4" class="flow slow"/>
+      <path d="M179 446 L179 500" stroke="#d9b86b" stroke-width="1.4" stroke-dasharray="4 4" class="flow slow"/>
+      <path d="M286 446 L286 500" stroke="#d9b86b" stroke-width="1.4" stroke-dasharray="4 4" class="flow slow"/>
+      <path d="M393 446 L393 500" stroke="#d9b86b" stroke-width="1.4" stroke-dasharray="4 4" class="flow slow"/>
+      <path d="M500 446 L500 500" stroke="#d9b86b" stroke-width="1.4" stroke-dasharray="4 4" class="flow slow"/>
+
+      <!-- Participants -->
+      <g class="node" tabindex="0" data-tip="Individuals own vehicles, drive them and buy services. They use one SALIS customer account.">
+        <rect x="120" y="36" width="220" height="54" rx="12" fill="#101a12" stroke="#7dbb7d" stroke-width="1.5"/>
+        <text x="230" y="58" text-anchor="middle" class="t">Individuals</text>
+        <text x="230" y="76" text-anchor="middle" class="s">owners · drivers · buyers</text>
+      </g>
+      <g class="node" tabindex="0" data-tip="Mechanics and technicians work inside a garage. Their skills, shifts and actual hours are tracked.">
+        <rect x="390" y="36" width="220" height="54" rx="12" fill="#101a12" stroke="#7dbb7d" stroke-width="1.5"/>
+        <text x="500" y="58" text-anchor="middle" class="t">Professionals</text>
+        <text x="500" y="76" text-anchor="middle" class="s">mechanics · technicians</text>
+      </g>
+      <g class="node" tabindex="0" data-tip="Garages, parts stores, fleets and insurers each get their own verified workspace.">
+        <rect x="660" y="36" width="220" height="54" rx="12" fill="#101a12" stroke="#7dbb7d" stroke-width="1.5"/>
+        <text x="770" y="58" text-anchor="middle" class="t">Businesses</text>
+        <text x="770" y="76" text-anchor="middle" class="s">garages · parts · fleets · insurers</text>
+      </g>
+
+      <!-- Layer 3 networks -->
+      <g class="node" tabindex="0" data-tip="Customers find and deal with businesses through the SALIS customer app.">
+        <rect x="22" y="170" width="146" height="56" rx="12" fill="#17121f" stroke="#a98ee0" stroke-width="1.5"/>
+        <text x="95" y="194" text-anchor="middle" class="t2">B2C Network</text>
+        <text x="95" y="211" text-anchor="middle" class="s">customer app</text>
+      </g>
+      <g class="node" tabindex="0" data-tip="Registered companies find, negotiate, contract and trade with each other.">
+        <rect x="184" y="170" width="146" height="56" rx="12" fill="#17121f" stroke="#a98ee0" stroke-width="1.5"/>
+        <text x="257" y="194" text-anchor="middle" class="t2">B2B Network</text>
+        <text x="257" y="211" text-anchor="middle" class="s">companies trade</text>
+      </g>
+      <g class="node" tabindex="0" data-tip="Garages request parts, suppliers send quotes, and orders are placed and delivered.">
+        <rect x="346" y="170" width="146" height="56" rx="12" fill="#17121f" stroke="#a98ee0" stroke-width="1.5"/>
+        <text x="419" y="194" text-anchor="middle" class="t2">Spare Parts Network</text>
+        <text x="419" y="211" text-anchor="middle" class="s">RFQ · quotes · orders</text>
+      </g>
+      <g class="node" tabindex="0" data-tip="Company agreements give employees discounts, maintenance packages and corporate credit.">
+        <rect x="508" y="170" width="146" height="56" rx="12" fill="#17121f" stroke="#a98ee0" stroke-width="1.5"/>
+        <text x="581" y="194" text-anchor="middle" class="t2">Corporate Contracts</text>
+        <text x="581" y="211" text-anchor="middle" class="s">benefits · credit</text>
+      </g>
+      <g class="node" tabindex="0" data-tip="Insurers and garages work together on claims, repair quotes and approvals.">
+        <rect x="670" y="170" width="146" height="56" rx="12" fill="#17121f" stroke="#a98ee0" stroke-width="1.5"/>
+        <text x="743" y="194" text-anchor="middle" class="t2">Insurance and Repair</text>
+        <text x="743" y="211" text-anchor="middle" class="s">claims · approvals</text>
+      </g>
+      <g class="node" tabindex="0" data-tip="Parts and vehicles move between parties with tracked pickup, delivery and proof of receipt.">
+        <rect x="832" y="170" width="146" height="56" rx="12" fill="#17121f" stroke="#a98ee0" stroke-width="1.5"/>
+        <text x="905" y="194" text-anchor="middle" class="t2">Delivery Network</text>
+        <text x="905" y="211" text-anchor="middle" class="s">pickup · tracking</text>
+      </g>
+
+      <!-- Layer 2: twelve shared systems -->
+      <g class="node" tabindex="0" data-tip="Mini ERP coordinates internal requests, approvals, assets and cost centers.">
+        <rect x="23" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="60" y="296" text-anchor="middle" class="chip">Mini ERP</text></g>
+      <g class="node" tabindex="0" data-tip="CRM holds each company's own customer relationships and history. Other companies cannot see it.">
+        <rect x="103" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="140" y="296" text-anchor="middle" class="chip">CRM</text></g>
+      <g class="node" tabindex="0" data-tip="Human Resources: employees, shifts, leave, attendance and training.">
+        <rect x="183" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="220" y="296" text-anchor="middle" class="chip">HR</text></g>
+      <g class="node" tabindex="0" data-tip="Accounting and Finance: ledger, receivables, payables, invoices and tax records.">
+        <rect x="263" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="300" y="296" text-anchor="middle" class="chip">Accounting</text></g>
+      <g class="node" tabindex="0" data-tip="Sales: quotes, sales orders, pricing, discounts and commissions.">
+        <rect x="343" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="380" y="296" text-anchor="middle" class="chip">Sales</text></g>
+      <g class="node" tabindex="0" data-tip="Marketing and Media Hub: campaigns, social channels, offers and customer messages.">
+        <rect x="423" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="460" y="296" text-anchor="middle" class="chip">Marketing</text></g>
+      <g class="node" tabindex="0" data-tip="AI Center: assistance and reports, always inside the business's own permissions.">
+        <rect x="503" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="540" y="296" text-anchor="middle" class="chip">AI Center</text></g>
+      <g class="node" tabindex="0" data-tip="Customer Service and Call Center: support tickets, complaints, calls and messages.">
+        <rect x="583" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="620" y="296" text-anchor="middle" class="chip">Call Center</text></g>
+      <g class="node" tabindex="0" data-tip="Administration: company settings, branches, users, roles and approval rules.">
+        <rect x="663" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="700" y="296" text-anchor="middle" class="chip">Admin</text></g>
+      <g class="node" tabindex="0" data-tip="Analytics and Reporting: dashboards, reports and forecasts built from the business's own data.">
+        <rect x="743" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="780" y="296" text-anchor="middle" class="chip">Analytics</text></g>
+      <g class="node" tabindex="0" data-tip="Procurement: purchase requests, RFQs, quote comparisons and purchase orders.">
+        <rect x="823" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="860" y="296" text-anchor="middle" class="chip">Procurement</text></g>
+      <g class="node" tabindex="0" data-tip="Inventory: products, stock, warehouses, reservations and returns. All sales channels use the same stock.">
+        <rect x="903" y="266" width="74" height="50" rx="8" fill="#111a24" stroke="#6ba4d9" stroke-width="1.3"/><text x="940" y="296" text-anchor="middle" class="chip">Inventory</text></g>
+
+      <!-- Layer 1: specialized systems -->
+      <g class="node" tabindex="0" data-tip="GMS: the full garage system, from booking and inspection to invoice and vehicle delivery.">
+        <rect x="23" y="388" width="98" height="58" rx="12" fill="rgba(218,119,86,0.14)" stroke="#DA7756" stroke-width="1.6"/>
+        <text x="72" y="412" text-anchor="middle" class="t2">GMS</text><text x="72" y="429" text-anchor="middle" class="s">garage ops</text></g>
+      <g class="node" tabindex="0" data-tip="Spare Parts: catalog, stock, pricing and sales for parts businesses.">
+        <rect x="130" y="388" width="98" height="58" rx="12" fill="rgba(218,119,86,0.14)" stroke="#DA7756" stroke-width="1.6"/>
+        <text x="179" y="412" text-anchor="middle" class="t2">Spare Parts</text><text x="179" y="429" text-anchor="middle" class="s">parts and stock</text></g>
+      <g class="node" tabindex="0" data-tip="Insurance: insurer operations, policies, claims, approvals and settlements.">
+        <rect x="237" y="388" width="98" height="58" rx="12" fill="rgba(218,119,86,0.14)" stroke="#DA7756" stroke-width="1.6"/>
+        <text x="286" y="412" text-anchor="middle" class="t2">Insurance</text><text x="286" y="429" text-anchor="middle" class="s">claims and policies</text></g>
+      <g class="node" tabindex="0" data-tip="Fleet to Garage: links companies, their vehicles and the garages that service them.">
+        <rect x="344" y="388" width="98" height="58" rx="12" fill="rgba(218,119,86,0.14)" stroke="#DA7756" stroke-width="1.6"/>
+        <text x="393" y="412" text-anchor="middle" class="t2">Fleet</text><text x="393" y="429" text-anchor="middle" class="s">to garage</text></g>
+      <g class="node" tabindex="0" data-tip="Mechanics and Technicians: profiles, skills, shifts and labor cost tracking.">
+        <rect x="451" y="388" width="98" height="58" rx="12" fill="rgba(218,119,86,0.14)" stroke="#DA7756" stroke-width="1.6"/>
+        <text x="500" y="412" text-anchor="middle" class="t2">Mechanics</text><text x="500" y="429" text-anchor="middle" class="s">technicians</text></g>
+      <g class="node" tabindex="0" data-tip="Planned: complete fleet management. It reuses the same foundation.">
+        <rect x="558" y="388" width="98" height="58" rx="12" fill="#111" stroke="#55555e" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <text x="607" y="412" text-anchor="middle" class="t2">Fleet Mgmt</text><text x="607" y="429" text-anchor="middle" class="s">future</text></g>
+      <g class="node" tabindex="0" data-tip="Planned: vehicle rental, with agreements, availability and returns.">
+        <rect x="665" y="388" width="98" height="58" rx="12" fill="#111" stroke="#55555e" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <text x="714" y="412" text-anchor="middle" class="t2">Rental</text><text x="714" y="429" text-anchor="middle" class="s">future</text></g>
+      <g class="node" tabindex="0" data-tip="Planned: carrier, dispatch and delivery operations.">
+        <rect x="772" y="388" width="98" height="58" rx="12" fill="#111" stroke="#55555e" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <text x="821" y="412" text-anchor="middle" class="t2">Logistics</text><text x="821" y="429" text-anchor="middle" class="s">future</text></g>
+      <g class="node" tabindex="0" data-tip="Planned: body repair, glass, accessories, safety and tuning systems.">
+        <rect x="879" y="388" width="98" height="58" rx="12" fill="#111" stroke="#55555e" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <text x="928" y="412" text-anchor="middle" class="t2">Body and Glass</text><text x="928" y="429" text-anchor="middle" class="s">future</text></g>
+
+      <!-- Layer 4: foundation -->
+      <g class="node" tabindex="0" data-tip="Platform foundation: identity, verification, tenancy, roles, branding, documents, contracts, workflow, notifications, payments, integrations, security, audit and analytics. Every box above relies on it.">
+        <rect x="22" y="500" width="956" height="48" rx="12" fill="#2a2414" stroke="#d9b86b" stroke-width="1.5"/>
+        <text x="500" y="520" text-anchor="middle" class="zone" fill="#d9b86b">PLATFORM FOUNDATION</text>
+        <text x="500" y="538" text-anchor="middle" class="s">Identity · Verification · Tenancy · Permissions · Branding · Documents · Contracts · Workflow · Notifications · Payments · Integrations · Security · Audit · Analytics</text>
+      </g>
+    </svg></div>
+    <div class="cap" id="cap0" aria-live="polite">Hover any box. Arrows show who connects to whom. Dashed boxes and lines are planned, not built.</div>
+  </div>
+</section>
+
+<section class="alt reveal">
+  <div class="wrap">
+    <div class="label">Starting a business</div>
+    <h2>How a business joins SALIS</h2>
+    <p class="lead">Registration begins with the business type. Checks follow. A business can open a workspace early, but actions that need approval stay locked until every check passes.</p>
+    <div class="diagram" data-cap="cap1"><svg viewBox="0 0 1000 300" role="img" aria-label="Business onboarding steps with a restricted workspace branch">
+      <defs>
+        <marker id="bA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#DA7756"/></marker>
+      </defs>
+      <path d="M148 152 L190 152" stroke="#DA7756" stroke-width="1.8" marker-end="url(#bA)"/>
+      <path d="M318 152 L360 152" stroke="#DA7756" stroke-width="1.8" marker-end="url(#bA)"/>
+      <path d="M488 152 L530 152" stroke="#DA7756" stroke-width="1.8" marker-end="url(#bA)"/>
+      <path d="M658 152 L700 152" stroke="#DA7756" stroke-width="1.8" marker-end="url(#bA)"/>
+      <path d="M828 152 L870 152" stroke="#DA7756" stroke-width="1.8" marker-end="url(#bA)"/>
+
+      <path d="M424 184 L424 226" stroke="#d9b86b" stroke-width="1.6" stroke-dasharray="5 4" class="flow"/>
+      <path d="M488 254 C560 254 594 236 594 184" fill="none" stroke="#d9b86b" stroke-width="1.6" stroke-dasharray="5 4" class="flow slow"/>
+      <text x="556" y="276" text-anchor="middle" class="s">all checks pass</text>
+      <text x="432" y="212" class="s">checks pending</text>
+
+      <g class="node" tabindex="0" data-tip="Step 1: the business chooses its real type, such as garage, parts, fleet or insurer. The type decides what data is asked for.">
+        <rect x="20" y="120" width="128" height="64" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/>
+        <text x="84" y="138" text-anchor="middle" class="num" fill="#DA7756">STEP 1</text>
+        <text x="84" y="157" text-anchor="middle" class="t2">Register</text>
+        <text x="84" y="173" text-anchor="middle" class="s">business type</text></g>
+      <g class="node" tabindex="0" data-tip="Step 2: the registration number, tax status and authorized representative are checked against official sources where available.">
+        <rect x="190" y="120" width="128" height="64" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/>
+        <text x="254" y="138" text-anchor="middle" class="num" fill="#DA7756">STEP 2</text>
+        <text x="254" y="157" text-anchor="middle" class="t2">Verify</text>
+        <text x="254" y="173" text-anchor="middle" class="s">registration checks</text></g>
+      <g class="node" tabindex="0" data-tip="Step 3: platform approval, plus any licences the industry requires. Restricted activities stay off until this is done.">
+        <rect x="360" y="120" width="128" height="64" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/>
+        <text x="424" y="138" text-anchor="middle" class="num" fill="#DA7756">STEP 3</text>
+        <text x="424" y="157" text-anchor="middle" class="t2">Approval</text>
+        <text x="424" y="173" text-anchor="middle" class="s">industry licences</text></g>
+      <g class="node" tabindex="0" data-tip="Step 4: a tenant is created with its own data boundary, users, branding and settings.">
+        <rect x="530" y="120" width="128" height="64" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/>
+        <text x="594" y="138" text-anchor="middle" class="num" fill="#DA7756">STEP 4</text>
+        <text x="594" y="157" text-anchor="middle" class="t2">Tenant created</text>
+        <text x="594" y="173" text-anchor="middle" class="s">own data boundary</text></g>
+      <g class="node" tabindex="0" data-tip="Step 5: shared systems and business-specific modules switch on for this business type.">
+        <rect x="700" y="120" width="128" height="64" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/>
+        <text x="764" y="138" text-anchor="middle" class="num" fill="#DA7756">STEP 5</text>
+        <text x="764" y="157" text-anchor="middle" class="t2">Modules on</text>
+        <text x="764" y="173" text-anchor="middle" class="s">per business type</text></g>
+      <g class="node" tabindex="0" data-tip="Step 6: the business can run operations, issue branded documents and join the network.">
+        <rect x="870" y="120" width="128" height="64" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/>
+        <text x="934" y="138" text-anchor="middle" class="num" fill="#DA7756">STEP 6</text>
+        <text x="934" y="157" text-anchor="middle" class="t2">Operate</text>
+        <text x="934" y="173" text-anchor="middle" class="s">network opens</text></g>
+
+      <g class="node" tabindex="0" data-tip="Workspace before approval: the business can see its screens and set things up, but restricted actions are locked until checks pass.">
+        <rect x="360" y="226" width="128" height="56" rx="12" fill="#241d10" stroke="#d9b86b" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <text x="424" y="249" text-anchor="middle" class="t2">Workspace</text>
+        <text x="424" y="266" text-anchor="middle" class="s">actions locked</text></g>
+    </svg></div>
+    <div class="cap" id="cap1" aria-live="polite">Hover a step. Step 1 is the first thing a business does; step 6 is where it starts trading.</div>
+  </div>
+</section>
+
+<section class="grid-bg reveal">
+  <div class="wrap">
+    <div class="label">The core B2B loop</div>
+    <h2>One part, ten steps, every party</h2>
+    <p class="lead">This is the spare-parts loop from the document. A garage needs one part. The loop ends when accounting is updated. Every step leaves a record, so nobody has to chase anyone on WhatsApp.</p>
+    <div class="diagram" data-cap="cap2"><svg viewBox="0 0 1000 600" role="img" aria-label="Ten-step core B2B loop from part identified to books updated">
+      <defs>
+        <marker id="cA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#DA7756"/></marker>
+      </defs>
+      <path d="M500 50 A250 250 0 0 1 647 97.7" fill="none" stroke="#DA7756" stroke-width="1.8" class="flow"/>
+      <path d="M647 97.7 A250 250 0 0 1 737.8 222.7" fill="none" stroke="#DA7756" stroke-width="1.8" class="flow"/>
+      <path d="M737.8 222.7 A250 250 0 0 1 737.8 377.3" fill="none" stroke="#DA7756" stroke-width="1.8" class="flow slow"/>
+      <path d="M737.8 377.3 A250 250 0 0 1 647 502.3" fill="none" stroke="#DA7756" stroke-width="1.8" class="flow"/>
+      <path d="M647 502.3 A250 250 0 0 1 500 550" fill="none" stroke="#DA7756" stroke-width="1.8" class="flow slow"/>
+      <path d="M500 550 A250 250 0 0 1 353 502.3" fill="none" stroke="#DA7756" stroke-width="1.8" class="flow"/>
+      <path d="M353 502.3 A250 250 0 0 1 262.2 377.3" fill="none" stroke="#DA7756" stroke-width="1.8" class="flow slow"/>
+      <path d="M262.2 377.3 A250 250 0 0 1 262.2 222.7" fill="none" stroke="#DA7756" stroke-width="1.8" class="flow"/>
+      <path d="M262.2 222.7 A250 250 0 0 1 353 97.7" fill="none" stroke="#DA7756" stroke-width="1.8" class="flow slow"/>
+      <path d="M353 97.7 A250 250 0 0 1 500 50" fill="none" stroke="#DA7756" stroke-width="1.8" class="flow"/>
+
+      <text x="500" y="292" text-anchor="middle" font-size="15" font-weight="700" fill="#DA7756" letter-spacing="2">CORE B2B LOOP</text>
+      <text x="500" y="314" text-anchor="middle" class="m">every step is recorded</text>
+
+      <g class="node" tabindex="0" data-tip="1. The garage finds the part it needs, by part number or by vehicle compatibility."><rect x="434" y="27" width="132" height="46" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/><text x="500" y="54" text-anchor="middle" class="t2">1 · Part identified</text></g>
+      <g class="node" tabindex="0" data-tip="2. The garage sends a request for quotation (RFQ) to suppliers on the network."><rect x="581" y="74" width="132" height="46" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/><text x="647" y="101" text-anchor="middle" class="t2">2 · Sends RFQ</text></g>
+      <g class="node" tabindex="0" data-tip="3. Several suppliers receive the request and submit their quotations."><rect x="672" y="199" width="132" height="46" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/><text x="738" y="226" text-anchor="middle" class="t2">3 · Suppliers quote</text></g>
+      <g class="node" tabindex="0" data-tip="4. The garage compares offers on price, availability, warranty and delivery, then approves one."><rect x="672" y="354" width="132" height="46" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/><text x="738" y="381" text-anchor="middle" class="t2">4 · Compare, approve</text></g>
+      <g class="node" tabindex="0" data-tip="5. The supplier reserves the stock for this order so it cannot be sold twice."><rect x="581" y="479" width="132" height="46" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/><text x="647" y="506" text-anchor="middle" class="t2">5 · Stock reserved</text></g>
+      <g class="node" tabindex="0" data-tip="6. The supplier fulfils the order and marks it ready."><rect x="434" y="527" width="132" height="46" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/><text x="500" y="554" text-anchor="middle" class="t2">6 · Order fulfilled</text></g>
+      <g class="node" tabindex="0" data-tip="7. Delivery is tracked from pickup until the parts arrive."><rect x="287" y="479" width="132" height="46" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/><text x="353" y="506" text-anchor="middle" class="t2">7 · Delivery tracked</text></g>
+      <g class="node" tabindex="0" data-tip="8. The garage confirms it received the parts, so stock and the job are updated."><rect x="196" y="354" width="132" height="46" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/><text x="262" y="381" text-anchor="middle" class="t2">8 · Parts received</text></g>
+      <g class="node" tabindex="0" data-tip="9. The job card now shows the parts used, so the repair record is complete."><rect x="196" y="199" width="132" height="46" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/><text x="262" y="226" text-anchor="middle" class="t2">9 · Job card updated</text></g>
+      <g class="node" tabindex="0" data-tip="10. Accounting books the purchase and the cost. The loop closes with one audit trail."><rect x="287" y="74" width="132" height="46" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/><text x="353" y="101" text-anchor="middle" class="t2">10 · Books updated</text></g>
+    </svg></div>
+    <div class="cap" id="cap2" aria-live="polite">Hover a step. Each one is recorded, so every party can see its own part of the loop.</div>
+  </div>
+</section>
+
+<section class="alt reveal">
+  <div class="wrap">
+    <div class="label">Insurance claims</div>
+    <h2>An insurance claim across three lanes</h2>
+    <p class="lead">Time moves left to right. The customer, the insurer and the garage each act in their own lane, and every handoff is recorded. This groups the document's 13-step claims workflow into seven steps.</p>
+    <div class="diagram" data-cap="cap3"><svg viewBox="0 0 1000 420" role="img" aria-label="Insurance claim flow across customer, insurer and garage lanes">
+      <defs>
+        <marker id="dA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6ba4d9"/></marker>
+      </defs>
+      <rect x="10" y="40" width="980" height="100" rx="14" fill="rgba(125,187,125,0.05)" stroke="rgba(125,187,125,0.2)"/>
+      <rect x="10" y="150" width="980" height="120" rx="14" fill="rgba(107,164,217,0.05)" stroke="rgba(107,164,217,0.2)"/>
+      <rect x="10" y="280" width="980" height="100" rx="14" fill="rgba(218,119,86,0.05)" stroke="rgba(218,119,86,0.2)"/>
+      <text x="30" y="94" class="zone" fill="#7dbb7d">CUSTOMER</text>
+      <text x="30" y="214" class="zone" fill="#6ba4d9">INSURER</text>
+      <text x="30" y="334" class="zone" fill="#DA7756">GARAGE</text>
+
+      <path d="M206 90 L224 90" stroke="#6ba4d9" stroke-width="1.6" marker-end="url(#dA)"/>
+      <path d="M336 90 C352 90 338 210 354 210" fill="none" stroke="#6ba4d9" stroke-width="1.6" stroke-dasharray="5 4" class="flow" marker-end="url(#dA)"/>
+      <path d="M466 210 C482 210 468 330 484 330" fill="none" stroke="#6ba4d9" stroke-width="1.6" stroke-dasharray="5 4" class="flow slow" marker-end="url(#dA)"/>
+      <path d="M596 330 C612 330 598 210 614 210" fill="none" stroke="#6ba4d9" stroke-width="1.6" stroke-dasharray="5 4" class="flow" marker-end="url(#dA)"/>
+      <path d="M726 210 C742 210 728 330 744 330" fill="none" stroke="#6ba4d9" stroke-width="1.6" stroke-dasharray="5 4" class="flow slow" marker-end="url(#dA)"/>
+      <path d="M856 330 C872 330 858 210 874 210" fill="none" stroke="#6ba4d9" stroke-width="1.6" stroke-dasharray="5 4" class="flow" marker-end="url(#dA)"/>
+
+      <g class="node" tabindex="0" data-tip="Customer reports the accident to the insurer through the SALIS app.">
+        <rect x="94" y="64" width="112" height="52" rx="10" fill="#101a12" stroke="#7dbb7d" stroke-width="1.4"/>
+        <text x="150" y="86" text-anchor="middle" class="t2">Reports</text><text x="150" y="104" text-anchor="middle" class="t2">accident</text></g>
+      <g class="node" tabindex="0" data-tip="Customer uploads photos, the police or accident report, and any other evidence.">
+        <rect x="224" y="64" width="112" height="52" rx="10" fill="#101a12" stroke="#7dbb7d" stroke-width="1.4"/>
+        <text x="280" y="86" text-anchor="middle" class="t2">Submits</text><text x="280" y="104" text-anchor="middle" class="t2">evidence</text></g>
+      <g class="node" tabindex="0" data-tip="Insurer checks that the policy covers the claim and links the accident reports and assessments.">
+        <rect x="354" y="184" width="112" height="52" rx="10" fill="#0d1620" stroke="#6ba4d9" stroke-width="1.4"/>
+        <text x="410" y="206" text-anchor="middle" class="t2">Checks</text><text x="410" y="224" text-anchor="middle" class="t2">coverage</text></g>
+      <g class="node" tabindex="0" data-tip="Garage submits a repair quotation for the damage that was assessed.">
+        <rect x="484" y="304" width="112" height="52" rx="10" fill="#17110d" stroke="#DA7756" stroke-width="1.4"/>
+        <text x="540" y="326" text-anchor="middle" class="t2">Submits repair</text><text x="540" y="344" text-anchor="middle" class="t2">quote</text></g>
+      <g class="node" tabindex="0" data-tip="Insurer approves, rejects, partially approves or asks for a revised quote. Each answer is recorded.">
+        <rect x="614" y="184" width="112" height="52" rx="10" fill="#0d1620" stroke="#6ba4d9" stroke-width="1.4"/>
+        <text x="670" y="206" text-anchor="middle" class="t2">Approve, reject</text><text x="670" y="224" text-anchor="middle" class="t2">or revise</text></g>
+      <g class="node" tabindex="0" data-tip="Garage performs the authorized repairs and the progress is tracked against the approved work.">
+        <rect x="744" y="304" width="112" height="52" rx="10" fill="#17110d" stroke="#DA7756" stroke-width="1.4"/>
+        <text x="800" y="326" text-anchor="middle" class="t2">Repairs and</text><text x="800" y="344" text-anchor="middle" class="t2">tracks progress</text></g>
+      <g class="node" tabindex="0" data-tip="Insurer reviews completion evidence, processes the settlement and closes the claim.">
+        <rect x="874" y="184" width="112" height="52" rx="10" fill="#0d1620" stroke="#6ba4d9" stroke-width="1.4"/>
+        <text x="930" y="206" text-anchor="middle" class="t2">Settles and</text><text x="930" y="224" text-anchor="middle" class="t2">closes claim</text></g>
+    </svg></div>
+    <div class="cap" id="cap3" aria-live="polite">Hover a step to see who acts and what gets recorded.</div>
+  </div>
+</section>
+
+<section class="grid-bg reveal">
+  <div class="wrap">
+    <div class="label">The acceptance scenario</div>
+    <h2>One repair, eight parties, one hub</h2>
+    <p class="lead">This is the document's end-to-end scenario. An employee's car is repaired. Benefits, insurance, parts and payment are all settled through SALIS, and each party sees only its own part.</p>
+    <div class="diagram" data-cap="cap4"><svg viewBox="0 0 1000 520" role="img" aria-label="Eight parties connected to the SALIS hub in a corporate employee repair">
+      <defs>
+        <filter id="hubGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+      </defs>
+      <path d="M500 70 Q540 165 500 260" fill="none" stroke="#DA7756" stroke-width="1.6" class="flow"/>
+      <path d="M768.7 125.6 Q662.6 220.1 500 260" fill="none" stroke="#DA7756" stroke-width="1.6" class="flow slow"/>
+      <path d="M880 260 Q690 300 500 260" fill="none" stroke="#DA7756" stroke-width="1.6" class="flow"/>
+      <path d="M768.7 394.4 Q606 355.5 500 260" fill="none" stroke="#DA7756" stroke-width="1.6" class="flow slow"/>
+      <path d="M500 450 Q460 355 500 260" fill="none" stroke="#DA7756" stroke-width="1.6" class="flow"/>
+      <path d="M231.3 394.4 Q337.3 298.9 500 260" fill="none" stroke="#DA7756" stroke-width="1.6" class="flow slow"/>
+      <path d="M120 260 Q310 220 500 260" fill="none" stroke="#DA7756" stroke-width="1.6" class="flow"/>
+      <path d="M231.3 125.6 Q393.9 164.5 500 260" fill="none" stroke="#DA7756" stroke-width="1.6" class="flow slow"/>
+
+      <circle cx="500" cy="260" r="80" fill="#DA7756" opacity="0.25" filter="url(#hubGlow)" class="glowpulse"/>
+      <g class="node" tabindex="0" data-tip="The hub. SALIS links every party to one transaction, applies the contract benefits and keeps one audit trail." >
+        <circle cx="500" cy="260" r="66" fill="#241710" stroke="#DA7756" stroke-width="2"/>
+        <text x="500" y="256" text-anchor="middle" font-size="18" font-weight="700" fill="#f5f5f7">SALIS</text>
+        <text x="500" y="276" text-anchor="middle" class="s">one transaction</text></g>
+
+      <g class="node" tabindex="0" data-tip="The company signs a maintenance and employee-benefits agreement with the garage.">
+        <rect x="420" y="43" width="160" height="54" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.4"/>
+        <text x="500" y="63" text-anchor="middle" class="t2">Company</text><text x="500" y="81" text-anchor="middle" class="s">signs benefits agreement</text></g>
+      <g class="node" tabindex="0" data-tip="The employee books service, and SALIS applies the company benefit at checkout. The share is recorded under the contract.">
+        <rect x="688.7" y="98.6" width="160" height="54" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.4"/>
+        <text x="768.7" y="118" text-anchor="middle" class="t2">Employee</text><text x="768.7" y="136" text-anchor="middle" class="s">books, pays own share</text></g>
+      <g class="node" tabindex="0" data-tip="The garage receives the car, writes the job card and quote, and issues the final invoice.">
+        <rect x="800" y="233" width="160" height="54" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.4"/>
+        <text x="880" y="253" text-anchor="middle" class="t2">Garage</text><text x="880" y="271" text-anchor="middle" class="s">job card, quote, invoice</text></g>
+      <g class="node" tabindex="0" data-tip="The technician records inspection findings and the actual hands-on hours. Labor cost is worked out from those hours.">
+        <rect x="688.7" y="367.4" width="160" height="54" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.4"/>
+        <text x="768.7" y="387" text-anchor="middle" class="t2">Technician</text><text x="768.7" y="405" text-anchor="middle" class="s">actual hours logged</text></g>
+      <g class="node" tabindex="0" data-tip="The insurer reviews the claim and approves, rejects or partly approves the quote.">
+        <rect x="420" y="423" width="160" height="54" rx="12" fill="#0d1620" stroke="#6ba4d9" stroke-width="1.4"/>
+        <text x="500" y="443" text-anchor="middle" class="t2">Insurer</text><text x="500" y="461" text-anchor="middle" class="s">claim and quote approval</text></g>
+      <g class="node" tabindex="0" data-tip="The parts supplier quotes, reserves stock and ships the order through the network.">
+        <rect x="151.3" y="367.4" width="160" height="54" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.4"/>
+        <text x="231.3" y="387" text-anchor="middle" class="t2">Parts supplier</text><text x="231.3" y="405" text-anchor="middle" class="s">quotes, order, stock</text></g>
+      <g class="node" tabindex="0" data-tip="The delivery provider picks up the parts, tracks the trip and records proof of delivery.">
+        <rect x="40" y="233" width="160" height="54" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.4"/>
+        <text x="120" y="253" text-anchor="middle" class="t2">Delivery provider</text><text x="120" y="271" text-anchor="middle" class="s">pickup, tracking, proof</text></g>
+      <g class="node" tabindex="0" data-tip="The payment provider settles only the amounts that were approved, split between the payers.">
+        <rect x="151.3" y="98.6" width="160" height="54" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.4"/>
+        <text x="231.3" y="118" text-anchor="middle" class="t2">Payment provider</text><text x="231.3" y="136" text-anchor="middle" class="s">settles approved amounts</text></g>
+    </svg></div>
+    <div class="cap" id="cap4" aria-live="polite">Hover any party to see its role. Arrows all point into the SALIS hub, where the transaction is recorded.</div>
+  </div>
+</section>
+
+<section class="alt reveal">
+  <div class="wrap">
+    <div class="label">Delivery plan</div>
+    <h2>Build in eight phases</h2>
+    <p class="lead">The foundation comes first. Then garage operations, shared systems, the parts network, corporate contracts, insurance, the customer app and readiness testing. Actual sprint plans follow the repository gap review.</p>
+    <div class="diagram" data-cap="cap5"><svg viewBox="0 0 1000 230" role="img" aria-label="Eight build phases from foundation to platform readiness">
+      <line x1="40" y1="115" x2="960" y2="115" stroke="#2a2a30" stroke-width="3"/>
+      <line x1="40" y1="115" x2="960" y2="115" stroke="#DA7756" stroke-width="2" class="flow"/>
+
+      <g class="node" tabindex="0" data-tip="Phase 0: sign-in, business registration, verification, tenant creation, roles, data models and audit."><circle cx="62" cy="115" r="16" fill="#241710" stroke="#DA7756" stroke-width="2"/><text x="62" y="120" text-anchor="middle" class="t2">0</text></g>
+      <text x="62" y="60" text-anchor="middle" class="t2">Foundation</text><text x="62" y="78" text-anchor="middle" class="s">auth · tenants · roles</text>
+
+      <g class="node" tabindex="0" data-tip="Phase 1: customers, vehicles, bookings, inspections, job cards, estimates, technicians, shifts, labor, quality control, invoices and delivery."><circle cx="186" cy="115" r="16" fill="#241710" stroke="#DA7756" stroke-width="2"/><text x="186" y="120" text-anchor="middle" class="t2">1</text></g>
+      <text x="186" y="170" text-anchor="middle" class="t2">Garage operations</text><text x="186" y="188" text-anchor="middle" class="s">booking to invoice</text>
+
+      <g class="node" tabindex="0" data-tip="Phase 2: CRM, administration, accounting, procurement, inventory, HR, branding, documents and reporting foundations."><circle cx="310" cy="115" r="16" fill="#101a24" stroke="#6ba4d9" stroke-width="2"/><text x="310" y="120" text-anchor="middle" class="t2">2</text></g>
+      <text x="310" y="60" text-anchor="middle" class="t2">Shared systems</text><text x="310" y="78" text-anchor="middle" class="s">CRM · accounting · HR</text>
+
+      <g class="node" tabindex="0" data-tip="Phase 3: supplier registration, parts catalogs, RFQs, quotations, purchase orders, receiving, delivery tracking and B2B messages."><circle cx="434" cy="115" r="16" fill="#17121f" stroke="#a98ee0" stroke-width="2"/><text x="434" y="120" text-anchor="middle" class="t2">3</text></g>
+      <text x="434" y="170" text-anchor="middle" class="t2">Spare parts network</text><text x="434" y="188" text-anchor="middle" class="s">RFQs · orders · delivery</text>
+
+      <g class="node" tabindex="0" data-tip="Phase 4: business connections, maintenance agreements, employee benefits, vehicle links, contract pricing and corporate billing."><circle cx="558" cy="115" r="16" fill="#17121f" stroke="#a98ee0" stroke-width="2"/><text x="558" y="120" text-anchor="middle" class="t2">4</text></g>
+      <text x="558" y="60" text-anchor="middle" class="t2">Corporate contracts</text><text x="558" y="78" text-anchor="middle" class="s">benefits · billing</text>
+
+      <g class="node" tabindex="0" data-tip="Phase 5: insurer portal, policy records, claims intake, accident evidence, garage quotes, approvals and repair status."><circle cx="682" cy="115" r="16" fill="#0d1620" stroke="#6ba4d9" stroke-width="2"/><text x="682" y="120" text-anchor="middle" class="t2">5</text></g>
+      <text x="682" y="170" text-anchor="middle" class="t2">Insurance network</text><text x="682" y="188" text-anchor="middle" class="s">claims · approvals</text>
+
+      <g class="node" tabindex="0" data-tip="Phase 6: customer sign-up, vehicles, bookings, messages, quotes, approvals, payments, tracking, memberships and history."><circle cx="806" cy="115" r="16" fill="#101a12" stroke="#7dbb7d" stroke-width="2"/><text x="806" y="120" text-anchor="middle" class="t2">6</text></g>
+      <text x="806" y="60" text-anchor="middle" class="t2">Customer app</text><text x="806" y="78" text-anchor="middle" class="s">book · approve · pay</text>
+
+      <g class="node" tabindex="0" data-tip="Phase 7: end-to-end tests, security and tenant isolation tests, integration checks, performance, backup, support readiness and release approval."><circle cx="930" cy="115" r="16" fill="#241414" stroke="#d9b86b" stroke-width="2"/><text x="930" y="120" text-anchor="middle" class="t2">7</text></g>
+      <text x="930" y="170" text-anchor="middle" class="t2">Platform readiness</text><text x="930" y="188" text-anchor="middle" class="s">tests · security · release</text>
+    </svg></div>
+    <div class="cap" id="cap5" aria-live="polite">Hover a phase. Each one builds on the one before it.</div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <div class="label">Takeaway</div>
+    <div class="takeaway">
+      <h2>Five rules behind every picture</h2>
+      <ol>
+        <li><b>Four layers, one foundation.</b> Specialized systems and shared systems both run on the same platform layer.</li>
+        <li><b>One verified identity per company.</b> Customers, staff and vehicles link to it. Private records stay private.</li>
+        <li><b>Every record has one owner.</b> Other parties see a linked copy of what they are allowed to see, never the whole record.</li>
+        <li><b>Restricted actions wait for approval.</b> A workspace can open early, but licensed and paid actions stay locked until checks pass.</li>
+        <li><b>Foundation first, then the garage, then the networks.</b> That order is the delivery plan.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>SALIS Master Product Vision v5.0 · explained visually · October 2026</footer>
+
+<script>
+document.documentElement.classList.add('js');
+document.querySelectorAll('.diagram').forEach(function(d){
+  var cap=document.getElementById(d.dataset.cap);
+  d.querySelectorAll('.node').forEach(function(n){
+    var show=function(){
+      d.querySelectorAll('.node.on').forEach(function(o){o.classList.remove('on')});
+      n.classList.add('on');
+      if(cap)cap.textContent=n.dataset.tip;
+    };
+    n.addEventListener('mouseenter',show);
+    n.addEventListener('focus',show);
+    n.addEventListener('click',show);
+  });
+});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}})},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+}else{
+  document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('visible')});
+}
+</script>
+</body>
+</html>

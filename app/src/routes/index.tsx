@@ -400,6 +400,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Data-Backup',
     'Tools',
     'Dashboard-Widgets',
+    'Data-Retention',
+    'Data-Subject-Requests',
     'SMS-Integration',
     'Sales-Guide',
   ]),
@@ -429,7 +431,9 @@ export const SCREEN_ENTRIES = composeScreens({
       'Client-Portal-Dashboard', 'Client-Portal-Vehicles', 'Client-Portal-Appointments',
       'Client-Portal-Invoices', 'Client-Portal-Profile', 'Client-Portal-Service-History',
       'Client-Portal-Live-Tracking', 'Client-Portal-Reminders', 'Client-Portal-Review-Chat',
+      'Client-Portal-Notification-Preferences',
       'Technician-Portal-Dashboard', 'Technician-Portal-My-Jobs', 'Technician-Portal-Time-Clock',
+      'Technician-Portal-Job-Timer', 'Supervisor-Job-Timer-Approvals',
       'Technician-Portal-Parts', 'Technician-Portal-Documentation', 'Technician-Portal-Profile',
       'Technician-Portal-Attendance', 'Technician-Portal-Guides', 'Technician-Portal-Software',
       'Technician-Mobile', 'Technician-App-Home', 'Technician-App-Jobs',
@@ -537,6 +541,8 @@ export const SCREEN_ENTRIES = composeScreens({
     // ── BLK-013 wave 2 · pack AG ──
     'Customer-Loyalty',
     'Referral-Program',
+    // ── MM-11 · N32 · promotions and discount codes ──
+    'Discount-Codes',
   ]),
   notifications: lazyBarrel(() => import('@/screens/domains/notifications'), ['Notifications']),
   tasks: lazyBarrel(() => import('@/screens/domains/tasks'), ['Tasks', 'Task-Management']),

@@ -16,7 +16,7 @@
  *  "is the bridge live" has an answer instead of being discovered when a
  *  technician trusts a fabricated clear.
  */
-import type { IntegrationConfig } from './config'
+import type { IntegrationConfig, IntegrationStatus } from './config'
 
 /** A command's outcome, whichever command it was. */
 export interface ObdResult {
@@ -111,17 +111,6 @@ export function obdBridgeFor(config: IntegrationConfig): ObdBridge {
     default:
       return unconfiguredObdBridge
   }
-}
-
-export interface IntegrationStatus {
-  id: string
-  configured: boolean
-  /** The environment keys that would make it configured. */
-  requires: readonly string[]
-  /** What a caller gets today, in words. */
-  state: string
-  /** The dependency named, so a status reader knows what is missing. */
-  dependency: string
 }
 
 export function obdStatus(config: IntegrationConfig, bridge: ObdBridge): IntegrationStatus {

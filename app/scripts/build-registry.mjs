@@ -130,7 +130,19 @@ const pickObject = (src, name) => {
   let depth = 0
   for (let i = brace; i < src.length; i++) {
     if (src[i] === '{') depth++
-    else if (src[i] === '}' && --depth === 0) return JSON.parse(src.slice(brace, i + 1))
+    else if (src[i] === '}' && --depth === 0) {
+      /* A generated file may carry a `//` note inside the literal — a task
+       * explaining why a screen sits in a module — and `JSON.parse` refuses
+       * one. The note is documentation, not data, so full-line comments are
+       * dropped before parsing. Only whole lines: a trailing `//` could sit
+       * inside a string value, and stripping that would change the data. */
+      const literal = src
+        .slice(brace, i + 1)
+        .split('\n')
+        .filter((line) => !line.trim().startsWith('//'))
+        .join('\n')
+      return JSON.parse(literal)
+    }
   }
   throw new Error(`could not read ${name}`)
 }

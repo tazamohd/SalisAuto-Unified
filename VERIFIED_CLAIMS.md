@@ -117,3 +117,4 @@ Any screen, chart, map, invoice or counter on the public site that shows figures
 | Confirmation of encryption at rest | Owner / Engineering | Open |
 | Customer reference permissions | Owner | Open — no named references until signed |
 | ZATCA production onboarding status | Owner | Open — determines §5 wording |
+| MVP-18 public-claims sweep (FAQ, ZATCA wording, Privacy/Security internal-filename references, Arabic overrides, 28 → 34 drift in `ComparePlans`, `ReleaseTimeline`, `PlatformArchitecture`, `Security`, `/2030` landing, `site/`) | Engineering | Done 2026-10-19 |

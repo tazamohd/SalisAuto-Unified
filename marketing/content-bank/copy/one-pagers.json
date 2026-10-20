@@ -1,0 +1,203 @@
+[
+ {
+  "id": "onepager-independent-owner",
+  "persona": "Independent owner (one location, 4-10 bays, Arabic-first) - POSITIONING.md 4.1",
+  "how_evidence": ["CE-1", "CE-3", "CE-5", "CE-11"],
+  "needs_tax_adviser_signoff": false,
+  "ar": {
+   "headline": "ورشتك كلها على بطاقة عمل وحدة",
+   "sub": "تعرف وين كل سيارة، والعميل يوافق على عرض السعر من جواله قبل ما تفك أي قطعة، والفاتورة تطلع بالهللة.",
+   "pains": [
+    "تلف في الورشة عشان تعرف وين وصلت كل سيارة.",
+    "العميل يتصل كل شوي: «وين سيارتي؟»",
+    "سعر انتفق عليه بالتلفون، وعند الكاونتر صار خلاف."
+   ],
+   "how": [
+    {"title": "بطاقة وحدة، ثماني مراحل", "body": "من الاستقبال للإغلاق بالترتيب، والنظام ما يسمح تتجاوز مرحلة."},
+    {"title": "موافقة العميل من جواله", "body": "يشوف البنود والسعر ويوافق، والموافقة تنسجّل على البطاقة بوقتها."},
+    {"title": "فاتورة بالهللة", "body": "الفاتورة الضريبية تنبني من بنود البطاقة، بدون ما يعيد أحد كتابتها."},
+    {"title": "عربي أولاً", "body": "الواجهة مكتوبة بالعربي ومن اليمين لليسار، والإنجليزي بضغطة."}
+   ],
+   "status_line": "مبني ومختبَر — قبل الإطلاق. جرّبه على بيانات تجريبية قبل أي التزام.",
+   "cta": "جرّب العرض بدور «المالك» — app.salisauto.app/login"
+  },
+  "en": {
+   "headline": "Your whole workshop on one job card",
+   "sub": "See where every car is, get the customer's yes from their phone before work starts, and invoice to the halala.",
+   "pains": [
+    "Walking the floor to find out where each car has got to.",
+    "Customers calling all day to ask where their car is.",
+    "A price agreed on the phone, disputed at the counter."
+   ],
+   "how": [
+    {"title": "One card, eight stages", "body": "Check-in to closed, in order. The system refuses a skipped stage."},
+    {"title": "Approval from their phone", "body": "The customer sees lines and price and approves; it lands on the card with its time."},
+    {"title": "Invoices to the halala", "body": "The VAT invoice is built from the card's lines. Nobody retypes it."},
+    {"title": "Arabic first", "body": "Written in Arabic, right to left, with English one tap away."}
+   ],
+   "status_line": "Built and tested — pre-launch. Try it on demo data before committing to anything.",
+   "cta": "Try the demo in the owner's seat — app.salisauto.app/login"
+  }
+ },
+ {
+  "id": "onepager-multi-branch",
+  "persona": "Multi-branch operator (2-10 locations, professional manager) - POSITIONING.md 4.2",
+  "how_evidence": ["CE-1", "CE-3", "CE-10", "CE-3 (separation of duties) / CE-1 (QC stage)"],
+  "needs_tax_adviser_signoff": false,
+  "ar": {
+   "headline": "كل الفروع على نفس المراحل ونفس البطاقة",
+   "sub": "كل دور له سقف اعتماد بالريال ونطاق بيانات، فرعه أو المنشأة كلها، والموافقات كلها مسجّلة.",
+   "pains": [
+    "كل فرع يشتغل بطريقته، وما فيه صورة وحدة تجمعهم.",
+    "الاعتمادات تصير بالتلفون، وما فيه سجل مين وافق على وش.",
+    "مين صلّح هو نفسه اللي يقول الشغل تمام."
+   ],
+   "how": [
+    {"title": "نفس المراحل في كل فرع", "body": "ثماني مراحل بالترتيب على نفس النوع من البطاقة، في أي فرع."},
+    {"title": "سقف اعتماد بالريال", "body": "عرض السعر اللي فوق سقف الدور ينتظر اعتماد من صلاحيته أعلى."},
+    {"title": "١٤ دوراً ونطاق بيانات", "body": "كل دور يشوف فرعه أو المنشأة كلها، حسب اللي تحدده له."},
+    {"title": "فصل المهام", "body": "اللي نفّذ الإصلاح ما يقدر يعتمد فحص الجودة لنفسه."}
+   ],
+   "status_line": "مبني ومختبَر — قبل الإطلاق. ما عندنا عملاء نذكرهم للحين، والعرض التجريبي مفتوح.",
+   "cta": "احجز جولة تعريفية على هيكل فروعك — info@salisauto.app"
+  },
+  "en": {
+   "headline": "Every branch on the same stages, the same card",
+   "sub": "Each role has a SAR approval ceiling and a data scope: one branch or all. Every yes is recorded.",
+   "pains": [
+    "Each branch runs its own way, with no single picture.",
+    "Approvals happen by phone, with no record of who agreed to what.",
+    "The person who did the repair is the one who says it passed."
+   ],
+   "how": [
+    {"title": "Same stages, every branch", "body": "Eight stages in order on the same job card, whichever branch the car is in."},
+    {"title": "Approval ceilings in SAR", "body": "An estimate above a role's ceiling waits for someone with the authority."},
+    {"title": "14 roles, set data scope", "body": "Each role sees its branch or the whole organisation, as you decide."},
+    {"title": "Separation of duties", "body": "Whoever did the repair cannot pass its own quality check."}
+   ],
+   "status_line": "Built and tested — pre-launch. No customers to name yet; the demo is open on demo data.",
+   "cta": "Book a walkthrough on your own branch structure — info@salisauto.app"
+  }
+ },
+ {
+  "id": "onepager-service-advisor",
+  "persona": "Service advisor (counter, mobile-first) - POSITIONING.md 4.5 and 5.3 of SEO_AND_WEBSITE_COPY.md",
+  "how_evidence": ["CE-4", "CE-3", "CE-1", "CE-9"],
+  "needs_tax_adviser_signoff": false,
+  "ar": {
+   "headline": "سرعة عند الكاونتر، وموافقة العميل مسجّلة",
+   "sub": "نتائج الفحص تصير بنود عرض سعر، والعميل يوافق من جواله، والشغل يبدأ بدون نقاش ثاني.",
+   "pains": [
+    "تكتب الفحص في ورقة، وبعدين تعيد كتابته في عرض السعر.",
+    "العميل يقول «ما وافقت على هذا» وما عندك إثبات.",
+    "تلاحق الفنيين عشان تعرف وين وصلوا."
+   ],
+   "how": [
+    {"title": "فحص بالصور", "body": "ملاحظات الفحص مع صورها على البطاقة، جاهزة تبني منها عرض السعر."},
+    {"title": "شاشة موافقة العميل", "body": "العميل يفتح العرض في بوابته ويوافق من جواله، والوقت ينسجّل."},
+    {"title": "مرحلة كل سيارة قدامك", "body": "كل بطاقة توضح وين وصلت السيارة، بدون ما تلف على الرافعات."},
+    {"title": "بوابة العميل", "body": "العميل يحجز موعده ويشوف مرحلة سيارته من بوابته، فيقل الاتصال."}
+   ],
+   "status_line": "مبني ومختبَر — قبل الإطلاق. إرسال الرسائل النصية مخطط ويحتاج مزوّد رسائل.",
+   "cta": "جرّب العرض بدور «مستشار الخدمة» — app.salisauto.app/login"
+  },
+  "en": {
+   "headline": "Speed at the counter, and the yes on record",
+   "sub": "Findings become estimate lines, the customer approves from their phone, and work starts. No second argument.",
+   "pains": [
+    "Writing the inspection on paper, then retyping it as an estimate.",
+    "A customer who says they never approved that, and no proof.",
+    "Chasing technicians to find out where each job is."
+   ],
+   "how": [
+    {"title": "Inspection with photos", "body": "Findings and their photos sit on the card, ready to build the estimate from."},
+    {"title": "Customer approval screen", "body": "The customer opens it in their portal and approves from their phone. The time is recorded."},
+    {"title": "Every car's stage in view", "body": "Each job card shows the stage the car has reached, without walking the bays."},
+    {"title": "Customer portal", "body": "Customers book and follow their car's stage in their portal, so fewer calls reach you."}
+   ],
+   "status_line": "Built and tested — pre-launch. Text-message delivery is planned and needs a messaging provider.",
+   "cta": "Try the demo as a service advisor — app.salisauto.app/login"
+  }
+ },
+ {
+  "id": "onepager-accountant",
+  "persona": "Garage accountant (compliance-minded) - POSITIONING.md 4.3",
+  "how_evidence": ["CE-5", "CE-7", "CE-5 (credit and debit notes)", "INT-ACC"],
+  "needs_tax_adviser_signoff": true,
+  "signoff_note": "status_line carries the ZATCA short form. Credit/debit notes as the correction route need product confirmation (SEO_AND_WEBSITE_COPY.md 4.2 [confirm]).",
+  "ar": {
+   "headline": "فاتورة بالهللة، وقيد في الدفتر",
+   "sub": "كل مبلغ محفوظ بالهللة كعدد صحيح، وكل فاتورة ودفعة واستلام بضاعة يرحّل قيده في دفتر مزدوج القيد.",
+   "pains": [
+    "مجاميع تختلف بهللة، وما تدري من وين.",
+    "فواتير تنعدل بعد ما يطلع العميل.",
+    "أرقام الضريبة تنبني من جدول إكسل جنب النظام."
+   ],
+   "how": [
+    {"title": "مبالغ بالهللة", "body": "كل مبلغ عدد صحيح بالهللة، فالمجاميع ما تختلف بسبب التقريب."},
+    {"title": "قيود مزدوجة تلقائية", "body": "الفواتير والدفعات واستلام البضاعة ترحّل قيودها في الدفتر."},
+    {"title": "إشعار دائن ومدين", "body": "التصحيح بإشعار يحفظ الأصل، بدل ما تنعدل الفاتورة نفسها."},
+    {"title": "تصدير CSV", "body": "ما فيه ربط مع QuickBooks أو Xero أو Odoo، والتصدير بملف CSV عام."}
+   ],
+   "status_line": "مبني ومختبَر — قبل الإطلاق. الفوترة: المرحلة الأولى منفّذة · الثانية مبنية بانتظار الربط مع فاتورة.",
+   "cta": "احجز جولة تعريفية من الفاتورة للقيد — info@salisauto.app"
+  },
+  "en": {
+   "headline": "Invoices to the halala, posted to the ledger",
+   "sub": "Every amount is held as whole halalas, and invoices, payments and goods receipts post double-entry journals.",
+   "pains": [
+    "Totals that differ by a halala, and no idea why.",
+    "Invoices edited after the customer has left.",
+    "VAT figures rebuilt from a spreadsheet beside the system."
+   ],
+   "how": [
+    {"title": "Amounts in halalas", "body": "Every amount is a whole number of halalas, so totals do not drift from rounding."},
+    {"title": "Double-entry postings", "body": "Invoices, payments and goods receipts post their own journals."},
+    {"title": "Credit and debit notes", "body": "Corrections go through a note that keeps the original, not an edit."},
+    {"title": "CSV export", "body": "Not integrated with QuickBooks, Xero or Odoo. Data exports as generic CSV."}
+   ],
+   "status_line": "Built and tested — pre-launch. E-invoicing: Phase 1 implemented · Phase 2 built, pending Fatoora onboarding.",
+   "cta": "Book a walkthrough from invoice to journal — info@salisauto.app"
+  }
+ },
+ {
+  "id": "onepager-fleet-manager",
+  "persona": "Fleet manager (corporate or government fleet) - POSITIONING.md 4.4. Fleet-contract features deliberately not claimed.",
+  "how_evidence": ["CE-1", "CE-3", "CE-4", "CE-5"],
+  "needs_tax_adviser_signoff": false,
+  "ar": {
+   "headline": "وش انسوّى لكل مركبة، وبكم، ومين وافق",
+   "sub": "كل مركبة لها بطاقة عمل، وكل عرض سعر عليه موافقة مسجّلة، وكل فحص معه صور، وكل فاتورة بالهللة.",
+   "pains": [
+    "ما تعرف وش انسوّى لأي مركبة إلا من تقرير ينكتب بعدين.",
+    "أسعار انعتمدت وما تدري مين اعتمدها.",
+    "قطع انغيّرت وما فيه صورة توضح ليش."
+   ],
+   "how": [
+    {"title": "بطاقة عمل لكل مركبة", "body": "كل زيارة تمشي بالمراحل نفسها، من الاستقبال للإغلاق، على سجل واحد."},
+    {"title": "موافقة مسجّلة", "body": "كل عرض سعر عليه موافقة بوقتها، والمبالغ الكبيرة تنتظر صلاحية أعلى."},
+    {"title": "فحص بالصور", "body": "ملاحظات الفحص مع صورها، فتعرف ليش انغيّرت كل قطعة."},
+    {"title": "فاتورة بالهللة", "body": "فاتورة ضريبية مفصّلة البنود، محفوظة بالهللة."}
+   ],
+   "status_line": "مبني ومختبَر — قبل الإطلاق. السجل نفسه اللي تشتغل عليه الورشة، مو تقرير ينكتب بعدين.",
+   "cta": "احجز جولة تعريفية — info@salisauto.app"
+  },
+  "en": {
+   "headline": "Every vehicle, every price, every yes on record",
+   "sub": "A job card per vehicle, a recorded approval per estimate, photos per inspection, invoices to the halala.",
+   "pains": [
+    "Knowing what was done to a vehicle only from a report written later.",
+    "Prices approved, and no record of who approved them.",
+    "Parts replaced, with no photo showing why."
+   ],
+   "how": [
+    {"title": "A job card per vehicle", "body": "Every visit runs the same stages, check-in to closed, on one record."},
+    {"title": "Recorded approvals", "body": "Every estimate carries a timed approval; large amounts wait for higher authority."},
+    {"title": "Inspection with photos", "body": "Findings come with photos, so you can see why each part was replaced."},
+    {"title": "Invoices to the halala", "body": "Itemised VAT invoices, every amount held in halalas."}
+   ],
+   "status_line": "Built and tested — pre-launch. It is the record the workshop works on, not a report written afterwards.",
+   "cta": "Book a walkthrough — info@salisauto.app"
+  }
+ }
+]

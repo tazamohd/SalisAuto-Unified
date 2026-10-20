@@ -43,7 +43,18 @@ export interface ImportColumn {
 }
 
 export interface ImportSpec {
-  entity: ImportEntity
+  /** The entity key this spec describes.
+   *
+   *  `IMPORT_SPECS` below holds the three entities the **generic** importer
+   *  writes through the generic router's own writer. The interface is wider than
+   *  that on purpose: a bespoke importer reuses these same helpers —
+   *  `parseCsv`, `checkImportHeaders`, `validateImportRow` — for an entity the
+   *  generic router cannot write. Fuel logs (MM-04) are the first: their CSV
+   *  carries a **plate**, which only the fuel importer can resolve to a vehicle
+   *  id under the caller's RLS, so they arrive through
+   *  `POST /fuel-logs/import` rather than `POST /data-import/fuelLogs`. The
+   *  helpers are shared; the route is not. */
+  entity: ImportEntity | string
   /** The RBAC module whose `c` grant creating one such record already needs. */
   module: 'customers' | 'vehicles' | 'inventory'
   columns: readonly ImportColumn[]
@@ -76,6 +87,7 @@ export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
       { name: 'ownerName', kind: 'text' },
       { name: 'vin', kind: 'text' },
       { name: 'mileageKm', kind: 'int' },
+      { name: 'tankCapacityLitres', kind: 'text' },
       { name: 'status', kind: 'text' },
     ],
     schema: vehicleCreate.strict(),

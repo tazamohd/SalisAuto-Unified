@@ -18,7 +18,7 @@ const MODULES: readonly IconCardItem[] = [
   {
     icon: 'FileText',
     title: 'Invoicing',
-    description: 'ZATCA Phase-2 compliant invoices with QR codes and e-submission',
+    description: 'Invoices built for ZATCA Phase 2, with QR codes and Fatoora submission',
     tint: 'blue',
   },
   {
