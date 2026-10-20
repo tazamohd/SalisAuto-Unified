@@ -9,7 +9,10 @@ Task that opened this file: **GV-04** (garage onboarding: commercial registratio
 
 When a garage asks to join the platform, two separate facts decide whether it is a real business that may trade:
 
-1. **It is registered.** A commercial registration (CR) number identifies the legal entity. The platform already stores one: `organizations.cr_number` (`server/src/db/schema.ts`), and the dormant onboarding table `garage_applications.cr_number` (`server/drizzle/0000_init.sql`). Nothing checks either; both are free text today.
+1. **It is registered.** A commercial registration (CR) number identifies the legal entity. The platform already stores one: `organizations.cr_number` (`server/src/db/schema.ts`), and the dormant onboarding table `garage_applications.cr_number` (`server/drizzle/0000_init.sql`). Their validation differs, and the difference matters:
+   - The **organization** path is already format-validated. `packages/contract/src/primitives.ts` defines `crNumber` as `z.string().regex(/^\d{10}$/, 'not a CR number')`, and `app/src/screens/admin/OrganizationProfile.tsx` submits through it, so a value that is not exactly ten digits is already refused by the API contract.
+   - The **onboarding** path has no validation, because it has no read or write path at all: `garage_applications.cr_number` is a column nothing populates.
+   - **Neither is verified.** Format validation says the number is shaped like a CR; it says nothing about whether that CR exists, names this applicant, or is still trading. That gap is what this document is about, and nothing in the repository closes it.
 2. **It is licensed to run a workshop.** A CR says a company exists; it does not say that this company may operate a vehicle-repair business at this address. That is a separate licence from a separate authority.
 
 These are two questions, two authorities and probably two credentials. A single "verified" flag that conflates them would be the first thing to mislead a reader, so the port keeps them apart.
@@ -20,7 +23,7 @@ All of it is already in the onboarding record or the organization row. Nothing n
 
 | What | Where it lives today | Notes |
 |---|---|---|
-| Commercial registration number | `garage_applications.cr_number`, `organizations.cr_number` | 10 digits in the registrations we have seen. GV-04's scope was **format validation only** — length and digits — never a claim about whether the number is real. |
+| Commercial registration number | `garage_applications.cr_number`, `organizations.cr_number` | Ten digits, already enforced for the organization path by the contract's `crNumber` primitive. GV-04's brief scoped it to **format validation only** on the onboarding record — which means reusing that existing primitive rather than writing a second rule, and never a claim about whether the number is real. |
 | Legal name of the entity | `garage_applications.legal_name` | For matching the name the registry returns against the name the applicant typed. The two disagreeing is a finding, not an error. |
 | VAT number | `garage_applications.vat_number`, `organizations.vat_number` | Already validated and used by ZATCA (`server/src/zatca/`). Possibly a second way to identify the same entity; whether the registry accepts it is an open question. |
 | Municipal / workshop licence number | **does not exist yet** | GV-04 was to add it to the onboarding record. Format unknown — see the open questions. |
@@ -47,7 +50,7 @@ None of these can be answered from inside this repository. Each one blocks the a
 
 **The registration check**
 
-1. Which authority, and which channel? The commercial register is the Ministry of Commerce's, but whether a private platform may query it at all — directly, through a government integration platform, or only via a licensed third-party data provider — is unknown. **Do not assume an endpoint exists.**
+1. Which authority, and which channel? The commercial register is the Ministry of Commerce's, but whether a private platform may query it at all — directly, through a government integration platform, or only via a licensed third-party data provider — is unknown. Our own target architecture (`docs/14_SOLUTION_ARCHITECTURE/SALIS_PLATFORM_TARGET_ARCHITECTURE.md`, §6.5) already names the intended channel — "the Ministry of Commerce commercial-register inquiry service (search by establishment name or unified national number), through an approved government/API integration channel where available" — and that is a product intention written by us, **not** a confirmation from the authority: nobody has established that the service accepts us, on what terms, or under what identifier. **Do not assume an endpoint exists.**
 2. Is the applicant's consent needed, or is the register public for a given CR number? If consent is needed, the onboarding flow needs a consent step and a record of it, which is work nobody has scoped.
 3. What identifies the entity in a request: the CR number alone, the unified national number, the VAT number, or a combination?
 4. What exactly comes back for a cancelled, suspended or expired registration — a status value, an error, or nothing? Our mapping to `failed` depends on the answer.
@@ -57,7 +60,7 @@ None of these can be answered from inside this repository. Each one blocks the a
 **The licence check**
 
 7. Which authority issues the licence a vehicle-repair workshop needs, and is it national or per-municipality? If per-municipality, one adapter cannot serve every applicant, and the port needs a region.
-8. What is the licence number's format? GV-04 could validate the CR's format and could not validate the licence's, because nobody has told us what a valid one looks like. The column must stay free text until this is answered.
+8. What is the licence number's format? The CR's format is already expressed once, in the contract's `crNumber` primitive; the licence has no equivalent because nobody has told us what a valid one looks like. Its column must stay unvalidated free text until this is answered — a guessed regex would refuse real licences.
 9. Does the licence identify the same entity as the CR, or its branch? A garage with three branches may hold three licences against one CR, and our onboarding record holds one row.
 10. Does the licence reply name the permitted activity, so that "licensed" can be narrowed to "licensed for this"?
 
@@ -72,7 +75,12 @@ None of these can be answered from inside this repository. Each one blocks the a
 
 Whatever the answers, the manual path is the product, not a stopgap: a platform admin reads the paper CR and the paper licence and records what they saw, with a reason. GV-02 established that shape and it is the one to copy — `server/src/gov/adapters/manual-document-verifier.ts` refuses a decision with no note, because an unexplained "verified" is the row nobody can defend later. An official check, when it exists, is a second adapter beside it, never a replacement for it.
 
-The disabled "Verify with registry" button follows the same rule GV-02 already applies: one localized wording, defined once, so the API's refusal and the button's tooltip cannot drift. GV-02 keeps it in `GOV_ACCESS_NOT_CONFIGURED_MESSAGE` (`packages/contract/src/entities/document-verification.ts`), and its `POST /vehicle-driver-documents/:id/verify-official` route answers 503 with both languages rather than failing silently. GV-04's equivalent must be a new localized message of its own — the GV-02 wording says "workshop" and "document", which is the wrong sentence for a platform admin looking at a garage's registration.
+A disabled "Verify with registry" button should follow the rule GV-02 establishes: one localized wording, defined once, so an API refusal and a button's tooltip cannot drift. Be precise about what exists, because a later task will copy it:
+
+- **What exists is server-side only.** `GOV_ACCESS_NOT_CONFIGURED_MESSAGE` (`packages/contract/src/entities/document-verification.ts`) carries the wording in both languages; `POST /vehicle-driver-documents/:id/verify-official` (`server/src/routes/document-verification.ts`) answers 503 with it rather than failing silently; and `unavailableDocumentVerifiers()` (`server/src/gov/adapters/registry.ts`) feeds the `officialVerification` availability block on the list response. That is a contract an interface *could* honour.
+- **No interface honours it yet.** Searching `app/src` for `officialVerification`, `verify-official`, `Verify with registry` and `GOV_ACCESS_NOT_CONFIGURED_MESSAGE` returns nothing. There is no disabled button anywhere in the product today, so `unavailableDocumentVerifiers()` does not "keep a button disabled" — it only tells a client that it should.
+
+GV-04's equivalent therefore needs both halves built, and a new localized message of its own: the GV-02 wording says "workshop" and "document", which is the wrong sentence for a platform admin looking at a garage's registration.
 
 ## Why no code exists yet
 
@@ -83,3 +91,12 @@ GV-04's brief makes it depend on OC-13 (the garage onboarding record), GV-01 (th
 - **V5-03** — absent. No table, module or screen records whether a government integration is configured. The `integrations` table (`server/src/db/schema.ts`) is a tenant-scoped display list — name, category, status, detail — and the H.5 tables in `server/drizzle/0065_integrations_h5.sql` are payment, messaging, email and SSO adapters. Neither holds a credential, an approval state, or anything a `CommercialRegistryVerifier` could read.
 
 Building the port on top of that would have meant inventing the onboarding read/write path and an integration-status table first — both other tasks' work — so the stop rule was honoured instead.
+
+## Who else is waiting on this
+
+The target architecture (`docs/14_SOLUTION_ARCHITECTURE/SALIS_PLATFORM_TARGET_ARCHITECTURE.md`) does not treat this as one screen's field check, and whoever builds the port should read it first:
+
+- **§6.6 Organization Verification & Trust** makes verification a platform capability rather than a form field, owning commercial-registration verification, the unified national number, tax and legal-name verification, business-activity verification, sector licences, representative verification, verification status, re-verification, verification history, suspension state and trust indicators. A `CommercialRegistryVerifier` is one input to that capability, not the whole of it.
+- **§6.7 Periodic re-verification** requires a verified business to be re-checked against government data and reviewed or restricted when its details changed. That makes the cache question (open question 6) a product requirement, not an optimisation, and means the port needs to be callable by a scheduled job and not only by a screen.
+- **§6.8 / discovery** put verified-business status on the public profile and weigh it in search. A wrong "verified" would therefore be published to customers, which is the strongest argument for the no-fabricated-verification rule this port exists to enforce.
+- **§6.5** also states that some sectors — insurance, financing, regulated inspection, regulated transport — need verification *beyond* the commercial registration, and that the selected business type should be validated against officially registered activities. That is independent confirmation of the two-authorities finding above: a garage's registered activity being *vehicle repair / maintenance* is a separate question from its CR existing.
