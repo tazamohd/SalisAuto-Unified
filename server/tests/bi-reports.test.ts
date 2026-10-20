@@ -211,7 +211,9 @@ describe('GET /bi/reports/overview', () => {
     expect(body.ledger).toEqual({ revenueHalalas: 2000_00, expenseHalalas: 1200_00, netIncomeHalalas: 800_00 })
     /* The monthly split sums back to the period's figures. */
     const months = body.monthly as { month: string; revenueHalalas: number; expenseHalalas: number }[]
-    expect(months.map((m) => m.month)).toEqual(['2019-05', '2019-08'])
+    /* One row per month any source is active in: the ledger's May and August,
+     * and the visits (March, July) and invoices (June) the later reports seed. */
+    expect(months.map((m) => m.month)).toEqual(['2019-03', '2019-05', '2019-06', '2019-07', '2019-08'])
     expect(months.reduce((s, m) => s + m.revenueHalalas, 0)).toBe(2000_00)
     expect(months.reduce((s, m) => s + m.expenseHalalas, 0)).toBe(1200_00)
     expect(body.completionDatesTracked).toBe(false)
@@ -373,11 +375,11 @@ describe('GET /bi/reports/revenue-by-service', () => {
     expect(byCategory.maintenance.netHalalas).toBe(16_000)
     expect(byCategory.maintenance.lines).toBe(1)
     expect(byCategory.maintenance.invoices).toBe(1)
-    expect(byCategory.brakes.netHalalas).toBe(15_000)
-    // Nothing in the catalog holds this description, so it is counted and
-    // shown, never dropped or guessed into a neighbouring category.
-    expect(byCategory.uncategorised.netHalalas).toBe(5_000)
-    expect(body.uncategorised.lines).toBe(1)
+    // "Wheel alignment check" is in no package and "Brake pads front" is in two
+    // categories' packages, so both are counted and shown as Uncategorised,
+    // never dropped or guessed into a neighbouring category: 150.00 + 50.00.
+    expect(byCategory.uncategorised.netHalalas).toBe(20_000)
+    expect(body.uncategorised.lines).toBe(2)
   })
 
   it('reconciles to the invoices: the categories are the invoices’ own lines and money', async () => {
@@ -400,11 +402,9 @@ describe('GET /bi/reports/revenue-by-service', () => {
     const paidSum = body.byCategory.reduce((s: number, row: { paidHalalas: number }) => s + row.paidHalalas, 0)
     expect(netSum).toBe(rec.lineNetHalalas)
     expect(paidSum).toBe(rec.invoicePaidHalalas)
-    // A fully paid invoice splits exactly in each line's share of its net:
-    // 160/360, 150/360 and 50/360 of 414.00.
-    expect(body.byCategory.map((row: { paidHalalas: number }) => row.paidHalalas)).toEqual([
-      16_000, 18_400, 15_000, 17_250, 5_000, 5_750,
-    ])
+    // A fully paid invoice splits exactly in each category's share of its net,
+    // largest first: 200/360 and 160/360 of 414.00.
+    expect(body.byCategory.map((row: { paidHalalas: number }) => row.paidHalalas)).toEqual([23_000, 18_400])
   })
 
   it('shares sum to the whole', async () => {
@@ -432,7 +432,8 @@ describe('GET /bi/reports/revenue-by-service', () => {
       (await getService()).byCategory.map((row: { category: string }) => [row.category, row]),
     )
     expect(byCategory.tyres).toBeUndefined()
-    expect(byCategory.brakes.lines).toBe(1)
+    expect(byCategory.brakes).toBeUndefined()
+    expect(byCategory.uncategorised.lines).toBe(2)
   })
 
   it('dates by the invoice’s own created_at, like /invoices/summary', async () => {
@@ -462,7 +463,17 @@ describe('GET /crm/reports/first-visit-conversion', () => {
   }
   const setWindow = async (days: number | null) => {
     const owner = await h.token('owner')
-    expect((await put('crm.firstVisitReturnDays', days, owner)).status).toBe(200)
+    if (days !== null) {
+      expect((await put('crm.firstVisitReturnDays', days, owner)).status).toBe(200)
+      return
+    }
+    /* Unsetting is a DELETE: PUT validates the value, and null is not a number of days. */
+    const res = await h.app.inject({
+      method: 'DELETE',
+      url: '/api/v1/org-decisions/crm.firstVisitReturnDays',
+      headers: auth(owner),
+    })
+    expect(res.statusCode, res.body).toBe(200)
   }
 
   it('states what "converted" means, and where the window comes from', async () => {

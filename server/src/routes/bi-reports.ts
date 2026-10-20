@@ -587,7 +587,8 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
    * invoices' own subtotals; `reconciliation` carries both sides of that
    * identity so a reader can check it rather than take it.
    *
-   * Rounding: a line's value is `qty × unit price` in milli-halalas, and a
+   * Rounding: a line's value is `qty × 1000 × unit price` in milli-halalas (qty
+   * is numeric(12,3), the quantity itself), and a
    * category's is that group's sum divided by 1000 once, half-up — the same
    * arithmetic `computeInvoiceTotals` applies to an invoice. Each category is
    * divided once, so the categories can differ from the invoice-side total by
@@ -631,7 +632,10 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
                ${invoices.subtotalHalalas} as subtotal,
                ${invoices.paidHalalas} as paid,
                case when catalog.categories = 1 then catalog.category end as category,
-               ${invoiceLines.qty} * ${invoiceLines.unitPriceHalalas} as milli
+               /* qty is numeric(12,3), the quantity itself (2.000), so the
+                * thousandths are made explicit: milli-halalas, which each
+                * division by 1000 below turns back into halalas once. */
+               (${invoiceLines.qty} * 1000) * ${invoiceLines.unitPriceHalalas} as milli
           from ${invoiceLines}
           join ${invoices}
             on ${invoices.id} = ${invoiceLines.invoiceId}
@@ -654,7 +658,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
                count(*)::int as lines,
                count(distinct invoice_id)::int as invoices,
                round(sum(milli) / 1000) as net,
-               round(coalesce(sum(milli * paid / nullif(subtotal, 0)), 0)) as paid
+               round(coalesce(sum(milli * paid / nullif(subtotal, 0)), 0) / 1000) as paid
           from (${attributed}) as a
          group by 1
          order by 4 desc, 1`)
