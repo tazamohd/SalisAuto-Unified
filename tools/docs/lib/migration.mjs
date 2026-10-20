@@ -136,6 +136,7 @@ export const RULES = [
   { match: 'user-documentation/', action: 'KEEP', target: '23_BUSINESS_OPERATIONS', why: 'Role guides for end users.' },
   { match: 'departments/', action: 'KEEP', target: '23_BUSINESS_OPERATIONS', why: 'Departmental operating documents.' },
   { match: 'customer/', action: 'KEEP', target: '25_SALES_MARKETING_CUSTOMER_SUCCESS', why: 'Customer-facing account guides.' },
+  { match: 'salis/', action: 'KEEP', target: '04_PROJECT_MANAGEMENT', why: 'V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name.' },
   { match: 'developer/', action: 'KEEP', target: '16_SYSTEM_DESIGN', why: 'Developer onboarding; a different audience from the architecture.' },
   { match: 'testing/', action: 'MOVE', target: '27_TESTING_VALIDATION', why: 'Test plans.' },
   { match: 'brand-kit/', action: 'KEEP', target: '20_UI_UX_EXPERIENCE', why: 'Vector masters and their notes.' },
@@ -144,6 +145,9 @@ export const RULES = [
   { match: 'mermaid/user-scenarios/', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Mermaid source; indexed from scenarios.' },
   { match: 'mermaid/user-flows/', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Mermaid source; indexed from process flows.' },
   { match: 'mermaid/', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Mermaid source, sorted by diagram type.' },
+
+  // ── salis/ — readiness-check records (V5-25, P7)
+  { match: 'salis/', action: 'KEEP', target: '30_RELEASE_CERTIFICATION', why: 'Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification.' },
 
   // ── point-in-time records
   { match: 'unification/ARCHITECTURE_DECISIONS.md', action: 'UPDATE', target: '31_ARCHITECTURE_DECISIONS', why: 'Decisions from the consolidation; each still in force becomes an ADR.' },

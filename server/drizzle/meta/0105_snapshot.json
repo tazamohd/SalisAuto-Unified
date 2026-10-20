@@ -11221,7 +11221,7 @@
           "type": "integer[]",
           "primaryKey": false,
           "notNull": true,
-          "default": "'{60,30,7}'"
+          "default": "'{60,30,7}'::integer[]"
         }
       },
       "indexes": {
@@ -13850,27 +13850,6 @@
         }
       },
       "indexes": {
-        "expiry_alerts_org_idx": {
-          "name": "expiry_alerts_org_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "branch_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "expiry_alerts_once_idx": {
           "name": "expiry_alerts_once_idx",
           "columns": [
@@ -13934,6 +13913,27 @@
           ],
           "isUnique": false,
           "where": "\"expiry_alerts\".\"acknowledged_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "expiry_alerts_org_idx": {
+          "name": "expiry_alerts_org_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "branch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -36627,27 +36627,6 @@
         }
       },
       "indexes": {
-        "vehicle_documents_org_idx": {
-          "name": "vehicle_documents_org_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "branch_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "vehicle_documents_live_kind_idx": {
           "name": "vehicle_documents_live_kind_idx",
           "columns": [
@@ -36687,6 +36666,27 @@
             },
             {
               "expression": "expiry_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "vehicle_documents_org_idx": {
+          "name": "vehicle_documents_org_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "branch_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

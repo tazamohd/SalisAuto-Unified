@@ -115,6 +115,7 @@ The earlier drafts of this manifest classified folders and left the documents si
 | `docs/unification/` | `ARCHIVE` | Consolidation records dated up to 2026-09-20 — historical by nature. `ARCHITECTURE_DECISIONS.md` is the exception: each decision still in force becomes an ADR in `31_…` first. |
 | `docs/research/` | `ARCHIVE` | Tooling research, not product documentation. |
 | `docs/gov-access/` | `KEEP` | The register of government and regulated-authority dependencies (`REGISTER.md`) and one open-questions file per authority. AGENTS.md requires an agent to update it at the end of any task that touches such a dependency, so it is a living operational record rather than legacy material awaiting a move; indexed from `17_API_INTEGRATION/`. The executable form of this rule is the `gov-access/` entry in `tools/docs/lib/migration.mjs`. |
+| `docs/salis/` | `KEEP` | V5 task-programme working records: the measured discovery findings and the list of actions only a person can take. The task briefs write to these paths by name, so they stay where they are; indexed from `04_…`. The executable form of this rule is the `salis/` entry in `tools/docs/lib/migration.mjs`. |
 
 ### Non-document assets
 

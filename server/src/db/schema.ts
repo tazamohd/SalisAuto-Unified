@@ -499,95 +499,75 @@ export const drivers = pgTable(
   }),
 )
 
-/* ── MM-02: document expiry and the alerts raised from it (drizzle/0103) ── */
-
-/** A dated document this workshop was told about for one of its vehicles.
- *
- *  Separate from `vehicle_driver_documents` (GV-02) on purpose: that table
- *  answers "has anyone verified this paper, and who", while this one answers
- *  "when does it run out", which is the only thing the expiry sweep reads. No
- *  legal rule is encoded here — which authority issues which kind, and what an
- *  expired one permits, is `docs/gov-access/REGISTER.md` G-03, still open. */
+/** MM-02: a registration, an insurance or a periodic inspection, with the date
+ *  it runs out. One current document per vehicle per kind; a superseded one is
+ *  soft-deleted, not replaced. Created by migration 0103; declared here so the
+ *  schema parity check sees what the database holds. */
 export const vehicleDocuments = pgTable(
   'vehicle_documents',
   {
     ...tenant,
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
-    /** `registration` · `insurance` · `periodic_inspection` · `driving_licence`
-     *  · `iqama`, checked in SQL against the names the contract declares. */
+    /** `registration` · `insurance` · `periodic_inspection` ·
+     *  `driving_licence` · `iqama` (CHECK in 0103). */
     kind: varchar('kind', { length: 32 }).notNull(),
-    /** The number as printed on the document, when there is one. */
     reference: varchar('reference', { length: 80 }),
     issueDate: date('issue_date'),
-    /** The last day the document is inside its term. Not nullable: a document
-     *  whose expiry nobody recorded is one nobody can warn about. */
     expiryDate: date('expiry_date').notNull(),
     notes: text('notes'),
   },
   (t) => ({
-    byOrg: index('vehicle_documents_org_idx').on(t.orgId, t.branchId),
-    /** One live document per vehicle per kind. A superseded registration is
-     *  soft-deleted rather than replaced, so the history of what the car
-     *  carried survives and the partial index keeps the live one single. */
-    livePerKind: uniqueIndex('vehicle_documents_live_kind_idx')
+    liveKind: uniqueIndex('vehicle_documents_live_kind_idx')
       .on(t.orgId, t.vehicleId, t.kind)
       .where(sql`${t.deletedAt} is null`),
     byExpiry: index('vehicle_documents_expiry_idx').on(t.orgId, t.expiryDate),
+    byOrg: index('vehicle_documents_org_idx').on(t.orgId, t.branchId),
   }),
 )
 
-/** A tenant's own lead times, when it has chosen them. **No row is a real
- *  answer** — "this tenant has configured nothing" — which is why the defaults
- *  live in the contract instead of being copied into a row on first write. */
+/** MM-02: a tenant's own expiry lead times. No row means the contract
+ *  defaults; the absence of a row is a real answer. Migration 0103. */
 export const documentExpirySettings = pgTable(
   'document_expiry_settings',
   {
     ...tenant,
-    /** Days before expiry at which an alert fires, each one once. Bounded in
-     *  SQL: at most twelve, each between 0 and 365. */
-    leadTimes: integer('lead_times').array().notNull().default([60, 30, 7]),
+    leadTimes: integer('lead_times')
+      .array()
+      .notNull()
+      .default(sql`'{60,30,7}'::integer[]`),
   },
   (t) => ({
-    perOrg: uniqueIndex('document_expiry_settings_org_idx')
+    onePerOrg: uniqueIndex('document_expiry_settings_org_idx')
       .on(t.orgId)
       .where(sql`${t.deletedAt} is null`),
   }),
 )
 
-/** What the daily sweep raised: one row per subject, per document, per lead
- *  time. The unique index is the fires-once-per-threshold guarantee, and
- *  `expiry_date` is part of it on purpose — a renewed registration gets a new
- *  date, and its 60-day alert must be free to fire again. */
+/** MM-02: what the daily expiry job raised — one row per subject per document
+ *  per lead time. The unique index is the fires-once guarantee, and it is
+ *  deliberately not partial on `deleted_at`: an acknowledged, archived alert
+ *  must still block a re-raise for the same document at the same lead time.
+ *  Migration 0103. */
 export const expiryAlerts = pgTable(
   'expiry_alerts',
   {
     ...tenant,
-    /** `vehicle` or `driver`. */
+    /** `vehicle` · `driver` (CHECK in 0103). */
     subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
     subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
-    /** The plate or the name, as it read when the alert fired: the alert must
-     *  still say what it was about after the subject is renamed. */
     subjectLabel: varchar('subject_label', { length: 200 }).notNull(),
     documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
     kind: varchar('kind', { length: 32 }).notNull(),
     expiryDate: date('expiry_date').notNull(),
-    /** The lead time this row is the alert for, 0–365. */
     thresholdDays: integer('threshold_days').notNull(),
-    /** Days left when it actually fired, which a late sweep makes smaller than
-     *  `threshold_days`. Kept so a reader can tell a late sweep from an early
-     *  one rather than infer it. */
     daysLeftAtFire: integer('days_left_at_fire').notNull(),
-    /** `info` · `warning` · `critical`. */
+    /** `info` · `warning` · `critical` (CHECK in 0103). */
     severity: varchar('severity', { length: 16 }).notNull(),
     notificationId: varchar('notification_id', { length: ULID_LENGTH }),
     acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
   },
   (t) => ({
-    byOrg: index('expiry_alerts_org_idx').on(t.orgId, t.branchId),
-    /** Deliberately NOT partial on `deleted_at`: an alert that was
-     *  acknowledged and later archived must still block a re-raise for the
-     *  same document at the same lead time. */
-    once: uniqueIndex('expiry_alerts_once_idx').on(
+    firesOnce: uniqueIndex('expiry_alerts_once_idx').on(
       t.orgId,
       t.subjectKind,
       t.subjectId,
@@ -598,10 +578,9 @@ export const expiryAlerts = pgTable(
     outstanding: index('expiry_alerts_outstanding_idx')
       .on(t.orgId, t.expiryDate)
       .where(sql`${t.acknowledgedAt} is null`),
+    byOrg: index('expiry_alerts_org_idx').on(t.orgId, t.branchId),
   }),
 )
-
-/* ── end MM-02 ── */
 
 /** GV-02 (N01, N03): the paper a workshop holds about a car and about the
  *  person who drives it — registration, insurance, periodic inspection for the
@@ -1881,6 +1860,14 @@ export const chartOfAccounts = pgTable(
   (t) => ({ codePerOrg: uniqueIndex('coa_org_code_idx').on(t.orgId, t.code) }),
 )
 
+/** The general-ledger entry header.
+ *
+ *  A posted entry is append-only in the database (OC-01, `drizzle/0106`):
+ *  triggers refuse UPDATE, DELETE and TRUNCATE once `status` is `'posted'`, on
+ *  this table and on `journal_lines`. A correction is a new, reversing entry —
+ *  which is already the only correction `accounting/credit-effects.ts` makes.
+ *  A draft entry is ordinary editable data; `journal_lines_balanced`
+ *  (`drizzle/0031`) is the rule that governs it. */
 export const journalEntries = pgTable(
   'journal_entries',
   {
@@ -1923,6 +1910,12 @@ export const journalEntries = pgTable(
  *  `accountCode` sits beside `accountId` on purpose: the code is what a person
  *  reads on a trial balance and what the posting rules are written against, and
  *  it stays legible on the row if the account is later renamed.
+ *
+ *  Two database-level rules apply, neither of them modelled here because
+ *  drizzle-kit does not model triggers: the lines of one entry must balance
+ *  (`journal_lines_balanced`, `drizzle/0031`, checked at COMMIT), and the lines
+ *  of a *posted* entry cannot be changed, deleted or truncated at all (OC-01,
+ *  `drizzle/0106`).
  */
 export const journalLines = pgTable(
   'journal_lines',
