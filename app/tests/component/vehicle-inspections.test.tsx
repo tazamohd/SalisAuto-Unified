@@ -28,6 +28,7 @@ describe('VehicleInspections (fixture build)', () => {
       customerNote: null,
       estimateLineId: null,
       recordedBy: null,
+      reviewStatus: 'recorded',
     })
     renderWithProviders(<VehicleInspections />, { role: 'technician' })
 
@@ -48,6 +49,7 @@ describe('VehicleInspections (fixture build)', () => {
       customerNote: null,
       estimateLineId: null,
       recordedBy: null,
+      reviewStatus: 'recorded',
     })
     renderWithProviders(<VehicleInspections />, { role: 'technician' })
 

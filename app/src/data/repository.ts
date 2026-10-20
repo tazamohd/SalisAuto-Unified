@@ -44,6 +44,7 @@ export type {
   EstimateRow,
   FeedbackRow,
   InspectionAnnotation,
+  InspectionFindingReviewStatus,
   InspectionFindingRow,
   InspectionMediaRow,
   InsuranceClaimRow,
