@@ -594,6 +594,13 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
    * the rounding of each group; `netRoundingHalalas` and `paidRoundingHalalas`
    * are exactly that difference, not a gap.
    *
+   * The unit of `qty` is why the `× 1000` is written out: `invoice_lines.qty`
+   * is `numeric(12,3)`, so in SQL it is the quantity itself (`2.000`), not the
+   * thousandths `quantityToMilli` hands `computeInvoiceTotals`. Scaling it
+   * here is what makes `qty × unit price` milli-halalas, the same change of
+   * unit `creditedByLine` writes as `(qty * 1000)::bigint`. Without it every
+   * figure in this report came out a thousandth of the money on the invoice.
+   *
    * `paidHalalas` per category is the money received on those lines' invoices,
    * shared out in proportion to each line's share of its invoice's own net
    * subtotal — a part-paid invoice splits, and its shares add back to its
@@ -631,7 +638,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
                ${invoices.subtotalHalalas} as subtotal,
                ${invoices.paidHalalas} as paid,
                case when catalog.categories = 1 then catalog.category end as category,
-               ${invoiceLines.qty} * ${invoiceLines.unitPriceHalalas} as milli
+               (${invoiceLines.qty} * 1000) * ${invoiceLines.unitPriceHalalas} as milli
           from ${invoiceLines}
           join ${invoices}
             on ${invoices.id} = ${invoiceLines.invoiceId}
@@ -654,7 +661,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
                count(*)::int as lines,
                count(distinct invoice_id)::int as invoices,
                round(sum(milli) / 1000) as net,
-               round(coalesce(sum(milli * paid / nullif(subtotal, 0)), 0)) as paid
+               round(coalesce(sum(milli * paid / nullif(subtotal, 0)), 0) / 1000) as paid
           from (${attributed}) as a
          group by 1
          order by 4 desc, 1`)
