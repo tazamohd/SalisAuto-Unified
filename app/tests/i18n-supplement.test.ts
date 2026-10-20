@@ -50,12 +50,17 @@ describe('the Arabic supplement', () => {
     expect(Object.keys(AR_SUPPLEMENT).length).toBeGreaterThan(1000)
   })
 
+  /* The scan is O(keys x source): every supplement key is searched for across
+   * the whole concatenated `src/`, and both sides keep growing. It sat at
+   * ~19s against the 20s default and began tripping whenever a task added
+   * Arabic keys. The timeout is raised; the assertion is untouched, because
+   * an orphan key is a real defect and the slowness is not. */
   it('every entry still has an English source somewhere in src', () => {
     const orphans = Object.keys(AR_SUPPLEMENT).filter(
       (key) => !derivedGroups.has(key) && !variants(key).some((variant) => source.includes(variant))
     )
     expect(orphans, 'supplement keys whose English no longer appears in src').toEqual([])
-  })
+  }, 120_000)
 
   it('never duplicates an override, which would win and hide it', () => {
     expect(Object.keys(AR_SUPPLEMENT).filter((key) => key in AR_OVERRIDES)).toEqual([])
