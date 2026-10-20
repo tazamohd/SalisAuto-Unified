@@ -203,18 +203,17 @@ describe('creating a rule converts at the boundary', () => {
   })
 })
 
-describe('pausing a rule', () => {
-  it('patches active without touching anything already earned', async () => {
+describe('pausing and resuming a rule', () => {
+  /* The toggle patches `active` and nothing else: future accrual stops or
+   * restarts and the lines already earned are left exactly as they are. */
+  it.each([
+    { was: true, action: 'Pause', sends: false },
+    { was: false, action: 'Resume', sends: true },
+  ])('a rule that is active=$was offers $action and patches active to $sends', async ({ was, action, sends }) => {
+    listRules.mockResolvedValue({ rows: [percentageRule({ active: was })] })
     renderScreen(PayrollManagement, { role: 'hr' })
-    fireEvent.click(await screen.findByRole('button', { name: 'Pause' }))
-    await waitFor(() => expect(updateRule).toHaveBeenCalledWith('01RULE0001', { active: false }))
-  })
-
-  it('offers to resume a paused rule', async () => {
-    listRules.mockResolvedValue({ rows: [percentageRule({ active: false })] })
-    renderScreen(PayrollManagement, { role: 'hr' })
-    fireEvent.click(await screen.findByRole('button', { name: 'Resume' }))
-    await waitFor(() => expect(updateRule).toHaveBeenCalledWith('01RULE0001', { active: true }))
+    fireEvent.click(await screen.findByRole('button', { name: action }))
+    await waitFor(() => expect(updateRule).toHaveBeenCalledWith('01RULE0001', { active: sends }))
   })
 })
 

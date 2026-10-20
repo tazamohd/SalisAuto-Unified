@@ -3122,7 +3122,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Your role cannot add a commission rule": "دورك لا يسمح بإضافة قاعدة عمولة",
   "Your role cannot edit a commission rule": "دورك لا يسمح بتعديل قاعدة عمولة",
   "Could not add the rule": "تعذّرت إضافة القاعدة",
-  "Could not change the rule": "تعذّر تغيير القاعدة",
+  // "Could not change the rule" is already in ar-overrides.ts, which wins.
   "Commission rule added": "تمت إضافة قاعدة عمولة",
   "New commission rule": "قاعدة عمولة جديدة",
   "Earned by": "يستحقها",
