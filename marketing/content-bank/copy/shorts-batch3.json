@@ -1,0 +1,179 @@
+{
+ "_about": "Batch 3: eight 9:16 shorts (ids 11-18) in the same item schema as brand-completion/editable/motion/shorts/shorts.json. 'clips' uses only existing recordable clip ids; 'new_clips' proposes screens that would need recording first (route guessed from app/src/data/generated/master-registry.ts). Same endcard as shorts.json. Arabic is Saudi white dialect; have a native Saudi reviewer read it aloud before publishing.",
+ "shorts": [
+  {
+   "id": "11-bay-board-and-calendar",
+   "evidence": "CE-2 appointments; CE-1 stage flow; service bay dashboard screen",
+   "clips": ["calendar", "dashboard"],
+   "new_clips": [
+    {"id": "bayboard", "route_guess": "/service-bay-dashboard", "what_to_show": "The service bay dashboard on demo data: each bay with the car on it and its job card stage"}
+   ],
+   "ar": {
+    "hook": ["مين على أي رافعة؟"],
+    "lines": [
+     "المواعيد على التقويم، وكل سيارة في مكانها.",
+     "وكل بطاقة توضح لك المرحلة اللي وصلتها السيارة."
+    ]
+   },
+   "en": {
+    "hook": ["Which car", "is on which bay?"],
+    "lines": [
+     "Appointments on the calendar, and every car in its slot.",
+     "And each job card shows the stage that car has reached."
+    ]
+   }
+  },
+  {
+   "id": "12-second-technician-qc",
+   "evidence": "CE-1 stage flow (QC stage, QC can return a car to repair); CE-3 separation of duties",
+   "clips": ["jobdetail", "qc"],
+   "new_clips": [],
+   "ar": {
+    "hook": ["مين يفحص", "شغل الفني؟"],
+    "lines": [
+     "فحص الجودة مرحلة على البطاقة، ما تنتجاوز.",
+     "واللي صلّح السيارة ما يقدر يعتمد فحصها لنفسه."
+    ]
+   },
+   "en": {
+    "hook": ["Who checks", "the technician's work?"],
+    "lines": [
+     "Quality control is a stage on the card. It cannot be skipped.",
+     "And whoever did the repair cannot pass its own QC."
+    ]
+   }
+  },
+  {
+   "id": "13-parts-reorder",
+   "evidence": "CE-6 parts, inventory and procurement; CE-9 supplier portal",
+   "clips": ["inventory"],
+   "new_clips": [
+    {"id": "purchaseorders", "route_guess": "/purchase-orders", "what_to_show": "A purchase order raised for a low-stock part, on demo data"},
+    {"id": "supplierorders", "route_guess": "/supplier-portal/orders", "what_to_show": "The same order as the supplier sees it in the supplier portal"}
+   ],
+   "ar": {
+    "hook": ["القطعة خلصت…", "وبعدين؟"],
+    "lines": [
+     "تنبيهات النقص توضح لك وش ناقص في المخزون.",
+     "وأمر الشراء يوصل المورّد، ويشوفه من بوابته."
+    ]
+   },
+   "en": {
+    "hook": ["Out of a part.", "Now what?"],
+    "lines": [
+     "Low-stock alerts show what is running out.",
+     "The purchase order reaches the supplier, who sees it in their portal."
+    ]
+   }
+  },
+  {
+   "id": "14-roles-and-spending-limits",
+   "evidence": "CE-3 role spending limits; CE-10 14 business roles, 34 permission modules",
+   "clips": ["jobdetail"],
+   "new_clips": [
+    {"id": "roles", "route_guess": "/roles-permissions", "what_to_show": "Roles and permissions screen: the role list and one role's SAR approval ceiling"},
+    {"id": "approvalinbox", "route_guess": "/approval-inbox (guess; screen name ApprovalInbox)", "what_to_show": "An estimate above the advisor's ceiling waiting in the manager's approval inbox"}
+   ],
+   "ar": {
+    "hook": ["كل واحد…", "وحدوده."],
+    "lines": [
+     "١٤ دوراً في الورشة، ولكل دور سقف اعتماد بالريال.",
+     "وعرض السعر اللي فوق السقف ينتظر اعتماد من صلاحيته أعلى."
+    ]
+   },
+   "en": {
+    "hook": ["Every role,", "its own limit."],
+    "lines": [
+     "14 roles, each with an approval ceiling in SAR.",
+     "An estimate above the ceiling waits for someone more senior."
+    ]
+   }
+  },
+  {
+   "id": "15-paper-to-platform",
+   "evidence": "CE-1 one job card, stage flow; change history by user (POSITIONING.md section 5)",
+   "clips": ["jobcards", "jobdetail"],
+   "new_clips": [],
+   "ar": {
+    "hook": ["الورقة تضيع…", "البطاقة لا."],
+    "lines": [
+     "كرت الاستقبال، وعرض السعر، والفاتورة، صاروا بطاقة وحدة.",
+     "وكل تعديل عليها مسجّل باسم اللي سواه."
+    ]
+   },
+   "en": {
+    "hook": ["Paper gets lost.", "The job card does not."],
+    "lines": [
+     "The check-in sheet, the estimate and the invoice, now one job card.",
+     "And every change on it is recorded with who made it."
+    ]
+   }
+  },
+  {
+   "id": "16-vin-decoding",
+   "evidence": "INT-VIN VIN decoding, implemented offline (app/src/screens/workshop/VinDecoder.tsx: manufacturer, region and country, model-year code, check digit; does not decode the model)",
+   "clips": ["vehicles"],
+   "new_clips": [
+    {"id": "vindecoder", "route_guess": "/vin-decoder", "what_to_show": "Decode a demo VIN: manufacturer, country, model-year code, check digit; then save it onto a vehicle. Do not show or imply a decoded model name."}
+   ],
+   "ar": {
+    "hook": ["رقم الشاصي…", "وش يقول؟"],
+    "lines": [
+     "يقرأ الشركة المصنّعة والبلد وسنة الموديل، بدون خدمة خارجية.",
+     "والرقم الصحيح ينحفظ على سجل المركبة."
+    ]
+   },
+   "en": {
+    "hook": ["The VIN.", "What does it say?"],
+    "lines": [
+     "Manufacturer, country and model year, decoded without an outside service.",
+     "And a valid VIN is saved onto the vehicle's record."
+    ]
+   }
+  },
+  {
+   "id": "17-kiosk-check-in",
+   "evidence": "CE-9 kiosk portal (app/src/screens/portals/KioskCheckIn.tsx: identify by plate or phone, exact match only, choose vehicle, choose service)",
+   "clips": ["vehicles"],
+   "new_clips": [
+    {"id": "kiosk", "route_guess": "/kiosk-check-in", "what_to_show": "Kiosk flow on demo data: type a plate or phone, pick the matching car, pick the service, finish"}
+   ],
+   "ar": {
+    "hook": ["العميل وصل…", "والكاونتر زحمة."],
+    "lines": [
+     "من شاشة الاستقبال الذاتي يكتب لوحته أو جواله، ويختار سيارته والخدمة.",
+     "وما تطلع له إلا سيارة تطابق اللي كتبه بالضبط."
+    ]
+   },
+   "en": {
+    "hook": ["The customer is here.", "The counter is busy."],
+    "lines": [
+     "At the kiosk they type a plate or phone number, then pick the car and the service.",
+     "And it only offers a car that matches exactly."
+    ]
+   }
+  },
+  {
+   "id": "18-journal-from-invoices",
+   "evidence": "CE-7 double-entry postings from invoices, payments and goods receipt; CE-5 integer halalas",
+   "clips": ["invoices", "invoicedetail"],
+   "new_clips": [
+    {"id": "journal", "route_guess": "/journal-entries", "what_to_show": "The journal entry posted by the invoice just shown: debit and credit lines balancing to the halala"}
+   ],
+   "ar": {
+    "hook": ["الفاتورة طلعت…", "والقيد؟"],
+    "lines": [
+     "كل فاتورة ودفعة واستلام بضاعة يرحّل قيده في الدفتر.",
+     "مدين ودائن، بالهللة، بدون إعادة كتابة."
+    ]
+   },
+   "en": {
+    "hook": ["The invoice is out.", "And the journal?"],
+    "lines": [
+     "Every invoice, payment and goods receipt posts its own journal.",
+     "Debit and credit, to the halala, with nothing retyped."
+    ]
+   }
+  }
+ ]
+}

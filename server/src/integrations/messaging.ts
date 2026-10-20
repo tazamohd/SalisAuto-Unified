@@ -29,7 +29,7 @@ import { messageDeliveries } from '../db/schema'
 import { ApiError } from '../http/errors'
 import { MESSAGING_KEYS, WHATSAPP_KEYS, type IntegrationConfig } from './config'
 import { callProvider, type FetchLike } from './http'
-import type { IntegrationStatus } from './obd'
+import type { IntegrationStatus } from './config'
 import { renderOtpSms, whatsappLanguage, type Locale, type OtpPurpose } from './templates'
 
 export type MessagingChannel = 'sms' | 'whatsapp'

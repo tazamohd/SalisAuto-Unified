@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-03",
+  "generatedAt": "2026-10-19",
   "domains": [
     {
       "id": "workshop",
@@ -4025,13 +4025,22 @@
           "mobileDone": false,
           "source": "spec",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Client Portal Notification Preferences",
+          "route": "/client-portal-notification-preferences",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
         }
       ]
     }
   ],
   "totals": {
-    "total": 435,
-    "built": 435,
+    "total": 436,
+    "built": 436,
     "designedMobile": 114
   }
 }

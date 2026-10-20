@@ -75,7 +75,12 @@ describe('Workflow Builder — draft persistence', () => {
     window.localStorage.setItem(KEY, '{not json')
     const { WorkflowBuilder } = await import('@/screens/admin/WorkflowBuilder')
     renderScreen(WorkflowBuilder, { role: 'owner' })
-    // The screen still loads and renders; no saved-drafts section appears.
+    // The screen still renders; no saved-drafts section appears. The
+    // built-in workflow cards are not asserted here: the fixture register for
+    // this screen is deliberately empty ("Empty, never invented" in
+    // `data/repository/mock.ts`), so there is no card to find — the empty
+    // state is what stands in for it.
+    expect(screen.getAllByText('Workflow Builder').length).toBeGreaterThanOrEqual(1)
     expect(await screen.findByText('No workflows defined yet')).toBeInTheDocument()
     expect(screen.queryByLabelText(/saved drafts/i)).not.toBeInTheDocument()
   })

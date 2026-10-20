@@ -50,6 +50,7 @@ import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { IntegrationConfig } from '../integrations/config'
 import { MessagingUnavailable, type MessagingChannel, type MessagingTransport } from '../integrations/messaging'
+import { partitionRecipientsInTx, type ContactChannel } from '../notify/customer-preferences'
 import { iso, messagingState, messagingUnavailable, num, parseBody, rows } from './crm-loyalty-common'
 
 export interface MarketingAutomationDeps {
@@ -348,7 +349,26 @@ export function registerMarketingAutomationRoutes(app: FastifyInstance, deps: Ma
         audience.matched > audience.recipients.length
           ? ` ${audience.matched - audience.recipients.length} matched customers beyond the ${DISPATCH_CAP}-message cap were not messaged.`
           : ''
+
+      /* MM-08: an opt-out is checked before every single dispatch, not once for
+       * the audience — a run's audience is a query about visits, and a customer
+       * who switches their preference off between the audience query and the
+       * send must not be messaged. The partition is the same one the customer's
+       * own portal screen writes: marketing needs a recorded consent grant, and
+       * the newest decision wins, so a withdrawal is never shadowed by the grant
+       * before it. */
+      const { allowed, refused } = await partitionRecipientsInTx(tx, {
+        customerIds: audience.recipients.map((recipient) => recipient.id),
+        channel: rule.channel as ContactChannel,
+        event: 'marketing',
+      })
+      const refusedNote =
+        refused.size > 0
+          ? ` ${refused.size} matched customer${refused.size === 1 ? '' : 's'} were not messaged because they have not consented to marketing on ${rule.channel}.`
+          : ''
+
       for (const recipient of audience.recipients) {
+        if (!allowed.has(recipient.id)) continue
         try {
           const result = await deps.messaging.dispatch({
             kind: 'message',
@@ -386,6 +406,21 @@ export function registerMarketingAutomationRoutes(app: FastifyInstance, deps: Ma
           }
         }
       }
+      /* An audience that was entirely opted out is a real outcome, not a
+       * failure and not a silent success: nothing was sent because nobody had
+       * consented, and the run says so. */
+      if (dispatched === 0 && audience.recipients.length > 0) {
+        return {
+          kind: 'ok',
+          run: await record({
+            status: 'no_audience',
+            matched: audience.matched,
+            dispatched: 0,
+            mock: false,
+            detail: `No matched customer has consented to marketing on ${rule.channel}, so nothing was sent.${refusedNote}${cappedNote}`,
+          }),
+        }
+      }
       return {
         kind: 'ok',
         run: await record({
@@ -394,8 +429,8 @@ export function registerMarketingAutomationRoutes(app: FastifyInstance, deps: Ma
           dispatched,
           mock,
           detail: mock
-            ? `Mock transport: ${dispatched} messages simulated, none sent.${cappedNote}`
-            : `The provider accepted ${dispatched} messages; delivery is not observed.${cappedNote}`,
+            ? `Mock transport: ${dispatched} messages simulated, none sent.${refusedNote}${cappedNote}`
+            : `The provider accepted ${dispatched} messages; delivery is not observed.${refusedNote}${cappedNote}`,
         }),
       }
     })

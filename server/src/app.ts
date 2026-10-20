@@ -50,6 +50,7 @@ import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
+import { registerCommissionRoutes } from './routes/commissions'
 import { registerReorderRoutes } from './routes/reorder'
 import { registerProcurementReportRoutes } from './routes/procurement-reports'
 import { registerPredictiveRoutes } from './routes/predictive'
@@ -62,6 +63,7 @@ import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderb
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
+import { registerGatePassRoutes } from './routes/gate-pass'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
@@ -69,6 +71,8 @@ import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 import { registerVinRoutes } from './routes/vin'
 import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
+/* ── GV-02: vehicle and driver document verification ── */
+import { registerDocumentVerificationRoutes } from './routes/document-verification'
 import { registerEstimateVideoRoutes } from './routes/estimate-videos'
 import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
 import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
@@ -85,6 +89,9 @@ import { registerPayablesRoutes } from './routes/payables'
 import { registerTimeClockRoutes } from './routes/time-clock'
 import { registerTechnicianProfileRoutes } from './routes/technician-profile'
 /* ── end pack T ── */
+/* ── CC-01: per-job timer with pause reasons ── */
+import { registerJobTimerRoutes } from './routes/job-timer'
+/* ── end CC-01 ── */
 import { registerAiRoutes } from './routes/ai'
 import { AutomationEngine } from './ai/automation'
 import { loadAiConfig, type AiConfig } from './ai/config'
@@ -143,13 +150,17 @@ import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
+import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
 import { registerBackupDrillRoutes } from './routes/backup-drills'
 import { registerDataImportRoutes } from './routes/data-import'
 // ── BLK-013 wave 2 · pack AG ──
 import { registerLoyaltyRoutes } from './routes/loyalty'
 import { registerReferralRoutes } from './routes/referrals'
+import { registerPromotionRoutes } from './routes/promotions'
 import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
 import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+/* ── MM-10: recurring appointments ── */
+import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
 import { registerChatRoutes } from './routes/chat'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { createLocalDocumentStore } from './storage/documents'
@@ -779,6 +790,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopRoutes(api, { db: deps.db, notifier })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
+      /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
+      registerGatePassRoutes(api, { db: deps.db })
       registerCannedJobRoutes(api, { db: deps.db })
       registerHistoryRoutes(api, { db: deps.db })
       registerAuditLogRoutes(api, { db: deps.db })
@@ -819,6 +832,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerInsuranceCaseRoutes(api, { db: deps.db })
       /* ── end NS7 ── */
       registerPayrollRoutes(api, { db: deps.db })
+      registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })
       registerLeaveRoutes(api, { db: deps.db })
       registerProcurementRoutes(api, { db: deps.db })
@@ -842,16 +856,22 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       registerBackupDrillRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
+      registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AG ──
       registerLoyaltyRoutes(api, { db: deps.db })
       registerReferralRoutes(api, { db: deps.db })
+      registerPromotionRoutes(api, { db: deps.db })
       registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
       registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      /* ── MM-10: recurring appointments ── */
+      registerAppointmentSeriesRoutes(api, { db: deps.db })
       registerChatRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AD ──
       registerVinRoutes(api, { db: deps.db })
       registerTowingRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
+      /* ── GV-02: vehicle and driver document verification ── */
+      registerDocumentVerificationRoutes(api, { db: deps.db })
       registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
       registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
       registerOemSubscriptionRoutes(api, { db: deps.db })
@@ -882,9 +902,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerCallCenterRoutes(api, { db: deps.db })
       /* ── end pack R ── */
       /* ── BLK-013 pack T: time & attendance ── */
-      registerTimeClockRoutes(api, { db: deps.db })
+      registerTimeClockRoutes(api, { db: deps.db, webauthn: auth.webauthn })
       registerTechnicianProfileRoutes(api, { db: deps.db })
       /* ── end pack T ── */
+      /* ── CC-01: per-job timer with pause reasons ── */
+      registerJobTimerRoutes(api, { db: deps.db })
+      /* ── end CC-01 ── */
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })
       /* ── end pack U ── */

@@ -9,6 +9,8 @@ import { EmailMarketingCampaigns } from '../marketing/EmailMarketingCampaigns'
 // ── BLK-013 wave 2 · pack AG ──
 import { CustomerLoyalty } from '../marketing/CustomerLoyalty'
 import { ReferralProgram } from '../marketing/ReferralProgram'
+// ── MM-11: promotions and discount codes ──
+import { DiscountCodes } from '../marketing/DiscountCodes'
 
 export const SCREENS: DomainScreens = {
   'Marketing-Hub': MarketingHub,
@@ -22,4 +24,7 @@ export const SCREENS: DomainScreens = {
   // Graduated from declarative FeatureDefs onto the loyalty ledger and referrals.
   'Customer-Loyalty': CustomerLoyalty,
   'Referral-Program': ReferralProgram,
+  // ── MM-11 · N32 ──
+  // The running offers, read from the server route that owns the caps.
+  'Discount-Codes': DiscountCodes,
 }

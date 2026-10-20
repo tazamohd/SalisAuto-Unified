@@ -1,0 +1,221 @@
+/** A gate pass — the one-time permission for a vehicle to leave the yard (MM-09).
+ *
+ *  Two things live here that the generic collection router cannot do:
+ *
+ *  1. **Issuing** a pass (`POST /job-cards/:id/gate-pass`). The pass is born
+ *     from the job card in the URL and takes its vehicle, customer and job
+ *     code from the job card itself — never from a request body, because the
+ *     body of a request at the delivery desk is the one place a wrong id
+ *     would release the wrong car.
+ *
+ *  2. **Spending** it (`POST /gate-passes/scan`). The guard's scan is the
+ *     only thing that moves a pass from `issued` to `used`, and it does so
+ *     with one conditional `UPDATE ... WHERE status = 'issued'`. The pass is
+ *     therefore single-use under concurrency, not just in sequence: two
+ *     guards scanning the same code at the same moment produce one exit and
+ *     one conflict, never two exits.
+ *
+ *  There is no `PATCH` on this collection (`gatePassUpdate` is `z.never()`),
+ *  so no other route can mark a vehicle out either.
+ *
+ *  Both routes are gated on `jobcards:e`, the same grant the delivery
+ *  hand-off (`server/src/routes/delivery.ts`) and the job-card transition
+ *  already require: releasing a customer's vehicle is the advisor's own edit
+ *  to the job, not the creation of a new one.
+ */
+import { randomBytes } from 'node:crypto'
+import { and, eq, gt, isNull } from 'drizzle-orm'
+import type { FastifyInstance } from 'fastify'
+import { ulid } from 'ulid'
+import { GATE_PASS_VALIDITY_HOURS, gatePassScanBody } from '@salis/contract'
+import { writeAudit } from '../audit/audit'
+import { gatePasses } from '../db/schema'
+import { withTenant } from '../db/tenant'
+import { badRequest, conflict, notFound } from '../http/errors'
+import { metaOf, principalOf } from '../http/context'
+import { collectionByKey } from '../registry'
+import { findOne } from '../query'
+import { requirePermission } from '../security/permissions'
+import { presentRow, type RouteDeps } from './collections'
+
+/** Crockford base32 minus the letters a shop floor misreads as numbers
+ *  (`I`/`L` for `1`, `O` for `0`) — the code is read off a phone screen at a
+ *  barrier, sometimes in daylight, sometimes by someone who is not the
+ *  customer. */
+const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+
+/** Ten characters of a 32-symbol alphabet — 50 bits, which no one guesses
+ *  and no one retypes by hand. */
+const CODE_LENGTH = 10
+
+function newPassCode(): string {
+  const bytes = randomBytes(CODE_LENGTH)
+  let code = ''
+  for (const byte of bytes) code += CODE_ALPHABET[byte % CODE_ALPHABET.length]
+  return code
+}
+
+/** The stages from which a vehicle may leave. Before `delivery` the work is
+ *  still in the workshop and the car is not the customer's to collect; from
+ *  `delivery` on, the hand-off is what the pass releases. */
+const RELEASABLE_STAGES: readonly string[] = ['delivery', 'invoiced', 'closed']
+
+function passesDef() {
+  const found = collectionByKey('gatePasses')
+  if (!found) throw new Error('collection "gatePasses" is not registered')
+  return found
+}
+
+function jobsDef() {
+  const found = collectionByKey('jobs')
+  if (!found) throw new Error('collection "jobs" is not registered')
+  return found
+}
+
+export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /** `POST /job-cards/:id/gate-pass` — issue a pass for a job card.
+   *
+   *  Idempotent in the way a desk needs it to be: a job card may hold one
+   *  *unspent* pass at a time, and asking again returns that same pass rather
+   *  than a second code the customer would then have to choose between. Once
+   *  the pass has been spent (or has expired), a new one can be issued — a
+   *  car that comes back for a second visit leaves with a second exit, and
+   *  the first exit stays on the record. */
+  app.post('/job-cards/:id/gate-pass', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'e')
+    const { id: jobCardIdParam } = request.params as { id: string }
+
+    const outcome = await withTenant(deps.db, principal, async (tx) => {
+      /* Under the caller's own RLS: a job card that is not visible to them
+       * (wrong tenant, wrong branch) 404s here rather than at the insert. */
+      const job = await findOne(tx, jobsDef(), jobCardIdParam)
+      const jobCardId = String(job.id)
+
+      const stage = String(job.stage ?? '')
+      if (!RELEASABLE_STAGES.includes(stage)) {
+        throw conflict(
+          `This job card is at the "${stage}" stage. A gate pass can be issued once the vehicle is ready for collection.`,
+        )
+      }
+
+      const now = new Date()
+      const existing = await tx
+        .select()
+        .from(gatePasses)
+        .where(
+          and(
+            eq(gatePasses.jobCardId, jobCardId),
+            eq(gatePasses.status, 'issued'),
+            gt(gatePasses.expiresAt, now),
+            isNull(gatePasses.deletedAt),
+          ),
+        )
+        .limit(1)
+      if (existing.length > 0) {
+        return { row: existing[0] as Record<string, unknown>, created: false }
+      }
+
+      const expiresAt = new Date(now.getTime() + GATE_PASS_VALIDITY_HOURS * 60 * 60 * 1000)
+      const [row] = await tx
+        .insert(gatePasses)
+        .values({
+          id: ulid(),
+          orgId: principal.orgId,
+          branchId: principal.branchId,
+          jobCardId,
+          code: newPassCode(),
+          status: 'issued',
+          expiresAt,
+          usedAt: null,
+          usedBy: null,
+          vehicleLabel: (job.vehicleLabel as string | null) ?? null,
+          customerName: (job.customerName as string | null) ?? null,
+          jobCardCode: (job.code as string | null) ?? null,
+          createdBy: principal.userId,
+          updatedBy: principal.userId,
+        } as never)
+        .returning()
+      if (!row) throw notFound('Gate pass')
+
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'create',
+        entity: 'gate_pass',
+        entityId: String((row as { id: string }).id),
+        after: { ...(row as Record<string, unknown>), event: 'gate_pass_issued' },
+        ...metaOf(request),
+      })
+      return { row: row as Record<string, unknown>, created: true }
+    })
+
+    reply.code(outcome.created ? 201 : 200)
+    return presentRow(passesDef(), principal, outcome.row)
+  })
+
+  /** `POST /gate-passes/scan` — the guard's scanner. Spends the pass and
+   *  marks the vehicle out of the yard.
+   *
+   *  The consumption is one conditional `UPDATE`: `WHERE status = 'issued'`.
+   *  If it returns no row, someone else spent the pass first, and the answer
+   *  is a conflict rather than a second exit. */
+  app.post('/gate-passes/scan', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'e')
+    const parsed = gatePassScanBody.safeParse(request.body)
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid gate pass code.', issue?.path.join('.'))
+    }
+    const code = parsed.data.code
+
+    const scanned = await withTenant(deps.db, principal, async (tx) => {
+      /* Under the caller's own RLS: a pass from another tenant is invisible
+       * here, so it 404s — the same answer as a code that never existed. */
+      const [row] = await tx
+        .select()
+        .from(gatePasses)
+        .where(and(eq(gatePasses.code, code), isNull(gatePasses.deletedAt)))
+        .limit(1)
+      if (!row) throw notFound('Gate pass')
+
+      const usedAt = row.usedAt ? new Date(row.usedAt as string | Date) : null
+      if (row.status === 'used') {
+        throw conflict(
+          `This gate pass was already used at ${usedAt ? usedAt.toISOString() : 'an earlier time'}.`,
+        )
+      }
+      const expiresAt = new Date(row.expiresAt as string | Date)
+      if (expiresAt.getTime() <= Date.now()) {
+        throw conflict(`This gate pass expired at ${expiresAt.toISOString()}. Issue a new one.`)
+      }
+
+      const [spent] = await tx
+        .update(gatePasses)
+        .set({ status: 'used', usedAt: new Date(), usedBy: principal.userId })
+        .where(and(eq(gatePasses.id, String(row.id)), eq(gatePasses.status, 'issued'), isNull(gatePasses.deletedAt)))
+        .returning()
+      if (!spent) {
+        /* Somebody spent it between the read above and this write. The
+         * conditional `UPDATE` is the single-use guarantee; this is the
+         * branch that proves it. */
+        throw conflict('This gate pass was already used.')
+      }
+
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'update',
+        entity: 'gate_pass',
+        entityId: String((spent as { id: string }).id),
+        before: { ...(row as Record<string, unknown>), event: 'gate_pass_issued' },
+        after: { ...(spent as Record<string, unknown>), event: 'vehicle_released' },
+        reason: 'vehicle released at the gate',
+        ...metaOf(request),
+      })
+      return spent as Record<string, unknown>
+    })
+
+    reply.code(200)
+    return presentRow(passesDef(), principal, scanned)
+  })
+}

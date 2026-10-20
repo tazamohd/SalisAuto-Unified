@@ -43,7 +43,7 @@
     ['&ldquo;What breaks next&rdquo; predictions', 'Yes', 'Yes', 'Yes'],
     ['Where the data lives', 'With us', 'With us', 'Your boundary'],
     ['— What ships today —', null, null, null],
-    ['Thirteen subsystems, 28 modules', 'All', 'All', 'All'],
+    ['Thirteen subsystems, 34 modules', 'All', 'All', 'All'],
     ['Fourteen roles, enforced per write', 'All', 'All', 'All'],
     ['ZATCA Phase 2 e-invoicing', 'Yes', 'Yes', 'Yes'],
     ['Arabic and English, RTL throughout', 'Yes', 'Yes', 'Yes'],

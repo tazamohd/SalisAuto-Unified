@@ -194,6 +194,17 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
     }
   })
 
+  /* A punch-time challenge, bound to the signed-in caller and scoped to their
+   * own passkeys. Authenticated (not public-listed): the caller must already be
+   * signed in. */
+  app.post('/auth/biometric/punch-challenge', async (request, reply) => {
+    try {
+      return reply.code(200).send(await webauthn.punchOptions(principalOf(request)))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
   app.post('/auth/biometric/verify', limit, async (request, reply) => {
     if (!config.webauthnConfigured) return handle(reply, request, new ProviderNotConfigured('webauthn', ['WEBAUTHN_RP_ID', 'WEBAUTHN_ORIGIN'], 'WebAuthn / biometric sign-in'))
     const body = parse(passkeyVerifyBody, request.body)

@@ -17,7 +17,7 @@ import http2 from 'node:http2'
 import { importPKCS8, SignJWT } from 'jose'
 import type { DevicePlatform, DeviceLocale } from '@salis/contract'
 import type { IntegrationConfig } from '../integrations/config'
-import type { IntegrationStatus } from '../integrations/obd'
+import type { IntegrationStatus } from '../integrations/config'
 
 export interface PushMessage {
   token: string

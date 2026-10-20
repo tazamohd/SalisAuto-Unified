@@ -102,7 +102,7 @@ describe('QualityControl', () => {
     expect(screen.getByText('Final inspection before delivery')).toBeInTheDocument()
   })
 
-  it('translates persisted status and result values', async () => {
+  it('shows a pending inspection as pending, not failed', async () => {
     await repository.qualityControl.create({
       jobCardId: '01JQC000000000000000000002',
       status: 'pending',
@@ -113,8 +113,25 @@ describe('QualityControl', () => {
     renderWithProviders(<QualityControl />, { role: 'owner' })
 
     expect(await screen.findByText('Pending')).toBeInTheDocument()
-    expect(screen.getByText('Failed')).toBeInTheDocument()
+    // `passed` defaults to false before an inspection; the result must not read
+    // "Failed" for work that has not been inspected yet — it shows a neutral dash.
+    expect(screen.queryByText('Failed')).not.toBeInTheDocument()
+    expect(screen.getByText('—')).toBeInTheDocument()
     expect(screen.queryByText('pending')).not.toBeInTheDocument()
+  })
+
+  it('reports a genuinely failed inspection as Failed', async () => {
+    await repository.qualityControl.create({
+      jobCardId: '01JQC000000000000000000009',
+      status: 'failed',
+      passed: false,
+      notes: 'Brake test not passed',
+    })
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'owner' })
+
+    // status and result both read Failed for a terminal failed check.
+    expect((await screen.findAllByText('Failed')).length).toBeGreaterThan(0)
   })
 
   it('paginates inspections beyond the first page', async () => {
@@ -188,7 +205,7 @@ describe('AH1 registers in arabic', () => {
     expect(await screen.findByText(arabic('Job Card Lifecycle'))).toBeInTheDocument()
   })
 
-  it('arabic: quality check statuses and results are translated', async () => {
+  it('arabic: a pending check shows its translated status, not a failure', async () => {
     await repository.qualityControl.create({
       jobCardId: '01JQC000000000000000000003',
       status: 'pending',
@@ -198,7 +215,20 @@ describe('AH1 registers in arabic', () => {
     const { QualityControl } = await import('@/screens/quality-control/QualityControl')
     renderWithProviders(<QualityControl />, { role: 'owner', language: 'ar' })
 
-    expect(await screen.findByText('معلّق')).toBeInTheDocument()
-    expect(screen.getByText('فشل')).toBeInTheDocument()
+    expect(await screen.findByText('معلّق')).toBeInTheDocument() // Pending, translated
+    expect(screen.queryByText('فشل')).not.toBeInTheDocument() // never "Failed" while pending
+  })
+
+  it('arabic: a failed check translates its result to فشل', async () => {
+    await repository.qualityControl.create({
+      jobCardId: '01JQC00000000000000000000B',
+      status: 'failed',
+      passed: false,
+      notes: '',
+    })
+    const { QualityControl } = await import('@/screens/quality-control/QualityControl')
+    renderWithProviders(<QualityControl />, { role: 'owner', language: 'ar' })
+
+    expect((await screen.findAllByText('فشل')).length).toBeGreaterThan(0)
   })
 })

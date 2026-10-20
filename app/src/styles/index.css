@@ -260,3 +260,23 @@
     animation: none;
   }
 }
+
+/* Phone touch targets on the pilot-flow screens (lib/pilot-screens.ts).
+ * The design's own controls are 30–40px; a technician with gloves on a phone
+ * needs 44px. Scoped to <main> so the shell's header keeps the design's size,
+ * and to the pilot screens by the attribute RequireAccess sets — the rest of
+ * the app is left as designed. Hidden checkbox/radio inputs are excluded: the
+ * visible control is their label. */
+@media (max-width: 860px) {
+  [data-pilot-touch] main :is(button, select, input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='file'], [type='range'])) {
+    min-height: 44px;
+  }
+  [data-pilot-touch] main button {
+    min-width: 44px;
+  }
+  [data-pilot-touch] main a[href]:not(p a, li a, td a, th a, label a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

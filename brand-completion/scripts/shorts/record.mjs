@@ -26,6 +26,13 @@ const CLIPS = [
   { id:'customers',     route:'/customers',                 hold:20, scroll:60,  dist:'max', tail:20 },
   { id:'custportal',    route:'/customer-portal',           hold:25, scroll:110, dist:'max', tail:20, role:'customer' },
   { id:'techportal',    route:'/technician-portal',         hold:25, scroll:110, dist:'max', tail:20, role:'technician' },
+  // batch 3 (marketing/content-bank/copy/shorts-batch3.json)
+  { id:'bays',          route:'/service-bay-dashboard',     hold:25, scroll:100, dist:700,  tail:20 },
+  { id:'roles',         route:'/roles-permissions',         hold:25, scroll:100, dist:700,  tail:20 },
+  { id:'vin',           route:'/vin-decoder',               hold:30, scroll:90,  dist:'max', tail:25 },
+  { id:'kiosk',         route:'/kiosk-check-in',            hold:30, scroll:90,  dist:'max', tail:25 },
+  { id:'journal',       route:'/journal-entries',           hold:20, scroll:100, dist:700,  tail:20 },
+  { id:'purchaseorders',route:'/purchase-orders',           hold:20, scroll:90,  dist:600,  tail:20 },
 ];
 const SCROLLER = `(()=>{let best=null,bh=0;for(const el of document.querySelectorAll('*')){const cs=getComputedStyle(el);if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&el.scrollHeight-el.clientHeight>bh&&el.clientHeight>300&&el.tagName!=='NAV'){best=el;bh=el.scrollHeight-el.clientHeight;}}const d=document.scrollingElement;if(d&&d.scrollHeight-d.clientHeight>bh)best=d;return best;})()`;
 const ROLES = { owner:['المالك / الرئيس التنفيذي','Owner / CEO'], technician:['فني','Technician'], customer:['عميل','Customer'] };

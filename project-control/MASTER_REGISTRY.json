@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-10-16",
+  "generatedAt": "2026-10-19",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 435,
-    "product": 376,
+    "capabilities": 436,
+    "product": 377,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 435,
+    "rendered": 436,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 306,
-    "e2eCovered": 435,
-    "contentAsserted": 435,
+    "dataBacked": 307,
+    "e2eCovered": 436,
+    "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 310,
-    "hasErrorState": 304,
-    "hasEmptyState": 311,
+    "hasLoadingState": 311,
+    "hasErrorState": 305,
+    "hasEmptyState": 312,
     "hasSuccessState": 80,
-    "axeSwept": 435,
+    "axeSwept": 436,
     "successStateOwed": 0,
-    "tabletVerified": 435,
-    "arabicVerified": 435,
+    "tabletVerified": 436,
+    "arabicVerified": 436,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -145,13 +145,14 @@
       "dataBacked": true,
       "dataSource": [
         "branches",
+        "diagnostics/devices/:id",
         "integrations",
+        "integrations/oem-subscriptions/summary",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
-        "organization",
-        "security/summary"
+        "organization"
       ],
       "crud": {
         "create": false,
@@ -361,7 +362,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "settings"
+        "crm/loyalty/settings"
       ],
       "crud": {
         "create": false,
@@ -504,12 +505,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "appointment-reminders/:id/send",
         "assistant/actions/:id/confirm",
-        "assistant/actions/:id/reject",
         "assistant/threads",
-        "assistant/threads/:id",
-        "assistant/threads/:id/messages",
-        "settings"
+        "crm/loyalty/settings",
+        "insurance-claims/:id/reject",
+        "support/chat/threads",
+        "support/chat/threads/:id"
       ],
       "crud": {
         "create": false,
@@ -729,8 +731,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "approvals",
-        "estimates"
+        "estimates",
+        "org-decisions"
       ],
       "crud": {
         "create": false,
@@ -1026,7 +1028,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "audit-log"
+        "org-decisions"
       ],
       "crud": {
         "create": false,
@@ -1097,7 +1099,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "settings"
+        "crm/loyalty/settings"
       ],
       "crud": {
         "create": false,
@@ -1163,7 +1165,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "backup/drills"
+        "crm/referrals",
+        "org-decisions"
       ],
       "crud": {
         "create": false,
@@ -2369,7 +2372,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/insurance"
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -2590,9 +2593,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/notifications",
         "customer-app/notifications/:id/read",
-        "customer-app/notifications/read-all"
+        "customer-app/notifications/read-all",
+        "org-decisions"
       ],
       "crud": {
         "create": false,
@@ -2887,9 +2890,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/wallet",
         "customer-app/wallet/tokens",
-        "customer-app/wallet/tokens/:id"
+        "customer-app/wallet/tokens/:id",
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -6670,8 +6673,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "outputs",
-        "settings"
+        "crm/loyalty/settings",
+        "job-timer/settings",
+        "outputs"
       ],
       "crud": {
         "create": false,
@@ -7045,6 +7049,7 @@
         "diagnostics/devices/:id/readings",
         "diagnostics/integrations",
         "dtcCodes",
+        "estimates/:id",
         "obdDevices"
       ],
       "crud": {
@@ -12062,12 +12067,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
         "organization",
-        "subscription"
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -12478,8 +12484,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "subscription",
-        "subscription/requests"
+        "subscription/requests",
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -15656,7 +15662,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "customer-app/notification-preferences",
         "customers",
+        "inspectionFindings",
+        "inspectionMedia",
         "vehicles"
       ],
       "crud": {
@@ -16717,7 +16726,8 @@
         "crm/referrals",
         "crm/referrals/:id/cancel",
         "crm/referrals/:id/reward",
-        "crm/referrals/codes"
+        "crm/referrals/codes",
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -16789,7 +16799,7 @@
       "dataBacked": true,
       "dataSource": [
         "crm/loyalty/settings",
-        "crm/loyalty/summary"
+        "integrations/oem-subscriptions/summary"
       ],
       "crud": {
         "create": false,
@@ -16933,10 +16943,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "appointment-reminders",
         "appointment-reminders/:id/send",
         "appointments",
-        "appointments/:id/reminders"
+        "appointments/:id/reminders",
+        "org-decisions"
       ],
       "crud": {
         "create": false,
@@ -17695,7 +17705,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "vehicle-health"
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -17923,10 +17933,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
         "vehicles",
         "vin/decode",
         "vin/decodes/:id/save-to-vehicle",
-        "vin/decodes/summary",
         "vinDecodes"
       ],
       "crud": {
@@ -18233,9 +18243,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
         "towProviders",
-        "towRequests",
-        "towing/summary"
+        "towRequests"
       ],
       "crud": {
         "create": true,
@@ -18311,10 +18321,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
         "towProviders",
         "towRequests",
-        "towTrucks",
-        "towing/summary"
+        "towTrucks"
       ],
       "crud": {
         "create": true,
@@ -18618,7 +18628,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/hub-summary",
+        "integrations/oem-subscriptions/summary",
         "obdDevices",
         "obdReadings"
       ],
@@ -19535,8 +19545,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "credit-notes",
-        "invoices"
+        "invoices",
+        "org-decisions"
       ],
       "crud": {
         "create": false,
@@ -21827,7 +21837,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "procurement/reports/summary"
+        "integrations/oem-subscriptions/summary"
       ],
       "crud": {
         "create": false,
@@ -22050,14 +22060,14 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
+        "job-timer/current",
         "time-clock/break/end",
         "time-clock/break/start",
         "time-clock/clock-in",
         "time-clock/clock-out",
-        "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
-        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -22274,6 +22284,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -22346,8 +22357,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "time-clock/current",
-        "time-clock/summary",
+        "integrations/oem-subscriptions/summary",
+        "job-timer/current",
         "timeClockEntries"
       ],
       "crud": {
@@ -23007,14 +23018,14 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
+        "job-timer/current",
         "time-clock/break/end",
         "time-clock/break/start",
         "time-clock/clock-in",
         "time-clock/clock-out",
-        "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
-        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -23159,6 +23170,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -26049,8 +26061,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/payables/summary",
         "chartOfAccounts",
+        "integrations/oem-subscriptions/summary",
         "purchaseOrders",
         "supplierBills",
         "suppliers"
@@ -26195,7 +26207,8 @@
       "dataSource": [
         "accounting/reports/statements",
         "budgets",
-        "budgets/:id/transition"
+        "budgets/:id/transition",
+        "integrations/oem-subscriptions"
       ],
       "crud": {
         "create": false,
@@ -27110,6 +27123,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -27469,7 +27483,8 @@
         "crm/automation/rules",
         "crm/automation/rules/:id",
         "crm/automation/rules/:id/run",
-        "crm/automation/runs:id"
+        "crm/automation/runs:id",
+        "integrations/oem-subscriptions"
       ],
       "crud": {
         "create": false,
@@ -28122,6 +28137,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -28193,6 +28209,7 @@
       "dataBacked": true,
       "dataSource": [
         "accounting/tax/return",
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -28263,6 +28280,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -30167,7 +30185,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "backup/drills"
+        "crm/referrals",
+        "org-decisions"
       ],
       "crud": {
         "create": false,
@@ -30314,8 +30333,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "organization",
-        "security/summary"
+        "diagnostics/devices/:id",
+        "integrations/oem-subscriptions/summary",
+        "organization"
       ],
       "crud": {
         "create": false,
@@ -30462,7 +30482,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "security/summary"
+        "integrations/oem-subscriptions/summary"
       ],
       "crud": {
         "create": false,
@@ -30979,6 +30999,81 @@
         "read": true,
         "update": true,
         "delete": true
+      },
+      "approval": false,
+      "export": false,
+      "print": false,
+      "notifications": false,
+      "audit": false,
+      "tests": {
+        "unit": false,
+        "component": false,
+        "integration": false,
+        "e2e": true
+      },
+      "e2eContent": true,
+      "visualTests": false,
+      "accessibilityTests": true,
+      "securityTests": false,
+      "performanceTest": false,
+      "inNav": false,
+      "status": "DATA_BACKED",
+      "blockers": [],
+      "dependencies": [],
+      "evidence": [],
+      "flags": []
+    },
+    {
+      "screenId": "F-236",
+      "name": "Client-Portal-Notification-Preferences",
+      "title": "Client Portal Notification Preferences",
+      "route": "/client-portal-notification-preferences",
+      "surface": "app",
+      "shell": "PortalShell",
+      "module": "portalcustomer",
+      "permissions": [
+        "owner:v",
+        "manager:v",
+        "advisor:v",
+        "frontdesk:v",
+        "callcenter:v",
+        "customer:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
+      "category": "PRODUCT",
+      "domain": "featuremap",
+      "owner": "08–17",
+      "source": [
+        "feature-map"
+      ],
+      "designSource": null,
+      "designMobileSource": null,
+      "featureMapSource": "project/spec-shots/236-Client-Portal-Notification-Preferences.png",
+      "mobileType": "B-responsive",
+      "purpose": "Choose what the workshop may contact you about, and how.",
+      "desktop": "DONE",
+      "tablet": "DONE",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
+      "arabic": "VERIFIED",
+      "rtl": "VERIFIED",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "N/A",
+      "accessibility": "DONE",
+      "dataBacked": true,
+      "dataSource": [
+        "customer-app/notification-preferences",
+        "customer-app/notification-preferences/marketing-consent",
+        "org-decisions/:id"
+      ],
+      "crud": {
+        "create": false,
+        "read": false,
+        "update": false,
+        "delete": false
       },
       "approval": false,
       "export": false,

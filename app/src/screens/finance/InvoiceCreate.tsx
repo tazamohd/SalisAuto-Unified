@@ -438,6 +438,91 @@ export function InvoiceCreate() {
                 )}
               </div>
 
+              {isMobile ? (
+                /* A five-column table leaves the description input about 18px
+                 * wide at 390px, so on a phone each line is its own card: the
+                 * description first, then the three money figures. */
+                <ul className="m-0 flex list-none flex-col p-0">
+                  {lines.map((line, index) => (
+                    <li key={line.key} className="flex flex-col gap-2.5 border-b border-border px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <Input
+                          value={line.desc}
+                          readOnly={Boolean(saved)}
+                          onChange={(e) => patch(index, { desc: e.target.value })}
+                          aria-label={t('Description')}
+                          placeholder={t('Description')}
+                          inputSize="md"
+                          className="min-w-0"
+                        />
+                        {saved ? null : (
+                          <button
+                            type="button"
+                            onClick={() => setLines(lines.filter((_, i) => i !== index))}
+                            aria-label={`${t('Remove')}: ${line.desc || t('Description')}`}
+                            className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted transition-colors hover:text-salis-orange focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+                          >
+                            <Icon name="Trash2" size={16} />
+                          </button>
+                        )}
+                      </div>
+                      <Select
+                        value={line.kind}
+                        disabled={Boolean(saved)}
+                        onChange={(e) => patch(index, { kind: e.target.value as DraftLine['kind'] })}
+                        aria-label={t('Kind')}
+                        className="w-full"
+                      >
+                        {KINDS.map((kind) => (
+                          <option key={kind.value} value={kind.value}>
+                            {t(kind.label)}
+                          </option>
+                        ))}
+                      </Select>
+                      <div className="grid grid-cols-2 gap-2">
+                        <label className="flex flex-col gap-1 text-[11px] font-semibold text-muted">
+                          {t('Qty')}
+                          <Input
+                            type="number"
+                            min={0}
+                            step="0.5"
+                            value={line.qty}
+                            readOnly={Boolean(saved)}
+                            onChange={(e) => patch(index, { qty: e.target.value })}
+                            aria-label={t('Qty')}
+                            dir="ltr"
+                            inputSize="md"
+                            className="text-center font-mono"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1 text-[11px] font-semibold text-muted">
+                          {t('Unit Price')}
+                          <Input
+                            inputMode="decimal"
+                            value={line.unit}
+                            readOnly={Boolean(saved)}
+                            onChange={(e) => patch(index, { unit: e.target.value })}
+                            aria-label={t('Unit Price')}
+                            placeholder="0.00"
+                            dir="ltr"
+                            inputSize="md"
+                            className="text-end font-mono"
+                          />
+                        </label>
+                      </div>
+                      <div className="flex items-center justify-between text-[13px] text-muted">
+                        <span>{t('Total')}</span>
+                        <Money
+                          sar={fromHalalas(
+                            Math.round((Number(line.qty) || 0) * (toHalalas(line.unit) ?? 0))
+                          )}
+                          className="font-semibold text-heading"
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-sm">
                   <thead>
@@ -537,6 +622,7 @@ export function InvoiceCreate() {
                   </tbody>
                 </table>
               </div>
+              )}
               {form.errors.lines && (form.submitted || form.touched.lines) ? (
                 <p
                   role="alert"

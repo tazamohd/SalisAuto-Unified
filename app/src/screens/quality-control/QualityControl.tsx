@@ -40,6 +40,15 @@ function QualityControlRegister({ showHeader = true }: { showHeader?: boolean })
       default: return t(status)
     }
   }
+  /** Pass/fail is only an answer once the inspection has happened. A pending row
+   *  defaults `passed` to false, so reading the boolean alone reported every
+   *  not-yet-inspected check as "Failed". Show the outcome only for a terminal
+   *  status; pending (or any non-terminal state) renders a neutral dash. */
+  const resultLabel = (r: QualityControlRow) => {
+    const s = r.status.toLowerCase()
+    if (s === 'passed' || s === 'failed') return t(r.passed ? 'Passed' : 'Failed')
+    return '—'
+  }
 
   const columns: Column<QualityControlRow>[] = [
     {
@@ -51,7 +60,7 @@ function QualityControlRegister({ showHeader = true }: { showHeader?: boolean })
       ),
     },
     { header: 'Status', cell: (r) => statusLabel(r.status) },
-    { header: 'Result', cell: (r) => t(r.passed ? 'Passed' : 'Failed') },
+    { header: 'Result', cell: (r) => resultLabel(r) },
     { header: 'Notes', cell: (r) => r.notes ?? '' },
   ]
 
@@ -95,7 +104,7 @@ function QualityControlRegister({ showHeader = true }: { showHeader?: boolean })
             <MobileCardHeader
               title={r.jobCardId}
               code
-              trailing={<span className="text-xs text-muted">{r.passed ? t('Passed') : t('Failed')}</span>}
+              trailing={<span className="text-xs text-muted">{resultLabel(r)}</span>}
             />
             <MobileCardRow label={t('Status')} value={statusLabel(r.status)} />
             <MobileCardRow label={t('Notes')} value={r.notes ?? ''} />

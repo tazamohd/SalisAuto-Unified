@@ -1,7 +1,7 @@
 import * as T from '../generated/tables'
 import { type EntityMeta, RepositoryError, type RepositoryErrorCode } from './types'
 import type { WithMeta } from './rows'
-import { accessToken, type ErrorBody, request } from './http'
+import { accessToken, apiUrl, type ErrorBody, request } from './http'
 import { API_URL } from './active'
 
 /* One slice of `../repository.ts`, the module every importer uses. BLK-013
@@ -111,6 +111,100 @@ export interface AppointmentsApi {
     appointmentId: string,
     body: { service: string; priority?: string; complaint?: string },
   ): Promise<JobCardRowLike>
+  /** `POST /appointment-series`: book a booking that repeats. The server
+   *  materialises the dates the plan names, checks the bay for each of them
+   *  and answers what it booked and what clashed. */
+  createSeries(body: SeriesCreateBody): Promise<SeriesCreated>
+  /** `GET /appointment-series/:id/occurrences`: the dates of a series and
+   *  what stands against each of them. */
+  seriesOccurrences(seriesId: string): Promise<SeriesOccurrences>
+  /** `POST /appointment-series/:id/occurrences/skip` — the date is not
+   *  booked; a booking that was made for it is called off. */
+  skipOccurrence(seriesId: string, body: { date: string; reason?: string }): Promise<OccurrenceAction>
+  /** `POST /appointment-series/:id/occurrences/cancel` — the date was booked
+   *  and is now called off. */
+  cancelOccurrence(seriesId: string, body: { date: string; reason?: string }): Promise<OccurrenceAction>
+  /** `POST /appointment-series/:id/end` — the series stops after a date, and
+   *  the bookings after it are called off. */
+  endSeries(seriesId: string, body: { endDate: string }): Promise<{ id: string; endDate: string; status: string; cancelled: string[] }>
+}
+
+/** The booking a series repeats, plus how often and until when. */
+export interface SeriesCreateBody {
+  customerName: string
+  vehicleLabel: string
+  plate: string
+  serviceLabel: string
+  bay: string
+  timeLabel: string
+  durationMins: number
+  scheduledDate: string
+  frequency: 'weekly' | 'monthly'
+  endDate: string
+  /** `skip` books the dates it can and reports the clashes; `fail` refuses
+   *  the whole series before anything is written. */
+  onConflict?: 'skip' | 'fail'
+  status?: string
+  customerId?: string | null
+  vehicleId?: string | null
+  vehicleBrand?: string | null
+  vehicleSeries?: string | null
+  vehicleModel?: string | null
+  vehicleYear?: number | null
+  vin?: string | null
+  technicianId?: string | null
+  technicianName?: string | null
+}
+
+/** What a series creation booked, and what it could not. */
+export interface SeriesCreated {
+  id: string
+  frequency: string
+  scheduledDate: string
+  endDate: string
+  status: string
+  bay: string
+  time: string
+  cust: string
+  plate: string
+  svc: string
+  firstAppointmentId: string | null
+  /** How many dates were booked. */
+  booked: number
+  /** The dates whose slot was already taken, and why. */
+  conflicts: { date: string; message: string }[]
+}
+
+/** One date of a series. */
+export interface SeriesOccurrence {
+  date: string
+  /** `booked` · `cancelled` · `skipped` · `not-booked`. */
+  state: string
+  appointmentId: string | null
+  status: string | null
+  timeLabel: string
+  reason: string | null
+}
+
+export interface SeriesOccurrences {
+  id: string
+  frequency: string
+  scheduledDate: string
+  endDate: string
+  status: string
+  bay: string
+  time: string
+  cust: string
+  plate: string
+  svc: string
+  tech: string
+  occurrences: SeriesOccurrence[]
+}
+
+export interface OccurrenceAction {
+  date: string
+  status: 'skipped' | 'cancelled'
+  cancelledAppointmentId: string | null
 }
 
 /** The job card row as `GET /jobs` presents it — enough of it to land on the
@@ -127,6 +221,35 @@ export function createAppointmentsApi(baseUrl: string): AppointmentsApi {
     async openJobCard(appointmentId, body) {
       return request<JobCardRowLike>(
         `${root}/appointments/${encodeURIComponent(appointmentId)}/job-card`,
+        { method: 'POST', body: JSON.stringify(body) },
+      )
+    },
+    async createSeries(body) {
+      return request<SeriesCreated>(`${root}/appointment-series`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+    },
+    async seriesOccurrences(seriesId) {
+      return request<SeriesOccurrences>(
+        `${root}/appointment-series/${encodeURIComponent(seriesId)}/occurrences`,
+      )
+    },
+    async skipOccurrence(seriesId, body) {
+      return request<OccurrenceAction>(
+        `${root}/appointment-series/${encodeURIComponent(seriesId)}/occurrences/skip`,
+        { method: 'POST', body: JSON.stringify(body) },
+      )
+    },
+    async cancelOccurrence(seriesId, body) {
+      return request<OccurrenceAction>(
+        `${root}/appointment-series/${encodeURIComponent(seriesId)}/occurrences/cancel`,
+        { method: 'POST', body: JSON.stringify(body) },
+      )
+    },
+    async endSeries(seriesId, body) {
+      return request<{ id: string; endDate: string; status: string; cancelled: string[] }>(
+        `${root}/appointment-series/${encodeURIComponent(seriesId)}/end`,
         { method: 'POST', body: JSON.stringify(body) },
       )
     },
@@ -175,7 +298,7 @@ export function createPublicApi(baseUrl: string): PublicApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
     async garages(query) {
-      const url = new URL(`${root}/public/garages`)
+      const url = apiUrl(`${root}/public/garages`)
       if (query.lat !== undefined) url.searchParams.set('lat', String(query.lat))
       if (query.lng !== undefined) url.searchParams.set('lng', String(query.lng))
       if (query.q) url.searchParams.set('q', query.q)
@@ -295,7 +418,7 @@ export function createTowingApi(baseUrl: string): TowingApi {
       return request<TowingSummary>(`${root}/towing/summary`)
     },
     async routePlan(startId) {
-      const url = new URL(`${root}/towing/route-plan`)
+      const url = apiUrl(`${root}/towing/route-plan`)
       if (startId) url.searchParams.set('startId', startId)
       return request<RoutePlan>(url.toString())
     },
@@ -429,7 +552,7 @@ export function createVideoEstimatesApi(baseUrl: string): VideoEstimatesApi {
       return request<VideoEstimatesOverview>(`${root}/video-estimates`)
     },
     async upload(estimateId, file, caption) {
-      const url = new URL(`${root}/estimates/${encodeURIComponent(estimateId)}/videos`)
+      const url = apiUrl(`${root}/estimates/${encodeURIComponent(estimateId)}/videos`)
       if (caption) url.searchParams.set('caption', caption)
       const form = new FormData()
       form.append('file', file)
