@@ -99,6 +99,19 @@ export const ORG_DECISIONS = {
     decision: 'D-017',
     description: 'Days since a customer’s last invoice after which they count as lapsing.',
   },
+  /** How many days after a customer's first recorded workshop visit a further
+   *  visit counts as that first visit having converted (BLK-013, MM-13
+   *  First-Visit Conversion). A "first visit" is the customer's earliest
+   *  recorded job card; a "return" is a later job card no more than this many
+   *  days after it. Unset, no customer is counted as converted and no rate is
+   *  reported — the window is the organization's, the same reason D-017 has no
+   *  default. Governed by `settings`, like D-017. */
+  'crm.firstVisitReturnDays': {
+    schema: z.number().int().min(1).max(3650),
+    module: 'settings',
+    decision: 'D-018',
+    description: 'Days after a customer’s first visit in which a further visit counts as a conversion.',
+  },
   // BLK-013 wave 2 — pack AB
   /** How many days after an automatic reorder a drafted requisition's goods
    *  are needed by. The auto-reorder evaluation stamps `neededBy = today +
@@ -183,6 +196,33 @@ export const ORG_DECISIONS = {
     module: 'settings',
     decision: 'D-213',
     description: 'The highest gross margin on a part’s sell price the organization targets, in basis points.',
+  },
+  /* CC-09 check-in policy. Booleans with no default: unset means the rule is
+   * off. Owner and manager configure them through the org-decisions editor;
+   * the check-in screen and the `checkin → inspection` transition read them. */
+  'workshop.checkInRequirePhoto': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-090',
+    description: 'Whether a vehicle check-in cannot complete without at least one walkaround photo.',
+  },
+  'workshop.checkInConditionLog': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-091',
+    description: 'Whether a vehicle check-in requires the exterior-condition walkaround to be recorded.',
+  },
+  'workshop.checkInAddOnSuggestions': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-092',
+    description: 'Whether the check-in offers add-on suggestions.',
+  },
+  'workshop.checkInLateArrivalApproval': {
+    schema: z.boolean(),
+    module: 'settings',
+    decision: 'D-093',
+    description: 'Whether a late arrival needs approval before check-in proceeds.',
   },
 } as const satisfies Record<string, OrgDecisionDef>
 

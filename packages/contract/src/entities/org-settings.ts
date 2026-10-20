@@ -149,6 +149,11 @@ export const orgSettingsPatch = branchSettingsPatch
     timezone: ianaTimezone.nullable().optional(),
     calendar: z.enum(['gregory', 'islamic-umalqura']).nullable().optional(),
     displayPrefixes: displayPrefixes.nullable().optional(),
+    /** How far (whole km) a reading may fall below the vehicle's highest
+     *  earlier reading before it is treated as a rollback (CC-04). Null is
+     *  "not configured", which the server reads as zero. Org-only: the rule is
+     *  about the org's record, not one branch's. */
+    odometerRollbackToleranceKm: z.number().int().min(0).max(1_000_000).nullable().optional(),
   })
   .strict()
 

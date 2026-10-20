@@ -126,3 +126,55 @@ export const platformAuditQuery = z.object({
   before: z.string().datetime({ offset: true }).optional(),
 })
 export type PlatformAuditQuery = z.infer<typeof platformAuditQuery>
+
+/* ── OC-04: SaaS plan catalogue and per-tenant feature flags ── */
+
+/** One catalogue plan, as `GET /platform/plans` presents it. `limits` is the
+ *  JSON the row stores — numeric ceilings (`maxUsers`, `maxBranches`) and the
+ *  `features` array the plan grants. Names and limits are editable
+ *  placeholders, not a packaging decision. */
+export const platformPlanRow = z.object({
+  code: z.string().min(1).max(40),
+  name: z.string().min(1).max(120),
+  limits: z.record(z.string(), z.unknown()),
+  isActive: z.boolean(),
+})
+export type PlatformPlanRow = z.infer<typeof platformPlanRow>
+
+/** One feature flag for one tenant, as the platform routes present it:
+ *  `source` says whether the value is the plan's default or an operator's
+ *  override, and `planDefault` (present on override rows) is what the flag
+ *  would fall back to when the override is lifted. */
+export const tenantFeatureFlagRow = z.object({
+  key: z.string().min(1).max(80),
+  enabled: z.boolean(),
+  source: z.enum(['plan', 'override']),
+  planDefault: z.boolean().optional(),
+})
+export type TenantFeatureFlagRow = z.infer<typeof tenantFeatureFlagRow>
+
+/** Assigning a plan (`POST /platform/organizations/:id/plan`). The reason is
+ *  mandatory for the audit trail, like every other platform move; `version`
+ *  is the org row's optimistic-concurrency guard. The server refuses an
+ *  assignment whose limits the tenant already exceeds. */
+export const organizationPlanAssign = z
+  .object({
+    planCode: z.string().trim().min(1).max(40),
+    reason: z.string().trim().min(3, 'Give a reason of at least 3 characters.').max(500),
+    version: z.number().int().positive().optional(),
+  })
+  .strict()
+export type OrganizationPlanAssign = z.infer<typeof organizationPlanAssign>
+
+/** Setting a per-tenant override (`POST /platform/organizations/:id/feature-flags`).
+ *  Lifting the override is the DELETE on the same key — the flag falls back to
+ *  the plan's default, which the row set here always carries. */
+export const featureFlagOverride = z
+  .object({
+    key: z.string().trim().min(1).max(80),
+    enabled: z.boolean(),
+    reason: z.string().trim().min(3, 'Give a reason of at least 3 characters.').max(500),
+  })
+  .strict()
+export type FeatureFlagOverride = z.infer<typeof featureFlagOverride>
+/* ── end OC-04 ── */

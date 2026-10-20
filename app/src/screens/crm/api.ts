@@ -24,7 +24,14 @@
  *  without a session.
  */
 import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
-import type { LeadConvertBody, FleetRenewBody } from '../../../../packages/contract/src/index'
+import type {
+  FleetMetricsRow,
+  FleetRenewBody,
+  FleetVersionCreate,
+  FleetVersionDecision,
+  FleetVersionRow,
+  LeadConvertBody,
+} from '../../../../packages/contract/src/index'
 
 type TokenReader = () => string | null | undefined
 
@@ -81,6 +88,35 @@ async function post<TResult>(path: string, body: unknown): Promise<TResult> {
   return parsed as TResult
 }
 
+/** A read that is not a collection read. The fleet contract's history and its
+ *  metrics are not registered collections — they are assembled by the server
+ *  from four tables — so there is no repository query key to lean on and the
+ *  call is made here, with the caller's bearer token, exactly like the
+ *  actions above. */
+async function get<TResult>(path: string): Promise<TResult> {
+  if (!isLive) {
+    throw new RepositoryError(
+      'unsupported',
+      'The fixture repository cannot read this. Set VITE_API_URL to run against the API.',
+    )
+  }
+  let response: Response
+  try {
+    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
+      method: 'GET',
+      headers: authHeaders(),
+      credentials: 'include',
+    })
+  } catch {
+    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+  }
+
+  const text = await response.text()
+  const parsed: unknown = text ? JSON.parse(text) : null
+  if (!response.ok) throw errorFrom(parsed, response.status)
+  return parsed as TResult
+}
+
 /** Converts a lead to an opportunity. `ref` is the ULID or the lead's own id.
  *  The returned row is the *opportunity* the server created (or the existing one
  *  on an idempotent replay), which is what a success state links to. */
@@ -96,6 +132,43 @@ export function convertLead(
  *  it — status back to active, new term recorded. */
 export function renewFleet(ref: string, body: FleetRenewBody): Promise<Record<string, unknown>> {
   return post(`fleets/${encodeURIComponent(ref)}/renew`, body)
+}
+
+/* ─────────────────────────── the contract's history, prices and promises ── */
+
+/** The contract's version history, newest first. Each version carries the
+ *  terms it proposed, the price list it carries, the downtime it promises and
+ *  the one decision it may have. */
+export function fetchFleetVersions(ref: string): Promise<FleetVersionRow[]> {
+  return get(`fleets/${encodeURIComponent(ref)}/versions`)
+}
+
+/** Proposes a revision. It is a draft until an approver decides it: the live
+ *  contract does not move until then. */
+export function proposeFleetVersion(
+  ref: string,
+  body: FleetVersionCreate,
+): Promise<FleetVersionRow> {
+  return post(`fleets/${encodeURIComponent(ref)}/versions`, body)
+}
+
+/** Approves or rejects a proposed revision. Approving puts its terms in force;
+ *  rejecting leaves the contract exactly as it was. */
+export function decideFleetVersion(
+  ref: string,
+  versionId: string,
+  body: FleetVersionDecision,
+): Promise<FleetVersionRow> {
+  return post(
+    `fleets/${encodeURIComponent(ref)}/versions/${encodeURIComponent(versionId)}/decide`,
+    body,
+  )
+}
+
+/** The fleet's utilisation and the SLA verdict today, measured from the
+ *  records. */
+export function fetchFleetMetrics(ref: string): Promise<FleetMetricsRow> {
+  return get(`fleets/${encodeURIComponent(ref)}/metrics`)
 }
 
 /** What to put in front of the user when an action is refused. The API's own

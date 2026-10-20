@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-10-17",
+  "generatedAt": "2026-10-19",
   "suites": {
     "unit": {
       "runner": "vitest",
       "present": true,
       "covered": 6,
-      "of": 435,
-      "note": "258 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
+      "of": 436,
+      "note": "260 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
     },
     "component": {
       "runner": "vitest+RTL",
       "present": true,
       "covered": 126,
-      "of": 435,
+      "of": 436,
       "note": "126 screen(s) are imported and rendered by a .test.tsx under app/tests. tests/route-smoke.test.tsx is deliberately excluded: it names screens in a string list and renders them through the router, asserting only that something rendered, so counting it would credit every route with the weakest possible test."
     },
     "integration": {
       "runner": "vitest+MSW",
       "present": false,
       "covered": 0,
-      "of": 435,
+      "of": 436,
       "note": "never written — msw is in app/package.json and imported by nothing, so no test exercises a screen against a mocked transport. Unlike the three beside it, this zero is real."
     },
     "api": {
@@ -27,13 +27,13 @@
       "present": true,
       "covered": null,
       "of": null,
-      "note": "218 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
+      "note": "231 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
     },
     "routeSmoke": {
       "runner": "playwright",
       "present": true,
-      "covered": 435,
-      "of": 435,
+      "covered": 436,
+      "of": 436,
       "note": "scripts/smoke.mjs — route checks parsed from the spec"
     },
     "goldenPaths": {
@@ -48,34 +48,34 @@
       "present": true,
       "covered": null,
       "of": null,
-      "note": "playwright.config.ts defines a mobile project at 390x844 that every spec runs in, and scripts/golden-paths.mjs records the result per project — which is what release gate RB-13 reads to decide whether a phone-facing workflow completes. That is workflow completion, not layout quality: app/scripts/mobile-audit.mjs measures horizontal overflow separately, and 156 of 435 screens have a mobile design implemented (the per-entry `mobile` field). None of those three is a per-screen pass count, so this reports null rather than inventing one."
+      "note": "playwright.config.ts defines a mobile project at 390x844 that every spec runs in, and scripts/golden-paths.mjs records the result per project — which is what release gate RB-13 reads to decide whether a phone-facing workflow completes. That is workflow completion, not layout quality: app/scripts/mobile-audit.mjs measures horizontal overflow separately, and 156 of 436 screens have a mobile design implemented (the per-entry `mobile` field). None of those three is a per-screen pass count, so this reports null rather than inventing one."
     },
     "tablet": {
       "runner": "playwright",
       "present": true,
-      "covered": 435,
-      "of": 435,
-      "note": "e2e/tablet.spec.ts — 8 viewports x 435 screens (every registered capability), plus a rotation across the 860px breakpoint"
+      "covered": 436,
+      "of": 436,
+      "note": "e2e/tablet.spec.ts — 8 viewports x 436 screens (every registered capability), plus a rotation across the 860px breakpoint"
     },
     "rtl": {
       "runner": "playwright",
       "present": true,
-      "covered": 435,
-      "of": 435,
-      "note": "e2e/rtl-layout.spec.ts opens every registered capability in Arabic at desktop and 390px and asserts documentElement.dir is rtl with no horizontal overflow — 435 of 435 verified. The shortfall is screens whose source hard-codes a physical direction: the sweep proves a layout FITS, never that it mirrored correctly, so it cannot clear those. Geometry only — whether the words are Arabic is audit-arabic.mjs's claim, not this one."
+      "covered": 436,
+      "of": 436,
+      "note": "e2e/rtl-layout.spec.ts opens every registered capability in Arabic at desktop and 390px and asserts documentElement.dir is rtl with no horizontal overflow — 436 of 436 verified. The shortfall is screens whose source hard-codes a physical direction: the sweep proves a layout FITS, never that it mirrored correctly, so it cannot clear those. Geometry only — whether the words are Arabic is audit-arabic.mjs's claim, not this one."
     },
     "a11y": {
       "runner": "axe",
       "present": true,
-      "covered": 435,
-      "of": 435,
-      "note": "e2e/a11y.spec.ts sweeps 435 route(s) with axe-core in its own CI job, one per shell family, serious/critical failing outright and colour contrast ratcheted per screen in BASELINE.json. The static half (check-a11y, lint:a11y) covers every file."
+      "covered": 436,
+      "of": 436,
+      "note": "e2e/a11y.spec.ts sweeps 436 route(s) with axe-core in its own CI job, one per shell family, serious/critical failing outright and colour contrast ratcheted per screen in BASELINE.json. The static half (check-a11y, lint:a11y) covers every file."
     },
     "visual": {
       "runner": null,
       "present": false,
       "covered": 0,
-      "of": 435,
+      "of": 436,
       "note": "never written — nothing in this repository captures or compares a screenshot, so no screen is visually verified in the regression sense. e2e/tablet.spec.ts asserts layout properties (no overflow, the right shell, hittable controls) across eight viewports, which is what stands in for it today and is not the same claim."
     },
     "security": {

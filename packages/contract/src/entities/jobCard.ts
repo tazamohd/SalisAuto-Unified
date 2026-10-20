@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { nonEmpty, ulid } from '../primitives'
 import { appRow } from './common'
+import { odometerOverride } from './odometer'
 
 export const jobStatus = z.enum(['pending', 'in_progress', 'completed', 'delivered', 'cancelled'])
 export type JobStatus = z.infer<typeof jobStatus>
@@ -118,6 +119,9 @@ export const jobCardCreate = z.object({
   vehicleModel: z.string().trim().max(60).nullable().optional(),
   vehicleYear: vehicleYear.optional(),
   odometerKm: odometerKm.optional(),
+  /** Carried when the check-in reading is a rollback; never a column — the
+   *  writer records it on `odometer_readings` and strips it from the row. */
+  odometerOverride: odometerOverride.optional(),
   service: jobService,
   status: jobStatus.default('pending'),
   stage: jobStage.default('checkin'),
@@ -143,6 +147,18 @@ export const jobTransitionBody = z.object({
 })
 
 export const jobAssignBody = z.object({ techId: ulid })
+
+/** The effective per-garage check-in policy (CC-09). Read from `ORG_DECISIONS`
+ *  (`workshop.*`) by `GET /workshop/check-in-policy`, and enforced by the
+ *  `checkin → inspection` transition. Every flag is a boolean with no default:
+ *  false means the rule is off. */
+export const checkInPolicy = z.object({
+  requirePhoto: z.boolean(),
+  conditionLog: z.boolean(),
+  addOnSuggestions: z.boolean(),
+  lateArrivalApproval: z.boolean(),
+})
+export type CheckInPolicy = z.infer<typeof checkInPolicy>
 
 export type JobCardCreate = z.infer<typeof jobCardCreate>
 export type JobCardUpdate = z.infer<typeof jobCardUpdate>
