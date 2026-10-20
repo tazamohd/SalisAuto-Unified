@@ -130,6 +130,16 @@ export async function postJournalEntry(
   const totalDebit = lines.reduce((sum, line) => sum + line.debitHalalas, 0)
   const totalCredit = lines.reduce((sum, line) => sum + line.creditHalalas, 0)
 
+  /* Header first, as a draft, then the lines, then posted — in that order, and
+   * the order matters. `drizzle/0104` makes a posted entry append-only in the
+   * database: INSERT, UPDATE and DELETE of its lines are all refused, INSERT
+   * included because a balanced pair of added lines would otherwise rewrite
+   * what a posted entry reports while satisfying `journal_lines_balanced`.
+   * Writing the header as `'posted'` up front would mean this function's own
+   * line insert was the first thing the rule rejected. So the entry is a draft
+   * while its lines are written and is marked posted last, inside the same
+   * transaction: nothing outside it ever observes the draft, and the entry is
+   * frozen from the moment it becomes visible as posted. */
   const entryId = ulid()
   await tx.insert(journalEntries).values({
     id: entryId,
@@ -141,7 +151,7 @@ export async function postJournalEntry(
     narration: input.narration,
     debitHalalas: totalDebit,
     creditHalalas: totalCredit,
-    status: 'posted',
+    status: 'draft',
     source: input.source,
     sourceId: input.sourceId,
     createdBy: principal.userId,
@@ -168,6 +178,14 @@ export async function postJournalEntry(
       }
     }),
   )
+
+  /* The lines are in; the entry is final from here. `bump_version` takes the
+   * row to version 2, which is correct — the database made a second write to
+   * it — and no caller reads a journal entry's version. */
+  await tx
+    .update(journalEntries)
+    .set({ status: 'posted', updatedBy: principal.userId })
+    .where(eq(journalEntries.id, entryId))
 
   /* Balances move per account, not per line: two lines against one account in
    * the same entry net off, which is what a bookkeeper would expect. */

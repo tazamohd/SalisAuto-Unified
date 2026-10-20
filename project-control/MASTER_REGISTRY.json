@@ -145,9 +145,9 @@
       "dataBacked": true,
       "dataSource": [
         "branches",
-        "crm/loyalty/summary",
         "diagnostics/devices/:id",
         "integrations",
+        "integrations/oem-subscriptions/summary",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
@@ -2372,7 +2372,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview"
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -2890,9 +2890,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview",
         "customer-app/wallet/tokens",
-        "customer-app/wallet/tokens/:id"
+        "customer-app/wallet/tokens/:id",
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -12067,13 +12067,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview",
         "diagnostics/devices/:id",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
-        "organization"
+        "organization",
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -12484,8 +12484,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview",
-        "subscription/requests"
+        "subscription/requests",
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -16723,11 +16723,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "bi/reports/overview",
         "crm/referrals",
         "crm/referrals/:id/cancel",
         "crm/referrals/:id/reward",
-        "crm/referrals/codes"
+        "crm/referrals/codes",
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -16799,7 +16799,7 @@
       "dataBacked": true,
       "dataSource": [
         "crm/loyalty/settings",
-        "crm/loyalty/summary"
+        "integrations/oem-subscriptions/summary"
       ],
       "crud": {
         "create": false,
@@ -21837,7 +21837,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary"
+        "integrations/oem-subscriptions/summary"
       ],
       "crud": {
         "create": false,
@@ -22060,7 +22060,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary",
+        "integrations/oem-subscriptions/summary",
         "job-timer/current",
         "time-clock/break/end",
         "time-clock/break/start",
@@ -22284,7 +22284,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "budgets/:id",
+        "integrations/oem-subscriptions/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -22357,7 +22357,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary",
+        "integrations/oem-subscriptions/summary",
         "job-timer/current",
         "timeClockEntries"
       ],
@@ -23018,7 +23018,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary",
+        "integrations/oem-subscriptions/summary",
         "job-timer/current",
         "time-clock/break/end",
         "time-clock/break/start",
@@ -23170,7 +23170,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "budgets/:id",
+        "integrations/oem-subscriptions/:id",
         "technician-profile/me",
         "timeClockEntries"
       ],
@@ -26062,7 +26062,7 @@
       "dataBacked": true,
       "dataSource": [
         "chartOfAccounts",
-        "crm/loyalty/summary",
+        "integrations/oem-subscriptions/summary",
         "purchaseOrders",
         "supplierBills",
         "suppliers"
@@ -26207,7 +26207,8 @@
       "dataSource": [
         "accounting/reports/statements",
         "budgets",
-        "budgets/:id/transition"
+        "budgets/:id/transition",
+        "integrations/oem-subscriptions"
       ],
       "crud": {
         "create": false,
@@ -27479,11 +27480,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "budgets",
         "crm/automation/rules",
         "crm/automation/rules/:id",
         "crm/automation/rules/:id/run",
-        "crm/automation/runs:id"
+        "crm/automation/runs:id",
+        "integrations/oem-subscriptions"
       ],
       "crud": {
         "create": false,
@@ -30332,8 +30333,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary",
         "diagnostics/devices/:id",
+        "integrations/oem-subscriptions/summary",
         "organization"
       ],
       "crud": {
@@ -30481,7 +30482,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "crm/loyalty/summary"
+        "integrations/oem-subscriptions/summary"
       ],
       "crud": {
         "create": false,

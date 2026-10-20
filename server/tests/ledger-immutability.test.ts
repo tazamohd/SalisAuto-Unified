@@ -107,15 +107,22 @@ async function entryAt(status: 'posted' | 'draft', branch: string | null = null)
   const debitLine = id()
   const creditLine = id()
   await withAuthPlane(harness.handle.db, async (tx) => {
+    /* Draft header, then lines, then the status — the same order
+     * `postJournalEntry` uses, and for the same reason: lines cannot be
+     * inserted into an entry that is already posted. A fixture that wrote
+     * `status = 'posted'` up front would be refused by the rule under test. */
     await tx.execute(sql`
       insert into journal_entries (id, org_id, branch_id, code, entry_date,
                                    debit_halalas, credit_halalas, status)
-      values (${entry}, ${org()}, ${branch}, ${code}, '2026-07-01', 100, 100, ${status})`)
+      values (${entry}, ${org()}, ${branch}, ${code}, '2026-07-01', 100, 100, 'draft')`)
     await tx.execute(sql`
       insert into journal_lines (id, org_id, branch_id, journal_entry_id, account_id, account_code,
                                  debit_halalas, credit_halalas)
       values (${debitLine}, ${org()}, ${branch}, ${entry}, ${id()}, '1000', 100, 0),
              (${creditLine}, ${org()}, ${branch}, ${entry}, ${id()}, '4000', 0, 100)`)
+    if (status === 'posted') {
+      await tx.execute(sql`update journal_entries set status = 'posted' where id = ${entry}`)
+    }
   })
   return { entry, code, debitLine, creditLine }
 }
@@ -144,6 +151,7 @@ describe('the ledger immutability triggers', () => {
       { table: 'journal_entries', name: 'journal_entries_no_delete_posted', row_level: true, before: true },
       { table: 'journal_entries', name: 'journal_entries_no_update_posted', row_level: true, before: true },
       { table: 'journal_lines', name: 'journal_lines_no_delete_posted', row_level: true, before: true },
+      { table: 'journal_lines', name: 'journal_lines_no_insert_posted', row_level: true, before: true },
       { table: 'journal_lines', name: 'journal_lines_no_update_posted', row_level: true, before: true },
     ])
   })
@@ -281,6 +289,55 @@ describe('a posted journal entry is frozen', () => {
     expect(await liveLines(posted.entry)).toBe(2)
   })
 
+  /** The hole UPDATE and DELETE triggers alone leave open, and the reason the
+   *  posting path writes its lines before marking the entry posted. A balanced
+   *  pair of *new* lines satisfies `journal_lines_balanced` completely — the
+   *  deferred check sees only the balanced final state — while rewriting the
+   *  accounts and amounts the posted entry reports. Caught in review of this
+   *  migration's first draft, which registered only UPDATE and DELETE. */
+  it('refuses inserting a balanced pair of new lines into a posted entry', async () => {
+    const { entry, code } = await entryAt('posted')
+    const refusal = await refusedBy((tx) =>
+      tx.execute(sql`
+        insert into journal_lines (id, org_id, journal_entry_id, account_id, account_code,
+                                   debit_halalas, credit_halalas)
+        values (${id()}, ${org()}, ${entry}, ${id()}, '6000', 5000, 0),
+               (${id()}, ${org()}, ${entry}, ${id()}, '1000', 0, 5000)`),
+    )
+    expect(refusal?.code).toBe('42501')
+    expect(refusal?.message).toContain(code)
+    expect(await liveLines(entry)).toBe(2)
+  })
+
+  it('refuses inserting even a single zero-value line into a posted entry', async () => {
+    const { entry } = await entryAt('posted')
+    expect(
+      (
+        await refusedBy((tx) =>
+          tx.execute(sql`
+            insert into journal_lines (id, org_id, journal_entry_id, account_id, account_code,
+                                       debit_halalas, credit_halalas)
+            values (${id()}, ${org()}, ${entry}, ${id()}, '6000', 0, 0)`),
+        )
+      )?.code,
+    ).toBe('42501')
+  })
+
+  /** Inserting into a draft entry is the path `postJournalEntry` relies on. */
+  it('accepts inserting lines into a draft entry', async () => {
+    const { entry } = await entryAt('draft')
+    expect(
+      await refusedBy((tx) =>
+        tx.execute(sql`
+          insert into journal_lines (id, org_id, journal_entry_id, account_id, account_code,
+                                     debit_halalas, credit_halalas)
+          values (${id()}, ${org()}, ${entry}, ${id()}, '6000', 5000, 0),
+                 (${id()}, ${org()}, ${entry}, ${id()}, '1000', 0, 5000)`),
+      ),
+    ).toBeNull()
+    expect(await liveLines(entry)).toBe(4)
+  })
+
   it('refuses TRUNCATE on either table', async () => {
     expect((await refusedBy((tx) => tx.execute(sql`truncate table journal_lines`)))?.code).toBe('42501')
     expect((await refusedBy((tx) => tx.execute(sql`truncate table journal_entries`)))?.code).toBe('42501')
@@ -306,12 +363,13 @@ describe('a posted journal entry is frozen', () => {
       await tx.execute(sql`
         insert into journal_entries (id, org_id, branch_id, code, entry_date,
                                      debit_halalas, credit_halalas, status)
-        values (${entry}, ${org()}, ${B1}, ${`JE-IMM-${entry.slice(-12)}`}, '2026-07-01', 100, 100, 'posted')`)
+        values (${entry}, ${org()}, ${B1}, ${`JE-IMM-${entry.slice(-12)}`}, '2026-07-01', 100, 100, 'draft')`)
       await tx.execute(sql`
         insert into journal_lines (id, org_id, branch_id, journal_entry_id, account_id, account_code,
                                    debit_halalas, credit_halalas)
         values (${line}, ${org()}, ${null}, ${entry}, ${id()}, '1000', 100, 0),
                (${id()}, ${org()}, ${B1}, ${entry}, ${id()}, '4000', 0, 100)`)
+      await tx.execute(sql`update journal_entries set status = 'posted' where id = ${entry}`)
     })
 
     let parentsVisible = -1
@@ -424,6 +482,58 @@ describe('a draft entry is still editable, and still has to balance', () => {
 })
 
 /* ══════════════════════════════ corrections: a reversing entry ═══ */
+
+describe('the posting path writes its lines before the entry is posted', () => {
+  /** The ordering drizzle/0104 forces on `postJournalEntry`, asserted through
+   *  the API rather than by reading the function: if the header were written as
+   *  `'posted'` up front, the function's own line insert would be the first
+   *  thing the INSERT rule rejected and issuing an invoice would 500. */
+  it('an issued invoice posts a frozen, balanced entry through the ordinary route', async () => {
+    const accountant = await harness.token('accountant')
+    const created = await post(
+      '/invoices',
+      accountant,
+      {
+        customerName: 'Posting Order Customer',
+        dueDate: '2026-12-31',
+        lines: [{ description: 'Labour', kind: 'labour', qty: 1, unitPriceHalalas: 30_000 }],
+      },
+      `inv-${id()}`,
+    )
+    expect(created.statusCode, created.body).toBe(201)
+    const invoice = created.json() as { _id: string; totalHalalas: number }
+    const issued = await post(`/invoices/${invoice._id}/issue`, accountant, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+
+    const [entry] = await rows<{ id: string; status: string; lines: number; d: string; c: string }>(
+      sql`select e.id, e.status, count(l.id)::int as lines,
+                 coalesce(sum(l.debit_halalas), 0) as d, coalesce(sum(l.credit_halalas), 0) as c
+            from journal_entries e
+            join journal_lines l on l.journal_entry_id = e.id and l.org_id = e.org_id
+           where e.source = 'invoice' and e.source_id = ${invoice._id} and l.deleted_at is null
+           group by e.id, e.status`,
+    )
+    expect(entry, 'issuing must post an entry').toBeTruthy()
+    // It ends up posted, not left as the draft it was written as.
+    expect(entry!.status).toBe('posted')
+    expect(entry!.lines).toBeGreaterThanOrEqual(2)
+    expect(Number(entry!.d)).toBe(Number(entry!.c))
+    expect(Number(entry!.d)).toBe(invoice.totalHalalas)
+
+    // And it is frozen the moment it is visible: no later line can join it.
+    expect(
+      (
+        await refusedBy((tx) =>
+          tx.execute(sql`
+            insert into journal_lines (id, org_id, journal_entry_id, account_id, account_code,
+                                       debit_halalas, credit_halalas)
+            values (${id()}, ${org()}, ${entry!.id}, ${id()}, '6000', 100, 0),
+                   (${id()}, ${org()}, ${entry!.id}, ${id()}, '1000', 0, 100)`),
+        )
+      )?.code,
+    ).toBe('42501')
+  })
+})
 
 describe('the correction path still works', () => {
   /** The rule is only safe if the ledger can still be corrected. It can: a

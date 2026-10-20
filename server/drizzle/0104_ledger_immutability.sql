@@ -32,6 +32,18 @@
 -- receivables for a credit note rather than touching the invoice's original
 -- entry — so this freezes the practice rather than changing it.
 --
+-- INSERT is refused too, not only UPDATE and DELETE. A balanced pair of *new*
+-- lines added to a posted entry — Dr 100 to one account, Cr 100 to another —
+-- changes the accounts and amounts that entry reports while leaving
+-- `journal_lines_balanced` perfectly satisfied, because the deferred check sees
+-- only the balanced final state. Freezing UPDATE and DELETE while leaving that
+-- open would make "a posted entry is final" untrue in the one way that is
+-- hardest to spot on a report. So all three are refused, which means the
+-- posting path has to write its lines before the entry is posted: see
+-- `postJournalEntry` in src/accounting/posting.ts, which now inserts the header
+-- as a draft, inserts the lines, and marks it posted last. That ordering is
+-- load-bearing, and `ledger-immutability.test.ts` pins it.
+--
 -- Scoped to `status = 'posted'`, not to every row. A draft entry is work in
 -- progress: it is edited, and `journal_lines_balanced` is the rule that governs
 -- it. Only the exact string `'posted'` is frozen, so an entry at `'draft'`
@@ -118,12 +130,14 @@ CREATE TRIGGER journal_entries_no_delete_posted BEFORE DELETE ON "journal_entrie
 
 -- ──────────────────────────────── journal_lines: a posted entry's lines, too
 --
--- Both ends of an UPDATE are checked. Freezing the line's current entry is the
--- obvious half; the other half is that a line must not be moved *into* a posted
--- entry either, because that changes what a posted entry says just as much.
--- `journal_lines_balanced` would catch the move in most cases — it unbalances
--- both entries — but not one that happens to balance, and "it would usually
--- fail anyway" is not the rule.
+-- Both ends of a write are checked. Freezing the line's current entry is the
+-- obvious half; the other half is that a line must not arrive *in* a posted
+-- entry either — by being inserted there, or by being moved there — because
+-- that changes what a posted entry says just as much.
+-- `journal_lines_balanced` would catch a move in most cases, since it
+-- unbalances both entries, but not one that happens to balance, and it never
+-- catches an inserted balanced pair at all. "It would usually fail anyway" is
+-- not the rule.
 --
 -- A line whose `journal_entry_id` names no row is permitted: there is no posted
 -- entry to protect, and `journal_lines_balanced` still governs its arithmetic.
@@ -137,16 +151,21 @@ AS $$
 DECLARE
   posted_code text;
 BEGIN
-  SELECT code INTO posted_code
-    FROM public.journal_entries
-   WHERE org_id = OLD.org_id AND id = OLD.journal_entry_id AND status = 'posted';
+  -- The entry the line is leaving: its own, on UPDATE and DELETE. `OLD` is
+  -- unassigned on INSERT, so it is only read where PostgreSQL assigns it.
+  IF TG_OP <> 'INSERT' THEN
+    SELECT code INTO posted_code
+      FROM public.journal_entries
+     WHERE org_id = OLD.org_id AND id = OLD.journal_entry_id AND status = 'posted';
+  END IF;
 
-  -- The destination entry, when this UPDATE moves the line to another one.
-  -- Nested rather than one `AND` chain: `NEW` is unassigned in a DELETE
-  -- trigger and reading it raises, and SQL does not promise to stop
-  -- evaluating a conjunction once a term is false.
-  IF posted_code IS NULL AND TG_OP = 'UPDATE' THEN
-    IF OLD.org_id IS DISTINCT FROM NEW.org_id
+  -- The entry the line is arriving in: on INSERT always, and on an UPDATE that
+  -- moves it. Nested rather than one `AND` chain, because `NEW` is unassigned
+  -- in a DELETE trigger and SQL does not promise to stop evaluating a
+  -- conjunction once a term is false.
+  IF posted_code IS NULL AND TG_OP <> 'DELETE' THEN
+    IF TG_OP = 'INSERT'
+       OR OLD.org_id IS DISTINCT FROM NEW.org_id
        OR OLD.journal_entry_id IS DISTINCT FROM NEW.journal_entry_id THEN
       SELECT code INTO posted_code
         FROM public.journal_entries
@@ -167,6 +186,9 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+--> statement-breakpoint
+CREATE TRIGGER journal_lines_no_insert_posted BEFORE INSERT ON "journal_lines"
+  FOR EACH ROW EXECUTE FUNCTION journal_line_is_immutable();
 --> statement-breakpoint
 CREATE TRIGGER journal_lines_no_update_posted BEFORE UPDATE ON "journal_lines"
   FOR EACH ROW EXECUTE FUNCTION journal_line_is_immutable();
