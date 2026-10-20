@@ -24,6 +24,10 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  is written by the workshop, one driver at a time, so the collection
    *  serves an empty set until one is added through `POST /drivers`. */
   drivers: [],
+  /** No design fixture — a gate pass is new (MM-09). It is born from
+   *  `POST /job-cards/:id/gate-pass` at the delivery desk, so the collection
+   *  serves an empty set until a pass is issued. */
+  gatePasses: [],
   invoices: T.INVOICES,
   invoiceLines: T.INVOICE_LINES,
   invoicePayments: T.INVOICE_PAYMENTS,

@@ -16,6 +16,7 @@ import type {
   DashboardWidgetPrefRow,
   DeclinedJobRow,
   DeliverySignoffRow,
+  GatePassRow,
   EmployeeRow,
   EquipmentWarrantyRow,
   FeedbackRow,
@@ -409,6 +410,8 @@ export const mockRepository: Repository = {
    * refuses it outright in that mode rather than routing through this
    * collection. */
   deliverySignoffs: fixture<DeliverySignoffRow>([]),
+  /* No design fixture: a pass is born from a job card at the desk. */
+  gatePasses: fixture<GatePassRow>([]),
   /* No design fixture — canned jobs are new (build-order item 5). An empty
    * read-only mock is the honest fixture, same reasoning as declinedJobs:
    * every row is born from `POST /canned-jobs`, which the fixture
