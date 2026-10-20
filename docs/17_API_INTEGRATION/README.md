@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-10-19
 
 The API surface, per domain, generated from the routers.
 
@@ -72,6 +72,8 @@ The documents here are views; these are the sources. When a number disagrees, th
 
 | Document | Title | Disposition |
 | --- | --- | --- |
+| [`docs/gov-access/commercial-registry.md`](../gov-access/commercial-registry.md) | Commercial registry and licence verification — open questions | `KEEP` |
+| [`docs/gov-access/REGISTER.md`](../gov-access/REGISTER.md) | Government access register | `KEEP` |
 | [`docs/management/integration-management-plan.md`](../management/integration-management-plan.md) | SALIS AUTO -- Integration Management Plan | `MOVE` |
 | [`docs/system/api-versioning.md`](../system/api-versioning.md) | SALIS AUTO -- API Versioning Strategy | `MOVE` |
 | [`docs/system/integration/payment-gateway.md`](../system/integration/payment-gateway.md) | Payment Gateway | `MOVE` |
