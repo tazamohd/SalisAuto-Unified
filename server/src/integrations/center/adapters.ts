@@ -22,13 +22,13 @@
  *  Center labels them rather than hiding them, which is the whole point of
  *  having a `sandbox` status at all.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { zatcaEgsUnits } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import type { IntegrationConfig } from '../config'
 import type { MessagingTransport } from '../messaging'
 import type { PaymentGateway } from '../payments'
-import type { IntegrationAdapter, IntegrationHealthResult } from './port'
+import type { IntegrationAdapter, IntegrationHealthContext, IntegrationHealthResult } from './port'
 
 /** What every adapter here is handed. A transaction is included because the
  *  ZATCA adapter asks the organization's own onboarding state; the other two
@@ -38,6 +38,23 @@ export interface AdapterDeps {
   gateway: PaymentGateway
   messaging: MessagingTransport
   tx: Tx
+}
+
+/** Whether a Moyasar secret key announces itself as a test key.
+ *
+ *  Moyasar issues `sk_test_…` / `pk_test_…` for its test environment and
+ *  `sk_live_…` / `pk_live_…` for production, and a test key cannot move money.
+ *  A deployment holding one is in a **sandbox**, however complete the rest of
+ *  its configuration is, and saying otherwise is exactly the false `live` this
+ *  work exists to delete — the operator would be told the gateway accepts real
+ *  payments when it cannot take one.
+ *
+ *  Only the `test` prefix is treated as decisive. An unrecognised prefix is
+ *  the operator's own assertion that they configured a live gateway, and is
+ *  taken at face value rather than quietly downgraded; this reads the key's
+ *  announced environment, it does not validate the key. */
+function isTestKey(secretKey: string, publishableKey: string): boolean {
+  return /^(sk|pk)_test_/.test(secretKey.trim()) || /^(sk|pk)_test_/.test(publishableKey.trim())
 }
 
 /** The ZATCA mode → the mode a status may claim. `off` is not a mode: there
@@ -64,7 +81,7 @@ export function zatcaAdapter(deps: AdapterDeps): IntegrationAdapter {
   return {
     key: 'zatca',
     supportsSync: false,
-    async health(): Promise<IntegrationHealthResult> {
+    async health(context: IntegrationHealthContext): Promise<IntegrationHealthResult> {
       const { config } = deps
       if (config.ZATCA_MODE === 'off') {
         return {
@@ -88,10 +105,16 @@ export function zatcaAdapter(deps: AdapterDeps): IntegrationAdapter {
           },
         }
       }
+      /* Scoped to the asking organization explicitly, the way
+       * `zatca/service.ts` `activeUnit(tx, orgId)` already does. RLS narrows
+       * this for every staff scope, but **not** for `platform`: a
+       * platform-scoped administrator reads every organization's rows, so a
+       * predicate on `status` alone would pick an arbitrary other workshop's
+       * unit and report this one as able to sign invoices it cannot sign. */
       const [unit] = await deps.tx
         .select({ id: zatcaEgsUnits.id, environment: zatcaEgsUnits.environment })
         .from(zatcaEgsUnits)
-        .where(eq(zatcaEgsUnits.status, 'active'))
+        .where(and(eq(zatcaEgsUnits.orgId, context.orgId), eq(zatcaEgsUnits.status, 'active')))
         .limit(1)
       if (!unit) {
         return {
@@ -141,6 +164,18 @@ export function cardGatewayAdapter(deps: AdapterDeps): IntegrationAdapter {
     async health(): Promise<IntegrationHealthResult> {
       const { config, gateway } = deps
       if (gateway.name === 'moyasar' && gateway.configured) {
+        /* A test key is a sandbox, not a live gateway — see `isTestKey`. */
+        if (isTestKey(config.MOYASAR_SECRET_KEY, config.MOYASAR_PUBLISHABLE_KEY)) {
+          return {
+            ok: true,
+            mode: 'sandbox',
+            missingCredentialKeys: [],
+            detail: {
+              en: 'Sandbox gateway: the Moyasar adapter is wired, but with test keys, so a checkout reaches Moyasar’s test environment and no card is charged.',
+              ar: 'بوابة اختبارية: مهايئ «ميسر» موصول لكن بمفاتيح اختبارية، لذلك يصل الدفع إلى بيئة الاختبار ولا تُخصم أي بطاقة.',
+            },
+          }
+        }
         return {
           ok: true,
           mode: 'live',

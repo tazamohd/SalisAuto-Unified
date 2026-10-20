@@ -25,9 +25,11 @@
  *    payment behaviour is untouched;
  *  - the portal scopes and a role without `settings` reach none of it.
  */
-import { describe, expect, it } from 'vitest'
+import { randomBytes } from 'node:crypto'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { ulid } from 'ulid'
 import {
   INTEGRATION_CATALOG,
   integrationStatusFor,
@@ -35,6 +37,7 @@ import {
 } from '@salis/contract'
 import { integrationEvents, integrations } from '../src/db/schema'
 import { loadIntegrationConfig, type IntegrationConfig } from '../src/integrations/config'
+import { buildApp } from '../src/app'
 import { startHarness, SEED, type Harness } from './harness'
 import { asPlatform } from './workshop-ops-b-helpers'
 
@@ -70,10 +73,41 @@ function mockConfig(): IntegrationConfig {
 
 /** A config with a complete live Moyasar account, so the `live` path is
  *  reachable in a test without any real credential. The values are obvious
- *  fixtures and reach no network: the mock gateway is not selected, so the
- *  adapter reports what `paymentsStatus` reports — configured and live — and
- *  no checkout is made. */
+ *  fixtures and reach no network: no checkout is made, and the adapter only
+ *  reads configuration.
+ *
+ *  The keys carry Moyasar's **live** prefix deliberately. `sk_test_` /
+ *  `pk_test_` is Moyasar's test environment and the adapter reports it as
+ *  `sandbox`, so a fixture using a test prefix cannot reach `live` — which is
+ *  the point of the test below that pins exactly that. */
 function liveGatewayConfig(): IntegrationConfig {
+  return loadIntegrationConfig({
+    PAYMENT_GATEWAY: 'moyasar',
+    MOYASAR_SECRET_KEY: 'sk_live_fixture',
+    MOYASAR_PUBLISHABLE_KEY: 'pk_live_fixture',
+    MOYASAR_WEBHOOK_SECRET: 'whsec_fixture',
+    PAYMENT_CALLBACK_URL: 'https://example.sa/pay/return',
+  } as NodeJS.ProcessEnv)
+}
+
+/** A deployment configured for ZATCA's mock Fatoora environment, so the
+ *  adapter gets past the "switched off" branch and actually looks for this
+ *  organization's EGS unit. The key is 32 random bytes, base64 — the shape
+ *  `loadIntegrationConfig` requires — and seals nothing here: no signing
+ *  happens in this file. */
+function zatcaSandboxConfig(): IntegrationConfig {
+  return loadIntegrationConfig({
+    PAYMENT_GATEWAY: 'mock',
+    MESSAGING_TRANSPORT: 'mock',
+    ZATCA_MODE: 'mock',
+    ZATCA_API_BASE: 'http://127.0.0.1:9/fatoora-not-contacted',
+    ZATCA_KEY_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
+  } as NodeJS.ProcessEnv)
+}
+
+/** The same complete account, with Moyasar's test keys. Everything the live
+ *  config has, except that no card can be charged. */
+function testKeyGatewayConfig(): IntegrationConfig {
   return loadIntegrationConfig({
     PAYMENT_GATEWAY: 'moyasar',
     MOYASAR_SECRET_KEY: 'sk_test_fixture',
@@ -189,12 +223,54 @@ describe('the status rule (V5-03)', () => {
   })
 })
 
+/** One database, three app configurations.
+ *
+ *  The deployment *configuration* is part of what is under test here — a mock
+ *  gateway, a live Moyasar account, and the same account with test keys
+ *  cannot be one process — but three harnesses cannot coexist: every
+ *  `startHarness` runs `resetDatabase`, which drops the test database `with
+ *  (force)` and so terminates the connections of any harness already using
+ *  it. The run dies with `CONNECTION_CLOSED` before the first assertion.
+ *
+ *  So there is one harness, and the other two configurations are extra
+ *  `buildApp`s over its database handle and environment. Tokens are signed
+ *  from that one environment, so they are accepted by all three.
+ *
+ *  The three apps therefore share one database, and tests that touch the same
+ *  catalog entry see each other's rows. Only `card_gateway` is shared that
+ *  way, and every assertion on it either follows the test's own health check
+ *  or reads the newest trail entries rather than the whole list. */
+let harness: Harness
+let mockApp: FastifyInstance
+let liveApp: FastifyInstance
+let testKeyApp: FastifyInstance
+let zatcaApp: FastifyInstance
+
+beforeAll(async () => {
+  harness = await startHarness({ integrationConfig: mockConfig() })
+  mockApp = harness.app
+  liveApp = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: liveGatewayConfig() })
+  await liveApp.ready()
+  testKeyApp = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: testKeyGatewayConfig() })
+  await testKeyApp.ready()
+  zatcaApp = await buildApp({ db: harness.handle.db, env: harness.env, integrationConfig: zatcaSandboxConfig() })
+  await zatcaApp.ready()
+}, 180_000)
+
+afterAll(async () => {
+  /* The extra apps first: they borrow the harness's pool. */
+  await liveApp?.close()
+  await testKeyApp?.close()
+  await zatcaApp?.close()
+  await harness?.close()
+})
+
 describe('the Integration Center (V5-03)', () => {
   it('lists the whole catalog as not connected on a fresh organization', async () => {
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    try {
+    const app = mockApp
+    {
       const token = await harness.token('owner')
-      const res = await api(harness.app).get('/integration-center', token)
+      const res = await api(app).get('/integration-center', token)
       expect(res.statusCode, res.body).toBe(200)
       const body = res.json()
 
@@ -218,16 +294,14 @@ describe('the Integration Center (V5-03)', () => {
       expect(maps.hasAdapter).toBe(false)
       expect(maps.unavailableReason.en).toContain('listed')
       expect(maps.unavailableReason.ar.length).toBeGreaterThan(0)
-    } finally {
-      await harness.close()
     }
   })
 
   it('reports a mock transport as sandbox, labelled, and never as live', async () => {
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    try {
+    const app = mockApp
+    {
       const token = await harness.token('owner')
-      const res = await api(harness.app).post('/integration-center/card_gateway/health-check', token)
+      const res = await api(app).post('/integration-center/card_gateway/health-check', token)
       expect(res.statusCode, res.body).toBe(200)
       const body = res.json()
 
@@ -244,21 +318,20 @@ describe('the Integration Center (V5-03)', () => {
       const stored = await rowFor(harness, 'card_gateway')
       expect(stored?.status).toBe('sandbox')
       expect(stored?.healthMode).toBe('sandbox')
-    } finally {
-      await harness.close()
     }
   })
 
   it('reaches live only through a passing live health check, and the database agrees', async () => {
-    const harness = await startHarness({ integrationConfig: liveGatewayConfig() })
-    try {
+    const app = liveApp
+    {
       const token = await harness.token('owner')
-      const client = api(harness.app)
+      const client = api(app)
 
-      /* Before the check: listed, and not connected. */
-      const before = await client.get('/integration-center/card_gateway', token)
-      expect(before.json().status).toBe('not_connected')
-
+      /* No assertion about the state *before* the check: the three app
+       * configurations share one database, so another case may already have
+       * checked this entry. That a fresh organization reads `not_connected`
+       * for the whole catalog is pinned by the first test in this file, which
+       * is where that claim belongs. */
       const checked = await client.post('/integration-center/card_gateway/health-check', token)
       expect(checked.statusCode, checked.body).toBe(200)
       const row = checked.json().integration
@@ -285,16 +358,14 @@ describe('the Integration Center (V5-03)', () => {
       expect(after?.status).toBe('live')
       expect(after?.healthOk).toBe(true)
       expect(after?.healthMode).toBe('live')
-    } finally {
-      await harness.close()
     }
   })
 
   it('refuses an integration with no adapter, explicitly, and records the refusal', async () => {
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    try {
+    const app = mockApp
+    {
       const token = await harness.token('owner')
-      const res = await api(harness.app).post('/integration-center/maps_geocoding/health-check', token)
+      const res = await api(app).post('/integration-center/maps_geocoding/health-check', token)
       /* A refusal is an answer, and the status does not move. */
       expect(res.statusCode, res.body).toBe(200)
       const body = res.json()
@@ -307,16 +378,14 @@ describe('the Integration Center (V5-03)', () => {
       expect(trail).toHaveLength(1)
       expect(trail[0]?.kind).toBe('health_check')
       expect(trail[0]?.outcome).toBe('refused')
-    } finally {
-      await harness.close()
     }
   })
 
   it('refuses a credential for an integration whose credentials are not the tenant’s to set', async () => {
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    try {
+    const app = mockApp
+    {
       const token = await harness.token('owner')
-      const res = await api(harness.app).put('/integration-center/card_gateway/credentials', token, {
+      const res = await api(app).put('/integration-center/card_gateway/credentials', token, {
         values: { MOYASAR_SECRET_KEY: 'sk_live_should_not_be_stored' },
       })
       expect(res.statusCode, res.body).toBe(503)
@@ -324,53 +393,51 @@ describe('the Integration Center (V5-03)', () => {
       expect(body.error.code).toBe('external_dependency_unavailable')
       expect(body.error.messages.ar.length).toBeGreaterThan(0)
 
-      /* Nothing was written — not the value, and not a row claiming one. */
+      /* The claim that matters: no secret was written. The row itself may
+       * exist with a digest from a health check in another case — a
+       * deployment-scoped entry's evidence is its check — but the sealed
+       * column is what a credential would live in, and nothing put one
+       * there. */
       const stored = await rowFor(harness, 'card_gateway')
       expect(stored?.credentialsSealed ?? null).toBeNull()
-      expect(stored?.credentialsDigest ?? null).toBeNull()
-    } finally {
-      await harness.close()
+      expect(JSON.stringify(stored ?? {})).not.toContain('sk_live_should_not_be_stored')
     }
   })
 
   it('refuses to store a credential at all when the deployment has no encryption key', async () => {
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    const key = process.env.AUTH_ENCRYPTION_KEY
-    try {
-      /* A credential cannot be sealed without a key, and it will not be
-       * written in clear instead. */
+    /* The suite runs with `AUTH_ENCRYPTION_KEY` unset, exactly as the CI job
+     * leaves it, so this is the natural state rather than something the test
+     * has to arrange: a credential cannot be sealed, and it is therefore not
+     * stored at all rather than stored in clear. */
+    const app = mockApp
+    {
       const token = await harness.token('owner')
-      const res = await api(harness.app).put('/integration-center/identity_verification/credentials', token, {
+      const res = await api(app).put('/integration-center/identity_verification/credentials', token, {
         values: { API_KEY: 'nope' },
       })
-      expect([503]).toContain(res.statusCode)
+      expect(res.statusCode, res.body).toBe(503)
       const stored = await rowFor(harness, 'identity_verification')
       expect(stored?.credentialsSealed ?? null).toBeNull()
-    } finally {
-      if (key !== undefined) process.env.AUTH_ENCRYPTION_KEY = key
-      await harness.close()
     }
   })
 
   it('cannot turn sync on for an integration that is not connected', async () => {
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    try {
+    const app = mockApp
+    {
       const token = await harness.token('owner')
-      const res = await api(harness.app).put('/integration-center/erp_suite/sync', token, { enabled: true })
+      const res = await api(app).put('/integration-center/erp_suite/sync', token, { enabled: true })
       expect(res.statusCode, res.body).toBe(503)
       expect(res.json().error.code).toBe('external_dependency_unavailable')
       const stored = await rowFor(harness, 'erp_suite')
       expect(stored?.syncEnabled ?? false).toBe(false)
-    } finally {
-      await harness.close()
     }
   })
 
   it('refuses a sync run against an adapter that has no batch, in writing', async () => {
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    try {
+    const app = mockApp
+    {
       const token = await harness.token('owner')
-      const client = api(harness.app)
+      const client = api(app)
       /* Connected — in sandbox — and still refused, because there is nothing
        * to pull. A button that reported success here would be reporting work
        * that never happened. */
@@ -382,16 +449,14 @@ describe('the Integration Center (V5-03)', () => {
       expect(body.event.outcome).toBe('refused')
       expect(body.integration.lastSyncOutcome).toBe('refused')
       expect(body.integration.status).toBe('sandbox')
-    } finally {
-      await harness.close()
     }
   })
 
   it('reports ZATCA as not connected while the deployment has it switched off', async () => {
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    try {
+    const app = mockApp
+    {
       const token = await harness.token('owner')
-      const res = await api(harness.app).post('/integration-center/zatca/health-check', token)
+      const res = await api(app).post('/integration-center/zatca/health-check', token)
       expect(res.statusCode, res.body).toBe(200)
       const body = res.json()
       /* ZATCA_MODE is off in the suite's environment, so the honest answer is
@@ -402,8 +467,6 @@ describe('the Integration Center (V5-03)', () => {
       expect(body.integration.health.ok).toBe(false)
       expect(body.integration.health.mode).toBeNull()
       expect(body.integration.missingCredentialKeys).toContain('ZATCA_MODE')
-    } finally {
-      await harness.close()
     }
   })
 
@@ -414,36 +477,141 @@ describe('the Integration Center (V5-03)', () => {
      * the stored ciphertext of a save that is allowed. A tenant-scoped entry
      * with an adapter is what a later task adds; until then the honest
      * assertion is that nothing is stored for one that has none. */
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    try {
+    const app = mockApp
+    {
       const token = await harness.token('owner')
-      const res = await api(harness.app).put('/integration-center/identity_verification/credentials', token, {
+      const res = await api(app).put('/integration-center/identity_verification/credentials', token, {
         values: { API_KEY: 'secret-value-that-must-not-be-stored' },
       })
       expect(res.statusCode, res.body).toBe(503)
       const stored = await rowFor(harness, 'identity_verification')
       /* Not sealed, not in clear, not at all. */
       expect(JSON.stringify(stored ?? {})).not.toContain('secret-value-that-must-not-be-stored')
-    } finally {
-      await harness.close()
+    }
+  })
+
+  it('reports a Moyasar test key as sandbox, however complete the rest is', async () => {
+    /* Codex review, P2: a complete `moyasar` configuration was reported as
+     * `live` on the strength of the settings being present. Moyasar's
+     * `sk_test_` / `pk_test_` keys cannot move money, so that told an operator
+     * the gateway accepts real payments when it cannot take one — the exact
+     * false `live` this work exists to delete. */
+    const app = testKeyApp
+    {
+      const token = await harness.token('owner')
+      const res = await api(app).post('/integration-center/card_gateway/health-check', token)
+      expect(res.statusCode, res.body).toBe(200)
+      const row = res.json().integration
+      expect(row.status).toBe('sandbox')
+      expect(row.health.mode).toBe('sandbox')
+      expect(row.health.detail.en).toContain('test keys')
+      expect(row.health.detail.ar.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('never reports another organization’s ZATCA unit as this one’s', async () => {
+    /* Codex review, P2: the unit lookup filtered on `status = 'active'` alone
+     * and leaned on RLS, which does not narrow a `platform` scope — so a
+     * platform-scoped administrator could be shown an arbitrary other
+     * workshop's onboarding as this workshop's. The seeded organization has no
+     * active unit, and a foreign one is inserted here to prove it is not
+     * borrowed. */
+    /* The ZATCA-configured app: under `mockConfig` the adapter returns at the
+     * "switched off" branch and never reaches the unit lookup, so this test
+     * would pass without exercising the thing it is about. */
+    const app = zatcaApp
+    {
+      const foreignOrg = ulid()
+      /* The table refuses a half-built active unit of its own accord
+       * (`zatca_egs_units_active_has_csid`, `…_secrets_sealed`), so the
+       * fixture carries a CSID and `v1:`-prefixed sealed columns. None of it
+       * is key material: nothing decrypts or signs here, the adapter only
+       * asks whether a row exists, and the point of the test is that it must
+       * not find *this* one. */
+      await asPlatform(harness, async (tx) => {
+        await tx.execute(sql`
+          insert into organizations (id, name, slug)
+          values (${foreignOrg}, 'V5-03 Other Workshop', ${`v503-other-${foreignOrg.slice(-6).toLowerCase()}`})
+        `)
+        await tx.execute(sql`
+          insert into zatca_egs_units
+            (id, org_id, status, environment, common_name, egs_serial, invoice_type,
+             seller_name, vat_number, cr_number, street, building_number, district, city, postal_code,
+             private_key_sealed, csr, production_token, production_secret_sealed, certificate)
+          values (${ulid()}, ${foreignOrg}, 'active', 'production', 'EGS-OTHER', 'SER-OTHER', '1100',
+                  'Other Workshop', '300000000000003', '1010101010', 'Street', '1234', 'District', 'Riyadh', '12345',
+                  'v1:not-key-material-a-fixture', 'not-a-csr-a-fixture',
+                  'fixture-token', 'v1:not-a-secret-a-fixture', 'not-a-certificate-a-fixture')
+        `)
+      })
+
+      const token = await harness.token('superadmin')
+      const res = await api(app).post('/integration-center/zatca/health-check', token)
+      expect(res.statusCode, res.body).toBe(200)
+      const row = res.json().integration
+      /* Not `live`, and not `sandbox`: this organization has not onboarded. */
+      expect(row.status).toBe('not_connected')
+      expect(row.health.ok).toBe(false)
+    }
+  })
+
+  it('refuses to turn on a sync no adapter can perform', async () => {
+    /* Codex review, P2: the toggle was allowed on any connected integration,
+     * so it could be stored as on — reporting that the integration "will
+     * sync" — while `runSync` refused the same adapter every time and no
+     * scheduler existed to call it. */
+    const app = liveApp
+    {
+      const token = await harness.token('owner')
+      const client = api(app)
+      await client.post('/integration-center/card_gateway/health-check', token)
+
+      const res = await client.put('/integration-center/card_gateway/sync', token, { enabled: true })
+      expect(res.statusCode, res.body).toBe(503)
+      expect(res.json().error.code).toBe('external_dependency_unavailable')
+      const stored = await rowFor(harness, 'card_gateway')
+      expect(stored?.syncEnabled).toBe(false)
+    }
+  })
+
+  it('refuses to "remove" credentials it does not own', async () => {
+    /* Codex review, P2: deleting credentials for a deployment- or
+     * onboarding-scoped entry cleared the Center's row and wrote a successful
+     * "Credentials removed" event, while the environment variables and the
+     * ZATCA key material were untouched and payments and signing carried on.
+     * A false entry in the one record that exists to be trusted. */
+    const app = liveApp
+    {
+      const token = await harness.token('owner')
+      const client = api(app)
+      await client.post('/integration-center/card_gateway/health-check', token)
+
+      for (const key of ['card_gateway', 'zatca']) {
+        const res = await client.del(`/integration-center/${key}/credentials`, token)
+        expect(res.statusCode, `${key}: ${res.body}`).toBe(503)
+        expect(res.json().error.messages.ar.length).toBeGreaterThan(0)
+      }
+      /* And the gateway is still live: nothing was cleared. */
+      const stored = await rowFor(harness, 'card_gateway')
+      expect(stored?.status).toBe('live')
+      const trail = await trailFor(harness, 'card_gateway')
+      expect(trail.map((event) => event.kind)).not.toContain('credentials_cleared')
     }
   })
 
   it('answers 404 for a provider the catalog does not list', async () => {
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    try {
+    const app = mockApp
+    {
       const token = await harness.token('owner')
-      const res = await api(harness.app).get('/integration-center/not_a_real_provider', token)
+      const res = await api(app).get('/integration-center/not_a_real_provider', token)
       expect(res.statusCode).toBe(404)
-    } finally {
-      await harness.close()
     }
   })
 
   it('keeps every portal and unprivileged role out', async () => {
-    const harness = await startHarness({ integrationConfig: mockConfig() })
-    try {
-      const client = api(harness.app)
+    const app = mockApp
+    {
+      const client = api(app)
       /* A technician holds no `settings` grant; a customer and a supplier are
        * portal scopes and are refused by name as well. */
       for (const role of ['technician', 'customer', 'supplier'] as const) {
@@ -459,36 +627,35 @@ describe('the Integration Center (V5-03)', () => {
       const advisor = await harness.token('advisor')
       const advisorRead = await client.get('/integration-center', advisor)
       expect(advisorRead.statusCode).toBe(403)
-    } finally {
-      await harness.close()
     }
   })
 
   it('writes the trail in step with the status, so a status can be traced to its evidence', async () => {
-    const harness = await startHarness({ integrationConfig: liveGatewayConfig() })
-    try {
+    const app = liveApp
+    {
       const token = await harness.token('owner')
-      const client = api(harness.app)
+      const client = api(app)
+      /* Two acts whose order is known, on top of whatever earlier cases left:
+       * a check (which this configuration takes to `live`), then sync turned
+       * off — which is always allowed, unlike turning it on, and so is the
+       * one sync act this adapter can actually record. */
       await client.post('/integration-center/card_gateway/health-check', token)
-      await client.put('/integration-center/card_gateway/sync', token, { enabled: true })
       await client.put('/integration-center/card_gateway/sync', token, { enabled: false })
 
       const res = await client.get('/integration-center/card_gateway/events', token)
       expect(res.statusCode, res.body).toBe(200)
       const events = res.json().events
-      expect(events.map((event: { kind: string }) => event.kind)).toEqual([
-        'sync_disabled',
-        'sync_enabled',
-        'health_check',
-      ])
-      const check = events[2]
-      expect(check.statusBefore).toBeNull()
-      expect(check.statusAfter).toBe('live')
-      expect(check.actorId).toBeTruthy()
+      /* Newest first, so this branch's two acts are the first two. The list
+       * is read from the head rather than compared whole: the three app
+       * configurations share one database and earlier cases have their own
+       * entries behind these. */
+      expect(events[0].kind).toBe('sync_disabled')
+      expect(events[1].kind).toBe('health_check')
+      expect(events[1].outcome).toBe('ok')
+      expect(events[1].statusAfter).toBe('live')
+      expect(events[1].actorId).toBeTruthy()
       /* No credential value anywhere in the trail. */
-      expect(JSON.stringify(events)).not.toContain('sk_test_fixture')
-    } finally {
-      await harness.close()
+      expect(JSON.stringify(events)).not.toContain('sk_live_fixture')
     }
   })
 })

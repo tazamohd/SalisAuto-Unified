@@ -231,6 +231,11 @@ async function ensureRow(tx: Tx, principal: Principal, entry: IntegrationCatalog
   const existing = await loadRecord(tx, principal.orgId, entry.key)
   if (existing) return existing.id
   const id = ulid()
+  /* `onConflictDoNothing` on the (org, provider) unique index, then re-read.
+   * Two administrators running the first health check for the same provider
+   * at once would otherwise both see no row, both insert, and the loser would
+   * get a 409 for a request that was perfectly valid. The winner's row is
+   * reused instead. */
   await tx.insert(integrations).values({
     id,
     orgId: principal.orgId,
@@ -246,8 +251,9 @@ async function ensureRow(tx: Tx, principal: Principal, entry: IntegrationCatalog
     syncEnabled: false,
     createdBy: principal.userId,
     updatedBy: principal.userId,
-  })
-  return id
+  }).onConflictDoNothing()
+  const stored = await loadRecord(tx, principal.orgId, entry.key)
+  return stored?.id ?? id
 }
 
 /** Writes one trail row. Called inside the same transaction as the act it
@@ -414,6 +420,16 @@ export async function clearCredentials(
   input: { entry: IntegrationCatalogEntry; occurredAt: string },
 ): Promise<WriteOutcome> {
   const { entry, occurredAt } = input
+  /* The same refusal `saveCredentials` applies, and for the same reason. A
+   * deployment-scoped entry's credentials are environment variables and an
+   * onboarding-scoped entry's are ZATCA's own sealed key material: this code
+   * cannot remove either. Clearing the Center's row and recording
+   * "Credentials removed" would leave payments and signing working exactly as
+   * before while the trail claimed otherwise — a false entry in the one
+   * record that exists to be trusted. */
+  const refusal = credentialRefusalFor(entry)
+  if (refusal) throw new IntegrationNotConfigured({ providerKey: entry.key, message: refusal })
+
   const before = await loadRecord(tx, principal.orgId, entry.key)
   const id = await ensureRow(tx, principal, entry)
 
@@ -567,11 +583,31 @@ export async function runHealthCheck(
 export async function setSync(
   tx: Tx,
   principal: Principal,
-  input: { entry: IntegrationCatalogEntry; enabled: boolean; occurredAt: string },
+  input: {
+    entry: IntegrationCatalogEntry
+    adapter: IntegrationAdapter | undefined
+    enabled: boolean
+    occurredAt: string
+  },
 ): Promise<WriteOutcome> {
-  const { entry, enabled, occurredAt } = input
+  const { entry, adapter, enabled, occurredAt } = input
   const before = await loadRecord(tx, principal.orgId, entry.key)
   const current = present(entry, before)
+
+  /* Turning sync *on* for an adapter that has no sync would store a promise
+   * nothing can keep: `runSync` refuses the same adapter every time, and no
+   * scheduler exists to call it. The toggle would sit on, reporting work that
+   * never happens. Turning it off is always allowed — including for an
+   * integration that has since stopped supporting it. */
+  if (enabled && (!adapter || !adapter.supportsSync)) {
+    throw new IntegrationNotConfigured({
+      providerKey: entry.key,
+      message: {
+        en: 'This integration has no sync to turn on: it acts when something happens — an invoice is issued, a payment is taken, a message is sent — rather than on a schedule.',
+        ar: 'لا توجد مزامنة لتشغيلها في هذا التكامل: فهو يعمل عند حدوث شيء — إصدار فاتورة أو تحصيل دفعة أو إرسال رسالة — لا وفق جدول زمني.',
+      },
+    })
+  }
 
   if (enabled && current.status !== 'live' && current.status !== 'sandbox') {
     throw new IntegrationNotConfigured({

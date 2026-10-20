@@ -222,7 +222,12 @@ export function registerIntegrationCenterRoutes(app: FastifyInstance, deps: Inte
         const issue = parsed.error.issues[0]
         throw badRequest(issue?.message ?? 'Invalid sync setting.', issue?.path.join('.'))
       }
-      return setSync(tx, principal, { entry, enabled: parsed.data.enabled, occurredAt })
+      return setSync(tx, principal, {
+        entry,
+        adapter: adapterFor(tx, entry.key),
+        enabled: parsed.data.enabled,
+        occurredAt,
+      })
     }),
   )
 
