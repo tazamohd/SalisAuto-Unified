@@ -36,7 +36,7 @@ import { ulid } from 'ulid'
 import { INSPECTION_MEDIA_MAX_BYTES, INSPECTION_MEDIA_MIME_TYPES, type InspectionMediaKind } from '@salis/contract'
 import { ApiError, badRequest, notFound } from '../http/errors'
 import { S3_KEYS, type IntegrationConfig } from '../integrations/config'
-import type { IntegrationStatus } from '../integrations/obd'
+import type { IntegrationStatus } from '../integrations/config'
 
 const EXTENSION_FOR_MIME: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',

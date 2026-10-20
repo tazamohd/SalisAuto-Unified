@@ -31,7 +31,7 @@ import { ulid } from '../primitives'
  *  Long enough for a support session that needs a tenant to be on the call,
  *  short enough that a forgotten one ends by itself the same working day. The
  *  ceiling is enforced by this schema, by the database CHECK
- *  (`drizzle/0103`), and again at every refresh — the window is re-read from
+ *  (`drizzle/0104`), and again at every refresh — the window is re-read from
  *  the row, so extending it needs a new impersonation with its own reason
  *  rather than a long-lived one nobody re-authorised. */
 export const IMPERSONATION_MAX_MINUTES = 240

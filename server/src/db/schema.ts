@@ -252,7 +252,7 @@ export const users = pgTable(
     /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
      * (`drizzle/0040`); `id` is the primary key, so it adds no uniqueness. */
     orgScopedId: uniqueIndex('users_org_id_key').on(t.orgId, t.id),
-    /* OC-07. Partial in `drizzle/0103`: an account with no expiry is the
+    /* OC-07. Partial in `drizzle/0104`: an account with no expiry is the
      * overwhelming majority and is never the answer to "which accounts lapse
      * this week". */
     byExpiry: index('users_expires_idx').on(t.orgId, t.expiresAt).where(sql`expires_at IS NOT NULL`),
@@ -280,7 +280,7 @@ export const userSessions = pgTable(
 /* ── OC-07: support impersonation ── */
 
 /** One impersonation: platform support acting as a named tenant user
- *  (`drizzle/0103`).
+ *  (`drizzle/0104`).
  *
  *  **The row is the authority, not the token.** The access token an
  *  impersonated session carries names this row and repeats its deadline, so an
@@ -296,7 +296,7 @@ export const userSessions = pgTable(
  *  because where the operator came from is a different fact.
  *
  *  **Who can read it.** The platform scope and the subject themselves, and
- *  nobody else — not the subject's own owner. See the policies in 0103: the
+ *  nobody else — not the subject's own owner. See the policies in 0104: the
  *  operator's identity is not disclosed to a tenant's auditors (the rule pack Q
  *  settled for `audit/platform.ts`), and it *is* disclosed to the one person it
  *  is about, which is what the banner renders. */
@@ -328,7 +328,7 @@ export const impersonationSessions = pgTable(
     subjectUserId: varchar('subject_user_id', { length: ULID_LENGTH }).notNull(),
     subjectRole: varchar('subject_role', { length: 32 }).notNull(),
     /** Mandatory, and with a floor the database agrees with rather than trusts
-     *  the route about (`length(btrim(reason)) >= 10` in 0103). It is the only
+     *  the route about (`length(btrim(reason)) >= 10` in 0104). It is the only
      *  part of the record a reader cannot reconstruct from the rest. */
     reason: text('reason').notNull(),
     /** The refresh **family** the impersonation runs under, not one session row.
