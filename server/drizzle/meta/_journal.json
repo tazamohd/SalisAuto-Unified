@@ -732,7 +732,21 @@
       "idx": 104,
       "version": "7",
       "when": 1795615201009,
-      "tag": "0104_integration_center",
+      "tag": "0104_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1795615201010,
+      "tag": "0105_erasure_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1795615201012,
+      "tag": "0106_integration_center",
       "breakpoints": true
     }
   ]

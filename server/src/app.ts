@@ -57,6 +57,10 @@ import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicApprovalRoutes } from './routes/public-approval'
+/* ── V5-04: data retention ── */
+import { registerRetentionRoutes } from './routes/retention'
+/* ── OC-03: consent and data-subject erasure ── */
+import { registerErasureRequestRoutes } from './routes/erasure-requests'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
@@ -147,6 +151,7 @@ import {
   startApprovalReminderScheduler,
   type ApprovalReminderScheduler,
 } from './jobs/approval-link-reminders'
+import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -929,6 +934,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
+      /* ── V5-04: data retention ── */
+      registerRetentionRoutes(api, { db: deps.db })
+      /* ── OC-03: consent and data-subject erasure ── */
+      registerErasureRequestRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
@@ -950,6 +959,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       reminders.stop()
     })
   }
+
+  /* Data retention (V5-04). Started unconditionally, unlike the reminder
+   *  worker above: that one needs a message transport it may not have, while
+   *  this one only reads and writes this database. It is still inert for a
+   *  tenant that has set no policy — discovery visits only tenants with a
+   *  policy row, and a policy acts only once it carries a period, is enabled
+   *  and has counsel's confirmation recorded. The handle is closed on
+   *  shutdown so a graceful exit does not leave a worker anonymising rows. */
+  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
+  app.addHook('onClose', async () => {
+    retention.stop()
+  })
 
   return app
 }
