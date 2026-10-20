@@ -1,0 +1,228 @@
+{
+  "generatedAt": "2026-10-19T17:03:56.476Z",
+  "generator": "server/scripts/load-test.ts",
+  "regenerate": "npx tsx scripts/load-test.ts (in server/, against a running live-lane API)",
+  "commit": "7708fe24",
+  "environment": {
+    "note": "API, PostgreSQL and the load generator on one host. Indicative baseline for regressions, not production capacity.",
+    "node": "v22.22.0",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor",
+    "memoryGb": 16,
+    "target": "http://127.0.0.1:4101",
+    "dataset": "salis_drill_scale (scale-drill-dataset.ts --factor 1) on local PostgreSQL 16, V5-25 readiness run"
+  },
+  "parameters": {
+    "concurrency": 20,
+    "durationSecondsPerEndpoint": 20,
+    "model": "closed loop"
+  },
+  "thresholds": {
+    "p95Ms": 500,
+    "errorRate": 0.01,
+    "status": "PROPOSED [D] — owner to set the SLOs; ON_CALL.md carries them once set"
+  },
+  "verdict": "PASS",
+  "endpoints": [
+    {
+      "id": "login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "why": "every session starts here; argon2 verification is the costliest hash on the server",
+      "requests": 2214,
+      "throughputPerSecond": 110.2,
+      "statuses": {
+        "200": 2214
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 170.9,
+        "p90": 201.6,
+        "p95": 217.8,
+        "p99": 499.7,
+        "max": 934.8
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "me",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "why": "read on every app load",
+      "requests": 22751,
+      "throughputPerSecond": 1137,
+      "statuses": {
+        "200": 22751
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 16.6,
+        "p90": 22.6,
+        "p95": 25.7,
+        "p99": 35.1,
+        "max": 67.2
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "customers",
+      "method": "GET",
+      "path": "/api/v1/customers?limit=50",
+      "why": "front desk and advisor home list",
+      "requests": 5758,
+      "throughputPerSecond": 286.9,
+      "statuses": {
+        "200": 5758
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 68.7,
+        "p90": 80.6,
+        "p95": 84.3,
+        "p99": 92.1,
+        "max": 106.5
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles?limit=50",
+      "why": "check-in and vehicle lookup",
+      "requests": 3238,
+      "throughputPerSecond": 161,
+      "statuses": {
+        "200": 3238
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 122.4,
+        "p90": 138.7,
+        "p95": 144.7,
+        "p99": 163.3,
+        "max": 234.3
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "jobs",
+      "method": "GET",
+      "path": "/api/v1/jobs?limit=50",
+      "why": "the workshop board",
+      "requests": 17959,
+      "throughputPerSecond": 897,
+      "statuses": {
+        "200": 17959
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 21.3,
+        "p90": 27.9,
+        "p95": 30.8,
+        "p99": 38.6,
+        "max": 55.1
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "estimates",
+      "method": "GET",
+      "path": "/api/v1/estimates?limit=50",
+      "why": "advisor approval queue",
+      "requests": 1603,
+      "throughputPerSecond": 79.3,
+      "statuses": {
+        "200": 1603
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 250.3,
+        "p90": 278.6,
+        "p95": 287.6,
+        "p99": 315.8,
+        "max": 353.1
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "invoices",
+      "method": "GET",
+      "path": "/api/v1/invoices?limit=50",
+      "why": "cashier and accountant list",
+      "requests": 1662,
+      "throughputPerSecond": 82.2,
+      "statuses": {
+        "200": 1662
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 241,
+        "p90": 268.1,
+        "p95": 277.6,
+        "p99": 298.5,
+        "max": 335.9
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "invoices-summary",
+      "method": "GET",
+      "path": "/api/v1/invoices/summary",
+      "why": "dashboard receivables tile (aggregate query)",
+      "requests": 1139,
+      "throughputPerSecond": 56,
+      "statuses": {
+        "200": 1139
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 352.7,
+        "p90": 397.6,
+        "p95": 419.8,
+        "p99": 455.2,
+        "max": 495.3
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "appointments",
+      "method": "GET",
+      "path": "/api/v1/appointments?limit=50",
+      "why": "booking board",
+      "requests": 1458,
+      "throughputPerSecond": 72,
+      "statuses": {
+        "200": 1458
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 275.1,
+        "p90": 309.6,
+        "p95": 321.9,
+        "p99": 346,
+        "max": 379.6
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "inventory",
+      "method": "GET",
+      "path": "/api/v1/inventory?limit=50",
+      "why": "parts desk stock list",
+      "requests": 19870,
+      "throughputPerSecond": 992.6,
+      "statuses": {
+        "200": 19870
+      },
+      "errorRate": 0,
+      "latencyMs": {
+        "p50": 19.5,
+        "p90": 24.8,
+        "p95": 26.9,
+        "p99": 31.3,
+        "max": 74.5
+      },
+      "verdict": "PASS"
+    }
+  ]
+}

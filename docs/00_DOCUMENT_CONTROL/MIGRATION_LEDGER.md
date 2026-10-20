@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-10-14
+**Status:** GENERATED · **Sources as of:** 2026-10-19
 
-Every one of the 367 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 377 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 171 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 181 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 159 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -471,6 +471,21 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
 | [`research/image-to-code-skill-research.md`](../research/image-to-code-skill-research.md) | Image-to-Code Skill Research | `ARCHIVE` | `99_ARCHIVE` | Tooling research, not product documentation. |
+
+### `docs/salis/`
+
+| Document | Title | Action | Target | Why |
+| --- | --- | --- | --- | --- |
+| [`salis/AUTHZ_MATRIX.md`](../salis/AUTHZ_MATRIX.md) | Authorization matrix over routes — recorded result (P7 readiness, V5-25) | `KEEP` | `30_RELEASE_CERTIFICATION` | Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification. |
+| [`salis/BACKUP_RESTORE_DRILL.json`](../salis/BACKUP_RESTORE_DRILL.json) | BACKUP_RESTORE_DRILL.json | `KEEP` | `30_RELEASE_CERTIFICATION` | Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification. |
+| [`salis/DEPLOYMENT_PROCEDURE.md`](../salis/DEPLOYMENT_PROCEDURE.md) | Deployment procedure — recorded result (P7 readiness, V5-25) | `KEEP` | `30_RELEASE_CERTIFICATION` | Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification. |
+| [`salis/LOAD_TEST.json`](../salis/LOAD_TEST.json) | LOAD_TEST.json | `KEEP` | `30_RELEASE_CERTIFICATION` | Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification. |
+| [`salis/MIGRATION_CHECKS.md`](../salis/MIGRATION_CHECKS.md) | Migration checks — recorded result (P7 readiness, V5-25) | `KEEP` | `30_RELEASE_CERTIFICATION` | Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification. |
+| [`salis/MONITORING_ALERTS.md`](../salis/MONITORING_ALERTS.md) | Monitoring and alert list — recorded result (P7 readiness, V5-25) | `KEEP` | `30_RELEASE_CERTIFICATION` | Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification. |
+| [`salis/PERFORMANCE.md`](../salis/PERFORMANCE.md) | Performance run — recorded result (P7 readiness, V5-25) | `KEEP` | `30_RELEASE_CERTIFICATION` | Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification. |
+| [`salis/README.md`](../salis/README.md) | Readiness checks (V5-25, items P7-02..P7-10) | `KEEP` | `30_RELEASE_CERTIFICATION` | Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification. |
+| [`salis/RELEASE_APPROVAL_CHECKLIST.md`](../salis/RELEASE_APPROVAL_CHECKLIST.md) | Release approval checklist (P7 readiness, V5-25) | `KEEP` | `30_RELEASE_CERTIFICATION` | Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification. |
+| [`salis/RLS_COVERAGE.json`](../salis/RLS_COVERAGE.json) | RLS_COVERAGE.json | `KEEP` | `30_RELEASE_CERTIFICATION` | Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification. |
 
 ### `docs/system/adr/`
 

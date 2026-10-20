@@ -3,12 +3,12 @@ import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { OEMIntegrations } from '@/screens/admin/OEMIntegrations'
-import { SystemIntegrations } from '@/screens/admin/SystemIntegrations'
 import { AccountingIntegration } from '@/screens/accounting/AccountingIntegration'
 import { ExpensesManagement } from '@/screens/accounting/ExpensesManagement'
 import { EmailMarketingCampaigns } from '@/screens/marketing/EmailMarketingCampaigns'
 import { MarketingHub } from '@/screens/marketing/MarketingHub'
 import { SMSIntegration } from '@/screens/integrations/SMSIntegration'
+import { SystemIntegrations } from '@/screens/admin/SystemIntegrations'
 import { Reports } from '@/screens/accounting/ReportSuite'
 
 /** Screens moved off a hardcoded local array and onto the repository seam.
@@ -82,6 +82,7 @@ describe('the Integration Center refuses to answer from fixtures', () => {
     expect(screen.queryByText(/^Connected$/)).not.toBeInTheDocument()
   })
 })
+
 
 describe('Accounting Integrations reads integrations, filtered to ERP', () => {
   it('renders the real ERP connectors, none of them fabricated as Connected', async () => {
