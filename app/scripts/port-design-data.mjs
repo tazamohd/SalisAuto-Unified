@@ -138,18 +138,61 @@ function screensRegressions(nextBody) {
   return prev.filter((s) => !have.has(s.name)).map((s) => `SCREENS drops "${s.name}"`)
 }
 
-/** And for `tables.ts`, where the loss is per-field rather than per-row: the
- *  committed rows carry columns the design bundle no longer describes. This file
- *  emits one export per table rather than a single literal, so the comparison is
- *  over every property name that appears anywhere in it. */
+/** And for `tables.ts`, where a loss can be a whole export, a row inside one,
+ *  or a single column.
+ *
+ *  Pooling every property name in the file is not enough, and a Codex review on
+ *  this pull request caught it: `SYS_INTEGRATIONS` carries Xero, Oracle
+ *  Financials and Sage rows that `gms-data.js` does not, and because every key
+ *  those rows use also appears in the twelve rows that survive, a pooled
+ *  comparison sees no change and waves the write through. Those rows reach the
+ *  product through `repository/mock.ts`, so losing them is not cosmetic.
+ *
+ *  So the comparison is per export, then per row, then per column. Rows are
+ *  matched on whichever of `id`, `code`, `sku` or `name` they carry, falling
+ *  back to the whole row serialised — enough to tell "this row is gone" from
+ *  "this row changed", without pretending to diff values. */
 function tablesRegressions(nextBody) {
   const path = resolve(outDir, 'tables.ts')
   if (!existsSync(path)) return []
-  const keys = (text) => new Set([...text.matchAll(/"([^"\n]+)":/g)].map((m) => m[1]))
-  const have = keys(nextBody)
-  return [...keys(readFileSync(path, 'utf8'))]
-    .filter((k) => !have.has(k))
-    .map((k) => `TABLES drops the "${k}" field`)
+  const prevText = readFileSync(path, 'utf8')
+  const out = []
+
+  const rowId = (row, i) => {
+    if (row && typeof row === 'object' && !Array.isArray(row))
+      for (const k of ['id', 'code', 'sku', 'name']) if (row[k] != null) return `${k}=${row[k]}`
+    return `#${i} ${JSON.stringify(row)}`
+  }
+  const columns = (rows) => {
+    const into = new Set()
+    for (const row of rows)
+      if (row && typeof row === 'object') for (const k of Object.keys(row)) into.add(k)
+    return into
+  }
+
+  for (const m of prevText.matchAll(/export const (\w+) = /g)) {
+    const name = m[1]
+    const prev = readEmittedLiteral(prevText, name)
+    if (prev == null) continue
+    const next = readEmittedLiteral(nextBody, name)
+    if (next == null) {
+      out.push(`TABLES drops the "${name}" export`)
+      continue
+    }
+    if (Array.isArray(prev) && Array.isArray(next)) {
+      const have = new Set(next.map(rowId))
+      for (const [i, row] of prev.entries()) {
+        const id = rowId(row, i)
+        if (!have.has(id)) out.push(`${name} drops the row ${id}`)
+      }
+      const nextCols = columns(next)
+      for (const col of columns(prev))
+        if (!nextCols.has(col)) out.push(`${name} drops the "${col}" column`)
+    } else if (prev && next && typeof prev === 'object' && typeof next === 'object') {
+      for (const k of Object.keys(prev)) if (!(k in next)) out.push(`${name} drops the "${k}" key`)
+    }
+  }
+  return out
 }
 
 /** Emits unless doing so would remove curated content, in which case the file is

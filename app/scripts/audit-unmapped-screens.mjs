@@ -32,7 +32,11 @@ const ps = routes.indexOf('const PUBLIC_SCREENS'); if (ps < 0) throw new Error('
 for (const m of routes.slice(ps, routes.indexOf('\n}\n', ps)).matchAll(/^\s+([A-Za-z0-9]+)[:,]/gm)) ungated.add(m[1])
 const barrel = /lazyBarrel\(\s*\(\)\s*=>\s*import\([^)]*\),\s*\[([\s\S]*?)\]\s*(?:,\s*\{([^}]*)\})?\s*\)/g
 for (const m of routes.matchAll(barrel)) if (m[2] && /ungated:\s*true/.test(m[2])) for (const n of m[1].matchAll(/'([^']+)'/g)) ungated.add(n[1])
-if (!routes.includes('{SPEC_SCREENS.filter((spec) => !spec.designScreen)')) throw new Error('SPEC route filter changed; update audit')
+// The route table declares spec routes from the light `spec-routes.ts` slice;
+// the full `spec-screens.ts` table it used to read is now imported only by the
+// lazy FeatureScreenRoute chunk, to keep it out of the entry bundle. The filter
+// is the same, so this audit's universe is unchanged — only the symbol moved.
+if (!routes.includes('{SPEC_ROUTES.filter((spec) => !spec.designScreen)')) throw new Error('SPEC route filter changed; update audit')
 const gated = []
 for (const s of SCREENS) if (!ungated.has(s.name)) gated.push({ name: s.name, route: s.route, source: 'SCREENS' })
 for (const s of SPEC) if (!s.designScreen) gated.push({ name: s.name, route: s.route, source: 'SPEC', id: s.id })
