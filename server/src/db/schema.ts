@@ -576,6 +576,142 @@ export const vehicleDriverDocuments = pgTable(
   }),
 )
 
+/* ----------------------------------------- document expiry alerts (MM-02)
+ *
+ *  Declared here because `drizzle/0103_document_expiry_alerts.sql` creates
+ *  these three tables and nothing in `schema.ts` named them, so
+ *  `tests/schema-parity.test.ts` failed on all three: the migrated database
+ *  held tables no Drizzle code could reach, which is data the application
+ *  cannot read and a table nobody can see going stale. MM-02's contract
+ *  entity (`packages/contract/src/entities/document-expiry.ts`) and its
+ *  migration both landed; the Drizzle half did not.
+ *
+ *  **This is the declaration only.** No route, service or query reads these
+ *  yet — that is MM-02's remaining work, and inventing a reader here would be
+ *  guessing at a feature's shape from its table. What this fixes is the
+ *  disagreement between `schema.ts` and the database.
+ *
+ *  Note that `vehicle_documents` is **not** `vehicle_driver_documents` above.
+ *  They are different records by different tasks: GV-02's table says whether
+ *  a document has been *verified* and by whom, this one says when it
+ *  *expires*. Same paper, two questions, and the schema keeps them apart. */
+
+/** A document a vehicle carries, and the day it runs out (MM-02,
+ *  drizzle/0103).
+ *
+ *  `expiry_date` is NOT NULL because the whole point of the row is the date
+ *  an alert is counted back from: a document whose expiry nobody recorded is
+ *  a document nobody can warn about. `kind` is held to five values by
+ *  `vehicle_documents_kind_check`.
+ *
+ *  One live document per vehicle per kind, enforced by a partial unique index
+ *  on the undeleted rows: a superseded registration is soft-deleted rather
+ *  than overwritten, so what the car used to carry is still on record. */
+export const vehicleDocuments = pgTable(
+  'vehicle_documents',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    /** `registration` · `insurance` · `periodic_inspection` ·
+     *  `driving_licence` · `iqama`. */
+    kind: varchar('kind', { length: 32 }).notNull(),
+    /** The number printed on the document. Free text of a fixed width: the
+     *  formats differ by authority, and recording one is not a claim that the
+     *  document is genuine. */
+    reference: varchar('reference', { length: 80 }),
+    issueDate: date('issue_date'),
+    expiryDate: date('expiry_date').notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    /** One current document per vehicle per kind; see the header. */
+    liveKind: uniqueIndex('vehicle_documents_live_kind_idx')
+      .on(t.orgId, t.vehicleId, t.kind)
+      .where(sql`${t.deletedAt} is null`),
+    byExpiry: index('vehicle_documents_expiry_idx').on(t.orgId, t.expiryDate),
+    byOrg: index('vehicle_documents_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/** How far ahead a tenant wants to be warned (MM-02, drizzle/0103).
+ *
+ *  `lead_times` is days before the expiry date, at most twelve of them, each
+ *  between 0 and 365 — all four conditions held by
+ *  `document_expiry_settings_lead_times_check`. The column default matches
+ *  `DEFAULT_EXPIRY_LEAD_TIMES` in the contract (60, 30, 7).
+ *
+ *  One row per tenant, and the **absence** of a row is a real answer — "this
+ *  tenant has configured nothing" — which is why the defaults live in the
+ *  contract rather than being copied into a row on first write. */
+export const documentExpirySettings = pgTable(
+  'document_expiry_settings',
+  {
+    ...tenant,
+    leadTimes: integer('lead_times')
+      .array()
+      .notNull()
+      .default(sql`'{60,30,7}'::integer[]`),
+  },
+  (t) => ({
+    perOrg: uniqueIndex('document_expiry_settings_org_idx')
+      .on(t.orgId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** An alert that has already fired for one document at one lead time (MM-02,
+ *  drizzle/0103).
+ *
+ *  The row exists so the same warning is not raised twice: the unique index
+ *  over (org, subject, kind, expiry date, threshold) is the fires-once
+ *  guarantee, and it is deliberately **not** partial on `deleted_at` — an
+ *  alert that was acknowledged and later archived must still block a re-raise
+ *  for the same document at the same lead time.
+ *
+ *  `days_left_at_fire` is recorded as well as `threshold_days` because a job
+ *  that runs late fires a 30-day alert with 28 days left, and the row should
+ *  say what was actually true when it fired rather than what the schedule
+ *  intended. */
+export const expiryAlerts = pgTable(
+  'expiry_alerts',
+  {
+    ...tenant,
+    /** `vehicle` · `driver`. */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    /** A plate or a holder's name, snapshotted so the outstanding list reads
+     *  without joining the subject it names. */
+    subjectLabel: varchar('subject_label', { length: 200 }).notNull(),
+    documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
+    /** The five document kinds, as `vehicle_documents.kind`. */
+    kind: varchar('kind', { length: 32 }).notNull(),
+    expiryDate: date('expiry_date').notNull(),
+    /** The lead time this alert fired for, 0 to 365. */
+    thresholdDays: integer('threshold_days').notNull(),
+    /** What was actually left when it fired; see the header. */
+    daysLeftAtFire: integer('days_left_at_fire').notNull(),
+    /** `info` · `warning` · `critical`. */
+    severity: varchar('severity', { length: 16 }).notNull(),
+    notificationId: varchar('notification_id', { length: ULID_LENGTH }),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
+  },
+  (t) => ({
+    /** The fires-once guarantee; see the header for why it is not partial. */
+    once: uniqueIndex('expiry_alerts_once_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.kind,
+      t.expiryDate,
+      t.thresholdDays,
+    ),
+    outstanding: index('expiry_alerts_outstanding_idx')
+      .on(t.orgId, t.expiryDate)
+      .where(sql`${t.acknowledgedAt} is null`),
+    byOrg: index('expiry_alerts_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
 export const services = pgTable('services', {
   ...tenant,
   icon: varchar('icon', { length: 64 }).notNull(),
