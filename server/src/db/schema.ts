@@ -3094,7 +3094,7 @@ export const oemTools = pgTable('oem_tools', {
 })
 
 /** An integration this organization could be, or is, connected to (V5-03,
- *  drizzle/0104).
+ *  drizzle/0106).
  *
  *  One row per provider per tenant, and one status model for all of them:
  *  `not_connected` · `needs_credentials` · `sandbox` · `live`, computed only
@@ -3151,7 +3151,7 @@ export const integrations = pgTable(
   }),
 )
 
-/** The audit trail behind an integration's status (V5-03, drizzle/0104).
+/** The audit trail behind an integration's status (V5-03, drizzle/0106).
  *
  *  Append-only. One row per act — a credential saved or cleared, a health
  *  check, a sync toggled or run — with the status before and after, so a

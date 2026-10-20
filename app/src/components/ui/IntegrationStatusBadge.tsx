@@ -6,7 +6,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *
  *  `integrations.status` is one of four words — `not_connected` ·
  *  `needs_credentials` · `sandbox` · `live` — and the database refuses
- *  anything else (`integrations_status_check`, drizzle/0104). Three screens
+ *  anything else (`integrations_status_check`, drizzle/0106). Three screens
  *  render it: the Integration Center (`/system-integrations`), the Advanced
  *  Settings summary and the accounting/ERP view. They had three different
  *  mappings, two of which still compared against `connected`, a value that no
