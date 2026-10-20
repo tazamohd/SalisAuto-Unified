@@ -2,125 +2,6 @@
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.admin_ip_allowlist": {
-      "name": "admin_ip_allowlist",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "varchar(26)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "varchar(26)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "cidr": {
-          "name": "cidr",
-          "type": "cidr",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "label": {
-          "name": "label",
-          "type": "varchar(120)",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "admin_ip_allowlist_org_cidr_idx": {
-          "name": "admin_ip_allowlist_org_cidr_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "cidr",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"admin_ip_allowlist\".\"deleted_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "admin_ip_allowlist_org_id_organizations_id_fk": {
-          "name": "admin_ip_allowlist_org_id_organizations_id_fk",
-          "tableFrom": "admin_ip_allowlist",
-          "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.ai_agents": {
       "name": "ai_agents",
       "schema": "",
@@ -23674,13 +23555,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'off'"
-        },
-        "admin_ip_allowlist_enabled": {
-          "name": "admin_ip_allowlist_enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         }
       },
       "indexes": {
@@ -37855,6 +37729,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "13b52a72-9a53-4eed-8bc6-6663bab3815a",
-  "prevId": "219f76f0-78e7-4206-920e-ba0565db43e5"
+  "id": "e7a37f93-d05c-4a6c-8033-c32a684d1ce9",
+  "prevId": "759d5b9d-6f81-47cf-a960-a695b5df0de7"
 }
