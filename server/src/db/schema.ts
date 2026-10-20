@@ -464,6 +464,100 @@ export const vehicles = pgTable(
  *  not a claim that the card is genuine: checking it against the authority is
  *  a separate concern with its own boundary (`docs/gov-access/REGISTER.md`,
  *  G-01 and G-03) and is not performed here. */
+/** Document expiry (MM-02, migration 0103) — the dates this workshop was told
+ *  about, and the alerts raised from them.
+ *
+ *  The three tables arrived as hand-written SQL in 0103 and were never declared
+ *  here, so `schema.ts` and the migrated database disagreed and
+ *  `tests/schema-parity.test.ts` has been failing on all three. Declared to
+ *  match 0103 exactly: the CHECK constraints stay in the migration (Drizzle
+ *  does not express them and 0103 is the authority on them), and nothing here
+ *  changes a column, a default or an index.
+ *
+ *  Nothing here asks an authority whether a document is valid. These rows hold
+ *  only what the workshop was told; see docs/gov-access/REGISTER.md (G-03). */
+export const vehicleDocuments = pgTable(
+  'vehicle_documents',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    /** `registration`, `insurance`, `periodic_inspection`, `driving_licence`
+     *  or `iqama` — constrained by `vehicle_documents_kind_check` in 0103. */
+    kind: varchar('kind', { length: 32 }).notNull(),
+    /** The document's own number, as printed. */
+    reference: varchar('reference', { length: 80 }),
+    issueDate: date('issue_date'),
+    /** Not nullable: a document whose expiry nobody recorded is a document
+     *  nobody can warn about. */
+    expiryDate: date('expiry_date').notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    /** One *live* document per vehicle per kind; a superseded one is
+     *  soft-deleted, so the history of what the car carried survives. */
+    liveKind: uniqueIndex('vehicle_documents_live_kind_idx')
+      .on(t.orgId, t.vehicleId, t.kind)
+      .where(sql`${t.deletedAt} is null`),
+    byExpiry: index('vehicle_documents_expiry_idx').on(t.orgId, t.expiryDate),
+    byOrg: index('vehicle_documents_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/** A tenant's own lead times, when it has chosen them. No row means the
+ *  contract's defaults apply — which is why the defaults are not copied into a
+ *  row on first write. */
+export const documentExpirySettings = pgTable(
+  'document_expiry_settings',
+  {
+    ...tenant,
+    /** Days before expiry at which to raise. Bounded to 12 entries of 0..365
+     *  by `document_expiry_settings_lead_times_check` in 0103. */
+    leadTimes: integer('lead_times').array().notNull().default([60, 30, 7]),
+  },
+  (t) => ({
+    perOrg: uniqueIndex('document_expiry_settings_org_idx')
+      .on(t.orgId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** What the daily sweep raised: one row per subject per document per lead time. */
+export const expiryAlerts = pgTable(
+  'expiry_alerts',
+  {
+    ...tenant,
+    /** `vehicle` or `driver`. */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    /** Denormalised at fire time so a list names the car or the driver without
+     *  a join per row. */
+    subjectLabel: varchar('subject_label', { length: 200 }).notNull(),
+    documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
+    kind: varchar('kind', { length: 32 }).notNull(),
+    expiryDate: date('expiry_date').notNull(),
+    /** The lead time this row is the firing of. */
+    thresholdDays: integer('threshold_days').notNull(),
+    daysLeftAtFire: integer('days_left_at_fire').notNull(),
+    /** `info`, `warning` or `critical`. */
+    severity: varchar('severity', { length: 16 }).notNull(),
+    notificationId: varchar('notification_id', { length: ULID_LENGTH }),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
+  },
+  (t) => ({
+    /** The fires-once guarantee. Deliberately NOT partial on `deleted_at`: an
+     *  alert acknowledged and later archived must still block a re-raise for
+     *  the same document at the same lead time. */
+    once: uniqueIndex('expiry_alerts_once_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.kind,
+      t.expiryDate,
+      t.thresholdDays,
+    ),
+  }),
+)
+
 export const drivers = pgTable(
   'drivers',
   {

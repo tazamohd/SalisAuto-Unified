@@ -734,6 +734,20 @@
       "when": 1795615202008,
       "tag": "0104_job_card_booked_start",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1795615203008,
+      "tag": "0105_rls_initplan_promotions",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1795615204008,
+      "tag": "0106_portal_deny_new_tables",
+      "breakpoints": true
     }
   ]
 }
