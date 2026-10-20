@@ -3591,7 +3591,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "PRODUCTION_READY",
+    "status": "DATA_BACKED",
     "flags": [],
     "inNav": true,
     "designSource": "project/SystemIntegrations.dc.html",

@@ -3028,6 +3028,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "completed QC for": "أكمل فحص الجودة لـ",
   "recorded payment": "سجّل دفعة",
   "started repair on": "بدأ الإصلاح في",
+  "OBD bridge": "جسر OBD",
+  "One-time codes (OTP)": "رموز التحقق لمرة واحدة (OTP)",
+  "SMS / WhatsApp messaging": "رسائل SMS / واتساب",
+  "Payment gateway": "بوابة الدفع",
+  "Card tokeniser": "محوّل بيانات البطاقة",
+  "Media storage": "تخزين الوسائط",
+  "Vision QC": "فحص الجودة بالرؤية",
+  "Credentials are present; requests reach the real provider.": "بيانات الاعتماد متوفرة؛ تصل الطلبات إلى المزوّد الفعلي.",
+  "Development transport: responses are simulated and flagged mock.": "قناة تطوير: الردود محاكاة وموسومة بأنها وهمية.",
+  "No credentials in this deployment; actions that need it are refused.": "لا توجد بيانات اعتماد في هذا النشر؛ تُرفض الإجراءات التي تحتاجها.",
+  "Integration status is reported by the live API, which this build is not connected to.": "حالة التكاملات يُبلِّغ عنها الخادم المباشر، وهذه النسخة غير متصلة به.",
 
   // ── Vehicle party roles (V5-05) ────────────────────────────────────────────
   // The Vehicle screen's roles panel and the Add/Edit role form.
