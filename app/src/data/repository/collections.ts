@@ -19,10 +19,13 @@ import type {
   DashboardWidgetPrefRow,
   DeclinedJobRow,
   DeliverySignoffRow,
+  DriverRow,
   EmployeeRow,
   EquipmentWarrantyRow,
   EstimateRow,
   FeedbackRow,
+  FuelLogRow,
+  GatePassRow,
   InspectionFindingRow,
   InspectionMediaRow,
   InsuranceClaimRow,
@@ -140,6 +143,12 @@ export interface WorkflowBuilderRow extends EntityMeta {
 export interface Repository {
   branches: Collection<BranchRow>
   vehicles: Collection<VehicleRow>
+  /* ── MM-04: the fuel log ── */
+  fuelLogs: Collection<FuelLogRow>
+  /* ── end MM-04 ── */
+  /* ── MM-01: the driver master record ── */
+  drivers: Collection<DriverRow>
+  /* ── end MM-01 ── */
   invoices: Collection<InvoiceRow>
   invoiceLines: Collection<WithMeta<(typeof T.INVOICE_LINES)[number]>>
   invoicePayments: Collection<WithMeta<(typeof T.INVOICE_PAYMENTS)[number]>>
@@ -150,6 +159,7 @@ export interface Repository {
   inspectionFindings: Collection<InspectionFindingRow>
   inspectionMedia: Collection<InspectionMediaRow>
   deliverySignoffs: Collection<DeliverySignoffRow>
+  gatePasses: Collection<GatePassRow>
   cannedJobs: Collection<CannedJobRow>
   customers: Collection<CustomerRow>
   fleets: Collection<WithMeta<(typeof T.FLEETS)[number]>>
@@ -275,6 +285,12 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   branches: 'branches',
   customers: 'customers',
   vehicles: 'vehicles',
+  /* ── MM-04: the fuel log ── */
+  fuelLogs: 'fuel-logs',
+  /* ── end MM-04 ── */
+  /* ── MM-01: the driver master record ── */
+  drivers: 'drivers',
+  /* ── end MM-01 ── */
   fleets: 'fleets',
   services: 'services',
   jobs: 'jobs',
@@ -284,6 +300,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   inspectionFindings: 'inspection-findings',
   inspectionMedia: 'inspection-media',
   deliverySignoffs: 'delivery-signoffs',
+  gatePasses: 'gate-passes',
   cannedJobs: 'canned-jobs',
   invoices: 'invoices',
   invoiceLines: 'invoice-lines',

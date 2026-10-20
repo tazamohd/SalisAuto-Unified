@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { DetailPage, type DetailRecord, type DetailStat } from '@/components/shell/DetailPage'
-import { StatusBadge } from '@/components/ui/Badge'
+import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money, parseSar } from '@/components/ui/Money'
@@ -11,10 +11,13 @@ import { Comments, type Comment } from '@/components/ui/Comments'
 import { MediaGallery, type MediaItem } from '@/components/ui/MediaGallery'
 import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { dateLocale, formatDate, DATE_TIME } from '@/lib/format'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
+import { DocumentVerificationPanel } from './DocumentVerificationPanel'
+import { VehicleExpiryPanel } from './VehicleExpiryPanel'
 import { EstimateStatusBadge, VehicleStatusBadge } from './badges'
 import { VehicleFormModal } from './VehicleForm'
 import { derived, rowId } from './writes'
@@ -25,30 +28,44 @@ import { derived, rowId } from './writes'
  *  panels. Phone: the plate as the title, make and owner beneath it, two stats,
  *  and the job-card list — the mobile design's own composition.
  *
- *  Three departures from the prototype, each because the data does not exist:
+ *  Two departures from the prototype, each because the data does not exist:
  *
- *  - **Mileage Log** is dropped. The design plots five historical odometer
- *    readings; a vehicle row carries one number, `mileageKm`, and there is no
- *    reading history anywhere in the schema. Five plausible earlier numbers
- *    would be invented data on a screen whose whole purpose is the record.
- *  - **Parts Replaced** is dropped, for the same reason: nothing links a part
- *    to a vehicle. `DIAG_PARTS` is the diagnostics workflow's fixed basket and
- *    is keyed to neither a job nor a vehicle.
+ *  - **Parts Replaced** is dropped: nothing links a part to a vehicle.
+ *    `DIAG_PARTS` is the diagnostics workflow's fixed basket and is keyed to
+ *    neither a job nor a vehicle.
  *  - The stat strip has three figures rather than four. "Total Spent" per
  *    vehicle is not derivable — invoices are raised against a customer, not a
  *    vehicle — so it is absent rather than guessed.
  *
  *  What replaces them is real and joined the way the mobile design itself
- *  joins it: the job cards raised against this vehicle, and the estimates.
+ *  joins it: the job cards raised against this vehicle, the estimates, and —
+ *  since CC-04 put the reading history in the schema — the odometer readings
+ *  the workshop has actually taken, newest first, with a rollback the
+ *  supervisor overrode marked as such.
+ *
+ *  The Mileage Log the prototype drew is back, and it shows the readings
+ *  rather than five plausible numbers: `odometer_readings` is written by the
+ *  three capture points (check-in, walkaround, delivery) and a reading below
+ *  the vehicle's highest earlier one is refused unless a supervisor overrode
+ *  it with a reason.
  *
  *  `vin`/`mileageKm`/`customerId` and entity metadata are typed on
  *  `Repository` itself now (F-020), so `RowOf<'vehicles'>` already carries
  *  them. */
 type Vehicle = RowOf<'vehicles'>
 type Job = RowOf<'jobs'>
+type Reading = RowOf<'odometerReadings'>
+
+/** Where a reading was taken — the server's three capture points, spelled the
+ *  way the shop spells them. */
+const READING_SOURCE: Record<Reading['source'], string> = {
+  checkin: 'Check-in',
+  walkaround: 'Walkaround',
+  delivery: 'Delivery',
+}
 
 export function VehicleDetail() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -78,6 +95,18 @@ export function VehicleDetail() {
   const remove = useDelete('vehicles')
   const worked = (jobs.data ?? []).filter((row: Job) => vehicleMake && row.veh === vehicleMake)
   const quoted = (estimates.data ?? []).filter((row) => vehicleMake && row.veh === vehicleMake)
+
+  /* The readings the workshop has taken on this car (CC-04). The server
+   * filters them on the vehicle's own id: a screen that fetched every
+   * reading and filtered it here would pull another tenant's rows into the
+   * browser to drop them again. */
+  const vehicleId = rowId(vehicle)
+  const readings = useCollection(
+    'odometerReadings',
+    { filter: { vehicleId: vehicleId ?? '' }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(vehicleId) },
+  )
+  const readRows = (readings.data ?? []) as readonly Reading[]
 
   const activities: ActivityItem[] = useMemo(
     () =>
@@ -157,7 +186,7 @@ export function VehicleDetail() {
     )
   }
 
-  const id = rowId(vehicle)
+  const id = vehicleId
 
   const summary: DetailStat[] = [
     {
@@ -201,6 +230,39 @@ export function VehicleDetail() {
       <Money sar={parseSar(estimate.amount)} className="text-[13px] font-semibold text-heading" />
     ),
     badge: <EstimateStatusBadge value={estimate.status} />,
+  }))
+
+  /* One row per reading, newest first — the server sorts them that way. The
+   * reading is the figure; where it was taken and when, the line under it;
+   * and a reading a supervisor overrode says so, in orange, with the reason
+   * they gave, because a lower number on a car's record is a question and the
+   * answer belongs next to it. */
+  const odometerRecords: DetailRecord[] = readRows.map((reading) => ({
+    id: reading._id ?? `${reading.source}-${reading.recordedAt ?? ''}`,
+    primary: (
+      <span dir="ltr" className="font-mono">
+        {`${new Intl.NumberFormat(dateLocale(language)).format(reading.km)} ${t('km')}`}
+      </span>
+    ),
+    secondary: `${t(READING_SOURCE[reading.source])} · ${formatDate(
+      reading.recordedAt ?? reading._createdAt ?? '',
+      language,
+      DATE_TIME,
+    )}`,
+    meta:
+      reading.flagged && reading.overrideReason ? (
+        <span className="max-w-[14rem] truncate text-[11px] text-muted" title={reading.overrideReason}>
+          {reading.overrideReason}
+        </span>
+      ) : undefined,
+    badge: reading.flagged ? (
+      <Badge background="var(--tint-orange)" color="var(--salis-orange)">
+        <span className="inline-flex items-center gap-1">
+          <Icon name="AlertTriangle" size={12} />
+          {t('Rollback override')}
+        </span>
+      </Badge>
+    ) : undefined,
   }))
 
   return (
@@ -264,8 +326,32 @@ export function VehicleDetail() {
             <Attachments files={attachments} title={t('Documents')} />
           ) : undefined
         }
-        sections={
-          mediaItems.length > 0 && !isMobile
+        sections={[
+          {
+            /* The day each paper runs out. It sits beside the verification
+             * panel and answers a different question: the verification panel
+             * says whether anybody has checked the paper, this one says when
+             * it ends. */
+            id: 'expiry',
+            title: 'Expiry dates',
+            icon: 'CalendarClock',
+            on: 'desktop' as const,
+            span: 'full' as const,
+            children: <VehicleExpiryPanel vehicleId={rowId(vehicle)} />,
+          },
+          {
+            /* The paper behind the car: what has been checked, by whom, and
+             * what the official source would say if the workshop could reach
+             * one. It sits with the documents rather than replacing them —
+             * the attachments above are the files, this is their standing. */
+            id: 'verification',
+            title: 'Document verification',
+            icon: 'ShieldCheck',
+            on: 'desktop' as const,
+            span: 'full' as const,
+            children: <DocumentVerificationPanel subjectKind="vehicle" subjectId={rowId(vehicle)} />,
+          },
+          ...(mediaItems.length > 0 && !isMobile
             ? [
                 {
                   id: 'photos',
@@ -276,8 +362,8 @@ export function VehicleDetail() {
                   children: <MediaGallery items={mediaItems} columns={4} />,
                 },
               ]
-            : undefined
-        }
+            : []),
+        ]}
         related={[
           {
             id: 'jobs',
@@ -304,6 +390,19 @@ export function VehicleDetail() {
               icon: 'FileText',
               title: 'No estimates yet',
               description: 'Estimates are raised after inspection.',
+            },
+          },
+          {
+            id: 'odometer',
+            title: 'Odometer History',
+            icon: 'Gauge',
+            span: 'full',
+            loading: readings.isLoading,
+            records: odometerRecords,
+            empty: {
+              icon: 'Gauge',
+              title: 'No odometer readings yet',
+              description: 'A reading is recorded at check-in, at a walkaround and at delivery.',
             },
           },
         ]}
