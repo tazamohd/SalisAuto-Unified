@@ -136,6 +136,7 @@ export const RULES = [
   { match: 'developer/', action: 'KEEP', target: '16_SYSTEM_DESIGN', why: 'Developer onboarding; a different audience from the architecture.' },
   { match: 'testing/', action: 'MOVE', target: '27_TESTING_VALIDATION', why: 'Test plans.' },
   { match: 'brand-kit/', action: 'KEEP', target: '20_UI_UX_EXPERIENCE', why: 'Vector masters and their notes.' },
+  { match: 'gov-access/', action: 'KEEP', target: '19_SECURITY', why: 'The government-access register and the per-dependency open questions. AGENTS.md makes every task read REGISTER.md before building anything that reaches an authority and add a row when it finishes, so this is a living ledger rather than legacy prose — it stays where the rule points agents at it, and is indexed from the security section.' },
 
   // ── diagrams
   { match: 'mermaid/user-scenarios/', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Mermaid source; indexed from scenarios.' },
