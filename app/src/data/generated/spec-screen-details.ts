@@ -811,6 +811,18 @@ export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = 
     "group": "Client Portal",
     "screenshot": "spec-shots/236-Client-Portal-Notification-Preferences.png"
   },
+  "237": {
+    "purpose": "Record what each vehicle was put in, and reconcile the fills against the previous one.",
+    "roles": "Owner, Fleet Manager, Service Advisor",
+    "group": "Fleet",
+    "screenshot": "spec-shots/237-Fuel-Log.png"
+  },
+  "238": {
+    "purpose": "Total cost of ownership per vehicle and per fleet: work, parts, fuel, insurance and towing over a date range, with CSV export.",
+    "roles": "Garage Manager, Accountant",
+    "group": "Vehicle Management",
+    "screenshot": "spec-shots/238-Vehicle-Cost-Report.png"
+  },
   "001": {
     "purpose": "Overview of garage operations and key metrics.",
     "roles": "System Administrator, Garage Manager, Service Advisor",

@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-10-19",
+  "generatedAt": "2026-10-20",
   "totals": {
-    "capabilities": 436,
-    "product": 377,
+    "capabilities": 438,
+    "product": 379,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 436,
+    "rendered": 438,
     "placeholder": 0,
-    "designedMobileOwed": 0,
+    "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 307,
-    "e2eCovered": 436,
-    "contentAsserted": 436,
+    "dataBacked": 309,
+    "e2eCovered": 438,
+    "contentAsserted": 438,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 311,
-    "hasErrorState": 305,
-    "hasEmptyState": 312,
+    "hasLoadingState": 313,
+    "hasErrorState": 307,
+    "hasEmptyState": 314,
     "hasSuccessState": 80,
-    "axeSwept": 436,
+    "axeSwept": 438,
     "successStateOwed": 0,
-    "tabletVerified": 436,
-    "arabicVerified": 436,
+    "tabletVerified": 438,
+    "arabicVerified": 438,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -30,22 +30,22 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 63,
-    "crudRead": 222,
+    "crudRead": 223,
     "crudUpdate": 63,
     "crudDelete": 40,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 24
+    "productionReady": 23
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 72,
-      "DATA_BACKED": 216,
-      "TESTED": 65,
+      "DATA_BACKED": 218,
+      "TESTED": 66,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 24,
+      "PRODUCTION_READY": 23,
       "BLOCKED": 31,
       "REFERENCE_ONLY": 28
     },
@@ -72,12 +72,12 @@
       "dataBacked": 2
     },
     "app": {
-      "total": 313,
-      "rendered": 313,
+      "total": 315,
+      "rendered": 315,
       "placeholder": 0,
-      "mobileOwed": 0,
-      "e2e": 313,
-      "dataBacked": 282
+      "mobileOwed": 1,
+      "e2e": 315,
+      "dataBacked": 284
     },
     "call-center": {
       "total": 2,
@@ -165,7 +165,7 @@
       "total": 22,
       "rendered": 22,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 1,
       "e2e": 22,
       "dataBacked": 22
     },
@@ -242,12 +242,12 @@
       "dataBacked": 1
     },
     "featuremap": {
-      "total": 203,
-      "rendered": 203,
+      "total": 205,
+      "rendered": 205,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 203,
-      "dataBacked": 177
+      "e2e": 205,
+      "dataBacked": 179
     }
   },
   "byModule": {
@@ -332,12 +332,12 @@
       "dataBacked": 4
     },
     "accounting": {
-      "total": 33,
-      "rendered": 33,
+      "total": 34,
+      "rendered": 34,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 33,
-      "dataBacked": 32
+      "e2e": 34,
+      "dataBacked": 33
     },
     "execreports": {
       "total": 11,
@@ -399,7 +399,7 @@
       "total": 12,
       "rendered": 12,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 1,
       "e2e": 12,
       "dataBacked": 11
     },
@@ -412,12 +412,12 @@
       "dataBacked": 12
     },
     "vehicles": {
-      "total": 17,
-      "rendered": 17,
+      "total": 18,
+      "rendered": 18,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 17,
-      "dataBacked": 12
+      "e2e": 18,
+      "dataBacked": 13
     },
     "inventory": {
       "total": 11,

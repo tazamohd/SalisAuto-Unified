@@ -3261,4 +3261,236 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "are switched off": "غير مُفعَّلة",
   "That could not be done.": "تعذّر تنفيذ ذلك.",
   "The request could not be opened.": "تعذّر فتح الطلب.",
+
+  // ── MM-13: the Live/Demo badge, revenue by service type, first-visit
+  //    conversion (2026-10). The two definition sentences are the server's
+  //    own words (server/src/routes/bi-reports.ts) — the screen renders
+  //    exactly what the server says a conversion is, so the dictionary
+  //    carries that sentence rather than a paraphrase of it. ──
+  "Live data": "بيانات مباشرة",
+
+  "Demo data": "بيانات تجريبية",
+
+  "This dashboard reads live data from the API.":
+    "تقرأ لوحة المعلومات هذه بيانات مباشرة من واجهة البرمجة.",
+
+  "This dashboard shows demo data; no live source is configured.":
+    "تعرض لوحة المعلومات هذه بيانات تجريبية؛ لا يوجد مصدر مباشر مُهيّأ.",
+
+  "Loading revenue by service type...":
+    "جارٍ تحميل الإيرادات حسب نوع الخدمة...",
+
+  "Revenue by service type is unavailable":
+    "الإيرادات حسب نوع الخدمة غير متاحة",
+
+  "The server did not return this report. Try again, or check that the API is reachable.":
+    "لم يُرجِع الخادم هذا التقرير. أعد المحاولة أو تحقّق من إمكانية الوصول إلى واجهة البرمجة.",
+
+  "Service Category": "فئة الخدمة",
+
+  "Share Of Net": "حصة الصافي",
+
+  "No paid invoice line was raised in this period.":
+    "لم تُرفع أي بند فاتورة مدفوعة في هذه الفترة.",
+
+  "The categories are the invoices": "الفئات هي الفواتير نفسها",
+
+  "The categories below add up to the same money the invoices themselves carry:":
+    "الفئات أدناه تجمع إلى نفس المبالغ التي تحملها الفواتير نفسها:",
+
+  "Categories, net": "الفئات، صافي",
+
+  "Invoices, subtotal": "الفواتير، المجموع الفرعي",
+
+  "Categories, paid": "الفئات، مُسدَّد",
+
+  "Invoices, paid": "الفواتير، مُسدَّد",
+
+  "Invoices in this period:": "الفواتير في هذه الفترة:",
+
+  "— invoice lines:": "— بنود الفاتورة:",
+
+  "The difference is each category’s own rounding:":
+    "الفرق هو تقريب كل فئة على حدة:",
+
+  "Revenue by service type": "الإيرادات حسب نوع الخدمة",
+
+  "The paid invoice lines, grouped by the package category their description belongs to":
+    "بنود الفواتير المدفوعة، مجمّعةً حسب فئة الباقة التي ينتمي إليها وصفها",
+
+  "Loading first-visit conversion...":
+    "جارٍ تحميل تحويل الزيارة الأولى...",
+
+  "First-visit conversion is unavailable":
+    "تحويل الزيارة الأولى غير متاح",
+
+  "First Visits": "الزيارات الأولى",
+
+  "Customers whose first visit falls in this period":
+    "العملاء الذين تقع زيارتهم الأولى في هذه الفترة",
+
+  "Returned within the window below": "عادوا ضمن النافذة أدناه",
+
+  "No return window is configured": "لا توجد نافذة عودة مُهيّأة",
+
+  "Converted over first visits": "المحوَّلون على الزيارات الأولى",
+
+  "Came Back At All": "عادوا في أي وقت",
+
+  "Returned at any time, window aside": "عادوا في أي وقت، بصرف النظر عن النافذة",
+
+  "What counts as a conversion": "ما الذي يُعدّ تحويلًا",
+
+  "Return window:": "نافذة العودة:",
+
+  "How many days after a first visit counts as a return is the organization’s decision, and it has not been set, so nobody is counted as converted.":
+    "عدد الأيام بعد الزيارة الأولى التي تُعدّ عودة هو قرار المنشأة، ولم يُحدَّد بعد، لذلك لا يُحتسب أحد كمحوَّل.",
+
+  "First visits by month": "الزيارات الأولى شهريًا",
+
+  "Conversion by month": "التحويل شهريًا",
+
+  "No first visit was recorded in this period.":
+    "لم تُسجَّل أي زيارة أولى في هذه الفترة.",
+
+  "First-visit conversion": "تحويل الزيارة الأولى",
+
+  "How many of the customers who first came in came back":
+    "كم من العملاء الذين جاؤوا أول مرة عادوا لاحقًا",
+
+  "First-visit conversion by month": "تحويل الزيارة الأولى شهريًا",
+
+  "A customer counts as converted when a further job card — one opened strictly after the first — was opened within the return window below.":
+    "يُعدّ العميل محوَّلًا عندما يُفتح أمر عمل آخر — فُتح بعد الأولى تمامًا — ضمن نافذة العودة الموضّحة أدناه.",
+
+  "A customer's first visit is their earliest recorded job card, read as a UTC calendar date. The cohort of a period is the customers whose first visit falls inside it.":
+    "الزيارة الأولى للعميل هي أول أمر عمل مسجَّل له، مقروءةً كتاريخ تقويمي بتوقيت UTC. مجموعة الفترة هي العملاء الذين تقع زيارتهم الأولى داخلها.",
+
+  "A document is close to its expiry date": "مستند قريب من تاريخ انتهاء صلاحيته",
+
+  // ── MM-02: document expiry alerts (2026-10) ──
+  "Documents Close to Expiry": "مستندات قاربت على الانتهاء",
+
+  "No documents close to expiry": "لا توجد مستندات قاربت على الانتهاء",
+
+  "The list of documents could not be loaded.": "تعذّر تحميل قائمة المستندات.",
+
+  "Expires Today": "تنتهي اليوم",
+
+  "One Day Left": "بقي يوم واحد",
+
+  "Showing the first alerts. There are more.": "يتم عرض التنبيهات الأولى، وهناك المزيد.",
+
+  "Expiry dates": "تواريخ الانتهاء",
+
+  "Expiry dates are recorded by the server": "تواريخ الانتهاء يُسجّلها الخادم",
+
+  "The day a document runs out is a fact the server holds:":
+    "اليوم الذي ينتهي فيه المستند حقيقة يحتفظ بها الخادم:",
+
+  "No expiry dates recorded for this vehicle.": "لا توجد تواريخ انتهاء مسجّلة لهذه المركبة.",
+
+  "Reference number": "رقم المرجع",
+
+  "As printed on the document": "كما هو مطبوع على المستند",
+
+  "Cancel": "إلغاء",
+
+  "Record a document": "تسجيل مستند",
+
+  "Document recorded": "تم تسجيل المستند",
+
+  "The document was not recorded.": "لم يتم تسجيل المستند.",
+
+  "Document not recorded": "لم يُسجَّل المستند",
+
+  "Gate pass": "تصريح الخروج",
+
+  // ── MM-05: the per-vehicle cost report ──
+  // The screen's own words. The two definition sentences are the server's
+  // (server/src/routes/vehicle-costs.ts) — the screen renders exactly what the
+  // server says the buckets are, so the dictionary carries those sentences
+  // rather than a paraphrase of them.
+  "Vehicle Cost Report": "تقرير تكلفة المركبات",
+
+  "Vehicle cost report": "تقرير تكلفة المركبات",
+
+  "Total cost of ownership per vehicle and per fleet": "إجمالي تكلفة الملكية لكل مركبة ولكل أسطول",
+
+  "Total cost": "إجمالي التكلفة",
+
+  "Work": "العمل",
+
+  "Cost per km": "التكلفة لكل كم",
+
+  "Per fleet": "حسب الأسطول",
+
+  "Fleet cost report": "تقرير تكلفة الأسطول",
+
+  "Export sheet": "ورقة التصدير",
+
+  "Some work in this range names no vehicle you can see, so it is reported apart from the vehicles rather than spread across them:":
+    "بعض الأعمال في هذه الفترة لا تذكر مركبة تستطيع رؤيتها، لذا يُبلَّغ عنها على حدة بدل توزيعها على المركبات:",
+
+  "No fleet": "لا يوجد أسطول",
+
+  "No fleets yet": "لا توجد أساطيل بعد",
+
+  "Across the selected range": "خلال الفترة المحددة",
+
+  "What the workshop billed": "ما أحصّلته الورشة",
+
+  "What the fuel cost": "ما كلّفه الوقود",
+
+  "What the premiums cost": "ما كلّفته الأقساط",
+
+  "What the tow trucks charged": "ما حمّلته شاحنات السحب",
+
+  "Every vehicle in your scope, most expensive first": "كل مركبة في نطاقك، الأغلى أولًا",
+
+  "Vehicles grouped by the fleet they belong to": "المركبات مجمّعة حسب الأسطول الذي تنتمي إليه",
+
+  "A fleet appears here once a customer of yours is placed in one.":
+    "يظهر الأسطول هنا بمجرد إدراج أحد عملائك في أسطول.",
+
+  "The list stops at 200 vehicles; the totals above cover every vehicle in your scope.":
+    "تتوقف القائمة عند 200 مركبة؛ أما الإجماليات أعلاه فتغطي كل مركبة في نطاقك.",
+
+  "Loading the cost report…": "جارٍ تحميل تقرير التكلفة…",
+
+  "The cost report is computed by the server": "يُحتسب تقرير التكلفة على الخادم",
+
+  "How the total is built": "كيف يُبنى الإجمالي",
+
+  "It rolls up invoices, invoice lines, fuel logs, insurance policies and tow requests across every vehicle, which needs the API this build does not have:":
+    "يجمع الفواتير وبنود الفواتير وسجلات الوقود ووثائق التأمين وطلبات السحب لكل المركبات، وهذا يحتاج واجهة البرمجة التي لا تتوفر في هذه النسخة:",
+
+  "The four buckets do not overlap: work is what the workshop billed, fuel what the pump billed, insurance what the insurer charged, and towing what the tow truck charged. Parts and labour are a breakdown of the work subtotal, not money added on top of it — a report that added them on top would count every part twice. A halala the split cannot place is reported as unallocated rather than absorbed into a bucket to make the columns tie.":
+    "الفئات الأربع لا تتداخل: العمل هو ما أحصّلته الورشة، والوقود ما أحصّلته المضخة، والتأمين ما أحصّلته شركة التأمين، والسحب ما حمّلته شاحنة السحب. والأجزاء والأجور تفصيلٌ للمجموع الفرعي للعمل، وليست مالًا يُضاف فوقه — فالتقرير الذي يضيفها فوقه سيحتسب كل قطعة مرتين. والهللة التي لا يستطيع التفصيل تحديدها تُبلَّغ كـ«غير موزَّعة»، بدل ابتلاعها في فئة واحدة لإظهار الأعمدة متطابقة.",
+
+  "Cost per kilometre needs a distance covered inside the range, which needs an odometer reading before the range started. A vehicle without one shows the figure as not measured, never as zero — a zero would say the car was free to drive. A tow request with no fee recorded adds nothing to the towing total and is counted separately, so the money nobody recorded stays visible.":
+    "تحتاج تكلفة الكيلومتر إلى مسافة مقطوعة داخل الفترة، وتحتاج هذه إلى قراءة عدّاد قبل بداية الفترة. والمركبة التي لا تملك هذه القراءة تُظهر الرقم كـ«غير مقيس»، لا كصفر — فالصفر كان يعني أن السيارة مجانية في القيادة. ولا يضيف طلب السحب الذي لم يُسجَّل رسمه شيئًا إلى إجمالي السحب، بل يُحسَب على حدة، فيبقى المال الذي لم يسجّله أحد ظاهرًا.",
+
+  // ── CC-04 odometer history and the rollback check (2026-10) ──────────────
+  // The vehicle screen's reading history, and the supervisor override the
+  // server demands before it will record a reading below the vehicle's
+  // highest earlier one.
+  "Odometer History": "سجل العدّاد",
+
+  "No odometer readings yet": "لا توجد قراءات للعدّاد بعد",
+
+  "A reading is recorded at check-in, at a walkaround and at delivery.":
+    "تُسجَّل القراءة عند الاستلام، وعند الجولة الميدانية، وعند التسليم.",
+
+  "Rollback override": "تجاوز باعتماد المشرف",
+
+  "Supervisor override reason": "سبب الاعتماد من المشرف",
+
+  "Only if the reading is lower than the vehicle’s last one.":
+    "فقط إذا كانت القراءة أقل من آخر قراءة للمركبة.",
+
+  "A reading lower than the vehicle’s highest earlier reading is refused without a supervisor’s reason.":
+    "تُرفض القراءة الأقل من أعلى قراءة سابقة للمركبة دون سبب من المشرف.",
+
 }
+
