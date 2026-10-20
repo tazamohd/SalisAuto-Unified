@@ -1,6 +1,6 @@
 import * as T from '../generated/tables'
 import { type EntityMeta, RepositoryError, type RepositoryErrorCode } from './types'
-import type { WithMeta } from './rows'
+import type { VehiclePartyKind, WithMeta } from './rows'
 import { accessToken, apiUrl, type ErrorBody, request } from './http'
 import { API_URL } from './active'
 
@@ -879,3 +879,41 @@ export function createAdminRemainderApi(baseUrl: string): AdminRemainderApi {
  *  figure and a checkout all need the server, and the screens say so rather
  *  than substituting a figure. */
 export const adminRemainderApi: AdminRemainderApi | null = API_URL ? createAdminRemainderApi(API_URL) : null
+
+/* ── V5-05: vehicle party roles ── */
+
+/** `GET /jobs/:id/responsible-payer` · `GET /invoices/:id/responsible-payer`.
+ *  `source` says how the payer was decided: a recorded `responsible_payer`, the
+ *  recorded `legal_owner`, or — when the vehicle has no role recorded — the
+ *  vehicle record's own customer (`vehicle_customer`). `payer` is null when
+ *  the record names no vehicle, or the vehicle names nobody. */
+export interface ResponsiblePayer {
+  vehicleId: string | null
+  onDate: string
+  payer: {
+    partyKind: VehiclePartyKind
+    partyId: string
+    partyName: string
+    source: 'responsible_payer' | 'legal_owner' | 'vehicle_customer'
+    vehiclePartyId: string | null
+  } | null
+}
+
+export interface ResponsiblePayerApi {
+  /** `record` names the job card or invoice by its ULID or business code. */
+  forRecord(kind: 'jobs' | 'invoices', record: string): Promise<ResponsiblePayer>
+}
+
+export function createResponsiblePayerApi(baseUrl: string): ResponsiblePayerApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async forRecord(kind, record) {
+      return request<ResponsiblePayer>(`${root}/${kind}/${encodeURIComponent(record)}/responsible-payer`)
+    },
+  }
+}
+
+/** Live only. Null on the fixture build: who pays is decided by the server
+ *  from the vehicle's recorded roles, and the screens say so rather than
+ *  guessing from the customer name on the record. */
+export const responsiblePayerApi: ResponsiblePayerApi | null = API_URL ? createResponsiblePayerApi(API_URL) : null

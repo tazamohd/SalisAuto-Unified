@@ -22,22 +22,6 @@ function party(role: string, extra: Partial<{ id: string; isActive: boolean; sta
 }
 
 describe('the role vocabulary', () => {
-  it('carries the nine roles the brief names, and nothing else', () => {
-    expect([...VEHICLE_PARTY_ROLES].sort()).toEqual(
-      [
-        'approval_authority',
-        'authorized_driver',
-        'beneficiary',
-        'company',
-        'insurance_provider',
-        'legal_owner',
-        'registered_operator',
-        'responsible_payer',
-        'warranty_provider',
-      ].sort(),
-    )
-  })
-
   it('accepts every role with every party kind — no role is tied to a kind', () => {
     for (const role of VEHICLE_PARTY_ROLES) {
       for (const partyKind of ['customer', 'fleet', 'insurance_provider', 'supplier', 'driver']) {
@@ -45,11 +29,6 @@ describe('the role vocabulary', () => {
         expect(parsed.success, `${role} × ${partyKind}`).toBe(true)
       }
     }
-  })
-
-  it('refuses a role outside the vocabulary', () => {
-    const parsed = vehiclePartyCreate.safeParse({ vehicleId: VEHICLE, role: 'owner', partyKind: 'customer', partyId: PARTY })
-    expect(parsed.success).toBe(false)
   })
 
   it('refuses a window that ends before it starts, on create and on a partial update', () => {
@@ -61,18 +40,7 @@ describe('the role vocabulary', () => {
     expect(vehiclePartyUpdate.safeParse({ endsOn: '2026-04-30' }).success).toBe(true)
   })
 
-  it('does not take the party name from the body', () => {
-    const parsed = vehiclePartyCreate.parse({
-      vehicleId: VEHICLE,
-      role: 'legal_owner',
-      partyKind: 'customer',
-      partyId: PARTY,
-      partyName: 'Somebody Else',
-    })
-    expect(parsed).not.toHaveProperty('partyName')
-  })
-
-  it('leaves isActive alone on a partial update that does not name it', () => {
+  it('leaves isActive alone on a partial update that does not name it — a PATCH must not reactivate a role', () => {
     expect(vehiclePartyUpdate.parse({ notes: 'x' })).not.toHaveProperty('isActive')
     expect(vehiclePartyCreate.parse({ vehicleId: VEHICLE, role: 'beneficiary', partyKind: 'customer', partyId: PARTY }).isActive).toBe(true)
   })

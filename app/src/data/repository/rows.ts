@@ -50,6 +50,38 @@ export interface DriverRow extends EntityMeta {
   notes: string | null
 }
 
+/** The nine roles a party can hold on a vehicle (V5-05) — `VEHICLE_PARTY_ROLES`
+ *  in the contract, 0104's CHECK on the server. */
+export type VehiclePartyRole =
+  | 'legal_owner'
+  | 'registered_operator'
+  | 'authorized_driver'
+  | 'company'
+  | 'responsible_payer'
+  | 'beneficiary'
+  | 'approval_authority'
+  | 'warranty_provider'
+  | 'insurance_provider'
+
+/** Which register a party's id points into — `VEHICLE_PARTY_KINDS`. */
+export type VehiclePartyKind = 'customer' | 'fleet' | 'insurance_provider' | 'supplier' | 'driver'
+
+/** One role one party holds on one vehicle, as `GET /vehicle-parties`
+ *  presents it (V5-05). No design fixture exists, so the shape is declared
+ *  here like `BranchRow`. `partyName` is the server's copy of the party's own
+ *  name; the dates are raw `YYYY-MM-DD`, null when not recorded / open. */
+export interface VehiclePartyRow extends EntityMeta {
+  vehicleId: string
+  role: VehiclePartyRole
+  partyKind: VehiclePartyKind
+  partyId: string
+  partyName: string
+  startsOn: string | null
+  endsOn: string | null
+  isActive: boolean
+  notes: string | null
+}
+
 /** Customer feedback, as `GET /customer-feedback` presents it (F-027). The
  *  design bundle carries no feedback fixture — the capture form was write-only
  *  in the prototype — so the shape is declared here rather than inferred from

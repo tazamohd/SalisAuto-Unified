@@ -5,9 +5,10 @@
  *  absent — so the writer's 404 cannot be used to probe for another
  *  organization's customers.
  */
-import { and, asc, eq, isNull } from 'drizzle-orm'
+import { and, asc, eq, isNull, ne } from 'drizzle-orm'
 import {
   pickResponsiblePayer,
+  vehiclePartyWindowsOverlap,
   type ResponsiblePayerResponse,
   type VehiclePartyKind,
 } from '@salis/contract'
@@ -21,6 +22,7 @@ import {
   vehicles,
 } from './db/schema'
 import type { Tx } from './db/tenant'
+import { conflict } from './http/errors'
 import { isoDateOf } from './compliance-derive'
 
 /** The register behind each party kind. All five carry `id`, `name` and
@@ -43,6 +45,34 @@ export async function partyNameOf(tx: Tx, kind: VehiclePartyKind, id: string): P
     .where(and(eq(table.id, id), isNull(table.deletedAt)))
     .limit(1)
   return row ? row.name : null
+}
+
+/** Refuses a responsible-payer window that shares a day with another active
+ *  payer on the same vehicle. One payer per day: an invoice has one buyer, so
+ *  two overlapping windows would leave "who pays" with two answers. The caller
+ *  holds the vehicle row locked, so two writers cannot both pass this check. */
+export async function assertNoOverlappingPayer(
+  tx: Tx,
+  args: { vehicleId: string; window: { startsOn: string | null; endsOn: string | null }; exceptId: string | null },
+): Promise<void> {
+  const others = await tx
+    .select({ startsOn: vehicleParties.startsOn, endsOn: vehicleParties.endsOn })
+    .from(vehicleParties)
+    .where(
+      and(
+        eq(vehicleParties.vehicleId, args.vehicleId),
+        eq(vehicleParties.role, 'responsible_payer'),
+        eq(vehicleParties.isActive, true),
+        isNull(vehicleParties.deletedAt),
+        args.exceptId ? ne(vehicleParties.id, args.exceptId) : undefined,
+      ),
+    )
+  const clash = others.some((other) =>
+    vehiclePartyWindowsOverlap(args.window, { startsOn: isoDateOf(other.startsOn), endsOn: isoDateOf(other.endsOn) }),
+  )
+  if (clash) {
+    throw conflict('This vehicle already has a responsible payer for these dates. End or deactivate that role first.')
+  }
 }
 
 /** The live party rows on one vehicle, in a stable order. */

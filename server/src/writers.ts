@@ -73,7 +73,6 @@ import {
   /* ── V5-05: vehicle party roles ── */
   vehiclePartyCreate,
   vehiclePartyUpdate,
-  vehiclePartyWindowsOverlap,
   type VehiclePartyKind,
   /* ── end V5-05 ── */
   warehouseZoneCreate,
@@ -161,9 +160,8 @@ import { timeClockPolicies } from './db/schema'
 import { STAFF_WRITERS } from './staff-writers'
 /* ── end pack U ── */
 /* ── V5-05: vehicle party roles ── */
-import { vehicleParties } from './db/schema'
 import { isoDateOf } from './compliance-derive'
-import { partyNameOf } from './vehicle-parties'
+import { assertNoOverlappingPayer, partyNameOf } from './vehicle-parties'
 /* ── end V5-05 ── */
 
 export interface WriteContext {
@@ -359,35 +357,11 @@ const RAW_WRITERS: Record<string, Writer> = {
       }
 
       if (merged.role === 'responsible_payer' && merged.isActive !== false) {
-        const others = await ctx.tx
-          .select({
-            id: vehicleParties.id,
-            startsOn: vehicleParties.startsOn,
-            endsOn: vehicleParties.endsOn,
-          })
-          .from(vehicleParties)
-          .where(
-            and(
-              eq(vehicleParties.vehicleId, vehicleId),
-              eq(vehicleParties.role, 'responsible_payer'),
-              eq(vehicleParties.isActive, true),
-              isNull(vehicleParties.deletedAt),
-              existing ? ne(vehicleParties.id, String(existing.id)) : undefined,
-            ),
-          )
-        const clash = others.find((other) =>
-          vehiclePartyWindowsOverlap(
-            { startsOn, endsOn },
-            { startsOn: isoDateOf(other.startsOn), endsOn: isoDateOf(other.endsOn) },
-          ),
-        )
-        /* One payer per day: an invoice has one buyer, so two overlapping
-         * payer windows would leave "who pays" with two answers. */
-        if (clash) {
-          throw conflict(
-            'This vehicle already has a responsible payer for these dates. End or deactivate that role first.',
-          )
-        }
+        await assertNoOverlappingPayer(ctx.tx, {
+          vehicleId,
+          window: { startsOn, endsOn },
+          exceptId: existing ? String(existing.id) : null,
+        })
       }
       return value
     },

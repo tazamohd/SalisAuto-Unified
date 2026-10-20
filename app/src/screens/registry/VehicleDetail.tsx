@@ -17,6 +17,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { EstimateStatusBadge, VehicleStatusBadge } from './badges'
 import { VehicleFormModal } from './VehicleForm'
+import { VehiclePartiesSection } from './VehicleParties'
 import { derived, rowId } from './writes'
 
 /** Vehicle 360 — `VehicleDetail.dc.html` and `.Mobile.dc.html`.
@@ -264,8 +265,16 @@ export function VehicleDetail() {
             <Attachments files={attachments} title={t('Documents')} />
           ) : undefined
         }
-        sections={
-          mediaItems.length > 0 && !isMobile
+        sections={[
+          /* V5-05: who owns, operates, drives and pays — independently. */
+          {
+            id: 'roles',
+            title: 'Vehicle roles',
+            icon: 'Users',
+            span: 'full' as const,
+            children: <VehiclePartiesSection vehicleId={vehicle._id} />,
+          },
+          ...(mediaItems.length > 0 && !isMobile
             ? [
                 {
                   id: 'photos',
@@ -276,8 +285,8 @@ export function VehicleDetail() {
                   children: <MediaGallery items={mediaItems} columns={4} />,
                 },
               ]
-            : undefined
-        }
+            : []),
+        ]}
         related={[
           {
             id: 'jobs',

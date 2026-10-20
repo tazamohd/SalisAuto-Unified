@@ -14,6 +14,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
+import { ResponsiblePayerCard } from '@/screens/registry/VehicleParties'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
 
 /** The job card as one record: who, what vehicle, which stage, what it costs.
@@ -173,6 +174,10 @@ export function JobCardDetail() {
         <AssignmentPanel job={job} technician={technician} />
       </div>
 
+      {/* V5-05: who pays, read from the vehicle's roles — the driver who
+          brought the car in is not necessarily the one billed. */}
+      <ResponsiblePayerCard kind="jobs" record={job._id ?? job.id} billedTo={job.cust} />
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ServicesPanel job={job} />
         <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
@@ -231,6 +236,8 @@ function MobileLayout({
             </p>
           </div>
         </Card>
+
+        <ResponsiblePayerCard kind="jobs" record={job._id ?? job.id} billedTo={job.cust} />
 
         <div className="grid grid-cols-2 gap-2">
           <Stat label={t('Check-In')} value={<CreatedAt value={job._createdAt} short />} />
