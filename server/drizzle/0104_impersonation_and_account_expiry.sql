@@ -186,6 +186,31 @@ CREATE POLICY p_subject_read ON "impersonation_sessions" AS PERMISSIVE FOR SELEC
 CREATE POLICY p_subject_end ON "impersonation_sessions" AS PERMISSIVE FOR UPDATE
   USING (subject_user_id = (SELECT app_user()))
   WITH CHECK (subject_user_id = (SELECT app_user()));
+--> statement-breakpoint
+-- The deny-by-default pair every table RLS is enabled on must carry, asserted
+-- by tests/customer-self-scope.test.ts and tests/portal-supplier.test.ts: a
+-- self- or external-scoped principal is refused unless the table names the one
+-- case that admits them.
+--
+-- Both carry that admitting clause, in the `<> scope OR own-row` form 0018 and
+-- 0019 established, and the reason is the same for each: `resolveTarget`
+-- refuses a platform operator and nobody else, so the subject of an
+-- impersonation may be a **customer** (scope `self`) or a **supplier**
+-- (scope `external`) — support acting as a portal user is the ordinary case,
+-- not an edge one. A flat refusal would leave exactly those people with a
+-- banner that cannot name who is driving their session and an end button that
+-- closes nothing, which is the opposite of what a visible banner is for.
+--
+-- The clause is the subject's own row and nothing else: a portal user still
+-- cannot see that anybody *else* is being impersonated, which is what the
+-- restrictive half is protecting.
+CREATE POLICY r_self ON "impersonation_sessions" AS RESTRICTIVE FOR ALL
+  USING ((SELECT app_scope()) <> 'self' OR subject_user_id = (SELECT app_user()))
+  WITH CHECK ((SELECT app_scope()) <> 'self' OR subject_user_id = (SELECT app_user()));
+--> statement-breakpoint
+CREATE POLICY r_external ON "impersonation_sessions" AS RESTRICTIVE FOR ALL
+  USING ((SELECT app_scope()) <> 'external' OR subject_user_id = (SELECT app_user()))
+  WITH CHECK ((SELECT app_scope()) <> 'external' OR subject_user_id = (SELECT app_user()));
 --
 -- No policy for the owning tenant, deliberately, and it was tried: a tenant
 -- administrator cutting an account off cannot close that account's
