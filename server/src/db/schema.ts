@@ -4605,6 +4605,20 @@ export const workshopTools = pgTable(
     assignedTechnicianName: varchar('assigned_technician_name', { length: 200 }),
     /** Null when the tool is not a calibrated instrument. */
     calibrationDue: date('calibration_due'),
+    /** How often the tool is serviced, in days. Null means it is not on a
+     *  service schedule — a different fact from "due in the future"
+     *  (GL-10, `drizzle/0104`). */
+    maintenanceIntervalDays: integer('maintenance_interval_days'),
+    /** The last service recorded by `POST /workshop-tools/:id/service`. */
+    lastServicedOn: date('last_serviced_on'),
+    /** When the next service is due. Written by the service route from the
+     *  interval, or set outright when a calibration house books the visit, so
+     *  it is stored rather than always derived. */
+    maintenanceDue: date('maintenance_due'),
+    /** The date the current holder promised the tool back. Null while the tool
+     *  is in, and null for an open-ended loan — which is never late
+     *  (`rules/tools.ts`). Set and cleared only by checkout / return. */
+    expectedReturnOn: date('expected_return_on'),
     warrantyId: varchar('warranty_id', { length: ULID_LENGTH }),
     /** `available` · `checked_out` · `maintenance` · `retired`. */
     status: varchar('status', { length: 16 }).notNull().default('available'),
@@ -4632,11 +4646,57 @@ export const workshopToolCheckouts = pgTable(
     action: varchar('action', { length: 16 }).notNull(),
     technicianId: varchar('technician_id', { length: ULID_LENGTH }),
     technicianName: varchar('technician_name', { length: 200 }),
+    /** On a `checkout` row: the date promised back, as it was promised at the
+     *  time. On a `return` row: the date that had been promised, so the log
+     *  says on its own whether the return was late (GL-10). */
+    expectedReturnOn: date('expected_return_on'),
+    /** The approved request this checkout fulfilled, when there was one. */
+    requestId: varchar('request_id', { length: ULID_LENGTH }),
     note: varchar('note', { length: 500 }),
     recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
     byTool: index('workshop_tool_checkouts_tool_idx').on(t.orgId, t.toolId, t.recordedAt),
+  }),
+)
+
+/** The request-and-approve step before a checkout (GL-10).
+ *
+ *  A technician who cannot be handed a tool at the counter asks for it; whoever
+ *  runs the crib approves or refuses. The row is the decision's record: who
+ *  asked, for what, until when, who decided and what they said.
+ *
+ *  `status` moves `pending → approved → fulfilled`, or `pending → rejected`,
+ *  or `pending → cancelled`, and only through the request routes — the
+ *  collection is read-only for a generic write, the same footing the checkout
+ *  log stands on. A checkout that fulfils the request stamps `checkoutId`, so
+ *  the request and the log row point at each other. */
+export const workshopToolRequests = pgTable(
+  'workshop_tool_requests',
+  {
+    ...tenant,
+    toolId: varchar('tool_id', { length: ULID_LENGTH }).notNull(),
+    toolCode: varchar('tool_code', { length: 16 }).notNull(),
+    toolName: varchar('tool_name', { length: 200 }).notNull(),
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }).notNull(),
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    /** When the technician needs it from; null means "as soon as possible". */
+    neededFrom: date('needed_from'),
+    /** Required: asking for a tool is promising a date it comes back, and that
+     *  promise is what the late-return list is built on. */
+    expectedReturnOn: date('expected_return_on').notNull(),
+    reason: varchar('reason', { length: 500 }),
+    /** `pending` · `approved` · `rejected` · `cancelled` · `fulfilled`. */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    decisionNote: varchar('decision_note', { length: 500 }),
+    /** The `workshop_tool_checkouts` row that fulfilled it. */
+    checkoutId: varchar('checkout_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byTool: index('workshop_tool_requests_tool_idx').on(t.orgId, t.toolId, t.status),
+    queue: index('workshop_tool_requests_queue_idx').on(t.orgId, t.status, t.expectedReturnOn),
   }),
 )
 

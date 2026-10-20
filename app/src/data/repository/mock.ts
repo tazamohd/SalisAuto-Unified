@@ -77,6 +77,7 @@ import type {
   TowTruckRow,
   VinDecodeRow,
   WorkshopToolCheckoutRow,
+  WorkshopToolRequestRow,
   WorkshopToolRow,
 } from './apis-vehicle'
 import type {
@@ -579,6 +580,7 @@ export const mockRepository: Repository = {
   franchiseUnits: fixture<FranchiseUnitRow>([]),
   workshopTools: fixture<WorkshopToolRow>([]),
   workshopToolCheckouts: fixture<WorkshopToolCheckoutRow>([]),
+  workshopToolRequests: fixture<WorkshopToolRequestRow>([]),
   salesPlaybookEntries: fixture<SalesPlaybookEntryRow>([]),
   // ── BLK-013 wave 2 · pack AC ──
   /* Empty, not invented: none of these has a design fixture, and a fabricated
