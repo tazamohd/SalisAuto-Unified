@@ -6,28 +6,28 @@ import { FaqList, type FaqItem } from './sections/FaqList'
 /** PublicPortal.FAQ — `project/PublicPortal.FAQ.dc.html`. */
 const FAQS: readonly FaqItem[] = [
   {
-    question: 'How do I book an appointment?',
-    answer: 'You can book through our app, website, or by calling any branch. Walk-ins are also welcome.',
+    question: 'What does SALIS AUTO cover?',
+    answer: 'It covers thirteen functional domains on one tenancy, and carries each job from check-in through inspection, estimate, repair and quality check to delivery.',
   },
   {
-    question: 'What payment methods do you accept?',
-    answer: 'We accept cash, Mada, Visa/Mastercard, Apple Pay, and SALIS Wallet.',
+    question: 'How does the customer approve an estimate?',
+    answer: 'The customer signs the estimate before work starts, and the technician who did the repair cannot pass its quality check.',
   },
   {
-    question: 'Is my data secure?',
-    answer: 'Yes, we use enterprise-grade encryption and comply with Saudi data protection regulations.',
+    question: 'Does SALIS AUTO support ZATCA e-invoicing?',
+    answer: 'It is built for ZATCA Phase 2: UBL 2.1 invoices with a TLV QR code, a hash chain, an X.509 signature and Fatoora clearance. The pipeline is implemented; production onboarding is in progress.',
   },
   {
-    question: 'Do you offer warranty on repairs?',
-    answer: 'All repairs come with a 6-month or 10,000km warranty, whichever comes first.',
+    question: "How is each workshop's data kept separate?",
+    answer: 'Every row carries its organisation and its branch, and the database decides who may read it.',
   },
   {
-    question: "Can I track my vehicle's service status?",
-    answer: 'Yes, real-time tracking is available through the customer portal and mobile app.',
+    question: 'Is there an audit trail?',
+    answer: 'Yes. It records who changed what, when, from what, to what, and every refusal too.',
   },
   {
-    question: 'Do you service all car brands?',
-    answer: 'We service all major brands including Toyota, Nissan, Hyundai, Lexus, Ford, GMC, and more.',
+    question: 'Are Arabic and English both supported?',
+    answer: 'Yes, Arabic and English, right to left included.',
   },
 ]
 

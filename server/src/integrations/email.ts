@@ -17,7 +17,7 @@ import nodemailer, { type Transporter } from 'nodemailer'
 import { ApiError } from '../http/errors'
 import { EMAIL_KEYS, type IntegrationConfig } from './config'
 import type { MessageLedger } from './messaging'
-import type { IntegrationStatus } from './obd'
+import type { IntegrationStatus } from './config'
 import { renderEmail, type EmailTemplate, type Locale } from './templates'
 
 export type EmailPurpose = 'otp' | 'reset' | 'invite' | 'receipt'

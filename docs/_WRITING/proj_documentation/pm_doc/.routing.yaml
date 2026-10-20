@@ -1,0 +1,77 @@
+# Watcher routing config for pm_doc/
+# Read by the writing_planner: any source file matching one of the patterns below
+# is routed into the matching methodology folder under pm_doc/.
+#
+# Patterns are matched against the source filename + the first 4 KB of the file body.
+# First matching pattern wins (top-to-bottom). Unmatched sources fall through to the
+# default planner logic.
+
+version: 1
+target_root: _WRITING/proj_documentation/pm_doc
+update_strategy: append_dated_section  # match the rest of _WRITING
+
+methodologies:
+  - slug: agile
+    patterns: [agile, "agile manifesto", "story points", "user story"]
+    subpages: [roles, ceremonies, artifacts, metrics, case_studies, tooling]
+  - slug: scrum
+    patterns: [scrum, "sprint planning", "sprint review", "sprint retro", "product owner", "scrum master", "backlog grooming", "definition of done"]
+  - slug: kanban
+    patterns: [kanban, "wip limit", "cumulative flow", "cycle time", "lead time", "pull system"]
+  - slug: xp
+    patterns: [extreme programming, "pair programming", "tdd", "test driven", "red-green-refactor"]
+  - slug: lean
+    patterns: [lean, "value stream", "kaizen", "muda", "andon", "just in time"]
+  - slug: safe
+    patterns: [safe, "scaled agile", "art ", "agile release train", "pi planning", "lean portfolio"]
+  - slug: less
+    patterns: ["large scale scrum", "less framework"]
+  - slug: crystal
+    patterns: ["crystal clear", "crystal yellow", "crystal orange", "crystal red"]
+  - slug: fdd
+    patterns: ["feature driven development", "fdd", "feature list", "develop by feature"]
+  - slug: dad
+    patterns: ["disciplined agile", "dad framework"]
+  - slug: prince2
+    patterns: [prince2, "prince 2", "project initiation document", "stage plan", "end stage report"]
+  - slug: waterfall
+    patterns: [waterfall, "phase gate", "requirements -> design -> implementation"]
+  - slug: pmbok
+    patterns: [pmbok, pmi, "project charter", "stakeholder register", "wbs", "work breakdown structure", "knowledge area"]
+  - slug: cpm
+    patterns: ["critical path", "critical path method", "network diagram", "activity on node"]
+  - slug: ccpm
+    patterns: ["critical chain", "ccpm", "fever chart", "feeding buffer", "project buffer"]
+  - slug: rup
+    patterns: ["rational unified", "rup", "inception phase", "elaboration phase", "construction phase", "transition phase"]
+  - slug: six_sigma
+    patterns: ["six sigma", "lean six sigma", "dmaic", "fishbone", "control chart", "process capability"]
+  - slug: devops
+    patterns: [devops, "ci/cd", "infrastructure as code", "iac", "dora metrics", "blameless postmortem"]
+  - slug: rad
+    patterns: ["rapid application development", "rad", "rapid prototype"]
+  - slug: xpm
+    patterns: ["extreme project management", "xpm"]
+  - slug: apf
+    patterns: ["adaptive project framework", "apf"]
+  - slug: prism
+    patterns: [prism, "p5 standard", "sustainability management plan"]
+  - slug: event_chain
+    patterns: ["event chain methodology", "event chain diagram"]
+  - slug: hybrid
+    patterns: ["water-scrum-fall", "water scrum fall", "hybrid methodology", "hybrid project management"]
+
+# Sub-pages routing within a matched methodology folder
+subpage_routing:
+  roles: ["role", "responsibility", "raci", "raci matrix", "scrum master role", "product owner role"]
+  ceremonies: ["ceremony", "ritual", "meeting", "standup", "demo", "retro", "sprint planning"]
+  artifacts: ["artifact", "deliverable", "template", "backlog", "burndown", "kanban board"]
+  metrics: ["metric", "kpi", "velocity", "cycle time", "lead time", "throughput", "dora"]
+  case_studies: ["case study", "salisauto deployment", "rollout", "pilot programme", "post-mortem"]
+  tooling: ["jira", "linear", "azure devops", "trello", "asana", "monday.com", "confluence", "miro"]
+
+# Update cadence
+update_cadence:
+  - Every Stage 4 watcher run rechecks _ORGANIZED/ for new methodology content.
+  - New content appends a dated `## Additional content - YYYY-MM-DD` section to the matching sub-page.
+  - Existing content is never overwritten.

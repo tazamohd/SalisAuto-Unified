@@ -28,7 +28,7 @@ export type RoleId =
  *  frontend only uses it to explain scope in the UI. */
 export type DataScope = 'platform' | 'all' | 'org' | 'branch' | 'own' | 'self' | 'assigned' | 'external'
 
-/** The 28 permission modules. A module is the unit RBAC grants against. */
+/** The 34 permission modules. A module is the unit RBAC grants against. */
 export type ModuleId =
   | 'dashboard' | 'jobcards' | 'appointments' | 'estimates' | 'customers'
   | 'vehicles' | 'inventory' | 'procurement' | 'invoices' | 'payments'

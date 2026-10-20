@@ -59,6 +59,12 @@ export const errorCode = z.enum([
   'rule_violated',
   'approval_required',
   'rate_limited',
+  // The tenant's plan does not allow it (OC-04): a seat/branch ceiling is
+  // reached, or a feature flag is off. 403, not 422 — the request is valid;
+  // the plan is the limit. A distinct code each, so a screen can say exactly
+  // which of the two it was, in the user's language.
+  'plan_limit_exceeded',
+  'feature_not_enabled',
   // An integration exists as an adapter but has no credentials configured, so
   // the route refuses rather than pretending. The auth work emits this for SSO,
   // WebAuthn, social login and TOTP; without it in the enum, a client parsing
@@ -76,6 +82,11 @@ export const errorEnvelope = z.object({
     field: z.string().optional(),
     /** Correlates a client report with a server log line. */
     requestId: z.string().optional(),
+    /** Both languages of the refusal, for the errors that carry one — the
+     *  government-access refusals, where the reason a check cannot be run is
+     *  the whole message. A client renders the language it needs rather than
+     *  keeping its own copy of the wording in step with the server's. */
+    messages: z.object({ en: z.string(), ar: z.string() }).optional(),
   }),
 })
 
@@ -93,6 +104,8 @@ export const HTTP_STATUS_FOR_CODE: Record<ErrorCode, number> = {
   rule_violated: 422,
   approval_required: 403,
   rate_limited: 429,
+  plan_limit_exceeded: 403,
+  feature_not_enabled: 403,
   // 503, not 500: the service is fine, the integration is not configured. A
   // client should tell the user the feature is unavailable, not that something
   // broke.

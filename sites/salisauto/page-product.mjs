@@ -173,7 +173,7 @@ export const zatca = fieldHero({
   status: ['<b>Plain statement of scope.</b> Data model, QR, hash chain, XML, immutability and retention are in the product. Reporting to the Fatoora platform is configured for each workshop at deployment. Phase 2 (clearance and reporting) is built and tested against a test environment; it goes live for a workshop only after Fatoora onboarding and sign-off by its tax adviser.', '<b>بيان صريح للنطاق.</b> نموذج البيانات ورمز الاستجابة وسلسلة التجزئة وملف XML وعدم القابلية للتعديل والحفظ كلها في المنتج. ويُهيَّأ الإبلاغ لمنصة فاتورة لكل ورشة عند النشر. والمرحلة الثانية (الاعتماد والإبلاغ) مبنية ومُختبَرة على بيئة اختبار، ولا تُفعَّل لأي ورشة إلا بعد التسجيل في منصة فاتورة واعتماد مستشارها الضريبي.'],
 }) + body({
   label: 'ZATCA Phase 2',
-  overview: tp('The chain is the guarantee.', 'السلسلة هي الضمان.',
+  overview: tp('The chain is the evidence.', 'السلسلة هي الدليل.',
     'Each invoice carries a hash of the one before it. Delete or alter a single invoice and the chain no longer joins up, visibly, which is the whole point of storing it that way. The QR carries seller, VAT number, timestamp, total and VAT in TLV encoding, so a customer can check it at the counter.',
     'كل فاتورة تحمل تجزئة التي قبلها. احذف فاتورة واحدة أو عدّلها فلا تلتئم السلسلة، على نحو ظاهر، وهذا هو الغرض كله من تخزينها بهذه الطريقة. ويحمل رمز الاستجابة البائع والرقم الضريبي والوقت والإجمالي والضريبة بترميز TLV، فيستطيع العميل التحقق عند الكاونتر.',
     mockHash),
@@ -192,7 +192,7 @@ export const zatca = fieldHero({
   who: [
     ['Accountant', 'المحاسب', 'The VAT return reconciles from the invoice table, not from a spreadsheet beside it.', 'يتطابق إقرار الضريبة من جدول الفواتير، لا من جدول بجانبه.'],
     ['Owner', 'المالك', 'No invoice can quietly change after the customer left.', 'لا فاتورة تتغير بهدوء بعد مغادرة العميل.'],
-    ['Service advisor', 'مستشار الخدمة', 'The invoice issues in the same motion as delivery. Two minutes, not fifteen.', 'تصدر الفاتورة في الحركة نفسها مع التسليم. دقيقتان، لا خمس عشرة.'],
+    ['Service advisor', 'مستشار الخدمة', 'The invoice issues in the same motion as delivery.', 'تصدر الفاتورة في الحركة نفسها مع التسليم.'],
     ['Auditor', 'المدقق', 'Actor, before, after and request id on every change to every fiscal document.', 'الفاعل والقيمة قبل وبعد ورقم الطلب على كل تغيير في كل مستند مالي.'],
   ],
   connectH: ['Where the invoice comes from and goes.', 'من أين تأتي الفاتورة وإلى أين تذهب.'],

@@ -51,7 +51,7 @@ const CATEGORIES: readonly Category[] = [
         icon: 'Landmark',
         title: 'ZATCA e-invoicing',
         description:
-          'ZATCA-compliant invoice generation — structured UBL format, hash chain and digital signature — is implemented. A live connection to ZATCA’s own government clearance API is not yet confirmed in this environment.',
+          'Invoice generation built for ZATCA Phase 2 — structured UBL format, hash chain and digital signature — is implemented. A live connection to ZATCA’s own government clearance API is not yet confirmed in this environment.',
         status: 'testing',
       },
     ],

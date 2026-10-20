@@ -208,6 +208,93 @@ export function createWebAuthnService(deps: { db: Database; config: AuthConfig; 
       return deps.service.startVerifiedSession({ userId: stored.userId, orgId: stored.orgId }, facts, 'passkey')
     },
 
+    /* The signed-in "device unlocked with its own biometric" check at punch.
+     * Not a second sign-in: the assertion is verified against the caller's own
+     * credential, user verification is required, and the result is the
+     * credential id plus a `verified: true` — never a session and never any
+     * biometric data. The challenge is bound to the caller so one user cannot
+     * present another user's passkey. */
+    async punchOptions(principal: Principal) {
+      ready()
+      const existing = await withTenant(db, ownPrincipal(principal), (tx) =>
+        tx
+          .select({ credentialId: webauthnCredentials.credentialId, transports: webauthnCredentials.transports })
+          .from(webauthnCredentials)
+          .where(and(eq(webauthnCredentials.userId, principal.userId), isNull(webauthnCredentials.deletedAt))),
+      )
+      if (existing.length === 0) throw new PasskeyRefused('No passkey is registered on this account.')
+      const options = await generateAuthenticationOptions({
+        rpID: config.WEBAUTHN_RP_ID,
+        userVerification: 'required',
+        allowCredentials: existing.map((c) => ({ id: c.credentialId, transports: c.transports })),
+      })
+      const challengeId = ulid()
+      await withAuthPlane(db, (tx) =>
+        tx.insert(authChallenges).values({
+          id: challengeId,
+          purpose: 'webauthn_punch',
+          userId: principal.userId,
+          payload: { orgId: principal.orgId },
+          challenge: options.challenge,
+          expiresAt: new Date(Date.now() + CHALLENGE_TTL_MS),
+        }),
+      )
+      return { challengeId, options }
+    },
+
+    async verifyPunch(
+      principal: Principal,
+      input: { challengeId: string; response: AuthenticationResponseJSON },
+    ): Promise<{ verified: true; credentialId: string }> {
+      ready()
+      const found = await withAuthPlane(db, async (tx) => {
+        const challenge = await takeChallenge(tx, input.challengeId, 'webauthn_punch')
+        const [credential] = await tx
+          .select()
+          .from(webauthnCredentials)
+          .where(
+            and(
+              eq(webauthnCredentials.credentialId, String(input.response?.id ?? '')),
+              eq(webauthnCredentials.userId, principal.userId),
+              isNull(webauthnCredentials.deletedAt),
+            ),
+          )
+          .limit(1)
+        return { challenge, credential }
+      })
+      const refuse = () => new PasskeyRefused('The device verification failed. Try again.')
+      if (!found.challenge || found.challenge.userId !== principal.userId || !found.credential) throw refuse()
+      const stored = found.credential
+
+      let verification: Awaited<ReturnType<typeof verifyAuthenticationResponse>>
+      try {
+        verification = await verifyAuthenticationResponse({
+          response: input.response,
+          expectedChallenge: found.challenge.challenge,
+          expectedOrigin: origins(),
+          expectedRPID: config.WEBAUTHN_RP_ID,
+          requireUserVerification: true,
+          credential: {
+            id: stored.credentialId,
+            publicKey: new Uint8Array(Buffer.from(stored.publicKey, 'base64url')),
+            counter: stored.counter,
+            transports: stored.transports as never,
+          },
+        })
+      } catch {
+        throw refuse()
+      }
+      if (!verification.verified) throw refuse()
+
+      await withAuthPlane(db, (tx) =>
+        tx
+          .update(webauthnCredentials)
+          .set({ counter: verification.authenticationInfo.newCounter, lastUsedAt: new Date() })
+          .where(eq(webauthnCredentials.id, stored.id)),
+      )
+      return { verified: true, credentialId: stored.credentialId }
+    },
+
     list(principal: Principal) {
       return withTenant(db, ownPrincipal(principal), async (tx) => {
         const rows = await tx

@@ -370,11 +370,14 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     const parsed = parseOr422(writer.create, request.body)
 
     const created = await withTenant(deps.db, principal, async (tx) => {
-      const columns = await writer.toColumns(parsed, { tx, principal }, null)
+      /* Mint the id before the writer runs so a writer that records a side
+       * effect can link it back to the row being created. */
+      const newId = ulid()
+      const columns = await writer.toColumns(parsed, { tx, principal, newId }, null)
       const [row] = (await tx
         .insert(def.table)
         .values({
-          id: ulid(),
+          id: newId,
           ...tenantColumns(def, principal),
           ...columns,
           ...selfColumns(def, principal),
