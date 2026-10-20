@@ -167,9 +167,17 @@ describe('state machine', () => {
   it('refuses a technician not assigned to the job', async () => {
     const C = await newTech('Job Timer Tech C')
     await asOrg(SEED.orgId, (tx) => tx.execute(sql`insert into time_clock_entries (id, org_id, branch_id, technician_id, technician_name, user_id, work_date, clock_in_at, status) values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${C.id}, 'Job Timer Tech C', ${C.sub}, (now() at time zone 'Asia/Riyadh')::date, now(), 'open')`))
+    /* A technician's scope is `assigned`, so `r_own` on job_cards hides a job
+     * not assigned to them: it reads as absent, not as refused. */
     const response = await call('POST', '/job-timer/start', C.token, { jobCardId: AJob.id })
-    expect(response.statusCode, response.body).toBe(422)
-    expect(response.json().error.field).toBe('jobCardId')
+    expect(response.statusCode, response.body).toBe(404)
+
+    /* A branch-scoped role can see the job, and is refused by the route. */
+    const D = await newTech('Job Timer Tech D', { role: 'manager' })
+    await asOrg(SEED.orgId, (tx) => tx.execute(sql`insert into time_clock_entries (id, org_id, branch_id, technician_id, technician_name, user_id, work_date, clock_in_at, status) values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${D.id}, 'Job Timer Tech D', ${D.sub}, (now() at time zone 'Asia/Riyadh')::date, now(), 'open')`))
+    const refused = await call('POST', '/job-timer/start', D.token, { jobCardId: AJob.id })
+    expect(refused.statusCode, refused.body).toBe(422)
+    expect(refused.json().error.field).toBe('jobCardId')
   })
 
   it('cannot pause, resume or stop a stopped job', async () => {
