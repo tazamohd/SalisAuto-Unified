@@ -128,6 +128,9 @@ export const jobCardCreate = z.object({
   priority: jobPriority.default('medium'),
   assignedTechId: ulid.optional(),
   complaint: z.string().max(4000).optional(),
+  /** How long the work is expected to take, in minutes of working time (CC-08).
+   *  The live ETA is derived from it; `null` clears it. */
+  expectedMinutes: z.number().int().min(1).max(14_400).nullable().optional(),
 })
 
 /** A general edit may change who and what the job is for — never where it is in
@@ -183,6 +186,13 @@ export const jobCardRow = appRow({
   /** The appointment this job card was opened from, or null for a car that
    *  arrived at the counter (DF-007). */
   appointmentId: ulid.nullable(),
+  /** CC-08: the expected working time, and the live finish estimate derived
+   *  from it. `etaAt` is an ISO instant, null when it cannot be stated; while
+   *  `etaPaused` is true the work is paused and no estimate is given. Both are
+   *  server-owned — the timer routes write them, a PATCH cannot. */
+  expectedMinutes: z.number().int().nullable(),
+  etaAt: z.string().nullable(),
+  etaPaused: z.boolean(),
 })
 
 export type JobCardRow = z.infer<typeof jobCardRow>

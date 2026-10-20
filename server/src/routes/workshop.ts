@@ -28,6 +28,7 @@ import { requireSodClear } from '../security/sod'
 import { presentRow, type RouteDeps } from './collections'
 import { readOrgDecision } from './org-decisions'
 import { events } from '../notify/events'
+import { announceServiceMove } from '../notifications/service-moves'
 import { accrueDeliveredForJob } from '../commissions'
 
 function def() {
@@ -167,6 +168,17 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         { orgId: principal.orgId, branchId: moved.after.branchId, actorUserId: principal.userId },
         events.jobReady(moved.after.code),
         metaOf(request),
+      )
+    }
+    /* CC-08: the customer hears about the two stage moves that mean something
+     * to them — the repair is done (it goes to QC), and the car is ready. Each
+     * is once per job (`source_ref`), and a QC rejection that sends the job
+     * back to repair and forward again does not tell them twice. */
+    const announced = moved.after.stage === 'qc' ? 'work_finished' : moved.after.stage === 'delivery' ? 'ready_for_delivery' : null
+    if (announced && moved.before.stage !== moved.after.stage) {
+      await announceServiceMove(
+        { db: deps.db, messaging: deps.messaging, log: request.log },
+        { orgId: principal.orgId, jobCardId: moved.after.id, event: announced, sourceRef: 'stage' },
       )
     }
     return presentRow(def(), principal, moved.after as Record<string, unknown>)

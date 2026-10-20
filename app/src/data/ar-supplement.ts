@@ -3105,4 +3105,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Price List": "قائمة الأسعار",
   "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
   "Contract History": "سجل العقد",
+  "Estimated ready": "الجاهزية المتوقعة",
+  "Work is paused. The estimate returns when work resumes.":
+    "العمل متوقف مؤقتاً. يعود التقدير عند استئناف العمل.",
+  "No estimate yet": "لا يوجد تقدير بعد",
 }

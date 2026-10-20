@@ -787,7 +787,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db: deps.db,
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
       })
-      registerWorkshopRoutes(api, { db: deps.db, notifier })
+      registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
@@ -906,7 +906,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerTechnicianProfileRoutes(api, { db: deps.db })
       /* ── end pack T ── */
       /* ── CC-01: per-job timer with pause reasons ── */
-      registerJobTimerRoutes(api, { db: deps.db })
+      registerJobTimerRoutes(api, { db: deps.db, messaging: messagingTransport })
       /* ── end CC-01 ── */
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })

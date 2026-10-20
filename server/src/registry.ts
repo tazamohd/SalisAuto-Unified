@@ -316,6 +316,12 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       /* The appointment this job card was opened from (DF-007), or null for a
        * car that arrived at the counter. */
       appointmentId: row.appointmentId ?? null,
+      /* CC-08: the expected working time and the live finish estimate the
+       * job-timer routes keep. The customer reads their own job through this
+       * same presenter, so the ETA needs no separate customer route. */
+      expectedMinutes: row.expectedMinutes ?? null,
+      etaAt: row.etaAt ? new Date(row.etaAt).toISOString() : null,
+      etaPaused: row.etaPaused,
     }),
   }),
 
