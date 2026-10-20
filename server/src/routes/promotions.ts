@@ -52,7 +52,14 @@ import {
   discountCodeValidateBody,
   type DiscountCodeRow,
 } from '@salis/contract'
-import { computeInvoiceTotals, discountAvailability, quoteDiscountCode, type DiscountFacts } from '@salis/contract/rules'
+import {
+  computeInvoiceTotals,
+  discountAvailability,
+  isDiscountCapRefusal,
+  quoteDiscountCode,
+  type DiscountFacts,
+  type RuleFailure,
+} from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import {
@@ -212,6 +219,17 @@ async function requireCode(tx: Tx, orgId: string, id: string): Promise<CodeRow> 
   return row
 }
 
+/** A refusal from the rules, as HTTP. The two cap refusals are 409 and the rest
+ *  are 422, which is the same split `capError` applies to the database guard's
+ *  wording below: a cap already spent is a state of the code, not a malformed
+ *  request, and a client that retries it gets the same answer forever. Without
+ *  this the request that checked first got a 422 and the one that lost the race
+ *  to the guard got a 409 for the identical condition. */
+function refuse(failure: RuleFailure): never {
+  if (isDiscountCapRefusal(failure)) throw conflict(failure.message)
+  throw ruleViolated(failure.message, failure.field)
+}
+
 /** The guard's own answers, translated. The route has already caught these cases
  *  under the lock in the common path; these are the ones that lost the race, and
  *  a losing request is not a server error. */
@@ -325,7 +343,7 @@ async function applyCode(args: {
     nowIso: now,
     documentHasCode: document.discountCodeId !== null,
   })
-  if ('code' in quoted) throw ruleViolated(quoted.message, quoted.field)
+  if ('code' in quoted) refuse(quoted)
 
   const totals = await recompute(tx, table, where, quoted.discountHalalas)
   const documentTable = kind === 'estimate' ? estimates : invoices
@@ -435,15 +453,15 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
     })
   })
 
-  app.post('/discount-codes', async (request) => {
+  app.post('/discount-codes', async (request, reply) => {
     const principal = principalOf(request)
     /* Org configuration, so `settings:e` — owner, superadmin, manager — and not
      * a module an advisor holds. Pricing an offer is the company's decision. */
     requirePermission(principal, 'settings', 'e')
     const input = parseBody(discountCodeCreate, request.body, 'Invalid discount code.')
-    return withTenant(deps.db, principal, async (tx) => {
+    const created = await withTenant(deps.db, principal, async (tx) => {
       const id = ulid()
-      const created = await tx
+      const inserted = await tx
         .insert(discountCodes)
         .values({
           id,
@@ -470,11 +488,17 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
         entity: 'discount_code',
         entityId: id,
         before: null,
-        after: presentCode(created[0]),
+        after: presentCode(inserted[0]),
         ...metaOf(request),
       })
-      return { row: presentCode(created[0]) }
+      return { row: presentCode(inserted[0]) }
     })
+
+    /* A code that did not exist before this request, so 201 and not 200 — the
+     * answer every other create route in this server gives, and the one a
+     * client distinguishes "catalogue entry added" by. */
+    reply.code(201)
+    return created
   })
 
   app.patch('/discount-codes/:id', async (request) => {
@@ -539,7 +563,7 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
         subtotalHalalas: input.subtotalHalalas,
         nowIso: new Date().toISOString(),
       })
-      if ('code' in quoted) throw ruleViolated(quoted.message, quoted.field)
+      if ('code' in quoted) refuse(quoted)
       /* The same `computeInvoiceTotals` call the apply route makes, with the
        * same discount — so the figures a screen shows while someone types the
        * code are the figures that end up stored. VAT lands on the net, which is
