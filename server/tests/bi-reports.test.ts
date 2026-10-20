@@ -57,6 +57,18 @@ async function put(key: string, value: unknown, token: string) {
   return { status: res.statusCode, body: res.json() as any }
 }
 
+/** Puts a decision back to unset. `PUT` validates the value against the
+ *  decision's own schema, so it cannot carry a `null` — `DELETE` is the unset,
+ *  and an unset key reads back as `configured: false, value: null`. */
+async function unset(key: string, token: string) {
+  const res = await h.app.inject({
+    method: 'DELETE',
+    url: `/api/v1/org-decisions/${key}`,
+    headers: auth(token),
+  })
+  return { status: res.statusCode }
+}
+
 async function post(entryDate: string, lines: PostingLine[]): Promise<void> {
   await h.handle.db.transaction(async (tx) => {
     await tx.execute(
@@ -211,7 +223,15 @@ describe('GET /bi/reports/overview', () => {
     expect(body.ledger).toEqual({ revenueHalalas: 2000_00, expenseHalalas: 1200_00, netIncomeHalalas: 800_00 })
     /* The monthly split sums back to the period's figures. */
     const months = body.monthly as { month: string; revenueHalalas: number; expenseHalalas: number }[]
-    expect(months.map((m) => m.month)).toEqual(['2019-05', '2019-08'])
+    /* Every month of the period that saw *any* activity gets a row — the P&L
+     * split, the invoices and the jobs opened are unioned — so this is not
+     * just the two months with ledger movement, and which other months appear
+     * is a property of the seed rather than of this endpoint. The two the P&L
+     * moves in must be there, every row must be inside the period, and the
+     * split must sum back to the period's figures: that last part is the
+     * invariant this test exists for. */
+    expect(months.map((m) => m.month)).toEqual(expect.arrayContaining(['2019-05', '2019-08']))
+    expect(months.every((m) => /^2019-(0[1-9]|1[0-2])$/.test(m.month)), months.map((m) => m.month).join()).toBe(true)
     expect(months.reduce((s, m) => s + m.revenueHalalas, 0)).toBe(2000_00)
     expect(months.reduce((s, m) => s + m.expenseHalalas, 0)).toBe(1200_00)
     expect(body.completionDatesTracked).toBe(false)
@@ -369,15 +389,26 @@ describe('GET /bi/reports/revenue-by-service', () => {
     )
 
     // Case- and space-insensitive: the invoice says "engine oil 15w-40", the
-    // package says "Engine oil 15W-40".
+    // package says "Engine oil 15W-40". SAR 80 x 2 = SAR 160 = 16_000 halalas.
     expect(byCategory.maintenance.netHalalas).toBe(16_000)
     expect(byCategory.maintenance.lines).toBe(1)
     expect(byCategory.maintenance.invoices).toBe(1)
-    expect(byCategory.brakes.netHalalas).toBe(15_000)
-    // Nothing in the catalog holds this description, so it is counted and
-    // shown, never dropped or guessed into a neighbouring category.
-    expect(byCategory.uncategorised.netHalalas).toBe(5_000)
-    expect(body.uncategorised.lines).toBe(1)
+    /* Two lines are Uncategorised, for the two different reasons the rule
+     * names, and they share one row:
+     *
+     *   Brake pads front   SAR 150   in the brakes package AND the tyres one,
+     *                                so it belongs to neither (asserted on its
+     *                                own below)
+     *   Wheel alignment    SAR  50   in no package at all
+     *
+     * Neither is dropped and neither is guessed into a neighbouring category,
+     * which is the whole point of the row: SAR 200 = 20_000 halalas. */
+    expect(byCategory.uncategorised.netHalalas).toBe(20_000)
+    expect(byCategory.uncategorised.lines).toBe(2)
+    expect(body.uncategorised.lines).toBe(2)
+    expect(body.uncategorised.netHalalas).toBe(20_000)
+    /* No `brakes` row: its only description is the shared one. */
+    expect(byCategory.brakes).toBeUndefined()
   })
 
   it('reconciles to the invoices: the categories are the invoices’ own lines and money', async () => {
@@ -400,11 +431,13 @@ describe('GET /bi/reports/revenue-by-service', () => {
     const paidSum = body.byCategory.reduce((s: number, row: { paidHalalas: number }) => s + row.paidHalalas, 0)
     expect(netSum).toBe(rec.lineNetHalalas)
     expect(paidSum).toBe(rec.invoicePaidHalalas)
-    // A fully paid invoice splits exactly in each line's share of its net:
-    // 160/360, 150/360 and 50/360 of 414.00.
-    expect(body.byCategory.map((row: { paidHalalas: number }) => row.paidHalalas)).toEqual([
-      16_000, 18_400, 15_000, 17_250, 5_000, 5_750,
-    ])
+    /* A fully paid invoice splits exactly in each category's share of its net,
+     * and the rows come back by net descending: Uncategorised is 200/360 of
+     * SAR 414.00 and maintenance is 160/360 of it. The two add back to the
+     * invoice's own `paid_halalas` to the halala, which is the assertion two
+     * lines above. */
+    expect(body.byCategory.map((row: { netHalalas: number }) => row.netHalalas)).toEqual([20_000, 16_000])
+    expect(body.byCategory.map((row: { paidHalalas: number }) => row.paidHalalas)).toEqual([23_000, 18_400])
   })
 
   it('shares sum to the whole', async () => {
@@ -431,8 +464,11 @@ describe('GET /bi/reports/revenue-by-service', () => {
     const byCategory = Object.fromEntries(
       (await getService()).byCategory.map((row: { category: string }) => [row.category, row]),
     )
+    /* Neither package gets it, so neither category has a row at all — the line
+     * is in `uncategorised`, alongside the one no package holds. */
     expect(byCategory.tyres).toBeUndefined()
-    expect(byCategory.brakes.lines).toBe(1)
+    expect(byCategory.brakes).toBeUndefined()
+    expect(byCategory.uncategorised.lines).toBe(2)
   })
 
   it('dates by the invoice’s own created_at, like /invoices/summary', async () => {
@@ -462,7 +498,10 @@ describe('GET /crm/reports/first-visit-conversion', () => {
   }
   const setWindow = async (days: number | null) => {
     const owner = await h.token('owner')
-    expect((await put('crm.firstVisitReturnDays', days, owner)).status).toBe(200)
+    const res = days === null
+      ? await unset('crm.firstVisitReturnDays', owner)
+      : await put('crm.firstVisitReturnDays', days, owner)
+    expect(res.status).toBe(200)
   }
 
   it('states what "converted" means, and where the window comes from', async () => {

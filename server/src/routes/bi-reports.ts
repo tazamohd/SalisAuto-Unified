@@ -626,12 +626,22 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
            and btrim(${cannedJobs.category}) <> ''
          group by 1`
 
+      /* `milli` is milli-halalas, which needs the quantity in thousandths: the
+       * column is numeric(12,3), so `qty * 1000` is its exact thousandths
+       * count. This is quantityToMilli() from the contract, in SQL.
+       *
+       * Without that scale the expression was `qty × price` — plain halalas —
+       * and the `/ 1000` the category and per-invoice sums apply then reported
+       * every figure 1000x too small: the MM-13 fixture's SAR 160 of engine oil
+       * came out as 16 halalas. The paid share divided by `subtotal` and so
+       * came out right, which is why only the net figures looked wrong; it
+       * divides by 1000 now too, because `milli` finally means what it says. */
       const attributed = sql`
         select ${invoiceLines.invoiceId} as invoice_id,
                ${invoices.subtotalHalalas} as subtotal,
                ${invoices.paidHalalas} as paid,
                case when catalog.categories = 1 then catalog.category end as category,
-               ${invoiceLines.qty} * ${invoiceLines.unitPriceHalalas} as milli
+               (${invoiceLines.qty} * 1000) * ${invoiceLines.unitPriceHalalas} as milli
           from ${invoiceLines}
           join ${invoices}
             on ${invoices.id} = ${invoiceLines.invoiceId}
@@ -654,7 +664,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
                count(*)::int as lines,
                count(distinct invoice_id)::int as invoices,
                round(sum(milli) / 1000) as net,
-               round(coalesce(sum(milli * paid / nullif(subtotal, 0)), 0)) as paid
+               round(coalesce(sum(milli * paid / nullif(subtotal, 0)), 0) / 1000) as paid
           from (${attributed}) as a
          group by 1
          order by 4 desc, 1`)
