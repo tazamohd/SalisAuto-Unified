@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19",
+  "generatedAt": "2026-10-20",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -9,7 +9,7 @@
     "externalDependency": 31,
     "rendered": 438,
     "placeholder": 0,
-    "designedMobileOwed": 2,
+    "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
@@ -1010,14 +1010,14 @@
         "design"
       ],
       "designSource": null,
-      "designMobileSource": "project/Technician-Portal-Job-Timer.Mobile.dc.html",
+      "designMobileSource": null,
       "featureMapSource": null,
-      "mobileType": "A-designed",
+      "mobileType": "B-responsive",
       "purpose": "Start, pause with a reason, resume and stop the timer on one assigned job",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "MISSING",
-      "responsive": "MISSING",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -1062,10 +1062,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOBILE_MISSING",
-        "DESKTOP_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Supervisor-Job-Timer-Approvals",
@@ -1090,14 +1087,14 @@
         "design"
       ],
       "designSource": null,
-      "designMobileSource": "project/Supervisor-Job-Timer-Approvals.Mobile.dc.html",
+      "designMobileSource": null,
       "featureMapSource": null,
-      "mobileType": "A-designed",
+      "mobileType": "B-responsive",
       "purpose": "Approve or reject the job-timer pauses that need a supervisor",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "MISSING",
-      "responsive": "MISSING",
+      "mobile": "PARTIAL",
+      "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
@@ -1138,10 +1135,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOBILE_MISSING",
-        "DESKTOP_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-AuditLog",

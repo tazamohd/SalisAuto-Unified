@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19",
+  "generatedAt": "2026-10-20",
   "totals": {
     "capabilities": 438,
     "product": 379,
@@ -7,7 +7,7 @@
     "externalDependency": 31,
     "rendered": 438,
     "placeholder": 0,
-    "designedMobileOwed": 2,
+    "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
@@ -75,7 +75,7 @@
       "total": 315,
       "rendered": 315,
       "placeholder": 0,
-      "mobileOwed": 2,
+      "mobileOwed": 0,
       "e2e": 315,
       "dataBacked": 284
     },
@@ -149,7 +149,7 @@
       "total": 27,
       "rendered": 27,
       "placeholder": 0,
-      "mobileOwed": 2,
+      "mobileOwed": 0,
       "e2e": 27,
       "dataBacked": 22
     },
@@ -319,7 +319,7 @@
       "total": 5,
       "rendered": 5,
       "placeholder": 0,
-      "mobileOwed": 2,
+      "mobileOwed": 0,
       "e2e": 5,
       "dataBacked": 5
     },

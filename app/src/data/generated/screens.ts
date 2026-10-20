@@ -21,7 +21,13 @@ import type { ScreenMeta } from '../types'
  *    entries did, and neither rendered: the router builds its table from
  *    `SCREENS` and `SPEC_SCREENS` alone, so a screen in neither has no path to
  *    reach it. The feature map has no id or screenshot for either, so inventing
- *    a `SPEC_SCREENS` row would misstate provenance; they belong here.
+ *    a `SPEC_SCREENS` row would misstate provenance; they belong here. Both
+ *    carry `hasMobile: false` for the same reason: the flag is read as "a
+ *    `.Mobile.dc.html` design exists" (`designMobileSource` in
+ *    `build-registry.mjs`), and claiming one that was never drawn owes a
+ *    designed mobile layout that nobody can deliver — it books BLK-006 against
+ *    a file that does not exist. Both screens are responsive rather than
+ *    separately designed, which is what `false` records.
  *
  *  `npm run registry` (`build-registry.mjs`) still discovers each correctly
  *  from its route plus its screen file; leaving them here rather than
@@ -112,13 +118,13 @@ export const SCREENS: readonly ScreenMeta[] = [
   {
     "name": "Technician-Portal-Job-Timer",
     "route": "/technician-portal-job-timer",
-    "hasMobile": true,
+    "hasMobile": false,
     "purpose": "Start, pause with a reason, resume and stop the timer on one assigned job"
   },
   {
     "name": "Supervisor-Job-Timer-Approvals",
     "route": "/supervisor-job-timer-approvals",
-    "hasMobile": true,
+    "hasMobile": false,
     "purpose": "Approve or reject the job-timer pauses that need a supervisor"
   },
   {

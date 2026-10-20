@@ -60,9 +60,6 @@ const EXPECTED_TEXT = {
   '/dashboard': 'Dashboard',
   '/job-cards': 'Job Cards',
   '/job-detail': 'Timeline',
-  // CC-01: both render their own heading, not the registry's screen name.
-  '/technician-portal-job-timer': 'Job Timer',
-  '/supervisor-job-timer-approvals': 'Pause Approvals',
   '/workshop-check-in': 'Vehicle Check-In',
   '/workshop-inspection': 'Vehicle Inspection',
   '/workshop-estimate': 'Cost Estimate',
@@ -1524,6 +1521,10 @@ const EXPECTED_TEXT = {
 // registry uses PascalCase component names (e.g., "CustomerDetail") but the
 // actual screens render human-readable headings (e.g., "Customers").
 Object.assign(EXPECTED_TEXT, {
+  // CC-01: both screens render their own heading, so the generated
+  // screen-name assertion above has to be shadowed here like the rest.
+  '/technician-portal-job-timer': 'Job Timer',
+  '/supervisor-job-timer-approvals': 'Pause Approvals',
   '/customer-detail': 'Customers',
   '/error404': '404',
   '/estimate-detail': 'Estimate',

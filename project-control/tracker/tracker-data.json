@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19",
+  "generatedAt": "2026-10-20",
   "domains": [
     {
       "id": "workshop",
@@ -868,7 +868,7 @@
           "name": "Technician-Portal-Job-Timer",
           "route": "/technician-portal-job-timer",
           "status": "built",
-          "mobile": "designed",
+          "mobile": "responsive",
           "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
@@ -877,7 +877,7 @@
           "name": "Supervisor-Job-Timer-Approvals",
           "route": "/supervisor-job-timer-approvals",
           "status": "built",
-          "mobile": "designed",
+          "mobile": "responsive",
           "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
@@ -4059,6 +4059,6 @@
   "totals": {
     "total": 438,
     "built": 438,
-    "designedMobile": 116
+    "designedMobile": 114
   }
 }
