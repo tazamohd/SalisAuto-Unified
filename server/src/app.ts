@@ -59,6 +59,9 @@ import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicApprovalRoutes } from './routes/public-approval'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
+/* ── CC-03: the technician answers an assignment ── */
+import { registerJobAssignmentRoutes } from './routes/job-assignment'
+/* ── end CC-03 ── */
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
@@ -788,6 +791,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
       })
       registerWorkshopRoutes(api, { db: deps.db, notifier })
+      /* CC-03: accept, reject or ask for a change on an assigned job. */
+      registerJobAssignmentRoutes(api, { db: deps.db, notifier })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       /* MM-09: the gate pass — issued at the desk, spent at the barrier. */

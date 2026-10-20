@@ -3105,4 +3105,43 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Price List": "قائمة الأسعار",
   "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
   "Contract History": "سجل العقد",
+
+  // ── CC-03: the technician answers an assignment (W9 · N20), 2026-10 ──
+  // The four notification titles the server files (notify/events.ts), then the
+  // offer panel and the technician's three answers.
+  "Technician accepted an assigned job": "قبل الفني أمر عمل مُسنَدًا إليه",
+  "Technician rejected an assigned job": "رفض الفني أمر عمل مُسنَدًا إليه",
+  "Technician asked for a change on a job": "طلب الفني تغييرًا على أمر عمل",
+  "Your change request was answered": "تم الرد على طلب التغيير الخاص بك",
+  "Waiting for the technician to answer": "بانتظار رد الفني",
+  "Accepted by the technician": "مقبول من الفني",
+  "Rejected — back in the unassigned pool": "مرفوض — أُعيد إلى الأعمال غير المُسندة",
+  "A change was requested": "تم طلب تغيير",
+  "Reason given": "السبب المذكور",
+  "What needs to change": "ما الذي يجب تغييره",
+  "Your answer": "ردك",
+  "Answer the change request": "الرد على طلب التغيير",
+  "What you are doing about it — the technician sees this.":
+    "ما الذي ستفعله بشأنه — يرى الفني هذا الرد.",
+  "Send answer": "إرسال الرد",
+  "The job stays with this technician, who can then accept or reject it.":
+    "يبقى العمل مع هذا الفني، ويمكنه بعد ذلك قبوله أو رفضه.",
+  "This job has not been offered to a technician yet.":
+    "لم يُعرض هذا العمل على أي فني بعد.",
+  "Loading assignment...": "جارٍ تحميل الإسناد...",
+  "The assignment could not be loaded.": "تعذّر تحميل الإسناد.",
+  "The answer could not be sent.": "تعذّر إرسال الرد.",
+  "Your answer could not be sent.": "تعذّر إرسال ردك.",
+  "Who the job was offered to, and what they answered, comes from the API. Set VITE_API_URL to see it.":
+    "تأتي بيانات مَن عُرض عليه العمل وما أجاب به من الواجهة البرمجية. اضبط VITE_API_URL لعرضها.",
+  "This job was offered to you": "عُرض عليك هذا العمل",
+  "Answering an assignment needs edit on job cards, which your role does not hold.":
+    "يتطلب الرد على الإسناد صلاحية التعديل على أوامر العمل، وهي غير متاحة لدورك.",
+  "The assigner has been told. You can still accept or reject the job.":
+    "تم إبلاغ مَن أسند العمل. ولا يزال بإمكانك قبول العمل أو رفضه.",
+  "Request a change": "طلب تغيير",
+  "Why you cannot take this job": "سبب عدم قدرتك على تنفيذ هذا العمل",
+  "The assigner reads this and decides what happens next.":
+    "يقرأ مَن أسند العمل هذا النص ويقرر الخطوة التالية.",
+  "Send to the assigner": "إرسال إلى مَن أسند العمل",
 }
