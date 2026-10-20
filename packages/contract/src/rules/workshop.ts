@@ -72,3 +72,103 @@ export function checkBayFree(candidate: BaySlot, existing: readonly BaySlot[]): 
   }
   return null
 }
+
+/* ── CC-09 (N24): the per-garage check-in policy ─────────────────────────── */
+
+/** How late an arrival may be before `workshop.checkInLateArrivalApproval`
+ *  bites, in minutes past the booked start. A garage that turns the flag on is
+ *  asking for a manager's eye on a car that missed its slot, not on one that
+ *  pulled in four minutes after the hour.
+ *
+ *  Stated here rather than configured: the four flags are the four questions
+ *  the owner was asked (D-090 to D-093) and a grace length is not one of them,
+ *  so inventing a fifth decision key would be inventing a question. The one
+ *  grace the system does configure — `time_clock_policies.late_grace_minutes`,
+ *  default 0 — is deliberately not reused: it is about an employee clocking in
+ *  against their own shift, not a customer arriving for a booking, and binding
+ *  the two would mean a garage tightening its payroll rule silently tightened
+ *  what it does to its customers' cars. If a garage asks for its own number,
+ *  this is the constant that becomes a decision key. */
+export const LATE_ARRIVAL_GRACE_MINUTES = 15
+
+/** What the garage switched on, as `GET /workshop/check-in-policy` serves it. */
+export interface CheckInPolicyFlags {
+  requirePhoto: boolean
+  conditionLog: boolean
+  addOnSuggestions: boolean
+  lateArrivalApproval: boolean
+}
+
+/** What is true of this check-in at the moment it is being completed.
+ *
+ *  Gathered by the caller — the route reads it from the database, the screen
+ *  from what it already loaded — so the decision itself stays pure and is
+ *  tested without a database. */
+export interface CheckInFacts {
+  /** The exterior-condition walkaround has been recorded for this job. */
+  conditionLogged: boolean
+  /** How many photos hang off that walkaround record. */
+  walkaroundPhotos: number
+  /** Minutes past the booked arrival time, negative when early, and null when
+   *  the job has no booking behind it — a walk-in cannot be late. */
+  minutesLate: number | null
+  /** Whether the person completing the check-in holds job-card approve
+   *  authority. That is what "approved" means for a late arrival: a principal
+   *  who may approve job cards completed the check-in, and the transition's
+   *  audit row names them and carries their reason. No separate queue row is
+   *  created — see `routes/workshop.ts`. */
+  actorMayApprove: boolean
+}
+
+/** Whether `checkin → inspection` may proceed under this garage's policy.
+ *
+ *  Three of the four flags gate the move:
+ *
+ *  - `conditionLog` — the walkaround must have been recorded at all. A
+ *    condition log with no photo yet still counts as logged; that is what
+ *    makes it a different switch from the next one.
+ *  - `requirePhoto` — that walkaround must carry at least one photo. The
+ *    stricter of the two, and a garage may run either alone.
+ *  - `lateArrivalApproval` — a car more than `LATE_ARRIVAL_GRACE_MINUTES` past
+ *    its booked start may only be checked in by someone with approve
+ *    authority.
+ *
+ *  `addOnSuggestions` is deliberately not a gate: the decision it records
+ *  ("whether the check-in offers add-on suggestions") is an offer the receiver
+ *  may decline on the customer's behalf, so blocking a vehicle on it would
+ *  invent a rule the owner was never asked for. It drives what the check-in
+ *  screen shows, and is listed here so the shape stays the policy's shape. */
+export function checkCheckInPolicy(
+  policy: CheckInPolicyFlags,
+  facts: CheckInFacts,
+): RuleFailure | null {
+  if (policy.conditionLog && !facts.conditionLogged) {
+    return {
+      code: 'rule_violated',
+      message:
+        'This workshop requires the exterior-condition walkaround to be recorded before the vehicle can move to inspection.',
+      field: 'conditionLog',
+    }
+  }
+  if (policy.requirePhoto && facts.walkaroundPhotos < 1) {
+    return {
+      code: 'rule_violated',
+      message:
+        'This workshop requires the check-in walkaround photo before the vehicle can move to inspection.',
+      field: 'photo',
+    }
+  }
+  if (
+    policy.lateArrivalApproval &&
+    facts.minutesLate !== null &&
+    facts.minutesLate > LATE_ARRIVAL_GRACE_MINUTES &&
+    !facts.actorMayApprove
+  ) {
+    return {
+      code: 'rule_violated',
+      message: `This vehicle arrived ${Math.round(facts.minutesLate)} minutes after its booked time, and this workshop requires a manager to approve a late arrival before check-in completes.`,
+      field: 'lateArrivalApproval',
+    }
+  }
+  return null
+}
