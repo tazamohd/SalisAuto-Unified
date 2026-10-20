@@ -23,7 +23,7 @@ import { computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { cannedJobLines, cannedJobs } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
-import { badRequest, conflict, notFound } from '../http/errors'
+import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
@@ -74,6 +74,12 @@ export function registerCannedJobRoutes(app: FastifyInstance, deps: RouteDeps): 
           active: true,
           priceHalalas: subtotalHalalas,
           lineCount: input.lines.length,
+          /* CC-02: the standard job time, when this package claims to be the
+           * garage's standard bundle for a service. A second package claiming
+           * the same service loses to `canned_jobs_standard_service_idx`
+           * rather than to a check in this route. */
+          service: input.service ?? null,
+          standardMinutes: input.standardMinutes ?? null,
           createdBy: principal.userId,
           updatedBy: principal.userId,
         } as never)
@@ -133,6 +139,24 @@ export function registerCannedJobRoutes(app: FastifyInstance, deps: RouteDeps): 
       if (parsed.data.description !== undefined) patch.description = parsed.data.description ?? null
       if (parsed.data.active !== undefined) patch.active = parsed.data.active
       if (parsed.data.customerVisible !== undefined) patch.customerVisible = parsed.data.customerVisible
+      /* CC-02. Null clears the claim; the CHECK refuses minutes without a
+       * service, so clearing the service clears the minutes with it. */
+      if (parsed.data.service !== undefined) {
+        patch.service = parsed.data.service ?? null
+        if (parsed.data.service === null) patch.standardMinutes = null
+      }
+      if (parsed.data.standardMinutes !== undefined) {
+        patch.standardMinutes = parsed.data.standardMinutes ?? null
+      }
+      /* A standard time nothing can look up is refused here with the reason,
+       * rather than reaching `canned_jobs_standard_needs_service_chk` as an
+       * unexplained database error. The CHECK is still the backstop. */
+      const nextService = patch.service !== undefined ? patch.service : before.service
+      const nextStandard =
+        patch.standardMinutes !== undefined ? patch.standardMinutes : before.standardMinutes
+      if (nextStandard !== null && nextService === null) {
+        throw ruleViolated('A standard job time needs the service it is the standard for.', 'service')
+      }
 
       if (parsed.data.lines) {
         const { subtotalHalalas } = computeInvoiceTotals(

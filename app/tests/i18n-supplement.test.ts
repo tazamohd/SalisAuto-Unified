@@ -50,12 +50,19 @@ describe('the Arabic supplement', () => {
     expect(Object.keys(AR_SUPPLEMENT).length).toBeGreaterThan(1000)
   })
 
+  /** The scan is O(keys x variants x source): ~2,900 keys, four case variants
+   *  each, against every `.ts`/`.tsx` file under `src/` joined into one ~6 MB
+   *  string. Measured at ~4 s alone and ~19 s when the whole suite's workers are
+   *  competing for the machine, which sat just under the 20 s default and
+   *  tipped over it as keys were added — a timeout on scheduling latency, not a
+   *  finding. The assertion is untouched: the orphan list must still be empty.
+   *  Only the clock it is given is bigger. */
   it('every entry still has an English source somewhere in src', () => {
     const orphans = Object.keys(AR_SUPPLEMENT).filter(
       (key) => !derivedGroups.has(key) && !variants(key).some((variant) => source.includes(variant))
     )
     expect(orphans, 'supplement keys whose English no longer appears in src').toEqual([])
-  })
+  }, 120_000)
 
   it('never duplicates an override, which would win and hide it', () => {
     expect(Object.keys(AR_SUPPLEMENT).filter((key) => key in AR_OVERRIDES)).toEqual([])

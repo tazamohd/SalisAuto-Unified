@@ -1,5 +1,40 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── CC-02 technician KPIs and expected duration (2026-10) ──
+  // Column headers and the help text under the Technician Leaderboards table.
+  // The column headers and the per-metric notes reach t() through KPI_LABELS /
+  // KPI_NOTES — t(variable), which check-i18n counts as dynamic and skips, so
+  // they are listed here by their English source exactly as t() resolves them
+  // at runtime. The formula expressions are not translated: they are
+  // arithmetic over named quantities and render LTR in a dir="ltr" span.
+  // "Productivity", "Efficiency", "Rework" and "Quality" are not repeated here:
+  // ar-overrides.ts already carries all four with exactly this Arabic, and an
+  // override wins over the supplement — a second copy would be a key nothing
+  // ever reads (tests/i18n-supplement.test.ts fails on one).
+  "Attendance": "الحضور",
+  "How each figure is computed": "كيف يُحسب كل رقم",
+  "(shown as a percentage)": "(يُعرض كنسبة مئوية)",
+  "Expected job time as a share of the time clocked at work. Withheld while none of a technician’s completed jobs carries an expected duration — 0% would be a claim about the technician rather than about a missing expectation.":
+    "وقت العمل المتوقع كنسبة من الوقت المسجَّل في الورشة. ويُحجب هذا الرقم ما لم يحمل أي أمر عمل مكتمل للفني مدةً متوقعة — فإظهار 0% سيكون حكمًا على الفني لا على غياب التقدير.",
+  "Expected job time against the net time the job timer recorded: clocked time less approved pauses, so a pause a supervisor rejected counts as working time. Above 100% means the work beat its expectation, and is not capped.":
+    "وقت العمل المتوقع مقابل الوقت الصافي الذي سجَّله مؤقت المهمة: الوقت المسجَّل ناقص فترات التوقف المعتمدة، فأي توقف رفضه المشرف يُحسب وقت عمل. وما زاد على 100% يعني أن العمل أُنجز في أقل من مدته المتوقعة، ولا حدّ أعلى له.",
+  "Comebacks raised against their completed jobs. A comeback is a job card linked to the job it redoes, and it counts against the technician of the original job — the only attribution that answers whether the work held.":
+    "حالات الرجوع المسجَّلة على أوامر العمل المكتملة للفني. وحالة الرجوع أمر عمل مرتبط بأمر العمل الذي يعيده، وتُحسب على فني أمر العمل الأصلي — وهو الإسناد الوحيد الذي يجيب عن سؤال: هل صمد العمل؟",
+  "The share of their completed jobs that no comeback was raised against. Not the opposite of rework: rework counts comebacks, so a job redone twice counts twice, while this counts jobs that came back at all.":
+    "نسبة أوامر العمل المكتملة التي لم تُسجَّل عليها أي حالة رجوع. وهي ليست عكس إعادة العمل: إعادة العمل تَعُدّ حالات الرجوع، فأمر العمل الذي أُعيد مرتين يُحسب مرتين، أما هذه فتَعُدّ أوامر العمل التي رجعت أصلًا.",
+  "Clocked attendance against published rostered hours. A draft shift is not a commitment, so it is left out, and a technician with no published shift reads “—” rather than 0%.":
+    "الحضور المسجَّل مقابل ساعات الجدول المنشور. ومناوبة المسودة ليست التزامًا فتُستثنى، والفني الذي لا مناوبة منشورة له يُعرض له «—» لا 0%.",
+  "The customer’s rating of the visit, averaged over the rated jobs shown in brackets — not an appraisal of the technician, and not a stored rating.":
+    "تقييم العميل للزيارة، بمتوسط أوامر العمل المقيَّمة المذكورة بين قوسين — وليس تقييمًا لأداء الفني، ولا هو التقييم المحفوظ.",
+  "A figure reads “—” when its denominator is zero, never 0% — a technician who clocked no time has no productivity, which is not the same as having produced nothing.":
+    "يُعرض «—» عندما يكون المقام صفرًا، ولا يُعرض 0% أبدًا — فالفني الذي لم يسجِّل أي وقت لا إنتاجية له، وهذا يختلف عن أن يكون قد عمل دون إنتاج.",
+  "No job card carries an expected duration yet, so productivity and efficiency are withheld. Whoever assigns a job sets its expected duration.":
+    "لا يحمل أي أمر عمل مدةً متوقعة حتى الآن، لذا تُحجب الإنتاجية والكفاءة. ومن يُسنِد أمر العمل هو من يحدد مدته المتوقعة.",
+  "No job card has been linked to a job it redoes, so rework reads 0% and quality reads 100% because nothing was recorded — which is not the same as no work having come back.":
+    "لم يُربط أي أمر عمل بأمر العمل الذي يعيده، لذا تُعرض إعادة العمل 0% والجودة 100% لأن شيئًا لم يُسجَّل — وهذا يختلف عن عدم رجوع أي عمل.",
+  "Productivity, efficiency, rework, quality and attendance are ratios over every record in the workshop, so the server computes them and they read “—” until this build has an API behind it.":
+    "الإنتاجية والكفاءة وإعادة العمل والجودة والحضور نسبٌ تُحسب على كل سجلات الورشة، لذا يحسبها الخادم وتُعرض «—» إلى أن تكون لهذه النسخة واجهة برمجية.",
+
   // ── Notification event titles (server/src/notify/events.ts), 2026-10 ──
   // Stored once in English on the row; NotificationCenter renders t(title).
   "Job ready for delivery": "أمر عمل جاهز للتسليم",

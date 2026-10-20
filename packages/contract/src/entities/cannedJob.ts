@@ -20,6 +20,7 @@ import { z } from 'zod'
 import { nonEmpty } from '../primitives'
 import { appRow } from './common'
 import { estimateLine } from './estimate'
+import { expectedMinutes, jobService } from './jobCard'
 
 export const cannedJobCreate = z.object({
   name: nonEmpty.max(160),
@@ -27,13 +28,36 @@ export const cannedJobCreate = z.object({
   category: z.string().max(64).optional(),
   description: z.string().max(2000).optional(),
   lines: z.array(estimateLine).min(1).max(50),
+  /* ── CC-02: the standard job time ──────────────────────────────────────
+   *
+   * `service` is which job-card service this package is the garage's standard
+   * bundle for, and `standardMinutes` is how long that work is expected to
+   * take. Both optional: a canned job is a priced bundle first, and most
+   * carry no standard time.
+   *
+   * Only one canned job per organization may state the standard time for a
+   * given service — a partial unique index in drizzle/0104 enforces it, so
+   * `GET /jobs/:id/expected-duration` resolves one number rather than picking
+   * between two. Stating the minutes without the service is refused: a
+   * standard time nothing can look up is a column nobody reads. */
+  service: jobService.optional(),
+  standardMinutes: expectedMinutes.optional(),
 })
+  .refine((input) => input.standardMinutes === undefined || input.service !== undefined, {
+    message: 'A standard job time needs the service it is the standard for.',
+    path: ['service'],
+  })
 export type CannedJobCreate = z.infer<typeof cannedJobCreate>
 
 /** `active` is the only field the create body omits and update allows on its
  *  own — every canned job is born active, and retiring one is a deliberate
  *  edit, not a creation-time choice. */
-export const cannedJobUpdate = cannedJobCreate.partial().extend({
+export const cannedJobUpdate = cannedJobCreate.innerType().partial().extend({
+  /** Null clears the service or the standard time — a package that is no
+   *  longer the garage's standard for a service gives up the claim rather
+   *  than keeping a stale minute count. */
+  service: jobService.nullable().optional(),
+  standardMinutes: expectedMinutes.nullable().optional(),
   active: z.boolean().optional(),
   /** Offer (or withdraw) the package in the customer app's marketplace
    *  (BLK-013 wave 2, pack AG). Unpublished is the default: `r_self` on
@@ -55,5 +79,10 @@ export const cannedJobRow = appRow({
    *  estimate. */
   priceHalalas: z.number().int().min(0),
   lineCount: z.number().int().min(0),
+  /** CC-02: which job-card service this package is the standard bundle for,
+   *  and the standard job time a job card's expected duration prefills from.
+   *  Both null on a package that makes no such claim. */
+  service: jobService.nullable(),
+  standardMinutes: z.number().int().nullable(),
 })
 export type CannedJobRow = z.infer<typeof cannedJobRow>

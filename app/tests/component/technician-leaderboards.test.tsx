@@ -194,19 +194,48 @@ describe('TechnicianLeaderboards (fixture build)', () => {
     expect(screen.queryByText('Fahad Al-Harbi')).toBeNull()
   })
 
-  it('does not present a metric it cannot derive: no efficiency, and money left to the server', async () => {
+  /** This case used to assert the opposite: that there was **no** efficiency
+   *  column, and that the screen said "Efficiency is not shown: it needs
+   *  estimated against actual labour hours per job, which no record carries".
+   *  That was true and worth testing until CC-01 recorded the net timer
+   *  minutes (drizzle/0094) and CC-02 the expected duration (drizzle/0104) —
+   *  the two halves the sentence named. The figure is now derivable, so the
+   *  assertion that it cannot be derived is simply false, and keeping it would
+   *  freeze the product at the moment before the records existed.
+   *
+   *  What the case still proves is the rule the old one was really about, and
+   *  it proves it of five more columns than before: a figure this build cannot
+   *  compute honestly is shown as "—" and explained, never as 0% and never
+   *  summed in the browser from the page of rows it happens to hold. */
+  it('shows a figure it cannot derive as “—” and says why, never as a number', async () => {
     const tech = await addTechnician('Leader Columns')
     const created: Created[] = [tech]
     try {
       created.push(await addJob({ code: 'LB-15', status: 'completed', techId: tech.id }))
 
       renderWithProviders(<TechnicianLeaderboards />, { role: 'owner' })
-      await rowFor('Leader Columns')
+      const row = await rowFor('Leader Columns')
 
-      expect(screen.queryByRole('columnheader', { name: /Efficiency/ })).toBeNull()
+      /* The five CC-02 columns are present… */
+      for (const header of [/Productivity/, /Efficiency/, /Rework/, /Quality/, /Attendance/]) {
+        expect(screen.getByRole('columnheader', { name: header })).toBeInTheDocument()
+      }
+      /* …and every one of them reads "—" in a build with no API: a ratio over
+       * every record in the workshop is the server's to compute (§5b). Seven em
+       * dashes on the row — the five KPIs, the invoiced value, and the customer
+       * rating this unrated job has none of — and no "0%" anywhere, which is
+       * the failure this case guards against. */
+      expect(within(row).getAllByText('—')).toHaveLength(7)
+      expect(within(row).queryByText(/0\.0%/)).toBeNull()
+
+      /* Not a stored rating, and still not a column of its own. */
       expect(screen.queryByRole('columnheader', { name: /Avg Rating/ })).toBeNull()
+
+      /* The help text names the arithmetic rather than describing it, and says
+       * plainly why the five read "—" in this build. */
+      expect(screen.getByText('expectedMinutes / netMinutes')).toBeInTheDocument()
       expect(
-        screen.getByText(/Efficiency is not shown/),
+        screen.getByText(/so the server computes them and they read “—” until this build has an API behind it/),
       ).toBeInTheDocument()
       /* No API in this build, so the invoiced value is stated as the server's
        * to compute rather than summed from the invoices the browser holds. */

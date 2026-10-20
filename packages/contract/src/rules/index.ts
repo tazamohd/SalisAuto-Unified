@@ -20,3 +20,6 @@ export * from './job-timer'
 /* -- MM-11: promotions and discount codes -- */
 export * from './promotions'
 /* -- end MM-11 -- */
+/* ── CC-02: expected duration and technician KPIs ── */
+export * from './technician-kpis'
+/* ── end CC-02 ── */
