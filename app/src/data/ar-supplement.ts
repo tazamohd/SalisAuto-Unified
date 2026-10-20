@@ -1,5 +1,38 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── CC-05 attendance at punch: location, device biometric, PDPL (2026-10) ──
+  // The punch screens (TechnicianAppClock, TechnicianPortalTimeClock) and
+  // time-clock-parts.tsx. The PDPL notice wording is a privacy promise, so the
+  // Arabic states the same two limits as the English: one fix at the punch, and
+  // no biometric data ever leaving the device.
+  "Before you punch": "قبل تسجيل الحضور",
+  "Your location is read once, at the moment you punch, to check you are at the workshop. It is never tracked between punches.":
+    "يُقرأ موقعك مرة واحدة، في لحظة تسجيل الحضور، للتحقق من وجودك في الورشة. ولا يُتابع موقعك بين تسجيل وآخر.",
+  "Your device checks your fingerprint or face itself. SALIS AUTO records only that the check passed, never your fingerprint or face.":
+    "يتحقق جهازك من بصمتك أو وجهك بنفسه. ولا تسجّل SALIS AUTO سوى نجاح التحقق، ولا تسجّل بصمتك أو صورة وجهك إطلاقاً.",
+  "This garage has no attendance area set yet. Ask a manager to set it before punching.":
+    "لم تُحدَّد بعد منطقة الحضور لهذه الورشة. اطلب من المدير تحديدها قبل تسجيل الحضور.",
+
+  // Device-side refusals: each names its own remedy, so the Arabic must too.
+  "This device cannot report a location. Ask a supervisor to record your punch.":
+    "لا يستطيع هذا الجهاز تحديد الموقع. اطلب من المشرف تسجيل حضورك.",
+  "Location permission is off. Allow location for this site, then punch again.":
+    "إذن الموقع مُعطَّل. اسمح بالوصول إلى الموقع لهذا الموقع الإلكتروني، ثم أعد تسجيل الحضور.",
+  "No location fix yet. Step outside or near a window and try again.":
+    "لم يُحدَّد الموقع بعد. اخرج إلى الهواء الطلق أو اقترب من نافذة ثم حاول مرة أخرى.",
+  "This device has no fingerprint or face unlock registered for SALIS AUTO.":
+    "لا توجد بصمة أو فتح بالوجه مُسجَّل لـ SALIS AUTO على هذا الجهاز.",
+  "Device verification did not complete. Try again.":
+    "لم يكتمل التحقق من الجهاز. حاول مرة أخرى.",
+
+  // Outside the fence: a reason, then a supervisor's decision.
+  "You are outside the workshop area": "أنت خارج منطقة الورشة",
+  "This punch was taken outside the garage’s attendance area. Say why, and a supervisor will review it.":
+    "سُجّل هذا الحضور خارج منطقة حضور الورشة. وضّح السبب، وسيراجعه المشرف.",
+  "Submit for approval": "إرسال للاعتماد",
+  "Outside area": "خارج المنطقة",
+  "Device verified": "تم التحقق من الجهاز",
+
   // ── Notification event titles (server/src/notify/events.ts), 2026-10 ──
   // Stored once in English on the row; NotificationCenter renders t(title).
   "Job ready for delivery": "أمر عمل جاهز للتسليم",

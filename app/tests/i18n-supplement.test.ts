@@ -51,6 +51,7 @@ describe('the Arabic supplement', () => {
   })
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   /* Its own timeout, well past the suite's 20s default: the check is every
    * supplement key against the whole of src as one string, which is thousands
    * of linear scans over several megabytes and takes the better part of twenty
@@ -65,16 +66,27 @@ describe('the Arabic supplement', () => {
    * rest of the suite competed for the machine and reported an orphan problem
    * the dictionary did not have. The assertion is untouched; only the clock is. */
 >>>>>>> task/CC-01
+=======
+  /* The scan is O(keys x source): every supplement key is searched for across
+   * the whole concatenated `src/`, and both sides keep growing. It sat at
+   * ~19s against the 20s default and began tripping whenever a task added
+   * Arabic keys. The timeout is raised; the assertion is untouched, because
+   * an orphan key is a real defect and the slowness is not. */
+>>>>>>> worktree-agent-a6194e98f7364d466
   it('every entry still has an English source somewhere in src', () => {
     const orphans = Object.keys(AR_SUPPLEMENT).filter(
       (key) => !derivedGroups.has(key) && !variants(key).some((variant) => source.includes(variant))
     )
     expect(orphans, 'supplement keys whose English no longer appears in src').toEqual([])
 <<<<<<< HEAD
+<<<<<<< HEAD
   }, 90_000)
 =======
   }, 120_000)
 >>>>>>> task/CC-01
+=======
+  }, 120_000)
+>>>>>>> worktree-agent-a6194e98f7364d466
 
   it('never duplicates an override, which would win and hide it', () => {
     expect(Object.keys(AR_SUPPLEMENT).filter((key) => key in AR_OVERRIDES)).toEqual([])

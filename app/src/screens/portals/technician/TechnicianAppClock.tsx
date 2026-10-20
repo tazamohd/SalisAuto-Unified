@@ -20,13 +20,15 @@ import {
   DemoClockNotice,
   EntriesTable,
   NotLinkedNotice,
+  OutsideReasonModal,
+  PdplNotice,
   TIME_CLOCK_KEYS,
   VoidModal,
   localDate,
   useClockFormat,
   useServerClock,
-  type PunchAction,
 } from './time-clock-parts'
+import { usePunch } from './usePunch'
 
 /* Technician App · Clock In/Out (BLK-013, pack T). The phone-density twin of
  * `TechnicianPortalTimeClock.tsx`, reading the same server sources the same
@@ -72,17 +74,11 @@ export function TechnicianAppClock() {
     void queryClient.invalidateQueries({ queryKey: TIME_CLOCK_KEYS.all })
     void queryClient.invalidateQueries({ queryKey: ['timeClockEntries'] })
   }
-  const punch = useMutation({
-    mutationFn: (action: PunchAction) =>
-      action === 'in'
-        ? timeClockApi!.clockIn()
-        : action === 'out'
-          ? timeClockApi!.clockOut()
-          : action === 'break'
-            ? timeClockApi!.startBreak()
-            : timeClockApi!.endBreak(),
-    onSettled: refresh,
-  })
+  /* The punch carries this garage's attendance evidence (CC-05): one location
+   * fix read at the tap, and a WebAuthn user-verification assertion from the
+   * device itself. `usePunch` owns that sequence and the outside-the-fence
+   * reason round trip, so the phone and the desk screens enforce it alike. */
+  const punch = usePunch(current.data)
   const correct = useMutation({
     mutationFn: (input: TimeClockCorrectionInput) =>
       timeClockApi!.correct(correcting!._id ?? '', input, correcting!._version),
@@ -132,16 +128,19 @@ export function TechnicianAppClock() {
         <>
           {!current.data.linked && role === 'technician' ? <NotLinkedNotice /> : null}
           {current.data.linked ? (
-            <ClockStatusCard
-              compact
-              current={current.data}
-              canPunch={canPunch}
-              onPunch={(action) => punch.mutate(action)}
-              busy={punch.isPending}
-              error={punch.error}
-              fmt={fmt}
-              nowMs={nowMs}
-            />
+            <>
+              <PdplNotice attendance={current.data.attendance} />
+              <ClockStatusCard
+                compact
+                current={current.data}
+                canPunch={canPunch}
+                onPunch={punch.punch}
+                busy={punch.busy}
+                error={punch.error}
+                fmt={fmt}
+                nowMs={nowMs}
+              />
+            </>
           ) : null}
           <ClockKpis today={todaySummary} week={weekSummary} />
         </>
@@ -175,6 +174,13 @@ export function TechnicianAppClock() {
         busy={correct.isPending}
         error={correct.error}
         orgTimeZone={fmt.zone}
+      />
+      <OutsideReasonModal
+        open={punch.outside !== null}
+        onClose={punch.cancelOutside}
+        onSubmit={punch.confirmOutside}
+        busy={punch.busy}
+        error={punch.error}
       />
       <VoidModal
         entry={voiding}

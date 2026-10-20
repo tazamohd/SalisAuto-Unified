@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, Loading, ReadOnlyNotice, TableSkeleton } from '
 import { Textarea } from '@/components/ui/Textarea'
 import { MobileCardRow } from '@/components/shell/MobileShell'
 import { dateLocale } from '@/lib/format'
+import { PunchEvidenceError, type PunchEvidenceReason } from '@/lib/punchAttendance'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   RepositoryError,
@@ -163,6 +164,40 @@ export function isStale(row: TimeClockEntryRow, nowMs: number, maxShiftMinutes: 
   return (row.status === 'open' || row.status === 'on_break') && nowMs - Date.parse(row.clockInAt) > maxShiftMinutes * 60_000
 }
 
+/** The attendance evidence on a punch row, as pills (CC-05).
+ *
+ *  Outside-the-fence and a pending or rejected approval are orange — the
+ *  brand's one "needs attention" hue; inside, approved and a verified device
+ *  are blue. There is no green and no red anywhere in SALIS AUTO, so "good"
+ *  reads as blue plus a tick icon rather than as a colour.
+ *
+ *  Only what the punch actually recorded is shown: a shift punched when the
+ *  garage had both checks off renders nothing extra, rather than an empty
+ *  "not verified" that would read as a failure. */
+export function EntryAttendance({ row }: { row: TimeClockEntryRow }) {
+  const { t } = usePreferences()
+  const outside = row.locationStatus === 'outside' || row.clockOutLocationStatus === 'outside'
+  const inside = !outside && (row.locationStatus === 'inside' || row.clockOutLocationStatus === 'inside')
+  const verified = row.biometricVerified === true || row.clockOutBiometricVerified === true
+  const reason = row.outsideReason ?? row.clockOutOutsideReason ?? undefined
+
+  if (!outside && !inside && !verified) return null
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      {inside ? <Pill tone="blue">{t('At workshop')}</Pill> : null}
+      {outside ? (
+        <span title={reason}>
+          <Pill tone="orange">{t('Outside area')}</Pill>
+        </span>
+      ) : null}
+      {row.approvalStatus === 'pending' ? <Pill tone="orange">{t('Awaiting approval')}</Pill> : null}
+      {row.approvalStatus === 'approved' ? <Pill tone="blue">{t('Approved')}</Pill> : null}
+      {row.approvalStatus === 'rejected' ? <Pill tone="orange">{t('Rejected')}</Pill> : null}
+      {verified ? <Pill tone="blue">{t('Device verified')}</Pill> : null}
+    </span>
+  )
+}
+
 export function EntryStatus({ row, stale }: { row: TimeClockEntryRow; stale?: boolean }) {
   const { t } = usePreferences()
   return (
@@ -174,6 +209,7 @@ export function EntryStatus({ row, stale }: { row: TimeClockEntryRow; stale?: bo
           <Pill tone="orange">{t('Corrected')}</Pill>
         </span>
       ) : null}
+      <EntryAttendance row={row} />
     </span>
   )
 }
@@ -195,6 +231,149 @@ export function NotLinkedNotice() {
         <p className="mt-0.5 text-muted">{t('Ask a manager to link your user to your technician record before clocking in.')}</p>
       </div>
     </div>
+  )
+}
+
+/* --------------------------------------------- attendance evidence (CC-05) */
+
+/** What to tell a technician when their own device could not supply the
+ *  evidence the garage requires. Each reason names the remedy, because
+ *  "verification failed" leaves someone standing at the workshop door with
+ *  nothing to do about it. */
+const EVIDENCE_MESSAGE: Record<PunchEvidenceReason, string> = {
+  location_unsupported: 'This device cannot report a location. Ask a supervisor to record your punch.',
+  location_denied: 'Location permission is off. Allow location for this site, then punch again.',
+  location_unavailable: 'No location fix yet. Step outside or near a window and try again.',
+  biometric_unsupported: 'This device has no fingerprint or face unlock registered for SALIS AUTO.',
+  biometric_failed: 'Device verification did not complete. Try again.',
+}
+
+/** The message a punch failure should show — the device-side reason when the
+ *  evidence never left the device, otherwise the server's own words. */
+export function punchErrorText(error: unknown, t: (key: string) => string): string | null {
+  if (!error) return null
+  if (error instanceof PunchEvidenceError) return t(EVIDENCE_MESSAGE[error.reason])
+  return errorText(error)?.message ?? null
+}
+
+/** The garage's PDPL notice, shown on the punch screen before any coordinate
+ *  is read.
+ *
+ *  Saudi Arabia's Personal Data Protection Law requires the person to be told
+ *  what is collected and why, in their own language, *before* collection — so
+ *  this renders above the punch buttons rather than in a settings page nobody
+ *  opens. The garage supplies its own wording (`branches.pdplNoticeAr` /
+ *  `pdplNoticeEn`); when it has not, the fallback below states exactly what
+ *  the code actually does, which is the only claim we are entitled to make.
+ *
+ *  Nothing renders when neither check is on: there is no collection to notify
+ *  about, and a privacy notice for data we do not take is noise. */
+export function PdplNotice({
+  attendance,
+}: {
+  attendance: TimeClockCurrent['attendance']
+}) {
+  const { t, rtl } = usePreferences()
+  const { requireLocation, requireBiometric, geofenceConfigured } = attendance
+  if (!requireLocation && !requireBiometric) return null
+  /* Per language, and deliberately not cross-filled: a garage that wrote only
+   * an English notice gets the built-in Arabic fallback for an Arabic reader,
+   * rather than English text a technician may not read. A privacy notice in
+   * the wrong language is not a notice. */
+  const garageNotice = rtl ? attendance.pdplNoticeAr : attendance.pdplNoticeEn
+
+  return (
+    <div className="flex items-start gap-3 rounded-lg border border-border bg-tint-blue px-4 py-3 text-[13px]">
+      <Icon name="ShieldCheck" size={16} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+      <div className="flex flex-col gap-1">
+        <p className="font-semibold text-heading">{t('Before you punch')}</p>
+        {garageNotice ? (
+          <p className="text-muted">{garageNotice}</p>
+        ) : (
+          <>
+            {requireLocation ? (
+              <p className="text-muted">
+                {t(
+                  'Your location is read once, at the moment you punch, to check you are at the workshop. It is never tracked between punches.',
+                )}
+              </p>
+            ) : null}
+            {requireBiometric ? (
+              <p className="text-muted">
+                {t(
+                  'Your device checks your fingerprint or face itself. SALIS AUTO records only that the check passed, never your fingerprint or face.',
+                )}
+              </p>
+            ) : null}
+          </>
+        )}
+        {requireLocation && !geofenceConfigured ? (
+          <p className="font-semibold text-salis-orange-ink">
+            {t('This garage has no attendance area set yet. Ask a manager to set it before punching.')}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+/** The reason a technician must give to punch from outside the fence.
+ *
+ *  The punch is not lost while this is open: the server refused it before
+ *  creating a row, and submitting here sends the same coordinate fix again
+ *  with the reason attached. The wording says the punch still needs a
+ *  supervisor, so nobody walks away believing the shift is logged and settled. */
+export function OutsideReasonModal({
+  open,
+  onClose,
+  onSubmit,
+  busy,
+  error,
+}: {
+  open: boolean
+  onClose: () => void
+  onSubmit: (reason: string) => void
+  busy: boolean
+  error: unknown
+}) {
+  const { t } = usePreferences()
+  const [reason, setReason] = useState('')
+  useEffect(() => setReason(''), [open])
+  const failure = punchErrorText(error, t)
+  const trimmed = reason.trim()
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="You are outside the workshop area"
+      icon="MapPin"
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose} disabled={busy}>
+            {t('Cancel')}
+          </Button>
+          <Button disabled={busy || trimmed.length === 0} onClick={() => onSubmit(trimmed)}>
+            {t('Submit for approval')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <p className="text-[13px] text-muted">
+          {t('This punch was taken outside the garage’s attendance area. Say why, and a supervisor will review it.')}
+        </p>
+        <FieldRow id="tc-outside-reason" label={t('Reason')} error={failure}>
+          <Textarea
+            id="tc-outside-reason"
+            rows={3}
+            maxLength={500}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </FieldRow>
+      </div>
+    </Modal>
   )
 }
 
@@ -225,7 +404,11 @@ export function ClockStatusCard({
   const breakRunning = entry?.onBreakSince
     ? Math.max(0, Math.floor((nowMs - Date.parse(entry.onBreakSince)) / 60_000))
     : 0
-  const failure = errorText(error)
+  /* `punchErrorText`, not `errorText`: a punch can fail on the device, before
+   * anything is sent, and a `PunchEvidenceError` carries a reason code rather
+   * than a sentence. Rendering its `message` raw would put "location_denied"
+   * in front of a technician. */
+  const failure = punchErrorText(error, t)
 
   const headline = !entry
     ? t('Not clocked in')
@@ -301,7 +484,7 @@ export function ClockStatusCard({
       </div>
       {failure ? (
         <p role="alert" className="mt-3 text-[13px] font-medium text-salis-orange-ink">
-          {failure.message}
+          {failure}
         </p>
       ) : null}
     </Card>
