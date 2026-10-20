@@ -1,6 +1,6 @@
 # Discovery — security gate re-check (V5-00, checklist P0-01 step 0)
 
-Measured 2026-10-20 on this branch after merging `origin/main` at `030326d6c` (OC-11, #149). The first pass was on `5b4846a1`; where that base read differently it is noted inline. Actions for people are in [`HUMAN_ACTIONS.md`](HUMAN_ACTIONS.md).
+Measured 2026-10-20 on this branch after merging `origin/main` at `030326d6c` (OC-11, #149), then re-merged at `7d3eafc5d` (GV-04, #148), which changes only docs and the server lockfile. The first pass was on `5b4846a1`; where that base read differently it is noted inline. Actions for people are in [`HUMAN_ACTIONS.md`](HUMAN_ACTIONS.md).
 
 Environment:
 - Node v22.22.0, npm 10.9.4.
@@ -103,10 +103,10 @@ Commands follow root `AGENTS.md`: from `app/` run `npm run gates && npm run type
 
 | Package | Command | Result |
 |---|---|---|
-| server | `npm ci` | **Fails on `main`'s lockfile.** `vitest`'s nested `vite@8.2.2` peer-requires an `esbuild` the lock does not carry. This PR ports the additive lock repair from #148 (24 entries added, none changed), after which it passes. |
+| server | `npm ci` | **pass.** It failed on `main` until #148 (`7d3eafc5d`) repaired the lockfile: `vitest`'s nested `vite@8.2.2` peer-requires an `esbuild` the lock did not carry. This branch carried the same repair before #148 landed; after merging `main` it no longer differs. |
 | server | `npm run typecheck` | **pass**, 0 errors |
 | server | `npm run check-migrations` | **pass**, see §4 |
-| server | `npx vitest run` (PostgreSQL 16) | **229 files: 216 pass, 13 fail. 3,753 tests: 3,717 pass, 36 fail.** These are `main`'s failures, the same 36 #148 reports. This PR changes no server code. By file: `promotions` 15, `bi-reports` 5, `seed-fidelity` 4, `customer-notification-preferences` 2, `job-timer` 2, and one each in `commissions`, `customer-self-scope`, `document-verification`, `golden-path-1-money`, `portal-supplier`, `rls-initplan`, `schema-parity`, `transitions`. |
+| server | `npx vitest run` (PostgreSQL 16) | **229 files: 216 pass, 13 fail. 3,753 tests: 3,717 pass, 36 fail.** These are `main`'s failures, the same 36 that #148 reported. This PR changes no server code. By file: `promotions` 15, `bi-reports` 5, `seed-fidelity` 4, `customer-notification-preferences` 2, `job-timer` 2, and one each in `commissions`, `customer-self-scope`, `document-verification`, `golden-path-1-money`, `portal-supplier`, `rls-initplan`, `schema-parity`, `transitions`. |
 | packages/contract | `npm run typecheck`, `npm test` | **Not applicable.** `packages/contract/package.json` has no `scripts` block. It is typechecked through `server/` and `app/`. |
 | app | `npm run gates` (now including `check-permissions`) | **pass** |
 | app | `npm run typecheck` | **pass**. The duplicate key in `ar-overrides.ts` reported on the first pass is fixed on `main`. |
@@ -121,4 +121,4 @@ Not run:
 
 ## 6. Government or third-party access
 
-None was reached. This PR touches only docs, `tools/docs/lib/migration.mjs`, one inert `.replit` line, and the server lockfile. A "checked, none found" line is added to `docs/gov-access/REGISTER.md`.
+None was reached. This PR touches only docs, `tools/docs/lib/migration.mjs`, and one inert `.replit` line. A "checked, none found" line is added to `docs/gov-access/REGISTER.md`.
