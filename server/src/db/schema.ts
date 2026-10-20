@@ -499,6 +499,89 @@ export const drivers = pgTable(
   }),
 )
 
+/** MM-02: a registration, an insurance or a periodic inspection, with the date
+ *  it runs out. One current document per vehicle per kind; a superseded one is
+ *  soft-deleted, not replaced. Created by migration 0103; declared here so the
+ *  schema parity check sees what the database holds. */
+export const vehicleDocuments = pgTable(
+  'vehicle_documents',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    /** `registration` · `insurance` · `periodic_inspection` ·
+     *  `driving_licence` · `iqama` (CHECK in 0103). */
+    kind: varchar('kind', { length: 32 }).notNull(),
+    reference: varchar('reference', { length: 80 }),
+    issueDate: date('issue_date'),
+    expiryDate: date('expiry_date').notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    liveKind: uniqueIndex('vehicle_documents_live_kind_idx')
+      .on(t.orgId, t.vehicleId, t.kind)
+      .where(sql`${t.deletedAt} is null`),
+    byExpiry: index('vehicle_documents_expiry_idx').on(t.orgId, t.expiryDate),
+    byOrg: index('vehicle_documents_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/** MM-02: a tenant's own expiry lead times. No row means the contract
+ *  defaults; the absence of a row is a real answer. Migration 0103. */
+export const documentExpirySettings = pgTable(
+  'document_expiry_settings',
+  {
+    ...tenant,
+    leadTimes: integer('lead_times')
+      .array()
+      .notNull()
+      .default(sql`'{60,30,7}'::integer[]`),
+  },
+  (t) => ({
+    onePerOrg: uniqueIndex('document_expiry_settings_org_idx')
+      .on(t.orgId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** MM-02: what the daily expiry job raised — one row per subject per document
+ *  per lead time. The unique index is the fires-once guarantee, and it is
+ *  deliberately not partial on `deleted_at`: an acknowledged, archived alert
+ *  must still block a re-raise for the same document at the same lead time.
+ *  Migration 0103. */
+export const expiryAlerts = pgTable(
+  'expiry_alerts',
+  {
+    ...tenant,
+    /** `vehicle` · `driver` (CHECK in 0103). */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    subjectLabel: varchar('subject_label', { length: 200 }).notNull(),
+    documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
+    kind: varchar('kind', { length: 32 }).notNull(),
+    expiryDate: date('expiry_date').notNull(),
+    thresholdDays: integer('threshold_days').notNull(),
+    daysLeftAtFire: integer('days_left_at_fire').notNull(),
+    /** `info` · `warning` · `critical` (CHECK in 0103). */
+    severity: varchar('severity', { length: 16 }).notNull(),
+    notificationId: varchar('notification_id', { length: ULID_LENGTH }),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
+  },
+  (t) => ({
+    firesOnce: uniqueIndex('expiry_alerts_once_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.kind,
+      t.expiryDate,
+      t.thresholdDays,
+    ),
+    outstanding: index('expiry_alerts_outstanding_idx')
+      .on(t.orgId, t.expiryDate)
+      .where(sql`${t.acknowledgedAt} is null`),
+    byOrg: index('expiry_alerts_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
 /** GV-02 (N01, N03): the paper a workshop holds about a car and about the
  *  person who drives it — registration, insurance, periodic inspection for the
  *  vehicle; driving licence and iqama for the driver.
