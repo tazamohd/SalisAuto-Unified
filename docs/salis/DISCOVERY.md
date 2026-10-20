@@ -1,6 +1,6 @@
 # Discovery — security gate re-check (V5-00, checklist P0-01 step 0)
 
-Measured 2026-10-20 on this branch after merging `origin/main` at `030326d6c` (OC-11, #149), then re-merged at `7d3eafc5d` (GV-04, #148), which changes only docs and the server lockfile. The first pass was on `5b4846a1`; where that base read differently it is noted inline. Actions for people are in [`HUMAN_ACTIONS.md`](HUMAN_ACTIONS.md).
+Measured 2026-10-20 on this branch after merging `origin/main` at `030326d6c` (OC-11, #149), then re-merged at `7d3eafc5d` (GV-04, #148), which changes only docs and the server lockfile. The test counts in §5 were measured there. A later merge of `f6567cc6e` (#152 retention and erasure, #134, #147) re-checked §0 and §4 only. It brought new server code and migrations, so CI on this PR is the source of truth for the server-suite count after it. The first pass was on `5b4846a1`; where that base read differently it is noted inline. Actions for people are in [`HUMAN_ACTIONS.md`](HUMAN_ACTIONS.md).
 
 Environment:
 - Node v22.22.0, npm 10.9.4.
@@ -22,7 +22,7 @@ There is no root `CLAUDE.md`.
 - it renumbered `0088_document_expiry_alerts` to `0103`;
 - it rebuilt the snapshot chain.
 
-Now there are 104 migrations, `0000`–`0103`, one file per number. `ls server/drizzle/*.sql | sed 's/_.*//' | sort | uniq -d` prints nothing. Nothing needs renumbering.
+Now there are 106 migrations, `0000`–`0105`, one file per number (`0104_retention` and `0105_erasure_requests` arrived with #152). `ls server/drizzle/*.sql | sed 's/_.*//' | sort | uniq -d` prints nothing. Nothing needs renumbering.
 
 ## 1. Auth-bypass flags — whole repository
 
@@ -92,10 +92,10 @@ It also sets `frameguard: { action: 'deny' }`. This is the strictest workable po
 ## 4. `npm run check-migrations` (server)
 
 ```
-check-migrations OK — 104 migrations, journal and files in step, tip snapshot 0103_snapshot.json present, generate reports no schema changes
+check-migrations OK — 106 migrations, journal and files in step, tip snapshot 0105_snapshot.json present, generate reports no schema changes
 ```
 
-The gate itself rejects duplicate numbers. `scripts/check-migrations.mjs:69` flags two journal entries that share a 4-digit prefix ("share the number"), and the check above it flags an entry whose number does not match its journal position. A second `0088` or `0099` would therefore fail it. This PR adds no migration, and the next free number is `0104`.
+The gate itself rejects duplicate numbers. `scripts/check-migrations.mjs:69` flags two journal entries that share a 4-digit prefix ("share the number"), and the check above it flags an entry whose number does not match its journal position. A second `0088` or `0099` would therefore fail it. This PR adds no migration, and the next free number is `0106`.
 
 ## 5. Gate and test results
 
