@@ -755,6 +755,13 @@
       "when": 1795615205008,
       "tag": "0107_promotions_initplan_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1795615206008,
+      "tag": "0108_deny_by_default_gaps",
+      "breakpoints": true
     }
   ]
 }
