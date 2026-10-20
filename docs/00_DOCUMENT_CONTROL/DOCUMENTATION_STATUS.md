@@ -14,12 +14,12 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 627 |
+| Documents in `docs/` | 637 |
 | In the numbered architecture | 260 |
-| In the pre-existing folders (classified, not yet migrated) | 367 |
+| In the pre-existing folders (classified, not yet migrated) | 377 |
 | Machine-generated from source | 143 |
-| Authored | 463 |
-| Substantive (> 1.2 kB) | 618 |
+| Authored | 473 |
+| Substantive (> 1.2 kB) | 628 |
 | Thin — placeholder or stub | 9 |
 | Required documents present | 37 of 37 |
 

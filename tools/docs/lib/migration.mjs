@@ -145,6 +145,9 @@ export const RULES = [
   { match: 'mermaid/user-flows/', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Mermaid source; indexed from process flows.' },
   { match: 'mermaid/', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Mermaid source, sorted by diagram type.' },
 
+  // ── salis/ — readiness-check records (V5-25, P7)
+  { match: 'salis/', action: 'KEEP', target: '30_RELEASE_CERTIFICATION', why: 'Recorded results of the release-readiness checks (RLS coverage, authz matrix, load test, migrations, restore drill, monitoring, deployment, approval checklist); re-run and re-recorded per release, indexed from release certification.' },
+
   // ── point-in-time records
   { match: 'unification/ARCHITECTURE_DECISIONS.md', action: 'UPDATE', target: '31_ARCHITECTURE_DECISIONS', why: 'Decisions from the consolidation; each still in force becomes an ADR.' },
   { match: 'unification/', action: 'ARCHIVE', target: '99_ARCHIVE', why: 'Consolidation records dated 2026-06 to 2026-09-20; historical by nature.' },
