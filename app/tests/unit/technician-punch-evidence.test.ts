@@ -57,7 +57,7 @@ vi.mock('@/lib/punchAttendance', async (importOriginal) => {
   }
 })
 
-const { usePunch } = await import('./usePunch')
+const { usePunch } = await import('@/screens/portals/technician/usePunch')
 const { PunchEvidenceError } = await import('@/lib/punchAttendance')
 
 const FIX = { latMicro: 24_713_600, lngMicro: 46_675_300, accuracyM: 9 }
