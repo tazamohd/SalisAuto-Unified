@@ -28,11 +28,6 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  own bespoke route against a job card and spent once at the gate, so the
    *  collection serves an empty set until a car is released. */
   gatePasses: [],
-  /** No design fixture — the odometer history is new (CC-04). Every reading is
-   *  written by `src/odometer.ts` from one of the three capture points, never
-   *  by the seed, so the collection serves an empty set until a car is
-   *  measured. */
-  odometerReadings: [],
   invoices: T.INVOICES,
   invoiceLines: T.INVOICE_LINES,
   invoicePayments: T.INVOICE_PAYMENTS,
@@ -240,6 +235,12 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   storedItems: [],
   loanerVehicles: [],
   loanerAgreements: [],
+  /** No design fixture — the odometer history is new (CC-04). Nothing is
+   *  seeded: every row is born from a real capture — the job card's check-in,
+   *  a digital walkaround, the delivery sign-off — so the collection serves
+   *  an empty set until a reading is taken. Exercised with real rows in
+   *  tests/odometer.test.ts. */
+  odometerReadings: [],
   /* ── BLK-013 pack R: call center ── No design fixture and no seeded row:
    * every call log is born from an agent logging a call through the Agent
    * Console, so the collection is empty until someone does. A seeded call would
@@ -435,9 +436,9 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
       if (WORKSHOP_OPS_COLLECTIONS.some((c) => c.key === def.key)) continue
       /* drivers and gatePasses start genuinely empty for the bespoke-route
        * reason: a driver is added one at a time through `POST /drivers`, and a
-       * gate pass is minted against a job card and spent at the gate. Neither
-       * has an end-to-end suite of its own yet; when one lands, these skips
-       * should go with it. */
+       * gate pass is minted against a job card and spent at the gate. Their
+       * `_id`/`_version` are exercised on real written rows in
+       * tests/drivers.test.ts and tests/gate-pass.test.ts. */
       if (def.key === 'drivers' || def.key === 'gatePasses') continue
       /* appointmentSeries starts empty for the same reason: a series is born
        * from `POST /appointment-series` (MM-10), and the bookings it makes are
