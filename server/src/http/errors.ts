@@ -13,19 +13,23 @@ export class ApiError extends Error {
   readonly code: ErrorCode
   readonly status: number
   readonly field?: string
+  /** Both languages of the message, for the refusals that carry one (the
+   *  government-access errors, where the reason is the whole point). */
+  readonly messages?: { en: string; ar: string }
   /** Extra context for the log line only — never serialised to the client. */
   readonly detail?: Record<string, unknown>
 
   constructor(
     code: ErrorCode,
     message: string,
-    options: { field?: string; detail?: Record<string, unknown> } = {},
+    options: { field?: string; detail?: Record<string, unknown>; messages?: { en: string; ar: string } } = {},
   ) {
     super(message)
     this.name = 'ApiError'
     this.code = code
     this.status = HTTP_STATUS_FOR_CODE[code]
     this.field = options.field
+    this.messages = options.messages
     this.detail = options.detail
   }
 
@@ -35,6 +39,7 @@ export class ApiError extends Error {
         code: this.code,
         message: this.message,
         ...(this.field ? { field: this.field } : {}),
+        ...(this.messages ? { messages: this.messages } : {}),
         ...(requestId ? { requestId } : {}),
       },
     }
@@ -66,3 +71,12 @@ export const approvalRequired = (message: string) => new ApiError('approval_requ
 
 export const validationFailed = (message: string, field?: string) =>
   new ApiError('validation_failed', message, { field })
+
+/** An integration exists but is not configured — no access was granted, no
+ *  credentials were issued, or the authority cannot be reached. 503, and the
+ *  reason in both languages, because "this check cannot be run" is a different
+ *  thing to tell a user than "this check failed". */
+export const externalDependencyUnavailable = (
+  message: string,
+  messages?: { en: string; ar: string },
+) => new ApiError('external_dependency_unavailable', message, { messages })

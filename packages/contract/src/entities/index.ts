@@ -16,6 +16,10 @@ export * from './declined-job'
 export * from './inspection'
 export * from './approval'
 export * from './deliverySignoff'
+/* -- MM-09: QR gate pass — the one-time release of a vehicle from the yard -- */
+export * from './gatePass'
+/* -- end MM-09 -- */
+export * from './odometer'
 export * from './cannedJob'
 export * from './fleet'
 export * from './department'
@@ -47,6 +51,8 @@ export * from './csv'
 export * from './data-import'
 export * from './payment-token'
 export * from './customer-app'
+// ── MM-08 · customer notification preferences and marketing consent ──
+export * from './customer-notification-preferences'
 // ── BLK-013 wave 2 · pack AG ──
 export * from './crm-loyalty'
 // ── BLK-013 wave 2 · pack AD ──
@@ -54,11 +60,20 @@ export * from './vin'
 export * from './routing'
 export * from './towing'
 export * from './vehicle-health'
+export * from './document-expiry'
+export * from './fuel-log'
 export * from './estimate-video'
 export * from './oem-subscription'
 // ── BLK-013 wave 2 · pack AH2 ──
 export * from './document-template'
 export * from './document'
+/* `document-expiry` and `document` both declare a `documentUpdate`, and two
+ * star exports of one name are an ambiguity the compiler refuses. The
+ * document's is the one the writers (`writers-admin.ts`) and the screens use,
+ * so it is named explicitly: an explicit re-export wins over a star export,
+ * and the expiry entity's version stays reachable from its own module. */
+export { documentUpdate } from './document'
+export type { DocumentUpdate } from './document'
 export * from './franchise'
 export * from './workshop-tool'
 export * from './sales-playbook'
@@ -81,14 +96,33 @@ export * from './supplierBill'
 /* ── BLK-013 pack T: time & attendance ── */
 export * from './time-clock'
 /* ── end pack T ── */
+/* ── CC-01: per-job timer with pause reasons ── */
+export * from './job-timer'
+/* ── end CC-01 ── */
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 export * from './staff'
 /* ── end pack U ── */
 export * from './push'
 export * from './ai'
+export * from './commission'
 
 /* ── RBAC matrix (admin) ── */
 export * from './rbac-matrix'
 export * from './user-access'
 /* ── end RBAC matrix ── */
 export * from './emerging'
+/* ── GV-02: vehicle and driver document verification ── */
+export * from './document-verification'
+/* ── end GV-02 ── */
+/* -- MM-11: promotions and discount codes -- */
+export * from './promotion'
+/* -- end MM-11 -- */
+/* -- MM-01: driver master record -- */
+export * from './driver'
+/* -- end MM-01 -- */
+/* -- V5-04: data retention policies and the data-class taxonomy -- */
+export * from './retention'
+/* -- end V5-04 -- */
+/* -- OC-03: consent and data-subject erasure -- */
+export * from './erasure-request'
+/* -- end OC-03 -- */

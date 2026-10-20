@@ -61,6 +61,7 @@ import type {
   ChecklistTemplateRow,
   LoanerAgreementRow,
   LoanerVehicleRow,
+  OdometerReadingRow,
   ServiceBayRow,
   StorageSlotRow,
   StoredItemRow,
@@ -236,6 +237,7 @@ export interface Repository {
   checklistTemplates: Collection<ChecklistTemplateRow>
   vehicleChecklists: Collection<VehicleChecklistRow>
   vehicleWalkarounds: Collection<VehicleWalkaroundRow>
+  odometerReadings: Collection<OdometerReadingRow>
   tyreSets: Collection<TyreSetRow>
   tyres: Collection<TyreRow>
   tyreMeasurements: Collection<TyreMeasurementRow>
@@ -374,6 +376,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   checklistTemplates: 'checklist-templates',
   vehicleChecklists: 'vehicle-checklists',
   vehicleWalkarounds: 'vehicle-walkarounds',
+  odometerReadings: 'odometer-readings',
   tyreSets: 'tyre-sets',
   tyres: 'tyres',
   tyreMeasurements: 'tyre-measurements',

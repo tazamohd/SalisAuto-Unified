@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-09-16",
+  "generator": "app/scripts/build-doc-registries.mjs",
+  "warning": "GENERATED from source. Do not hand-edit. Re-run the generator instead.",
+  "source": "app/src/screens/**",
+  "screen_files": 373,
+  "domain_barrels": [
+    "app/src/screens/domains/accounting.ts",
+    "app/src/screens/domains/admin.ts",
+    "app/src/screens/domains/ai.ts",
+    "app/src/screens/domains/auth-extra.ts",
+    "app/src/screens/domains/bi.ts",
+    "app/src/screens/domains/call-center.ts",
+    "app/src/screens/domains/compliance.ts",
+    "app/src/screens/domains/crm.ts",
+    "app/src/screens/domains/dashboard.ts",
+    "app/src/screens/domains/emerging.ts",
+    "app/src/screens/domains/enterprise.ts",
+    "app/src/screens/domains/hr.ts",
+    "app/src/screens/domains/insurance.ts",
+    "app/src/screens/domains/marketing.ts",
+    "app/src/screens/domains/native.ts",
+    "app/src/screens/domains/notifications.ts",
+    "app/src/screens/domains/parts.ts",
+    "app/src/screens/domains/portals.ts",
+    "app/src/screens/domains/procurement.ts",
+    "app/src/screens/domains/reference.ts",
+    "app/src/screens/domains/settings.ts",
+    "app/src/screens/domains/support.ts",
+    "app/src/screens/domains/tasks.ts",
+    "app/src/screens/domains/website.ts",
+    "app/src/screens/domains/workshop.ts"
+  ],
+  "declared_routes": [
+    {
+      "route": "/insurance-claims",
+      "domain": "insurance",
+      "source": "app/src/screens/domains/insurance.ts"
+    }
+  ]
+}

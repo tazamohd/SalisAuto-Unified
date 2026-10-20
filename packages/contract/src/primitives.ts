@@ -65,6 +65,16 @@ export const lineQuantity = z
   .max(100_000)
   .refine(isMilliQuantity, 'a quantity has at most three decimal places')
 
+/** Litres are a line quantity too — the same three decimals, the same refusal
+ *  of a fourth, for the same reason: a pump reads in tenths and a receipt in
+ *  thousandths, and a binary float silently turns `41.5` into `41.4999…` so a
+ *  reconciliation comparing two fills compares two different numbers. */
+export const litres = z
+  .number()
+  .min(0.001, 'a fill of no litres is not a fill')
+  .max(5_000)
+  .refine(isMilliQuantity, 'litres have at most three decimal places')
+
 export const HALALAS_PER_SAR = 100
 
 /** SAR (as a decimal number) → halalas, rounded half-up at the last halala. */

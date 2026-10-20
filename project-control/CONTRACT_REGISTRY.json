@@ -1,0 +1,430 @@
+{
+  "generated_at": "2026-09-16",
+  "generator": "app/scripts/build-doc-registries.mjs",
+  "warning": "GENERATED from source. Do not hand-edit. Re-run the generator instead.",
+  "source": "packages/contract/src/**/*.ts",
+  "totals": {
+    "files": 24,
+    "schemas": 96
+  },
+  "modules": [
+    {
+      "source": "packages/contract/src/entities/appointment.ts",
+      "group": "entities",
+      "schemas": [
+        "appointmentStatus",
+        "appointmentCreate"
+      ],
+      "types": [
+        "AppointmentStatus",
+        "AppointmentCreate",
+        "AppointmentUpdate",
+        "AppointmentRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/bankStatement.ts",
+      "group": "entities",
+      "schemas": [],
+      "types": [
+        "BankStatementMatch",
+        "BankStatementRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/common.ts",
+      "group": "entities",
+      "schemas": [
+        "entityMeta",
+        "tenancy",
+        "bulkUpdateBody",
+        "bulkDeleteBody"
+      ],
+      "types": [
+        "EntityMeta",
+        "BulkUpdateBody",
+        "BulkDeleteBody"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/crm.ts",
+      "group": "entities",
+      "schemas": [
+        "leadCreate",
+        "leadConvertBody",
+        "opportunityCreate",
+        "crmTaskPriority",
+        "crmTaskStatus",
+        "crmTaskCreate"
+      ],
+      "types": [
+        "LeadCreate",
+        "LeadUpdate",
+        "LeadRow",
+        "LeadConvertBody",
+        "OpportunityCreate",
+        "OpportunityUpdate",
+        "OpportunityRow",
+        "CrmTaskPriority",
+        "CrmTaskStatus",
+        "CrmTaskCreate",
+        "CrmTaskUpdate",
+        "CrmTaskRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/customer.ts",
+      "group": "entities",
+      "schemas": [
+        "customerType",
+        "customerCreate"
+      ],
+      "types": [
+        "CustomerType",
+        "CustomerCreate",
+        "CustomerUpdate",
+        "CustomerRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/estimate.ts",
+      "group": "entities",
+      "schemas": [
+        "estimateStatus",
+        "estimateLine",
+        "estimateCreate",
+        "estimateApproveBody"
+      ],
+      "types": [
+        "EstimateStatus",
+        "EstimateLine",
+        "EstimateCreate",
+        "EstimateUpdate",
+        "EstimateRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/feedback.ts",
+      "group": "entities",
+      "schemas": [
+        "feedbackCreate"
+      ],
+      "types": [
+        "FeedbackCreate",
+        "FeedbackUpdate",
+        "FeedbackRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/fleet.ts",
+      "group": "entities",
+      "schemas": [
+        "fleetContractType",
+        "fleetContractStatus",
+        "fleetCreate",
+        "fleetRenewBody"
+      ],
+      "types": [
+        "FleetContractType",
+        "FleetContractStatus",
+        "FleetCreate",
+        "FleetUpdate",
+        "FleetRenewBody",
+        "FleetRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/hr.ts",
+      "group": "entities",
+      "schemas": [
+        "employmentStatus",
+        "payrollRunStatus",
+        "timesheetStatus",
+        "leaveType",
+        "leaveStatus",
+        "payrollPeriod",
+        "employeeCreate",
+        "payrollRunCreate",
+        "payrollRunUpdate",
+        "payrollLineCreate",
+        "timesheetCreate",
+        "leaveRequestCreate",
+        "leaveDecisionBody"
+      ],
+      "types": [
+        "EmploymentStatus",
+        "PayrollRunStatus",
+        "TimesheetStatus",
+        "LeaveType",
+        "LeaveStatus",
+        "EmployeeCreate",
+        "EmployeeUpdate",
+        "EmployeeRow",
+        "PayrollRunCreate",
+        "PayrollRunUpdate",
+        "PayrollRunRow",
+        "PayrollLineCreate",
+        "PayrollLineUpdate",
+        "PayrollLineRow",
+        "TimesheetCreate",
+        "TimesheetUpdate",
+        "TimesheetRow",
+        "LeaveRequestCreate",
+        "LeaveRequestUpdate",
+        "LeaveDecisionBody",
+        "LeaveRequestRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/insurance.ts",
+      "group": "entities",
+      "schemas": [
+        "insurancePolicyType",
+        "insurancePolicyStatus",
+        "insuranceClaimStatus",
+        "insuranceClaimCreate",
+        "insuranceClaimApproveBody"
+      ],
+      "types": [
+        "InsurancePolicyType",
+        "InsurancePolicyStatus",
+        "InsuranceClaimStatus",
+        "InsuranceClaimCreate",
+        "InsuranceClaimApproveBody",
+        "InsurancePolicyRow",
+        "InsuranceClaimRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/invoice.ts",
+      "group": "entities",
+      "schemas": [
+        "invoiceStatus",
+        "invoiceLineKind",
+        "invoiceLineCreate",
+        "invoiceCreate"
+      ],
+      "types": [
+        "InvoiceStatus",
+        "InvoiceLineCreate",
+        "InvoiceCreate",
+        "InvoiceUpdate",
+        "InvoiceRow",
+        "InvoiceLineRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/jobCard.ts",
+      "group": "entities",
+      "schemas": [
+        "jobStatus",
+        "jobStage",
+        "jobPriority",
+        "jobService",
+        "jobCardCreate",
+        "jobTransitionBody",
+        "jobAssignBody"
+      ],
+      "types": [
+        "JobStatus",
+        "JobStage",
+        "JobPriority",
+        "JobCardCreate",
+        "JobCardUpdate",
+        "JobCardRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/loan.ts",
+      "group": "entities",
+      "schemas": [
+        "loanContractStatus",
+        "loanRepaymentStatus"
+      ],
+      "types": [
+        "LoanContractStatus",
+        "LoanRepaymentStatus",
+        "LoanContractRow",
+        "LoanRepaymentRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/part.ts",
+      "group": "entities",
+      "schemas": [
+        "partCreate",
+        "movementType",
+        "reservationBody"
+      ],
+      "types": [
+        "PartCreate",
+        "PartUpdate",
+        "MovementType",
+        "MovementCreate",
+        "ReservationBody",
+        "PartRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/payment.ts",
+      "group": "entities",
+      "schemas": [
+        "paymentMethod",
+        "paymentCreate",
+        "paymentUpdate",
+        "receiptCreate"
+      ],
+      "types": [
+        "PaymentMethod",
+        "PaymentCreate",
+        "PaymentUpdate",
+        "PaymentRow",
+        "ReceiptRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/procurement.ts",
+      "group": "entities",
+      "schemas": [
+        "supplierStatus",
+        "requisitionStatus",
+        "requisitionPriority",
+        "purchaseOrderStatus",
+        "supplierCreate",
+        "requisitionLine",
+        "requisitionCreate",
+        "requisitionApproveBody",
+        "purchaseOrderLine",
+        "purchaseOrderUpdate",
+        "purchaseOrderApproveBody",
+        "purchaseOrderReceiptLine",
+        "purchaseOrderReceiveBody",
+        "purchaseOrderLineRow"
+      ],
+      "types": [
+        "SupplierStatus",
+        "RequisitionStatus",
+        "RequisitionPriority",
+        "PurchaseOrderStatus",
+        "SupplierCreate",
+        "SupplierUpdate",
+        "SupplierRow",
+        "RequisitionLine",
+        "RequisitionCreate",
+        "RequisitionUpdate",
+        "RequisitionApproveBody",
+        "RequisitionRow",
+        "PurchaseOrderLine",
+        "PurchaseOrderCreate",
+        "PurchaseOrderUpdate",
+        "PurchaseOrderApproveBody",
+        "PurchaseOrderReceiptLine",
+        "PurchaseOrderReceiveBody",
+        "PurchaseOrderRow",
+        "PurchaseOrderLineRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/public.ts",
+      "group": "entities",
+      "schemas": [],
+      "types": [
+        "PublicLeadCreate"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/savedReport.ts",
+      "group": "entities",
+      "schemas": [
+        "savedReportCreate"
+      ],
+      "types": [
+        "SavedReportCreate",
+        "SavedReportUpdate",
+        "SavedReportRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/vehicle.ts",
+      "group": "entities",
+      "schemas": [
+        "vehicleStatus",
+        "vehicleCreate"
+      ],
+      "types": [
+        "VehicleStatus",
+        "VehicleCreate",
+        "VehicleUpdate",
+        "VehicleRow"
+      ]
+    },
+    {
+      "source": "packages/contract/src/envelope.ts",
+      "group": "src",
+      "schemas": [
+        "listQuery",
+        "pageMeta",
+        "errorCode",
+        "errorEnvelope",
+        "idempotencyKey"
+      ],
+      "types": [
+        "ListQuery",
+        "ListQueryInput",
+        "PageMeta",
+        "ErrorCode",
+        "ErrorEnvelope"
+      ]
+    },
+    {
+      "source": "packages/contract/src/primitives.ts",
+      "group": "src",
+      "schemas": [
+        "resourceRef",
+        "email",
+        "plate",
+        "vatNumber",
+        "crNumber",
+        "isoDate",
+        "isoDateTime",
+        "version",
+        "nonEmpty"
+      ],
+      "types": [
+        "Ulid"
+      ]
+    },
+    {
+      "source": "packages/contract/src/rbac.ts",
+      "group": "src",
+      "schemas": [
+        "action",
+        "moduleId",
+        "roleId",
+        "dataScope"
+      ],
+      "types": [
+        "Action",
+        "ModuleId",
+        "RoleId",
+        "DataScope"
+      ]
+    },
+    {
+      "source": "packages/contract/src/rules/money.ts",
+      "group": "rules",
+      "schemas": [],
+      "types": [
+        "RuleFailure"
+      ]
+    },
+    {
+      "source": "packages/contract/src/rules/procurement.ts",
+      "group": "rules",
+      "schemas": [],
+      "types": [
+        "ReceiveOutcome"
+      ]
+    }
+  ]
+}

@@ -7,6 +7,10 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Invoice paid in full": "سُددت الفاتورة بالكامل",
   "Part at or below its reorder point": "قطعة عند حد إعادة الطلب أو دونه",
 
+  // ── CC-09 workshop check-in policy (2026-10) ──
+  "A check-in photo is required by this workshop before continuing.":
+    "تشترط هذه الورشة التقاط صورة استلام قبل المتابعة.",
+
   // ── Privacy Policy v1.3: location, map tiles, ZATCA e-invoicing (2026-10) ──
   // Clause text reaches t() by variable through LegalDocument.
   "Finding a garage near you":
@@ -3051,4 +3055,225 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Approval authority": "جهة الاعتماد",
   "Warranty provider": "مزوّد الضمان",
   "Insurance provider": "مزوّد التأمين",
+  // ── MM-06: fleet contract extras — price list, SLA, contract history (2026-10) ──
+  // The contract's price list, its downtime promises and the history of both.
+  // A revision is a proposal and waits for an approver, so the wording says
+  // "proposed" and "in force" rather than claiming a price that is not agreed.
+  "Proposed price list — not in force until an approver accepts it.":
+    "قائمة أسعار مقترحة — لا تسري حتى يعتمدها معتمد.",
+  "Price list in force, from the latest approved revision.":
+    "قائمة الأسعار السارية، من آخر نسخة معتمدة.",
+  "Per Visit": "لكل زيارة",
+  "Per Vehicle": "لكل مركبة",
+  "Per Vehicle / Month": "لكل مركبة / شهريًا",
+  "Per Hour": "لكل ساعة",
+  "Per Kilometre": "لكل كيلومتر",
+  "Loading the price list...": "جارٍ تحميل قائمة الأسعار...",
+  "No price list is on record for this fleet. Propose a revision with its price bands.":
+    "لا توجد قائمة أسعار مسجلة لهذا الأسطول. اقترح نسخة جديدة بنطاقات الأسعار.",
+  "Loading utilisation...": "جارٍ تحميل نسبة الاستخدام...",
+  "The utilisation and the service promise come from the API. Set VITE_API_URL to see them.":
+    "نسبة الاستخدام ووعد الخدمة يأتيان من واجهة البرمجة. عيّن VITE_API_URL لعرضهما.",
+  "Utilisation now": "نسبة الاستخدام الآن",
+  "Vehicles in the workshop": "مركبات في الورشة",
+  "No vehicles are linked to this fleet through its customer accounts yet, so there is no utilisation to report.":
+    "لا توجد مركبات مرتبطة بهذا الأسطول عبر حسابات العملاء بعد، فلا يوجد ما يُبلَّغ عنه من نسبة استخدام.",
+  "No downtime promise is on record for this fleet yet.":
+    "لا يوجد وعد بزمن التوقف مسجل لهذا الأسطول بعد.",
+  "Standard Repair": "إصلاح عادي",
+  "Major Repair": "إصلاح رئيسي",
+  "Oldest open job": "أقدم أمر عمل مفتوح",
+  "Breached": "مُخلَف",
+  "Loading the contract history...": "جارٍ تحميل سجل العقد...",
+  "No revision of this contract has been proposed yet.":
+    "لم تُقترح أي نسخة جديدة من هذا العقد بعد.",
+  "Revision": "نسخة",
+  "Proposed by": "اقترحها",
+  "Rejected by": "رفضها",
+  "Decide this revision": "قرّر هذه النسخة",
+  "A revision is a proposal. It waits in the contract’s history until an approver accepts it.":
+    "النسخة الجديدة اقتراح، وتنتظر في سجل العقد حتى يعتمدها معتمد.",
+  "What this revision changes": "ما الذي تغيّره هذه النسخة",
+  "New contract value": "قيمة العقد الجديدة",
+  "New end date": "تاريخ النهاية الجديد",
+  "Price bands": "نطاقات الأسعار",
+  "Add a band": "أضف نطاقًا",
+  "No price bands in this revision. The contract keeps the bands it has.":
+    "لا توجد نطاقات أسعار في هذه النسخة. يحتفظ العقد بالنطاقات الحالية.",
+  "Priced per": "التسعير لكل",
+  "From unit": "من الوحدة",
+  "To unit (exclusive)": "إلى الوحدة (غير مشمولة)",
+  "Downtime promises": "وعود زمن التوقف",
+  "Add a promise": "أضف وعدًا",
+  "No promise in this revision. The contract keeps the ones it has.":
+    "لا يوجد وعد في هذه النسخة. يحتفظ العقد بالوعود الحالية.",
+  "Promise": "وعد",
+  "Repair class": "فئة الإصلاح",
+  "Maximum downtime (hours)": "أقصى زمن توقف (ساعات)",
+  "Proposing...": "جارٍ الاقتراح...",
+  "Propose a revision": "اقترح نسخة جديدة",
+  "The revision could not be proposed.": "تعذّر اقتراح النسخة الجديدة.",
+  "Revision proposed": "تم اقتراح نسخة جديدة",
+  "It waits for an approver before it changes anything.":
+    "تنتظر معتمدًا قبل أن تغيّر شيئًا.",
+  "Approve — the terms go in force": "اعتماد — تسري الشروط",
+  "Reject — the contract stays as it is": "رفض — يبقى العقد كما هو",
+  "Decide revision": "قرار النسخة",
+  "Required when rejecting. A decision is recorded once, so say what it turns on.":
+    "مطلوب عند الرفض. يُسجَّل القرار مرة واحدة، فاذكر ما يحسمه.",
+  "Recording...": "جارٍ التسجيل...",
+  "Record the decision": "سجّل القرار",
+  "The revision could not be decided.": "تعذّر البتّ في النسخة الجديدة.",
+  "Revision approved": "تم اعتماد النسخة الجديدة",
+  "Revision rejected": "تم رفض النسخة الجديدة",
+  "The decision is recorded in the contract’s history.":
+    "يُسجَّل القرار في سجل العقد.",
+  "Price List": "قائمة الأسعار",
+  "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
+  "Contract History": "سجل العقد",
+
+  // ── V5-04 data retention (Data Retention screen, 2026-10) ──
+  // The counsel notice, the exemption reasons and the class labels are NOT
+  // here: the API returns both languages for those, so the wording of a legal
+  // caveat has one source. These are the screen's own chrome.
+  "Data Retention": "الاحتفاظ بالبيانات",
+  "Data retention": "الاحتفاظ بالبيانات",
+  "How long each kind of data this workshop holds is kept, and what the last run did.":
+    "المدة التي تُحفظ فيها كل نوع من البيانات التي تحتفظ بها الورشة، وما قامت به آخر عملية تنفيذ.",
+  "Run retention now": "تنفيذ الاحتفاظ الآن",
+  "Running...": "جارٍ التنفيذ...",
+  "Confirm retention periods with counsel": "أكّد مدد الاحتفاظ مع المستشار القانوني",
+  "Policies that will run": "السياسات التي ستُنفَّذ",
+  "Rows handled on the last run": "السجلات المعالجة في آخر تنفيذ",
+  "Has not run yet": "لم يُنفَّذ بعد",
+  "started by hand": "تنفيذ يدوي",
+  "Policies you can set": "السياسات التي يمكنك تحديدها",
+  "No data classes to configure": "لا توجد فئات بيانات لإعدادها",
+  "Every data class this workshop holds is one the law requires it to keep.":
+    "كل فئة بيانات تحتفظ بها الورشة يوجب النظام الاحتفاظ بها.",
+  "Records the law requires you to keep": "السجلات التي يوجب النظام الاحتفاظ بها",
+  "These are listed so you can see they are never erased. No retention policy can be set for them.":
+    "تُعرض هنا لتتأكد من أنها لا تُمحى أبدًا. ولا يمكن تحديد سياسة احتفاظ لها.",
+  "Always kept": "محفوظة دائمًا",
+  "Always kept — the law requires this record": "محفوظة دائمًا — النظام يوجب هذا السجل",
+  "Will run": "ستُنفَّذ",
+  "Will not run": "لن تُنفَّذ",
+  "Counted from": "تُحسب من",
+  "Tables covered": "الجداول المشمولة",
+  "Keep for (months)": "مدة الحفظ (أشهر)",
+  "What happens when due": "ما يحدث عند انتهاء المدة",
+  "Anonymise in place": "إخفاء الهوية في مكانها",
+  "Archive, then anonymise": "الأرشفة ثم إخفاء الهوية",
+  "Policy switched on": "السياسة مُفعَّلة",
+  "Counsel has confirmed this period": "أكّد المستشار القانوني هذه المدة",
+  "What counsel confirmed (required when confirming)":
+    "ما أكّده المستشار القانوني (مطلوب عند التأكيد)",
+  "Reference the advice this period comes from.": "اذكر المرجع الذي استُندت إليه هذه المدة.",
+  "Save policy": "حفظ السياسة",
+  "No policy set yet.": "لم تُحدَّد سياسة بعد.",
+  "No retention period has been set.": "لم تُحدَّد مدة احتفاظ.",
+  "The policy is switched off.": "السياسة غير مُفعَّلة.",
+  "Counsel has not confirmed this period yet.": "لم يؤكّد المستشار القانوني هذه المدة بعد.",
+  "Retention policy saved": "تم حفظ سياسة الاحتفاظ",
+  "The policy could not be saved.": "تعذّر حفظ السياسة.",
+  "Retention run finished": "انتهى تنفيذ الاحتفاظ",
+  "The retention run could not be started.": "تعذّر بدء تنفيذ الاحتفاظ.",
+  "No retention information was returned.": "لم تُرجَع أي معلومات عن الاحتفاظ.",
+  "What the last run did": "ما قام به آخر تنفيذ",
+  "could not be processed": "تعذّرت معالجتها",
+  "anonymised": "أُخفيت هويتها",
+  "No policy set": "لا سياسة محددة",
+  "No period set": "لا مدة محددة",
+  "Policy switched off": "السياسة غير مُفعَّلة",
+  "Waiting for counsel\u2019s confirmation": "في انتظار تأكيد المستشار القانوني",
+  "Nothing was old enough": "لا شيء بلغ المدة",
+  "This class could not be processed": "تعذّرت معالجة هذه الفئة",
+
+  // ── OC-03 data-subject erasure requests (Data Subject Requests screen, 2026-10) ──
+  // The per-class outcome reasons and the "no government access" message are
+  // NOT here: the API returns both languages for those, so the wording of a
+  // legal refusal has one source. These are the screen's own chrome.
+  "Data Subject Requests": "طلبات أصحاب البيانات",
+  "Data subject requests": "طلبات أصحاب البيانات",
+  "Requests from people asking the workshop to erase their personal data.":
+    "طلبات من أشخاص يطلبون من الورشة محو بياناتهم الشخصية.",
+  "Log a request": "تسجيل طلب",
+  "Log the request": "سجّل الطلب",
+  "Request logged": "تم تسجيل الطلب",
+  "Record the name and contact exactly as the person gave them. Matching them to a customer record is a separate step.":
+    "سجّل الاسم وبيانات الاتصال كما قدّمها الشخص تمامًا. أما مطابقته بسجل عميل فهي خطوة منفصلة.",
+  "Name as given": "الاسم كما ورد",
+  "Email or phone as given": "البريد أو الهاتف كما ورد",
+  "How it arrived": "كيف وصل الطلب",
+  "Customer record (optional)": "سجل العميل (اختياري)",
+  "Customer record identifier": "معرّف سجل العميل",
+  "Leave blank to match later": "اتركه فارغًا للمطابقة لاحقًا",
+  "What they asked for, in their words": "ما طلبه الشخص بكلماته",
+  "By email": "بالبريد الإلكتروني",
+  "By phone": "بالهاتف",
+  "In person": "حضوريًا",
+  "By letter": "بخطاب",
+  "Through the app": "عبر التطبيق",
+  "The queue": "قائمة الطلبات",
+  "No erasure requests": "لا توجد طلبات محو",
+  "Requests you log appear here with their status and what was done about them.":
+    "تظهر الطلبات التي تسجّلها هنا مع حالتها وما تم بشأنها.",
+  "Open this request": "افتح هذا الطلب",
+  "Handling this request": "معالجة هذا الطلب",
+  "Asked by": "مقدّم الطلب",
+  "Matched customer record": "سجل العميل المطابق",
+  "Not matched yet": "لم تتم المطابقة بعد",
+  "Erased — the name has been anonymised": "مُحي — أُخفي الاسم",
+  "Received": "تم الاستلام",
+  "Identity not verified": "الهوية غير مُتحقّقة",
+  "Identity verified": "تم التحقق من الهوية",
+  "Erasure carried out": "تم تنفيذ المحو",
+  "Step 1 — match the request to a customer record":
+    "الخطوة 1 — اربط الطلب بسجل عميل",
+  "Nothing can be previewed or erased until the request names a record. The name the person gave is not matched automatically: a married name or a company account would match the wrong person.":
+    "لا يمكن معاينة أي شيء أو محوه قبل أن يحدد الطلب سجلاً. ولا يُطابق الاسم الذي قدّمه الشخص تلقائيًا: فاسم بعد الزواج أو حساب باسم شركة قد يطابق الشخص الخطأ.",
+  "Match": "مطابقة",
+  "Request matched to a customer": "تم ربط الطلب بعميل",
+  "Step 2 — verify who is asking": "الخطوة 2 — تحقّق من هوية مقدّم الطلب",
+  "Check a document and say what you saw. Erasing on an unverified request deletes a real person’s data on somebody else’s word, and it cannot be undone.":
+    "افحص وثيقة واذكر ما رأيته. فالمحو بناءً على طلب غير مُتحقّق منه يحذف بيانات شخص حقيقي بناءً على كلام غيره، ولا يمكن الرجوع عنه.",
+  "How you established the identity": "كيف تحقّقت من الهوية",
+  "Which document you saw, and how it matched the record.":
+    "ما الوثيقة التي رأيتها، وكيف طابقت السجل.",
+  "Record my own check": "سجّل تحققي بنفسي",
+  "Check against a government source": "التحقق من مصدر حكومي",
+  "Identity recorded as verified": "تم تسجيل التحقق من الهوية",
+  "Step 3 — what the erasure will do": "الخطوة 3 — ما سيفعله المحو",
+  "Read this before erasing. It cannot be undone, and this is the last chance to notice the wrong record was matched.":
+    "اقرأ هذا قبل المحو. فلا رجوع عنه، وهذه آخر فرصة لملاحظة أن السجل المطابق خطأ.",
+  "rows will be anonymised": "سجلات ستُخفى هويتها",
+  "Carry out the erasure": "تنفيذ المحو",
+  "Erasing...": "جارٍ المحو...",
+  "The erasure has been carried out": "تم تنفيذ المحو",
+  "Verify the identity first. Nothing can be erased until then.":
+    "تحقّق من الهوية أولاً. لا يمكن محو أي شيء قبل ذلك.",
+  "Or refuse the request": "أو ارفض الطلب",
+  "Why it is refused": "سبب الرفض",
+  "Refuse": "رفض",
+  "Refused": "مرفوض",
+  "Request refused": "تم رفض الطلب",
+  "What was done, class by class": "ما تم، فئة بفئة",
+  "This is the answer the person is owed. Every kind of data is listed, including the ones nothing happened to.":
+    "هذا هو الجواب المستحق للشخص. وتُدرج كل أنواع البيانات، ومنها ما لم يحدث له شيء.",
+  "Erased": "مُحي",
+  "Nothing held": "لا توجد بيانات",
+  "Already erased": "مُحي سابقًا",
+  "Kept — the law requires it": "محفوظ — النظام يوجب ذلك",
+  "Cannot be linked to one person": "لا يمكن ربطه بشخص واحد",
+  "Could not be processed": "تعذّرت المعالجة",
+  "What this person has consented to": "ما وافق عليه هذا الشخص",
+  "From the consent log, which records every decision they have made. Someone asking to be erased has often already withdrawn consent.":
+    "من سجل الموافقات الذي يحفظ كل قرار اتخذه. وغالبًا ما يكون من يطلب المحو قد سحب موافقته بالفعل.",
+  "Consent given": "مُنحت الموافقة",
+  "Consent withdrawn": "سُحبت الموافقة",
+  "No decision on record": "لا يوجد قرار مسجَّل",
+  "notification preferences set, of which": "تفضيل إشعارات محدَّد، منها",
+  "are switched off": "غير مُفعَّلة",
+  "That could not be done.": "تعذّر تنفيذ ذلك.",
+  "The request could not be opened.": "تعذّر فتح الطلب.",
 }

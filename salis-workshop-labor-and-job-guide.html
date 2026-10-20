@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SALIS Workshop Labor and Job Guide</title>
+<style>
+:root{--bg:#0a0a0c;--alt:#0e0e11;--text:#f5f5f7;--muted:#8a8a93;--accent:#DA7756;--blue:#6ba4d9;--green:#7dbb7d;--purple:#a98ee0;--gold:#d9b86b;--panel:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.09)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:16px/1.6 -apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif}
+main{position:relative;z-index:1}
+section{padding:56px 20px}
+.alt{background:var(--alt)}
+.grid-bg{background-image:radial-gradient(circle,rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(38px,5.6vw,60px);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:0;background:linear-gradient(100deg,#f5f5f7 30%,var(--accent) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+h2{font-size:30px;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h3{font-size:18px;margin:0}
+.promise{font-size:18px;color:var(--muted);max-width:66ch;margin:0}
+.lead{color:var(--muted);max-width:70ch;margin:0}
+.lead b{color:var(--text)}
+.hero{padding-top:56px;padding-bottom:24px}
+.note{border:1px solid rgba(217,184,107,.4);background:rgba(217,184,107,.07);border-radius:12px;padding:12px 16px;font-size:14px;color:#e8d9b0}
+.diagram{border:1px solid var(--border);border-radius:18px;background:rgba(10,10,12,.7);padding:10px}
+.diagram svg{width:100%;height:auto;display:block}
+.cap{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:12px 16px;font-size:15px;min-height:50px;display:flex;align-items:center;gap:10px}
+.cap::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:rgba(255,255,255,.04);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tblwrap{overflow-x:auto;border-radius:12px}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--gold);white-space:nowrap}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
+.field label{font-size:13px;color:var(--muted)}
+.field input{font:600 18px/1.2 inherit;font-family:inherit;background:#0b0b0e;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;width:100%}
+.field input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.out div{border:1px solid rgba(218,119,86,.35);background:rgba(218,119,86,.06);border-radius:12px;padding:14px}
+.out span{display:block;font-size:12.5px;color:var(--muted)}
+.out strong{font-size:22px;font-variant-numeric:tabular-nums}
+ol.steps,ul.rules{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+ol.steps li,ul.rules li{font-size:15.5px}
+.takeaway{border:1px solid rgba(218,119,86,.45);background:linear-gradient(135deg,rgba(218,119,86,.10),rgba(107,164,217,.08));border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:10px}
+.takeaway ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.kv{grid-template-columns:1fr}h2{font-size:26px}}
+.flow{stroke-dasharray:6 8;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+footer{padding:28px 20px 48px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="label">SALIS Garage Management · Workshop standard</div>
+    <h1>Labor cost, job time, tools and the job guide</h1>
+    <p class="promise">How much a job costs in labor, how long it should take, what tools it needs, and the steps and rules every technician follows. Use it to set up GMS and to train new staff.</p>
+    <div class="note">Figures in this guide are planning defaults and worked examples. Replace them with the garage's own book times, wages and billing rates once real job data exists.</div>
+  </div>
+</section>
+
+<section class="grid-bg">
+  <div class="wrap">
+    <div class="label">Part 1 · Labor cost</div>
+    <h2>Three values that must never be mixed</h2>
+    <p class="lead">The master document requires four different money values to be kept apart: employee salary, employee take-home pay, workshop labor revenue and workshop labor cost. Labor cost and labor revenue are the two that matter for each job. The three formulas below show how they connect.</p>
+    <div class="diagram" data-cap="cap1"><svg viewBox="0 0 1000 320" role="img" aria-label="Three formula chains: hourly cost to labor cost, standard hours to labor revenue, revenue minus cost to contribution">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#DA7756"/></marker>
+      </defs>
+      <!-- Row 1: cost -->
+      <text x="20" y="22" font-size="11" letter-spacing="1.5" fill="#8a8a93">COST CHAIN</text>
+      <g class="node" tabindex="0" data-tip="Monthly cost is the technician's full employer cost for the month: salary plus employer-paid allowances and insurance.">
+        <rect x="40" y="34" width="200" height="54" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/>
+        <text x="140" y="56" text-anchor="middle" font-size="14" font-weight="600" fill="#f5f5f7">Monthly cost</text>
+        <text x="140" y="74" text-anchor="middle" font-size="11" fill="#8a8a93">salary + employer costs</text></g>
+      <path d="M240 61 L370 61" stroke="#DA7756" stroke-width="1.8" class="flow" marker-end="url(#ar)"/>
+      <text x="305" y="52" text-anchor="middle" font-size="11.5" fill="#d9b86b">÷ paid hours</text>
+      <g class="node" tabindex="0" data-tip="Hourly technician cost: what one paid hour of this technician costs the garage.">
+        <rect x="370" y="34" width="200" height="54" rx="12" fill="#17110d" stroke="#DA7756" stroke-width="1.5"/>
+        <text x="470" y="56" text-anchor="middle" font-size="14" font-weight="600" fill="#f5f5f7">Hourly cost</text>
+        <text x="470" y="74" text-anchor="middle" font-size="11" fill="#8a8a93">per paid hour</text></g>
+      <path d="M570 61 L700 61" stroke="#DA7756" stroke-width="1.8" class="flow" marker-end="url(#ar)"/>
+      <text x="635" y="52" text-anchor="middle" font-size="11.5" fill="#d9b86b">× actual hours</text>
+      <g class="node" tabindex="0" data-tip="Labor cost of a job = actual hands-on hours multiplied by the technician's hourly cost.">
+        <rect x="700" y="34" width="200" height="54" rx="12" fill="#241710" stroke="#DA7756" stroke-width="2"/>
+        <text x="800" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#f5f5f7">Labor cost</text>
+        <text x="800" y="74" text-anchor="middle" font-size="11" fill="#8a8a93">actual hours × hourly cost</text></g>
+
+      <!-- Row 2: revenue -->
+      <text x="20" y="128" font-size="11" letter-spacing="1.5" fill="#8a8a93">REVENUE CHAIN</text>
+      <g class="node" tabindex="0" data-tip="Standard hours are the book time for the job, from the time guide in Part 3.">
+        <rect x="40" y="140" width="200" height="54" rx="12" fill="#101a24" stroke="#6ba4d9" stroke-width="1.5"/>
+        <text x="140" y="162" text-anchor="middle" font-size="14" font-weight="600" fill="#f5f5f7">Standard hours</text>
+        <text x="140" y="180" text-anchor="middle" font-size="11" fill="#8a8a93">book time for the job</text></g>
+      <path d="M240 167 L370 167" stroke="#6ba4d9" stroke-width="1.8" class="flow" marker-end="url(#ar)"/>
+      <text x="305" y="158" text-anchor="middle" font-size="11.5" fill="#d9b86b">× billing rate</text>
+      <g class="node" tabindex="0" data-tip="Labor revenue: what the customer or insurer is billed for the labor on this job.">
+        <rect x="370" y="140" width="200" height="54" rx="12" fill="#101a24" stroke="#6ba4d9" stroke-width="1.5"/>
+        <text x="470" y="162" text-anchor="middle" font-size="14" font-weight="600" fill="#f5f5f7">Labor revenue</text>
+        <text x="470" y="180" text-anchor="middle" font-size="11" fill="#8a8a93">standard hours × rate</text></g>
+
+      <!-- Row 3: contribution -->
+      <text x="20" y="228" font-size="11" letter-spacing="1.5" fill="#8a8a93">CONTRIBUTION</text>
+      <g class="node" tabindex="0" data-tip="Labor contribution: the labor revenue left after the labor cost. Negative means the job lost money on labor.">
+        <rect x="40" y="240" width="200" height="54" rx="12" fill="#17121f" stroke="#a98ee0" stroke-width="1.5"/>
+        <text x="140" y="262" text-anchor="middle" font-size="14" font-weight="600" fill="#f5f5f7">Labor revenue</text>
+        <text x="140" y="280" text-anchor="middle" font-size="11" fill="#8a8a93">from the revenue chain</text></g>
+      <path d="M240 267 L370 267" stroke="#a98ee0" stroke-width="1.8" class="flow" marker-end="url(#ar)"/>
+      <text x="305" y="258" text-anchor="middle" font-size="11.5" fill="#d9b86b">− labor cost</text>
+      <g class="node" tabindex="0" data-tip="Labor contribution = labor revenue minus allocated labor cost. It shows whether the job's labor paid off.">
+        <rect x="370" y="240" width="200" height="54" rx="12" fill="#17121f" stroke="#a98ee0" stroke-width="2"/>
+        <text x="470" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#f5f5f7">Labor contribution</text>
+        <text x="470" y="280" text-anchor="middle" font-size="11" fill="#8a8a93">revenue − labor cost</text></g>
+    </svg></div>
+    <div class="cap" id="cap1" aria-live="polite">Hover a box. The cost chain uses hours actually spent; the revenue chain uses the standard hours the customer pays for.</div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="label">Part 2 · Formulas</div>
+    <h2>Every labor metric and how to calculate it</h2>
+    <p class="lead">The first two rows come straight from the master document. The rest are derived measures proposed for GMS reporting, so the garage can see labor performance, not just money.</p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Measure</th><th>Formula</th><th>Meaning</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Hourly technician cost</td><td class="formula">Monthly cost ÷ paid hours</td><td>Cost of one paid hour. Paid hours are attendance hours less approved leave.</td><td>Derived</td></tr>
+        <tr><td>Labor cost</td><td class="formula">Actual hands-on hours × hourly cost</td><td>What the job's labor actually cost the garage.</td><td>Master document</td></tr>
+        <tr><td>Labor revenue</td><td class="formula">Standard hours × billing rate</td><td>What the job's labor is billed for, based on book time.</td><td>Derived from the billing rule</td></tr>
+        <tr><td>Labor contribution</td><td class="formula">Labor revenue − labor cost</td><td>Whether the job's labor made or lost money.</td><td>Master document</td></tr>
+        <tr><td>Efficiency</td><td class="formula">Standard hours ÷ actual hands-on hours × 100</td><td>Above 100% means faster than book time. Target is set in Part 3.</td><td>Derived</td></tr>
+        <tr><td>Labor overrun</td><td class="formula">Actual hands-on hours − standard hours</td><td>Positive means the job took longer than planned.</td><td>Derived</td></tr>
+        <tr><td>Utilization</td><td class="formula">Actual hands-on hours ÷ attendance hours × 100</td><td>Share of the technician's on-site time spent on real work.</td><td>Master document (actual work tracking)</td></tr>
+        <tr><td>Idle time</td><td class="formula">Attendance hours − actual hands-on hours − indirect hours</td><td>On-site time not on a job and not on cleaning, training or other indirect work.</td><td>Derived</td></tr>
+        <tr><td>Rework rate</td><td class="formula">Rework hours ÷ total hands-on hours × 100</td><td>Share of effort spent fixing earlier work. Rework is logged separately.</td><td>Master document</td></tr>
+        <tr><td>Planned slot</td><td class="formula">Standard hours ÷ target efficiency</td><td>Hours to book for the technician so the job can finish on time.</td><td>Derived</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lead">Keep these values separate in reports: <b>employee salary</b>, <b>employee take-home pay</b>, <b>workshop labor revenue</b> and <b>workshop labor cost</b> are four different numbers. Do not add them together or treat one as another.</p>
+  </div>
+</section>
+
+<section class="grid-bg">
+  <div class="wrap">
+    <div class="label">Part 2 · Calculator</div>
+    <h2>Labor cost calculator</h2>
+    <p class="lead">Change the inputs to match a real technician and job. The example values below are illustrative only.</p>
+    <div class="calc">
+      <div class="field"><label for="mc">Monthly cost, SAR</label><input id="mc" type="number" value="6000" min="0" step="50"></div>
+      <div class="field"><label for="ph">Paid hours per month</label><input id="ph" type="number" value="176" min="1" step="1"></div>
+      <div class="field"><label for="sh">Standard hours for the job</label><input id="sh" type="number" value="2.5" min="0" step="0.1"></div>
+      <div class="field"><label for="ah">Actual hands-on hours</label><input id="ah" type="number" value="3.0" min="0" step="0.1"></div>
+      <div class="field"><label for="br">Billing rate, SAR per hour</label><input id="br" type="number" value="180" min="0" step="5"></div>
+      <div class="field"><label for="te">Target efficiency, %</label><input id="te" type="number" value="90" min="1" max="150" step="1"></div>
+    </div>
+    <div class="out" aria-live="polite">
+      <div><span>Hourly technician cost</span><strong id="o1">-</strong></div>
+      <div><span>Labor cost of the job</span><strong id="o2">-</strong></div>
+      <div><span>Labor revenue of the job</span><strong id="o3">-</strong></div>
+      <div><span>Labor contribution</span><strong id="o4">-</strong></div>
+      <div><span>Efficiency</span><strong id="o5">-</strong></div>
+      <div><span>Labor overrun (hours)</span><strong id="o6">-</strong></div>
+      <div><span>Planned slot to book (hours)</span><strong id="o7">-</strong></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="label">Part 3 · Time to do the job</div>
+    <h2>Standard job times</h2>
+    <p class="lead">Each job on the job card carries a standard time. The technician books a planned slot from it, records the actual hands-on time, and the gap between the two is reviewed. The times below are planning defaults for a typical passenger car, to be replaced by the garage's own book times.</p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Job</th><th>Standard hours</th><th>Planned slot at 90%</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Multi-point inspection</td><td class="num">0.75</td><td class="num">0.83</td><td>Written report with photos</td></tr>
+        <tr><td>Basic service (oil, filter, inspection)</td><td class="num">1.00</td><td class="num">1.11</td><td>Oil and filter change plus inspection</td></tr>
+        <tr><td>Battery replacement</td><td class="num">0.30</td><td class="num">0.33</td><td>Includes registration check where needed</td></tr>
+        <tr><td>Air filter and cabin filter</td><td class="num">0.40</td><td class="num">0.44</td><td>Both filters together</td></tr>
+        <tr><td>Front brake pads (per axle)</td><td class="num">1.00</td><td class="num">1.11</td><td>Pads only</td></tr>
+        <tr><td>Front brake pads and discs (per axle)</td><td class="num">1.80</td><td class="num">2.00</td><td>Includes caliper check</td></tr>
+        <tr><td>Rear brake pads (per axle)</td><td class="num">1.00</td><td class="num">1.11</td><td>Check handbrake adjustment</td></tr>
+        <tr><td>Spark plugs (4-cylinder)</td><td class="num">1.00</td><td class="num">1.11</td><td>Engine-dependent, check book time</td></tr>
+        <tr><td>Alternator replacement</td><td class="num">1.50</td><td class="num">1.67</td><td>Includes charging test</td></tr>
+        <tr><td>Starter motor replacement</td><td class="num">1.50</td><td class="num">1.67</td><td>Includes start test</td></tr>
+        <tr><td>Radiator replacement</td><td class="num">2.00</td><td class="num">2.22</td><td>Includes coolant fill and bleed</td></tr>
+        <tr><td>A/C recharge and leak check</td><td class="num">1.00</td><td class="num">1.11</td><td>Refrigerant charge is a separate material cost</td></tr>
+        <tr><td>Wheel alignment</td><td class="num">0.80</td><td class="num">0.89</td><td>Use an alignment rack; otherwise outsource</td></tr>
+        <tr><td>Strut replacement (per axle, pair)</td><td class="num">2.50</td><td class="num">2.78</td><td>Includes alignment check</td></tr>
+        <tr><td>Timing belt replacement (4-cylinder)</td><td class="num">4.00</td><td class="num">4.44</td><td>Engine-dependent, check book time</td></tr>
+        <tr><td>Clutch replacement (manual)</td><td class="num">5.00</td><td class="num">5.56</td><td>Engine-dependent, check book time</td></tr>
+        <tr><td>Diagnostic scan and fault check</td><td class="num">0.50</td><td class="num">0.56</td><td>Basic scan and report</td></tr>
+        <tr><td>Deep diagnosis (per fault)</td><td class="num">1.00</td><td class="num">1.11</td><td>Each additional fault is a new line</td></tr>
+      </tbody>
+    </table></div>
+    <div class="kv">
+      <div class="takeaway" style="padding:20px">
+        <h3>Planned slot</h3>
+        <p class="lead" style="color:var(--text)">Planned slot = standard hours ÷ target efficiency. Example: a 2.5-hour job at 90% target efficiency is booked as 2.78 hours (about 2 h 47 min).</p>
+      </div>
+      <div class="takeaway" style="padding:20px">
+        <h3>When to review a job</h3>
+        <p class="lead" style="color:var(--text)">If actual hands-on hours exceed standard hours by more than 20%, the supervisor reviews the job: was the scope or the time guide wrong, or did the work go wrong?</p>
+      </div>
+    </div>
+    <p class="lead"><b>Calibrating the times:</b> after 20 to 30 jobs of the same type, compare the average actual hours with the standard. Change the standard only when the gap is consistent, and record the change and its date.</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="label">Part 4 · Tools</div>
+    <h2>Tools needed for each job family</h2>
+    <p class="lead">Every bay has the core kit. Specialist tools are kept in the tool store and signed out against the job card. A job cannot start until its tools are available.</p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Family</th><th>Tools</th><th>Safety and consumables</th></tr></thead>
+      <tbody>
+        <tr><td><b>Core bay kit (every bay)</b></td><td>Metric socket sets (1/4, 3/8 and 1/2 inch); combination wrenches; torque wrench 20 to 200 Nm, calibrated; OBD-II scanner; multimeter; battery tester; jack and axle stands rated for the vehicle; wheel chocks; creeper; drain pans; funnel set; shop lamp</td><td>Eye protection; gloves; fire extinguisher; first-aid kit; drip trays; absorbent material</td></tr>
+        <tr><td><b>Engine and timing</b></td><td>Engine-specific timing tool kit; crankshaft pulley holder; engine support bar; oil filter wrench; valve cover gasket tools</td><td>Gasket and sealant kit; new bolts where the procedure requires them</td></tr>
+        <tr><td><b>Brakes</b></td><td>Caliper piston compressor; pad spreader; brake bleeder kit; brake fluid tester; disc thickness micrometer</td><td>Brake fluid (correct DOT grade only); brake cleaner; disposal for used fluid</td></tr>
+        <tr><td><b>Suspension and steering</b></td><td>Spring compressor (rated); ball joint separator; strut removal tool; tie rod end tool; pitman arm puller; wheel alignment rack or an approved outside provider</td><td>Use spring compressors only with the right rating; safety stands under the body at all times</td></tr>
+        <tr><td><b>Electrical and diagnostics</b></td><td>Scanner with live data; circuit tester; wire repair kit; battery registration tool where the make requires it; key programming tool only where authorized</td><td>Disconnect the battery before airbag or high-voltage work; heat-shrink and insulation tape</td></tr>
+        <tr><td><b>Cooling and A/C</b></td><td>Refrigerant recovery and recharge unit; manifold gauge set; electronic or UV leak detector; vacuum pump; cooling system pressure tester</td><td>Refrigerant recovery, never venting; coolant disposal; refrigerant gloves and goggles</td></tr>
+        <tr><td><b>Transmission and clutch</b></td><td>Clutch alignment tool; transmission jack; transmission fluid pump</td><td>Transmission jack straps secured before lowering; correct fluid specification</td></tr>
+        <tr><td><b>Body and paint (basic)</b></td><td>Dent puller; body filler kit; sanding block; paint mixing scale; spray gun; masking supplies</td><td>Respirator for paint and filler dust; ventilated spray area; flammable storage</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lead">Calibrate torque wrenches at the interval set by the manufacturer, typically once a year, and label each one with its calibration date. A wrench past its date is out of service.</p>
+  </div>
+</section>
+
+<section class="grid-bg">
+  <div class="wrap">
+    <div class="label">Part 5 · Job guide</div>
+    <h2>The standard job procedure</h2>
+    <p class="lead">Every job follows these nine steps, whatever the job. The job-specific guide for each task adds the actual procedure, torque values and checks from the manufacturer's manual.</p>
+    <ol class="steps">
+      <li><b>Read the job card.</b> Confirm the customer's concern and the approved scope. Anything beyond the approved scope needs approval first.</li>
+      <li><b>Protect the vehicle.</b> Fit seat, steering and fender covers. Chock the wheels that stay on the ground.</li>
+      <li><b>Lift and inspect safely.</b> Use the manufacturer's lift points. Set the stands and lock them. Photograph the vehicle as received.</li>
+      <li><b>Carry out the work.</b> Follow the job-specific procedure. Keep fasteners sorted and labelled. Use the tools listed for the job.</li>
+      <li><b>Check related parts.</b> Inspect parts close to the work. Record any extra finding on the job card and request approval before doing it.</li>
+      <li><b>Install and torque.</b> Fit new parts. Tighten to the manufacturer's torque values and mark the fastener where the procedure requires it.</li>
+      <li><b>Test.</b> Check fluid levels and leaks. Run the functional test. Road test where the job requires it.</li>
+      <li><b>Clean up and record.</b> Return tools, clean the bay, and record actual hands-on hours, parts used and any rework.</li>
+      <li><b>Supervisor QC and handover.</b> The supervisor checks the work against the job guide and the QC checklist, then the customer receives the vehicle with a copy of the job card.</li>
+    </ol>
+    <div class="diagram" data-cap="cap2"><svg viewBox="0 0 1000 170" role="img" aria-label="Nine-step job flow from job card to handover">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#DA7756"/></marker></defs>
+      <path d="M30 85 L970 85" stroke="#2a2a30" stroke-width="3"/>
+      <path d="M30 85 L970 85" stroke="#DA7756" stroke-width="2" class="flow"/>
+      <g class="node" tabindex="0" data-tip="Step 1: read the job card and confirm the approved scope."><circle cx="60" cy="85" r="18" fill="#241710" stroke="#DA7756" stroke-width="2"/><text x="60" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#f5f5f7">1</text></g>
+      <g class="node" tabindex="0" data-tip="Step 2: protect the vehicle with covers and wheel chocks."><circle cx="170" cy="85" r="18" fill="#241710" stroke="#DA7756" stroke-width="2"/><text x="170" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#f5f5f7">2</text></g>
+      <g class="node" tabindex="0" data-tip="Step 3: lift at the correct points, lock the stands, photograph the vehicle as received."><circle cx="280" cy="85" r="18" fill="#241710" stroke="#DA7756" stroke-width="2"/><text x="280" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#f5f5f7">3</text></g>
+      <g class="node" tabindex="0" data-tip="Step 4: do the work with the job-specific procedure and the listed tools."><circle cx="390" cy="85" r="18" fill="#241710" stroke="#DA7756" stroke-width="2"/><text x="390" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#f5f5f7">4</text></g>
+      <g class="node" tabindex="0" data-tip="Step 5: check related parts and request approval for any extra work."><circle cx="500" cy="85" r="18" fill="#101a24" stroke="#6ba4d9" stroke-width="2"/><text x="500" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#f5f5f7">5</text></g>
+      <g class="node" tabindex="0" data-tip="Step 6: install and torque to the manufacturer's values."><circle cx="610" cy="85" r="18" fill="#101a24" stroke="#6ba4d9" stroke-width="2"/><text x="610" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#f5f5f7">6</text></g>
+      <g class="node" tabindex="0" data-tip="Step 7: check fluids, leaks and function, then road test if needed."><circle cx="720" cy="85" r="18" fill="#101a24" stroke="#6ba4d9" stroke-width="2"/><text x="720" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#f5f5f7">7</text></g>
+      <g class="node" tabindex="0" data-tip="Step 8: clean up, return tools, record actual hours, parts and rework."><circle cx="830" cy="85" r="18" fill="#101a24" stroke="#6ba4d9" stroke-width="2"/><text x="830" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#f5f5f7">8</text></g>
+      <g class="node" tabindex="0" data-tip="Step 9: supervisor QC against the checklist, then handover to the customer."><circle cx="940" cy="85" r="18" fill="#2a2414" stroke="#d9b86b" stroke-width="2"/><text x="940" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#f5f5f7">9</text></g>
+    </svg></div>
+    <div class="cap" id="cap2" aria-live="polite">Hover a step. Steps 1 to 4 are the work; steps 5 to 9 make sure it is right and recorded.</div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="label">Part 5 · Worked example</div>
+    <h2>Job guide: front brake pads and discs (per axle)</h2>
+    <p class="lead">Standard time 1.8 hours. Tools: core kit, caliper piston compressor, pad spreader, brake bleeder kit, disc micrometer, torque wrench. Consumables: brake pads, discs, correct brake fluid, brake cleaner.</p>
+    <ol class="steps">
+      <li>Read the job card. Confirm the pads and discs are approved for the axle. Note the pad thickness and disc condition as found.</li>
+      <li>Chock the rear wheels. Loosen the front wheel nuts while the car is on the ground, then lift and set stands.</li>
+      <li>Remove the wheel. Inspect the brake hose and caliper for leaks, seizing and damage. Photograph the pads and discs as found.</li>
+      <li>Remove the caliper bolts. Hang the caliper from the spring, never by the hose. Remove the pads and the bracket.</li>
+      <li>Measure the disc thickness with the micrometer. Compare with the minimum thickness stamped on the disc. Replace if below minimum.</li>
+      <li>Clean the hub face and fit the new disc. Compress the piston slowly using the compressor, and watch the fluid reservoir level.</li>
+      <li>Fit the new pads and bracket. Torque the bracket and caliper bolts to the manufacturer's values, then refit the wheel and torque the wheel nuts in a star pattern.</li>
+      <li>Pump the brake pedal until firm. Check for leaks and top up fluid. Bed in the pads with the procedure in the manual. Road test.</li>
+      <li>Record actual hands-on hours. Record pads, discs and fluid used. Note the supervisor QC sign-off on the job card.</li>
+    </ol>
+    <div class="note">Torque values are not listed here on purpose. Take them from the manufacturer's manual for the specific vehicle, and record the spec used on the job card.</div>
+  </div>
+</section>
+
+<section class="grid-bg">
+  <div class="wrap">
+    <div class="label">Part 6 · Workshop guideline</div>
+    <h2>Workshop manual rules</h2>
+    <p class="lead">These rules apply in every bay. They support accurate labor cost, safe work and clean handover.</p>
+    <ul class="rules">
+      <li><b>Time on every job.</b> Every technician starts and stops a timer against the job card number. A job with no timer has no hours and cannot be billed for labor.</li>
+      <li><b>Record the hour type.</b> Each booked hour is one of: attendance, actual hands-on, indirect (cleaning, waiting for parts, training), or rework (fixing earlier work).</li>
+      <li><b>Approval before extra work.</b> Any labor beyond the approved estimate needs the customer's or insurer's approval first. Record the approval reference on the job card.</li>
+      <li><b>Insurance jobs.</b> Only insurer-approved labor and parts are performed. Any extra is raised as a supplement request before work starts.</li>
+      <li><b>Rework is logged, not hidden.</b> Log rework against the original job with its reference. Rework cost is counted in labor cost and reported in the rework rate.</li>
+      <li><b>Safety first.</b> The vehicle is always on rated stands or a locked lift. Disconnect the battery before electrical or airbag work. Wear safety shoes, eye protection and gloves when handling fluids.</li>
+      <li><b>Tools are signed out.</b> Specialist tools are signed out against the job card and returned at the end of the job. Torque wrenches carry a calibration date.</li>
+      <li><b>Photos are mandatory</b> for body, brake and insurance jobs: before, during where relevant, and after.</li>
+      <li><b>Parts are recorded.</b> Every part used is recorded on the job, and every return is logged with its reason.</li>
+      <li><b>No handover without QC.</b> The supervisor signs the QC checklist. The vehicle leaves only after sign-off and the customer receives the job card copy.</li>
+      <li><b>Waste is disposed of correctly.</b> Used oil, coolant, brake fluid, refrigerant and filters go to the approved waste contractor, with records kept.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="takeaway">
+      <div class="label">Takeaway</div>
+      <h2>What GMS needs to hold</h2>
+      <ul>
+        <li>Monthly cost, paid hours, billing rate and target efficiency per technician and per garage.</li>
+        <li>A standard hours value on every job-card line, taken from the time guide.</li>
+        <li>Actual hands-on hours, indirect hours and rework hours booked by timer against the job card.</li>
+        <li>The tools signed out per job, and the job guide attached to each job type.</li>
+        <li>The labor cost, labor revenue and labor contribution calculated for every job, and kept separate from pay figures.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>SALIS Garage Management · Labor cost, job time, tools and job guide · October 2026</footer>
+
+<script>
+(function(){
+  var ids=['mc','ph','sh','ah','br','te'];
+  function v(id){var n=parseFloat(document.getElementById(id).value);return isNaN(n)?0:n}
+  function fmt(n,d){return Number.isFinite(n)?n.toFixed(d):'-'}
+  function calc(){
+    var mc=v('mc'),ph=v('ph'),sh=v('sh'),ah=v('ah'),br=v('br'),te=v('te');
+    var rc=ph>0?mc/ph:NaN;
+    var cost=rc*ah;
+    var rev=sh*br;
+    var contrib=rev-cost;
+    var eff=ah>0?(sh/ah)*100:NaN;
+    var over=ah-sh;
+    var slot=te>0?sh/(te/100):NaN;
+    document.getElementById('o1').textContent=fmt(rc,2)+' SAR';
+    document.getElementById('o2').textContent=fmt(cost,2)+' SAR';
+    document.getElementById('o3').textContent=fmt(rev,2)+' SAR';
+    document.getElementById('o4').textContent=fmt(contrib,2)+' SAR';
+    document.getElementById('o5').textContent=fmt(eff,1)+' %';
+    document.getElementById('o6').textContent=fmt(over,2)+' h';
+    document.getElementById('o7').textContent=fmt(slot,2)+' h';
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener('input',calc)});
+  calc();
+})();
+document.querySelectorAll('.diagram').forEach(function(d){
+  var cap=document.getElementById(d.dataset.cap);
+  d.querySelectorAll('.node').forEach(function(n){
+    var show=function(){
+      d.querySelectorAll('.node.on').forEach(function(o){o.classList.remove('on')});
+      n.classList.add('on');
+      if(cap)cap.textContent=n.dataset.tip;
+    };
+    n.addEventListener('mouseenter',show);
+    n.addEventListener('focus',show);
+    n.addEventListener('click',show);
+  });
+});
+</script>
+</body>
+</html>

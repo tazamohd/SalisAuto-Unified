@@ -127,6 +127,9 @@ export const invoiceLineCreate = z.object({
   /** Net unit price in halalas. VAT is never sent by the client. */
   unitPriceHalalas: halalas,
   partSku: z.string().max(64).optional(),
+  /** The canned job a line was copied from (CC-07), for canned-job commission
+   *  rules. Null for a hand-typed line. */
+  cannedJobId: ulid.optional(),
 })
 
 export type InvoiceLineCreate = z.infer<typeof invoiceLineCreate>

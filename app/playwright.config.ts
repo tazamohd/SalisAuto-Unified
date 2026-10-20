@@ -101,7 +101,15 @@ export default defineConfig({
     : {
         command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
         url: `http://localhost:${PORT}`,
-        reuseExistingServer: !process.env.CI,
+        // Never reuse, for the same reason the live lane does: a preview
+        // already listening on this port may be serving another checkout
+        // entirely — a sibling worktree under `.fleet-worktrees/`, or a build
+        // from before the current checkout's edits. Reusing it makes every
+        // assertion report on code that is not under test, and it fails
+        // silently: the suite goes red (or green) against the wrong tree with
+        // nothing in the output to say so. This lane already rebuilds on every
+        // run, so refusing reuse costs a build and buys a trustworthy result.
+        reuseExistingServer: false,
         timeout: 180_000,
       },
   projects: LIVE

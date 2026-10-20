@@ -22,6 +22,10 @@ import {
   customerUpdate,
   declinedJobCreate,
   declinedJobUpdate,
+  /* ── MM-01: driver master record ── */
+  driverCreate,
+  driverUpdate,
+  /* ── end MM-01 ── */
   departmentCreate,
   departmentUpdate,
   deliverySignoffCreate,
@@ -123,6 +127,7 @@ import {
   towTrucks,
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { recordOdometerReading } from './odometer'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
@@ -158,6 +163,10 @@ import { STAFF_WRITERS } from './staff-writers'
 export interface WriteContext {
   tx: Tx
   principal: Principal
+  /** The ULID the generic create route is about to write. Present only on
+   *  create, so a writer that records a side-effect row can link it back to the
+   *  row being created (the job card → its check-in odometer reading). */
+  newId?: string
 }
 
 export interface Writer {
@@ -215,6 +224,15 @@ const RAW_WRITERS: Record<string, Writer> = {
       if ((merged.latMicro == null) !== (merged.lngMicro == null)) {
         throw badRequest('A pin needs both a latitude and a longitude.', 'lngMicro')
       }
+      /* The contract refuses a geofence split inside one body; a PATCH that
+       * sends only the centre onto a branch with no geofence stored is half a
+       * fence too, and only the merged row can say so. */
+      if (
+        (merged.geofenceLatMicro == null) !== (merged.geofenceLngMicro == null) ||
+        (merged.geofenceLatMicro == null) !== (merged.geofenceRadiusM == null)
+      ) {
+        throw badRequest('A geofence needs a latitude, a longitude and a radius.', 'geofenceRadiusM')
+      }
       return value
     },
   },
@@ -253,7 +271,7 @@ const RAW_WRITERS: Record<string, Writer> = {
    * the vehicle and the party must both be visible to this tenant — and
    * denormalises the party's name for display when the caller omits it. Role
    * independence is the table's whole point, so nothing here ties one role to
-   * another; the only uniqueness is the pairing index in 0090. */
+   * another; the only uniqueness is the pairing index in 0106. */
   vehicleParties: {
     create: vehiclePartyCreate,
     update: vehiclePartyUpdate,
@@ -315,6 +333,45 @@ const RAW_WRITERS: Record<string, Writer> = {
     },
   },
 
+  /* MM-01: the driver master record.
+   *
+   *  The assigned vehicle is resolved here, under the caller's RLS context:
+   *  a foreign org's vehicle id and a missing one are the same 404, so a
+   *  driver can never be pointed at somebody else's car. The label and the
+   *  plate are read from that row, never from the body — the roster and the
+   *  vehicle register cannot disagree about who is on which car. */
+  drivers: {
+    create: driverCreate,
+    update: driverUpdate,
+    lifecycle: 'driver',
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      if ('vehicleId' in value) {
+        const vehicleId = value.vehicleId
+        if (vehicleId == null || vehicleId === '') {
+          /* Unassigned: the copy of the label and the plate goes with it. */
+          value.vehicleLabel = null
+          value.vehiclePlate = null
+        } else {
+          const [vehicle] = await ctx.tx
+            .select({ plate: vehicles.plate, makeModel: vehicles.makeModel })
+            .from(vehicles)
+            .where(and(eq(vehicles.id, String(vehicleId)), isNull(vehicles.deletedAt)))
+            .limit(1)
+          if (!vehicle) throw notFound('Vehicle')
+          value.vehicleLabel = `${vehicle.makeModel} · ${vehicle.plate}`
+          value.vehiclePlate = vehicle.plate
+        }
+      } else if (!existing) {
+        /* A driver added with no vehicle yet: no label and no plate, rather
+         * than a stale pair left over from a body that did not carry them. */
+        value.vehicleLabel = null
+        value.vehiclePlate = null
+      }
+      return value
+    },
+  },
+
   jobs: {
     create: jobCardCreate,
     update: jobCardUpdate,
@@ -367,6 +424,23 @@ const RAW_WRITERS: Record<string, Writer> = {
           .where(and(eq(technicians.id, value.assignedTechId), isNull(technicians.deletedAt)))
           .limit(1)
         if (!tech) throw badRequest('No such technician in this organization.', 'assignedTechId')
+      }
+      const odometerOverride = value.odometerOverride as
+        | { reason: string; supervisorId?: string }
+        | null
+        | undefined
+      delete value.odometerOverride
+      /* Check-in is the first of the three odometer capture points. The reading
+       * is recorded against the vehicle the job card names, and the job card's
+       * own ULID is the link — the generic route hands it to us as `ctx.newId`. */
+      if (!existing && typeof value.odometerKm === 'number' && typeof value.vehicleId === 'string') {
+        await recordOdometerReading(ctx.tx, ctx.principal, {
+          vehicleId: value.vehicleId,
+          jobCardId: ctx.newId ?? null,
+          source: 'checkin',
+          km: value.odometerKm,
+          override: odometerOverride,
+        })
       }
       return value
     },
@@ -1117,8 +1191,33 @@ const RAW_WRITERS: Record<string, Writer> = {
   deliverySignoffs: {
     create: deliverySignoffCreate,
     update: deliverySignoffUpdate,
-    async toColumns(input) {
-      return { ...input }
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      const odometerOverride = value.odometerOverride as
+        | { reason: string; supervisorId?: string }
+        | null
+        | undefined
+      delete value.odometerOverride
+      /* Delivery is the third odometer capture point. The reading is on the
+       * sign-off's `odometerOut`; the vehicle is the job card's. */
+      if (existing && typeof value.odometerOut === 'number') {
+        const jobCardId = String(existing.jobCardId)
+        const [job] = await ctx.tx
+          .select({ vehicleId: jobCards.vehicleId })
+          .from(jobCards)
+          .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
+          .limit(1)
+        if (job?.vehicleId) {
+          await recordOdometerReading(ctx.tx, ctx.principal, {
+            vehicleId: job.vehicleId,
+            jobCardId,
+            source: 'delivery',
+            km: value.odometerOut,
+            override: odometerOverride,
+          })
+        }
+      }
+      return value
     },
   },
 

@@ -20,11 +20,20 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  collection serves the seeded branch directory (SEED_COHERENCE_EXTRAS). */
   branches: [],
   vehicles: T.VEHICLES,
+  /** No design fixture — the driver master record is new (MM-01). The roster
+   *  is written by the workshop, one driver at a time, so the collection
+   *  serves an empty set until one is added through `POST /drivers`. */
+  drivers: [],
   invoices: T.INVOICES,
   invoiceLines: T.INVOICE_LINES,
   invoicePayments: T.INVOICE_PAYMENTS,
   jobs: T.JOBS,
   appointments: T.APPOINTMENTS,
+  /** No design fixture — a recurring booking is new (MM-10), and nothing is
+   *  seeded into it: a series is born from `POST /appointment-series`, and the
+   *  bookings it makes are ordinary appointment rows, so the collection serves
+   *  an empty set until a counter books one that repeats. */
+  appointmentSeries: [],
   estimates: T.ESTIMATES,
   customers: T.CUSTOMERS,
   fleets: T.FLEETS,

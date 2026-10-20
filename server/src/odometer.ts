@@ -1,0 +1,119 @@
+/** Odometer history and rollback check (CC-04).
+ *
+ *  The one writer of `odometer_readings` and the one mover of
+ *  `vehicles.mileage_km`. Each capture point (job card check-in, walkaround,
+ *  delivery sign-off) calls `recordOdometerReading` inside its own transaction,
+ *  so the history row and the vehicle's latest reading are written atomically
+ *  with the capture.
+ *
+ *  A reading lower than the vehicle's highest earlier reading — the peak of its
+ *  existing history and its current `mileage_km` — is a rollback. It is refused
+ *  unless the capture carries a supervisor override with a reason, and is then
+ *  recorded `flagged` with the override stamped. `odometerRollbackToleranceKm`
+ *  (an org setting, NULL = zero) widens the band below the peak a reading may
+ *  sit before it is treated as a rollback.
+ */
+import { and, eq, isNull, sql } from 'drizzle-orm'
+import { ulid } from 'ulid'
+import type { OdometerSource } from '@salis/contract'
+import { odometerReadings, orgSettings, vehicles } from './db/schema'
+import type { Principal, Tx } from './db/tenant'
+import { notFound, ruleViolated } from './http/errors'
+
+export interface OdometerOverrideInput {
+  reason: string
+  supervisorId?: string
+}
+
+export interface RecordOdometerReadingInput {
+  vehicleId: string
+  jobCardId: string | null
+  source: OdometerSource
+  km: number
+  override?: OdometerOverrideInput | null
+}
+
+/** The rollback tolerance from the org row, in whole km. NULL (not configured)
+ *  reads as zero: with no tolerance any decrease is a rollback. */
+async function rollbackTolerance(tx: Tx, orgId: string): Promise<number> {
+  const [row] = await tx
+    .select({ value: orgSettings.odometerRollbackToleranceKm })
+    .from(orgSettings)
+    .where(
+      and(eq(orgSettings.orgId, orgId), isNull(orgSettings.branchId), isNull(orgSettings.deletedAt)),
+    )
+    .limit(1)
+  const value = row?.value
+  return value == null ? 0 : Number(value)
+}
+
+export async function recordOdometerReading(
+  tx: Tx,
+  principal: Principal,
+  input: RecordOdometerReadingInput,
+): Promise<void> {
+  const [vehicle] = await tx
+    .select({ id: vehicles.id, branchId: vehicles.branchId, mileageKm: vehicles.mileageKm })
+    .from(vehicles)
+    .where(
+      and(eq(vehicles.id, input.vehicleId), eq(vehicles.orgId, principal.orgId), isNull(vehicles.deletedAt)),
+    )
+    .limit(1)
+    .for('update')
+  if (!vehicle) throw notFound('Vehicle')
+
+  const tolerance = await rollbackTolerance(tx, principal.orgId)
+  const [peak] = await tx
+    .select({ max: sql<number>`coalesce(max(${odometerReadings.km}), 0)` })
+    .from(odometerReadings)
+    .where(
+      and(
+        eq(odometerReadings.vehicleId, input.vehicleId),
+        eq(odometerReadings.orgId, principal.orgId),
+        isNull(odometerReadings.deletedAt),
+      ),
+    )
+  const highestEarlier = Math.max(Number(vehicle.mileageKm ?? 0), Number(peak?.max ?? 0))
+  const rollback = input.km < highestEarlier - tolerance
+
+  let flagged = false
+  let overrideBy: string | null = null
+  let overrideReason: string | null = null
+  let overrideAt: Date | null = null
+
+  if (rollback) {
+    const reason = input.override?.reason?.trim()
+    if (!reason) {
+      throw ruleViolated(
+        `This odometer reading (${input.km} km) is lower than the vehicle's highest recorded reading (${highestEarlier} km) and needs a supervisor override.`,
+        'odometerKm',
+      )
+    }
+    flagged = true
+    overrideBy = input.override?.supervisorId ?? principal.userId
+    overrideReason = reason
+    overrideAt = new Date()
+  }
+
+  await tx.insert(odometerReadings).values({
+    id: ulid(),
+    orgId: principal.orgId,
+    branchId: vehicle.branchId ?? principal.branchId,
+    vehicleId: input.vehicleId,
+    jobCardId: input.jobCardId,
+    source: input.source,
+    km: input.km,
+    recordedBy: principal.userId,
+    flagged,
+    overrideBy,
+    overrideReason,
+    overrideAt,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+
+  await tx
+    .update(vehicles)
+    .set({ mileageKm: input.km, updatedBy: principal.userId })
+    .where(eq(vehicles.id, input.vehicleId))
+}
