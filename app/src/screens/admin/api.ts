@@ -266,3 +266,265 @@ export function actionFailureMessage(error: unknown, fallback: string): string {
 }
 
 export { RepositoryError }
+
+/* ── V5-04: data retention ───────────────────────────────────────────────── */
+
+/** The retention policies, the runs and "run now"
+ *  (`server/src/routes/retention.ts`).
+ *
+ *  Gated on `admin` like the two surfaces above, so the audience is `owner`,
+ *  `superadmin` and `test` for writes and those plus `manager` for reads.
+ *  "Run now" erases data, so the server gates it on `e` rather than `v` — a
+ *  manager can read a policy and cannot trigger one.
+ *
+ *  The types mirror `@salis/contract`'s retention entities rather than
+ *  importing them, the way `STAFF_ROLES` above mirrors the server's allowlist:
+ *  the app and the API are separate packages, and the server is the one that
+ *  enforces the shape. */
+export interface LocalizedText {
+  en: string
+  ar: string
+}
+
+export type RetentionAction = 'anonymise' | 'archive'
+
+export type RetentionSkipReason =
+  | 'exempt'
+  | 'no_policy'
+  | 'disabled'
+  | 'no_period'
+  | 'counsel_not_confirmed'
+  | 'nothing_due'
+  | 'failed'
+
+export interface RetentionPolicy {
+  _id: string
+  dataClass: string
+  retentionMonths: number | null
+  action: RetentionAction
+  enabled: boolean
+  counselConfirmedAt: string | null
+  counselConfirmedBy: string | null
+  counselConfirmedByName: string | null
+  counselNote: string | null
+}
+
+export interface RetentionClassView {
+  dataClass: string
+  label: LocalizedText
+  description: LocalizedText
+  tables: string[]
+  countedFrom: LocalizedText
+  exempt: boolean
+  exemptReason: LocalizedText | null
+  suggestedAction: RetentionAction | null
+  /** Null when this tenant has never set a policy for the class. */
+  policy: RetentionPolicy | null
+  /** Whether the job would act on this class tonight. The server computes it,
+   *  so the screen never has to re-derive the three-way condition. */
+  active: boolean
+}
+
+export interface RetentionRunItem {
+  dataClass: string
+  action: RetentionAction | null
+  rowsAffected: number
+  skipReason: RetentionSkipReason | null
+  error: string | null
+}
+
+export interface RetentionRun {
+  _id: string
+  trigger: 'schedule' | 'manual'
+  status: 'completed' | 'failed'
+  startedAt: string
+  finishedAt: string | null
+  rowsAnonymised: number
+  rowsArchived: number
+  classesActed: number
+  classesSkipped: number
+  classesFailed: number
+  items: RetentionRunItem[]
+}
+
+export interface RetentionOverview {
+  classes: RetentionClassView[]
+  /** The product's position on retention periods, in both languages. Rendered
+   *  rather than restated here, so the API and the screen cannot disagree
+   *  about the wording of a legal caveat. */
+  counselNotice: LocalizedText
+  lastRun: RetentionRun | null
+}
+
+export function getRetentionOverview(): Promise<RetentionOverview> {
+  return get('retention/policies')
+}
+
+export interface PutRetentionPolicyInput {
+  /** Null switches the period off; the policy stays and stops acting. */
+  retentionMonths: number | null
+  action: RetentionAction
+  enabled: boolean
+  counselConfirmed: boolean
+  /** Required by the server when confirming. */
+  counselNote?: string | null
+}
+
+export function putRetentionPolicy(
+  dataClass: string,
+  input: PutRetentionPolicyInput,
+): Promise<RetentionClassView> {
+  return put(`retention/policies/${encodeURIComponent(dataClass)}`, input)
+}
+
+export async function listRetentionRuns(): Promise<RetentionRun[]> {
+  const result = await get<{ runs: RetentionRun[] }>('retention/runs')
+  return result.runs
+}
+
+export async function runRetentionNow(): Promise<RetentionRun | null> {
+  const result = await post<{ run: RetentionRun | null }>('retention/runs', {})
+  return result.run
+}
+
+/* ── OC-03: consent and data-subject erasure ─────────────────────────────── */
+
+/** Erasure requests (`server/src/routes/erasure-requests.ts`).
+ *
+ *  Gated on `admin` like retention above — `v` to read the queue, `e` to log
+ *  and handle one — with the erasure itself behind `x`. The server enforces
+ *  all three; the screen shows the server's own message rather than hiding a
+ *  button, because the server is the one source of truth for who may erase a
+ *  customer's data. */
+export type ErasureRequestChannel = 'portal' | 'email' | 'phone' | 'in_person' | 'letter'
+
+export type ErasureRequestStatus =
+  | 'received'
+  | 'identity_pending'
+  | 'identity_verified'
+  | 'completed'
+  | 'refused'
+
+export type ErasureOutcomeKind =
+  | 'erased'
+  | 'nothing_held'
+  | 'already_erased'
+  | 'retained_by_law'
+  | 'not_linkable'
+  | 'failed'
+
+export interface ErasureRequestItem {
+  dataClass: string
+  outcome: ErasureOutcomeKind
+  rowsAffected: number
+  reason: string | null
+}
+
+export interface ErasureRequest {
+  _id: string
+  customerId: string | null
+  /** Null while unmatched — and null after a completed erasure too, because
+   *  the name it would show has been anonymised. That is the feature working,
+   *  not a gap. */
+  customerName: string | null
+  requesterName: string
+  requesterContact: string
+  channel: ErasureRequestChannel
+  receivedAt: string
+  status: ErasureRequestStatus
+  requestNote: string | null
+  identityVerifiedAt: string | null
+  identityVerifiedByName: string | null
+  identityVerificationSource: string | null
+  identityVerificationNote: string | null
+  completedAt: string | null
+  refusedAt: string | null
+  refusalReason: string | null
+  items: ErasureRequestItem[]
+}
+
+export interface ErasurePreviewItem {
+  dataClass: string
+  label: LocalizedText
+  exempt: boolean
+  tables: string[]
+  rowsFound: number
+  projectedOutcome: ErasureOutcomeKind
+  reason: LocalizedText | null
+}
+
+export interface ConsentSnapshotEntry {
+  channel: string
+  /** Null is "no decision on record", never a withdrawal. */
+  decision: string | null
+  decidedAt: string | null
+  policyVersion: string | null
+}
+
+export interface ConsentSnapshot {
+  customerId: string
+  marketing: ConsentSnapshotEntry[]
+  notificationPreferencesSet: number
+  notificationPreferencesOff: number
+}
+
+export interface ErasureRequestDetail {
+  request: ErasureRequest
+  /** Null until a customer is matched: there is nothing to preview without a
+   *  subject, and an empty list would read as "we hold no data about this
+   *  person". */
+  preview: ErasurePreviewItem[] | null
+  consent: ConsentSnapshot | null
+  officialIdentityCheck: {
+    available: boolean
+    port: string
+    integration: string
+    message: LocalizedText
+    doc: string
+  }
+}
+
+export async function listErasureRequests(): Promise<ErasureRequest[]> {
+  const result = await get<{ requests: ErasureRequest[] }>('erasure-requests')
+  return result.requests
+}
+
+export function getErasureRequest(id: string): Promise<ErasureRequestDetail> {
+  return get(`erasure-requests/${encodeURIComponent(id)}`)
+}
+
+export interface LogErasureRequestInput {
+  requesterName: string
+  requesterContact: string
+  channel: ErasureRequestChannel
+  customerId?: string | null
+  requestNote?: string | null
+}
+
+export function logErasureRequest(input: LogErasureRequestInput): Promise<ErasureRequest> {
+  return post('erasure-requests', input)
+}
+
+export function identifyErasureRequest(id: string, customerId: string): Promise<ErasureRequest> {
+  return post(`erasure-requests/${encodeURIComponent(id)}/identify`, { customerId })
+}
+
+export function verifyErasureIdentity(id: string, note: string): Promise<ErasureRequest> {
+  return post(`erasure-requests/${encodeURIComponent(id)}/verify-identity`, { note })
+}
+
+/** The official check. Expected to fail with `external_dependency_unavailable`
+ *  until government access exists; the screen shows the server's reason. */
+export function verifyErasureIdentityOfficial(id: string): Promise<ErasureRequest> {
+  return post(`erasure-requests/${encodeURIComponent(id)}/verify-identity-official`, {})
+}
+
+export function executeErasureRequest(
+  id: string,
+): Promise<{ request: ErasureRequest; rowsErased: number; classesFailed: number }> {
+  return post(`erasure-requests/${encodeURIComponent(id)}/execute`, {})
+}
+
+export function refuseErasureRequest(id: string, reason: string): Promise<ErasureRequest> {
+  return post(`erasure-requests/${encodeURIComponent(id)}/refuse`, { reason })
+}
