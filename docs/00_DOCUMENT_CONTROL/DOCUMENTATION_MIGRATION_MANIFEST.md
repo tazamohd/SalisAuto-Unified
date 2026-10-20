@@ -47,6 +47,7 @@ These stated implementation facts by hand. Generated equivalents now derive the 
 
 | Current | Documents | Why it stays |
 |---|---|---|
+| `docs/gov-access/` | `KEEP` | The register of government and regulated-authority dependencies (`REGISTER.md`) and one open-questions file per authority. AGENTS.md requires an agent to update it at the end of any task that touches such a dependency, so it is a living operational record rather than legacy material awaiting a move; indexed from `17_API_INTEGRATION/`. The executable form of this rule is the `gov-access/` entry in `tools/docs/lib/migration.mjs`. |
 | `docs/system/adr/` | 8 | ADRs are immutable by convention. They will be indexed from `31_ARCHITECTURE_DECISIONS/`, never rewritten. |
 | `docs/system/runbooks/` | 6 | Operational procedures, currently accurate. Indexed from `29_OPERATIONS_DEVOPS/RUNBOOK_INDEX.md`. |
 | `docs/system/operations/` | 4 | Environment, monitoring, backup and recovery. Indexed from `29_OPERATIONS_DEVOPS/`. |

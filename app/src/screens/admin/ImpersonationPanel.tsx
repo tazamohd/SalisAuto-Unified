@@ -13,7 +13,11 @@ import { useToast } from '@/components/ui/Toast'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { RepositoryError, impersonationApi, type ImpersonationRow } from '@/data/repository'
+import { RepositoryError } from '@/data/repository'
+/* Imported from its own module rather than through `@/data/repository`, which
+ * is in the entry chunk: this screen is lazily loaded, so the client belongs
+ * in its chunk and not in every first paint. */
+import { impersonationApi, type ImpersonationRow } from '@/data/repository/apis-oc07'
 
 /** The ceiling the server enforces (`IMPERSONATION_MAX_MINUTES`). Repeated
  *  here as the form's own bound so the operator is told before the round trip;

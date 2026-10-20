@@ -156,5 +156,10 @@ export * from './repository/apis-customer'
 export * from './repository/apis-promotions'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-blk013'
-/* ── OC-07: support impersonation ── */
-export * from './repository/apis-oc07'
+/* OC-07's client is deliberately NOT re-exported here. `repository.ts` is in
+ * the entry chunk, so anything it re-exports is downloaded on every first
+ * paint — and the impersonation client is reached from one lazily loaded
+ * admin screen. `ImpersonationPanel` imports `./repository/apis-oc07`
+ * directly, which keeps it in that screen's chunk where it belongs.
+ * `check-bundle` is the gate that cares; the entry budget is the one cost no
+ * route can avoid. */
