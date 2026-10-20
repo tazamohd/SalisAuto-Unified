@@ -44,7 +44,15 @@ export type ContactChannel = CustomerNotificationChannel
 
 export interface ContactDecision {
   allowed: boolean
-  /** Why, for a log line or a run detail — never shown to a customer. */
+  /** Why, for a log line or a run detail — never shown to a customer.
+   *
+   *  `preference` and `opted_out` are both "the customer has a stored row for
+   *  this channel × event", and they are kept apart deliberately: a row that
+   *  says `false` IS the opt-out, whatever the event. Reporting one as
+   *  `preference` would let a run log read as though nothing had been refused
+   *  on the customer's own instruction, which is the one fact a PDPL log has
+   *  to carry. So `preference` is only ever the customer leaving the channel
+   *  ON, and every refusal that came from their own row is `opted_out`. */
   reason:
     | 'default'
     | 'preference'
@@ -61,6 +69,15 @@ const ALLOWED: ContactDecision = { allowed: true, reason: 'default', disagreemen
 
 function decision(allowed: boolean, reason: ContactDecision['reason'], disagreement = false): ContactDecision {
   return { allowed, reason, disagreement }
+}
+
+/** The verdict a stored preference row gives for an event that is not
+ *  marketing. One place, because `decide` and `partitionRecipientsInTx` have to
+ *  answer the same question identically — the whole promise of this module is
+ *  that one sender cannot read an opt-out differently from the next. */
+function fromStoredPreference(prefEnabled: boolean | undefined): ContactDecision {
+  if (prefEnabled === undefined) return ALLOWED
+  return prefEnabled ? decision(true, 'preference') : decision(false, 'opted_out')
 }
 
 /** One customer's standing for one channel × event. */
@@ -84,10 +101,7 @@ async function decide(
     .limit(1)
   const prefEnabled = pref?.enabled
 
-  if (event !== CONSENT_EVENT) {
-    if (prefEnabled === undefined) return ALLOWED
-    return decision(prefEnabled, 'preference')
-  }
+  if (event !== CONSENT_EVENT) return fromStoredPreference(prefEnabled)
 
   /* Marketing: the append-only consent record is the authority. `order by …
    * desc` + `limit 1` is the newest decision, so a withdrawal is not shadowed
@@ -200,7 +214,7 @@ export async function partitionRecipientsInTx(
       const consent = consentByCustomer.get(customerId)
       let verdict: ContactDecision
       if (input.event !== CONSENT_EVENT) {
-        verdict = prefEnabled === undefined ? ALLOWED : decision(prefEnabled, 'preference')
+        verdict = fromStoredPreference(prefEnabled)
       } else {
         const consentAllows = consent === 'granted'
         const prefAllows = prefEnabled === undefined ? defaultEnabledForEvent(input.event) : prefEnabled
