@@ -15762,6 +15762,22 @@
           "method": "btree",
           "with": {}
         },
+        "impersonation_sessions_one_live_idx": {
+          "name": "impersonation_sessions_one_live_idx",
+          "columns": [
+            {
+              "expression": "subject_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "ended_at IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "impersonation_sessions_family_idx": {
           "name": "impersonation_sessions_family_idx",
           "columns": [

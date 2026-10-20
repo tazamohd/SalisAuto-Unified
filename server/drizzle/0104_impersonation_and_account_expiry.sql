@@ -102,6 +102,26 @@ CREATE INDEX IF NOT EXISTS "impersonation_sessions_live_idx"
 CREATE INDEX IF NOT EXISTS "impersonation_sessions_actor_idx"
   ON "impersonation_sessions" ("actor_user_id","started_at");
 --> statement-breakpoint
+-- One live impersonation per subject, enforced here rather than by the check
+-- the route makes (reviewer finding on #154).
+--
+-- `resolveTarget` refuses a subject who already has one, but a check and an
+-- insert are two statements: two operators starting at the same moment both
+-- read "none live" and both insert, and the invariant the audit trail depends
+-- on — exactly one person driving an identity at any instant — is gone at the
+-- one moment it matters. A partial unique index decides it in the one place
+-- that cannot race itself, and the second insert gets a 23505 the route maps
+-- to the same 409 the check would have produced.
+--
+-- Partial on `ended_at IS NULL` rather than on the window, because a UNIQUE
+-- index cannot read the clock. A row whose deadline has passed but which
+-- nothing has swept yet would therefore block a fresh start, so
+-- `startImpersonation` closes any lapsed row for that subject inside the same
+-- transaction as the insert.
+CREATE UNIQUE INDEX IF NOT EXISTS "impersonation_sessions_one_live_idx"
+  ON "impersonation_sessions" ("subject_user_id")
+  WHERE ended_at IS NULL;
+--> statement-breakpoint
 -- The impersonation is tied to the refresh **family**, not to one session row.
 -- A family id survives every rotation (`src/auth/sessions.ts`), so the link
 -- holds for the whole impersonation instead of going stale on the first
@@ -166,6 +186,16 @@ CREATE POLICY p_subject_read ON "impersonation_sessions" AS PERMISSIVE FOR SELEC
 CREATE POLICY p_subject_end ON "impersonation_sessions" AS PERMISSIVE FOR UPDATE
   USING (subject_user_id = (SELECT app_user()))
   WITH CHECK (subject_user_id = (SELECT app_user()));
+--
+-- No policy for the owning tenant, deliberately, and it was tried: a tenant
+-- administrator cutting an account off cannot close that account's
+-- impersonation record itself. An UPDATE with RETURNING needs a SELECT policy
+-- for the rows it reports, and giving the tenant one would undo the whole
+-- non-disclosure arrangement above. So the correction is made by the one
+-- party that may already read these rows — the operator's own feed sweeps a
+-- record whose subject has been cut off and marks it `revoked`
+-- (`listImpersonations`). The access itself is stopped long before that, on
+-- the next request, by the per-request checks in `app.ts`.
 --> statement-breakpoint
 CREATE TRIGGER impersonation_sessions_bump_version BEFORE UPDATE ON "impersonation_sessions"
   FOR EACH ROW EXECUTE FUNCTION bump_version();

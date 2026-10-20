@@ -13,8 +13,8 @@ import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { and, eq, isNull } from 'drizzle-orm'
 import { INSPECTION_MEDIA_MAX_BYTES, accountExpired } from '@salis/contract'
-import { ApiError, accountExpired as accountExpiredError } from './http/errors'
-import { users } from './db/schema'
+import { ApiError, accountExpired as accountExpiredError, unauthenticated } from './http/errors'
+import { impersonationSessions, users } from './db/schema'
 import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
@@ -104,6 +104,7 @@ import { loadAiConfig, type AiConfig } from './ai/config'
 import { anthropicModelClient, type ModelClient } from './ai/model-client'
 import type { AutomationEvent } from '@salis/contract'
 import { bearerToken, createVerifier } from './security/principal'
+import { assertNotImpersonating } from './security/impersonation'
 import { loadPermissionMatrix } from './security/permission-matrix'
 import {
   applyUserGrants,
@@ -551,6 +552,66 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     }
   }
 
+  /** Is the impersonation this request claims still live, and is the operator
+   *  behind it still an operator? (OC-07; two reviewer findings on #154.)
+   *
+   *  The signed `imp_exp` claim closes the window on time with no read at all,
+   *  and that is still the common path. It cannot answer two things:
+   *
+   *   1. **Ended early.** Ending an impersonation marks the row and revokes
+   *      the refresh family, but an access token already issued keeps its
+   *      signature and its deadline. Without this read, an operator who ends a
+   *      session they have become suspicious of leaves whoever holds that token
+   *      up to a full access-token lifetime of permitted tenant requests — the
+   *      one window a one-click control exists to shut.
+   *   2. **The operator themselves revoked.** The actor is reconstructed
+   *      entirely from claims, and every other check here reads the *subject*.
+   *      So disabling, expiring or deleting the operator's own account left the
+   *      subject-owned refresh family rotating happily until the four-hour
+   *      deadline.
+   *
+   *  Both reads run under the operator's own identity rather than the
+   *  subject's, because the operator's `users` row is normally in another
+   *  organization and the subject's context cannot see it — the same reason
+   *  the row snapshots their name. The impersonation row itself is read under
+   *  the subject's context, which `p_subject_read` admits.
+   *
+   *  Two extra reads, on impersonated requests only. Every ordinary request
+   *  pays nothing: the whole function is behind `principal.impersonation`. */
+  const assertImpersonationLive = async (principal: Principal): Promise<void> => {
+    const active = principal.impersonation
+    if (!active) return
+
+    const [row] = await withTenant(deps.db, principal, (tx) =>
+      tx
+        .select({ endedAt: impersonationSessions.endedAt, expiresAt: impersonationSessions.expiresAt })
+        .from(impersonationSessions)
+        .where(eq(impersonationSessions.id, active.id))
+        .limit(1),
+    )
+    /* A missing row fails closed, unlike the account check above. There the
+     * absence is an unrelated case with its own handling; here the row *is*
+     * the authority, and a token naming an authority that cannot be found is
+     * not one this server would honour. */
+    if (!row || row.endedAt || row.expiresAt.getTime() <= Date.now()) {
+      throw unauthenticated('That impersonation has ended.')
+    }
+
+    const [operator] = await withTenant(
+      deps.db,
+      { ...principal, userId: active.actorUserId, orgId: active.actorOrgId, role: active.actorRole, scope: 'platform' },
+      (tx) =>
+        tx
+          .select({ status: users.status, expiresAt: users.expiresAt })
+          .from(users)
+          .where(and(eq(users.id, active.actorUserId), isNull(users.deletedAt)))
+          .limit(1),
+    )
+    if (!operator || operator.status !== 'active' || accountExpired(operator.expiresAt)) {
+      throw unauthenticated('The operator account behind this impersonation is no longer active.')
+    }
+  }
+
   const withAccessContext = async (principal: Principal): Promise<Principal> => {
     const matrix = await loadPermissionMatrix(deps.db, principal)
     /* The tenant's access policy decides two things that have to be settled
@@ -592,7 +653,26 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
      * must not have a permission matrix resolved for it, and the refusal must
      * not depend on three cached reads having succeeded first. */
     await assertAccountLive(request.principal)
+    await assertImpersonationLive(request.principal)
     request.principal = await withAccessContext(request.principal)
+
+    /* OC-07: no deletes while acting as somebody else — centrally, on the
+     * verb, rather than route by route (reviewer finding on #154).
+     *
+     * The first pass guarded the generic collection router, which left every
+     * bespoke `app.delete` reachable: automation rules, per-user access
+     * grants, RBAC overrides, branch settings, push tokens, saved cards. A
+     * list of those is a list somebody forgets to add the next one to, and the
+     * contract promises "records cannot be deleted" without qualification.
+     *
+     * It deliberately over-reaches in two places rather than under-reach: a
+     * couple of routes spell an *edit* as a DELETE (removing a discount code
+     * from an estimate, releasing an inventory reservation). Refusing those
+     * while impersonating costs support a round trip and protects the
+     * invariant; the reverse trade would not. */
+    if (request.method === 'DELETE') {
+      assertNotImpersonating(request.principal, 'delete')
+    }
   })
 
   const aiConfig = deps.aiConfig ?? loadAiConfig()

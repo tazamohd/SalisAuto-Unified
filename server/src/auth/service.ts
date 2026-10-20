@@ -594,6 +594,20 @@ function assertAccountNotExpired(row: { expiresAt: Date | null }, now = new Date
     'This account has reached its end date. Ask an administrator to extend it.',
   )
 }
+/** How many seconds the access token just signed is actually good for.
+ *
+ *  `signAccessToken` caps an impersonated token's `exp` to the impersonation's
+ *  deadline, so the configured TTL is an upper bound rather than the answer.
+ *  Floored at one second: a caller that is handed zero has nothing to schedule
+ *  against, and the token is refused on its next use anyway. */
+function accessTokenLifetimeSeconds(
+  impersonation: NonNullable<Principal['impersonation']> | undefined,
+  configured: number,
+): number {
+  if (!impersonation) return configured
+  const remaining = Math.floor((impersonation.endsAt.getTime() - Date.now()) / 1000)
+  return Math.max(1, Math.min(configured, remaining))
+}
 /* ── end OC-07 ── */
 
 /** A URL-safe, unique-in-the-database slug for a newly registered tenant.
@@ -677,7 +691,13 @@ export function createAuthService(deps: AuthDeps) {
       return {
         accessToken,
         refreshToken: refresh.token,
-        expiresIn: signer.accessTokenTtlSeconds,
+        /* The *signed* lifetime, not the configured one (reviewer finding on
+         * #154). `signAccessToken` caps `exp` to the impersonation deadline,
+         * so on a short window — or a rotation near the end of one — the
+         * configured TTL overstates it, and a client that schedules its
+         * renewal from this number stays locally "signed in" after the token
+         * is already dead, discovering it on its next request instead. */
+        expiresIn: accessTokenLifetimeSeconds(impersonation, signer.accessTokenTtlSeconds),
         tokenType: 'Bearer' as const,
         sessionId,
       }
@@ -1305,10 +1325,32 @@ export function createAuthService(deps: AuthDeps) {
       }
 
       return withTenant(db, principal, async (tx) => {
+        /* Three predicates, and the last two were missing (reviewer finding on
+         * #154).
+         *
+         * `org_id = principal.orgId` is the one that matters most. RLS is the
+         * floor for a *tenant* principal, but a platform-scoped `superadmin`
+         * holds `admin:e` and `p_tenant` admits every organization to it — so
+         * without this, a tenant-administration endpoint re-dated any user in
+         * any tenant and could revoke all of their sessions. The same
+         * reasoning `createStaffUser` already applies to the branch it is
+         * handed (DEF-010): RLS does not say "this tenant" to a platform
+         * caller, so the query has to.
+         *
+         * `role <> 'customer'` keeps the route to the staff it is named for.
+         * A customer's portal account is granted and revoked through
+         * `/customers/:id/portal-access`, which has its own audience. */
         const [before] = await tx
           .select()
           .from(users)
-          .where(and(eq(users.id, userId), isNull(users.deletedAt)))
+          .where(
+            and(
+              eq(users.id, userId),
+              eq(users.orgId, principal.orgId),
+              ne(users.role, 'customer'),
+              isNull(users.deletedAt),
+            ),
+          )
           .limit(1)
         if (!before) return null
         /* An account may not re-date itself. Not a permission question — the
@@ -1325,10 +1367,18 @@ export function createAuthService(deps: AuthDeps) {
         const [row] = await tx
           .update(users)
           .set({ expiresAt, updatedBy: principal.userId })
-          .where(eq(users.id, userId))
+          .where(and(eq(users.id, userId), eq(users.orgId, principal.orgId)))
           .returning()
         const already = accountExpired(expiresAt)
         const revoked = already ? await revokeUserSessions(tx, principal, userId) : 0
+        /* The impersonation record is deliberately *not* closed here, though
+         * the reviewer's finding about it is real (#154). A tenant
+         * administrator has no read on `impersonation_sessions` — by design —
+         * and an UPDATE that reports what it changed needs one, so this
+         * context cannot do it. It is done by the operator's feed instead
+         * (`listImpersonations` sweeps a subject that has been cut off and
+         * records `revoked`), and the access is stopped on the very next
+         * request by the per-request checks in `app.ts`. */
         await writeAudit(tx, {
           actor: principal,
           action: 'update',
@@ -2082,7 +2132,7 @@ export function createAuthService(deps: AuthDeps) {
         tokens: {
           accessToken,
           refreshToken: outcome.refreshToken,
-          expiresIn: signer.accessTokenTtlSeconds,
+          expiresIn: accessTokenLifetimeSeconds(outcome.impersonation, signer.accessTokenTtlSeconds),
           tokenType: 'Bearer',
           sessionId: outcome.sessionId,
         },
@@ -2356,6 +2406,18 @@ export function createAuthService(deps: AuthDeps) {
        * The operator's address and name are snapshotted onto the record (see
        * the column's note in `schema.ts`): the banner is rendered by the
        * subject's session, which cannot read an operator in another org. */
+      const id = impersonations.newImpersonationId()
+      const familyId = newFamilyId()
+
+      /* One transaction for the operator's row, the target's, the lapsed-row
+       * sweep and the insert (reviewer finding on #154). The first pass
+       * resolved the target in one transaction and inserted in another, so two
+       * operators starting on the same subject at the same moment could both
+       * read "none live" and both insert. The window between the check and the
+       * write is now closed on three sides: it is one transaction,
+       * `endLapsedFor` clears a stale slot inside it, and
+       * `impersonation_sessions_one_live_idx` is the floor underneath both —
+       * a concurrent insert gets 23505 rather than a second live record. */
       const resolved = await withTenant(db, operator, async (tx) => {
         const [row] = await tx
           .select({ email: users.email, name: users.name })
@@ -2363,8 +2425,56 @@ export function createAuthService(deps: AuthDeps) {
           .where(and(eq(users.id, operator.userId), isNull(users.deletedAt)))
           .limit(1)
         if (!row) return { ok: false as const, refusal: 'operator_unknown' as const }
+        await impersonations.endLapsedFor(tx, operator, input.userId, now)
         const target = await impersonations.resolveTarget(tx, operator, input.userId, now)
-        return target.ok ? { ...target, actor: row } : target
+        if (!target.ok) return target
+        const actorRow: impersonations.ImpersonationActor = {
+          userId: operator.userId,
+          orgId: operator.orgId,
+          role: operator.role,
+          email: row.email,
+          name: row.name,
+        }
+        const created = await impersonations.create(tx, {
+          id,
+          familyId,
+          reason: input.reason,
+          expiresAt,
+          subject: {
+            userId: target.target.userId,
+            orgId: target.target.orgId,
+            branchId: target.target.branchId,
+            role: target.target.role,
+          },
+          actor: actorRow,
+        })
+        /* The race `impersonation_sessions_one_live_idx` decides: another
+         * operator inserted between this transaction's check and its write.
+         * It means exactly what the check means, so it is reported with the
+         * same words rather than as a 500. */
+        if (!created) return { ok: false as const, refusal: 'already_active' as const }
+        await writeAudit(tx, {
+          actor: operator,
+          action: 'create',
+          entity: 'impersonation',
+          entityId: id,
+          reason: input.reason,
+          /* Explicit, because the actor is platform-scoped and `auditTargetOf`
+           * would otherwise have to infer the tenant from a payload that is a
+           * summary rather than a row. */
+          orgId: target.target.orgId,
+          branchId: target.target.branchId,
+          after: {
+            event: 'impersonation_started',
+            subjectUserId: target.target.userId,
+            subjectEmail: target.target.email,
+            subjectRole: target.target.role,
+            expiresAt: expiresAt.toISOString(),
+            minutes: input.minutes,
+          },
+          ...facts,
+        })
+        return { ...target, actor: actorRow }
       })
       if (!resolved.ok) {
         /* An operator whose own row is gone is not a refusal about the target,
@@ -2375,17 +2485,8 @@ export function createAuthService(deps: AuthDeps) {
         }
         throw new ImpersonationRefused(resolved.refusal, refusalMessage(resolved.refusal))
       }
-      const { target } = resolved
-      const actor: impersonations.ImpersonationActor = {
-        userId: operator.userId,
-        orgId: operator.orgId,
-        role: operator.role,
-        email: resolved.actor.email,
-        name: resolved.actor.name,
-      }
+      const { target, actor } = resolved
 
-      const id = impersonations.newImpersonationId()
-      const familyId = newFamilyId()
       const subjectUser: AuthenticatedUser = {
         id: target.userId,
         email: target.email,
@@ -2394,12 +2495,13 @@ export function createAuthService(deps: AuthDeps) {
         baseRole: target.role,
         orgId: target.orgId,
         branchId: target.branchId,
-        /* Never inherited: a portal login's customer link is read from the row
-         * by `toUser`, and `resolveTarget` refuses an account whose role is a
-         * platform one. A staff subject has no link, and a portal subject's
-         * own `self` scope is what confines it — resolved on the next refresh
-         * from the row, as it is for an ordinary session. */
-        customerId: null,
+        /* Carried from the target row, not forced to null (reviewer finding on
+         * #154). `app_customer()` is what every `r_self` policy narrows by, so
+         * a null here meant an impersonated *customer* session could see none
+         * of that customer's own records until its first refresh re-read the
+         * row — support looking at a blank portal and concluding the portal
+         * was broken. Null for staff, which is everybody else. */
+        customerId: target.customerId,
         status: 'active',
         expiresAt: null,
       }
@@ -2410,43 +2512,6 @@ export function createAuthService(deps: AuthDeps) {
         actorRole: operator.role,
         endsAt: expiresAt,
       }
-
-      await withTenant(db, operator, async (tx) => {
-        await impersonations.create(tx, {
-          id,
-          familyId,
-          reason: input.reason,
-          expiresAt,
-          subject: {
-            userId: target.userId,
-            orgId: target.orgId,
-            branchId: target.branchId,
-            role: target.role,
-          },
-          actor,
-        })
-        await writeAudit(tx, {
-          actor: operator,
-          action: 'create',
-          entity: 'impersonation',
-          entityId: id,
-          reason: input.reason,
-          /* Explicit, because the actor is platform-scoped and `auditTargetOf`
-           * would otherwise have to infer the tenant from a payload that is a
-           * summary rather than a row. */
-          orgId: target.orgId,
-          branchId: target.branchId,
-          after: {
-            event: 'impersonation_started',
-            subjectUserId: target.userId,
-            subjectEmail: target.email,
-            subjectRole: target.role,
-            expiresAt: expiresAt.toISOString(),
-            minutes: input.minutes,
-          },
-          ...facts,
-        })
-      })
 
       let tokens: TokenPair
       try {
@@ -2536,7 +2601,14 @@ export function createAuthService(deps: AuthDeps) {
       options: { limit: number; subjectUserId?: string; activeOnly?: boolean },
     ): Promise<ImpersonationRow[]> {
       return withTenant(db, operator, async (tx) => {
+        /* Two sweeps, in this order: a window that ran out is `expired`, and a
+         * subject that was cut off underneath a still-open window is
+         * `revoked`. Both are record-keeping, not control — a passed window
+         * grants nothing and a cut-off subject is refused per request — but
+         * this is the only place these rows are read, so it is the place a
+         * stale "active" has to be corrected before a human sees it. */
         await impersonations.sweepExpired(tx, operator)
+        await impersonations.revokeCutOffSubjects(tx, operator)
         return impersonations.list(tx, options)
       })
     },

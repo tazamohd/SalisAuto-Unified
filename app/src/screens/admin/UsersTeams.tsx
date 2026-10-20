@@ -13,6 +13,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive } from '@/data/repository'
 import { DATE, formatDate } from '@/lib/format'
 import { AddStaffModal } from './AddStaffModal'
+import { AccountExpiryModal } from './AccountExpiryModal'
 import { actionFailureMessage, listStaff, type StaffUser } from './api'
 
 interface User {
@@ -101,6 +102,8 @@ export function UsersTeams() {
   const [loadingUsers, setLoadingUsers] = useState(isLive)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [addStaffOpen, setAddStaffOpen] = useState(false)
+  /* OC-07: the account whose end date is being changed, or null. */
+  const [expiryFor, setExpiryFor] = useState<StaffUser | null>(null)
 
   const reloadStaff = useCallback(() => {
     if (!isLive) return
@@ -177,20 +180,33 @@ export function UsersTeams() {
     {
       /* OC-07. Beside the status and for the same reason: the status alone
          presents a contractor whose account lapses on Friday as active right
-         up until the day they cannot sign in. Orange, because an account that
-         is about to stop working is a thing to act on; a dash for the accounts
-         that do not end, which is most of them. */
+         up until the day they cannot sign in.
+ 
+         The cell is the control as well as the display. A reviewer found on
+         in review that the date could be read but never changed — so an
+         administrator could choose one when creating an account and never
+         again, although the route has always supported setting, moving and
+         clearing it. Orange when there is a date, because an account about to
+         stop working is a thing to act on. */
       header: 'Ends',
-      cell: (u) =>
-        u.expiresAt ? (
-          <span className="whitespace-nowrap text-[12px] text-salis-orange-ink">
-            {formatDate(u.expiresAt, language, DATE)}
-          </span>
-        ) : (
-          <span className="text-[12px] text-muted" aria-label={t('No end date')}>
-            —
-          </span>
-        ),
+      cell: (u) => (
+        <button
+          type="button"
+          onClick={() => setExpiryFor(u)}
+          aria-label={t(
+            u.expiresAt ? 'Change this account’s end date' : 'Set an end date for this account',
+          )}
+          className="cursor-pointer rounded-md border-none bg-transparent px-1.5 py-1 text-start font-action text-[12px] transition-colors duration-150 hover:bg-tint-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+        >
+          {u.expiresAt ? (
+            <span className="whitespace-nowrap text-salis-orange-ink">
+              {formatDate(u.expiresAt, language, DATE)}
+            </span>
+          ) : (
+            <span className="text-muted">{t('No end date')}</span>
+          )}
+        </button>
+      ),
     },
   ]
 
@@ -415,6 +431,13 @@ export function UsersTeams() {
         open={addStaffOpen}
         onClose={() => setAddStaffOpen(false)}
         onCreated={reloadStaff}
+      />
+
+      {/* OC-07: set, move or clear one account's end date. */}
+      <AccountExpiryModal
+        user={expiryFor}
+        onClose={() => setExpiryFor(null)}
+        onSaved={reloadStaff}
       />
 
       <Card className="p-4 sm:p-6">

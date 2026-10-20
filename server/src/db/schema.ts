@@ -299,7 +299,15 @@ export const userSessions = pgTable(
  *  nobody else — not the subject's own owner. See the policies in 0104: the
  *  operator's identity is not disclosed to a tenant's auditors (the rule pack Q
  *  settled for `audit/platform.ts`), and it *is* disclosed to the one person it
- *  is about, which is what the banner renders. */
+ *  is about, which is what the banner renders.
+ *
+ *  **Who can end it.** Those two and nobody else. A tenant administrator who
+ *  cuts an account off cannot close its impersonation record — an UPDATE with
+ *  RETURNING needs a SELECT policy for the rows it reports, and granting the
+ *  tenant one would undo the non-disclosure above. The record is corrected by
+ *  the operator's own feed instead, which sweeps a row whose subject has been
+ *  cut off and marks it `revoked`; the access stops on the next request
+ *  regardless, through the per-request checks in `app.ts`. */
 export const impersonationSessions = pgTable(
   'impersonation_sessions',
   {
@@ -356,6 +364,11 @@ export const impersonationSessions = pgTable(
       .on(t.subjectUserId, t.expiresAt)
       .where(sql`ended_at IS NULL`),
     byActor: index('impersonation_sessions_actor_idx').on(t.actorUserId, t.startedAt),
+    /* One live impersonation per subject, decided by the database rather than
+     * by a check the route makes a statement earlier — see 0104. */
+    oneLive: uniqueIndex('impersonation_sessions_one_live_idx')
+      .on(t.subjectUserId)
+      .where(sql`ended_at IS NULL`),
     byFamily: uniqueIndex('impersonation_sessions_family_idx').on(t.familyId),
   }),
 )

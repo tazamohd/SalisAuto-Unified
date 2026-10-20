@@ -54,10 +54,19 @@ export interface ImpersonationRouteDeps {
   production: boolean
 }
 
+/** `activeOnly` is parsed explicitly rather than with `z.coerce.boolean()`
+ *  (reviewer finding on #154): coercion applies JavaScript truthiness, so the
+ *  ordinary query string `activeOnly=false` is a non-empty string and becomes
+ *  **true** — a client asking for the whole history was silently handed only
+ *  the live rows. The accepted spellings are the ones a URL actually carries. */
+const queryBoolean = z
+  .enum(['true', 'false', '1', '0', ''])
+  .transform((value) => value === 'true' || value === '1')
+
 const listQuery = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
   subjectUserId: ulidSchema.optional(),
-  activeOnly: z.coerce.boolean().optional(),
+  activeOnly: queryBoolean.optional(),
 })
 
 /** Each refusal gets the status that describes it, rather than one 400 for

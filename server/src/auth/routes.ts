@@ -871,6 +871,12 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/customers/:id/portal-access', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'customers', 'e')
+    /* OC-07. This mints a `users` row and emails an invite, so it is account
+     * creation wearing a customer-record verb — and the invite goes to
+     * whatever address the customer row carries, which an impersonated
+     * session may legitimately edit. The pair is a way to keep access after
+     * the window closes. Reviewer finding on #154. */
+    assertNotImpersonating(principal, 'account_lifecycle')
     const { id } = request.params as { id: string }
     try {
       const result = await service.grantCustomerPortalAccess(principal, id, facts(request))

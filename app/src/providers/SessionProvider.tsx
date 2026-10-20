@@ -254,6 +254,25 @@ interface SessionValue {
    *  every ordinary session and in demo mode, where there is no server to be
    *  impersonated through. */
   impersonation: SessionImpersonation | null
+  /** Adopt the token pair `POST /platform/impersonation` returned, so this
+   *  browser *becomes* the impersonated session (OC-07).
+   *
+   *  The same `adopt` every sign-in path uses, so the refresh token is stored
+   *  or left to the cookie exactly as login does, the renewal timer is armed
+   *  from the response's own `expiresIn` (which the server caps to the
+   *  impersonation window), and `/auth/me` is re-read — which is what fills
+   *  `impersonation` and puts the banner on screen.
+   *
+   *  The operator's own session is replaced rather than held alongside: there
+   *  is one refresh cookie and one access token in this tab, and two live
+   *  sessions with different authorities sharing them is how a console ends up
+   *  acting as the wrong one. Ending the impersonation returns them to login. */
+  adoptImpersonation: (tokens: {
+    accessToken: string
+    refreshToken?: string
+    expiresIn: number
+    user: SessionUser
+  }) => void
   /** The banner's one-click end — `POST /auth/impersonation/end`. On success
    *  the server has revoked every session in the impersonation's family, so
    *  this signs out locally too: the access token still in memory would keep
@@ -906,6 +925,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       fieldHidden: (field) => fieldHidden(field, role),
       nav: navFor(role, undefined, grants ?? undefined, flags ?? undefined),
       impersonation,
+      adoptImpersonation: adopt,
       endImpersonation,
     }
   }, [
@@ -932,6 +952,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     revokeDevice,
     revokeAllDevices,
     impersonation,
+    adopt,
     endImpersonation,
   ])
 

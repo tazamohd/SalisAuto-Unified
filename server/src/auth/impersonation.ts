@@ -82,15 +82,33 @@ export interface ImpersonationTarget {
   role: RoleId
   email: string
   name: string
+  /** The `customers` row this account *is*, for a portal subject.
+   *
+   *  Carried into the first access token rather than left to the first
+   *  refresh to discover (reviewer finding on #154): `app_customer()` is what
+   *  every `r_self` policy narrows by, so a null here means an impersonated
+   *  customer session sees none of that customer's own records until it
+   *  rotates. Null for staff, which is everybody else. */
+  customerId: string | null
 }
 
 /** Writes the impersonation record. Runs inside the operator's own
  *  platform-scoped transaction, which is what `p_platform` admits; a tenant
  *  transaction could not insert this row at all. */
+/** Writes the impersonation record, or returns undefined when another one is
+ *  already live for this subject.
+ *
+ *  `onConflictDoNothing` on `impersonation_sessions_one_live_idx` rather than
+ *  catching a 23505: the race the index decides is an expected outcome with an
+ *  answer of its own (409), not an exception, and reading SQLSTATEs here would
+ *  mean a second copy of `app.ts`'s cause-chain walker — attacker-adjacent
+ *  parsing logic is the last thing to duplicate. A row-level-security refusal
+ *  still raises, so the two cases stay distinguishable: zero rows means the
+ *  conflict, an exception means the policy. */
 export async function create(
   tx: Tx,
   input: NewImpersonation,
-): Promise<ImpersonationSessionRow> {
+): Promise<ImpersonationSessionRow | undefined> {
   const { actor } = input
   const [row] = await tx
     .insert(impersonationSessions)
@@ -114,8 +132,8 @@ export async function create(
       createdBy: actor.userId,
       updatedBy: actor.userId,
     })
+    .onConflictDoNothing()
     .returning()
-  if (!row) throw new Error('the impersonation row was refused by row-level security')
   return row
 }
 
@@ -368,8 +386,91 @@ export async function resolveTarget(
       role: parsed,
       email: row.email,
       name: row.name,
+      customerId: row.customerId ?? null,
     },
   }
+}
+
+/** Closes any lapsed impersonation of `subjectUserId` — a row whose deadline
+ *  has passed that nothing has swept yet (OC-07).
+ *
+ *  Needed because `impersonation_sessions_one_live_idx` is partial on
+ *  `ended_at IS NULL` and a UNIQUE index cannot read the clock: without this,
+ *  a subject whose last window quietly lapsed could never be impersonated
+ *  again. Called inside the same transaction as the insert, so the index sees
+ *  a cleared slot and there is no gap for a concurrent start to exploit. */
+export async function endLapsedFor(
+  tx: Tx,
+  principal: Principal,
+  subjectUserId: string,
+  now = new Date(),
+): Promise<number> {
+  const rows = await tx
+    .update(impersonationSessions)
+    .set({ endedAt: now, endedReason: 'expired', updatedBy: principal.userId })
+    .where(
+      and(
+        eq(impersonationSessions.subjectUserId, subjectUserId),
+        isNull(impersonationSessions.endedAt),
+        lt(impersonationSessions.expiresAt, now),
+      ),
+    )
+    .returning({ id: impersonationSessions.id })
+  return rows.length
+}
+
+/** Ends every live impersonation whose **subject has been cut off** — the
+ *  account disabled or past its expiry, or its organization suspended (OC-07;
+ *  reviewer finding on #154).
+ *
+ *  `revoked`, not `expired`: the window did not run out, the ground moved, and
+ *  a feed that said otherwise would misdescribe the one case a reviewer is
+ *  most likely to be looking into.
+ *
+ *  Runs where the correction is *possible* rather than where the cause is.
+ *  `setUserExpiry` is the obvious place and cannot do it: a tenant
+ *  administrator has no read on this table, and an UPDATE that reports what it
+ *  changed needs one. The operator's feed can — it is platform-scoped — and it
+ *  is also the only place these rows are read, so a stale "active" never
+ *  reaches a human. The access itself does not wait for this: the per-request
+ *  checks in `app.ts` refuse an impersonated request whose subject has lapsed
+ *  on the very next call. */
+export async function revokeCutOffSubjects(
+  tx: Tx,
+  principal: Principal,
+  now = new Date(),
+): Promise<number> {
+  const rows = await tx
+    .update(impersonationSessions)
+    .set({ endedAt: now, endedReason: 'revoked', updatedBy: principal.userId })
+    .where(
+      and(
+        isNull(impersonationSessions.endedAt),
+        isNull(impersonationSessions.deletedAt),
+        /* `now.toISOString()`, not `now`: a bare `${Date}` in a template is
+         * handed to the driver as an object it cannot bind, which is a 500
+         * rather than a comparison. The same shape cost a debugging round in
+         * `resolveTarget`, where `gt()` replaced it; here the predicate is a
+         * correlated EXISTS that the query builder cannot express, so the
+         * fragment stays and the value is bound as text for PostgreSQL to
+         * cast. */
+        sql`exists (
+          select 1 from users u
+            left join organizations o on o.id = u.org_id
+           where u.id = ${impersonationSessions.subjectUserId}
+             and (
+               u.deleted_at is not null
+               or u.status <> 'active'
+               or (u.expires_at is not null and u.expires_at <= ${now.toISOString()})
+               or o.id is null
+               or o.deleted_at is not null
+               or o.status <> 'active'
+             )
+        )`,
+      ),
+    )
+    .returning({ id: impersonationSessions.id })
+  return rows.length
 }
 
 export function newImpersonationId(): string {

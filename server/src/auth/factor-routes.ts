@@ -286,6 +286,12 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
   app.put('/admin/sso', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'admin', 'e')
+    /* OC-07, and the sharpest version of the credentials rule: the tenant's
+     * identity provider *is* a credential. An operator who could point it at
+     * an IdP they control could mint a verified-email assertion for any user
+     * here and walk back in through SSO's identity linking long after the
+     * impersonation window shut. Reviewer finding on #154. */
+    assertFactorChangeAllowed(request)
     const body = parse(idpBody, request.body)
     try {
       return reply.code(200).send({ provider: await sso.putOrgIdp(principal, body, facts(request)) })
@@ -297,6 +303,9 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
   app.delete('/admin/sso', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'admin', 'e')
+    /* Removing the provider is the same authority as replacing it, and the
+     * same hole: it decides how this tenant's people prove who they are. */
+    assertFactorChangeAllowed(request)
     const removed = await sso.deleteOrgIdp(principal, facts(request))
     return reply.code(removed ? 204 : 404).send()
   })

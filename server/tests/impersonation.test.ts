@@ -52,7 +52,7 @@ const reader: Principal = {
 const platformReader: Principal = { ...reader, role: 'superadmin', scope: 'platform' }
 
 function call(
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   url: string,
   bearer?: string,
   body?: unknown,
@@ -115,6 +115,7 @@ async function impersonate(email: string, minutes = 15) {
   const body = res.json() as {
     accessToken: string
     refreshToken?: string
+    expiresIn: number
     user: { id: string; role: string }
     impersonation: { id: string; actorEmail: string; reason: string; expiresAt: string }
   }
@@ -338,6 +339,65 @@ describe('what an impersonated session may not do', () => {
     }
   })
 
+  it('refuses replacing or removing the tenant’s identity provider', async () => {
+    const started = await impersonate('owner@salisauto.sa')
+    /* The sharpest credential surface there is: an operator who could point
+     * this at an IdP of their own could mint a verified-email assertion for
+     * any user here and walk back in through SSO's identity linking long
+     * after the window shut. */
+    for (const method of ['PUT', 'DELETE'] as const) {
+      const res = await call(method, '/admin/sso', started.accessToken, {})
+      expect(res.statusCode, method).toBe(403)
+      expect((res.json() as { error: { code: string } }).error.code).toBe('impersonation_blocked')
+    }
+  })
+
+  it('refuses provisioning a customer portal account', async () => {
+    const started = await impersonate('owner@salisauto.sa')
+    /* Account creation wearing a customer-record verb: it mints a `users` row
+     * and emails an invite to the address on the customer record — which an
+     * impersonated session may legitimately edit. */
+    const res = await call('POST', '/customers/anything/portal-access', started.accessToken, {})
+    expect(res.statusCode).toBe(403)
+    expect((res.json() as { error: { code: string } }).error.code).toBe('impersonation_blocked')
+  })
+
+  it('refuses every money route, not only the customer-facing ones', async () => {
+    const started = await impersonate('owner@salisauto.sa')
+    for (const url of [
+      `/invoices/${SEED.invoiceWithDetail}/payments`,
+      '/receipts',
+      '/accounting/supplier-bills/anything/payments',
+      '/accounting/expenses/anything/pay',
+      '/debit-notes/anything/payments',
+    ]) {
+      const res = await call('POST', url, started.accessToken, {})
+      expect(res.statusCode, url).toBe(403)
+      expect((res.json() as { error: { code: string } }).error.code, url).toBe(
+        'impersonation_blocked',
+      )
+    }
+  })
+
+  it('refuses every DELETE, including the ones outside the collection router', async () => {
+    const started = await impersonate('owner@salisauto.sa')
+    /* The guard is on the verb, centrally, so a bespoke destructive route
+     * added tomorrow is covered without anybody remembering to list it. */
+    for (const url of [
+      '/admin/user-access-grants/anything',
+      '/admin/rbac-matrix/admin/manager',
+      '/ai/automation/rules/anything',
+      '/org-settings/branches/anything',
+      '/appointments/anything',
+    ]) {
+      const res = await call('DELETE', url, started.accessToken)
+      expect(res.statusCode, url).toBe(403)
+      expect((res.json() as { error: { code: string } }).error.code, url).toBe(
+        'impersonation_blocked',
+      )
+    }
+  })
+
   it('still allows the reads the feature exists for', async () => {
     const started = await impersonate('calls@salisauto.sa')
     const me = await call('GET', '/auth/me', started.accessToken)
@@ -438,6 +498,96 @@ describe('ending an impersonation', () => {
     expect((stillBlocked.json() as { error: { code: string } }).error.code).toBe(
       'impersonation_blocked',
     )
+  })
+
+  it('stops an access token the moment the impersonation is ended', async () => {
+    const started = await impersonate('frontdesk@salisauto.sa')
+    /* The token works while the impersonation is live … */
+    expect((await call('GET', '/auth/me', started.accessToken)).statusCode).toBe(200)
+
+    const ended = await call(
+      'DELETE',
+      `/platform/impersonation/${started.impersonation.id}`,
+      started.operator,
+    )
+    expect(ended.statusCode).toBe(204)
+
+    /* … and stops on the very next request, rather than living out the
+     * remainder of its signed 15 minutes. Ending revokes the refresh family,
+     * but the access token keeps its signature and its deadline — so without
+     * the per-request liveness read, whoever held it could carry on making
+     * permitted tenant requests after an operator ended a session they had
+     * become suspicious of. */
+    const refused = await call('GET', '/auth/me', started.accessToken)
+    expect(refused.statusCode).toBe(401)
+  })
+
+  it('stops an impersonation when the operator’s own account is revoked', async () => {
+    const started = await impersonate('calls@salisauto.sa')
+    expect((await call('GET', '/auth/me', started.accessToken)).statusCode).toBe(200)
+
+    /* The actor is reconstructed entirely from signed claims, and every other
+     * check reads the *subject* — so disabling the operator used to leave the
+     * subject-owned family rotating until the four-hour deadline. */
+    await withTenant(h.handle.db, platformReader, (tx) =>
+      tx.execute(sql`update users set status = 'disabled' where email = 'admin@salisauto.com'`),
+    )
+    try {
+      const refused = await call('GET', '/auth/me', started.accessToken)
+      expect(refused.statusCode).toBe(401)
+    } finally {
+      await withTenant(h.handle.db, platformReader, (tx) =>
+        tx.execute(sql`update users set status = 'active' where email = 'admin@salisauto.com'`),
+      )
+    }
+  })
+
+  it('ends a live impersonation when the subject’s account is cut off', async () => {
+    const owner = await ownerToken()
+    const staff = await createStaff('subject.revoked@salisauto.sa')
+    const started = await call('POST', '/platform/impersonation', await operatorToken(), {
+      userId: staff.id,
+      reason: 'INC-4821 — looking at a contractor account',
+    })
+    expect(started.statusCode, started.payload).toBe(201)
+    const id = (started.json() as { impersonation: { id: string } }).impersonation.id
+
+    const dated = await setExpiry(staff.id, new Date(Date.now() - 1_000).toISOString(), owner)
+    expect(dated.statusCode, dated.payload).toBe(200)
+
+    /* The feed is where the correction is made — it is the only context that
+     * may read these rows at all, and the only place a human sees them. */
+    const feed = await call('GET', '/platform/impersonation?limit=200', await operatorToken())
+    expect(feed.statusCode).toBe(200)
+    const row = (feed.json() as { rows: { id: string; active: boolean; endedReason: string | null }[] }).rows.find(
+      (r) => r.id === id,
+    )
+    /* `revoked`, not `expired`: the window did not run out, the ground moved. */
+    expect(row?.endedReason).toBe('revoked')
+    expect(row?.active).toBe(false)
+  })
+
+  it('reports the access token’s real lifetime when the window is shorter', async () => {
+    /* Through the helper, so any impersonation an earlier test left live for
+     * this subject is closed first — the one-live-per-subject rule is
+     * asserted on its own and would otherwise just couple the tests. */
+    const started = await impersonate('qc@salisauto.sa', 1)
+    const body = started as { expiresIn: number }
+    /* Not the configured 15 minutes: a client scheduling its renewal from the
+     * configured TTL would stay locally "signed in" long after the token died. */
+    expect(body.expiresIn).toBeLessThanOrEqual(60)
+    expect(body.expiresIn).toBeGreaterThan(0)
+  })
+
+  it('reads activeOnly=false as false rather than as a non-empty string', async () => {
+    const operator = await operatorToken()
+    const all = await call('GET', '/platform/impersonation?activeOnly=false&limit=200', operator)
+    expect(all.statusCode).toBe(200)
+    const rows = (all.json() as { rows: { active: boolean }[] }).rows
+    /* These suites have ended plenty of impersonations by now, so a history
+     * read must contain at least one inactive row. Under `z.coerce.boolean()`
+     * the string "false" was truthy and this came back live-only. */
+    expect(rows.some((r) => !r.active)).toBe(true)
   })
 
   it('names the operator on the record, so the banner can show it from another tenant', async () => {

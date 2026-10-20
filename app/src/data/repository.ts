@@ -156,3 +156,5 @@ export * from './repository/apis-customer'
 export * from './repository/apis-promotions'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-blk013'
+/* ── OC-07: support impersonation ── */
+export * from './repository/apis-oc07'
