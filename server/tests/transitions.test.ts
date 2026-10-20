@@ -116,6 +116,12 @@ import { TIME_CLOCK_STATUS_TRANSITIONS, timeClockStatus } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS, performanceReviewStatus } from '@salis/contract'
 /* ── end pack U ── */
+/* ── CC-01: per-job timer ── */
+import { JOB_TIMER_STATUS_TRANSITIONS, jobTimerStatus } from '@salis/contract'
+/* ── end CC-01 ── */
+/* ── CC-03: the technician answers an assignment ── */
+import { JOB_ASSIGNMENT_STATUS_TRANSITIONS, jobAssignmentStatus } from '@salis/contract'
+/* ── end CC-03 ── */
 
 type Table = Readonly<Record<string, readonly string[]>>
 
@@ -126,6 +132,23 @@ const CASES: readonly {
   terminal: readonly string[]
 }[] = [
   { key: 'jobStage', table: JOB_STAGE_TRANSITIONS, states: jobStage.options, terminal: ['closed'] },
+  /* ── CC-01: `LIFECYCLES.jobTimer` landed with CC-01 and no case here, so
+     this suite's "covers every declared lifecycle" assertion had been failing
+     — unseen, because the suite cannot start without PostgreSQL. A stopped
+     timer is final: the technician starts a new one on the job. ── */
+  {
+    key: 'jobTimer',
+    table: JOB_TIMER_STATUS_TRANSITIONS,
+    states: jobTimerStatus.options,
+    terminal: ['stopped'],
+  },
+  /* ── CC-03: both answers are final — the offer has been answered. ── */
+  {
+    key: 'jobAssignment',
+    table: JOB_ASSIGNMENT_STATUS_TRANSITIONS,
+    states: jobAssignmentStatus.options,
+    terminal: ['accepted', 'rejected'],
+  },
   {
     key: 'estimate',
     table: ESTIMATE_STATUS_TRANSITIONS,

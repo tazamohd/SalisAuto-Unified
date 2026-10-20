@@ -6019,3 +6019,74 @@ export const discountCodeRedemptions = pgTable(
 )
 
 /* ── end MM-11 ── */
+
+/* ── CC-03: the technician accepts, rejects or asks for a change (W9 · N20) ── */
+
+/** One offer of one job card to one technician (`drizzle/0104`).
+ *
+ *  **Assigning is an offer, not a fact.** `POST /jobs/:id/assign` still writes
+ *  `job_cards.assigned_tech_id` — the board, the `assigned` data scope and the
+ *  technician's own job list all key off that column and none of them change —
+ *  and it now also files a row here in `offered`. The technician answers it:
+ *  `accepted`, `rejected`, or `change_requested` with what needs to change.
+ *
+ *  **Why a table and not two columns on `job_cards`.** The answer carries a
+ *  reason, the assigner carries a reply, and both are the history of the job:
+ *  "offered to Khalid, who could not take it because the lift was down, then
+ *  offered to Omar" is three facts about three different moments. Columns on
+ *  the card would hold only the latest, and the one before it is exactly what
+ *  a supervisor asking "why is this car still here" needs.
+ *
+ *  **The live offer.** A partial unique index over `(org_id, job_card_id)`
+ *  where `superseded_at IS NULL` makes exactly one offer current per job, so a
+ *  reassignment cannot leave two offers racing to be answered. Reassigning
+ *  stamps `superseded_at` on the outgoing offer rather than deleting it.
+ *
+ *  **A rejected job returns to the unassigned pool.** The respond route clears
+ *  `job_cards.assigned_tech_id` in the same transaction as the rejection, so
+ *  the pool is never a derived view that can disagree with the offer.
+ *
+ *  `user_id` is the technician's linked login, copied at offer time, and is
+ *  what `r_own` in 0104 narrows the own/assigned scopes by — a technician sees
+ *  the offers made to them and no one else's. It is nullable because
+ *  `technicians.user_id` is: a technician with no login cannot be the one to
+ *  answer, and the route says so instead of inventing an answer. */
+export const jobAssignmentOffers = pgTable(
+  'job_assignment_offers',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    /** The job's human code, copied so a notification and a list read without
+     *  a join — the same snapshot `job_time_entries` keeps. */
+    jobCode: varchar('job_code', { length: 32 }).notNull(),
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }).notNull(),
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }),
+    /** `offered` · `accepted` · `rejected` · `change_requested`, moved only
+     *  through `JOB_ASSIGNMENT_STATUS_TRANSITIONS`. */
+    status: varchar('status', { length: 24 }).notNull().default('offered'),
+    /** The technician's reason. Required by a CHECK for `rejected` and
+     *  `change_requested`; null while the offer is unanswered. */
+    reason: text('reason'),
+    respondedAt: timestamp('responded_at', { withTimezone: true }),
+    /** The assigner's reply to a change request. Writing it re-offers the job,
+     *  so `status` goes back to `offered` with the reply kept here. */
+    answer: text('answer'),
+    answeredAt: timestamp('answered_at', { withTimezone: true }),
+    /** The user who made the offer — the one notified of the answer. */
+    offeredBy: varchar('offered_by', { length: ULID_LENGTH }).notNull(),
+    /** Set when a later offer replaces this one. Null is the live offer. */
+    supersededAt: timestamp('superseded_at', { withTimezone: true }),
+  },
+  (t) => ({
+    live: uniqueIndex('job_assignment_offers_live_idx')
+      .on(t.orgId, t.jobCardId)
+      .where(sql`${t.supersededAt} is null and ${t.deletedAt} is null`),
+    byJob: index('job_assignment_offers_job_idx').on(t.orgId, t.jobCardId),
+    byTech: index('job_assignment_offers_tech_idx').on(t.orgId, t.technicianId, t.status),
+    byUser: index('job_assignment_offers_user_idx').on(t.orgId, t.userId),
+    byOrg: index('job_assignment_offers_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/* ── end CC-03 ── */

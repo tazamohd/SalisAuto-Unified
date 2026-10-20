@@ -1,5 +1,5 @@
 /** Workshop and appointment rules (`MASTER_BUSINESS_RULES.md` §Workshop). */
-import type { JobStage } from '../entities/jobCard'
+import type { JobAssignmentAction, JobAssignmentStatus, JobStage } from '../entities/jobCard'
 import type { RuleFailure } from './money'
 import { isTransitionAllowed } from './transitions'
 
@@ -21,6 +21,47 @@ export function checkStageTransition(from: JobStage, to: JobStage): RuleFailure 
   }
   return null
 }
+
+/* ── CC-03: the technician answers an assignment (W9 · N20) ── */
+
+/** The status one answer moves the offer to. Pure, and the only mapping: the
+ *  route never names a status of its own, so the lifecycle table in
+ *  `entities/jobCard.ts` is what decides whether the move is legal. */
+export const JOB_ASSIGNMENT_STATUS_FOR_ACTION: Readonly<
+  Record<JobAssignmentAction, JobAssignmentStatus>
+> = {
+  accept: 'accepted',
+  reject: 'rejected',
+  request_change: 'change_requested',
+}
+
+/** Rejecting an assignment, or asking for a change, needs a reason.
+ *
+ *  Accepting does not: the acceptance *is* the answer. For the other two the
+ *  reason is the whole content of the response — the assigner's next move
+ *  (reassign, or answer the question) is decided by it — so a blank or
+ *  whitespace-only reason is refused here rather than stored as an empty
+ *  string. The column carries the same rule as a CHECK, so a reason cannot be
+ *  lost by a path that skips this function. */
+export function checkAssignmentResponse(args: {
+  action: JobAssignmentAction
+  reason?: string | null
+}): RuleFailure | null {
+  if (args.action === 'accept') return null
+  if ((args.reason ?? '').trim().length === 0) {
+    return {
+      code: 'rule_violated',
+      message:
+        args.action === 'reject'
+          ? 'Say why you cannot take this job, so it can be assigned to someone who can.'
+          : 'Say what needs to change, so the assigner can answer it.',
+      field: 'reason',
+    }
+  }
+  return null
+}
+
+/* ── end CC-03 ── */
 
 /** A completed job card is required before invoicing. */
 export function checkInvoiceable(args: { stage: JobStage; status: string }): RuleFailure | null {

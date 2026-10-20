@@ -39,6 +39,12 @@ export const EVENT_TITLES = {
   estimateSigned: 'Customer approved an estimate',
   invoicePaid: 'Invoice paid in full',
   stockLow: 'Part at or below its reorder point',
+  /* ── CC-03: the technician answers an assignment (W9 · N20) ── */
+  jobAssignmentAccepted: 'Technician accepted an assigned job',
+  jobAssignmentRejected: 'Technician rejected an assigned job',
+  jobAssignmentChangeRequested: 'Technician asked for a change on a job',
+  jobAssignmentAnswered: 'Your change request was answered',
+  /* ── end CC-03 ── */
 } as const
 
 export interface EventTarget {
@@ -108,6 +114,56 @@ export const events = {
     message: sku,
     link: '/inventory',
     recipientRoles: ['parts', 'procurement', 'manager'],
+  }),
+}
+
+/** The three answers a technician can give, as the assigner's inbox records
+ *  them, and the assigner's reply as the technician's inbox records it.
+ *
+ *  Addressed to a *person*, not to a role: whoever made the offer is the one
+ *  who has to decide what happens next, and they may be an advisor, a manager
+ *  or the owner. Passing `recipientRoles` as well would narrow the explicit
+ *  recipient out of their own notification whenever their role was not in the
+ *  list, so these events carry only the id. The reason itself is not in the
+ *  message — a notification is a nudge towards the record, and the reason is
+ *  on the record (`notify.ts`: the message is the reference, in one language).
+ *
+ *  A rejection and a change request are `warning`: a car is waiting on an
+ *  answer either way. Accepting is `info`. */
+export const assignmentEvents = {
+  accepted: (jobCode: string, assignerUserId: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'info',
+    title: EVENT_TITLES.jobAssignmentAccepted,
+    message: jobCode,
+    link: '/job-cards',
+    recipientUserIds: [assignerUserId],
+  }),
+  rejected: (jobCode: string, assignerUserId: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'warning',
+    title: EVENT_TITLES.jobAssignmentRejected,
+    message: jobCode,
+    link: '/job-cards',
+    recipientUserIds: [assignerUserId],
+  }),
+  changeRequested: (jobCode: string, assignerUserId: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'warning',
+    title: EVENT_TITLES.jobAssignmentChangeRequested,
+    message: jobCode,
+    link: '/job-cards',
+    recipientUserIds: [assignerUserId],
+  }),
+  /** To the technician, once the assigner has replied — the job is theirs to
+   *  answer again, so the link is their own portal, not the office board. */
+  answered: (jobCode: string, technicianUserId: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'info',
+    title: EVENT_TITLES.jobAssignmentAnswered,
+    message: jobCode,
+    link: '/technician-portal',
+    recipientUserIds: [technicianUserId],
   }),
 }
 

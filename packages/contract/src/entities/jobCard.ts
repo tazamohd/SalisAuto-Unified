@@ -148,6 +148,81 @@ export const jobTransitionBody = z.object({
 
 export const jobAssignBody = z.object({ techId: ulid })
 
+/* ── CC-03: the technician answers an assignment (W9 · N20) ── */
+
+/** Where one assignment offer is (`job_assignment_offers.status`).
+ *
+ *  Assigning a job is an offer, not a fact: the technician accepts it, rejects
+ *  it, or asks the assigner for a change (a part that is missing, a skill they
+ *  do not have, a date they cannot make). Rejecting and asking both need a
+ *  reason — a refusal nobody can read is a refusal nobody can act on, so the
+ *  reason is required by the contract, by the route and by a CHECK. */
+export const jobAssignmentStatus = z.enum(['offered', 'accepted', 'rejected', 'change_requested'])
+export type JobAssignmentStatus = z.infer<typeof jobAssignmentStatus>
+
+/** The assignment lifecycle (`checkTransition('jobAssignment', …)`).
+ *
+ *  `accepted` and `rejected` are both final, for the same reason: the offer has
+ *  been answered. A rejected job returns to the unassigned pool and a later
+ *  change of plan on an accepted one is a *new* offer from the assigner, never
+ *  a second answer to this one — which is what keeps "who was asked, what they
+ *  said and why" readable row by row instead of being overwritten in place.
+ *
+ *  `change_requested → offered` is the assigner answering the change request:
+ *  the ball goes back to the technician, who may then accept, reject or ask
+ *  again. `change_requested → accepted` and `→ rejected` are the technician
+ *  settling it without waiting for an answer. */
+export const JOB_ASSIGNMENT_STATUS_TRANSITIONS: Readonly<
+  Record<JobAssignmentStatus, readonly JobAssignmentStatus[]>
+> = {
+  offered: ['accepted', 'rejected', 'change_requested'],
+  accepted: [],
+  rejected: [],
+  change_requested: ['offered', 'accepted', 'rejected'],
+}
+
+/** The technician's answer. `accept` carries no reason; `reject` and
+ *  `request_change` require one — `checkAssignmentResponse` in
+ *  `rules/workshop.ts` is the single place that decides which. */
+export const jobAssignmentAction = z.enum(['accept', 'reject', 'request_change'])
+export type JobAssignmentAction = z.infer<typeof jobAssignmentAction>
+
+/** `POST /jobs/:id/assignment/respond`. The reason is optional *here* so the
+ *  refusal for a missing one is the business rule's sentence ("Say why …")
+ *  rather than a bare schema error, and so one shape serves all three
+ *  answers; the route refuses an empty reason for the two that need it. */
+export const jobAssignmentRespondBody = z
+  .object({
+    action: jobAssignmentAction,
+    reason: z.string().trim().max(500).optional(),
+  })
+  .strict()
+export type JobAssignmentRespondBody = z.infer<typeof jobAssignmentRespondBody>
+
+/** `POST /jobs/:id/assignment/answer` — the assigner's reply to a change
+ *  request. Answering is itself the decision to keep the technician on the
+ *  job, so the text is required: an empty answer is a silent re-offer. */
+export const jobAssignmentAnswerBody = z.object({ answer: nonEmpty.max(500) }).strict()
+export type JobAssignmentAnswerBody = z.infer<typeof jobAssignmentAnswerBody>
+
+/** The live assignment offer as the job screens receive it. */
+export const jobAssignmentRow = appRow({
+  jobCardId: ulid,
+  jobCode: z.string(),
+  technicianId: ulid,
+  technicianName: z.string(),
+  status: jobAssignmentStatus,
+  /** The technician's reason; null while the offer is unanswered. */
+  reason: z.string().nullable(),
+  respondedAt: z.string().nullable(),
+  /** The assigner's reply to a change request, and when it was written. */
+  answer: z.string().nullable(),
+  answeredAt: z.string().nullable(),
+})
+export type JobAssignmentRow = z.infer<typeof jobAssignmentRow>
+
+/* ── end CC-03 ── */
+
 /** The effective per-garage check-in policy (CC-09). Read from `ORG_DECISIONS`
  *  (`workshop.*`) by `GET /workshop/check-in-policy`, and enforced by the
  *  `checkin → inspection` transition. Every flag is a boolean with no default:

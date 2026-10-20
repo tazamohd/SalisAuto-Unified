@@ -29,6 +29,7 @@ import { presentRow, type RouteDeps } from './collections'
 import { readOrgDecision } from './org-decisions'
 import { events } from '../notify/events'
 import { accrueDeliveredForJob } from '../commissions'
+import { offerAssignment } from './job-assignment'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -196,6 +197,12 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         .where(and(eq(jobCards.id, before.id), eq(jobCards.version, before.version)))
         .returning()
       if (!after) throw conflict('This job changed since you loaded it.')
+
+      /* CC-03: assigning is an *offer* the technician answers — accepted,
+       * rejected (back to the pool) or change_requested. Filed in this
+       * transaction, so an offer cannot exist for an assignment that did not
+       * commit; the outgoing offer is superseded, never deleted. */
+      await offerAssignment(tx, principal, after, tech)
 
       await writeAudit(tx, {
         actor: principal,
@@ -432,7 +439,7 @@ async function hasCheckinWalkaroundPhoto(tx: Tx, jobCardId: string): Promise<boo
   return row !== undefined
 }
 
-async function loadJob(
+export async function loadJob(
   tx: Tx,
   ref: string,
   options: { forUpdate?: boolean } = {},
