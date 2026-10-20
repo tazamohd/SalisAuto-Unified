@@ -50,12 +50,18 @@ describe('the Arabic supplement', () => {
     expect(Object.keys(AR_SUPPLEMENT).length).toBeGreaterThan(1000)
   })
 
+  /* Four substring scans per key across every joined source file under `src`:
+   * ~19 s on an idle machine, against the suite's 20 s default. That is not a
+   * slow test to speed up by asking less — the exhaustiveness is the guard —
+   * but a budget it was already inside by a hair, so it timed out whenever the
+   * rest of the suite competed for the machine and reported an orphan problem
+   * the dictionary did not have. The assertion is untouched; only the clock is. */
   it('every entry still has an English source somewhere in src', () => {
     const orphans = Object.keys(AR_SUPPLEMENT).filter(
       (key) => !derivedGroups.has(key) && !variants(key).some((variant) => source.includes(variant))
     )
     expect(orphans, 'supplement keys whose English no longer appears in src').toEqual([])
-  })
+  }, 120_000)
 
   it('never duplicates an override, which would win and hide it', () => {
     expect(Object.keys(AR_SUPPLEMENT).filter((key) => key in AR_OVERRIDES)).toEqual([])
