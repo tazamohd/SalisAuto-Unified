@@ -24,6 +24,10 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  is written by the workshop, one driver at a time, so the collection
    *  serves an empty set until one is added through `POST /drivers`. */
   drivers: [],
+  /** No design fixture and nothing seeded — the fuel log is new (MM-04). A
+   *  fill is a receipt somebody records, so the collection serves an empty
+   *  set until one is. */
+  fuelLogs: [],
   invoices: T.INVOICES,
   invoiceLines: T.INVOICE_LINES,
   invoicePayments: T.INVOICE_PAYMENTS,

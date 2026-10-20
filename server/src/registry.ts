@@ -237,6 +237,37 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
+  /* MM-04: the fuel log. Read-only here: a fill is a receipt, written once
+   * with its total derived at write time (`fuelTotalHalalas`), never edited
+   * through the generic router. Gated on `vehicles`, like the driver roster,
+   * because every fill names the car it went into. */
+  define({
+    key: 'fuelLogs',
+    path: 'fuel-logs',
+    table: s.fuelLogs,
+    module: 'vehicles',
+    entity: 'fuel_log',
+    search: ['vehicleLabel', 'driverName', 'station'],
+    sortable: ['filledAt', 'totalHalalas', 'litres', 'createdAt'],
+    filterable: ['vehicleId', 'driverId'],
+    defaultSort: { column: 'filledAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      vehicleId: row.vehicleId,
+      vehicleLabel: row.vehicleLabel,
+      litres: Number(row.litres),
+      priceHalalasPerLitre: count(row.priceHalalasPerLitre),
+      totalHalalas: count(row.totalHalalas),
+      totalFormatted: sarString(row.totalHalalas),
+      odometerKm: row.odometerKm ?? null,
+      driverId: row.driverId ?? null,
+      driverName: row.driverName ?? null,
+      station: row.station,
+      filledAt: isoTimestamp(row.filledAt),
+      notes: row.notes ?? null,
+    }),
+  }),
+
   define({
     key: 'fleets',
     path: 'fleets',
