@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-10-08",
+  "generatedAt": "2026-10-19",
   "totals": {
-    "capabilities": 435,
-    "product": 376,
+    "capabilities": 436,
+    "product": 377,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 435,
+    "rendered": 436,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 306,
-    "e2eCovered": 435,
-    "contentAsserted": 435,
+    "dataBacked": 307,
+    "e2eCovered": 436,
+    "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 310,
-    "hasErrorState": 304,
-    "hasEmptyState": 311,
+    "hasLoadingState": 311,
+    "hasErrorState": 305,
+    "hasEmptyState": 312,
     "hasSuccessState": 80,
-    "axeSwept": 435,
+    "axeSwept": 436,
     "successStateOwed": 0,
-    "tabletVerified": 435,
-    "arabicVerified": 435,
+    "tabletVerified": 436,
+    "arabicVerified": 436,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -42,7 +42,7 @@
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 72,
-      "DATA_BACKED": 214,
+      "DATA_BACKED": 215,
       "TESTED": 65,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 25,
@@ -72,12 +72,12 @@
       "dataBacked": 2
     },
     "app": {
-      "total": 312,
-      "rendered": 312,
+      "total": 313,
+      "rendered": 313,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 312,
-      "dataBacked": 281
+      "e2e": 313,
+      "dataBacked": 282
     },
     "call-center": {
       "total": 2,
@@ -242,12 +242,12 @@
       "dataBacked": 1
     },
     "featuremap": {
-      "total": 202,
-      "rendered": 202,
+      "total": 203,
+      "rendered": 203,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 202,
-      "dataBacked": 176
+      "e2e": 203,
+      "dataBacked": 177
     }
   },
   "byModule": {
@@ -372,12 +372,12 @@
       "dataBacked": 21
     },
     "portalcustomer": {
-      "total": 33,
-      "rendered": 33,
+      "total": 34,
+      "rendered": 34,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 33,
-      "dataBacked": 30
+      "e2e": 34,
+      "dataBacked": 31
     },
     "customers": {
       "total": 4,

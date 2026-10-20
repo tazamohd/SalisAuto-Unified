@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { BackLink } from '@/components/ui/BackLink'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -12,10 +13,11 @@ import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
+import { checkInPolicyApi } from '@/data/repository'
+import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { useJobStage } from './useJobStage'
-import { WalkaroundPhotos } from './WalkaroundPhotos'
+import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
 
 const FUEL_LEVELS = ['1/4', '1/2', '3/4', 'Full'] as const
 const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GPS device'] as const
@@ -45,6 +47,23 @@ export function WorkshopCheckIn() {
   const customers = useCollection('customers', byCustomer, ready)
   const vehicles = useCollection('vehicles', byCustomer, ready)
 
+  const jobRef = stage.job?._id ?? stage.job?.id ?? ''
+  const walkaround = useCollection(
+    'inspectionFindings',
+    { filter: { jobCardId: jobRef } },
+    { enabled: Boolean(jobRef) },
+  )
+  const walkaroundMedia = useCollection(
+    'inspectionMedia',
+    { filter: { jobCardId: jobRef } },
+    { enabled: Boolean(jobRef) },
+  )
+  const policy = useQuery({
+    queryKey: ['workshop', 'check-in-policy'],
+    queryFn: () => checkInPolicyApi!.read(),
+    enabled: checkInPolicyApi !== null,
+  })
+
   const [odometer, setOdometer] = useState('')
   const [fuel, setFuel] = useState<string>('1/2')
   const [issues, setIssues] = useState('')
@@ -60,6 +79,18 @@ export function WorkshopCheckIn() {
   const job = stage.job
   const customer = (customers.data ?? []).find((row) => row.name === job?.cust)
   const vehicle = (vehicles.data ?? []).find((row) => row.make === job?.veh && row.owner === job?.cust)
+
+  const findings = (walkaround.data ?? []) as readonly RowOf<'inspectionFindings'>[]
+  const media = (walkaroundMedia.data ?? []) as readonly RowOf<'inspectionMedia'>[]
+  const walkaroundFinding = findings.find(
+    (finding) => finding.category === WALKAROUND.category && finding.item === WALKAROUND.item,
+  )
+  const hasWalkaroundPhoto = Boolean(
+    walkaroundFinding?._id && media.some((row) => row.findingId === walkaroundFinding._id),
+  )
+  const requirePhoto = policy.data?.requirePhoto === true
+  const requireCondition = policy.data?.conditionLog === true
+  const blockedByPhoto = (requirePhoto || requireCondition) && !hasWalkaroundPhoto
 
   async function complete() {
     const noted = [
@@ -228,11 +259,17 @@ export function WorkshopCheckIn() {
             </div>
           </Panel>
 
+          {blockedByPhoto ? (
+            <p role="alert" className="font-action text-sm text-salis-orange-ink">
+              {t('A check-in photo is required by this workshop before continuing.')}
+            </p>
+          ) : null}
+
           <Button
             size="lg"
             className="w-full"
             onClick={() => void complete()}
-            disabled={stageBusy(stage)}
+            disabled={stageBusy(stage) || blockedByPhoto}
           >
             <Icon name="Check" size={18} />
             {t(stageLabel(stage, 'Complete Check-In'))}

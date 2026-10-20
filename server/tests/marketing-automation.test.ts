@@ -3,6 +3,7 @@
  *  that never says "delivered". */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
+import { ulid } from 'ulid'
 import { asPlatform, call, dbFailure, insertCustomer, SEED, startKit, type Kit } from './crm-loyalty-kit'
 
 let kit: Kit
@@ -28,6 +29,24 @@ async function createRule(body: Record<string, unknown>, bearer = owner) {
     template: 'Hi {name}, we miss you.',
     ...body,
   })
+}
+
+/** Records a marketing-consent grant for one customer, the way the customer's
+ *  own portal toggle does (MM-08). Written as the evidence rows the consent
+ *  endpoint writes — consent first, then the preference — because the database
+ *  guard refuses to enable a marketing preference without the grant already in
+ *  the same transaction. */
+async function grantMarketingSms(kit: Kit, customerId: string) {
+  await asPlatform(
+    kit,
+    sql`insert into marketing_consent_records (id, org_id, branch_id, customer_id, channel, decision, policy_version, locale, source)
+        values (${ulid()}, ${SEED.orgId}, ${null}, ${customerId}, 'sms', 'granted', '2026-01', 'ar', 'portal_toggle')`,
+  )
+  await asPlatform(
+    kit,
+    sql`insert into customer_notification_preferences (id, org_id, branch_id, customer_id, channel, event, enabled)
+        values (${ulid()}, ${SEED.orgId}, ${null}, ${customerId}, 'sms', 'marketing', true)`,
+  )
 }
 
 describe('rules', () => {
@@ -68,7 +87,11 @@ describe('rules', () => {
 
 describe('running a rule', () => {
   it('unconfigured: refuses with 503 naming the settings, and still logs the refusal', async () => {
-    await insertCustomer(kit, { lastVisitDaysAgo: 900 })
+    /* Consented first, so the refusal below is about the missing provider and
+     * not about the marketing consent gate (MM-08): the point of this case is
+     * that an unconfigured deployment refuses rather than pretending to send. */
+    const customer = await insertCustomer(kit, { lastVisitDaysAgo: 900 })
+    await grantMarketingSms(kit, customer)
     const rule = (await createRule({ triggerDays: 800 })).body
     const refused = await call(kit.app, 'POST', `/crm/automation/rules/${rule.id}/run`, manager)
     expect(refused.status).toBe(503)
@@ -83,10 +106,15 @@ describe('running a rule', () => {
   })
 
   it('mock: dispatches one message per matched customer and flags the run mock', async () => {
-    /* A window only these two customers can fall into. */
-    await insertCustomer(kit, { lastVisitDaysAgo: 3001 })
-    await insertCustomer(kit, { lastVisitDaysAgo: 3002 })
+    /* A window only these two customers can fall into. Marketing is consent
+     * only (MM-08), so both are given it first — without that the run would
+     * correctly message nobody, which is the subject of the suite in
+     * `customer-notification-preferences.test.ts`. */
+    const first = await insertCustomer(kit, { lastVisitDaysAgo: 3001 })
+    const second = await insertCustomer(kit, { lastVisitDaysAgo: 3002 })
     await insertCustomer(kit, { lastVisitDaysAgo: null })
+    await grantMarketingSms(kit, first)
+    await grantMarketingSms(kit, second)
     const rule = (await createRule({ triggerDays: 3000 })).body
     const run = await call(kit.mockApp, 'POST', `/crm/automation/rules/${rule.id}/run`, manager)
     expect(run.status, run.raw).toBe(200)

@@ -22,6 +22,34 @@ export interface BranchRow extends EntityMeta {
   lngMicro: number | null
 }
 
+/** A driver, as `GET /drivers` presents it (MM-01, N03). No design fixture
+ *  exists — the roster is new — so the shape is declared here rather than
+ *  inferred from `generated/tables.ts`, like `BranchRow`.
+ *
+ *  The dates are the raw `YYYY-MM-DD` the server stored, not a display
+ *  string, so a screen can compare a licence's expiry with today without
+ *  parsing a formatted date. */
+export interface DriverRow extends EntityMeta {
+  name: string
+  licenceNumber: string
+  licenceExpiresOn: string
+  /** Where the licence stands against today, computed by the server on read. */
+  licenceState: 'valid' | 'expiring' | 'expired'
+  licenceDaysRemaining: number | null
+  iqamaNumber: string | null
+  iqamaExpiresOn: string | null
+  /** Null when the driver holds no residence permit on record. */
+  iqamaState: 'valid' | 'expiring' | 'expired' | null
+  iqamaDaysRemaining: number | null
+  vehicleId: string | null
+  /** The assigned vehicle as the server resolved it: `"Toyota Camry · RUH 4821"`. */
+  vehicleLabel: string | null
+  vehiclePlate: string | null
+  phone: string | null
+  status: 'active' | 'on_leave' | 'suspended' | 'inactive'
+  notes: string | null
+}
+
 /** Customer feedback, as `GET /customer-feedback` presents it (F-027). The
  *  design bundle carries no feedback fixture — the capture form was write-only
  *  in the prototype — so the shape is declared here rather than inferred from
@@ -73,89 +101,12 @@ export interface DeclinedJobRow extends EntityMeta {
   resolvedAt: string | null
 }
 
-/** One overlay drawn on a piece of DVHC evidence, in the media's own 0–1
- *  fractional coordinates. Mirrors `packages/contract/src/entities/inspection.ts`'s
- *  `inspectionAnnotation`. */
-export interface InspectionAnnotation {
-  type: 'arrow' | 'box' | 'text'
-  x: number
-  y: number
-  x2?: number
-  y2?: number
-  text?: string
-  color: 'blue' | 'orange'
-}
-
-/** A DVHC inspection finding, as `GET /inspection-findings` presents it
- *  (Sprint 2, P0). No design fixture — the capability is new — so the shape is
- *  declared here rather than inferred, like `DeclinedJobRow`. Read-only
- *  through the collection except for `PATCH` (severity, notes, the estimate
- *  line link); creation is only ever `POST /job-cards/:id/inspection-findings`
- *  (`screens/workshop/inspection-api.ts`), never this collection's `POST`. */
-export interface InspectionFindingRow extends EntityMeta {
-  jobCardId: string
-  category: string
-  categoryAr: string | null
-  item: string
-  itemAr: string | null
-  severity: 'ok' | 'monitor' | 'attention' | 'urgent' | 'unsafe'
-  /** Shop-only. Server-redacted to `null` for a customer-scoped principal —
-   *  see `server/src/registry.ts`'s `REDACTIONS` — so this can genuinely be
-   *  `null` here even on a row the caller may otherwise fully read. */
-  internalNote: string | null
-  customerNote: string | null
-  estimateLineId: string | null
-  recordedBy: string | null
-}
-
-/** The photo/video evidence attached to a finding, as `GET /inspection-media`
- *  presents it. `url` is the only way to reach the bytes — never a storage
- *  path — and works the same way whether the row came from this collection or
- *  from a health-check report. Read-only except for `PATCH` (`annotations`);
- *  creation is only ever the multipart `POST /inspection-findings/:id/media`. */
-export interface InspectionMediaRow extends EntityMeta {
-  findingId: string
-  jobCardId: string
-  kind: 'photo' | 'video'
-  stage: 'before' | 'after'
-  mimeType: string
-  sizeBytes: number
-  annotations: InspectionAnnotation[]
-  uploadedBy: string | null
-  url: string
-}
-
-/** The six items `WorkshopDelivery.tsx`'s checklist walks. Mirrors
- *  `packages/contract/src/entities/deliverySignoff.ts`'s
- *  `deliverySignoffChecklist`. */
-export interface DeliverySignoffChecklist {
-  customerNotified: boolean
-  keysReturned: boolean
-  documentsReady: boolean
-  invoiceAttached: boolean
-  cleaned: boolean
-  qualityCheck: boolean
-}
-
-/** Customer sign-off at delivery, as `GET /delivery-signoffs` presents it
- *  (Sprint 2, P0). No design fixture — the capability is new — so the shape
- *  is declared here rather than inferred, like `InspectionFindingRow`.
- *  Read-only through the collection except for `PATCH` (checklist,
- *  odometer); creation is only ever the multipart
- *  `POST /job-cards/:id/delivery-signoff` (`screens/workshop/delivery-api.ts`),
- *  never this collection's `POST`. */
-export interface DeliverySignoffRow extends EntityMeta {
-  jobCardId: string
-  signedByName: string
-  agreedAt: string
-  checklist: DeliverySignoffChecklist
-  odometerOut: number | null
-  mimeType: string
-  sizeBytes: number
-  /** `GET /delivery-signoffs/:id/signature` — the only way to reach the
-   *  signature image's bytes, never a storage path. */
-  url: string
-}
+/* The workshop's evidence rows — inspection findings, their media, the
+ *  delivery sign-off and the gate pass — live in `rows-inspection.ts`, beside
+ *  this file rather than in it: this one had grown past the 1,000-line ratchet
+ *  (`scripts/check-ux-ratchet.mjs`). They are re-exported here, so every
+ *  importer keeps the path it had. */
+export * from './rows-inspection'
 
 /** A canned job — a predefined, priced service package (build-order item
  *  5), as `GET /canned-jobs` presents it. No design fixture — the capability
@@ -945,6 +896,8 @@ export type AppointmentRow = WithMeta<(typeof T.APPOINTMENTS)[number]> & {
   vin?: string | null
   technicianId?: string | null
   customerId?: string | null
+  /** The series this booking is one date of, or null for a one-off (MM-10). */
+  seriesId?: string | null
 }
 
 /** The VAT breakdown and document chain `GET /invoices` serves beside the
