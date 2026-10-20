@@ -30,6 +30,7 @@ import { withAuthPlane } from '../src/auth/context'
 import type { MessagingTransport } from '../src/integrations/messaging'
 import { partitionRecipientsInTx } from '../src/notify/customer-preferences'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
+import { createDb } from '../src/db/client'
 import { startHarness, SEED, type Harness } from './harness'
 
 let harness: Harness
@@ -269,10 +270,38 @@ describe('marketing is consent, not a preference', () => {
     const token = await harness.token('customer', { customerId: customer.id })
     await call('POST', '/customer-app/notification-preferences/marketing-consent', token, { channel: 'email', granted: true, locale: 'en' })
 
-    expect(
-      await dbFailure(asPlatform(sql`update marketing_consent_records set decision = 'withdrawn' where customer_id = ${customer.id}`)),
-    ).toMatch(/append-only/)
-    expect(await dbFailure(asPlatform(sql`delete from marketing_consent_records where customer_id = ${customer.id}`))).toMatch(/append-only/)
+    /* Two layers guard this table, and which one answers depends on who asks.
+     *
+     * The application role is refused by *privilege*: `scripts/migrate.ts`
+     * revokes UPDATE and DELETE on this table from it, so PostgreSQL stops the
+     * statement before any trigger runs. That is why this says "permission
+     * denied" rather than "append-only" — the control working, one layer
+     * earlier than the words suggest. */
+    const appRoleUpdate = await dbFailure(
+      asPlatform(sql`update marketing_consent_records set decision = 'withdrawn' where customer_id = ${customer.id}`),
+    )
+    expect(appRoleUpdate).toMatch(/permission denied/)
+    expect(await dbFailure(asPlatform(sql`delete from marketing_consent_records where customer_id = ${customer.id}`)))
+      .toMatch(/permission denied/)
+
+    /* The second layer, which is the one that holds whoever is connected: the
+     * statement-level triggers from 0091. Exercised as the owner of the table,
+     * which does hold UPDATE and DELETE, so the privilege check passes and the
+     * trigger is what refuses. Without this the revoke above would be the only
+     * thing standing between PDPL evidence and a rewrite. */
+    const admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 1)
+    try {
+      expect(
+        await dbFailure(
+          admin.db.execute(sql`update marketing_consent_records set decision = 'withdrawn' where customer_id = ${customer.id}`),
+        ),
+      ).toMatch(/append-only/)
+      expect(
+        await dbFailure(admin.db.execute(sql`delete from marketing_consent_records where customer_id = ${customer.id}`)),
+      ).toMatch(/append-only/)
+    } finally {
+      await admin.close()
+    }
   })
 })
 
@@ -354,7 +383,13 @@ describe('the opted-out channel is never used', () => {
     )
     expect(refused.refused.has(customer.id)).toBe(true)
     expect(refused.allowed.has(customer.id)).toBe(false)
-    expect(refused.refused.get(customer.id)?.reason).toBe('opted_out')
+    /* `preference`, not `opted_out`: the two are different answers in this
+     * module and the difference is the point. A transactional event is decided
+     * by the customer's stored preference for that event, which is what was
+     * switched off here. `opted_out` belongs to the marketing path, where it
+     * means "a preference says no and no consent record exists" — a state this
+     * customer is not in, having set no marketing preference at all. */
+    expect(refused.refused.get(customer.id)?.reason).toBe('preference')
 
     /* The same customer, same channel, a different event. */
     const allowed = await withTenant(harness.handle.db, asSystem, (tx) =>

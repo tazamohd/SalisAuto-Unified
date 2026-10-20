@@ -167,7 +167,29 @@ describe('state machine', () => {
   it('refuses a technician not assigned to the job', async () => {
     const C = await newTech('Job Timer Tech C')
     await asOrg(SEED.orgId, (tx) => tx.execute(sql`insert into time_clock_entries (id, org_id, branch_id, technician_id, technician_name, user_id, work_date, clock_in_at, status) values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${C.id}, 'Job Timer Tech C', ${C.sub}, (now() at time zone 'Asia/Riyadh')::date, now(), 'open')`))
-    const response = await call('POST', '/job-timer/start', C.token, { jobCardId: AJob.id })
+
+    /* Someone else's job is not visible to C at all: `job_cards`' `r_own`
+     * policy admits a row to an `assigned`-scope principal only when they are
+     * the assigned technician or the row's creator. So the refusal is the 404
+     * the isolation rule gives — the route never gets to judge the assignment,
+     * and a technician cannot learn that another's job card exists. */
+    const invisible = await call('POST', '/job-timer/start', C.token, { jobCardId: AJob.id })
+    expect(invisible.statusCode, invisible.body).toBe(404)
+
+    /* The assignment check itself, on the one shape that reaches it: a card C
+     * can see because C opened it, assigned to someone else. */
+    const ownedByC = ulid()
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`
+        insert into job_cards
+          (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage, priority,
+           assigned_tech_id, created_by)
+        values
+          (${ownedByC}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`JOB-${ownedByC.slice(-8)}`}, 'Test Customer',
+           'Test Vehicle', 'oil_change', 'pending', 'checkin', 'medium', ${A.id}, ${C.sub})
+      `),
+    )
+    const response = await call('POST', '/job-timer/start', C.token, { jobCardId: ownedByC })
     expect(response.statusCode, response.body).toBe(422)
     expect(response.json().error.field).toBe('jobCardId')
   })
@@ -220,6 +242,10 @@ describe('pauses and net time', () => {
     const owner = await harness.token('owner', { sub: ulid() })
 
     const start = await call('POST', '/job-timer/start', A.token, { jobCardId: AJob.id })
+    /* Asserted before the id is used: without this a failed start handed
+     * `undefined` to the backdate helper, which built `where id = ` and came
+     * back as a 500 from a malformed query rather than as the refusal it was. */
+    expect(start.statusCode, start.body).toBe(201)
     const entry = start.json() as EntryBody
     await backdateEntry(entry._id, 60)
 
