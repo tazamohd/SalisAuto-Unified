@@ -2,7 +2,7 @@
 // Source: project/gms-data.js (the design bundle's source of truth).
 import type { SpecScreenRef } from '../types'
 
-/** The product's full feature map — 233 screens parsed from
+/** The product's full feature map — 235 screens parsed from
  *  project/spec/. 30 have a matching `.dc.html` design;
  *  the rest have only a screenshot and a templated spec.
  *  Routing fields only; the prose is in `spec-screen-details.ts`,
@@ -1637,6 +1637,20 @@ export const SPEC_SCREENS: readonly SpecScreenRef[] = [
     "name": "Client-Portal-Notification-Preferences",
     "title": "Client Portal Notification Preferences",
     "route": "/client-portal-notification-preferences",
+    "designScreen": null
+  },
+  {
+    "id": "237",
+    "name": "Fuel-Log",
+    "title": "Fuel Log",
+    "route": "/fuel-log",
+    "designScreen": null
+  },
+  {
+    "id": "238",
+    "name": "Vehicle-Cost-Report",
+    "title": "Vehicle Cost Report",
+    "route": "/vehicle-cost-report",
     "designScreen": null
   }
 ]

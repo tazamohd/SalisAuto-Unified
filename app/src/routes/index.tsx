@@ -130,6 +130,8 @@ const APP_SCREENS: Record<string, ComponentType> = {
   WorkshopQC: lazyNamed(() => import('@/screens/workshop/WorkshopQC'), 'WorkshopQC'),
   WorkshopSignature: lazyNamed(() => import('@/screens/workshop/WorkshopSignature'), 'WorkshopSignature'),
   WorkshopDelivery: lazyNamed(() => import('@/screens/workshop/WorkshopDelivery'), 'WorkshopDelivery'),
+  /* MM-09: the barrier — the guard scans a gate pass to release a vehicle. */
+  GatePass: lazyNamed(() => import('@/screens/workshop/GatePass'), 'GatePass'),
   Invoices: lazyNamed(() => import('@/screens/finance/Invoices'), 'Invoices'),
   InvoiceDetail: lazyNamed(() => import('@/screens/finance/InvoiceDetail'), 'InvoiceDetail'),
   InvoiceCreate: lazyNamed(() => import('@/screens/finance/InvoiceCreate'), 'InvoiceCreate'),
@@ -260,6 +262,10 @@ export const SCREEN_ENTRIES = composeScreens({
     'Towing-Assistance',
     'Loaner-Vehicles',
     'Towing-Services',
+    // ── MM-04: the fuel log ──
+    'Fuel-Log',
+    // ── MM-05: the per-vehicle cost report ──
+    'Vehicle-Cost-Report',
     // ── BLK-013 wave 2 · pack AD ──
     'VIN-Decoder',
     'Vehicle-Health-Monitoring',
@@ -352,6 +358,11 @@ export const SCREEN_ENTRIES = composeScreens({
     /* ── end pack S ── */
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), ['Insurance-Claims']),
+  // ── MM-01: the driver master record ──
+  drivers: lazyBarrel(() => import('@/screens/domains/drivers'), [
+    'Drivers-List',
+    'DriverDetail',
+  ]),
   ai: lazyBarrel(() => import('@/screens/domains/ai'), [
     'AIAssistant',
     'AIAnalytics',
