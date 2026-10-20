@@ -26,13 +26,22 @@ let probe: DbHandle
 
 const API = '/api/v1'
 
-function send(method: 'GET' | 'POST', url: string, token: string, body?: unknown) {
+function send(
+  method: 'GET' | 'POST',
+  url: string,
+  token: string,
+  body?: unknown,
+  /** For the routes that take money: they require an `Idempotency-Key` so a
+   *  retry cannot charge twice, and refuse the request without one. */
+  extraHeaders: Record<string, string> = {},
+) {
   return harness.app.inject({
     method,
     url: `${API}${url}`,
     headers: {
       authorization: `Bearer ${token}`,
       ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      ...extraHeaders,
     },
     ...(body === undefined ? {} : { payload: JSON.stringify(body) }),
   })
@@ -117,6 +126,22 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(estRow.taxHalalas).toBe(15000)
     expect(estRow.totalHalalas).toBe(115000)
 
+    /* 5b. The work actually happens. An invoice may only be raised against a
+     * job that has reached `delivery` (DEF-007, closing the DF-002 bypass), so
+     * the golden path walks the stage machine the way the workshop does rather
+     * than invoicing a car still on the ramp. */
+    for (const to of ['repair', 'qc'] as const) {
+      const moved = await send('POST', `/jobs/${jobId}/transition`, owner, { to })
+      expect(moved.statusCode, `${to}: ${moved.body}`).toBe(200)
+    }
+    /* Passing QC is a second person's job: whoever performed the repair may not
+     * also sign it off (F-004, the segregation-of-duties control, which refuses
+     * the owner here precisely because the owner moved the job through repair
+     * two lines up). The golden path has a manager release the car. */
+    const qcManager = await harness.token('manager')
+    const released = await send('POST', `/jobs/${jobId}/transition`, qcManager, { to: 'delivery' })
+    expect(released.statusCode, released.body).toBe(200)
+
     // 6. The completed work becomes an invoice, also summed server-side.
     const invoice = await send('POST', '/invoices', owner, {
       jobCardId: jobId,
@@ -141,10 +166,13 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(issuedRow.qrCode).toBeTruthy()
 
     // 8. A payment clears the full balance; the invoice flips to paid.
-    const payment = await send('POST', `/invoices/${invoiceId}/payments`, owner, {
-      amountHalalas: 115000,
-      method: 'Cash',
-    })
+    const payment = await send(
+      'POST',
+      `/invoices/${invoiceId}/payments`,
+      owner,
+      { amountHalalas: 115000, method: 'Cash' },
+      { 'idempotency-key': `golden-path-1-${invoiceId}` },
+    )
     expect(payment.statusCode, payment.body).toBe(201)
     const paymentBody = payment.json() as {
       payment: { _id: string; amountHalalas: number }
@@ -160,7 +188,10 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect((await send('GET', `/customers/${customerId}`, owner)).statusCode).toBe(200)
     expect((await send('GET', `/customers/${customerId}`, owner)).json()).toMatchObject({ name: customerName })
     expect((await send('GET', `/vehicles/${vehicleId}`, owner)).json()).toMatchObject({ plate })
-    expect((await send('GET', `/jobs/${jobId}`, owner)).json()).toMatchObject({ id: jobCode, stage: 'estimate' })
+    /* `delivery`: the golden path walks the work to the stage an invoice may be
+     * raised against, and nothing after that moves the job again — the payment
+     * settles the invoice, not the card. */
+    expect((await send('GET', `/jobs/${jobId}`, owner)).json()).toMatchObject({ id: jobCode, stage: 'delivery' })
     expect((await send('GET', `/estimates/${estimateId}`, owner)).json()).toMatchObject({
       id: estimateCode,
       totalHalalas: 115000,
@@ -191,7 +222,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     const [dbJob] = await withTenant(probe.db, ownOrg, (tx) =>
       tx.select().from(jobCards).where(eq(jobCards.id, jobId)),
     )
-    expect(dbJob).toMatchObject({ code: jobCode, customerId, stage: 'estimate' })
+    expect(dbJob).toMatchObject({ code: jobCode, customerId, stage: 'delivery' })
 
     const [dbEstimate] = await withTenant(probe.db, ownOrg, (tx) =>
       tx.select().from(estimates).where(eq(estimates.id, estimateId)),

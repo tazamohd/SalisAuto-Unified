@@ -277,12 +277,25 @@ describe('vehicle and driver documents (GV-02)', () => {
     const token = await harness.token('advisor')
     const vehicleId = await aVehicle(harness)
 
+    /* A well-formed id for a vehicle that is not there: 404, the subject
+     * lookup's answer. (This read `'Z'.repeat(26)`, which a ULID's leading
+     * `[0-7]` timestamp character rules out, so the body was refused as
+     * malformed and the lookup never ran — a 400 that looked like the same
+     * test passing for the wrong reason.) */
     const missing = await api.post('/vehicle-driver-documents', token, {
+      subject: 'vehicle',
+      subjectId: ulid(),
+      documentType: 'registration',
+    })
+    expect(missing.statusCode, missing.body).toBe(404)
+
+    /* And the malformed case on its own, which is a 400 naming the field. */
+    const malformed = await api.post('/vehicle-driver-documents', token, {
       subject: 'vehicle',
       subjectId: 'ZZZZZZZZZZZZZZZZZZZZZZZZZZ',
       documentType: 'registration',
     })
-    expect(missing.statusCode).toBe(404)
+    expect(malformed.statusCode, malformed.body).toBe(400)
 
     const ok = await api.post('/vehicle-driver-documents', token, {
       subject: 'vehicle',
