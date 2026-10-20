@@ -65,6 +65,9 @@ export const RULES = [
   { match: 'brand-guidelines.md', action: 'KEEP', target: '20_UI_UX_EXPERIENCE', why: 'Brand rules, paired with brand-kit/ and the HTML brand boards.' },
   { match: 'server-request-lifecycle.sequence.json', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Diagram source for server-request-lifecycle.html.' },
 
+  // ── gov-access/ — the government and regulated-authority boundary register
+  { match: 'gov-access/', action: 'KEEP', target: '17_API_INTEGRATION', why: 'The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section.' },
+
   // ── system/
   { match: 'system/adr/', action: 'KEEP', target: '31_ARCHITECTURE_DECISIONS', why: 'ADRs are immutable by convention; indexed, never rewritten.' },
   { match: 'system/runbooks/', action: 'KEEP', target: '29_OPERATIONS_DEVOPS', why: 'Accurate procedures; indexed from RUNBOOK_INDEX.md.' },
@@ -136,7 +139,6 @@ export const RULES = [
   { match: 'developer/', action: 'KEEP', target: '16_SYSTEM_DESIGN', why: 'Developer onboarding; a different audience from the architecture.' },
   { match: 'testing/', action: 'MOVE', target: '27_TESTING_VALIDATION', why: 'Test plans.' },
   { match: 'brand-kit/', action: 'KEEP', target: '20_UI_UX_EXPERIENCE', why: 'Vector masters and their notes.' },
-  { match: 'gov-access/', action: 'KEEP', target: '19_SECURITY', why: 'The government-access register and the per-dependency open questions. AGENTS.md makes every task read REGISTER.md before building anything that reaches an authority and add a row when it finishes, so this is a living ledger rather than legacy prose — it stays where the rule points agents at it, and is indexed from the security section.' },
 
   // ── diagrams
   { match: 'mermaid/user-scenarios/', action: 'MOVE', target: '33_MASTER_DIAGRAM_LIBRARY', why: 'Mermaid source; indexed from scenarios.' },
