@@ -212,6 +212,12 @@ async function requireCode(tx: Tx, orgId: string, id: string): Promise<CodeRow> 
   return row
 }
 
+/** The two refusals `checkDiscountCode` gives for a cap, in its own wording. */
+const CAP_MESSAGES = new Set([
+  'That discount code has reached its limit.',
+  'That customer has already used this discount code.',
+])
+
 /** The guard's own answers, translated. The route has already caught these cases
  *  under the lock in the common path; these are the ones that lost the race, and
  *  a losing request is not a server error. */
@@ -325,7 +331,14 @@ async function applyCode(args: {
     nowIso: now,
     documentHasCode: document.discountCodeId !== null,
   })
-  if ('code' in quoted) throw ruleViolated(quoted.message, quoted.field)
+  if ('code' in quoted) {
+    /* A spent cap conflicts with redemptions already made, so it is the 409 the
+     * file header promises and `capError` gives the request that loses the guard
+     * race. Paused, not started, ended or below the minimum is a rule about the
+     * code itself: 422. */
+    if (CAP_MESSAGES.has(quoted.message)) throw conflict(quoted.message)
+    throw ruleViolated(quoted.message, quoted.field)
+  }
 
   const totals = await recompute(tx, table, where, quoted.discountHalalas)
   const documentTable = kind === 'estimate' ? estimates : invoices
@@ -435,7 +448,7 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
     })
   })
 
-  app.post('/discount-codes', async (request) => {
+  app.post('/discount-codes', async (request, reply) => {
     const principal = principalOf(request)
     /* Org configuration, so `settings:e` — owner, superadmin, manager — and not
      * a module an advisor holds. Pricing an offer is the company's decision. */
@@ -473,6 +486,7 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
         after: presentCode(created[0]),
         ...metaOf(request),
       })
+      reply.code(201)
       return { row: presentCode(created[0]) }
     })
   })

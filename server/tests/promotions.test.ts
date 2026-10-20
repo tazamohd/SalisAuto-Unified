@@ -28,6 +28,7 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { discountHalalasFor, quoteDiscountCode } from '@salis/contract/rules'
 import { buildInvoiceTree, ublTotals, type ZatcaDocument } from '../src/zatca/ubl'
+import { serializeDocument } from '../src/zatca/xml'
 import { asPlatform, call, insertCustomer, SEED, startKit, type Kit, type Reply } from './crm-loyalty-kit'
 
 let kit: Kit
@@ -318,8 +319,9 @@ describe('applying a code to an estimate', () => {
       lines: [{ description: 'Brake discs and pads', kind: 'part', qty: 1, unitPriceHalalas: 300_00 }],
     })
     expect(edited.status, edited.raw).toBe(200)
-    expect(edited.body.row.discountHalalas).toBe(10_00)
-    expect(edited.body.row.subtotalHalalas).toBe(300_00)
+    /* PATCH /estimates/:id answers with the row itself, not `{ row }`. */
+    expect(edited.body.discountHalalas).toBe(10_00)
+    expect(edited.body.subtotalHalalas).toBe(300_00)
   })
 
   it('refuses a second code on a document that already carries one', async () => {
@@ -354,7 +356,8 @@ describe('applying a code to an estimate', () => {
     })
     expect(first.status, first.raw).toBe(200)
     expect(first.body.discountHalalas).toBe(40_00)
-    expect(first.body.totalHalalas).toBe(192_00)
+    /* VAT at 15 % on the net: (200 − 40) × 1.15. */
+    expect(first.body.totalHalalas).toBe(184_00)
     expect(first.body.remaining.redemptionsRemaining).toBe(1)
 
     /* Asked three more times, still nothing spent. */
@@ -459,8 +462,9 @@ describe('the cap under concurrency', () => {
     const refusal = await asPlatform(kit, sql`
       insert into discount_code_redemptions (id, org_id, discount_code_id, estimate_id, discount_halalas)
       values (${`01XMMRACE${String(Date.now() % 1_000_000_000_000).padStart(12, '0')}`},
-              ${SEED.orgId}, ${codeId}, ${estimateId}, 500)`).catch((error: Error) => error)
-    expect(String(refusal)).toMatch(/reached its limit/)
+              ${SEED.orgId}, ${codeId}, ${estimateId}, 500)`).catch((error: Error & { cause?: Error }) => error)
+    /* drizzle wraps the database error and keeps Postgres's own message on `.cause`. */
+    expect(`${refusal?.message} ${refusal?.cause?.message ?? ''}`).toMatch(/reached its limit/)
   })
 
   it('hands the slot back when a code is released', async () => {
@@ -547,8 +551,7 @@ describe('applying a code to an invoice', () => {
     const approved = await call(kit.app, 'POST', `/estimates/${estimateId}/approve`, owner)
     expect(approved.status, approved.raw).toBe(200)
 
-    const invoiced = await call(kit.app, 'POST', '/invoices/from-estimate', advisor, {
-      estimateId,
+    const invoiced = await call(kit.app, 'POST', `/estimates/${estimateId}/invoice`, advisor, {
       dueDate: '2026-12-31',
     })
     expect(invoiced.status, invoiced.raw).toBe(201)
@@ -632,12 +635,13 @@ describe('ZATCA discount treatment', () => {
     expect(totals.payableHalalas).toBe(195_50)
     expect(totals.warnings).toEqual([])
 
-    const xml = String(buildInvoiceTree(document))
+    const xml = serializeDocument(buildInvoiceTree(document))
     /* One allowance, not one per line and not a changed tax base: the discount
      * is a document-level `cac:AllowanceCharge` of 30.00 SAR. */
     expect(xml.match(/<cac:AllowanceCharge>/g) ?? []).toHaveLength(1)
     expect(xml).toContain('<cbc:AllowanceChargeReason>discount</cbc:AllowanceChargeReason>')
-    expect(xml).toContain('<cbc:AllowanceChargeAmount currencyID="SAR">30.00</cbc:AllowanceChargeAmount>')
+    /* UBL 2.1 carries an allowance's figure in `cbc:Amount`. */
+    expect(xml).toMatch(/<cac:AllowanceCharge>.*<cbc:Amount currencyID="SAR">30\.00<\/cbc:Amount>.*<\/cac:AllowanceCharge>/)
     /* The net total is what the allowance left, which is where VAT was taken. */
     expect(xml).toContain('<cbc:TaxInclusiveAmount currencyID="SAR">195.50</cbc:TaxInclusiveAmount>')
   })

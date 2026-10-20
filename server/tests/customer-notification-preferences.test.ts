@@ -26,6 +26,7 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
+import { createDb, type DbHandle } from '../src/db/client'
 import { withAuthPlane } from '../src/auth/context'
 import type { MessagingTransport } from '../src/integrations/messaging'
 import { partitionRecipientsInTx } from '../src/notify/customer-preferences'
@@ -34,6 +35,7 @@ import { startHarness, SEED, type Harness } from './harness'
 
 let harness: Harness
 let app: FastifyInstance
+let admin: DbHandle
 let manager: string
 let owner: string
 
@@ -142,6 +144,7 @@ async function createRule(afterDays: number): Promise<string> {
 
 beforeAll(async () => {
   harness = await startHarness()
+  admin = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 2)
   app = await buildApp({ db: harness.handle.db, env: harness.env, messagingTransport: recordingTransport })
   await app.ready()
   manager = await harness.token('manager')
@@ -150,6 +153,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await app?.close()
+  await admin?.close()
   await harness?.close()
 })
 
@@ -269,10 +273,17 @@ describe('marketing is consent, not a preference', () => {
     const token = await harness.token('customer', { customerId: customer.id })
     await call('POST', '/customer-app/notification-preferences/marketing-consent', token, { channel: 'email', granted: true, locale: 'en' })
 
+    /* The application role cannot even reach the trigger: migrate.ts revokes
+     * UPDATE and DELETE on this table from it. The owner holds every grant, so
+     * running as the owner is what proves the trigger refuses as well. */
+    const asOwner = (query: ReturnType<typeof sql>) => withAuthPlane(admin.db, (tx) => tx.execute(query))
     expect(
       await dbFailure(asPlatform(sql`update marketing_consent_records set decision = 'withdrawn' where customer_id = ${customer.id}`)),
+    ).toMatch(/permission denied/)
+    expect(
+      await dbFailure(asOwner(sql`update marketing_consent_records set decision = 'withdrawn' where customer_id = ${customer.id}`)),
     ).toMatch(/append-only/)
-    expect(await dbFailure(asPlatform(sql`delete from marketing_consent_records where customer_id = ${customer.id}`))).toMatch(/append-only/)
+    expect(await dbFailure(asOwner(sql`delete from marketing_consent_records where customer_id = ${customer.id}`))).toMatch(/append-only/)
   })
 })
 
