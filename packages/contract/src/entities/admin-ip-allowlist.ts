@@ -29,8 +29,17 @@ import { z } from 'zod'
 import { isoDateTime, ulid } from '../primitives'
 import { rbacRole } from './rbac-matrix'
 
-/** The widest an IPv6 CIDR can be written: 39 characters plus `/128`. */
-const MAX_CIDR_LENGTH = 43
+/** The widest a valid CIDR can be written.
+ *
+ *  Not 43. That figure assumed IPv6 is always eight hexadecimal groups (39
+ *  characters plus `/128`), but the grammar also allows an embedded
+ *  dotted-decimal tail: `ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255/128`
+ *  is 49 characters, entirely valid, and PostgreSQL accepts it. At 43 this
+ *  schema refused it before `parseCidrText` or the database saw it, while the
+ *  API claimed IPv6 support. The ceiling exists to stop an unbounded string
+ *  reaching the parser, not to express the grammar — so it is set to the
+ *  longest thing the grammar actually permits. */
+const MAX_CIDR_LENGTH = 49
 
 export interface ParsedCidr {
   address: string
@@ -50,7 +59,7 @@ export function parseCidrText(value: string): ParsedCidr | null {
   if (parts.length > 2) return null
   const address = parts[0] ?? ''
   const v4 = z.string().ip({ version: 'v4' }).safeParse(address).success
-  const v6 = !v4 && z.string().ip({ version: 'v6' }).safeParse(address).success
+  const v6 = !v4 && isIpv6(address)
   if (!v4 && !v6) return null
   const family: 4 | 6 = v4 ? 4 : 6
   const max = family === 4 ? 32 : 128
@@ -60,6 +69,31 @@ export function parseCidrText(value: string): ParsedCidr | null {
   const prefix = Number(written)
   if (prefix > max) return null
   return { address, prefix, family }
+}
+
+/** Is this an IPv6 address?
+ *
+ *  `z.string().ip({ version: 'v6' })` for the ordinary spellings, plus one
+ *  form it does not cover: IPv6 permits a dotted-decimal tail in the last
+ *  32 bits, so `ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255` and
+ *  `::ffff:203.0.113.9` are both valid addresses. zod accepts the second and
+ *  rejects the first. Node's `isIP` and PostgreSQL's `inet` accept both, and
+ *  PostgreSQL is what will store and match the value — a validator stricter
+ *  than the database answers 400 for an address the system would have handled
+ *  perfectly well.
+ *
+ *  So: split a trailing dotted quad off, check it as IPv4, and check that the
+ *  head with two zero groups in place of that quad is a valid IPv6 address.
+ *  That is the grammar's own rule — the tail stands for the final two
+ *  groups — rather than a second address regex to keep in step with the
+ *  first. */
+function isIpv6(address: string): boolean {
+  if (z.string().ip({ version: 'v6' }).safeParse(address).success) return true
+  const cut = address.lastIndexOf(':')
+  if (cut < 0) return false
+  const tail = address.slice(cut + 1)
+  if (!z.string().ip({ version: 'v4' }).safeParse(tail).success) return false
+  return z.string().ip({ version: 'v6' }).safeParse(`${address.slice(0, cut + 1)}0:0`).success
 }
 
 export const cidrText = z

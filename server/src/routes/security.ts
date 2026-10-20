@@ -148,6 +148,16 @@ async function presentAllowlist(
   }
 }
 
+/** How many rules the organization has in force. The guard on both
+ *  transitions below reads it, so an enabled list is never an empty one. */
+async function activeRuleCount(tx: Tx, orgId: string): Promise<number> {
+  const [row] = await tx
+    .select({ n: sql<number>`count(*)::int` })
+    .from(adminIpAllowlist)
+    .where(and(eq(adminIpAllowlist.orgId, orgId), isNull(adminIpAllowlist.deletedAt)))
+  return row?.n ?? 0
+}
+
 function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
   const parsed = schema.safeParse(body ?? {})
   if (!parsed.success) {
@@ -254,6 +264,20 @@ export function registerSecurityRoutes(app: FastifyInstance, deps: SecurityDeps)
     const body = parse(adminIpAllowlistUpdate, request.body)
 
     return withTenant(deps.db, principal, async (tx) => {
+      /* An enabled list with no rules refuses every administrator of the
+       * organization, with no way back short of the platform break-glass. The
+       * panel disables the control, but the panel is not the boundary — a
+       * direct call is — so the invariant is held here. Refused rather than
+       * silently ignored: the caller asked for a state the system will not
+       * hold, and saying so is more use than a 200 that did nothing. */
+      if (body.enabled && (await activeRuleCount(tx, principal.orgId)) === 0) {
+        throw badRequest(
+          'Add at least one network before turning the allowlist on. ' +
+            'An empty list in force refuses every administrator of this organization.',
+          'enabled',
+        )
+      }
+
       const [existing] = await tx
         .select({ id: orgAccessPolicy.id, enabled: orgAccessPolicy.adminIpAllowlistEnabled })
         .from(orgAccessPolicy)
@@ -380,6 +404,21 @@ export function registerSecurityRoutes(app: FastifyInstance, deps: SecurityDeps)
       /* 404 for a rule in another tenant as well as for one that never
        * existed: the two are indistinguishable to the caller on purpose. */
       if (!row) throw notFound('Allowlist rule')
+
+      /* The other half of the same invariant the PUT above holds. Withdrawing
+       * the last rule while the list is in force would reach the identical
+       * locked-out state by the other door, and it is the likelier of the two
+       * to happen by accident — tidying a list down to nothing is an ordinary
+       * thing to do. Turning the list off first is one extra call and makes
+       * the consequence explicit. */
+      const verdict = await evaluateAdminIpAllowlist(tx, principal.orgId, null)
+      if (verdict.enabled && (await activeRuleCount(tx, principal.orgId)) === 1) {
+        throw badRequest(
+          'This is the only network on the list, and the list is in force. ' +
+            'Turn the allowlist off first, or add another network before removing this one.',
+          'id',
+        )
+      }
 
       await tx
         .update(adminIpAllowlist)

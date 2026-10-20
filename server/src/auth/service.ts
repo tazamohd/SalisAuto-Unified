@@ -21,7 +21,6 @@ import { ulid } from 'ulid'
 import {
   ORGANIZATION_KIND_META,
   defaultServicesFor,
-  isIpAllowlistEnforced,
   ROLE_IDS,
   roleId,
   scopeOf,
@@ -80,6 +79,7 @@ import { InvalidRefreshToken, digestsMatch, hashSecret, type TokenSigner } from 
 /* ── OC-06: the administrator IP allowlist ── */
 import {
   evaluateAdminIpAllowlist,
+  isAllowlistSubject,
   normalizeClientIp,
   refusesSignIn,
 } from '../security/admin-ip-allowlist'
@@ -530,10 +530,14 @@ export const ADMIN_IP_REFUSAL =
  *  it is accepted here for the same reason: a database read on every one of
  *  the hundred-odd tenant routes would buy a quarter of an hour.
  *
- *  **Which roles.** `isIpAllowlistEnforced` — administrative roles minus the
- *  platform operator. A technician on mobile data is never refused, and the
- *  platform operator is never refused by a tenant's list, which is the
- *  break-glass path (`routes/platform.ts` also turns a tenant's list off).
+ *  **Which users.** `isAllowlistSubject` — anyone holding an administrative
+ *  module in the matrix *as this tenant has customized it*, minus the platform
+ *  operator. Not the shipped table: an organization may grant `admin` or
+ *  `settings` to a role the published matrix calls ordinary, and reading the
+ *  static table would wave exactly that customized administrator through. A
+ *  technician on mobile data is never refused, and the platform operator is
+ *  never refused by a tenant's list, which is the break-glass path
+ *  (`routes/platform.ts` also turns a tenant's list off).
  *
  *  **Two transactions, deliberately.** The verdict is read in one and the
  *  audit row written in another, because the refusal is a thrown error: a row
@@ -552,8 +556,11 @@ async function assertAdminIpAllowed(
   user: AuthenticatedUser,
   facts: RequestFacts,
 ): Promise<void> {
-  if (!isIpAllowlistEnforced(user.role)) return
   const principal = principalOf(user)
+  /* The *effective* matrix, not the shipped table: a tenant may grant `admin`
+   * or `settings` to a role the published matrix calls ordinary, and that
+   * account administers the organization for real. See `isAllowlistSubject`. */
+  if (!(await isAllowlistSubject(db, principal))) return
   const ip = normalizeClientIp(facts.ip)
   const verdict = await withTenant(db, principal, (tx) =>
     evaluateAdminIpAllowlist(tx, user.orgId, ip),

@@ -8550,6 +8550,8 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Write an address or a range first": "اكتب عنوانًا أو نطاقًا أولًا",
   "Turn the allowlist on": "تشغيل قائمة السماح",
   "Turn the allowlist off": "إيقاف قائمة السماح",
+  "Anyone this organization has separately granted administrative access to is held to the list too, whatever their role is called.":
+    "ويخضع للقائمة أيضًا كل من منحته هذه المنشأة صلاحيات إدارية بصورة منفصلة، مهما كان مسمى دوره.",
   "Add at least one network first — an empty list in force refuses everyone.":
     "أضف شبكة واحدة على الأقل — قائمة سارية وفارغة ترفض الجميع.",
   "Allowlist in force": "قائمة السماح سارية",

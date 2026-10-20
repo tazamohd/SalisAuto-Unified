@@ -9,7 +9,7 @@ import { Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { isLive } from '@/data/repository'
-import { can as staticCan } from '@/data/rbac'
+import { can as staticCan, roleMeta } from '@/data/rbac'
 import {
   actionFailureMessage,
   addAdminIpAllowlistRule,
@@ -50,7 +50,7 @@ import {
  *  exist to catch.
  */
 export function AdminIpAllowlistPanel() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { role } = useSession()
 
@@ -187,13 +187,26 @@ export function AdminIpAllowlistPanel() {
             )}
           </p>
 
+          {/* The shipped matrix's answer. The server decides per sign-in from
+              the tenant's *effective* matrix, so anyone this organization has
+              granted administrative access to is held to the list as well —
+              said plainly below, because a list of three roles reads like the
+              whole answer and is not. */}
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[12px] text-muted">{t('Roles this applies to')}</span>
-            {state.enforcedRoles.map((enforced) => (
-              <Badge key={enforced} background="var(--tint-neutral)" color="var(--text-muted)">
-                {enforced}
-              </Badge>
-            ))}
+            {/* The role's own label, not its internal id: `owner` and
+                `manager` are identifiers, and rendering them raw left this
+                badge row English in an Arabic session. `roleMeta` carries
+                both languages, and the `rtl ? ar : label` idiom is the one
+                `RolesPermissions` around this panel already uses. */}
+            {state.enforcedRoles.map((enforced) => {
+              const meta = roleMeta(enforced)
+              return (
+                <Badge key={enforced} background="var(--tint-neutral)" color="var(--text-muted)">
+                  {rtl ? meta.ar : meta.label}
+                </Badge>
+              )
+            })}
           </div>
 
           {/* The lock-out warning. Orange and `role="alert"` because this is
@@ -235,6 +248,12 @@ export function AdminIpAllowlistPanel() {
               </span>
             </p>
           )}
+
+          <p className="text-[12px] leading-[1.6] text-muted">
+            {t(
+              'Anyone this organization has separately granted administrative access to is held to the list too, whatever their role is called.',
+            )}
+          </p>
 
           <div className="flex flex-wrap items-center gap-2">
             <Button

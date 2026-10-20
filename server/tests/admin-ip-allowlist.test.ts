@@ -28,13 +28,15 @@
  *  with `TRUST_PROXY` unset that is exactly what `request.ip` resolves to.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { IP_ALLOWLIST_ENFORCED_ROLES, parseCidrText } from '@salis/contract'
+import { IP_ALLOWLIST_ENFORCED_ROLES, cidrText, parseCidrText } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
-import { adminIpAllowlist, auditLog, orgAccessPolicy, users } from '../src/db/schema'
+import { adminIpAllowlist, auditLog, orgAccessPolicy, userAccessGrants, users } from '../src/db/schema'
+import { normalizeClientIp } from '../src/security/admin-ip-allowlist'
+import { clearAccessCachesForTests } from '../src/security/user-access'
 import { systemPrincipal } from '../src/db/tenant'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
@@ -42,6 +44,7 @@ import { resetDatabase, SEED } from './harness'
 const OWNER = 'owner@salisauto.sa'
 const MANAGER = 'manager@salisauto.sa'
 const TECHNICIAN = 'tech@salisauto.sa'
+const ACCOUNTANT = 'finance@salisauto.sa'
 const PLATFORM = 'admin@salisauto.com'
 const PASSWORD = 'a-perfectly-ordinary-password'
 
@@ -97,7 +100,12 @@ async function resetAllowlist(): Promise<void> {
   await withAuthPlane(handle.db, async (tx) => {
     await tx.delete(adminIpAllowlist)
     await tx.update(orgAccessPolicy).set({ adminIpAllowlistEnabled: false })
+    /* OC-06's subject test reads the tenant's access model and per-user
+     * grants, so a test that set either must not leak into the next one. */
+    await tx.delete(userAccessGrants)
+    await tx.update(orgAccessPolicy).set({ accessModel: 'role' })
   })
+  clearAccessCachesForTests()
 }
 
 /** Adds a rule and turns the list on, through the API rather than the table,
@@ -139,7 +147,7 @@ beforeAll(async () => {
   for (const row of rows) userIds.set(row.email, row.id)
 
   const admin = systemPrincipal(SEED.orgId, SEED.systemUserId)
-  for (const email of [OWNER, MANAGER, TECHNICIAN, PLATFORM]) {
+  for (const email of [OWNER, MANAGER, TECHNICIAN, ACCOUNTANT, PLATFORM]) {
     const id = userIds.get(email)
     expect(id, `${email} is not seeded`).toBeTruthy()
     await app.auth.service.setPassword(admin, { userId: id as string }, PASSWORD, {})
@@ -506,6 +514,153 @@ describe('GET /security/summary', () => {
   })
 })
 
+describe('who counts as an administrator (the effective matrix, not the shipped one)', () => {
+  /** Hands `accountant` the `admin` module for one user, the way
+   *  `PUT /admin/user-access-grants` does, and switches the tenant to a model
+   *  that honours grants. This is the customized administrator the static
+   *  table does not know about. */
+  async function grantAdminTo(email: string): Promise<void> {
+    await withAuthPlane(handle.db, async (tx) => {
+      await tx.update(orgAccessPolicy).set({ accessModel: 'role_user' })
+      await tx.insert(userAccessGrants).values({
+        id: `01JOC06GRANT${Date.now().toString(36).toUpperCase()}`.slice(0, 26).padEnd(26, '0'),
+        orgId: SEED.orgId,
+        branchId: null,
+        userId: userIds.get(email) as string,
+        module: 'admin',
+        actions: 'vcedax',
+        createdBy: SEED.systemUserId,
+        updatedBy: SEED.systemUserId,
+      })
+    })
+    clearAccessCachesForTests()
+  }
+
+  it('refuses an accountant the tenant has granted admin, outside the list', async () => {
+    await enableWith([`${INSIDE}/32`], await signIn(OWNER))
+
+    /* Before the grant: an ordinary accountant, untouched by the list. */
+    expect((await login(ACCOUNTANT, { ip: OUTSIDE })).statusCode).toBe(200)
+
+    await grantAdminTo(ACCOUNTANT)
+
+    /* After it: the same account administers the organization for real, so
+     * the list holds it to the office like any other administrator. Reading
+     * the shipped table instead would have waved through exactly the
+     * customized administrator most worth holding. */
+    const refused = await login(ACCOUNTANT, { ip: OUTSIDE })
+    expect(refused.statusCode, refused.body).toBe(401)
+    expect((await login(ACCOUNTANT, { ip: INSIDE })).statusCode).toBe(200)
+
+    const latest = (await refusalRows())[0]?.after as { role?: string }
+    expect(latest.role).toBe('accountant')
+  })
+
+  it('still leaves an ungranted non-administrative role alone', async () => {
+    await enableWith([`${INSIDE}/32`], await signIn(OWNER))
+    await grantAdminTo(ACCOUNTANT)
+    /* The grant is one user's, not the role's: the technician is unaffected. */
+    expect((await login(TECHNICIAN, { ip: OUTSIDE })).statusCode).toBe(200)
+  })
+})
+
+describe('an enabled list is never an empty one', () => {
+  it('refuses turning the list on with no networks on it', async () => {
+    const token = await signIn(OWNER)
+    const on = await request('PUT', '/security/admin-ip-allowlist', {
+      token,
+      body: { enabled: true },
+    })
+    /* The panel disables the control, but the panel is not the boundary. An
+     * empty list in force refuses every administrator and needs the platform
+     * break-glass to undo. */
+    expect(on.statusCode, on.body).toBe(400)
+    expect((await request('GET', '/security/admin-ip-allowlist', { token })).json().enabled).toBe(false)
+  })
+
+  it('refuses withdrawing the last network while the list is in force', async () => {
+    const token = await signIn(OWNER, INSIDE)
+    await enableWith([`${INSIDE}/32`], token)
+    const state = await request('GET', '/security/admin-ip-allowlist', { token })
+    const only = (state.json().rules as { id: string }[])[0]
+
+    const removed = await request('DELETE', `/security/admin-ip-allowlist/rules/${only?.id}`, {
+      token,
+    })
+    expect(removed.statusCode, removed.body).toBe(400)
+    /* Still there, and still in force — the refusal changed nothing. */
+    expect((await login(OWNER, { ip: INSIDE })).statusCode).toBe(200)
+    expect((await login(OWNER, { ip: OUTSIDE })).statusCode).toBe(401)
+  })
+
+  it('allows withdrawing the last network once the list is off', async () => {
+    const token = await signIn(OWNER, INSIDE)
+    await enableWith([`${INSIDE}/32`], token)
+    expect(
+      (await request('PUT', '/security/admin-ip-allowlist', { token, body: { enabled: false } }))
+        .statusCode,
+    ).toBe(200)
+    const state = await request('GET', '/security/admin-ip-allowlist', { token })
+    const only = (state.json().rules as { id: string }[])[0]
+    expect(
+      (await request('DELETE', `/security/admin-ip-allowlist/rules/${only?.id}`, { token }))
+        .statusCode,
+    ).toBe(200)
+  })
+})
+
+describe('normalizeClientIp', () => {
+  /** PostgreSQL's own rendering of a mapped address, so this suite pins the
+   *  conversion against the database that will do the matching rather than
+   *  against the same arithmetic that produced it. */
+  async function postgresHost(value: string): Promise<string> {
+    const [row] = await withAuthPlane(handle.db, (tx) =>
+      tx.select({ host: sql<string>`host(${value}::inet)` }).from(sql`(select 1) as one`),
+    )
+    return (row as { host: string }).host
+  }
+
+  it('unwraps both spellings of an IPv4-mapped address', async () => {
+    expect(normalizeClientIp('::ffff:203.0.113.9')).toBe('203.0.113.9')
+    /* The hexadecimal spelling. An earlier version left this as IPv6 on the
+     * stated belief that PostgreSQL would read it as the IPv4 address it
+     * encodes — it does not, and a proxy emitting this form would have locked
+     * out administrators on an allowed IPv4 network. */
+    expect(normalizeClientIp('::ffff:cb00:7109')).toBe('203.0.113.9')
+    expect(normalizeClientIp('::ffff:0a00:0001')).toBe('10.0.0.1')
+    expect(normalizeClientIp('::ffff:ffff:ffff')).toBe('255.255.255.255')
+  })
+
+  it('agrees with PostgreSQL about what those addresses are', async () => {
+    for (const value of ['::ffff:cb00:7109', '::ffff:0a00:0001', '::ffff:ffff:ffff']) {
+      /* `host()` renders a mapped address in its dotted form, so stripping the
+       * prefix off PostgreSQL's answer is the independent check. */
+      const expected = (await postgresHost(value)).replace(/^::ffff:/i, '')
+      expect(normalizeClientIp(value), value).toBe(expected)
+    }
+  })
+
+  it('leaves a genuine IPv6 address and a plain IPv4 address alone', () => {
+    expect(normalizeClientIp('2001:db8::1')).toBe('2001:db8::1')
+    expect(normalizeClientIp('203.0.113.9')).toBe('203.0.113.9')
+    expect(normalizeClientIp('::1')).toBe('::1')
+  })
+
+  it('answers null for anything it cannot use', () => {
+    for (const value of [undefined, null, '', '   ', 'not-an-address', '999.1.1.1']) {
+      expect(normalizeClientIp(value), String(value)).toBeNull()
+    }
+  })
+
+  it('matches an IPv4 rule when the peer arrives in the hexadecimal form', async () => {
+    await enableWith(['203.0.113.0/24'], await signIn(OWNER))
+    /* The end-to-end version of the bug: the office is an IPv4 range, the
+     * proxy hands us the mapped hexadecimal spelling of an address inside it. */
+    const response = await login(OWNER, { ip: '::ffff:cb00:7109' })
+    expect(response.statusCode, response.body).toBe(200)
+  })
+})
+
 describe('parseCidrText (the contract-side guard)', () => {
   it('reads a bare address as a whole-host prefix', () => {
     expect(parseCidrText('203.0.113.9')).toEqual({ address: '203.0.113.9', prefix: 32, family: 4 })
@@ -517,6 +672,15 @@ describe('parseCidrText (the contract-side guard)', () => {
     expect(parseCidrText('2001:db8::/32')?.family).toBe(6)
     expect(parseCidrText('10.0.0.0/33')).toBeNull()
     expect(parseCidrText('2001:db8::/129')).toBeNull()
+  })
+
+  it('accepts the longest valid IPv6 form, which has a dotted tail', () => {
+    /* 49 characters. A 43-character ceiling — eight hex groups plus `/128` —
+     * refused this before the parser saw it, while the API claimed IPv6. */
+    const longest = 'ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255/128'
+    expect(longest.length).toBe(49)
+    expect(parseCidrText(longest)?.family).toBe(6)
+    expect(cidrText.safeParse(longest).success).toBe(true)
   })
 
   it('refuses anything that is not an address', () => {
