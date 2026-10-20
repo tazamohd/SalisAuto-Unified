@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19",
+  "generatedAt": "2026-10-20",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -6338,8 +6338,8 @@
     {
       "path": "salis/RLS_COVERAGE.json",
       "section": "salis",
-      "bytes": 57181,
-      "lines": 2433,
+      "bytes": 62901,
+      "lines": 2653,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
