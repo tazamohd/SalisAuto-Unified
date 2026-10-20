@@ -1115,8 +1115,14 @@ const RAW_WRITERS: Record<string, Writer> = {
         | undefined
       delete value.odometerOverride
       /* Delivery is the third odometer capture point. The reading is on the
-       * sign-off's `odometerOut`; the vehicle is the job card's. */
-      if (existing && typeof value.odometerOut === 'number') {
+       * sign-off's `odometerOut`; the vehicle is the job card's. Re-saving the
+       * same figure (the checklist is patched alongside it) is not a new
+       * reading, so it adds no history row. */
+      if (
+        existing &&
+        typeof value.odometerOut === 'number' &&
+        value.odometerOut !== existing.odometerOut
+      ) {
         const jobCardId = String(existing.jobCardId)
         const [job] = await ctx.tx
           .select({ vehicleId: jobCards.vehicleId })

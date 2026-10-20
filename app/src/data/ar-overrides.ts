@@ -8525,6 +8525,24 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Recurring bookings need a live server.": "الحجوزات المتكررة تحتاج إلى خادم يعمل",
   // ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
   "No user matches this id": "لا يوجد مستخدم مطابق لهذا المعرّف",
+  // ── CC-04 odometer history and rollback check (2026-10) ───────────────────
+  "Odometer History": "سجل قراءات العداد",
+  "No odometer readings yet": "لا توجد قراءات للعداد بعد",
+  "A reading is recorded at check-in, walkaround and delivery.":
+    "تُسجَّل قراءة العداد عند الاستلام وعند الجولة حول المركبة وعند التسليم.",
+  "Lower than earlier reading": "أقل من قراءة سابقة",
+  "Supervisor override reason": "سبب تجاوز المشرف",
+  "A supervisor must record why this reading is lower, then save again.":
+    "يجب أن يسجّل المشرف سبب انخفاض هذه القراءة، ثم يحفظ مرة أخرى.",
+  "Registered vehicle": "المركبة المسجّلة",
+  "Not in the vehicle register": "غير مدرجة في سجل المركبات",
+  "Pick the vehicle on file so its odometer history is kept.":
+    "اختر المركبة المسجّلة ليُحفظ سجل قراءات عدّادها.",
+  "Odometer rollback tolerance": "هامش السماح بانخفاض قراءة العداد",
+  "Allowed drop below the highest earlier reading (km)":
+    "الانخفاض المسموح به عن أعلى قراءة سابقة (كم)",
+  "A lower reading beyond this needs a supervisor override with a reason. Blank means any drop needs one.":
+    "القراءة الأقل من ذلك تتطلب تجاوزًا من المشرف مع ذكر السبب. وإذا تُرك الحقل فارغًا فكل انخفاض يتطلب تجاوزًا.",
   // ── Not this change's string: `main` is red on check-i18n without it ───────
   // WorkflowBuilder.tsx landed with this literal and no Arabic, so the gate
   // fails on an untouched checkout of main. Added here because a shared gate
