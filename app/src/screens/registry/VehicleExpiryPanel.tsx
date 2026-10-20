@@ -9,7 +9,7 @@ import { useToast } from '@/components/ui/Toast'
 import { documentExpiryApi, type VehicleExpiryDocumentRow } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { OpsNote } from '../workshop/ops-notes'
+import { EndpointLabel, OpsNote } from '../workshop/ops-notes'
 
 /** A vehicle's own papers and the day each runs out (MM-02).
  *
@@ -86,8 +86,8 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
   if (documentExpiryApi === null) {
     return (
       <OpsNote title="Expiry dates are recorded by the server">
-        {t('The day a document runs out is a fact the server holds:')}
-        <span className="ms-1 font-mono">/vehicle-documents</span>
+        {t('The day a document runs out is a fact the server holds:')}{' '}
+        <EndpointLabel path="/vehicle-documents" />
       </OpsNote>
     )
   }
