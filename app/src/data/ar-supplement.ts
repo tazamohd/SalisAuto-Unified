@@ -3156,7 +3156,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
   "Contract History": "سجل العقد",
 
-<<<<<<< HEAD
   // ── CC-03: the technician answers an assignment (W9 · N20), 2026-10 ──
   // The four notification titles the server files (notify/events.ts), then the
   // offer panel and the technician's three answers.
@@ -3195,7 +3194,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The assigner reads this and decides what happens next.":
     "يقرأ مَن أسند العمل هذا النص ويقرر الخطوة التالية.",
   "Send to the assigner": "إرسال إلى مَن أسند العمل",
-=======
+
   // ── CC-07 technician and advisor commissions (2026-10) ──
   // app/src/screens/hr/Commissions.tsx, on the payroll workspace.
   "Commission rules": "قواعد العمولة",
@@ -3243,5 +3242,4 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "تُجمع العمولة على الخادم. اربط واجهة برمجية فعلية لقراءة كشف هذه الفترة.",
   "Enter an employee’s net commission as their allowances on this run. A reversed commission lowers it.":
     "أدخل صافي عمولة الموظف كبدلات له في هذه الدورة، والعمولة المرتجعة تخفضه.",
->>>>>>> worktree-agent-a80f7343065a23147
 }

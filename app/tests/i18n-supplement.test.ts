@@ -57,63 +57,21 @@ describe('the Arabic supplement', () => {
     expect(Object.keys(AR_SUPPLEMENT).length).toBeGreaterThan(1000)
   })
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-  /* Its own timeout, well past the suite's 20s default: the check is every
-   * supplement key against the whole of src as one string, which is thousands
-   * of linear scans over several megabytes and takes the better part of twenty
-   * seconds on its own. It sat just inside the default and tipped over it
-   * under the parallel run when CC-09 added fifteen keys. The budget is what
-   * moved; the assertion is the same one, with no key exempted. */
-=======
-  /* Four substring scans per key across every joined source file under `src`:
-   * ~19 s on an idle machine, against the suite's 20 s default. That is not a
-   * slow test to speed up by asking less — the exhaustiveness is the guard —
-   * but a budget it was already inside by a hair, so it timed out whenever the
-   * rest of the suite competed for the machine and reported an orphan problem
-   * the dictionary did not have. The assertion is untouched; only the clock is. */
->>>>>>> task/CC-01
-=======
-  /* The scan is O(keys x source): every supplement key is searched for across
-   * the whole concatenated `src/`, and both sides keep growing. It sat at
-   * ~19s against the 20s default and began tripping whenever a task added
-   * Arabic keys. The timeout is raised; the assertion is untouched, because
-   * an orphan key is a real defect and the slowness is not. */
->>>>>>> worktree-agent-a6194e98f7364d466
+  /* Its own timeout, raised from the suite's 20s default for this test alone.
+   * The work is O(keys x source): every supplement key is searched for across
+   * the whole of `src` concatenated, which is megabytes, and both sides keep
+   * growing. Four tasks measured it independently at ~18-19s on an idle
+   * machine, so it sat inside the default by a hair and tripped whenever the
+   * rest of the suite competed for the CPU — failing as a timeout rather than
+   * on an orphan key, which is a far more misleading red. The budget is what
+   * moved: the assertion is untouched and no key is exempted, because an
+   * orphan key is a real defect and slowness is not. */
   it('every entry still has an English source somewhere in src', () => {
     const orphans = Object.keys(AR_SUPPLEMENT).filter(
       (key) => !derivedGroups.has(key) && !variants(key).some((variant) => source.includes(variant))
     )
     expect(orphans, 'supplement keys whose English no longer appears in src').toEqual([])
-<<<<<<< HEAD
-<<<<<<< HEAD
-  }, 90_000)
-=======
   }, 120_000)
->>>>>>> task/CC-01
-=======
-  }, 120_000)
->>>>>>> worktree-agent-a6194e98f7364d466
-=======
-  /** The timeout is raised from the suite's 20 s for this test alone. The work
-   *  is a substring search for every dictionary key across a concatenation of
-   *  all of `src` — megabytes, and it grows with both — which takes ~18 s on an
-   *  idle machine and far longer when 260-odd workers are competing for the
-   *  CPU. It crossed 20 s under load when CC-07 added its keys, and failed as a
-   *  timeout rather than on an orphan. The assertion is unchanged: the clock
-   *  was never what this test is about. */
-  it(
-    'every entry still has an English source somewhere in src',
-    () => {
-      const orphans = Object.keys(AR_SUPPLEMENT).filter(
-        (key) => !derivedGroups.has(key) && !variants(key).some((variant) => source.includes(variant))
-      )
-      expect(orphans, 'supplement keys whose English no longer appears in src').toEqual([])
-    },
-    120_000,
-  )
->>>>>>> worktree-agent-a80f7343065a23147
 
   it('never duplicates an override, which would win and hide it', () => {
     expect(Object.keys(AR_SUPPLEMENT).filter((key) => key in AR_OVERRIDES)).toEqual([])
