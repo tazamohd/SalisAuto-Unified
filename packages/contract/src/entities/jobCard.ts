@@ -146,7 +146,92 @@ export const jobTransitionBody = z.object({
   reason: z.string().max(500).optional(),
 })
 
-export const jobAssignBody = z.object({ techId: ulid })
+/* ── CC-02: expected duration on the job card ─────────────────────────────── */
+
+/** Where a job card's expected duration came from. Recorded, not inferred — a
+ *  number read off the canned job's standard time and a number the advisor
+ *  typed are the same integer, and only this column tells them apart when the
+ *  efficiency figure is later questioned.
+ *
+ *  - `manual` — typed by whoever assigned the job.
+ *  - `standard` — taken from the canned job's `standard_minutes` (0106).
+ *  - `suggested` — taken from the median net time of the garage's own
+ *    completed jobs of that service (`suggestedExpectedMinutes`). */
+export const expectedSource = z.enum(['manual', 'standard', 'suggested'])
+export type ExpectedSource = z.infer<typeof expectedSource>
+
+/** Minutes a garage will accept as an expected duration. The bounds mirror
+ *  `EXPECTED_MINUTES_MIN`/`MAX` in `rules/technician-kpis.ts` and the CHECK in
+ *  drizzle/0106; zero is refused rather than stored as "not stated", which is
+ *  what `null` is for. */
+export const expectedMinutes = z.number().int().min(1).max(1440)
+
+/** An expected duration as it is sent: the minutes and where they came from,
+ *  in one object.
+ *
+ *  Nested rather than two sibling optional fields, so the pairing is
+ *  structural: a minute count with no source would leave the efficiency figure
+ *  unexplainable, and a source with no count says nothing. A `refine` across
+ *  two optionals would enforce the same rule and turn the body into a
+ *  `ZodEffects`, which `server/src/ai/tools.ts` cannot merge — the shape is the
+ *  better guard anyway. */
+export const jobExpectedDuration = z.object({
+  minutes: expectedMinutes,
+  source: expectedSource,
+})
+export type JobExpectedDuration = z.infer<typeof jobExpectedDuration>
+
+/** `POST /jobs/:id/assign` — the technician, and the expected duration whoever
+ *  assigns the job sets at the same moment.
+ *
+ *  `expected` is optional: omitted, the garage's `workshop.expectedDuration*`
+ *  decisions govern whether the median of its own net times is auto-filled —
+ *  see `server/src/routes/workshop.ts`. Who may send any of this is D-094. */
+export const jobAssignBody = z.object({
+  techId: ulid,
+  expected: jobExpectedDuration.optional(),
+})
+export type JobAssignBody = z.infer<typeof jobAssignBody>
+
+/** `PUT /jobs/:id/comeback` — links this job card to the job card it redoes.
+ *
+ *  A comeback is the record behind the rework and quality KPIs: the second
+ *  visit says which first visit it is redoing, so the rework counts against the
+ *  technician of the *original* job. `null` unlinks a link made in error. The
+ *  target is checked to exist in the caller's own tenant and not to be the job
+ *  itself; the chain is not otherwise restricted — a comeback on a comeback is
+ *  a real and informative sequence. */
+export const jobComebackBody = z.object({ redoesJobCardId: ulid.nullable() })
+export type JobComebackBody = z.infer<typeof jobComebackBody>
+
+/** `GET /jobs/:id/expected-duration` — what the assigning screen prefills with.
+ *
+ *  Three separate answers, never merged into one number by the server:
+ *  `standardMinutes` (the canned job's standard time for this service, null
+ *  when no canned job states one), `suggestedMinutes` (the median net time of
+ *  this garage's completed jobs of the same service, null below
+ *  `minSamples`), and `prefill`/`prefillSource` — what the screen should put in
+ *  the field, which is the suggestion when the garage switched auto-fill on and
+ *  the standard time otherwise. `mayAssign` mirrors the role gate so the button
+ *  reads honestly; the route is still the boundary. */
+export const expectedDurationAdvice = z.object({
+  service: z.string(),
+  standardMinutes: z.number().int().nullable(),
+  suggestedMinutes: z.number().int().nullable(),
+  /** How many completed jobs of this service the median was taken over. */
+  sampleCount: z.number().int(),
+  /** The sample size a suggestion needs; below it `suggestedMinutes` is null. */
+  minSamples: z.number().int(),
+  /** Whether the garage switched suggestion auto-fill on. Null = not configured. */
+  autoFill: z.boolean().nullable(),
+  prefill: z.number().int().nullable(),
+  prefillSource: expectedSource.nullable(),
+  mayAssign: z.boolean(),
+  /** The roles the garage allows to assign and set a duration, or null when it
+   *  has not decided — in which case `jobcards:e` alone governs, as before. */
+  allowedRoles: z.array(z.string()).nullable(),
+})
+export type ExpectedDurationAdvice = z.infer<typeof expectedDurationAdvice>
 
 /* ── CC-03: the technician answers an assignment (W9 · N20) ── */
 
@@ -258,6 +343,18 @@ export const jobCardRow = appRow({
   /** The appointment this job card was opened from, or null for a car that
    *  arrived at the counter (DF-007). */
   appointmentId: ulid.nullable(),
+  /* ── CC-02 ── */
+  /** The duration this job was expected to take, in minutes, and where that
+   *  number came from. Null on a card assigned before the garage started
+   *  setting durations — which is why the efficiency KPI is withheld per
+   *  technician rather than shown as 0. */
+  expectedMinutes: z.number().int().nullable(),
+  expectedSource: expectedSource.nullable(),
+  /** Who set it. A duration is an expectation someone is accountable for, so
+   *  the setter is on the row and not only in the audit log. */
+  expectedSetBy: ulid.nullable(),
+  /** The job card this one redoes, when it is a comeback (null otherwise). */
+  redoesJobCardId: ulid.nullable(),
 })
 
 export type JobCardRow = z.infer<typeof jobCardRow>

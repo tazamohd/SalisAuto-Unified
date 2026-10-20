@@ -316,6 +316,14 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       /* The appointment this job card was opened from (DF-007), or null for a
        * car that arrived at the counter. */
       appointmentId: row.appointmentId ?? null,
+      /* CC-02: the expected duration, where it came from and who set it, and
+       * the job this one redoes when it is a comeback. Null on a card from
+       * before the garage started setting durations — which is why the
+       * efficiency KPI is withheld per technician rather than shown as 0. */
+      expectedMinutes: row.expectedMinutes ?? null,
+      expectedSource: row.expectedSource ?? null,
+      expectedSetBy: row.expectedSetBy ?? null,
+      redoesJobCardId: row.redoesJobCardId ?? null,
     }),
   }),
 
@@ -470,6 +478,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       customerVisible: row.customerVisible,
       priceHalalas: count(row.priceHalalas),
       lineCount: count(row.lineCount),
+      /* CC-02: which job-card service this package is the garage's standard
+       * bundle for, and the standard job time a job card's expected duration
+       * prefills from. Both null on a package that makes no such claim. */
+      service: row.service ?? null,
+      standardMinutes: row.standardMinutes ?? null,
     }),
   }),
 

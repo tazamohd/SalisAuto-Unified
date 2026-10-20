@@ -23,3 +23,7 @@ export * from './promotions'
 /* -- GL-10: tool requests, late returns and service intervals -- */
 export * from './tools'
 /* -- end GL-10 -- */
+
+/* ── CC-02: expected duration and technician KPIs ── */
+export * from './technician-kpis'
+/* ── end CC-02 ── */

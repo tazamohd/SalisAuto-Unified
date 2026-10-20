@@ -62,6 +62,9 @@ import { registerWorkshopRoutes } from './routes/workshop'
 /* ── CC-03: the technician answers an assignment ── */
 import { registerJobAssignmentRoutes } from './routes/job-assignment'
 /* ── end CC-03 ── */
+
+/* CC-02: expected duration advice and the comeback link. */
+import { registerExpectedDurationRoutes } from './routes/expected-duration'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
@@ -793,6 +796,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopRoutes(api, { db: deps.db, notifier })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
+
+      /* ── CC-02: expected duration and the comeback link ── */
+      registerExpectedDurationRoutes(api, { db: deps.db })
+      /* ── end CC-02 ── */
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       /* MM-09: the gate pass — issued at the desk, spent at the barrier. */

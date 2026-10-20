@@ -131,10 +131,32 @@ export function transitionJob(
   return post(`jobs/${encodeURIComponent(ref)}/transition`, reason ? { to, reason } : { to })
 }
 
-/** Assigns a technician. Separate from a PATCH because the route verifies the
- *  technician exists inside the caller's own tenant before it writes. */
-export function assignJob(ref: string, techId: string): Promise<Record<string, unknown>> {
-  return post(`jobs/${encodeURIComponent(ref)}/assign`, { techId })
+/** The expected duration an assignment sets (CC-02): the minutes, and where
+ *  the number came from. Sent as one object so the two cannot be separated —
+ *  minutes with no source leave an efficiency figure unexplainable. */
+export interface JobExpectedDuration {
+  minutes: number
+  source: 'manual' | 'standard' | 'suggested'
+}
+
+/** Assigns a technician, and optionally records the expected duration of the
+ *  work (CC-02).
+ *
+ *  Separate from a PATCH because the route verifies the technician exists
+ *  inside the caller's own tenant before it writes — and, since CC-02, checks
+ *  the garage's own list of roles allowed to assign (D-094) on top of the
+ *  `jobcards:e` permission.
+ *
+ *  `expected` omitted is not the same as a duration of nothing: the server
+ *  then auto-fills the median of this garage's own net times if the garage
+ *  switched auto-fill on, and otherwise leaves the duration unset. Prefill
+ *  values come from `GET /jobs/:id/expected-duration`. */
+export function assignJob(
+  ref: string,
+  techId: string,
+  expected?: JobExpectedDuration,
+): Promise<Record<string, unknown>> {
+  return post(`jobs/${encodeURIComponent(ref)}/assign`, expected ? { techId, expected } : { techId })
 }
 
 /* ── CC-03: the technician answers an assignment (W9 · N20) ── */

@@ -521,7 +521,7 @@ export function registerWorkshopToolRoutes(app: FastifyInstance, deps: RouteDeps
       }
 
       /* One live ask per tool per technician — the partial unique index in
-       * `drizzle/0104` is the real guarantee; this is the sentence for it. */
+       * `drizzle/0105` is the real guarantee; this is the sentence for it. */
       const [existing] = await tx
         .select({ id: workshopToolRequests.id })
         .from(workshopToolRequests)

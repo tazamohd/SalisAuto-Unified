@@ -622,12 +622,45 @@ export const jobCards = pgTable(
      *  `PUT /jobs/:id/bay`, never the generic PATCH. A bay's occupancy is read
      *  from this column on a job in a live stage — see `service_bays`. */
     bayId: varchar('bay_id', { length: ULID_LENGTH }),
+    /* ── CC-02: expected duration, and the comeback link ──────────────────
+     *
+     * `expectedMinutes` is how long the work was expected to take, set by
+     * whoever assigned the job (`POST /jobs/:id/assign`). It is the numerator
+     * of the efficiency KPI, whose denominator is CC-01's net timer minutes —
+     * which is why the figure could not exist before 0094. Null on a card
+     * assigned before the garage started setting durations, and the KPI is
+     * withheld for that technician rather than reported as 0.
+     *
+     * `expectedSource` records where the number came from (`manual`,
+     * `standard` from a canned job's standard time, `suggested` from the
+     * garage's own median net time). Two identical integers mean different
+     * things, and only this column tells them apart when the efficiency
+     * figure is later disputed. CHECKs in 0106 keep the three expected_*
+     * columns from disagreeing: a minute count with no source, or a source
+     * with no minute count, is refused by the database.
+     *
+     * `redoesJobCardId` is the comeback link — this job card redoes that one.
+     * It is what the rework and quality KPIs count, and it points at
+     * `job_cards` itself (FK in 0106, never itself per a CHECK). A comeback
+     * counts against the technician of the *original* job, which is the only
+     * attribution that answers "did the work hold?". */
+    expectedMinutes: integer('expected_minutes'),
+    expectedSource: varchar('expected_source', { length: 16 }),
+    expectedSetBy: varchar('expected_set_by', { length: ULID_LENGTH }),
+    expectedSetAt: timestamp('expected_set_at', { withTimezone: true }),
+    redoesJobCardId: varchar('redoes_job_card_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
     byAppointment: index('job_cards_appointment_idx').on(t.orgId, t.appointmentId),
+    /** The rework KPI reads comebacks by the job they redo, so the lookup is
+     *  by the target and not by the comeback. Partial: almost no job card is a
+     *  comeback. */
+    byRedoes: index('job_cards_redoes_idx')
+      .on(t.orgId, t.redoesJobCardId)
+      .where(sql`${t.redoesJobCardId} is not null`),
   }),
 )
 
@@ -1002,9 +1035,31 @@ export const cannedJobs = pgTable(
      *  Defaults to hidden; `r_self` lets a customer read only visible, active
      *  packages. */
     customerVisible: boolean('customer_visible').notNull().default(false),
+    /* ── CC-02: the standard job time ─────────────────────────────────────
+     *
+     * `service` is which job-card service this package is the garage's
+     * standard bundle for, and `standardMinutes` is the standard job time a
+     * job card's expected duration prefills from. Both null on a package that
+     * makes no such claim, which is most of them — this catalog is a priced
+     * bundle first.
+     *
+     * The service is needed because `canned_jobs` carries no link to a job
+     * card: `category` is free text an advisor types, and a prefill cannot be
+     * resolved from it. 0106 adds a partial unique index so at most one
+     * canned job per organization states the standard time for a given
+     * service, which is what lets `GET /jobs/:id/expected-duration` return one
+     * number instead of choosing between two. */
+    service: varchar('service', { length: 32 }),
+    standardMinutes: integer('standard_minutes'),
   },
   (t) => ({
     byOrg: index('canned_jobs_org_idx').on(t.orgId, t.branchId, t.active),
+    /** One standard job time per service per organization. Partial on both
+     *  columns: a package may tag a service without claiming to be the
+     *  standard for it. */
+    standardPerService: uniqueIndex('canned_jobs_standard_service_idx')
+      .on(t.orgId, t.service)
+      .where(sql`${t.service} is not null and ${t.standardMinutes} is not null and ${t.deletedAt} is null`),
   }),
 )
 
@@ -4607,7 +4662,7 @@ export const workshopTools = pgTable(
     calibrationDue: date('calibration_due'),
     /** How often the tool is serviced, in days. Null means it is not on a
      *  service schedule — a different fact from "due in the future"
-     *  (GL-10, `drizzle/0104`). */
+     *  (GL-10, `drizzle/0105`). */
     maintenanceIntervalDays: integer('maintenance_interval_days'),
     /** The last service recorded by `POST /workshop-tools/:id/service`. */
     lastServicedOn: date('last_serviced_on'),

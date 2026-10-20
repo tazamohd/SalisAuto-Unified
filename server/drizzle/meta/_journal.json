@@ -741,6 +741,13 @@
       "when": 1795615203008,
       "tag": "0105_tool_requests_and_service",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1795615204008,
+      "tag": "0106_expected_duration_kpis",
+      "breakpoints": true
     }
   ]
 }
