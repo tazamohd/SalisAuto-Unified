@@ -52,7 +52,13 @@ import {
   discountCodeValidateBody,
   type DiscountCodeRow,
 } from '@salis/contract'
-import { computeInvoiceTotals, discountAvailability, quoteDiscountCode, type DiscountFacts } from '@salis/contract/rules'
+import {
+  checkDiscountCode,
+  computeInvoiceTotals,
+  discountAvailability,
+  quoteDiscountCode,
+  type DiscountFacts,
+} from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import {
@@ -325,7 +331,21 @@ async function applyCode(args: {
     nowIso: now,
     documentHasCode: document.discountCodeId !== null,
   })
-  if ('code' in quoted) throw ruleViolated(quoted.message, quoted.field)
+  if ('code' in quoted) {
+    /* A spent cap is a **conflict**, the same 409 `capError` gives the request
+     * that lost the race to the database guard: the code is fine, somebody else
+     * took the last one. Every other refusal is a 422 — the code is real and
+     * running, it just does not apply to this document. The two are told apart
+     * by asking the rules again with the caps lifted, rather than by reading
+     * the message they produced. */
+    const withoutCaps = checkDiscountCode({
+      facts: { ...facts, maxRedemptions: null, maxPerCustomer: null },
+      subtotalHalalas,
+      nowIso: now,
+      documentHasCode: document.discountCodeId !== null,
+    })
+    throw withoutCaps === null ? conflict(quoted.message) : ruleViolated(quoted.message, quoted.field)
+  }
 
   const totals = await recompute(tx, table, where, quoted.discountHalalas)
   const documentTable = kind === 'estimate' ? estimates : invoices
@@ -435,15 +455,15 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
     })
   })
 
-  app.post('/discount-codes', async (request) => {
+  app.post('/discount-codes', async (request, reply) => {
     const principal = principalOf(request)
     /* Org configuration, so `settings:e` — owner, superadmin, manager — and not
      * a module an advisor holds. Pricing an offer is the company's decision. */
     requirePermission(principal, 'settings', 'e')
     const input = parseBody(discountCodeCreate, request.body, 'Invalid discount code.')
-    return withTenant(deps.db, principal, async (tx) => {
+    const created = await withTenant(deps.db, principal, async (tx) => {
       const id = ulid()
-      const created = await tx
+      const inserted = await tx
         .insert(discountCodes)
         .values({
           id,
@@ -470,11 +490,14 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
         entity: 'discount_code',
         entityId: id,
         before: null,
-        after: presentCode(created[0]),
+        after: presentCode(inserted[0]),
         ...metaOf(request),
       })
-      return { row: presentCode(created[0]) }
+      return { row: presentCode(inserted[0]) }
     })
+
+    reply.code(201)
+    return created
   })
 
   app.patch('/discount-codes/:id', async (request) => {

@@ -269,10 +269,19 @@ describe('marketing is consent, not a preference', () => {
     const token = await harness.token('customer', { customerId: customer.id })
     await call('POST', '/customer-app/notification-preferences/marketing-consent', token, { channel: 'email', granted: true, locale: 'en' })
 
+    /* Either defence may answer first, and which one does is a property of the
+     * deployment rather than of the guarantee — the same reasoning
+     * `tests/api.test.ts` states for `audit_log`: where the API role differs
+     * from the migration role it holds no UPDATE or DELETE here, so the
+     * privilege check refuses before 0091's trigger is reached; where they are
+     * the same, the trigger answers "append-only". What is asserted is that
+     * the write is refused. */
+    const refused = /append-only|permission denied/
+
     expect(
       await dbFailure(asPlatform(sql`update marketing_consent_records set decision = 'withdrawn' where customer_id = ${customer.id}`)),
-    ).toMatch(/append-only/)
-    expect(await dbFailure(asPlatform(sql`delete from marketing_consent_records where customer_id = ${customer.id}`))).toMatch(/append-only/)
+    ).toMatch(refused)
+    expect(await dbFailure(asPlatform(sql`delete from marketing_consent_records where customer_id = ${customer.id}`))).toMatch(refused)
   })
 })
 
@@ -354,7 +363,11 @@ describe('the opted-out channel is never used', () => {
     )
     expect(refused.refused.has(customer.id)).toBe(true)
     expect(refused.allowed.has(customer.id)).toBe(false)
-    expect(refused.refused.get(customer.id)?.reason).toBe('opted_out')
+    /* `preference` and not `opted_out`: the stored row is what decided it. The
+     * reasons are not synonyms — `opted_out` is the marketing path's name for a
+     * switch that contradicts a consent record, and a transactional event has
+     * no consent record to contradict. */
+    expect(refused.refused.get(customer.id)?.reason).toBe('preference')
 
     /* The same customer, same channel, a different event. */
     const allowed = await withTenant(harness.handle.db, asSystem, (tx) =>

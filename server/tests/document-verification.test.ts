@@ -277,12 +277,15 @@ describe('vehicle and driver documents (GV-02)', () => {
     const token = await harness.token('advisor')
     const vehicleId = await aVehicle(harness)
 
+    /* A well-formed ULID that names nothing: the point is the 404 from the
+     * subject lookup, and a string the boundary schema refuses would be a 400
+     * before the route ever looked. */
     const missing = await api.post('/vehicle-driver-documents', token, {
       subject: 'vehicle',
-      subjectId: 'ZZZZZZZZZZZZZZZZZZZZZZZZZZ',
+      subjectId: `01${'Z'.repeat(24)}`,
       documentType: 'registration',
     })
-    expect(missing.statusCode).toBe(404)
+    expect(missing.statusCode, missing.body).toBe(404)
 
     const ok = await api.post('/vehicle-driver-documents', token, {
       subject: 'vehicle',

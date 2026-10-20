@@ -20,7 +20,7 @@
  *  counts as working time. `jobNetMinutes` (packages/contract) is the one
  *  formula, and it is recomputed on every mutation that changes the pause sum.
  */
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
@@ -420,8 +420,13 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
         .from(jobCards)
         .where(and(eq(jobCards.id, String(body.jobCardId)), isNull(jobCards.deletedAt)))
         .limit(1)
-      if (!job) throw notFound('Job card')
-      if (job.assignedTechId !== technician.id) {
+      /* A technician runs under `own` scope, and `r_own` on `job_cards` shows
+       * them only the cards they are assigned or created — so a card that
+       * belongs to a colleague is not a row this read can return. Both the
+       * invisible card and the visible-but-someone-else's card are the same
+       * refusal to the technician holding the phone, and this is the route
+       * only a technician record can reach (`requireTechnician` above). */
+      if (!job || job.assignedTechId !== technician.id) {
         throw ruleViolated('That job is not assigned to you.', 'jobCardId')
       }
 
@@ -602,20 +607,24 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'a')
     return withTenant(deps.db, principal, async (tx) => {
-      const rows = await tx.execute(sql`
-        select jp.*, jte.technician_name as entry_technician_name, jte.job_code as entry_job_code
-          from job_pauses jp
-          join job_time_entries jte on jte.id = jp.job_time_entry_id
-         where jp.status = 'pending'
-           and jp.deleted_at is null
-         order by jp.started_at
-      `)
-      const list = rows as unknown as Array<Record<string, unknown>>
+      /* Through the query builder, not a raw `select jp.*`: the raw form hands
+       * back the columns under their SQL names, and `presentPause` reads the
+       * entity's own — every timestamp would be `undefined`. */
+      const list = await tx
+        .select({
+          pause: jobPauses,
+          technicianName: jobTimeEntries.technicianName,
+          jobCode: jobTimeEntries.jobCode,
+        })
+        .from(jobPauses)
+        .innerJoin(jobTimeEntries, eq(jobTimeEntries.id, jobPauses.jobTimeEntryId))
+        .where(and(eq(jobPauses.status, 'pending'), isNull(jobPauses.deletedAt)))
+        .orderBy(asc(jobPauses.startedAt))
       return {
         rows: list.map((r) => ({
-          ...presentPause(r as unknown as PauseRow),
-          technicianName: String(r.entry_technician_name ?? ''),
-          jobCode: String(r.entry_job_code ?? ''),
+          ...presentPause(r.pause),
+          technicianName: r.technicianName,
+          jobCode: r.jobCode,
         })),
       }
     })
