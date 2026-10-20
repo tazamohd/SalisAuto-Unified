@@ -1,7 +1,7 @@
 import { FeatureHeader } from '@/components/shell/FeatureScreen'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Badge } from '@/components/ui/Badge'
+import { IntegrationStatusBadge } from '@/components/ui/IntegrationStatusBadge'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -22,30 +22,19 @@ import { useCollection, type RowOf } from '@/data/useCollection'
  *  hardcoded `Connected`, including systems no adapter in this codebase has
  *  ever talked to. There is no live accounting adapter here, so the honest
  *  state for QuickBooks, Xero, SAP Business One, Oracle Financials and Sage
- *  is `available` (known, not connected) or `pending` — never a fabricated
- *  `Connected`. The dataset carries no sync clock or record count, so those
+ *  is **Not connected** — never a fabricated `Connected`.
+ *
+ *  The status vocabulary is the Integration Center's four words (V5-03), read
+ *  through the shared `IntegrationStatusBadge`: this screen's own mapping
+ *  compared against `connected` and otherwise rendered the raw column value,
+ *  so after migration 0104 it would have printed `Not_connected` with an
+ *  underscore and no translation. The dataset carries no sync clock or record count, so those
  *  two rows are gone rather than filled in: that runtime state, if a real
  *  adapter existed, would come from `GET /diagnostics/integrations`, a
  *  different read not wired to this screen. The gap line names it instead of
  *  showing a number nothing produced. */
 
 type Integration = RowOf<'integrations'>
-
-const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
-  connected: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  pending: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
-  available: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
-}
-
-function StatusBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const style = STATUS_STYLES[value] ?? STATUS_STYLES.available
-  return (
-    <Badge background={style.bg} color={style.fg}>
-      {t(value.charAt(0).toUpperCase() + value.slice(1))}
-    </Badge>
-  )
-}
 
 /** What `GET /integrations` does not return, named rather than invented. */
 function FieldGap() {
@@ -106,7 +95,7 @@ export function AccountingIntegration() {
                       <p className="text-[13px] font-semibold text-heading">{label(intg)}</p>
                     </div>
                   }
-                  trailing={<StatusBadge value={intg.status} />}
+                  trailing={<IntegrationStatusBadge status={intg.status} />}
                 />
                 <MobileCardRow value={detail(intg)} />
               </MobileCard>
@@ -141,7 +130,7 @@ export function AccountingIntegration() {
                   </span>
                   <span className="text-base font-bold text-heading">{label(intg)}</span>
                 </div>
-                <StatusBadge value={intg.status} />
+                <IntegrationStatusBadge status={intg.status} />
               </div>
               <p className="text-[13px] text-muted">{detail(intg)}</p>
             </Card>

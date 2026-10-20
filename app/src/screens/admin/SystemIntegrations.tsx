@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
+import { IntegrationStatusBadge, INTEGRATION_STATUS_LABEL } from '@/components/ui/IntegrationStatusBadge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -16,7 +17,6 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   integrationCenterApi,
   RepositoryError,
-  type IntegrationCenterStatus,
   type IntegrationCenterView,
   type IntegrationEventView,
   type LocalizedText,
@@ -55,20 +55,6 @@ const CENTER_KEY = ['integration-center'] as const
  *  this screen exists to delete, so with no API configured it says so.
  */
 
-/** Blue is success and active; orange is warning. Nothing else is in the
- *  palette, and every pill carries an icon and a word as well as a colour. */
-const STATUS_STYLE: Record<IntegrationCenterStatus, { bg: string; fg: string; icon: string; label: string }> = {
-  live: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)', icon: 'BadgeCheck', label: 'Live' },
-  sandbox: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)', icon: 'FlaskConical', label: 'Sandbox' },
-  needs_credentials: {
-    bg: 'var(--tint-orange)',
-    fg: 'var(--salis-orange-ink)',
-    icon: 'KeyRound',
-    label: 'Needs credentials',
-  },
-  not_connected: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)', icon: 'Plug', label: 'Not connected' },
-}
-
 /** The catalog's groups, in the order the Center lists them. */
 const CATEGORY_LABEL: Record<string, string> = {
   government: 'Government',
@@ -96,17 +82,6 @@ const OUTCOME_LABEL: Record<string, string> = {
   ok: 'Succeeded',
   refused: 'Refused',
   failed: 'Failed',
-}
-
-function StatusBadge({ status }: { status: IntegrationCenterStatus }) {
-  const { t } = usePreferences()
-  const style = STATUS_STYLE[status]
-  return (
-    <Badge background={style.bg} color={style.fg} className="gap-1">
-      <Icon name={style.icon} size={12} aria-hidden />
-      {t(style.label)}
-    </Badge>
-  )
 }
 
 export function SystemIntegrations() {
@@ -254,23 +229,29 @@ export function SystemIntegrations() {
   /* Blue for the two states that work, orange for the two that do not, so the
    * tiles read the same way as the pills beside them. */
   const kpis = [
-    { label: t('Live'), value: String(counts.live), icon: 'BadgeCheck', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     {
-      label: t('Sandbox'),
+      label: t(INTEGRATION_STATUS_LABEL.live as string),
+      value: String(counts.live),
+      icon: 'BadgeCheck',
+      bg: 'var(--tint-blue)',
+      fg: 'var(--salis-blue)',
+    },
+    {
+      label: t(INTEGRATION_STATUS_LABEL.sandbox as string),
       value: String(counts.sandbox),
       icon: 'FlaskConical',
       bg: 'var(--tint-blue)',
       fg: 'var(--salis-blue)',
     },
     {
-      label: t('Needs credentials'),
+      label: t(INTEGRATION_STATUS_LABEL.needs_credentials as string),
       value: String(counts.needs_credentials),
       icon: 'KeyRound',
       bg: 'var(--tint-orange)',
       fg: 'var(--salis-orange-ink)',
     },
     {
-      label: t('Not connected'),
+      label: t(INTEGRATION_STATUS_LABEL.not_connected as string),
       value: String(counts.not_connected),
       icon: 'Plug',
       bg: 'var(--tint-orange)',
@@ -507,7 +488,7 @@ export function SystemIntegrations() {
                         <p className="text-[13px] font-semibold text-heading">{name(row)}</p>
                       </div>
                     }
-                    trailing={<StatusBadge status={row.status} />}
+                    trailing={<IntegrationStatusBadge status={row.status} />}
                   />
                   <MobileCardRow value={evidence(row)} />
                   {controls(row)}
@@ -526,7 +507,7 @@ export function SystemIntegrations() {
                         {evidence(row)}
                       </div>
                     </div>
-                    <StatusBadge status={row.status} />
+                    <IntegrationStatusBadge status={row.status} />
                   </div>
                   <div className="mt-3">{controls(row)}</div>
                   {credentials(row)}

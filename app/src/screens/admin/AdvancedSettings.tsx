@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Badge } from '@/components/ui/Badge'
+import { IntegrationStatusBadge } from '@/components/ui/IntegrationStatusBadge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -477,40 +477,6 @@ function FactCard({ icon, title, children }: { icon: string; title: string; chil
  *    them (D5).
  *
  *  With no API it keeps the honest gap below, nothing invented. */
-/** The Integration Center's four statuses, rendered where this summary used
- *  to compare against `'connected'` (V5-03).
- *
- *  `integrations.status` is now one of `not_connected` · `needs_credentials` ·
- *  `sandbox` · `live`, and the database refuses anything else
- *  (`integrations_status_check`, drizzle/0104). The old comparison would have
- *  shown every provider the Center had checked as **Not connected**, which is
- *  the second disagreeing answer that work exists to remove — so this reads
- *  the same vocabulary. The Center itself (`/system-integrations`) is where a
- *  status is explained and changed; this is the summary line.
- *
- *  Blue for the two states that work, orange for the two that do not, each
- *  with its own word, matching the pills on the Center. */
-function IntegrationStatusBadge({ status }: { status: string }) {
-  const { t } = usePreferences()
-  const working = status === 'live' || status === 'sandbox'
-  const label =
-    status === 'live'
-      ? 'Live'
-      : status === 'sandbox'
-        ? 'Sandbox'
-        : status === 'needs_credentials'
-          ? 'Needs credentials'
-          : 'Not connected'
-  return (
-    <Badge
-      background={working ? 'var(--tint-blue)' : 'var(--tint-orange)'}
-      color={working ? 'var(--salis-blue)' : 'var(--salis-orange-ink)'}
-    >
-      {t(label)}
-    </Badge>
-  )
-}
-
 export function AdvancedSettings() {
   const { t, language } = usePreferences()
   const isMobile = useIsMobile()
