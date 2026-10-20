@@ -48,6 +48,7 @@ import {
   creditNoteLines,
   creditNoteRefunds,
   creditNotes,
+  discountCodeRedemptions,
   estimateLines,
   estimates,
   invoiceLines,
@@ -91,6 +92,8 @@ export interface InvoiceRouteDeps extends RouteDeps {
 import { creditNoteStatus } from '@salis/contract'
 import { canApprove, ceilingHalalas, granted } from '../security/permissions'
 /* ── end pack S ── */
+
+import { accrueForInvoice } from '../commissions'
 
 const INVOICES = () => must('invoices')
 const LINES = () => must('invoiceLines')
@@ -282,6 +285,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             qty: line.qty,
             unitPriceHalalas: line.unitPriceHalalas,
             partSku: line.partSku ?? null,
+            cannedJobId: line.cannedJobId ?? null,
             sort: index,
             createdBy: principal.userId,
             updatedBy: principal.userId,
@@ -358,6 +362,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             qty: line.qty,
             unitPriceHalalas: line.unitPriceHalalas,
             partSku: line.partSku ?? null,
+            cannedJobId: line.cannedJobId ?? null,
             sort: index,
             createdBy: principal.userId,
             updatedBy: principal.userId,
@@ -523,6 +528,13 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             notes: parsed.data.notes ?? estimate.notes,
             createdBy: principal.userId,
             updatedBy: principal.userId,
+            /* The promotion travels with the money it produced (MM-11): the
+             * customer used the code once, on the estimate, so the invoice
+             * inherits `discount_code_id` for provenance and consumes no second
+             * redemption. It is not part of the ZATCA document — `ubl.ts` renders
+             * `discount_halalas` as the document allowance either way, and the
+             * hash and QR are taken over whatever document is issued. */
+            discountCodeId: estimate.discountCodeId,
           })
           .returning()
         if (!invoice) throw notFound('Invoice')
@@ -544,6 +556,28 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             updatedBy: principal.userId,
           })),
         )
+
+        /* The redemption moves with the discount. A redemption belongs to the
+         * document that carries the money off, and after this the invoice does;
+         * leaving it on an approved estimate would strand it — the estimate can
+         * no longer be edited, so the code could never be released and its slot
+         * in the cap would be spent on an invoice nobody could correct.
+         *
+         * The counter does not move: the customer used the code once, so the
+         * total stays spent once. Only which document holds it changes. */
+        if (estimate.discountCodeId) {
+          await tx
+            .update(discountCodeRedemptions)
+            .set({ estimateId: null, invoiceId, updatedBy: principal.userId })
+            .where(
+              and(
+                eq(discountCodeRedemptions.orgId, principal.orgId),
+                eq(discountCodeRedemptions.discountCodeId, estimate.discountCodeId),
+                eq(discountCodeRedemptions.estimateId, estimate.id),
+                isNull(discountCodeRedemptions.releasedAt),
+              ),
+            )
+        }
 
         await writeAudit(tx, {
           actor: principal,
@@ -1818,6 +1852,13 @@ export async function settleInvoice(
       { accountCode: ACCOUNT.accountsReceivable, creditHalalas: amount },
     ],
   })
+
+  /* CC-07: a payment that settles the invoice is the `paid` trigger. Accrued
+   *  in the same transaction as the payment, so the two commit or roll back
+   *  together, and guarded against a second accrual by the unique index. */
+  if (updated && next === 'paid') {
+    await accrueForInvoice(tx, principal, updated, 'paid')
+  }
 
   await writeAudit(tx, {
     actor: principal,

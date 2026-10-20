@@ -1,0 +1,4045 @@
+{
+  "generated_at": "2026-09-16",
+  "generator": "app/scripts/compare-repos.mjs",
+  "method": "line-multiset delta, not a positional diff — run git diff before merging any single file",
+  "repos": {
+    "unified": {
+      "name": "SalisAuto-Unified",
+      "root": "C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified"
+    },
+    "slclne": {
+      "name": "SlClNe",
+      "root": "C:\\Users\\Salisco\\OneDrive\\Desktop\\SlClNe"
+    }
+  },
+  "subtrees_compared": [
+    "server/src",
+    "server/drizzle",
+    "app/src",
+    "packages"
+  ],
+  "totals": {
+    "compared": 668,
+    "identical": 473,
+    "diverged": 134,
+    "only_in_unified": 59,
+    "only_in_slclne": 2,
+    "by_tier": {
+      "CRITICAL": 11,
+      "HIGH": 10,
+      "MEDIUM": 161,
+      "LOW": 13
+    }
+  },
+  "files": [
+    {
+      "path": "server/src/db/schema.ts",
+      "tier": "CRITICAL",
+      "tier_reason": "data model, authz, authn",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-02",
+        "hash": "38a98a2e",
+        "subject": "feat(db): enforce money and quantity invariants at the database"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 1444,
+      "lines_slclne": 1391,
+      "unique_lines_unified": 64,
+      "unique_lines_slclne": 11,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "server/src/db/seed.ts",
+      "tier": "CRITICAL",
+      "tier_reason": "data model, authz, authn",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-08-29",
+        "hash": "8afa896e",
+        "subject": "Initial commit"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-12",
+        "hash": "694845f5",
+        "subject": "Remove the dead server RBAC copy that dropped the delete action"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 68,
+      "lines_slclne": 68,
+      "unique_lines_unified": 14,
+      "unique_lines_slclne": 14,
+      "direction": "both changed"
+    },
+    {
+      "path": "server/src/security/approvals.ts",
+      "tier": "CRITICAL",
+      "tier_reason": "data model, authz, authn",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-08-29",
+        "hash": "8afa896e",
+        "subject": "Initial commit"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-12",
+        "hash": "694845f5",
+        "subject": "Remove the dead server RBAC copy that dropped the delete action"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 99,
+      "lines_slclne": 102,
+      "unique_lines_unified": 9,
+      "unique_lines_slclne": 12,
+      "direction": "both changed"
+    },
+    {
+      "path": "server/drizzle/meta/_journal.json",
+      "tier": "CRITICAL",
+      "tier_reason": "database schema / isolation",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-02",
+        "hash": "38a98a2e",
+        "subject": "feat(db): enforce money and quantity invariants at the database"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-02",
+        "hash": "fca7ffdb",
+        "subject": "Realign the drizzle snapshot chain, and correct the audit that said it was already fixed (#77)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 104,
+      "lines_slclne": 98,
+      "unique_lines_unified": 7,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/data/rbac.ts",
+      "tier": "CRITICAL",
+      "tier_reason": "permission model",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 221,
+      "lines_slclne": 218,
+      "unique_lines_unified": 4,
+      "unique_lines_slclne": 1,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "server/drizzle/0000_lonely_black_widow.sql",
+      "tier": "CRITICAL",
+      "tier_reason": "database schema / isolation",
+      "in_unified": false,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-02",
+        "hash": "38a98a2e",
+        "subject": "feat(db): enforce money and quantity invariants at the database"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-28",
+        "hash": "cef83f7c",
+        "subject": "Add backend API server to the frontend's HTTP contract"
+      },
+      "status": "ONLY_IN_SLCLNE",
+      "recommendation": "Port into Unified, or confirm intentionally dropped."
+    },
+    {
+      "path": "server/drizzle/0013_money_and_quantity_invariants.sql",
+      "tier": "CRITICAL",
+      "tier_reason": "database schema / isolation",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-02",
+        "hash": "38a98a2e",
+        "subject": "feat(db): enforce money and quantity invariants at the database"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "server/drizzle/meta/0013_snapshot.json",
+      "tier": "CRITICAL",
+      "tier_reason": "database schema / isolation",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-02",
+        "hash": "38a98a2e",
+        "subject": "feat(db): enforce money and quantity invariants at the database"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "server/src/auth/rbac-data.ts",
+      "tier": "CRITICAL",
+      "tier_reason": "data model, authz, authn",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-08-29",
+        "hash": "8afa896e",
+        "subject": "Initial commit"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-12",
+        "hash": "694845f5",
+        "subject": "Remove the dead server RBAC copy that dropped the delete action"
+      },
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "server/src/auth/rbac.ts",
+      "tier": "CRITICAL",
+      "tier_reason": "data model, authz, authn",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-08-29",
+        "hash": "8afa896e",
+        "subject": "Initial commit"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-12",
+        "hash": "694845f5",
+        "subject": "Remove the dead server RBAC copy that dropped the delete action"
+      },
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "server/src/db/seed-demo-users.ts",
+      "tier": "CRITICAL",
+      "tier_reason": "data model, authz, authn",
+      "in_unified": false,
+      "in_slclne": true,
+      "last_touched_unified": null,
+      "last_touched_slclne": {
+        "date": "2026-09-12",
+        "hash": "694845f5",
+        "subject": "Remove the dead server RBAC copy that dropped the delete action"
+      },
+      "status": "ONLY_IN_SLCLNE",
+      "recommendation": "Port into Unified, or confirm intentionally dropped."
+    },
+    {
+      "path": "app/src/routes/RequireAccess.tsx",
+      "tier": "HIGH",
+      "tier_reason": "client routing, auth plumbing",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 98,
+      "lines_slclne": 76,
+      "unique_lines_unified": 23,
+      "unique_lines_slclne": 2,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/routes/index.tsx",
+      "tier": "HIGH",
+      "tier_reason": "client routing, auth plumbing",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "779eb55e",
+        "subject": "Global search palette + print/PDF views for invoices, estimates, job cards"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 625,
+      "lines_slclne": 606,
+      "unique_lines_unified": 19,
+      "unique_lines_slclne": 2,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/providers/PreferencesProvider.tsx",
+      "tier": "HIGH",
+      "tier_reason": "client routing, auth plumbing",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-31",
+        "hash": "7c6e4b36",
+        "subject": "fix(i18n): bound the Arabic dictionary wait, and cover the un-warmed path"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 196,
+      "lines_slclne": 178,
+      "unique_lines_unified": 17,
+      "unique_lines_slclne": 1,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/lib/useMediaQuery.ts",
+      "tier": "HIGH",
+      "tier_reason": "client routing, auth plumbing",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-28",
+        "hash": "edd3eb90",
+        "subject": "a11y+i18n: add DataTable captions and 29 Arabic translations"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 35,
+      "lines_slclne": 29,
+      "unique_lines_unified": 10,
+      "unique_lines_slclne": 5,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/lib/storage.ts",
+      "tier": "HIGH",
+      "tier_reason": "client routing, auth plumbing",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "fc2ceb09",
+        "subject": "Wire login + session to the live API behind VITE_API_BASE_URL"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 49,
+      "lines_slclne": 43,
+      "unique_lines_unified": 6,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/lib/focusTrap.ts",
+      "tier": "HIGH",
+      "tier_reason": "client routing, auth plumbing",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/lib/formatDate.ts",
+      "tier": "HIGH",
+      "tier_reason": "client routing, auth plumbing",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/lib/useBreadcrumbs.ts",
+      "tier": "HIGH",
+      "tier_reason": "client routing, auth plumbing",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/lib/useDebounce.ts",
+      "tier": "HIGH",
+      "tier_reason": "client routing, auth plumbing",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/lib/useReducedMotion.ts",
+      "tier": "HIGH",
+      "tier_reason": "client routing, auth plumbing",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/feature/Inventory.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 34,
+      "lines_slclne": 2243,
+      "unique_lines_unified": 32,
+      "unique_lines_slclne": 2105,
+      "direction": "SlClNe ahead"
+    },
+    {
+      "path": "app/src/screens/registry/Registries.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "6d719b97",
+        "subject": "Wire UI primitives into product screens and add Form field types"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 235,
+      "lines_slclne": 979,
+      "unique_lines_unified": 80,
+      "unique_lines_slclne": 791,
+      "direction": "SlClNe ahead"
+    },
+    {
+      "path": "app/src/screens/Dashboard.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "0a936b51",
+        "subject": "Give the mobile Dashboard's View All link a touch-sized hit area"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-04",
+        "hash": "0a936b51",
+        "subject": "Give the mobile Dashboard's View All link a touch-sized hit area"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 662,
+      "lines_slclne": 674,
+      "unique_lines_unified": 386,
+      "unique_lines_slclne": 400,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/auth/Onboarding.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 529,
+      "lines_slclne": 183,
+      "unique_lines_unified": 466,
+      "unique_lines_slclne": 139,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/feature/InventoryReports.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 271,
+      "lines_slclne": 717,
+      "unique_lines_unified": 34,
+      "unique_lines_slclne": 442,
+      "direction": "SlClNe ahead"
+    },
+    {
+      "path": "app/src/screens/accounting/Accounting.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 512,
+      "lines_slclne": 627,
+      "unique_lines_unified": 173,
+      "unique_lines_slclne": 279,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/finance/InvoiceCreate.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "6d719b97",
+        "subject": "Wire UI primitives into product screens and add Form field types"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 972,
+      "lines_slclne": 715,
+      "unique_lines_unified": 326,
+      "unique_lines_slclne": 81,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/ui/DataTable.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 562,
+      "lines_slclne": 205,
+      "unique_lines_unified": 369,
+      "unique_lines_slclne": 30,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/customer-app/CustomerAppBooking.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 395,
+      "lines_slclne": 166,
+      "unique_lines_unified": 304,
+      "unique_lines_slclne": 83,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/customer-app/CustomerApp.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 797,
+      "lines_slclne": 499,
+      "unique_lines_unified": 325,
+      "unique_lines_slclne": 41,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/admin/Profile.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 238,
+      "lines_slclne": 227,
+      "unique_lines_unified": 178,
+      "unique_lines_slclne": 171,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/finance/Invoices.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "6d719b97",
+        "subject": "Wire UI primitives into product screens and add Form field types"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 387,
+      "lines_slclne": 360,
+      "unique_lines_unified": 178,
+      "unique_lines_slclne": 155,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/workshop/JobCards.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-03",
+        "hash": "89414f68",
+        "subject": "Make the sixteen failing golden paths walk the product that ships"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 338,
+      "lines_slclne": 266,
+      "unique_lines_unified": 197,
+      "unique_lines_slclne": 133,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/feature/FeatureScreenView.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 336,
+      "lines_slclne": 141,
+      "unique_lines_unified": 255,
+      "unique_lines_slclne": 71,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/workshop/JobCardDetail.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 712,
+      "lines_slclne": 657,
+      "unique_lines_unified": 192,
+      "unique_lines_slclne": 131,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/portals/KioskCheckIn.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-31",
+        "hash": "6a041ae0",
+        "subject": "Wire KioskCheckIn to create an appointment; document #48 reconciliation"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 615,
+      "lines_slclne": 438,
+      "unique_lines_unified": 233,
+      "unique_lines_slclne": 71,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/admin/AuditLog.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 220,
+      "lines_slclne": 232,
+      "unique_lines_unified": 137,
+      "unique_lines_slclne": 152,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/admin/NotificationCenter.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 160,
+      "lines_slclne": 235,
+      "unique_lines_unified": 105,
+      "unique_lines_slclne": 173,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/finance/Payments.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 346,
+      "lines_slclne": 269,
+      "unique_lines_unified": 175,
+      "unique_lines_slclne": 99,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/admin/Settings.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 255,
+      "lines_slclne": 126,
+      "unique_lines_unified": 189,
+      "unique_lines_slclne": 70,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/ui/Toast.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 301,
+      "lines_slclne": 99,
+      "unique_lines_unified": 222,
+      "unique_lines_slclne": 32,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/shell/GlobalSearch.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "779eb55e",
+        "subject": "Global search palette + print/PDF views for invoices, estimates, job cards"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 682,
+      "lines_slclne": 619,
+      "unique_lines_unified": 153,
+      "unique_lines_slclne": 98,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/ui/PageHeader.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 272,
+      "lines_slclne": 48,
+      "unique_lines_unified": 230,
+      "unique_lines_slclne": 20,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/registry/Appointments.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 292,
+      "lines_slclne": 178,
+      "unique_lines_unified": 176,
+      "unique_lines_slclne": 70,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/auth/Register.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 193,
+      "lines_slclne": 252,
+      "unique_lines_unified": 93,
+      "unique_lines_slclne": 151,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/public/Landing.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "c4e70be8",
+        "subject": "fix(public): FAQ no longer claims a free Starter plan; pricing is agreed with sales"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 286,
+      "lines_slclne": 214,
+      "unique_lines_unified": 157,
+      "unique_lines_slclne": 87,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/auth/Login.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 376,
+      "lines_slclne": 331,
+      "unique_lines_unified": 132,
+      "unique_lines_slclne": 93,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/customer-app/CustomerAppPayments.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 198,
+      "lines_slclne": 135,
+      "unique_lines_unified": 144,
+      "unique_lines_slclne": 79,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/registry/CustomerDetail.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "b8e3a952",
+        "subject": "Capacitor native wrapper + CRUD form modals + Charts/Attachments wiring (#64)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 449,
+      "lines_slclne": 359,
+      "unique_lines_unified": 148,
+      "unique_lines_slclne": 63,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/public/Contact.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 312,
+      "lines_slclne": 333,
+      "unique_lines_unified": 80,
+      "unique_lines_slclne": 102,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/portals/client/ClientPortalLiveTracking.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 120,
+      "lines_slclne": 121,
+      "unique_lines_unified": 89,
+      "unique_lines_slclne": 85,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/finance/InvoiceDetail.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-02",
+        "hash": "5047f44b",
+        "subject": "Measure the golden paths, CRUD and the release gates — and gate them on a ratchet (#79)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 486,
+      "lines_slclne": 446,
+      "unique_lines_unified": 104,
+      "unique_lines_slclne": 62,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/portals/client/ClientPortalDashboard.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 137,
+      "lines_slclne": 86,
+      "unique_lines_unified": 109,
+      "unique_lines_slclne": 55,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/public/BookDemo.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 143,
+      "lines_slclne": 98,
+      "unique_lines_unified": 100,
+      "unique_lines_slclne": 61,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/public/sections/Hero.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "5b4b2cf6",
+        "subject": "feat(public): bay-board hero, product family, deeper product pages"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 203,
+      "lines_slclne": 65,
+      "unique_lines_unified": 148,
+      "unique_lines_slclne": 13,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/workshop/TechnicianSchedule.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 200,
+      "lines_slclne": 192,
+      "unique_lines_unified": 83,
+      "unique_lines_slclne": 77,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/portals/purchase/PurchaseAgentDashboard.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 152,
+      "lines_slclne": 79,
+      "unique_lines_unified": 115,
+      "unique_lines_slclne": 41,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/portals/client/ClientPortalProfile.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 124,
+      "lines_slclne": 114,
+      "unique_lines_unified": 81,
+      "unique_lines_slclne": 71,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/public/RequestDemo.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 135,
+      "lines_slclne": 94,
+      "unique_lines_unified": 93,
+      "unique_lines_slclne": 58,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/crm/Crm.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 1152,
+      "lines_slclne": 1163,
+      "unique_lines_unified": 69,
+      "unique_lines_slclne": 79,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/portals/TechnicianPortal.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 350,
+      "lines_slclne": 254,
+      "unique_lines_unified": 118,
+      "unique_lines_slclne": 27,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/ui/Charts.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "b8e3a952",
+        "subject": "Capacitor native wrapper + CRUD form modals + Charts/Attachments wiring (#64)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 279,
+      "lines_slclne": 135,
+      "unique_lines_unified": 140,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/workshop/WorkshopCheckIn.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 239,
+      "lines_slclne": 233,
+      "unique_lines_unified": 73,
+      "unique_lines_slclne": 64,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/auth/VerificationScreens.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 461,
+      "lines_slclne": 378,
+      "unique_lines_unified": 106,
+      "unique_lines_slclne": 26,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/crm/LeadDetail.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "6d719b97",
+        "subject": "Wire UI primitives into product screens and add Form field types"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 387,
+      "lines_slclne": 359,
+      "unique_lines_unified": 79,
+      "unique_lines_slclne": 52,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/settings/SystemSettings.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 85,
+      "lines_slclne": 143,
+      "unique_lines_unified": 37,
+      "unique_lines_slclne": 93,
+      "direction": "SlClNe ahead"
+    },
+    {
+      "path": "app/src/screens/workshop/AppointmentCalendar.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 107,
+      "lines_slclne": 174,
+      "unique_lines_unified": 33,
+      "unique_lines_slclne": 96,
+      "direction": "SlClNe ahead"
+    },
+    {
+      "path": "app/src/screens/workshop/WorkshopDelivery.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 173,
+      "lines_slclne": 136,
+      "unique_lines_unified": 82,
+      "unique_lines_slclne": 40,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/workshop/JobDetail.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "779eb55e",
+        "subject": "Global search palette + print/PDF views for invoices, estimates, job cards"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 303,
+      "lines_slclne": 321,
+      "unique_lines_unified": 54,
+      "unique_lines_slclne": 67,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/shell/Sidebar.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 200,
+      "lines_slclne": 123,
+      "unique_lines_unified": 95,
+      "unique_lines_slclne": 23,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/accounting/ReportSuite.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-01",
+        "hash": "319fbc0a",
+        "subject": "Make the registry report measurements, and wire 24 screens to the data seam (#71)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 1367,
+      "lines_slclne": 1276,
+      "unique_lines_unified": 101,
+      "unique_lines_slclne": 15,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/public/sections/Testimonials.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 145,
+      "lines_slclne": 60,
+      "unique_lines_unified": 96,
+      "unique_lines_slclne": 18,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/feature/types.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "04cd6520",
+        "subject": "fix(app,server): restore the server typecheck the ux/page-upgrade merge broke"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-28",
+        "hash": "edd3eb90",
+        "subject": "a11y+i18n: add DataTable captions and 29 Arabic translations"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 162,
+      "lines_slclne": 43,
+      "unique_lines_unified": 109,
+      "unique_lines_slclne": 3,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/accounting/Reports.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "b8e3a952",
+        "subject": "Capacitor native wrapper + CRUD form modals + Charts/Attachments wiring (#64)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 614,
+      "lines_slclne": 587,
+      "unique_lines_unified": 67,
+      "unique_lines_slclne": 44,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/portals/technician/TechnicianPortalParts.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 100,
+      "lines_slclne": 81,
+      "unique_lines_unified": 65,
+      "unique_lines_slclne": 44,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/workshop/WorkshopInspection.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 196,
+      "lines_slclne": 211,
+      "unique_lines_unified": 45,
+      "unique_lines_slclne": 55,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/shell/PortalShell.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 337,
+      "lines_slclne": 288,
+      "unique_lines_unified": 73,
+      "unique_lines_slclne": 26,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/portals/technician/TechnicianPortalDashboard.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 87,
+      "lines_slclne": 83,
+      "unique_lines_unified": 54,
+      "unique_lines_slclne": 45,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/workshop/WorkshopSignature.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 209,
+      "lines_slclne": 174,
+      "unique_lines_unified": 68,
+      "unique_lines_slclne": 31,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/portals/technician/TechnicianPortalMyJobs.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 72,
+      "lines_slclne": 75,
+      "unique_lines_unified": 50,
+      "unique_lines_slclne": 48,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/shell/PublicShell.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "5b4b2cf6",
+        "subject": "feat(public): bay-board hero, product family, deeper product pages"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-31",
+        "hash": "2114a2d8",
+        "subject": "feat(brand): swap in new circuit-board SALISAUTO logo everywhere (#73)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 221,
+      "lines_slclne": 164,
+      "unique_lines_unified": 74,
+      "unique_lines_slclne": 20,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/ui/Button.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 136,
+      "lines_slclne": 60,
+      "unique_lines_unified": 83,
+      "unique_lines_slclne": 11,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/ui/KpiCard.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 116,
+      "lines_slclne": 34,
+      "unique_lines_unified": 84,
+      "unique_lines_slclne": 3,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/shell/CustomerAppShell.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-31",
+        "hash": "74205c5e",
+        "subject": "fix(rtl): translate the skeleton labels and flip the last physical offset"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 222,
+      "lines_slclne": 168,
+      "unique_lines_unified": 67,
+      "unique_lines_slclne": 18,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/portals/client/ClientPortalServiceHistory.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 62,
+      "lines_slclne": 67,
+      "unique_lines_unified": 40,
+      "unique_lines_slclne": 41,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/public/sections/HowItWorks.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 73,
+      "lines_slclne": 90,
+      "unique_lines_unified": 29,
+      "unique_lines_slclne": 45,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/workshop/WorkshopEstimate.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 177,
+      "lines_slclne": 196,
+      "unique_lines_unified": 30,
+      "unique_lines_slclne": 43,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/shell/AuthLayout.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 148,
+      "lines_slclne": 82,
+      "unique_lines_unified": 67,
+      "unique_lines_slclne": 4,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/ui/States.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-31",
+        "hash": "74205c5e",
+        "subject": "fix(rtl): translate the skeleton labels and flip the last physical offset"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 312,
+      "lines_slclne": 246,
+      "unique_lines_unified": 67,
+      "unique_lines_slclne": 3,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/shell/AppShell.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-03",
+        "hash": "3a3607d0",
+        "subject": "Run axe-core in the browser, gate it in CI, and fix what it found"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 131,
+      "lines_slclne": 168,
+      "unique_lines_unified": 15,
+      "unique_lines_slclne": 53,
+      "direction": "SlClNe ahead"
+    },
+    {
+      "path": "app/src/screens/settings/SecuritySettings.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 70,
+      "lines_slclne": 76,
+      "unique_lines_unified": 31,
+      "unique_lines_slclne": 35,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/workshop/stages.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 151,
+      "lines_slclne": 81,
+      "unique_lines_unified": 64,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/ui/Pagination.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 165,
+      "lines_slclne": 117,
+      "unique_lines_unified": 55,
+      "unique_lines_slclne": 7,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/shell/FeatureScreen.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "04cd6520",
+        "subject": "fix(app,server): restore the server typecheck the ux/page-upgrade merge broke"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 172,
+      "lines_slclne": 220,
+      "unique_lines_unified": 7,
+      "unique_lines_slclne": 54,
+      "direction": "SlClNe ahead"
+    },
+    {
+      "path": "app/src/components/shell/ListPage.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-28",
+        "hash": "45df74c0",
+        "subject": "feat(mobile): responsive mobile/tablet layouts (#34)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 40,
+      "lines_slclne": 57,
+      "unique_lines_unified": 21,
+      "unique_lines_slclne": 37,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/auth/StatusScreens.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 331,
+      "lines_slclne": 301,
+      "unique_lines_unified": 44,
+      "unique_lines_slclne": 14,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/auth/Welcome.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 66,
+      "lines_slclne": 51,
+      "unique_lines_unified": 34,
+      "unique_lines_slclne": 21,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/settings/FinancialSettings.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 59,
+      "lines_slclne": 56,
+      "unique_lines_unified": 30,
+      "unique_lines_slclne": 25,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/workshop/WorkshopQC.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 380,
+      "lines_slclne": 385,
+      "unique_lines_unified": 28,
+      "unique_lines_slclne": 27,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/shell/Topbar.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "779eb55e",
+        "subject": "Global search palette + print/PDF views for invoices, estimates, job cards"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 112,
+      "lines_slclne": 89,
+      "unique_lines_unified": 37,
+      "unique_lines_slclne": 15,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/settings/UserSettings.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 49,
+      "lines_slclne": 57,
+      "unique_lines_unified": 23,
+      "unique_lines_slclne": 29,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/ui/Popover.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 118,
+      "lines_slclne": 79,
+      "unique_lines_unified": 44,
+      "unique_lines_slclne": 5,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/shell/MobileShell.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "779eb55e",
+        "subject": "Global search palette + print/PDF views for invoices, estimates, job cards"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 170,
+      "lines_slclne": 180,
+      "unique_lines_unified": 18,
+      "unique_lines_slclne": 28,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/public/sections/LegalDocument.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 109,
+      "lines_slclne": 72,
+      "unique_lines_unified": 40,
+      "unique_lines_slclne": 5,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/shell/RouteLoader.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "f9117579",
+        "subject": "Unit test suite (235 tests) + RouteLoader + null-safety fixes (#65)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 53,
+      "lines_slclne": 45,
+      "unique_lines_unified": 23,
+      "unique_lines_slclne": 15,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/ui/icon-registry.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 657,
+      "lines_slclne": 627,
+      "unique_lines_unified": 34,
+      "unique_lines_slclne": 4,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/auth/RegionSelection.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 80,
+      "lines_slclne": 82,
+      "unique_lines_unified": 19,
+      "unique_lines_slclne": 19,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/ui/Modal.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 435,
+      "lines_slclne": 461,
+      "unique_lines_unified": 4,
+      "unique_lines_slclne": 28,
+      "direction": "SlClNe ahead"
+    },
+    {
+      "path": "app/src/screens/public/sections/FaqList.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 34,
+      "lines_slclne": 36,
+      "unique_lines_unified": 15,
+      "unique_lines_slclne": 17,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/ui/Drawer.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 100,
+      "lines_slclne": 125,
+      "unique_lines_unified": 3,
+      "unique_lines_slclne": 28,
+      "direction": "SlClNe ahead"
+    },
+    {
+      "path": "app/src/screens/public/Workshop.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "5b4b2cf6",
+        "subject": "feat(public): bay-board hero, product family, deeper product pages"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 96,
+      "lines_slclne": 75,
+      "unique_lines_unified": 26,
+      "unique_lines_slclne": 5,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/auth/LanguageSelection.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 144,
+      "lines_slclne": 149,
+      "unique_lines_unified": 12,
+      "unique_lines_slclne": 16,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/auth/Splash.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 78,
+      "lines_slclne": 60,
+      "unique_lines_unified": 22,
+      "unique_lines_slclne": 5,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/shell/AuthCard.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 98,
+      "lines_slclne": 79,
+      "unique_lines_unified": 21,
+      "unique_lines_slclne": 2,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/public/Fleet.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "5b4b2cf6",
+        "subject": "feat(public): bay-board hero, product family, deeper product pages"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 90,
+      "lines_slclne": 67,
+      "unique_lines_unified": 23,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/public/sections/StatBand.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 38,
+      "lines_slclne": 35,
+      "unique_lines_unified": 13,
+      "unique_lines_slclne": 10,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/public/SpareParts.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "5b4b2cf6",
+        "subject": "feat(public): bay-board hero, product family, deeper product pages"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 90,
+      "lines_slclne": 67,
+      "unique_lines_unified": 23,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/public/sections/Footer.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "5b4b2cf6",
+        "subject": "feat(public): bay-board hero, product family, deeper product pages"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 95,
+      "lines_slclne": 88,
+      "unique_lines_unified": 12,
+      "unique_lines_slclne": 5,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/public/sections/ValueProposition.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 46,
+      "lines_slclne": 42,
+      "unique_lines_unified": 10,
+      "unique_lines_slclne": 6,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/portals/client/ClientPortalVehicles.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-01",
+        "hash": "319fbc0a",
+        "subject": "Make the registry report measurements, and wire 24 screens to the data seam (#71)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 89,
+      "lines_slclne": 84,
+      "unique_lines_unified": 10,
+      "unique_lines_slclne": 5,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/portals/portal-data.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 84,
+      "lines_slclne": 68,
+      "unique_lines_unified": 15,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/ui/Select.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 29,
+      "lines_slclne": 23,
+      "unique_lines_unified": 10,
+      "unique_lines_slclne": 4,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/auth/PasswordScreens.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 243,
+      "lines_slclne": 245,
+      "unique_lines_unified": 4,
+      "unique_lines_slclne": 6,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/ui/Card.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 55,
+      "lines_slclne": 47,
+      "unique_lines_unified": 8,
+      "unique_lines_slclne": 1,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/workshop/JobCardForm.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "6d719b97",
+        "subject": "Wire UI primitives into product screens and add Form field types"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 258,
+      "lines_slclne": 249,
+      "unique_lines_unified": 9,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/portals/client/ClientPortalAppointments.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-01",
+        "hash": "319fbc0a",
+        "subject": "Make the registry report measurements, and wire 24 screens to the data seam (#71)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 141,
+      "lines_slclne": 138,
+      "unique_lines_unified": 5,
+      "unique_lines_slclne": 2,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/portals/client/ClientPortalInvoices.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-01",
+        "hash": "319fbc0a",
+        "subject": "Make the registry report measurements, and wire 24 screens to the data seam (#71)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 145,
+      "lines_slclne": 141,
+      "unique_lines_unified": 5,
+      "unique_lines_slclne": 1,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/ui/CalendarView.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 166,
+      "lines_slclne": 163,
+      "unique_lines_unified": 4,
+      "unique_lines_slclne": 1,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/public/Insurance.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "5b4b2cf6",
+        "subject": "feat(public): bay-board hero, product family, deeper product pages"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 104,
+      "lines_slclne": 101,
+      "unique_lines_unified": 4,
+      "unique_lines_slclne": 1,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/public/sections/IconCardGrid.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 126,
+      "lines_slclne": 123,
+      "unique_lines_unified": 4,
+      "unique_lines_slclne": 1,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/screens/workshop/VehiclesList.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-01",
+        "hash": "319fbc0a",
+        "subject": "Make the registry report measurements, and wire 24 screens to the data seam (#71)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 122,
+      "lines_slclne": 120,
+      "unique_lines_unified": 3,
+      "unique_lines_slclne": 1,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/components/ui/Money.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 82,
+      "lines_slclne": 82,
+      "unique_lines_unified": 1,
+      "unique_lines_slclne": 1,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/public/CookiePolicy.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 71,
+      "lines_slclne": 71,
+      "unique_lines_unified": 1,
+      "unique_lines_slclne": 1,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/public/PrivacyPolicy.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 87,
+      "lines_slclne": 87,
+      "unique_lines_unified": 1,
+      "unique_lines_slclne": 1,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/screens/public/Terms.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 93,
+      "lines_slclne": 93,
+      "unique_lines_unified": 1,
+      "unique_lines_slclne": 1,
+      "direction": "both changed"
+    },
+    {
+      "path": "app/src/components/shell/CommandPalette.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/components/shell/commands.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/components/shell/featureScreen.types.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "04cd6520",
+        "subject": "fix(app,server): restore the server typecheck the ux/page-upgrade merge broke"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/components/shell/ScreenFrame.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/components/shell/ShellContext.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/components/ui/Breadcrumbs.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/components/ui/PasswordInput.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/components/ui/PipelineStrip.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "shared UI",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/admin/SettingsShell.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/auth/AuthFormField.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/auth/firstRun.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/auth/OneTimeCodeInput.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/feature/FeatureLayouts.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/feature/layouts.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/AddPartModal.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/InventoryBits.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/InventoryReportPanels.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/InventoryReportTable.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/InventoryScreen.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/ledger.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/movementApi.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/MovementDrawer.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/MovementHistory.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/movementKinds.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/MovementModal.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/partFields.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/PartsTable.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/PricingTab.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/RecordMovementModal.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/inventory/ReservationModal.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/public/sections/LeadField.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/public/sections/LeadOutcome.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-04",
+        "hash": "966530df",
+        "subject": "feat(public): landing rewritten to the brand voice, sections redesigned"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/registry/Customers.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/registry/registryShared.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/registry/Vehicles.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/ScheduleTimeline.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/StageFrame.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/useStageDraft.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "d728ffdf",
+        "subject": "wip(ui): dashboard rebuilt on real figures, feature-kit layouts, first surface passes"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/vehicle-catalog/american.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/vehicle-catalog/german.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/vehicle-catalog/index.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/vehicle-catalog/japanese.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/vehicle-catalog/korean.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/vehicle-catalog/other.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/vehicle-catalog/types.ts",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/screens/workshop/VehiclePicker.tsx",
+      "tier": "MEDIUM",
+      "tier_reason": "UI screens",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/data/generated/master-registry.ts",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "d2244d50",
+        "subject": "wip(ui): inventory screens, settings shell, vehicle catalog, e2e journeys"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-03",
+        "hash": "89414f68",
+        "subject": "Make the sixteen failing golden paths walk the product that ships"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 10181,
+      "lines_slclne": 9637,
+      "unique_lines_unified": 941,
+      "unique_lines_slclne": 397,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/data/ar-overrides.ts",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-05",
+        "hash": "288f5d9a",
+        "subject": "fix(i18n): place the new Arabic key inside the overrides object"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-03",
+        "hash": "309cc54c",
+        "subject": "Implement the Dashboard's designed mobile layout"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 4150,
+      "lines_slclne": 3571,
+      "unique_lines_unified": 578,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/styles/index.css",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "779eb55e",
+        "subject": "Global search palette + print/PDF views for invoices, estimates, job cards"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 231,
+      "lines_slclne": 182,
+      "unique_lines_unified": 50,
+      "unique_lines_slclne": 2,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/data/useCollection.ts",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-09-02",
+        "hash": "5047f44b",
+        "subject": "Measure the golden paths, CRUD and the release gates — and gate them on a ratchet (#79)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 414,
+      "lines_slclne": 371,
+      "unique_lines_unified": 40,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/data/repository.ts",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-30",
+        "hash": "abd65109",
+        "subject": "In-memory CRUD + orphan cleanup (#62)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 1676,
+      "lines_slclne": 1649,
+      "unique_lines_unified": 27,
+      "unique_lines_slclne": 2,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/data/registry-types.ts",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 81,
+      "lines_slclne": 74,
+      "unique_lines_unified": 8,
+      "unique_lines_slclne": 1,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/main.tsx",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-31",
+        "hash": "7c6e4b36",
+        "subject": "fix(i18n): bound the Arabic dictionary wait, and cover the un-warmed path"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 53,
+      "lines_slclne": 44,
+      "unique_lines_unified": 9,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/App.tsx",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "8caa4118",
+        "subject": "fix: add basename to BrowserRouter for GitHub Pages routing (#50)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 38,
+      "lines_slclne": 35,
+      "unique_lines_unified": 4,
+      "unique_lines_slclne": 1,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/data/http/endpoints.ts",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": true,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": {
+        "date": "2026-08-29",
+        "hash": "5e1601ba",
+        "subject": "Add execution plan, control tracker, and full SalisAuto app (#1)"
+      },
+      "status": "DIVERGED",
+      "lines_unified": 98,
+      "lines_slclne": 94,
+      "unique_lines_unified": 3,
+      "unique_lines_slclne": 0,
+      "direction": "Unified ahead"
+    },
+    {
+      "path": "app/src/data/feature-rows.ts",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/data/nav-journey.ts",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/data/notifications-seed.ts",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    },
+    {
+      "path": "app/src/data/useNotifications.ts",
+      "tier": "LOW",
+      "tier_reason": "supporting files",
+      "in_unified": true,
+      "in_slclne": false,
+      "last_touched_unified": {
+        "date": "2026-09-03",
+        "hash": "707f04fa",
+        "subject": "feat(ui): shared infrastructure for the page UX upgrade"
+      },
+      "last_touched_slclne": null,
+      "status": "ONLY_IN_UNIFIED",
+      "recommendation": "Keep (SlClNe never had it) — confirm it is not deliberately deleted there."
+    }
+  ]
+}

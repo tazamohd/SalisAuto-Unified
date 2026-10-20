@@ -145,8 +145,16 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
       if (parsed.data.status) patch.status = parsed.data.status
 
       if (parsed.data.lines) {
+        /* The discount is kept across a line edit rather than recomputed away.
+         * `PATCH /invoices/:id` has always done this (`… ?? before.discount…`);
+         * without it, saving an estimate after applying a promotion would drop
+         * the discount while `discount_code_id` still named the code — a
+         * redemption spent for money nobody got. The discount is recomputed
+         * against the new lines by `computeInvoiceTotals` either way, so the
+         * header still reconciles with the lines that are actually stored. */
         const totals = computeInvoiceTotals(
           parsed.data.lines.map((l: (typeof parsed.data.lines)[number]) => ({ qty: l.qty, unitPriceHalalas: l.unitPriceHalalas })),
+          before.discountHalalas,
         )
         Object.assign(patch, totals)
         await tx.delete(estimateLines).where(eq(estimateLines.estimateId, before.id))

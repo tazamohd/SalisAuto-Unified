@@ -43,6 +43,9 @@ import {
   VEHICLE_STATUS_TRANSITIONS,
   WAREHOUSE_ZONE_STATUS_TRANSITIONS,
   WARRANTY_STATUS_TRANSITIONS,
+  /* ── MM-01: driver master record ── */
+  DRIVER_STATUS_TRANSITIONS,
+  driverStatus,
   appointmentStatus,
   crmTaskStatus,
   declinedJobStatus,
@@ -288,6 +291,10 @@ const CASES: readonly {
     terminal: [],
   },
   { key: 'vehicle', table: VEHICLE_STATUS_TRANSITIONS, states: vehicleStatus.options, terminal: [] },
+  /* ── MM-01: driver master record. A directory status like the vehicle's —
+   * no final state, so a driver who comes back onto the roster is not
+   * refused. ── */
+  { key: 'driver', table: DRIVER_STATUS_TRANSITIONS, states: driverStatus.options, terminal: [] },
   /* ── BLK-013 pack Q: platform administration. Not in WIRED below: there is
    * no writer — `routes/platform.ts` moves it as an action, backed by 0036's
    * trigger. ── */

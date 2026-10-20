@@ -2557,5 +2557,16 @@ export const SPEC_SCREENS: readonly SpecScreen[] = [
     "group": null,
     "designScreen": null,
     "screenshot": "spec-shots/235-Sales-Guide.png"
+  },
+  {
+    "id": "236",
+    "name": "Client-Portal-Notification-Preferences",
+    "title": "Client Portal Notification Preferences",
+    "route": "/client-portal-notification-preferences",
+    "purpose": "Choose what the workshop may contact you about, and how.",
+    "roles": "Customer",
+    "group": "Client Portal",
+    "designScreen": null,
+    "screenshot": "spec-shots/236-Client-Portal-Notification-Preferences.png"
   }
 ]

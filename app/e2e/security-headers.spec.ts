@@ -78,6 +78,27 @@ test.describe('security headers on the delivered app', () => {
     expect(csp).toContain("object-src 'none'")
   })
 
+  test('the policy hands out no camera and no microphone', async ({ page }) => {
+    const response = await page.goto('/')
+    const policy = response!.headers()['permissions-policy'] ?? ''
+
+    // Nothing in the browser build calls a media-capture API: walkaround
+    // photos, inspection evidence and barcode scanning all go through a file
+    // input, and `capture="environment"` on it is not a policy-controlled
+    // feature — `native-capture.spec.ts` exercises those three fallbacks
+    // against this same preview server, under this same header. So these stay
+    // denied, and `scripts/check-permissions-policy.mjs` pins the value in the
+    // configs; this is the half that proves it survives the server.
+    expect(policy, 'camera must stay denied').toContain('camera=()')
+    expect(policy, 'microphone must stay denied').toContain('microphone=()')
+    expect(policy).toContain('display-capture=()')
+    expect(policy, 'no feature may be handed to every embedder').not.toContain('*')
+
+    // Geolocation is the single allowance — "garages near me" on the public
+    // directory — and `(self)` keeps it out of an embedded frame's reach.
+    expect(policy).toContain('geolocation=(self)')
+  })
+
   test('static assets keep the headers rather than losing them to a cache rule', async ({ page }) => {
     // nginx resets inherited add_header directives inside a nested location, so
     // the asset block repeats the set. Vite preview has no such trap, but this

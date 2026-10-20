@@ -59,6 +59,13 @@ export type RepositoryErrorCode =
   | 'rule_violated'
   | 'approval_required'
   | 'rate_limited'
+  /** The tenant's plan does not allow it (OC-04): a seat/branch ceiling is
+   *  reached (`plan_limit_exceeded`) or a feature flag is off
+   *  (`feature_not_enabled`) — mirrored from `packages/contract`'s `ErrorCode`.
+   *  Screens branch on these to say which of the two it was, in the user's
+   *  language (screens/admin/api.ts `actionFailureMessage`). */
+  | 'plan_limit_exceeded'
+  | 'feature_not_enabled'
   /** An integration exists as an adapter but has no credentials configured
    *  (the OBD bridge, SMS/WhatsApp, SSO/WebAuthn) — the server's real code,
    *  mirrored from `packages/contract`'s `ErrorCode`. Screens already branch

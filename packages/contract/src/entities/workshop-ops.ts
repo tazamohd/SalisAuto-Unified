@@ -27,6 +27,7 @@
  */
 import { z } from 'zod'
 import { halalas, nonEmpty, ulid } from '../primitives'
+import { odometerOverride } from './odometer'
 
 /* ─────────────────────────────────────────────────────────── service bays */
 
@@ -200,6 +201,7 @@ export const walkaroundCreate = z
     vehicleId: ulid.optional(),
     kind: walkaroundKind.default('checkin'),
     odometerKm: z.number().int().min(0).max(5_000_000).optional(),
+    odometerOverride: odometerOverride.optional(),
     fuelEighths: fuelEighths.optional(),
     damage: z.array(damageMark).max(60).default([]),
     notes: z.string().max(2000).optional(),
