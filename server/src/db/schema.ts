@@ -453,18 +453,18 @@ export const vehicles = pgTable(
  *  need not be the party billed.
  *
  *  The directory link `vehicles.customer_id` / `owner_name` stays the owner of
- *  record and is migrated to a `legal_owner` row here (0106); the other roles
+ *  record and is migrated to a `legal_owner` row here (0107); the other roles
  *  are additive. A party is either a `customers` row or an `organizations` row,
  *  named by `party_type` + `party_id`; `party_name` is the denormalised label
  *  kept for display the way `vehicles.owner_name` is. One party may hold
  *  several roles at once (owner, employee of a company, beneficiary), and one
  *  role may be held by several parties — except an exact (role, party) pairing,
- *  which 0106's partial unique index admits only once while active, so adding
+ *  which 0107's partial unique index admits only once while active, so adding
  *  the same role to the same party twice is a no-op rather than a duplicate.
  *
  *  `active` plus the `start_date`/`end_date` window say whether a role is
  *  current; a role that ended keeps its row for history. `role`, `party_type`
- *  and the date order are bounded by CHECKs in 0106. */
+ *  and the date order are bounded by CHECKs in 0107. */
 export const vehicleParties = pgTable(
   'vehicle_parties',
   {
@@ -472,7 +472,7 @@ export const vehicleParties = pgTable(
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => vehicles.id, { onDelete: 'restrict' }),
-    /** One of `VEHICLE_PARTY_ROLES` (contract). 0106's CHECK is the authority:
+    /** One of `VEHICLE_PARTY_ROLES` (contract). 0107's CHECK is the authority:
      *  `legal_owner` · `registered_operator` · `authorized_driver` · `company`
      *  · `responsible_payer` · `beneficiary` · `approval_authority` ·
      *  `warranty_provider` · `insurance_provider`. */
@@ -1917,6 +1917,14 @@ export const chartOfAccounts = pgTable(
   (t) => ({ codePerOrg: uniqueIndex('coa_org_code_idx').on(t.orgId, t.code) }),
 )
 
+/** The general-ledger entry header.
+ *
+ *  A posted entry is append-only in the database (OC-01, `drizzle/0106`):
+ *  triggers refuse UPDATE, DELETE and TRUNCATE once `status` is `'posted'`, on
+ *  this table and on `journal_lines`. A correction is a new, reversing entry —
+ *  which is already the only correction `accounting/credit-effects.ts` makes.
+ *  A draft entry is ordinary editable data; `journal_lines_balanced`
+ *  (`drizzle/0031`) is the rule that governs it. */
 export const journalEntries = pgTable(
   'journal_entries',
   {
@@ -1959,6 +1967,12 @@ export const journalEntries = pgTable(
  *  `accountCode` sits beside `accountId` on purpose: the code is what a person
  *  reads on a trial balance and what the posting rules are written against, and
  *  it stays legible on the row if the account is later renamed.
+ *
+ *  Two database-level rules apply, neither of them modelled here because
+ *  drizzle-kit does not model triggers: the lines of one entry must balance
+ *  (`journal_lines_balanced`, `drizzle/0031`, checked at COMMIT), and the lines
+ *  of a *posted* entry cannot be changed, deleted or truncated at all (OC-01,
+ *  `drizzle/0106`).
  */
 export const journalLines = pgTable(
   'journal_lines',

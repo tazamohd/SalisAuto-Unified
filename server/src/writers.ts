@@ -271,7 +271,7 @@ const RAW_WRITERS: Record<string, Writer> = {
    * the vehicle and the party must both be visible to this tenant — and
    * denormalises the party's name for display when the caller omits it. Role
    * independence is the table's whole point, so nothing here ties one role to
-   * another; the only uniqueness is the pairing index in 0106. */
+   * another; the only uniqueness is the pairing index in 0107. */
   vehicleParties: {
     create: vehiclePartyCreate,
     update: vehiclePartyUpdate,

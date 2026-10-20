@@ -746,7 +746,14 @@
       "idx": 106,
       "version": "7",
       "when": 1795615201011,
-      "tag": "0106_vehicle_parties",
+      "tag": "0106_ledger_immutability",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1795615201012,
+      "tag": "0107_vehicle_parties",
       "breakpoints": true
     }
   ]
