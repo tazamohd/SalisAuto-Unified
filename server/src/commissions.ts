@@ -268,6 +268,10 @@ export async function reverseForCreditNote(
 
   const issuedAt = note.issuedAt ? new Date(note.issuedAt) : new Date()
   const noteNetHalalas = note.subtotalHalalas - note.discountHalalas
+  // Whether the note cancels the whole invoice, which is what lets a
+  // fixed-amount accrual on a zero base be reversed at all.
+  const invoiceNetHalalas = invoice.subtotalHalalas - invoice.discountHalalas
+  const invoiceFullyCredited = invoiceNetHalalas > 0 && noteNetHalalas >= invoiceNetHalalas
 
   for (const line of accrued) {
     let reversedBaseHalalas = 0
@@ -285,6 +289,7 @@ export async function reverseForCreditNote(
     const reversal = commissionReversalHalalas(
       { baseKind: line.baseKind as CommissionBase, baseAmountHalalas: line.baseAmountHalalas, amountHalalas: line.amountHalalas },
       reversedBaseHalalas,
+      { invoiceFullyCredited },
     )
     if (reversal <= 0) continue
 
