@@ -462,7 +462,11 @@ describe('the cap under concurrency', () => {
     const refusal = await asPlatform(kit, sql`
       insert into discount_code_redemptions (id, org_id, discount_code_id, estimate_id, discount_halalas)
       values (${`01XMMRACE${String(Date.now() % 1_000_000_000_000).padStart(12, '0')}`},
-              ${SEED.orgId}, ${codeId}, ${estimateId}, 500)`).catch((error: Error & { cause?: Error }) => error)
+              ${SEED.orgId}, ${codeId}, ${estimateId}, 500)`).then(
+      () => null,
+      (error: unknown) => error as { message?: string; cause?: { message?: string } },
+    )
+    expect(refusal, 'the insert was refused').not.toBeNull()
     /* drizzle wraps the database error and keeps Postgres's own message on `.cause`. */
     expect(`${refusal?.message} ${refusal?.cause?.message ?? ''}`).toMatch(/reached its limit/)
   })
