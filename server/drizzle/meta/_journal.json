@@ -748,6 +748,13 @@
       "when": 1795615204008,
       "tag": "0106_expected_duration_kpis",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1795615205008,
+      "tag": "0107_deny_by_default_gaps",
+      "breakpoints": true
     }
   ]
 }
