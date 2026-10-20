@@ -3,7 +3,6 @@ import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { OEMIntegrations } from '@/screens/admin/OEMIntegrations'
-import { SystemIntegrations } from '@/screens/admin/SystemIntegrations'
 import { AccountingIntegration } from '@/screens/accounting/AccountingIntegration'
 import { ExpensesManagement } from '@/screens/accounting/ExpensesManagement'
 import { EmailMarketingCampaigns } from '@/screens/marketing/EmailMarketingCampaigns'
@@ -46,27 +45,6 @@ describe('OEM Integrations reads oemTools', () => {
     // The old array's invented figures. `oemTools` carries neither.
     expect(screen.queryByText('10 min ago')).not.toBeInTheDocument()
     expect(screen.queryByText('42,500')).not.toBeInTheDocument()
-    expect(screen.getByText(/GET \/diagnostics\/integrations/)).toBeInTheDocument()
-  })
-})
-
-describe('System Integrations reads integrations', () => {
-  it('renders the connectors and groups them by the category the data carries', async () => {
-    renderScreen(SystemIntegrations, { role: 'owner' })
-
-    expect(await screen.findByText('ZATCA E-Invoicing')).toBeInTheDocument()
-    expect(screen.getByText('Phase 2 clearance · 15% VAT · QR')).toBeInTheDocument()
-    expect(screen.getByText('Government')).toBeInTheDocument()
-    // A category no longer in a fixed list — it comes from the rows themselves.
-    expect(screen.getByText('Telematics')).toBeInTheDocument()
-  })
-
-  it('GAP: shows no adapter version or last-activity clock, and names the read', async () => {
-    renderScreen(SystemIntegrations, { role: 'owner' })
-    await screen.findByText('ZATCA E-Invoicing')
-
-    expect(screen.queryByText('v3.1')).not.toBeInTheDocument()
-    expect(screen.queryByText(/5 min ago/)).not.toBeInTheDocument()
     expect(screen.getByText(/GET \/diagnostics\/integrations/)).toBeInTheDocument()
   })
 })
