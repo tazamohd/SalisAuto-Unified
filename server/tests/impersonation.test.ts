@@ -22,6 +22,16 @@ import { startHarness, SEED, type Harness } from './harness'
 
 let h: Harness
 
+/** The body of a refused password change. Deliberately **not** passphrase
+ *  shaped: `/auth/change-password` calls `assertNotImpersonating` before it
+ *  parses the body, so no value here is ever validated, and a realistic
+ *  passphrase in a committed test is a value gitleaks' `generic-api-key` rule
+ *  reads as a credential on entropy alone — which it did, three times, on this
+ *  file. Same resolution `storage-s3.test.ts` took for its AWS-shaped dummy:
+ *  make the fixture not look like a secret rather than teach the scanner to
+ *  ignore a place where one could later hide. */
+const BLOCKED_PASSWORD_BODY = 'not-a-password-this-route-never-reads-it'
+
 beforeAll(async () => {
   /* The sign-in budget is ten a minute and this suite posts real credentials
    * several times over; its own test for that budget lives in `auth.test.ts`.
@@ -278,7 +288,7 @@ describe('what an impersonated session may not do', () => {
     const started = await impersonate('frontdesk@salisauto.sa')
     const res = await call('POST', '/auth/change-password', started.accessToken, {
       currentPassword: 'whatever',
-      newPassword: 'Str0ng-Passphrase-42',
+      newPassword: BLOCKED_PASSWORD_BODY,
     })
     expect(res.statusCode).toBe(403)
     const body = res.json() as { error: { code: string; messages?: { ar: string } } }
@@ -472,7 +482,7 @@ describe('ending an impersonation', () => {
      * claim would have opened. */
     const blocked = await call('POST', '/auth/change-password', rotated.accessToken, {
       currentPassword: 'whatever',
-      newPassword: 'Str0ng-Passphrase-42',
+      newPassword: BLOCKED_PASSWORD_BODY,
     })
     expect((blocked.json() as { error: { code: string } }).error.code).toBe('impersonation_blocked')
 
@@ -492,7 +502,7 @@ describe('ending an impersonation', () => {
     expect((replayedMe.json() as { impersonation: unknown | null }).impersonation).not.toBeNull()
     const stillBlocked = await call('POST', '/auth/change-password', replayed, {
       currentPassword: 'whatever',
-      newPassword: 'Str0ng-Passphrase-42',
+      newPassword: BLOCKED_PASSWORD_BODY,
     })
     expect(stillBlocked.statusCode).toBe(403)
     expect((stillBlocked.json() as { error: { code: string } }).error.code).toBe(
