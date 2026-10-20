@@ -119,6 +119,13 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- V5-04: data retention policies and the data-class taxonomy -- */
+export * from './retention'
+/* -- end V5-04 -- */
+/* -- OC-03: consent and data-subject erasure -- */
+export * from './erasure-request'
+/* -- end OC-03 -- */
+
 /* -- OC-07: support impersonation and time-limited accounts -- */
 export * from './impersonation'
 /* -- end OC-07 -- */
