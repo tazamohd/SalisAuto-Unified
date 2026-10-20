@@ -8531,4 +8531,63 @@ export const AR_OVERRIDES: Record<string, string> = {
   // stays red for everyone until someone does, and the translation is not in
   // doubt — see the PR, which flags it as not belonging to this change.
   // (The key itself is translated above, with the Workflow Builder block.)
+  // ── GL-10 · Tools: requests, late returns, service intervals ──────────────
+  // "Late" and "due" are the shop's own calendar day, so the Arabic says
+  // "متأخرة" of the loan and not of the technician: the register records a
+  // tool that has not come back, never a judgement about who has it.
+  "Service every": "الصيانة كل",
+  "Leave empty for a tool that is not on a service schedule. Record a service to move its next due date.":
+    "اتركه فارغًا للأداة غير المدرجة في جدول صيانة. سجّل صيانة لتحديث موعدها القادم.",
+  "Request tool": "طلب أداة",
+  "Request": "طلب",
+  "Send request": "إرسال الطلب",
+  "Tool requested": "تم طلب الأداة",
+  "Tool requests": "طلبات الأدوات",
+  "No tool has been requested yet.": "لم تُطلب أي أداة بعد.",
+  "The tool requests could not be loaded.": "تعذّر تحميل طلبات الأدوات.",
+  "A request is decided here, never edited: approving one is what lets the tool be checked out to that technician.":
+    "يُحسم الطلب من هنا ولا يُحرَّر: الموافقة عليه هي ما يسمح بإعارة الأداة لذلك الفني.",
+  "Request approved": "تمت الموافقة على الطلب",
+  "Request rejected": "تم رفض الطلب",
+  "Request withdrawn": "تم سحب الطلب",
+  "The decision was not recorded": "لم يُسجَّل القرار",
+  "Waiting for a decision": "في انتظار القرار",
+  "Withdrawn": "مسحوب",
+  "Choose the technician asking for the tool.": "اختر الفني الذي يطلب الأداة.",
+  "Give the date the tool comes back. A request is a promise to return it.":
+    "حدِّد تاريخ إعادة الأداة؛ فالطلب تعهّد بإرجاعها.",
+  "Your role cannot read the technician roster, so it cannot name who is asking.":
+    "لا يمكن لدورك قراءة قائمة الفنيين، فلا يستطيع تحديد صاحب الطلب.",
+  "Needed from (optional)": "مطلوبة من تاريخ (اختياري)",
+  "What it is for (optional)": "الغرض منها (اختياري)",
+  "Due back": "موعد الإرجاع",
+  "Was due back": "كان موعد إرجاعها",
+  "Days late": "أيام التأخير",
+  "Late returns": "إرجاعات متأخرة",
+  "Every tool that is out is still within its date.": "كل أداة معارة لا تزال داخل موعدها.",
+  "The late-return list could not be loaded.": "تعذّر تحميل قائمة الإرجاعات المتأخرة.",
+  "Leave empty for a tool handed over for a few minutes. A loan with no date is never counted late.":
+    "اتركه فارغًا للأداة التي تُسلَّم لدقائق. والإعارة بلا تاريخ لا تُحسب متأخرة أبدًا.",
+  "As of": "حتى تاريخ",
+  "Record service": "تسجيل صيانة",
+  "Service recorded": "تم تسجيل الصيانة",
+  "Serviced on": "تاريخ الصيانة",
+  "Service every (days)": "الصيانة كل (أيام)",
+  "Next service due (optional)": "موعد الصيانة القادمة (اختياري)",
+  "Leave empty for today, as the workshop’s own calendar reads it.":
+    "اتركه فارغًا ليكون تاريخ اليوم بحسب تقويم الورشة نفسها.",
+  "Leave empty to keep the interval this tool already has.": "اتركه فارغًا للإبقاء على المدة الحالية لهذه الأداة.",
+  "A booked visit wins over the interval. Leave empty to count the interval from the service date.":
+    "الزيارة المحجوزة تتقدّم على حساب المدة. اتركه فارغًا لحساب المدة من تاريخ الصيانة.",
+  "A service interval is a whole number of days, at least one.": "مدة الصيانة عدد صحيح من الأيام، يوم واحد على الأقل.",
+  "Service overdue": "صيانة متأخرة",
+  "Past the service date": "تجاوزت موعد الصيانة",
+  "Past the promised date": "تجاوزت الموعد المتفق عليه",
+  "No tool on a service schedule is due.": "لا توجد أداة مستحقة الصيانة في جدولها.",
+  "The service reminders could not be loaded.": "تعذّر تحميل تنبيهات الصيانة.",
+  "No service recorded yet": "لم تُسجَّل صيانة بعد",
+  "Never serviced": "لم تُصان مطلقًا",
+  "Counted as due soon within": "تُحسب قريبة الاستحقاق خلال",
+  "Not tracked": "غير متتبّعة",
+  "Due": "الاستحقاق",
 }

@@ -36,6 +36,7 @@ const shape = z.object({
   location: z.string(),
   assignedTechnicianId: z.string(),
   calibrationDue: z.string(),
+  maintenanceIntervalDays: z.string(),
   warrantyId: z.string(),
   status: z.string(),
   notes: z.string(),
@@ -49,6 +50,7 @@ const createForm = shape
     ...(v.location.trim() ? { location: v.location.trim() } : {}),
     ...(v.assignedTechnicianId ? { assignedTechnicianId: v.assignedTechnicianId } : {}),
     ...(v.calibrationDue ? { calibrationDue: v.calibrationDue } : {}),
+    ...(v.maintenanceIntervalDays.trim() ? { maintenanceIntervalDays: Number(v.maintenanceIntervalDays) } : {}),
     ...(v.warrantyId ? { warrantyId: v.warrantyId } : {}),
     status: v.status || 'available',
     ...(v.notes.trim() ? { notes: v.notes.trim() } : {}),
@@ -66,6 +68,9 @@ const updateForm = (checkedOut: boolean) =>
       location: v.location.trim() || null,
       assignedTechnicianId: v.assignedTechnicianId || null,
       calibrationDue: v.calibrationDue || null,
+      /* An emptied interval takes the tool off the service schedule, which is
+       * not the same as saying its next service is far away (GL-10). */
+      maintenanceIntervalDays: v.maintenanceIntervalDays.trim() ? Number(v.maintenanceIntervalDays) : null,
       warrantyId: v.warrantyId || null,
       ...(checkedOut ? {} : { status: v.status || 'available' }),
       notes: v.notes.trim() || null,
@@ -138,6 +143,10 @@ export function ToolFormModal({ open, onClose, existingRecord }: { open: boolean
       location: existingRecord?.location ?? '',
       assignedTechnicianId: existingRecord?.assignedTechnicianId ?? '',
       calibrationDue: existingRecord?.calibrationDue ?? '',
+      maintenanceIntervalDays:
+        existingRecord?.maintenanceIntervalDays === null || existingRecord?.maintenanceIntervalDays === undefined
+          ? ''
+          : String(existingRecord.maintenanceIntervalDays),
       warrantyId: existingRecord?.warrantyId ?? '',
       status: checkedOut ? 'available' : (existingRecord?.status ?? 'available'),
       notes: existingRecord?.notes ?? '',
@@ -226,6 +235,14 @@ export function ToolFormModal({ open, onClose, existingRecord }: { open: boolean
         <Field name="location" label={t('Location or bay')} />
         {mayReadRoster ? <TechnicianField /> : null}
         <Field name="calibrationDue" label={t('Calibration due')} kind="date" hint={t('Leave empty for a tool that is not calibrated.')} />
+        <Field
+          name="maintenanceIntervalDays"
+          label={t('Service every')}
+          kind="number"
+          min={1}
+          unit={t('days')}
+          hint={t('Leave empty for a tool that is not on a service schedule. Record a service to move its next due date.')}
+        />
         {mayReadWarranties ? <WarrantyField /> : null}
         {checkedOut ? (
           <p className="m-0 text-[12.5px] text-muted">{t('This tool is checked out. Record its return to change its status.')}</p>

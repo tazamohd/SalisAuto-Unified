@@ -84,6 +84,7 @@ import type {
   TowTruckRow,
   VinDecodeRow,
   WorkshopToolCheckoutRow,
+  WorkshopToolRequestRow,
   WorkshopToolRow,
 } from './apis-vehicle'
 import type {
@@ -229,6 +230,7 @@ export interface Repository {
   franchiseUnits: Collection<FranchiseUnitRow>
   workshopTools: Collection<WorkshopToolRow>
   workshopToolCheckouts: Collection<WorkshopToolCheckoutRow>
+  workshopToolRequests: Collection<WorkshopToolRequestRow>
   salesPlaybookEntries: Collection<SalesPlaybookEntryRow>
   // ── BLK-013 wave 2 · pack AC ──
   serviceBays: Collection<ServiceBayRow>
@@ -366,6 +368,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   franchiseUnits: 'franchise/units',
   workshopTools: 'workshop-tools',
   workshopToolCheckouts: 'workshop-tool-checkouts',
+  workshopToolRequests: 'workshop-tool-requests',
   salesPlaybookEntries: 'sales-playbook',
   // ── BLK-013 wave 2 · pack AC ──
   serviceBays: 'service-bays',
