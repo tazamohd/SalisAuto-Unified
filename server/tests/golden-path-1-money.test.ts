@@ -1,10 +1,10 @@
 /** Golden Path 1 — the money path — as a live persistence test.
  *
- *  The revenue spine (customer → vehicle → job card → estimate → invoice →
- *  payment → receipt) is created through the real API against real PostgreSQL,
- *  then reloaded over the wire and finally checked in the database under the
- *  tenant's row-level-security context. A row that exists is not enough: it
- *  must exist for its own tenant and be invisible to every other.
+ *  The revenue spine (customer → vehicle → job card → estimate → delivery →
+ *  invoice → payment → receipt) is created through the real API against real
+ *  PostgreSQL, then reloaded over the wire and finally checked in the database
+ *  under the tenant's row-level-security context. A row that exists is not
+ *  enough: it must exist for its own tenant and be invisible to every other.
  *
  *  "Live" means the same real-DB harness the rest of the server suite uses —
  *  an ephemeral database rebuilt from the committed migrations and seeded from
@@ -26,13 +26,20 @@ let probe: DbHandle
 
 const API = '/api/v1'
 
-function send(method: 'GET' | 'POST', url: string, token: string, body?: unknown) {
+function send(
+  method: 'GET' | 'POST',
+  url: string,
+  token: string,
+  body?: unknown,
+  extraHeaders: Record<string, string> = {},
+) {
   return harness.app.inject({
     method,
     url: `${API}${url}`,
     headers: {
       authorization: `Bearer ${token}`,
       ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      ...extraHeaders,
     },
     ...(body === undefined ? {} : { payload: JSON.stringify(body) }),
   })
@@ -117,7 +124,27 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(estRow.taxHalalas).toBe(15000)
     expect(estRow.totalHalalas).toBe(115000)
 
-    // 6. The completed work becomes an invoice, also summed server-side.
+    // 6. The work is done, passes QC and reaches delivery. The stage machine
+    //    (`checkInvoiceable`, wired into `POST /invoices` by DF-002) refuses
+    //    an invoice against a job still on the ramp, so the money path walks
+    //    the gates it is meant to describe: estimate → repair → qc → delivery.
+    //
+    //    The QC gate is passed by a *different* principal. Passing quality is
+    //    an approval (`jobcards:a`, F-014) and segregation of duties refuses
+    //    the person who moved the job through repair (F-004, SOD "Perform
+    //    repair" + "Pass quality check"), so the owner who drove the repair
+    //    cannot also sign it off — a second pair of hands is the rule, not a
+    //    test convenience.
+    for (const to of ['repair', 'qc'] as const) {
+      const step = await send('POST', `/jobs/${jobId}/transition`, owner, { to })
+      expect(step.statusCode, `${to}: ${step.body}`).toBe(200)
+    }
+    const qc = await harness.token('qc')
+    const delivery = await send('POST', `/jobs/${jobId}/transition`, qc, { to: 'delivery' })
+    expect(delivery.statusCode, delivery.body).toBe(200)
+    expect((delivery.json() as { stage: string }).stage).toBe('delivery')
+
+    // 7. The completed work becomes an invoice, also summed server-side.
     const invoice = await send('POST', '/invoices', owner, {
       jobCardId: jobId,
       customerId,
@@ -132,7 +159,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     const invoiceCode = invRow.id
     expect(invRow.totalHalalas).toBe(115000)
 
-    // 7. Issuing commits the amount and assigns the ZATCA payload.
+    // 8. Issuing commits the amount and assigns the ZATCA payload.
     const issued = await send('POST', `/invoices/${invoiceId}/issue`, owner)
     expect(issued.statusCode, issued.body).toBe(200)
     const issuedRow = issued.json() as { status: string; issuedAt: string | null; qrCode: string | null }
@@ -140,11 +167,17 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(issuedRow.issuedAt).toBeTruthy()
     expect(issuedRow.qrCode).toBeTruthy()
 
-    // 8. A payment clears the full balance; the invoice flips to paid.
-    const payment = await send('POST', `/invoices/${invoiceId}/payments`, owner, {
-      amountHalalas: 115000,
-      method: 'Cash',
-    })
+    // 9. A payment clears the full balance; the invoice flips to paid.
+    //    The idempotency key is the route's own requirement, not a test
+    //    nicety: recording money without one is refused with 400, so a retry
+    //    cannot take the payment twice.
+    const payment = await send(
+      'POST',
+      `/invoices/${invoiceId}/payments`,
+      owner,
+      { amountHalalas: 115000, method: 'Cash' },
+      { 'idempotency-key': `gp1-pay-${stamp}` },
+    )
     expect(payment.statusCode, payment.body).toBe(201)
     const paymentBody = payment.json() as {
       payment: { _id: string; amountHalalas: number }
@@ -156,11 +189,11 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(paymentBody.invoice.paidHalalas).toBe(115000)
     expect(paymentBody.invoice.balanceHalalas).toBe(0)
 
-    // 9. Reload: every write above survives and comes back over the wire.
+    // 10. Reload: every write above survives and comes back over the wire.
     expect((await send('GET', `/customers/${customerId}`, owner)).statusCode).toBe(200)
     expect((await send('GET', `/customers/${customerId}`, owner)).json()).toMatchObject({ name: customerName })
     expect((await send('GET', `/vehicles/${vehicleId}`, owner)).json()).toMatchObject({ plate })
-    expect((await send('GET', `/jobs/${jobId}`, owner)).json()).toMatchObject({ id: jobCode, stage: 'estimate' })
+    expect((await send('GET', `/jobs/${jobId}`, owner)).json()).toMatchObject({ id: jobCode, stage: 'delivery' })
     expect((await send('GET', `/estimates/${estimateId}`, owner)).json()).toMatchObject({
       id: estimateCode,
       totalHalalas: 115000,
@@ -174,7 +207,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(paymentList.statusCode, paymentList.body).toBe(200)
     expect((paymentList.json() as { rows: unknown[] }).rows).toHaveLength(1)
 
-    // 10. Verify in the database under the tenant's RLS context — not through
+    // 11. Verify in the database under the tenant's RLS context — not through
     //     the API's eyes, but through the same non-superuser role RLS applies to.
     const ownOrg = systemPrincipal(SEED.orgId, SEED.systemUserId)
 
@@ -191,7 +224,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     const [dbJob] = await withTenant(probe.db, ownOrg, (tx) =>
       tx.select().from(jobCards).where(eq(jobCards.id, jobId)),
     )
-    expect(dbJob).toMatchObject({ code: jobCode, customerId, stage: 'estimate' })
+    expect(dbJob).toMatchObject({ code: jobCode, customerId, stage: 'delivery' })
 
     const [dbEstimate] = await withTenant(probe.db, ownOrg, (tx) =>
       tx.select().from(estimates).where(eq(estimates.id, estimateId)),
