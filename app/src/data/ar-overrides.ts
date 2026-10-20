@@ -2114,6 +2114,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Loading invoices...": "جارٍ تحميل الفواتير...",
   "Loading job card...": "جارٍ تحميل بطاقة العمل...",
   "Loading job cards...": "جارٍ تحميل بطاقات العمل...",
+  "Loading job timer...": "جارٍ تحميل مؤقت العمل...",
   "Loading movements...": "جارٍ تحميل الحركات...",
   "Loading organization details...": "جارٍ تحميل بيانات المنشأة...",
   "Loading parts...": "جارٍ تحميل القطع...",

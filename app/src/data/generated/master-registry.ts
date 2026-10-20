@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-10-19'
+export const REGISTRY_GENERATED_AT = '2026-10-20'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -253,6 +253,44 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": false,
     "designSource": null,
     "designMobileSource": "project/HealthCheckReport.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Technician-Portal-Job-Timer",
+    "name": "Technician-Portal-Job-Timer",
+    "title": "Technician-Portal-Job-Timer",
+    "route": "/technician-portal-job-timer",
+    "surface": "app",
+    "shell": "PortalShell",
+    "module": "timeclock",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Supervisor-Job-Timer-Approvals",
+    "name": "Supervisor-Job-Timer-Approvals",
+    "title": "Supervisor-Job-Timer-Approvals",
+    "route": "/supervisor-job-timer-approvals",
+    "surface": "app",
+    "shell": "PortalShell",
+    "module": "timeclock",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {

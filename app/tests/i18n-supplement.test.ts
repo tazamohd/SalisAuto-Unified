@@ -50,18 +50,31 @@ describe('the Arabic supplement', () => {
     expect(Object.keys(AR_SUPPLEMENT).length).toBeGreaterThan(1000)
   })
 
+<<<<<<< HEAD
   /* Its own timeout, well past the suite's 20s default: the check is every
    * supplement key against the whole of src as one string, which is thousands
    * of linear scans over several megabytes and takes the better part of twenty
    * seconds on its own. It sat just inside the default and tipped over it
    * under the parallel run when CC-09 added fifteen keys. The budget is what
    * moved; the assertion is the same one, with no key exempted. */
+=======
+  /* Four substring scans per key across every joined source file under `src`:
+   * ~19 s on an idle machine, against the suite's 20 s default. That is not a
+   * slow test to speed up by asking less — the exhaustiveness is the guard —
+   * but a budget it was already inside by a hair, so it timed out whenever the
+   * rest of the suite competed for the machine and reported an orphan problem
+   * the dictionary did not have. The assertion is untouched; only the clock is. */
+>>>>>>> task/CC-01
   it('every entry still has an English source somewhere in src', () => {
     const orphans = Object.keys(AR_SUPPLEMENT).filter(
       (key) => !derivedGroups.has(key) && !variants(key).some((variant) => source.includes(variant))
     )
     expect(orphans, 'supplement keys whose English no longer appears in src').toEqual([])
+<<<<<<< HEAD
   }, 90_000)
+=======
+  }, 120_000)
+>>>>>>> task/CC-01
 
   it('never duplicates an override, which would win and hide it', () => {
     expect(Object.keys(AR_SUPPLEMENT).filter((key) => key in AR_OVERRIDES)).toEqual([])
