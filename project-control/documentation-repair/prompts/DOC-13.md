@@ -27,7 +27,7 @@ Clean up documentation governance: authority map, standards, the migration backl
 - **D12** — Duplicate authority or unclear document lifecycle
 - **D13** — Broken references
 
-Full evidence: `project-control/documentation-repair/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
+Full evidence: `project-control/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
 
 ## File scope
 
