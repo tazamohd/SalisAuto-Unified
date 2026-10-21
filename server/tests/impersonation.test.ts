@@ -56,7 +56,7 @@ const reader: Principal = {
 }
 
 /** `impersonation_sessions` is readable only under the platform scope or by the
- *  row's own subject (`drizzle/0110`), so the tenant-wide `reader` above sees
+ *  row's own subject (`drizzle/0111`), so the tenant-wide `reader` above sees
  *  nothing there — which is the isolation, asserted on its own below. Reads of
  *  that table in these tests use this instead. */
 const platformReader: Principal = { ...reader, role: 'superadmin', scope: 'platform' }

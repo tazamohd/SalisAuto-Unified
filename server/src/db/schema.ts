@@ -253,7 +253,7 @@ export const users = pgTable(
     /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
      * (`drizzle/0040`); `id` is the primary key, so it adds no uniqueness. */
     orgScopedId: uniqueIndex('users_org_id_key').on(t.orgId, t.id),
-    /* OC-07. Partial in `drizzle/0110`: an account with no expiry is the
+    /* OC-07. Partial in `drizzle/0111`: an account with no expiry is the
      * overwhelming majority and is never the answer to "which accounts lapse
      * this week". */
     byExpiry: index('users_expires_idx').on(t.orgId, t.expiresAt).where(sql`expires_at IS NOT NULL`),
@@ -281,7 +281,7 @@ export const userSessions = pgTable(
 /* ── OC-07: support impersonation ── */
 
 /** One impersonation: platform support acting as a named tenant user
- *  (`drizzle/0110`).
+ *  (`drizzle/0111`).
  *
  *  **The row is the authority, not the token.** The access token an
  *  impersonated session carries names this row and repeats its deadline, so an
@@ -297,7 +297,7 @@ export const userSessions = pgTable(
  *  because where the operator came from is a different fact.
  *
  *  **Who can read it.** The platform scope and the subject themselves, and
- *  nobody else — not the subject's own owner. See the policies in 0110: the
+ *  nobody else — not the subject's own owner. See the policies in 0111: the
  *  operator's identity is not disclosed to a tenant's auditors (the rule pack Q
  *  settled for `audit/platform.ts`), and it *is* disclosed to the one person it
  *  is about, which is what the banner renders.
@@ -337,7 +337,7 @@ export const impersonationSessions = pgTable(
     subjectUserId: varchar('subject_user_id', { length: ULID_LENGTH }).notNull(),
     subjectRole: varchar('subject_role', { length: 32 }).notNull(),
     /** Mandatory, and with a floor the database agrees with rather than trusts
-     *  the route about (`length(btrim(reason)) >= 10` in 0110). It is the only
+     *  the route about (`length(btrim(reason)) >= 10` in 0111). It is the only
      *  part of the record a reader cannot reconstruct from the rest. */
     reason: text('reason').notNull(),
     /** The refresh **family** the impersonation runs under, not one session row.
@@ -366,7 +366,7 @@ export const impersonationSessions = pgTable(
       .where(sql`ended_at IS NULL`),
     byActor: index('impersonation_sessions_actor_idx').on(t.actorUserId, t.startedAt),
     /* One live impersonation per subject, decided by the database rather than
-     * by a check the route makes a statement earlier — see 0110. */
+     * by a check the route makes a statement earlier — see 0111. */
     oneLive: uniqueIndex('impersonation_sessions_one_live_idx')
       .on(t.subjectUserId)
       .where(sql`ended_at IS NULL`),

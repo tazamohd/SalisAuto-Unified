@@ -746,7 +746,6 @@
       "idx": 106,
       "version": "7",
       "when": 1795615201011,
-      "tag": "0106_admin_ip_allowlist",
       "tag": "0106_ledger_immutability",
       "breakpoints": true
     },
@@ -754,7 +753,6 @@
       "idx": 107,
       "version": "7",
       "when": 1795615201012,
-      "tag": "0107_rls_scope_gaps",
       "tag": "0107_rls_initplan_promotions",
       "breakpoints": true
     },
@@ -776,7 +774,14 @@
       "idx": 110,
       "version": "7",
       "when": 1795615201015,
-      "tag": "0110_impersonation_and_account_expiry",
+      "tag": "0110_admin_ip_allowlist",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1795615201016,
+      "tag": "0111_impersonation_and_account_expiry",
       "breakpoints": true
     }
   ]
