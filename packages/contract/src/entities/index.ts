@@ -119,6 +119,9 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- V5-03: the Integration Center's one status model -- */
+export * from './integration-center'
+/* -- end V5-03 -- */
 /* -- V5-04: data retention policies and the data-class taxonomy -- */
 export * from './retention'
 /* -- end V5-04 -- */
