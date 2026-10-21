@@ -15,6 +15,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server'
 import { requirePermission } from '../security/permissions'
 import { principalOf } from '../http/context'
+import { assertNotImpersonating } from '../security/impersonation'
 import type { Principal } from '../db/tenant'
 import type { AuthConfig } from './config'
 import { MfaRefused, TOTP_KEYS, type MfaService } from './mfa'
@@ -70,6 +71,23 @@ function signedIn(request: FastifyRequest): Principal | null {
   return request.principal ?? null
 }
 
+/** OC-07. Every route below that **changes a second factor** refuses while the
+ *  caller is impersonating, for the same reason `change-password` does: a
+ *  factor the operator enrolled, or one they removed, outlives the
+ *  impersonation window, and either direction hands them a way back into the
+ *  account after the record stopped applying — enrolling adds a credential
+ *  they hold, and disabling removes the one standing between them and a
+ *  stolen password.
+ *
+ *  The reads (`GET /auth/2fa`, `GET /auth/biometric/credentials`) and the
+ *  challenge endpoints are untouched: support needs to be able to *see* that
+ *  the person they are helping has two-factor turned on, which is usually the
+ *  answer to why they cannot sign in. */
+function assertFactorChangeAllowed(request: FastifyRequest): void {
+  const principal = request.principal
+  if (principal) assertNotImpersonating(principal, 'credentials')
+}
+
 function unauthenticatedReply(reply: FastifyReply, request: FastifyRequest) {
   return reply.code(401).send({
     error: { code: 'unauthenticated', message: 'Sign in first.', requestId: request.id },
@@ -115,6 +133,7 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
 
   app.post('/auth/2fa/enrol', limit, async (request, reply) => {
     if (!config.totpConfigured) return totpUnconfigured(reply, request)
+    assertFactorChangeAllowed(request)
     const principal = signedIn(request)
     if (!principal) return unauthenticatedReply(reply, request)
     try {
@@ -126,6 +145,7 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
   })
 
   app.post('/auth/2fa/confirm', limit, async (request, reply) => {
+    assertFactorChangeAllowed(request)
     const body = parse(codeBody, request.body)
     try {
       return reply.code(200).send(await mfa.confirm(principalOf(request), body.code, facts(request)))
@@ -135,6 +155,7 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
   })
 
   app.post('/auth/2fa/disable', limit, async (request, reply) => {
+    assertFactorChangeAllowed(request)
     const body = parse(codeBody, request.body)
     try {
       await mfa.disable(principalOf(request), body.code, facts(request))
@@ -145,6 +166,7 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
   })
 
   app.post('/auth/2fa/recovery-codes', limit, async (request, reply) => {
+    assertFactorChangeAllowed(request)
     const body = parse(codeBody, request.body)
     try {
       return reply.code(200).send(await mfa.regenerateRecoveryCodes(principalOf(request), body.code, facts(request)))
@@ -169,6 +191,7 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
   /* ------------------------------------------------------------- passkeys */
 
   app.post('/auth/biometric/enrol', limit, async (request, reply) => {
+    assertFactorChangeAllowed(request)
     try {
       if (!config.webauthnConfigured) return await webauthn.authenticationOptions() // throws the 503
       const principal = signedIn(request)
@@ -180,6 +203,7 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
   })
 
   app.post('/auth/biometric/enrol/verify', limit, async (request, reply) => {
+    assertFactorChangeAllowed(request)
     const body = parse(passkeyRegisterBody, request.body)
     try {
       const created = await webauthn.register(
@@ -229,6 +253,7 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
   app.get('/auth/biometric/credentials', async (request) => ({ credentials: await webauthn.list(principalOf(request)) }))
 
   app.delete('/auth/biometric/credentials/:id', async (request, reply) => {
+    assertFactorChangeAllowed(request)
     const { id } = request.params as { id: string }
     const removed = await webauthn.remove(principalOf(request), id, facts(request))
     if (!removed) {
@@ -268,6 +293,12 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
   app.put('/admin/sso', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'admin', 'e')
+    /* OC-07, and the sharpest version of the credentials rule: the tenant's
+     * identity provider *is* a credential. An operator who could point it at
+     * an IdP they control could mint a verified-email assertion for any user
+     * here and walk back in through SSO's identity linking long after the
+     * impersonation window shut. Reviewer finding on #154. */
+    assertFactorChangeAllowed(request)
     const body = parse(idpBody, request.body)
     try {
       return reply.code(200).send({ provider: await sso.putOrgIdp(principal, body, facts(request)) })
@@ -279,6 +310,9 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
   app.delete('/admin/sso', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'admin', 'e')
+    /* Removing the provider is the same authority as replacing it, and the
+     * same hole: it decides how this tenant's people prove who they are. */
+    assertFactorChangeAllowed(request)
     const removed = await sso.deleteOrgIdp(principal, facts(request))
     return reply.code(removed ? 204 : 404).send()
   })

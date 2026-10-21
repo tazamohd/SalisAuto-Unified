@@ -65,6 +65,7 @@ import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
 import { redact, requireApproval, requirePermission } from '../security/permissions'
+import { assertNotImpersonating } from '../security/impersonation'
 import { count, meta, sarString } from '../present'
 import { assertTransition } from '../writers'
 import { resolvePayerForBilling } from '../vehicle-parties'
@@ -872,6 +873,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   app.post('/invoices/:id/payments', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
+    /* OC-07. Recording a payment settles a receivable and issues a receipt:
+     * money the customer is told they no longer owe. Support acting as an
+     * advisor may read the invoice; it may not decide that it is paid. */
+    assertNotImpersonating(principal, 'payments')
     const parsed = paymentCreate.safeParse(request.body)
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
@@ -971,6 +976,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   app.post('/receipts', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
+    assertNotImpersonating(principal, 'payments')
     const parsed = receiptBody.safeParse(request.body ?? {})
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
@@ -1415,6 +1421,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
     requirePermission(principal, 'invoices', 'e')
+    /* OC-07: a refund moves money outward, the direction that cannot be
+     * undone by asking the customer. */
+    assertNotImpersonating(principal, 'payments')
     if (deps.debitReversal && (await reversesDebitNote(deps, principal, (request.params as { id: string }).id))) {
       return deps.debitReversal.refund(request, reply, principal)
     }

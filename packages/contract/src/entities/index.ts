@@ -132,6 +132,10 @@ export * from './retention'
 /* -- OC-03: consent and data-subject erasure -- */
 export * from './erasure-request'
 /* -- end OC-03 -- */
+
+/* -- OC-07: support impersonation and time-limited accounts -- */
+export * from './impersonation'
+/* -- end OC-07 -- */
 /* -- MM-05: per-vehicle cost of ownership -- */
 export * from './vehicle-cost'
 /* -- end MM-05 -- */

@@ -65,6 +65,17 @@ export const errorCode = z.enum([
   // which of the two it was, in the user's language.
   'plan_limit_exceeded',
   'feature_not_enabled',
+  // The caller is acting as another user (OC-07) and this is one of the
+  // actions an impersonated session may not take. 403, and its own code rather
+  // than plain `forbidden`, because the two need different words: `forbidden`
+  // means "your role does not allow this" and sends the user to ask for a
+  // grant, while this one means "end the impersonation and do it as
+  // yourself" — a different instruction, and the only one that works.
+  'impersonation_blocked',
+  // The account has passed its `expires_at` (OC-07). 401, beside
+  // `unauthenticated`, so a client can tell "sign in again" from "this account
+  // has reached its end date and signing in again will not help".
+  'account_expired',
   // An integration exists as an adapter but has no credentials configured, so
   // the route refuses rather than pretending. The auth work emits this for SSO,
   // WebAuthn, social login and TOTP; without it in the enum, a client parsing
@@ -113,6 +124,8 @@ export const HTTP_STATUS_FOR_CODE: Record<ErrorCode, number> = {
   rate_limited: 429,
   plan_limit_exceeded: 403,
   feature_not_enabled: 403,
+  impersonation_blocked: 403,
+  account_expired: 401,
   password_change_required: 403,
   // 503, not 500: the service is fine, the integration is not configured. A
   // client should tell the user the feature is unavailable, not that something

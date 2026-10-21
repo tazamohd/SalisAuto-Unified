@@ -3332,6 +3332,81 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "That could not be done.": "تعذّر تنفيذ ذلك.",
   "The request could not be opened.": "تعذّر فتح الطلب.",
 
+  // ── OC-07 console and account-expiry controls (2026-10) ──
+  "Support Impersonation": "انتحال هوية للدعم",
+  "No platform API in this build": "لا توجد واجهة منصة في هذه النسخة",
+  "Acting as a tenant user needs the live API. This build has no server to ask, and nothing is simulated here.":
+    "يتطلب العمل بهوية مستخدم المنشأة الواجهة الحقيقية. لا يوجد خادم في هذه النسخة، ولا نحاكي شيئًا هنا.",
+  "Act as a tenant user": "اعمل بهوية مستخدم في منشأة",
+  "This browser becomes that person’s session for the window you choose. Every action is recorded against both of you, a banner says so for as long as it lasts, and credentials, payments, deletions and account changes are refused throughout.":
+    "يتحول هذا المتصفح إلى جلسة ذلك الشخص للمدة التي تختارها. يُسجَّل كل إجراء باسمكما معًا، ويظهر شريط تنبيه طوال المدة، وتُرفض بيانات الدخول والمدفوعات وعمليات الحذف وتغييرات الحسابات خلالها كلها.",
+  "Account to act as": "الحساب المطلوب العمل بهويته",
+  "The user's id, from the organization's own user list.":
+    "معرّف المستخدم، من قائمة مستخدمي المنشأة.",
+  "A ticket reference or the caller's name. Stored on the record and on every audited action.":
+    "رقم تذكرة أو اسم المتصل. يُحفظ في السجل وفي كل إجراء مُدقَّق.",
+  "For how long (minutes)": "لمدة (دقائق)",
+  "It ends by itself; you do not have to remember to close it.":
+    "تنتهي من تلقاء نفسها؛ لا حاجة لتذكّر إغلاقها.",
+  "Starting...": "جارٍ البدء...",
+  "Start acting as this user": "ابدأ العمل بهوية هذا المستخدم",
+  "Impersonation history": "سجل انتحال الهوية",
+  "Live impersonations": "حالات انتحال الهوية الجارية",
+  "Show live only": "اعرض الجارية فقط",
+  "Show all": "اعرض الكل",
+  "The impersonation record could not be read.": "تعذّر قراءة سجل انتحال الهوية.",
+  "Nobody has been impersonated yet": "لم يُنتحل هوية أحد بعد",
+  "No live impersonations": "لا توجد حالات انتحال هوية جارية",
+  "Starting one above adds it here, with both parties named.":
+    "بدء واحدة أعلاه يضيفها هنا، بذكر الطرفين.",
+  "Impersonations, most recent first": "حالات انتحال الهوية، الأحدث أولاً",
+  "Impersonation ended": "تم إنهاء انتحال الهوية",
+  "ended": "منتهية",
+  "revoked": "أُلغيت",
+  "Account end date": "تاريخ انتهاء الحساب",
+  "Last day this account works": "آخر يوم يعمل فيه هذا الحساب",
+  "Leave empty to remove the end date. A date that has already passed signs the account out now.":
+    "اتركه فارغًا لإزالة تاريخ الانتهاء. التاريخ الماضي يُخرج الحساب من الجلسات الآن.",
+  "Why (optional)": "السبب (اختياري)",
+  "Recorded in the audit trail beside the change.": "يُسجَّل في سجل التدقيق مع التغيير.",
+  "Save end date": "احفظ تاريخ الانتهاء",
+  "End date cleared": "تم إزالة تاريخ الانتهاء",
+  "End date saved": "تم حفظ تاريخ الانتهاء",
+  "This account no longer expires.": "لم يصبح لهذا الحساب تاريخ انتهاء.",
+  "The account stops working at the end of that day.":
+    "يتوقف الحساب عن العمل بنهاية ذلك اليوم.",
+  "Could not change that end date.": "تعذّر تغيير تاريخ الانتهاء.",
+  "Change this account’s end date": "غيّر تاريخ انتهاء هذا الحساب",
+  "Set an end date for this account": "حدّد تاريخ انتهاء لهذا الحساب",
+  "Enter the id of the account to act as.": "أدخل معرّف الحساب المطلوب العمل بهويته.",
+  "Say why this is needed — at least 10 characters.": "اذكر سبب الحاجة إلى ذلك — 10 أحرف على الأقل.",
+  "Choose how long.": "اختر المدة.",
+
+  // ── OC-07: support impersonation and time-limited accounts (2026-10) ──
+  // The banner an impersonated session renders, and the account end date on
+  // the staff list and the add-staff form.
+  "Support is acting as your account": "الدعم يعمل بهوية حسابك",
+  "Acting as your account": "يعمل بهوية حسابك",
+  "Ends in": "ينتهي بعد",
+  "minute": "دقيقة",
+  "minutes": "دقيقة",
+  "This session has ended.": "انتهت هذه الجلسة.",
+  "End this impersonation now": "أنهِ انتحال الهوية الآن",
+  "End now": "أنهِ الآن",
+  "Ending...": "جارٍ الإنهاء...",
+  "There is no impersonation to end in this build.":
+    "لا يوجد انتحال هوية لإنهائه في هذه النسخة.",
+  "The impersonation could not be ended.": "تعذّر إنهاء انتحال الهوية.",
+  // "Ends" is already in ar-overrides.ts and wins there; a second copy here
+  // would be dead weight the supplement test fails on.
+  "No end date": "بلا تاريخ انتهاء",
+  "Last day this account works (optional)": "آخر يوم يعمل فيه هذا الحساب (اختياري)",
+  "Leave empty for an account that does not expire. The account stops working at the end of this day.":
+    "اتركه فارغًا لحساب لا ينتهي. يتوقف الحساب عن العمل بنهاية هذا اليوم.",
+  "Please enter the end date as YYYY-MM-DD.":
+    "يرجى إدخال تاريخ الانتهاء بالصيغة YYYY-MM-DD.",
+  "That end date has already passed. Choose a date in the future.":
+    "تاريخ الانتهاء هذا قد مضى. اختر تاريخًا في المستقبل.",
   // ── MM-13: the Live/Demo badge, revenue by service type, first-visit
   //    conversion (2026-10). The two definition sentences are the server's
   //    own words (server/src/routes/bi-reports.ts) — the screen renders

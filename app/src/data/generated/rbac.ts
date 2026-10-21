@@ -349,6 +349,26 @@
 // scripts/build-registry.mjs parses those object bodies as JSON.
 // ── end pack U ──
 //
+// ── OC-07: support impersonation ──
+// One hand-applied PERMS row, `impersonation`, for the same reason as every
+// pack above, and committed although this file sits under `generated/`.
+// A NEW module (packages/contract's PERMS carries the identical row;
+// server/tests/rbac-parity.test.ts keeps the two in step): `superadmin` holds
+// `vcd` — read the impersonation record, start one, end one — and `owner`
+// holds NOTHING, which is the point: acting as a named tenant user is a
+// platform-support capability, not the top of a tenant's own hierarchy, and an
+// owner who could do it could produce requests attributed to any of their
+// staff. `test` carries `vcedax` like every other column, the invariant
+// tests/test-account.test.tsx pins; it grants nothing, because the server also
+// requires the `platform` data scope and `test` is tenant-scoped — the same
+// arrangement BLK-013 pack Q left for `superadmin: vcedax` on owner and test.
+// The row carries no inline marker because
+// scripts/build-registry.mjs parses this object body as JSON. No SCREEN_MODULE
+// entry: the control is the banner the app shell renders for an impersonated
+// session (app/src/components/shell/ImpersonationBanner.tsx), which is not a
+// screen, and the start is a platform console action.
+// ── end OC-07 ──
+//
 // ── S3-1: SCREEN_MODULE backfill for every gated-but-unmapped route ──
 // 142 entries hand-applied here and in project/gms-data.js (wholesale
 // regeneration stays unsafe until the hand exceptions above are reconciled
@@ -995,6 +1015,10 @@ export const PERMS: PermissionMatrix = {
     "owner": "vcedax",
     "manager": "vce",
     "hr": "vcedax",
+    "test": "vcedax"
+  },
+  "impersonation": {
+    "superadmin": "vcd",
     "test": "vcedax"
   }
 }

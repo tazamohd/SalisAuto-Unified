@@ -11,8 +11,11 @@ import helmet from '@fastify/helmet'
 import multipart from '@fastify/multipart'
 import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyInstance } from 'fastify'
-import { INSPECTION_MEDIA_MAX_BYTES } from '@salis/contract'
-import { ApiError } from './http/errors'
+import { and, eq, isNull } from 'drizzle-orm'
+import { INSPECTION_MEDIA_MAX_BYTES, accountExpired } from '@salis/contract'
+import { ApiError, accountExpired as accountExpiredError, unauthenticated } from './http/errors'
+import { impersonationSessions, users } from './db/schema'
+import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
@@ -89,6 +92,9 @@ import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── end pack P ── */
 /* ── BLK-013 pack Q: platform administration ── */
 import { registerPlatformRoutes } from './routes/platform'
+/* ── OC-07: support impersonation ── */
+import { registerImpersonationRoutes } from './routes/platform-impersonation'
+/* ── end OC-07 ── */
 /* ── end pack Q ── */
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { registerPayablesRoutes } from './routes/payables'
@@ -106,6 +112,7 @@ import { loadAiConfig, type AiConfig } from './ai/config'
 import { anthropicModelClient, type ModelClient } from './ai/model-client'
 import type { AutomationEvent } from '@salis/contract'
 import { bearerToken, createVerifier } from './security/principal'
+import { assertNotImpersonating } from './security/impersonation'
 import { loadPermissionMatrix } from './security/permission-matrix'
 import {
   applyUserGrants,
@@ -533,6 +540,110 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    *  authority. The one exception is stated where it lives: under the
    *  `assigned` model, no grants means no access, which is the honest
    *  consequence of a model where silence is denial. */
+  /** Refuses a request from an account that has passed its expiry (OC-07).
+   *
+   *  This is the "enforced on live sessions" half of time-limited accounts.
+   *  `auth/service.ts` stops an expired account at login and at every refresh,
+   *  which bounds a lapsed account to the lifetime of the access token it was
+   *  already holding — up to `ACCESS_TOKEN_TTL_MINUTES`. For an account whose
+   *  end date was decided in advance that bound is invisible, because
+   *  `signAccessToken` caps the token's own `exp` to the expiry. What is left
+   *  is the case an administrator actually cares about: an expiry moved to
+   *  *now*, mid-shift, on a session already open. This closes it.
+   *
+   *  One indexed primary-key read per authenticated request, and deliberately
+   *  **not** cached: a cached expiry is an expiry that keeps working after it
+   *  was brought forward, which is the one thing this check exists to prevent.
+   *  Nor is it caught and degraded the way the three reads below are — a
+   *  failed read here propagates as a 500. Degrading to "allow" would make the
+   *  check optional in exactly the conditions an attacker would arrange, and
+   *  degrading to "deny" would take a whole deployment down over one query;
+   *  since every handler downstream needs the same database anyway, failing
+   *  loudly costs nothing real and says what happened.
+   *
+   *  `organizations.status` is deliberately not read here. A suspended
+   *  tenant's live access tokens staying valid until they expire is pack Q's
+   *  own recorded decision, left open rather than changed in passing by this
+   *  task. */
+  const assertAccountLive = async (principal: Principal): Promise<void> => {
+    const [row] = await withTenant(deps.db, principal, (tx) =>
+      tx
+        .select({ expiresAt: users.expiresAt })
+        .from(users)
+        .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+        .limit(1),
+    )
+    /* No row is not this check's business: a token whose user is gone is
+     * handled where it always was — `/auth/me` answers "not signed in" and a
+     * tenant read returns nothing — and inventing a refusal here would change
+     * the behaviour of an unrelated case. */
+    if (row && accountExpired(row.expiresAt)) {
+      throw accountExpiredError(
+        'This account has reached its end date. Ask an administrator to extend it.',
+      )
+    }
+  }
+
+  /** Is the impersonation this request claims still live, and is the operator
+   *  behind it still an operator? (OC-07; two reviewer findings on #154.)
+   *
+   *  The signed `imp_exp` claim closes the window on time with no read at all,
+   *  and that is still the common path. It cannot answer two things:
+   *
+   *   1. **Ended early.** Ending an impersonation marks the row and revokes
+   *      the refresh family, but an access token already issued keeps its
+   *      signature and its deadline. Without this read, an operator who ends a
+   *      session they have become suspicious of leaves whoever holds that token
+   *      up to a full access-token lifetime of permitted tenant requests — the
+   *      one window a one-click control exists to shut.
+   *   2. **The operator themselves revoked.** The actor is reconstructed
+   *      entirely from claims, and every other check here reads the *subject*.
+   *      So disabling, expiring or deleting the operator's own account left the
+   *      subject-owned refresh family rotating happily until the four-hour
+   *      deadline.
+   *
+   *  Both reads run under the operator's own identity rather than the
+   *  subject's, because the operator's `users` row is normally in another
+   *  organization and the subject's context cannot see it — the same reason
+   *  the row snapshots their name. The impersonation row itself is read under
+   *  the subject's context, which `p_subject_read` admits.
+   *
+   *  Two extra reads, on impersonated requests only. Every ordinary request
+   *  pays nothing: the whole function is behind `principal.impersonation`. */
+  const assertImpersonationLive = async (principal: Principal): Promise<void> => {
+    const active = principal.impersonation
+    if (!active) return
+
+    const [row] = await withTenant(deps.db, principal, (tx) =>
+      tx
+        .select({ endedAt: impersonationSessions.endedAt, expiresAt: impersonationSessions.expiresAt })
+        .from(impersonationSessions)
+        .where(eq(impersonationSessions.id, active.id))
+        .limit(1),
+    )
+    /* A missing row fails closed, unlike the account check above. There the
+     * absence is an unrelated case with its own handling; here the row *is*
+     * the authority, and a token naming an authority that cannot be found is
+     * not one this server would honour. */
+    if (!row || row.endedAt || row.expiresAt.getTime() <= Date.now()) {
+      throw unauthenticated('That impersonation has ended.')
+    }
+
+    const [operator] = await withTenant(
+      deps.db,
+      { ...principal, userId: active.actorUserId, orgId: active.actorOrgId, role: active.actorRole, scope: 'platform' },
+      (tx) =>
+        tx
+          .select({ status: users.status, expiresAt: users.expiresAt })
+          .from(users)
+          .where(and(eq(users.id, active.actorUserId), isNull(users.deletedAt)))
+          .limit(1),
+    )
+    if (!operator || operator.status !== 'active' || accountExpired(operator.expiresAt)) {
+      throw unauthenticated('The operator account behind this impersonation is no longer active.')
+    }
+  }
+
   const withAccessContext = async (principal: Principal): Promise<Principal> => {
     const matrix = await loadPermissionMatrix(deps.db, principal)
     /* The tenant's access policy decides two things that have to be settled
@@ -596,7 +707,30 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       return
     }
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
+    /* OC-07, before the access context rather than after: an expired account
+     * must not have a permission matrix resolved for it, and the refusal must
+     * not depend on three cached reads having succeeded first. */
+    await assertAccountLive(request.principal)
+    await assertImpersonationLive(request.principal)
     request.principal = await withAccessContext(request.principal)
+
+    /* OC-07: no deletes while acting as somebody else — centrally, on the
+     * verb, rather than route by route (reviewer finding on #154).
+     *
+     * The first pass guarded the generic collection router, which left every
+     * bespoke `app.delete` reachable: automation rules, per-user access
+     * grants, RBAC overrides, branch settings, push tokens, saved cards. A
+     * list of those is a list somebody forgets to add the next one to, and the
+     * contract promises "records cannot be deleted" without qualification.
+     *
+     * It deliberately over-reaches in two places rather than under-reach: a
+     * couple of routes spell an *edit* as a DELETE (removing a discount code
+     * from an estimate, releasing an inventory reservation). Refusing those
+     * while impersonating costs support a round trip and protects the
+     * invariant; the reverse trade would not. */
+    if (request.method === 'DELETE') {
+      assertNotImpersonating(request.principal, 'delete')
+    }
 
     /* Authenticated, and confined to replacing the password (OC-05/T13).
      *
@@ -988,6 +1122,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack Q: platform administration ── */
       registerPlatformRoutes(api, { db: deps.db })
       /* ── end pack Q ── */
+      /* ── OC-07: support impersonation and time-limited accounts ── */
+      registerImpersonationRoutes(api, {
+        db: deps.db,
+        service: auth.service,
+        config: auth.config,
+        production: auth.production,
+      })
+      /* ── end OC-07 ── */
       /* ── BLK-013 pack R: call center ── */
       registerCallCenterRoutes(api, { db: deps.db })
       /* ── end pack R ── */

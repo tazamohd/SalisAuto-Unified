@@ -244,6 +244,20 @@ export const users = pgTable(
     mustChangePassword: boolean('must_change_password').notNull().default(false),
     status: varchar('status', { length: 20 }).notNull().default('active'),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
+    /** The instant this account stops working — a time-limited account (OC-07).
+     *
+     *  Null, for every account that already exists and most that ever will,
+     *  means it does not expire. A contractor, an auditor or a locum advisor
+     *  gets a date decided when the account is made, instead of one somebody
+     *  has to remember to disable.
+     *
+     *  Deliberately not a `status` value. A status is a state somebody put the
+     *  account into and must take it out of; this takes effect on its own. The
+     *  two are checked side by side wherever a session is opened or renewed
+     *  (`auth/service.ts`) and again per request (`app.ts`), so neither can
+     *  stand in for the other and an account can be both suspended and
+     *  expired without the row losing either fact. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
   },
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
@@ -252,6 +266,10 @@ export const users = pgTable(
     /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
      * (`drizzle/0040`); `id` is the primary key, so it adds no uniqueness. */
     orgScopedId: uniqueIndex('users_org_id_key').on(t.orgId, t.id),
+    /* OC-07. Partial in `drizzle/0112`: an account with no expiry is the
+     * overwhelming majority and is never the answer to "which accounts lapse
+     * this week". */
+    byExpiry: index('users_expires_idx').on(t.orgId, t.expiresAt).where(sql`expires_at IS NOT NULL`),
   }),
 )
 
@@ -272,6 +290,104 @@ export const userSessions = pgTable(
   },
   (t) => ({ byUser: index('user_sessions_user_idx').on(t.orgId, t.userId) }),
 )
+
+/* ── OC-07: support impersonation ── */
+
+/** One impersonation: platform support acting as a named tenant user
+ *  (`drizzle/0112`).
+ *
+ *  **The row is the authority, not the token.** The access token an
+ *  impersonated session carries names this row and repeats its deadline, so an
+ *  ordinary request can refuse an expired impersonation with no read at all —
+ *  but this is what a refresh re-reads and what ending one writes to. A
+ *  self-contained token cannot be taken back; a row can, which is what makes
+ *  one-click end mean anything. `user_sessions` beside it is built on the same
+ *  reasoning.
+ *
+ *  **`orgId` is the subject's organization**, not the operator's: the record is
+ *  about one of that tenant's users, and it is where the audit rows the session
+ *  produces are filed (`audit/target.ts`). `actorOrgId` is kept beside it
+ *  because where the operator came from is a different fact.
+ *
+ *  **Who can read it.** The platform scope and the subject themselves, and
+ *  nobody else — not the subject's own owner. See the policies in 0112: the
+ *  operator's identity is not disclosed to a tenant's auditors (the rule pack Q
+ *  settled for `audit/platform.ts`), and it *is* disclosed to the one person it
+ *  is about, which is what the banner renders.
+ *
+ *  **Who can end it.** Those two and nobody else. A tenant administrator who
+ *  cuts an account off cannot close its impersonation record — an UPDATE with
+ *  RETURNING needs a SELECT policy for the rows it reports, and granting the
+ *  tenant one would undo the non-disclosure above. The record is corrected by
+ *  the operator's own feed instead, which sweeps a row whose subject has been
+ *  cut off and marks it `revoked`; the access stops on the next request
+ *  regardless, through the per-request checks in `app.ts`. */
+export const impersonationSessions = pgTable(
+  'impersonation_sessions',
+  {
+    ...tenant,
+    /** The platform operator who started it, their home tenant and their role.
+     *  The role is stored rather than re-read: it is what authorised the
+     *  impersonation at the time, and a later role change must not rewrite
+     *  what the record says happened. */
+    actorUserId: varchar('actor_user_id', { length: ULID_LENGTH }).notNull(),
+    actorOrgId: varchar('actor_org_id', { length: ULID_LENGTH }).notNull(),
+    actorRole: varchar('actor_role', { length: 32 }).notNull(),
+    /** The operator's address and display name as they stood when the
+     *  impersonation started.
+     *
+     *  Snapshotted, not joined: the banner is rendered by the **subject's**
+     *  session, and `users` carries `p_tenant`, so a subject cannot read the
+     *  row of an operator in another organization — which a platform operator
+     *  normally is. Without these the banner would name nobody in exactly the
+     *  deployment that matters. They are also the truer record: the identity
+     *  that authorised the session, not whatever that account is renamed to
+     *  afterwards. */
+    actorEmail: varchar('actor_email', { length: 254 }).notNull(),
+    actorName: varchar('actor_name', { length: 200 }).notNull(),
+    /** The tenant user being acted as, and the role the session therefore ran
+     *  with — stored for the same reason as `actorRole`. */
+    subjectUserId: varchar('subject_user_id', { length: ULID_LENGTH }).notNull(),
+    subjectRole: varchar('subject_role', { length: 32 }).notNull(),
+    /** Mandatory, and with a floor the database agrees with rather than trusts
+     *  the route about (`length(btrim(reason)) >= 10` in 0112). It is the only
+     *  part of the record a reader cannot reconstruct from the rest. */
+    reason: text('reason').notNull(),
+    /** The refresh **family** the impersonation runs under, not one session row.
+     *
+     *  A family id survives every rotation (`auth/sessions.ts`), so this link
+     *  holds for the whole impersonation instead of going stale on the first
+     *  refresh — which is also what lets a refresh re-read the window from the
+     *  `fid` the presented token already carries, with no extra claim to
+     *  forge. Ending an impersonation is `revokeFamily` on this id: the same
+     *  mechanism a stolen refresh token already triggers. */
+    familyId: varchar('family_id', { length: ULID_LENGTH }).notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    /** The deadline, inside `IMPERSONATION_MAX_MINUTES` of `startedAt` — a
+     *  CHECK, not only a schema, because the row outlives both the request
+     *  that made it and the token it issued. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    /** `ended` · `expired` · `revoked` — see `impersonationEndReason`. Null
+     *  exactly while `endedAt` is. */
+    endedReason: varchar('ended_reason', { length: 16 }),
+  },
+  (t) => ({
+    byOrg: index('impersonation_sessions_org_idx').on(t.orgId, t.branchId),
+    live: index('impersonation_sessions_live_idx')
+      .on(t.subjectUserId, t.expiresAt)
+      .where(sql`ended_at IS NULL`),
+    byActor: index('impersonation_sessions_actor_idx').on(t.actorUserId, t.startedAt),
+    /* One live impersonation per subject, decided by the database rather than
+     * by a check the route makes a statement earlier — see 0112. */
+    oneLive: uniqueIndex('impersonation_sessions_one_live_idx')
+      .on(t.subjectUserId)
+      .where(sql`ended_at IS NULL`),
+    byFamily: uniqueIndex('impersonation_sessions_family_idx').on(t.familyId),
+  }),
+)
+
+/* ── end OC-07 ── */
 
 /** The devices an account has signed in from, one row per device per user.
  *
@@ -4139,11 +4255,32 @@ export const auditLog = pgTable(
     requestId: varchar('request_id', { length: 64 }),
     ip: varchar('ip', { length: 64 }),
     userAgent: text('user_agent'),
+    /** The operator who actually performed the act, when it was performed
+     *  while impersonating (OC-07). Null otherwise — which is every row
+     *  written outside an impersonation, so `impersonator_id IS NOT NULL` is
+     *  exactly the set of acts support took wearing somebody else's identity.
+     *
+     *  `actorId` keeps its meaning: the identity the act was attributed to.
+     *  Both halves are needed, and overwriting either would lose a question
+     *  the log is asked — "what did this user's account do" and "what did this
+     *  operator do" are not the same review. */
+    impersonatorId: varchar('impersonator_id', { length: ULID_LENGTH }),
+    impersonatorRole: varchar('impersonator_role', { length: 32 }),
+    /** The `impersonation_sessions` row, so a reviewer goes from one audited
+     *  act to the reason the whole session was authorised under. Not a foreign
+     *  key: `audit_log` references nothing by design — a log whose insert can
+     *  fail on another table's state is a log that stops recording. */
+    impersonationId: varchar('impersonation_id', { length: ULID_LENGTH }),
     ts: timestamp('ts', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
     byEntity: index('audit_entity_idx').on(t.orgId, t.entity, t.entityId),
     byTs: index('audit_ts_idx').on(t.orgId, t.ts),
+    /* OC-07: "everything support did while acting as somebody". Partial, so it
+     * costs nothing on the ordinary rows. */
+    byImpersonator: index('audit_impersonator_idx')
+      .on(t.impersonatorId, t.ts)
+      .where(sql`impersonator_id IS NOT NULL`),
   }),
 )
 

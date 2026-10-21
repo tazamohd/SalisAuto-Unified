@@ -49,6 +49,33 @@ export interface Principal {
    *  Typed structurally rather than as `PermissionMatrix` to keep this module
    *  free of a cycle: `security/permission-matrix.ts` imports this file. */
   permissionMatrix?: Readonly<Record<string, Readonly<Record<string, string>>>>
+  /** Set only while a platform operator is acting as this user (OC-07).
+   *
+   *  Everything else on this principal is the *subject's*: the user id, the
+   *  org, the role, the scope. That is the point — an impersonated request is
+   *  authorised, scoped and row-level-secured exactly as the subject's own
+   *  request would be, so no handler has to know the feature exists and none
+   *  of them can accidentally grant the operator more than the person they are
+   *  helping has.
+   *
+   *  What this field adds is the other half of the record, for the two things
+   *  that do need to know: `audit/audit.ts`, which names the operator beside
+   *  the subject on every row, and `security/impersonation.ts`, which refuses
+   *  the actions an impersonated session may not take. Its presence is the
+   *  whole test — a principal without it is an ordinary session.
+   *
+   *  It comes from the signed access token (`security/principal.ts`), so it
+   *  cannot be asserted by a caller, and `endsAt` is repeated there so an
+   *  expired impersonation is refused with no database read. */
+  impersonation?: {
+    /** The `impersonation_sessions` row this session runs under. */
+    id: string
+    actorUserId: string
+    actorOrgId: string
+    actorRole: RoleId
+    /** When the window closes. Checked on every request. */
+    endsAt: Date
+  }
 }
 
 /** A transaction with the tenant context already applied. */
