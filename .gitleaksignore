@@ -9,3 +9,12 @@
 f8568f364a700e57737b3e2d9a4b9a95b5c05122:server/tests/storage-s3.test.ts:aws-access-token:23
 # The first version of this file quoted that same dummy value in a comment.
 8373ca90d2728fb4bec947df243f96c2695f137e:.gitleaksignore:aws-access-token:4
+# server/tests/impersonation.test.ts (OC-07) used a realistic passphrase as the
+# body of a password change that `/auth/change-password` refuses before it
+# parses the body — never a real credential, and never read by the route. Three
+# sites, all tripping `generic-api-key` on entropy alone. They now use an
+# obviously-not-a-password constant, but the commit that introduced them stays
+# in history and in every PR scan range until it merges.
+8fe8b8bdabaed3b5a39d744782514747f2abc11c:server/tests/impersonation.test.ts:generic-api-key:280
+8fe8b8bdabaed3b5a39d744782514747f2abc11c:server/tests/impersonation.test.ts:generic-api-key:415
+8fe8b8bdabaed3b5a39d744782514747f2abc11c:server/tests/impersonation.test.ts:generic-api-key:435

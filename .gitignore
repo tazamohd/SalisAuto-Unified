@@ -42,3 +42,17 @@ SlClNe-plan/
 
 # SALIS Fleet secrets
 .env.fleet
+
+# Scratch the one-shot analysis scripts leave behind. They are written to be
+# read once and thrown away, but nothing stops a `git add -A` from sweeping
+# them into a commit, and one of them is named like a key. None of these
+# patterns is tracked today, so ignoring them untracks nothing.
+project-control/.tmp-*.cjs
+/tmp-*.mts
+server/d.key
+server/vitest*.tmp.config.ts
+docs/Untitled.base
+docs/Untitled.canvas
+
+# npm cache dropped by a sandboxed npm run
+app/.npm-cache/

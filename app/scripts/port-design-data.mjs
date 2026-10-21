@@ -16,6 +16,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const designDir = resolve(here, '../../project')
 const outDir = resolve(here, '../src/data/generated')
+/** Files the regression guard below left alone. A non-empty list makes the run
+ *  exit non-zero, so a skipped regeneration cannot pass for a clean one. */
+const skipped = []
 mkdirSync(outDir, { recursive: true })
 
 const D = await import(pathToFileURL(resolve(designDir, 'gms-data.js')).href)
@@ -38,9 +41,180 @@ emit(
     `export const AR: Record<string, string> = ${lit(D.AR)}\n`
 )
 
+/** Reads one `export const NAME... = <json>` literal back out of a generated
+ *  file. The bodies are `JSON.stringify` output, so this is exact. */
+function readEmittedLiteral(text, name) {
+  const at = text.indexOf(`export const ${name}`)
+  if (at < 0) return null
+  const eq = text.indexOf('=', at)
+  let i = eq + 1
+  while (' \n'.includes(text[i])) i += 1
+  const open = text[i]
+  if (open !== '{' && open !== '[') return null
+  const close = open === '{' ? '}' : ']'
+  let depth = 0
+  let inStr = false
+  for (let k = i; k < text.length; k += 1) {
+    const ch = text[k]
+    if (inStr) {
+      if (ch === '\\') k += 1
+      else if (ch === '"') inStr = false
+      continue
+    }
+    if (ch === '"') inStr = true
+    else if (ch === open) depth += 1
+    else if (ch === close) {
+      depth -= 1
+      if (depth === 0) return JSON.parse(text.slice(i, k + 1))
+    }
+  }
+  return null
+}
+
+/** Refuses to overwrite `rbac.ts` when doing so would drop a screen's module
+ *  or change an existing grant.
+ *
+ *  `gms-data.js` is this script's declared source of truth, but the committed
+ *  `rbac.ts` has been corrected past it: module assignments were reconciled
+ *  against the gate each screen's server route actually checks, and some
+ *  grants were tightened. Those corrections were never mirrored back here, so
+ *  a plain regeneration silently reverted them — fifteen screens lost their
+ *  module (`canScreen` then opens a screen with no module to any signed-in
+ *  role), twenty were reassigned, and three modules' grants moved, one of
+ *  them *widening* `portaltech` for technicians.
+ *
+ *  Nothing in the pipeline caught that: the UX ratchet does notice the lost
+ *  modules, but only once a build gets as far as running it, and for a long
+ *  time `check-bundle` failed first and every gate after it was skipped.
+ *
+ *  So the rule is: this script may add a screen or a module, and may not take
+ *  one away or change one. A regeneration that would needs a human to decide
+ *  which side is right — the fix is normally to mirror the correction into
+ *  `project/gms-data.js` so the two agree. `PORT_DESIGN_RBAC=overwrite`
+ *  forces the write for the case where the design bundle really is the newer
+ *  truth. */
+function rbacRegressions(nextBody) {
+  const path = resolve(outDir, 'rbac.ts')
+  if (!existsSync(path)) return []
+  const prev = readFileSync(path, 'utf8')
+  const out = []
+
+  const prevModules = readEmittedLiteral(prev, 'SCREEN_MODULE') ?? {}
+  const nextModules = readEmittedLiteral(nextBody, 'SCREEN_MODULE') ?? {}
+  for (const [screen, mod] of Object.entries(prevModules)) {
+    if (!(screen in nextModules)) out.push(`SCREEN_MODULE drops "${screen}" (was ${mod})`)
+    else if (nextModules[screen] !== mod)
+      out.push(`SCREEN_MODULE changes "${screen}": ${mod} -> ${nextModules[screen]}`)
+  }
+
+  const prevPerms = readEmittedLiteral(prev, 'PERMS') ?? {}
+  const nextPerms = readEmittedLiteral(nextBody, 'PERMS') ?? {}
+  for (const [mod, roles] of Object.entries(prevPerms)) {
+    if (!(mod in nextPerms)) {
+      out.push(`PERMS drops module "${mod}"`)
+      continue
+    }
+    for (const [role, actions] of Object.entries(roles)) {
+      const next = nextPerms[mod][role]
+      if (next === undefined) out.push(`PERMS drops ${mod}.${role} (was "${actions}")`)
+      else if (next !== actions)
+        out.push(`PERMS changes ${mod}.${role}: "${actions}" -> "${next}"`)
+    }
+  }
+  return out
+}
+
+/** The same rule for `screens.ts`: the committed file carries entries that were
+ *  hand-added because no design source exists for them to be ported from — its
+ *  own header comment says so — and a plain regeneration drops them along with
+ *  the comment. A screen that vanishes from SCREENS loses its route. */
+function screensRegressions(nextBody) {
+  const path = resolve(outDir, 'screens.ts')
+  if (!existsSync(path)) return []
+  const prev = readEmittedLiteral(readFileSync(path, 'utf8'), 'SCREENS')
+  const next = readEmittedLiteral(nextBody, 'SCREENS')
+  if (!Array.isArray(prev) || !Array.isArray(next)) return []
+  const have = new Set(next.map((s) => s.name))
+  return prev.filter((s) => !have.has(s.name)).map((s) => `SCREENS drops "${s.name}"`)
+}
+
+/** And for `tables.ts`, where a loss can be a whole export, a row inside one,
+ *  or a single column.
+ *
+ *  Pooling every property name in the file is not enough, and a Codex review on
+ *  this pull request caught it: `SYS_INTEGRATIONS` carries Xero, Oracle
+ *  Financials and Sage rows that `gms-data.js` does not, and because every key
+ *  those rows use also appears in the twelve rows that survive, a pooled
+ *  comparison sees no change and waves the write through. Those rows reach the
+ *  product through `repository/mock.ts`, so losing them is not cosmetic.
+ *
+ *  So the comparison is per export, then per row, then per column. Rows are
+ *  matched on whichever of `id`, `code`, `sku` or `name` they carry, falling
+ *  back to the whole row serialised — enough to tell "this row is gone" from
+ *  "this row changed", without pretending to diff values. */
+function tablesRegressions(nextBody) {
+  const path = resolve(outDir, 'tables.ts')
+  if (!existsSync(path)) return []
+  const prevText = readFileSync(path, 'utf8')
+  const out = []
+
+  const rowId = (row, i) => {
+    if (row && typeof row === 'object' && !Array.isArray(row))
+      for (const k of ['id', 'code', 'sku', 'name']) if (row[k] != null) return `${k}=${row[k]}`
+    return `#${i} ${JSON.stringify(row)}`
+  }
+  const columns = (rows) => {
+    const into = new Set()
+    for (const row of rows)
+      if (row && typeof row === 'object') for (const k of Object.keys(row)) into.add(k)
+    return into
+  }
+
+  for (const m of prevText.matchAll(/export const (\w+) = /g)) {
+    const name = m[1]
+    const prev = readEmittedLiteral(prevText, name)
+    if (prev == null) continue
+    const next = readEmittedLiteral(nextBody, name)
+    if (next == null) {
+      out.push(`TABLES drops the "${name}" export`)
+      continue
+    }
+    if (Array.isArray(prev) && Array.isArray(next)) {
+      const have = new Set(next.map(rowId))
+      for (const [i, row] of prev.entries()) {
+        const id = rowId(row, i)
+        if (!have.has(id)) out.push(`${name} drops the row ${id}`)
+      }
+      const nextCols = columns(next)
+      for (const col of columns(prev))
+        if (!nextCols.has(col)) out.push(`${name} drops the "${col}" column`)
+    } else if (prev && next && typeof prev === 'object' && typeof next === 'object') {
+      for (const k of Object.keys(prev)) if (!(k in next)) out.push(`${name} drops the "${k}" key`)
+    }
+  }
+  return out
+}
+
+/** Emits unless doing so would remove curated content, in which case the file is
+ *  left exactly as it is and the run fails at the end. */
+function guardedEmit(file, body, regressions) {
+  const lost = process.env.PORT_DESIGN_RBAC === 'overwrite' ? [] : regressions(body)
+  if (!lost.length) {
+    emit(file, body)
+    return
+  }
+  console.error(`\n  SKIPPED ${file} — regenerating it would lose ${lost.length} curated entr${lost.length === 1 ? 'y' : 'ies'}:`)
+  for (const line of lost) console.error(`    - ${line}`)
+  console.error(
+    `\n  The committed ${file} is ahead of project/gms-data.js. Mirror these values\n` +
+      '  into gms-data.js so the two agree, or re-run with PORT_DESIGN_RBAC=overwrite\n' +
+      `  if the design bundle is genuinely the newer truth. ${file} was left as it is.\n`
+  )
+  skipped.push(file)
+}
+
 // ── RBAC ─────────────────────────────────────────────────────────────────────
-emit(
-  'rbac.ts',
+const rbacBody =
   `import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'\n\n` +
     `export const ROLES = ${lit(D.ROLES)} as const satisfies readonly Role[]\n\n` +
     `/** module → role → granted actions, e.g. "vcex". "" means hidden from nav. */\n` +
@@ -52,7 +226,8 @@ emit(
     `export const FIELD_RULES: readonly FieldRule[] = ${lit(D.FIELD_RULES)}\n\n` +
     `/** Duty pairs that must never sit with one person. */\n` +
     `export const SOD: readonly SodRule[] = ${lit(D.SOD)}\n`
-)
+
+guardedEmit('rbac.ts', rbacBody, rbacRegressions)
 
 // ── Navigation ───────────────────────────────────────────────────────────────
 /** Screens retired from the product. Batch 8 (AI4) folded three chatbot
@@ -136,12 +311,13 @@ function parseScreenMap() {
 }
 
 const screens = [...screenMap.values()].sort((a, b) => a.name.localeCompare(b.name))
-emit(
+guardedEmit(
   'screens.ts',
   `import type { ScreenMeta } from '../types'\n\n` +
     `/** Every designed screen with its canonical route. Parsed from\n` +
     ` *  handoff/SCREEN_MAP.md — ${screens.length} screens. */\n` +
-    `export const SCREENS: readonly ScreenMeta[] = ${lit(screens)}\n`
+    `export const SCREENS: readonly ScreenMeta[] = ${lit(screens)}\n`,
+  screensRegressions
 )
 
 // ── Mock tables ──────────────────────────────────────────────────────────────
@@ -162,9 +338,10 @@ if (missing.length) throw new Error(`gms-data.js is missing: ${missing.join(', '
 // Emitted without `as const`: literal-typed rows would make every mock value
 // part of the type, so `job.svc` would be `"maintenance" | "repair" | ...`
 // instead of `string` — a shape the real API could never satisfy.
-emit(
+guardedEmit(
   'tables.ts',
-  TABLES.map((t) => `export const ${t} = ${lit(D[t])}\n`).join('\n')
+  TABLES.map((t) => `export const ${t} = ${lit(D[t])}\n`).join('\n'),
+  tablesRegressions
 )
 
 // Badge palettes: status/service/priority → [background, foreground, emoji].
@@ -344,13 +521,43 @@ function emitSpecScreens() {
   })
 
   const withDesign = rows.filter((r) => r.designScreen).length
+  // Split on the entry-chunk boundary: `routes/index.tsx` needs only enough to
+  // declare the routes (id, name, title, route, designScreen), so that is all
+  // `spec-screens.ts` carries and all the first paint downloads. The prose —
+  // purpose, roles, group, screenshot — moves to `spec-screen-details.ts`,
+  // which `FeatureScreenRoute` imports behind its existing `React.lazy`
+  // boundary on the first feature-map navigation (check-bundle.mjs, F-047).
+  const refs = rows.map(({ id, name, title, route, designScreen }) => ({ id, name, title, route, designScreen }))
+  const details = Object.fromEntries(
+    rows.map(({ id, purpose, roles, group, screenshot }) => [id, { purpose, roles, group, screenshot }]),
+  )
   emit(
     'spec-screens.ts',
-    `import type { SpecScreen } from '../types'\n\n` +
+    `import type { SpecScreenRef } from '../types'\n\n` +
       `/** The product's full feature map — ${rows.length} screens parsed from\n` +
       ` *  project/spec/. ${withDesign} have a matching \`.dc.html\` design;\n` +
-      ` *  the rest have only a screenshot and a templated spec. */\n` +
-      `export const SPEC_SCREENS: readonly SpecScreen[] = ${lit(rows)}\n`
+      ` *  the rest have only a screenshot and a templated spec.\n` +
+      ` *  Routing fields only; the prose is in \`spec-screen-details.ts\`,\n` +
+      ` *  loaded lazily so it stays out of the entry chunk. */\n` +
+      `export const SPEC_SCREENS: readonly SpecScreenRef[] = ${lit(refs)}\n`
+  )
+  emit(
+    'spec-screen-details.ts',
+    `import type { SpecScreenDetails } from '../types'\n\n` +
+      `/** The feature map's prose — purpose, roles, nav group, screenshot —\n` +
+      ` *  keyed by spec id. Imported only behind \`FeatureScreenRoute\`'s lazy\n` +
+      ` *  boundary; a static import from the route table would put all of it\n` +
+      ` *  back into the first paint (check-bundle.mjs). */\n` +
+      `export const SPEC_SCREEN_DETAILS: Readonly<Record<string, SpecScreenDetails>> = ${lit(details)}\n`
   )
   console.log(`  (${rows.length} spec screens, ${withDesign} with a design)`)
+}
+
+/* Last word, after every other output has been written: a skipped rbac.ts is a
+ * failed run. The other generated files are still refreshed, because they carry
+ * no hand-made corrections and blocking them would make this script unusable
+ * for the work it is normally run for. */
+if (skipped.length) {
+  console.error(`port-design: finished with ${skipped.join(', ')} left unchanged — see above.`)
+  process.exitCode = 1
 }

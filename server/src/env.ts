@@ -8,6 +8,7 @@ import { isIP } from 'node:net'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
+import { parseKeyring } from './security/field-crypto'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -164,6 +165,32 @@ const schema = z.object({
     .string()
     .url()
     .default('http://localhost:5173/estimate-approval'),
+
+  // ── OC-02 · field-level encryption ──
+  /** Master keys for the sealed identifier columns
+   *  (`security/encrypted-fields.ts`), as `<version>:<key>` pairs:
+   *  `FIELD_ENCRYPTION_KEYS=1:<32 bytes base64>,2:<32 bytes base64>`.
+   *
+   *  **Every version that still appears in a stored value must be listed**, not
+   *  just the current one, or reads of rows written under a dropped key fail —
+   *  which is the correct behaviour (the data is unrecoverable without it) but
+   *  is not something to discover at read time. `scripts/reencrypt-fields.ts`
+   *  is what retires a version safely.
+   *
+   *  Deliberately separate from `AUTH_ENCRYPTION_KEY`: that key seals auth
+   *  material and rotates on its own schedule, and an operator debugging SSO
+   *  should not thereby hold every identifier in the tenant.
+   *
+   *  Required in production. Outside production, an absent value makes
+   *  `fieldCrypto()` mint a random key for the lifetime of the process — see
+   *  that function for why that is safe for a test run and loud in a dev one.
+   *  There is no default literal, here or anywhere: a committed key is not a
+   *  key. */
+  FIELD_ENCRYPTION_KEYS: z.string().default(''),
+  /** Which version of `FIELD_ENCRYPTION_KEYS` new values are sealed under.
+   *  Older versions stay readable; rotation is "add the new key, point this at
+   *  it, run `reencrypt-fields`, then drop the old key". */
+  FIELD_ENCRYPTION_KEY_VERSION: z.coerce.number().int().min(1).default(1),
 })
 
 /** `PUBLIC_LEAD_ORG_ID` is optional in the schema but always resolved by
@@ -208,6 +235,23 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
         'PUBLIC_LEAD_ORG_ID is still the demo organization; production must name its own.',
       )
     }
+    /* Production will not run without the field keys. The alternative — boot,
+     * then mint an ephemeral key like development does — would write rows no
+     * later process could read, and would do it quietly. */
+    if (!value.FIELD_ENCRYPTION_KEYS.trim()) {
+      throw new Error(
+        'FIELD_ENCRYPTION_KEYS is required in production: the sealed identifier columns ' +
+          '(drivers.iqama_number, drivers.licence_number, ' +
+          'vehicle_driver_documents.reference_number) cannot be read or written without it. ' +
+          'Generate one with `openssl rand -base64 32` and set FIELD_ENCRYPTION_KEYS=1:<key>.',
+      )
+    }
+  }
+  /* A malformed keyring fails boot rather than the first driver write, in
+   * every environment. `parseKeyring`'s messages name the offending version
+   * and never echo key material. */
+  if (value.FIELD_ENCRYPTION_KEYS.trim()) {
+    parseKeyring(value.FIELD_ENCRYPTION_KEYS, String(value.FIELD_ENCRYPTION_KEY_VERSION))
   }
   return {
     ...value,

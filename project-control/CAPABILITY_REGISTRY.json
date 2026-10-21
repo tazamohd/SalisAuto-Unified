@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17",
+  "generatedAt": "2026-10-19",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 1026,
-    "endpointsTotal": 1026
+    "endpointsMapped": 1029,
+    "endpointsTotal": 1029
   },
   "capabilities": [
     {
@@ -1727,7 +1727,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 187,
+      "endpointCount": 190,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -1740,6 +1740,9 @@
         "API-DEPARTMENTS-POSTBULK-DELETE",
         "API-DEPARTMENTS-POSTBULK-UPDATE",
         "API-DEPARTMENTS-GETEXPORT",
+        "API-GET-ADMIN-FEATURE-FLAGS",
+        "API-DELETE-ADMIN-FEATURE-FLAGS-KEY",
+        "API-PUT-ADMIN-FEATURE-FLAGS-KEY",
         "API-GET-ADMIN-RBAC-MATRIX",
         "API-POST-ADMIN-RBAC-MATRIX",
         "API-GET-ADMIN-RBAC-MATRIX-ID-HISTORY",

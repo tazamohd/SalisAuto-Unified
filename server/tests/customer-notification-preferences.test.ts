@@ -269,10 +269,16 @@ describe('marketing is consent, not a preference', () => {
     const token = await harness.token('customer', { customerId: customer.id })
     await call('POST', '/customer-app/notification-preferences/marketing-consent', token, { channel: 'email', granted: true, locale: 'en' })
 
+    /* Two layers refuse this write: the statement triggers raise "append-only",
+     * and MM-08 (scripts/migrate.ts) also revokes UPDATE and DELETE from the
+     * application role, which answers first with "permission denied" when the
+     * writer is the app plane. Either refusal is the property under test. */
     expect(
       await dbFailure(asPlatform(sql`update marketing_consent_records set decision = 'withdrawn' where customer_id = ${customer.id}`)),
-    ).toMatch(/append-only/)
-    expect(await dbFailure(asPlatform(sql`delete from marketing_consent_records where customer_id = ${customer.id}`))).toMatch(/append-only/)
+    ).toMatch(/append-only|permission denied/)
+    expect(await dbFailure(asPlatform(sql`delete from marketing_consent_records where customer_id = ${customer.id}`))).toMatch(
+      /append-only|permission denied/,
+    )
   })
 })
 

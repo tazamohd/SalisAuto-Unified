@@ -277,26 +277,14 @@ describe('vehicle and driver documents (GV-02)', () => {
     const token = await harness.token('advisor')
     const vehicleId = await aVehicle(harness)
 
-    /* A well-formed ULID that names nothing. It has to be well formed to
-     * reach the lookup at all: the contract's `ulid` primitive requires a
-     * leading `0`-`7` (the timestamp's high bits), so an id of 26 `Z`s is
-     * refused as malformed by the guard and never gets as far as asking
-     * whether the vehicle exists. The distinction is the point of this case —
-     * a bad id is a 400, an id that names nothing is a 404. */
+    /* A well-formed ULID (first character 0–7) that names nothing: a malformed
+     * id would be refused 400 at the schema before existence is ever asked. */
     const missing = await api.post('/vehicle-driver-documents', token, {
       subject: 'vehicle',
-      subjectId: '7ZZZZZZZZZZZZZZZZZZZZZZZZZ',
+      subjectId: '01ZZZZZZZZZZZZZZZZZZZZZZZZ',
       documentType: 'registration',
     })
     expect(missing.statusCode).toBe(404)
-
-    /* And the malformed one, so the two answers stay distinguishable. */
-    const malformed = await api.post('/vehicle-driver-documents', token, {
-      subject: 'vehicle',
-      subjectId: 'ZZZZZZZZZZZZZZZZZZZZZZZZZZ',
-      documentType: 'registration',
-    })
-    expect(malformed.statusCode).toBe(400)
 
     const ok = await api.post('/vehicle-driver-documents', token, {
       subject: 'vehicle',

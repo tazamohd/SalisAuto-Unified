@@ -11,8 +11,11 @@ import helmet from '@fastify/helmet'
 import multipart from '@fastify/multipart'
 import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyInstance } from 'fastify'
-import { INSPECTION_MEDIA_MAX_BYTES } from '@salis/contract'
-import { ApiError } from './http/errors'
+import { and, eq, isNull } from 'drizzle-orm'
+import { INSPECTION_MEDIA_MAX_BYTES, accountExpired } from '@salis/contract'
+import { ApiError, accountExpired as accountExpiredError, unauthenticated } from './http/errors'
+import { impersonationSessions, users } from './db/schema'
+import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
@@ -57,6 +60,12 @@ import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicApprovalRoutes } from './routes/public-approval'
+/* ── V5-04: data retention ── */
+import { registerRetentionRoutes } from './routes/retention'
+/* ── OC-03: consent and data-subject erasure ── */
+import { registerErasureRequestRoutes } from './routes/erasure-requests'
+/* ── MM-05: per-vehicle cost of ownership ── */
+import { registerVehicleCostRoutes } from './routes/vehicle-costs'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
@@ -73,6 +82,8 @@ import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
 /* ── GV-02: vehicle and driver document verification ── */
 import { registerDocumentVerificationRoutes } from './routes/document-verification'
+/* ── V5-03: the Integration Center ── */
+import { registerIntegrationCenterRoutes } from './routes/integration-center'
 import { registerEstimateVideoRoutes } from './routes/estimate-videos'
 import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
 import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
@@ -81,6 +92,9 @@ import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── end pack P ── */
 /* ── BLK-013 pack Q: platform administration ── */
 import { registerPlatformRoutes } from './routes/platform'
+/* ── OC-07: support impersonation ── */
+import { registerImpersonationRoutes } from './routes/platform-impersonation'
+/* ── end OC-07 ── */
 /* ── end pack Q ── */
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { registerPayablesRoutes } from './routes/payables'
@@ -98,6 +112,7 @@ import { loadAiConfig, type AiConfig } from './ai/config'
 import { anthropicModelClient, type ModelClient } from './ai/model-client'
 import type { AutomationEvent } from '@salis/contract'
 import { bearerToken, createVerifier } from './security/principal'
+import { assertNotImpersonating } from './security/impersonation'
 import { loadPermissionMatrix } from './security/permission-matrix'
 import {
   applyUserGrants,
@@ -112,7 +127,14 @@ import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
 /* ── a6-defects/DEF-010 ── */
 import { registerPlatformReadAudit } from './audit/platform-reads'
 /* ── end ── */
-import { buildAuth, isPublicAuthPath, loadAuthConfig, registerAuth, type AuthModule } from './auth'
+import {
+  buildAuth,
+  isPublicAuthPath,
+  loadAuthConfig,
+  registerAuth,
+  type AuthModule,
+  type SecurityAlertSink,
+} from './auth'
 import type { OtpTransport } from './auth'
 import { loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
 import type { FatooraClient } from './zatca/fatoora'
@@ -128,6 +150,7 @@ import {
   type MessagingTransport,
 } from './integrations/messaging'
 import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
+import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
 import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
@@ -145,6 +168,7 @@ import {
   startApprovalReminderScheduler,
   type ApprovalReminderScheduler,
 } from './jobs/approval-link-reminders'
+import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -173,6 +197,9 @@ import { registerCallCenterRoutes } from './routes/call-center'
 import { registerRbacMatrixRoutes } from './routes/rbac-matrix'
 import { registerAccessPolicyRoutes } from './routes/access-policy'
 import { registerFeatureFlagRoutes, registerFeatureGate } from './routes/feature-flags'
+/* ── V5-01: business registration and verification states ── */
+import { registerActivityGate, registerRegistrationRoutes } from './routes/registration'
+/* ── end V5-01 ── */
 /* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
@@ -326,6 +353,9 @@ export interface AppDeps {
   /** Overrides the transactional email sender. Only the test suite passes
    *  one; otherwise it comes from `EMAIL_TRANSPORT`, default refusing. */
   emailSender?: EmailSender
+  /** Where new-device sign-in alerts go (OC-05/T22). A test passes
+   *  `memoryAlerts()`; omitted, it is built from `emailSender`. */
+  securityAlerts?: SecurityAlertSink
   // ── BLK-013 wave 2 · pack AH1 ──
   /** Overrides the payment tokeniser. Only the test suite passes one;
    *  otherwise it comes from `PAYMENT_TOKENISER_TRANSPORT`, whose default
@@ -478,7 +508,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     integration: integrationConfig,
     auth: loadAuthConfig(),
   })
-  const auth = buildAuth({ db: deps.db, env: deps.env, transport: deps.otpTransport, liveTransport })
+  /* New-device sign-in alerts (OC-05/T22) ride the same SMTP sender, ledger and
+   * per-recipient budget as every other transactional mail. Unconfigured, it
+   * refuses and the sign-in is audited as unalerted rather than claiming a
+   * mail nobody sent — `integrations/security-alerts.ts`. */
+  const securityAlerts =
+    deps.securityAlerts ?? emailSecurityAlerts({ email: emailSender, integration: integrationConfig })
+  const auth = buildAuth({
+    db: deps.db,
+    env: deps.env,
+    transport: deps.otpTransport,
+    liveTransport,
+    alerts: securityAlerts,
+  })
   app.decorate('auth', auth)
   const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
   const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
@@ -501,6 +543,110 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    *  authority. The one exception is stated where it lives: under the
    *  `assigned` model, no grants means no access, which is the honest
    *  consequence of a model where silence is denial. */
+  /** Refuses a request from an account that has passed its expiry (OC-07).
+   *
+   *  This is the "enforced on live sessions" half of time-limited accounts.
+   *  `auth/service.ts` stops an expired account at login and at every refresh,
+   *  which bounds a lapsed account to the lifetime of the access token it was
+   *  already holding — up to `ACCESS_TOKEN_TTL_MINUTES`. For an account whose
+   *  end date was decided in advance that bound is invisible, because
+   *  `signAccessToken` caps the token's own `exp` to the expiry. What is left
+   *  is the case an administrator actually cares about: an expiry moved to
+   *  *now*, mid-shift, on a session already open. This closes it.
+   *
+   *  One indexed primary-key read per authenticated request, and deliberately
+   *  **not** cached: a cached expiry is an expiry that keeps working after it
+   *  was brought forward, which is the one thing this check exists to prevent.
+   *  Nor is it caught and degraded the way the three reads below are — a
+   *  failed read here propagates as a 500. Degrading to "allow" would make the
+   *  check optional in exactly the conditions an attacker would arrange, and
+   *  degrading to "deny" would take a whole deployment down over one query;
+   *  since every handler downstream needs the same database anyway, failing
+   *  loudly costs nothing real and says what happened.
+   *
+   *  `organizations.status` is deliberately not read here. A suspended
+   *  tenant's live access tokens staying valid until they expire is pack Q's
+   *  own recorded decision, left open rather than changed in passing by this
+   *  task. */
+  const assertAccountLive = async (principal: Principal): Promise<void> => {
+    const [row] = await withTenant(deps.db, principal, (tx) =>
+      tx
+        .select({ expiresAt: users.expiresAt })
+        .from(users)
+        .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+        .limit(1),
+    )
+    /* No row is not this check's business: a token whose user is gone is
+     * handled where it always was — `/auth/me` answers "not signed in" and a
+     * tenant read returns nothing — and inventing a refusal here would change
+     * the behaviour of an unrelated case. */
+    if (row && accountExpired(row.expiresAt)) {
+      throw accountExpiredError(
+        'This account has reached its end date. Ask an administrator to extend it.',
+      )
+    }
+  }
+
+  /** Is the impersonation this request claims still live, and is the operator
+   *  behind it still an operator? (OC-07; two reviewer findings on #154.)
+   *
+   *  The signed `imp_exp` claim closes the window on time with no read at all,
+   *  and that is still the common path. It cannot answer two things:
+   *
+   *   1. **Ended early.** Ending an impersonation marks the row and revokes
+   *      the refresh family, but an access token already issued keeps its
+   *      signature and its deadline. Without this read, an operator who ends a
+   *      session they have become suspicious of leaves whoever holds that token
+   *      up to a full access-token lifetime of permitted tenant requests — the
+   *      one window a one-click control exists to shut.
+   *   2. **The operator themselves revoked.** The actor is reconstructed
+   *      entirely from claims, and every other check here reads the *subject*.
+   *      So disabling, expiring or deleting the operator's own account left the
+   *      subject-owned refresh family rotating happily until the four-hour
+   *      deadline.
+   *
+   *  Both reads run under the operator's own identity rather than the
+   *  subject's, because the operator's `users` row is normally in another
+   *  organization and the subject's context cannot see it — the same reason
+   *  the row snapshots their name. The impersonation row itself is read under
+   *  the subject's context, which `p_subject_read` admits.
+   *
+   *  Two extra reads, on impersonated requests only. Every ordinary request
+   *  pays nothing: the whole function is behind `principal.impersonation`. */
+  const assertImpersonationLive = async (principal: Principal): Promise<void> => {
+    const active = principal.impersonation
+    if (!active) return
+
+    const [row] = await withTenant(deps.db, principal, (tx) =>
+      tx
+        .select({ endedAt: impersonationSessions.endedAt, expiresAt: impersonationSessions.expiresAt })
+        .from(impersonationSessions)
+        .where(eq(impersonationSessions.id, active.id))
+        .limit(1),
+    )
+    /* A missing row fails closed, unlike the account check above. There the
+     * absence is an unrelated case with its own handling; here the row *is*
+     * the authority, and a token naming an authority that cannot be found is
+     * not one this server would honour. */
+    if (!row || row.endedAt || row.expiresAt.getTime() <= Date.now()) {
+      throw unauthenticated('That impersonation has ended.')
+    }
+
+    const [operator] = await withTenant(
+      deps.db,
+      { ...principal, userId: active.actorUserId, orgId: active.actorOrgId, role: active.actorRole, scope: 'platform' },
+      (tx) =>
+        tx
+          .select({ status: users.status, expiresAt: users.expiresAt })
+          .from(users)
+          .where(and(eq(users.id, active.actorUserId), isNull(users.deletedAt)))
+          .limit(1),
+    )
+    if (!operator || operator.status !== 'active' || accountExpired(operator.expiresAt)) {
+      throw unauthenticated('The operator account behind this impersonation is no longer active.')
+    }
+  }
+
   const withAccessContext = async (principal: Principal): Promise<Principal> => {
     const matrix = await loadPermissionMatrix(deps.db, principal)
     /* The tenant's access policy decides two things that have to be settled
@@ -522,6 +668,32 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     }
   }
 
+  /** The routes an account whose password an administrator reset may still
+   *  reach (OC-05/T13).
+   *
+   *  Exactly two, and both are needed for the flag to be escapable:
+   *
+   *  - **`POST /auth/change-password`** is the way out. Refusing it would lock
+   *    the account out permanently, which is a worse outcome than the shared
+   *    credential the flag exists to end.
+   *  - **`GET /auth/me`** is how the client learns who it is after a reload.
+   *    Without it the app cannot render the change-password screen's own
+   *    chrome, and the user sees a spinner instead of a form.
+   *
+   *  `POST /auth/logout` and `POST /auth/refresh` are not listed because they
+   *  never reach this hook at all — `isPublicAuthPath` returns before it, so
+   *  signing out always works. Everything else is refused: a temporary
+   *  password somebody else chose buys the chance to replace it and nothing
+   *  more.
+   *
+   *  Keyed on method **and** path, not path alone: `/auth/me` is a GET that
+   *  reads and a PATCH that renames the account, and a credential two people
+   *  hold has no business editing a profile. */
+  const PASSWORD_CHANGE_ALLOWED = new Set([
+    `POST ${API_PREFIX}/auth/change-password`,
+    `GET ${API_PREFIX}/auth/me`,
+  ])
+
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
     if (PUBLIC_PATHS.has(path)) return
@@ -538,7 +710,52 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       return
     }
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
+    /* OC-07, before the access context rather than after: an expired account
+     * must not have a permission matrix resolved for it, and the refusal must
+     * not depend on three cached reads having succeeded first. */
+    await assertAccountLive(request.principal)
+    await assertImpersonationLive(request.principal)
     request.principal = await withAccessContext(request.principal)
+
+    /* OC-07: no deletes while acting as somebody else — centrally, on the
+     * verb, rather than route by route (reviewer finding on #154).
+     *
+     * The first pass guarded the generic collection router, which left every
+     * bespoke `app.delete` reachable: automation rules, per-user access
+     * grants, RBAC overrides, branch settings, push tokens, saved cards. A
+     * list of those is a list somebody forgets to add the next one to, and the
+     * contract promises "records cannot be deleted" without qualification.
+     *
+     * It deliberately over-reaches in two places rather than under-reach: a
+     * couple of routes spell an *edit* as a DELETE (removing a discount code
+     * from an estimate, releasing an inventory reservation). Refusing those
+     * while impersonating costs support a round trip and protects the
+     * invariant; the reverse trade would not. */
+    if (request.method === 'DELETE') {
+      assertNotImpersonating(request.principal, 'delete')
+    }
+
+    /* Authenticated, and confined to replacing the password (OC-05/T13).
+     *
+     * Here rather than in each route for the reason every other decision in
+     * this hook is: a route that had to remember to check would be a route
+     * that one day forgot. A distinct error code rather than a plain 403, so
+     * the client sends the user to the change-password screen instead of
+     * showing "you may not open this page" — see `password_change_required` in
+     * the contract's error taxonomy.
+     *
+     * `GET` is not exempt: the credential is shared, and a shared credential
+     * reading the customer list is the disclosure, not the write that might
+     * follow it. */
+    if (
+      request.principal.mustChangePassword &&
+      !PASSWORD_CHANGE_ALLOWED.has(`${request.method} ${path}`)
+    ) {
+      throw new ApiError(
+        'password_change_required',
+        'Your password was reset by an administrator. Choose a new password before continuing.',
+      )
+    }
   })
 
   const aiConfig = deps.aiConfig ?? loadAiConfig()
@@ -757,6 +974,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     async (api) => {
       /* First, so every route below sits behind it. */
       registerFeatureGate(api, { db: deps.db }, API_PREFIX)
+      /* Beside it, and for the same reason: a hook only covers the routes
+       * registered after it. This one refuses a restricted activity
+       * (`BUSINESS_ACTIVITIES`) the organization has not had approved — and
+       * nothing else, so a workspace works while its registration is read. */
+      registerActivityGate(api, { db: deps.db }, API_PREFIX)
       registerAuth(api, auth)
       registerCollectionRoutes(api, { db: deps.db })
       /* A credit note is issued and refunded at one URL whichever document it
@@ -872,6 +1094,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerVehicleHealthRoutes(api, { db: deps.db })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
+      /* ── V5-03: the Integration Center — one status model for every
+       * integration. Reads the same config, gateway and transport the rest of
+       * the app already uses; it reports on them and changes nothing. */
+      registerIntegrationCenterRoutes(api, {
+        db: deps.db,
+        config: integrationConfig,
+        authConfig: auth.config,
+        gateway: paymentGateway,
+        messaging: messagingTransport,
+      })
       registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
       registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
       registerOemSubscriptionRoutes(api, { db: deps.db })
@@ -898,6 +1130,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack Q: platform administration ── */
       registerPlatformRoutes(api, { db: deps.db })
       /* ── end pack Q ── */
+      /* ── OC-07: support impersonation and time-limited accounts ── */
+      registerImpersonationRoutes(api, {
+        db: deps.db,
+        service: auth.service,
+        config: auth.config,
+        production: auth.production,
+      })
+      /* ── end OC-07 ── */
       /* ── BLK-013 pack R: call center ── */
       registerCallCenterRoutes(api, { db: deps.db })
       /* ── end pack R ── */
@@ -916,7 +1156,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerAccessPolicyRoutes(api, { db: deps.db })
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
+      /* ── V5-01: business registration and verification states ── */
+      registerRegistrationRoutes(api, { db: deps.db })
+      /* ── end V5-01 ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
+      /* ── V5-04: data retention ── */
+      registerRetentionRoutes(api, { db: deps.db })
+      /* ── OC-03: consent and data-subject erasure ── */
+      registerErasureRequestRoutes(api, { db: deps.db })
+      /* ── MM-05: per-vehicle cost of ownership ── */
+      registerVehicleCostRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
@@ -938,6 +1187,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       reminders.stop()
     })
   }
+
+  /* Data retention (V5-04). Started unconditionally, unlike the reminder
+   *  worker above: that one needs a message transport it may not have, while
+   *  this one only reads and writes this database. It is still inert for a
+   *  tenant that has set no policy — discovery visits only tenants with a
+   *  policy row, and a policy acts only once it carries a period, is enabled
+   *  and has counsel's confirmation recorded. The handle is closed on
+   *  shutdown so a graceful exit does not leave a worker anonymising rows. */
+  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
+  app.addHook('onClose', async () => {
+    retention.stop()
+  })
 
   return app
 }
