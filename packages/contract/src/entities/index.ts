@@ -2,6 +2,7 @@ export * from './common'
 export * from './branch'
 export * from './customer'
 export * from './vehicle'
+export * from './vehicle-party'
 export * from './appointment'
 export * from './jobCard'
 export * from './estimate'
@@ -109,6 +110,9 @@ export * from './commission'
 export * from './rbac-matrix'
 export * from './user-access'
 /* ── end RBAC matrix ── */
+/* ── OC-06: the admin IP allowlist ── */
+export * from './admin-ip-allowlist'
+/* ── end OC-06 ── */
 export * from './emerging'
 /* ── GV-02: vehicle and driver document verification ── */
 export * from './document-verification'
@@ -128,6 +132,10 @@ export * from './retention'
 /* -- OC-03: consent and data-subject erasure -- */
 export * from './erasure-request'
 /* -- end OC-03 -- */
+
+/* -- OC-07: support impersonation and time-limited accounts -- */
+export * from './impersonation'
+/* -- end OC-07 -- */
 /* -- MM-05: per-vehicle cost of ownership -- */
 export * from './vehicle-cost'
 /* -- end MM-05 -- */

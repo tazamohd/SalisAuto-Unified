@@ -75,13 +75,31 @@ export const organizationApi: OrganizationApi | null = API_URL
  *  the same figures the login/password-change endpoints actually enforce, not
  *  a database row. `activeSessions` is the one figure that varies by caller: a
  *  real count of that org's live `user_sessions` rows, narrowed to the
- *  caller's own row-level scope like every other tenant read. */
+ *  caller's own row-level scope like every other tenant read.
+ *
+ *  `adminIpAllowlistEnabled` / `adminIpAllowlistRules` (OC-06) are the two
+ *  that came back: the row this screen deleted for describing a feature that
+ *  did not exist now describes one that does, and is read from the same place
+ *  the sign-in path reads it from. */
 export interface SecuritySummary {
   passwordMinLength: number
   loginMaxAttempts: number
   loginLockoutSeconds: number
   refreshTokenTtlDays: number
   activeSessions: number
+  /** OC-06. Whether this organization holds administrator sign-ins to a list
+   *  of networks, and how many are on it — the honest version of the "IP
+   *  Whitelist Enabled" toggle that once sat on this screen reading from
+   *  nothing.
+   *
+   *  **Null is a third answer, not a missing one.** The API returns these only
+   *  to a caller holding `settings:v` — the roles that administer the screen —
+   *  because which networks an organization trusts is not a row for every
+   *  role's settings page. For everybody else the field is null, and the
+   *  screen says the state is not theirs to read. `false` would be a false
+   *  reassurance and a 403 would break a screen every role may open. */
+  adminIpAllowlistEnabled: boolean | null
+  adminIpAllowlistRules: number | null
 }
 
 export interface SecurityApi {

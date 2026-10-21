@@ -52,13 +52,7 @@ import {
   discountCodeValidateBody,
   type DiscountCodeRow,
 } from '@salis/contract'
-import {
-  checkDiscountCode,
-  computeInvoiceTotals,
-  discountAvailability,
-  quoteDiscountCode,
-  type DiscountFacts,
-} from '@salis/contract/rules'
+import { computeInvoiceTotals, discountAvailability, quoteDiscountCode, type DiscountFacts } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import {
@@ -332,19 +326,14 @@ async function applyCode(args: {
     documentHasCode: document.discountCodeId !== null,
   })
   if ('code' in quoted) {
-    /* A spent cap is a **conflict**, the same 409 `capError` gives the request
-     * that lost the race to the database guard: the code is fine, somebody else
-     * took the last one. Every other refusal is a 422 — the code is real and
-     * running, it just does not apply to this document. The two are told apart
-     * by asking the rules again with the caps lifted, rather than by reading
-     * the message they produced. */
-    const withoutCaps = checkDiscountCode({
-      facts: { ...facts, maxRedemptions: null, maxPerCustomer: null },
-      subtotalHalalas,
-      nowIso: now,
-      documentHasCode: document.discountCodeId !== null,
-    })
-    throw withoutCaps === null ? conflict(quoted.message) : ruleViolated(quoted.message, quoted.field)
+    /* Cap exhaustion is contention over a scarce slot — the same case the DB
+     * guard answers through capError when two applies race — so it is 409,
+     * not a 422 asking the client to edit its request. The other refusals
+     * (paused, window, minimum subtotal, already-carrying) stay rule errors. */
+    if (quoted.message.includes('reached its limit') || quoted.message.includes('already used this discount code')) {
+      throw conflict(quoted.message)
+    }
+    throw ruleViolated(quoted.message, quoted.field)
   }
 
   const totals = await recompute(tx, table, where, quoted.discountHalalas)
@@ -461,43 +450,48 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
      * a module an advisor holds. Pricing an offer is the company's decision. */
     requirePermission(principal, 'settings', 'e')
     const input = parseBody(discountCodeCreate, request.body, 'Invalid discount code.')
-    const created = await withTenant(deps.db, principal, async (tx) => {
+    return withTenant(deps.db, principal, async (tx) => {
       const id = ulid()
-      const inserted = await tx
-        .insert(discountCodes)
-        .values({
-          id,
-          orgId: principal.orgId,
-          code: input.code,
-          label: input.label,
-          labelAr: input.labelAr ?? null,
-          kind: input.kind,
-          value: input.value,
-          maxDiscountHalalas: input.maxDiscountHalalas ?? null,
-          minSubtotalHalalas: input.minSubtotalHalalas ?? null,
-          startsAt: input.startsAt ? new Date(input.startsAt) : null,
-          endsAt: input.endsAt ? new Date(input.endsAt) : null,
-          maxRedemptions: input.maxRedemptions ?? null,
-          maxPerCustomer: input.maxPerCustomer ?? null,
-          notes: input.notes ?? null,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
+      let created
+      try {
+        created = await tx
+          .insert(discountCodes)
+          .values({
+            id,
+            orgId: principal.orgId,
+            code: input.code,
+            label: input.label,
+            labelAr: input.labelAr ?? null,
+            kind: input.kind,
+            value: input.value,
+            maxDiscountHalalas: input.maxDiscountHalalas ?? null,
+            minSubtotalHalalas: input.minSubtotalHalalas ?? null,
+            startsAt: input.startsAt ? new Date(input.startsAt) : null,
+            endsAt: input.endsAt ? new Date(input.endsAt) : null,
+            maxRedemptions: input.maxRedemptions ?? null,
+            maxPerCustomer: input.maxPerCustomer ?? null,
+            notes: input.notes ?? null,
+            createdBy: principal.userId,
+            updatedBy: principal.userId,
+          })
+          .returning()
+      } catch (error) {
+        /* The unique index on (org_id, code) is the arbiter for two offers
+         * typed differently but normalising to the same code: 409, not 500. */
+        throw capError(error)
+      }
       await writeAudit(tx, {
         actor: principal,
         action: 'create',
         entity: 'discount_code',
         entityId: id,
         before: null,
-        after: presentCode(inserted[0]),
+        after: presentCode(created[0]),
         ...metaOf(request),
       })
-      return { row: presentCode(inserted[0]) }
+      reply.code(201)
+      return { row: presentCode(created[0]) }
     })
-
-    reply.code(201)
-    return created
   })
 
   app.patch('/discount-codes/:id', async (request) => {

@@ -56,6 +56,7 @@ import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { count, meta, sarString } from '../present'
 import { redact, requireApproval, requirePermission } from '../security/permissions'
+import { assertNotImpersonating } from '../security/impersonation'
 import { assertTransition } from '../writers'
 import { pihOf } from '../zatca/chain'
 import { creditNoteDocument, debitNoteDocument, postDebitNote, profileFor, ZatcaService } from '../zatca/service'
@@ -486,6 +487,8 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
   /* ------------------------------------------------------------ payments */
   app.post('/debit-notes/:id/payments', async (request, reply) => {
     const principal = principalOf(request)
+    /* OC-07: a debit-note payment settles money owed. Reviewer finding on #154. */
+    assertNotImpersonating(principal, 'payments')
     requirePermission(principal, 'payments', 'c')
     const input = parse(debitNotePaymentCreate, request.body, 'payment')
     const key = idempotencyKeyOf(request, 'Recording a payment')

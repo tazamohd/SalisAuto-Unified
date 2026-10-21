@@ -35,6 +35,7 @@ import { ApiError, badRequest, conflict, notFound, ruleViolated, unauthenticated
 import { metaOf, principalOf, type RequestMeta } from '../http/context'
 import type { PaymentGateway, GatewayPaymentView } from '../integrations/payments'
 import { requirePermission } from '../security/permissions'
+import { assertNotImpersonating } from '../security/impersonation'
 import { idempotencyKeyOf, lockCreditNoteAndInvoice, once, recordCreditNoteRefund, settleInvoice } from './invoices'
 import type { RouteDeps } from './collections'
 
@@ -325,6 +326,10 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
   app.post('/invoices/:id/checkout', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
+    /* OC-07: no taking money while acting as somebody else. The customer's
+     * card is charged for real, and the record would name the subject as the
+     * person who did it. */
+    assertNotImpersonating(principal, 'payments')
     const body = parse(checkoutBody, request.body)
     if (body.mode === 'token' && !body.token) throw badRequest('A tokenised card is required.', 'token')
     assertGatewayUsable(gateway)
@@ -421,6 +426,7 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
   app.post('/gateway-payments/:id/confirm', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
+    assertNotImpersonating(principal, 'payments')
     const { id } = request.params as { id: string }
     const current = await withTenant(deps.db, principal, (tx) => loadGatewayPayment(tx, id))
     if (current.status !== 'initiated') {
@@ -485,6 +491,9 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
     requirePermission(principal, 'invoices', 'e')
+    /* OC-07: a refund moves money outward, which is the direction that cannot
+     * be walked back by asking the customer nicely. */
+    assertNotImpersonating(principal, 'payments')
     const body = parse(cardRefundBody, request.body)
     const key = idempotencyKeyOf(request, 'A card refund') as string
     assertGatewayUsable(gateway)

@@ -44,7 +44,6 @@ import {
   journalEntries,
   journalLines,
 } from '../db/schema'
-import { QTY_SCALE } from '@salis/contract'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
@@ -82,11 +81,6 @@ function onDay(column: SQLWrapper, period: { from: string | null; to: string | n
 }
 
 const LIVE_INVOICE = sql`${invoices.deletedAt} is null and ${invoices.status} not in ('draft', 'cancelled')`
-
-/** `QTY_SCALE` as SQL rather than a bound parameter: it is a scale factor in
- *  the middle of a numeric product, where an untyped `$n` has nothing for the
- *  planner to infer a type from. */
-const QTY_SCALE_SQL = sql.raw(String(QTY_SCALE))
 
 /** Revenue and expense per month and per branch from posted journal lines,
  *  on the natural side — the ledger's P&L, split. */
@@ -593,10 +587,8 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
    * invoices' own subtotals; `reconciliation` carries both sides of that
    * identity so a reader can check it rather than take it.
    *
-   * Rounding: a line's value is `qty in thousandths × unit price` in
-   * milli-halalas — `qty` is `numeric(12,3)`, so the raw column read here is
-   * the decimal quantity and the scaling to thousandths is explicit — and a
-   * category's is that group's sum divided by 1000 once, half-up: the same
+   * Rounding: a line's value is `qty × unit price` in milli-halalas, and a
+   * category's is that group's sum divided by 1000 once, half-up — the same
    * arithmetic `computeInvoiceTotals` applies to an invoice. Each category is
    * divided once, so the categories can differ from the invoice-side total by
    * the rounding of each group; `netRoundingHalalas` and `paidRoundingHalalas`
@@ -639,7 +631,11 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
                ${invoices.subtotalHalalas} as subtotal,
                ${invoices.paidHalalas} as paid,
                case when catalog.categories = 1 then catalog.category end as category,
-               ${invoiceLines.qty} * ${QTY_SCALE_SQL} * ${invoiceLines.unitPriceHalalas} as milli
+               -- qty is NUMERIC(12,3) in natural units (the schema's quantity
+               -- helper), so this product is already halalas: fractional for a
+               -- 0.7-litre line, rounded once per group below, the way
+               -- computeInvoiceTotals rounds the exact sum once.
+               ${invoiceLines.qty} * ${invoiceLines.unitPriceHalalas} as line_halalas
           from ${invoiceLines}
           join ${invoices}
             on ${invoices.id} = ${invoiceLines.invoiceId}
@@ -661,8 +657,8 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
         select coalesce(category, 'uncategorised') as category,
                count(*)::int as lines,
                count(distinct invoice_id)::int as invoices,
-               round(sum(milli) / ${QTY_SCALE_SQL}) as net,
-               round(coalesce(sum(milli * paid / nullif(subtotal, 0)), 0) / ${QTY_SCALE_SQL}) as paid
+               round(sum(line_halalas)) as net,
+               round(coalesce(sum(line_halalas * paid / nullif(subtotal, 0)), 0)) as paid
           from (${attributed}) as a
          group by 1
          order by 4 desc, 1`)
@@ -683,7 +679,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
                coalesce(sum(paid), 0) as paid
           from (
             select invoice_id, subtotal, paid, count(*)::int as lines,
-                   round(sum(milli) / ${QTY_SCALE_SQL}) as net
+                   round(sum(line_halalas)) as net
               from (${attributed}) as a
              group by 1, 2, 3
           ) as per_invoice`)

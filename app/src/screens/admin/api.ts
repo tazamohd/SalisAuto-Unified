@@ -105,6 +105,11 @@ export interface StaffUser {
   orgId: string
   branchId: string | null
   status: string
+  /** OC-07. ISO-8601 when the account stops working, null when it does not.
+   *  Optional on the type rather than required, so a response from a server
+   *  that predates the column reads as "no expiry" instead of `undefined`
+   *  leaking into a date formatter. */
+  expiresAt?: string | null
 }
 
 export async function listStaff(): Promise<StaffUser[]> {
@@ -118,6 +123,10 @@ export interface CreateStaffInput {
   role: StaffRole
   branchId?: string
   mode: 'direct' | 'invite'
+  /** OC-07. ISO-8601, or omitted for an account that does not expire. The
+   *  server refuses a date that has already passed on this path: creating an
+   *  account that could never be used is a typo every time. */
+  expiresAt?: string
 }
 
 export type CreateStaffResult =
@@ -126,6 +135,22 @@ export type CreateStaffResult =
 
 export function createStaff(input: CreateStaffInput): Promise<CreateStaffResult> {
   return post('admin/staff', input)
+}
+
+/** `PATCH /admin/staff/:id/expiry` — set, move or clear an account's end date
+ *  (OC-07).
+ *
+ *  `expiresAt: null` is how an account becomes permanent again, and the server
+ *  distinguishes it from an absent field on purpose: "make this permanent" and
+ *  "I forgot to send a value" must not be the same request. A date in the past
+ *  is accepted here and revokes that account's sessions, which is what somebody
+ *  leaving mid-shift needs. */
+export function setStaffExpiry(
+  id: string,
+  expiresAt: string | null,
+  reason?: string,
+): Promise<{ user: StaffUser }> {
+  return patch(`admin/staff/${encodeURIComponent(id)}/expiry`, { expiresAt, reason })
 }
 
 /* ── Access policy and per-user grants ───────────────────────────────────── */
@@ -197,6 +222,61 @@ export function putUserAccessGrant(input: PutUserAccessGrantInput): Promise<{ id
 export function deleteUserAccessGrant(id: string): Promise<void> {
   return del(`admin/user-access-grants/${encodeURIComponent(id)}`)
 }
+
+/* ── OC-06: the administrator IP allowlist ───────────────────────────────── */
+
+/** The per-organization list of networks administrator sign-ins must come
+ *  from (`server/src/routes/security.ts`).
+ *
+ *  Gated on `admin` in the **static** matrix, like the access policy above:
+ *  `owner`, `superadmin` and `test` write, those plus `manager` read. The
+ *  route picks `admin` rather than `settings` deliberately — the matrix gives
+ *  `manager` `settings: 've'`, and a branch manager is itself one of the roles
+ *  this list refuses, so editing it would be the subject of a control editing
+ *  the control.
+ */
+export interface AdminIpAllowlistRule {
+  id: string
+  /** As stored — masked to its network, so `10.0.0.5/8` reads back as
+   *  `10.0.0.0/8` and the list says what it actually matches. */
+  cidr: string
+  label: string | null
+  createdAt: string
+}
+
+export interface AdminIpAllowlistState {
+  enabled: boolean
+  rules: AdminIpAllowlistRule[]
+  /** The address this request arrived from, as the server resolved it. Behind
+   *  a reverse proxy the client cannot know this, which is why the lock-out
+   *  warning below is the server's answer and not a guess made here. */
+  currentIp: string | null
+  currentIpAllowed: boolean
+  /** The roles the list can refuse, so the screen names them instead of
+   *  asking an administrator what "admin roles" covers. */
+  enforcedRoles: string[]
+}
+
+export function getAdminIpAllowlist(): Promise<AdminIpAllowlistState> {
+  return get('security/admin-ip-allowlist')
+}
+
+export function setAdminIpAllowlistEnabled(enabled: boolean): Promise<AdminIpAllowlistState> {
+  return put('security/admin-ip-allowlist', { enabled })
+}
+
+export function addAdminIpAllowlistRule(input: {
+  cidr: string
+  label?: string
+}): Promise<AdminIpAllowlistState> {
+  return post('security/admin-ip-allowlist/rules', input)
+}
+
+export function removeAdminIpAllowlistRule(id: string): Promise<AdminIpAllowlistState> {
+  return del(`security/admin-ip-allowlist/rules/${encodeURIComponent(id)}`)
+}
+
+/* ── end OC-06 ── */
 
 /** What to put in front of the user when a call above fails. The API's own
  *  wording wins wherever it has any — it is the only party that knows which

@@ -26,20 +26,13 @@ let probe: DbHandle
 
 const API = '/api/v1'
 
-function send(
-  method: 'GET' | 'POST',
-  url: string,
-  token: string,
-  body?: unknown,
-  extraHeaders: Record<string, string> = {},
-) {
+function send(method: 'GET' | 'POST', url: string, token: string, body?: unknown) {
   return harness.app.inject({
     method,
     url: `${API}${url}`,
     headers: {
       authorization: `Bearer ${token}`,
       ...(body === undefined ? {} : { 'content-type': 'application/json' }),
-      ...extraHeaders,
     },
     ...(body === undefined ? {} : { payload: JSON.stringify(body) }),
   })
@@ -124,21 +117,20 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(estRow.taxHalalas).toBe(15000)
     expect(estRow.totalHalalas).toBe(115000)
 
-    // 6. The work itself: repair, QC, then delivery. DEF-007 refuses to invoice
-    //    a job still on the ramp, so the invoice below has to follow the car
-    //    rather than the estimate.
-    for (const to of ['repair', 'qc'] as const) {
-      const moved = await send('POST', `/jobs/${jobId}/transition`, owner, { to })
-      expect(moved.statusCode, moved.body).toBe(200)
-    }
-    /* Segregation of duties: whoever moved the car through repair may not also
-     * sign off the quality check, so the gate is a second person holding
-     * `jobcards:a`. */
-    const inspector = await harness.token('qc', { sub: `01GP1QC${String(stamp).slice(-18).padStart(18, '0')}` })
-    const delivered = await send('POST', `/jobs/${jobId}/transition`, inspector, { to: 'delivery' })
-    expect(delivered.statusCode, delivered.body).toBe(200)
-
-    // 7. The completed work becomes an invoice, also summed server-side.
+    // 6. The work is done and delivered — DF-002: a job must reach delivery
+    //    before it can be invoiced, so the card walks its own stage machine
+    //    (estimate → repair → qc → delivery) the way the workshop does. The
+    //    quality check is a second pair of hands: segregation of duties
+    //    refuses the user who performed the repair.
+    const manager = await harness.token('manager')
+    const repair = await send('POST', `/jobs/${jobId}/transition`, owner, { to: 'repair' })
+    expect(repair.statusCode, repair.body).toBe(200)
+    /* Moving out of repair is also "Perform repair", so the owner does both
+     * repair legs and the manager — who never touched repair — passes QC. */
+    const qc = await send('POST', `/jobs/${jobId}/transition`, owner, { to: 'qc' })
+    expect(qc.statusCode, qc.body).toBe(200)
+    const delivery = await send('POST', `/jobs/${jobId}/transition`, manager, { to: 'delivery' })
+    expect(delivery.statusCode, delivery.body).toBe(200)
 
     //    The completed work becomes an invoice, also summed server-side.
     const invoice = await send('POST', '/invoices', owner, {
@@ -155,7 +147,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     const invoiceCode = invRow.id
     expect(invRow.totalHalalas).toBe(115000)
 
-    // 8. Issuing commits the amount and assigns the ZATCA payload.
+    // 7. Issuing commits the amount and assigns the ZATCA payload.
     const issued = await send('POST', `/invoices/${invoiceId}/issue`, owner)
     expect(issued.statusCode, issued.body).toBe(200)
     const issuedRow = issued.json() as { status: string; issuedAt: string | null; qrCode: string | null }
@@ -163,15 +155,19 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(issuedRow.issuedAt).toBeTruthy()
     expect(issuedRow.qrCode).toBeTruthy()
 
-    // 9. A payment clears the full balance; the invoice flips to paid. Taking
-    //    money needs an idempotency key, so a retry cannot take it twice.
-    const payment = await send(
-      'POST',
-      `/invoices/${invoiceId}/payments`,
-      owner,
-      { amountHalalas: 115000, method: 'Cash' },
-      { 'idempotency-key': `gp1-pay-${stamp}` },
-    )
+    // 8. A payment clears the full balance; the invoice flips to paid. The
+    //    route demands an Idempotency-Key so a retried request cannot take the
+    //    money twice.
+    const payment = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/invoices/${invoiceId}/payments`,
+      headers: {
+        authorization: `Bearer ${owner}`,
+        'content-type': 'application/json',
+        'idempotency-key': `gp1-pay-${invoiceId}`,
+      },
+      payload: JSON.stringify({ amountHalalas: 115000, method: 'Cash' }),
+    })
     expect(payment.statusCode, payment.body).toBe(201)
     const paymentBody = payment.json() as {
       payment: { _id: string; amountHalalas: number }
@@ -183,7 +179,7 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(paymentBody.invoice.paidHalalas).toBe(115000)
     expect(paymentBody.invoice.balanceHalalas).toBe(0)
 
-    // 10. Reload: every write above survives and comes back over the wire.
+    // 9. Reload: every write above survives and comes back over the wire.
     expect((await send('GET', `/customers/${customerId}`, owner)).statusCode).toBe(200)
     expect((await send('GET', `/customers/${customerId}`, owner)).json()).toMatchObject({ name: customerName })
     expect((await send('GET', `/vehicles/${vehicleId}`, owner)).json()).toMatchObject({ plate })

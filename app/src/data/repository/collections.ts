@@ -73,6 +73,7 @@ import type {
   TyreRow,
   TyreSetRow,
   VehicleChecklistRow,
+  VehiclePartyRow,
   VehicleWalkaroundRow,
   WorkshopPhotoRow,
 } from './rows-blk013'
@@ -258,6 +259,8 @@ export interface Repository {
   loanerAgreements: Collection<LoanerAgreementRow>
   /* ── BLK-013 pack R: call center ── */
   callLogs: Collection<CallLogRow>
+  /* Vehicle party roles (V5-05). */
+  vehicleParties: Collection<VehiclePartyRow>
   /* ── end pack R ── */
   /* ── BLK-013 pack S: accounts payable & refunds ── */
   supplierBills: Collection<SupplierBillRow>
@@ -403,6 +406,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   loanerAgreements: 'loaner-agreements',
   /* ── BLK-013 pack R: call center ── */
   callLogs: 'call-logs',
+  vehicleParties: 'vehicle-parties',
   /* ── end pack R ── */
   /* ── BLK-013 pack S: accounts payable & refunds ── */
   supplierBills: 'accounting/supplier-bills',

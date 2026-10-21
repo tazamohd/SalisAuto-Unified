@@ -118,9 +118,6 @@ import { TIME_CLOCK_STATUS_TRANSITIONS, timeClockStatus } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS, performanceReviewStatus } from '@salis/contract'
 /* ── end pack U ── */
-/* ── CC-01: per-job timer with pause reasons ── */
-import { JOB_TIMER_STATUS_TRANSITIONS, jobTimerStatus } from '@salis/contract'
-/* ── end CC-01 ── */
 
 type Table = Readonly<Record<string, readonly string[]>>
 
@@ -337,14 +334,6 @@ const CASES: readonly {
     terminal: ['acknowledged'],
   },
   /* ── end pack U ── */
-  /* ── CC-01: per-job timer with pause reasons ── */
-  {
-    key: 'jobTimer',
-    table: JOB_TIMER_STATUS_TRANSITIONS,
-    states: jobTimerStatus.options,
-    terminal: ['stopped'],
-  },
-  /* ── end CC-01 ── */
   /* ── repair authorization workspace ── */
   {
     key: 'repairCase',

@@ -1,4 +1,18 @@
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── OC-05 · ForcePasswordChange — after an administrator reset ──
+  // The temporary password is "كلمة المرور المؤقتة" rather than "الحالية": the
+  // person did not choose it and would not recognise it as theirs.
+  "Choose a New Password": "اختر كلمة مرور جديدة",
+  "An administrator reset your password, so the one you just used is known to somebody else. Choose your own to continue.":
+    "قام أحد المسؤولين بإعادة تعيين كلمة المرور الخاصة بك، لذلك فإن الكلمة التي استخدمتها الآن معروفة لشخص آخر. اختر كلمة مرور خاصة بك للمتابعة.",
+  "Temporary Password": "كلمة المرور المؤقتة",
+  "Set New Password": "تعيين كلمة المرور الجديدة",
+  "Sign out instead": "تسجيل الخروج بدلاً من ذلك",
+  "Enter the temporary password you were given": "أدخل كلمة المرور المؤقتة التي أُعطيت لك",
+  "The new password must differ from the temporary one": "يجب أن تختلف كلمة المرور الجديدة عن المؤقتة",
+  "You are not signed in, so no password was changed. Sign in and try again.":
+    "لم تسجّل الدخول، لذلك لم تُغيَّر أي كلمة مرور. سجّل الدخول وحاول مرة أخرى.",
+  // ── end OC-05 ──
   // ── MM-08 · Client Portal > Notification preferences ──
   // The per-channel, per-event grid and the marketing consent. The grid labels
   // are full sentences ("Invoices by WhatsApp") rather than the row and column
@@ -8525,6 +8539,56 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Recurring bookings need a live server.": "الحجوزات المتكررة تحتاج إلى خادم يعمل",
   // ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
   "No user matches this id": "لا يوجد مستخدم مطابق لهذا المعرّف",
+  // ── OC-06 · Administrator sign-in networks (the IP allowlist) ─────────────
+  // The editor lives on Roles & Permissions; Security Settings reports the
+  // state read-only. "الشبكات" is used for the ranges throughout rather than
+  // "عناوين IP", because a rule is a network and not one address.
+  "Administrator sign-in networks": "شبكات دخول المسؤولين",
+  "Administrator Sign-in Networks": "شبكات دخول المسؤولين",
+  "allowed networks": "شبكة مسموح بها",
+  "Off — administrators may sign in from anywhere": "متوقفة — يمكن للمسؤولين الدخول من أي مكان",
+  "Not shown for your role": "غير معروضة لدورك",
+  "While this is in force, the roles below may only sign in from one of the networks listed here, and an attempt from anywhere else is refused and recorded. Every other role is unaffected.":
+    "ما دامت سارية، لا يمكن للأدوار أدناه الدخول إلا من إحدى الشبكات المدرجة هنا، وأي محاولة من غيرها تُرفض وتُسجَّل. ولا تتأثر بها بقية الأدوار.",
+  "Roles this applies to": "الأدوار التي تنطبق عليها",
+  "Allowed networks": "الشبكات المسموح بها",
+  "No networks yet.": "لا توجد شبكات بعد.",
+  "Add a network": "إضافة شبكة",
+  "Add network": "أضف الشبكة",
+  "Address or range": "العنوان أو النطاق",
+  "203.0.113.0/24 or a single address": "203.0.113.0/24 أو عنوان واحد",
+  "What this network is": "ما هذه الشبكة",
+  "Head office, for example": "المركز الرئيسي، مثلًا",
+  "A range is stored as the network it covers, so it reads back as what it actually matches. IPv6 is accepted in the same form.":
+    "يُحفظ النطاق على هيئة الشبكة التي يغطيها، فيُقرأ كما يُطابِق فعلًا. ويُقبل IPv6 بالصيغة نفسها.",
+  "Write an address or a range first": "اكتب عنوانًا أو نطاقًا أولًا",
+  "Turn the allowlist on": "تشغيل قائمة السماح",
+  "Turn the allowlist off": "إيقاف قائمة السماح",
+  "Anyone this organization has separately granted administrative access to is held to the list too, whatever their role is called.":
+    "ويخضع للقائمة أيضًا كل من منحته هذه المنشأة صلاحيات إدارية بصورة منفصلة، مهما كان مسمى دوره.",
+  "Add at least one network first — an empty list in force refuses everyone.":
+    "أضف شبكة واحدة على الأقل — قائمة سارية وفارغة ترفض الجميع.",
+  "Allowlist in force": "قائمة السماح سارية",
+  "Allowlist turned off": "تم إيقاف قائمة السماح",
+  "Network added": "تمت إضافة الشبكة",
+  "Network removed": "تمت إزالة الشبكة",
+  "The network was not added.": "لم تُضَف الشبكة.",
+  "The network was not removed.": "لم تُزَل الشبكة.",
+  "The allowlist was not changed.": "لم تُغيَّر قائمة السماح.",
+  "Could not load the IP allowlist.": "تعذّر تحميل قائمة السماح.",
+  "Loading the IP allowlist…": "جارٍ تحميل قائمة السماح…",
+  "You are on this list.": "عنوانك مدرج في هذه القائمة.",
+  "Your current address is not on this list.": "عنوانك الحالي غير مدرج في هذه القائمة.",
+  "Your next sign-in from here will be refused. Add this address, or ask the platform operator to turn the list off.":
+    "سيُرفض دخولك القادم من هنا. أضف هذا العنوان، أو اطلب من مشغّل المنصة إيقاف القائمة.",
+  "Add it before turning the list on, or you will be refused from here.":
+    "أضفه قبل تشغيل القائمة، وإلا فسيُرفض دخولك من هنا.",
+  "The server cannot tell which address this request came from, so no rule can match it. Turning the list on would refuse your own next sign-in.":
+    "لا يستطيع الخادم تحديد العنوان الذي وصل منه هذا الطلب، فلا يمكن لأي قاعدة مطابقته. وتشغيل القائمة سيرفض دخولك القادم.",
+  "The allowlist is stored by the server and read on every administrator sign-in. This build has no API configured, so there is nothing to read and a switch here would protect nothing.":
+    "تُحفظ قائمة السماح في الخادم وتُقرأ عند كل دخول لمسؤول. ولا يوجد في هذه النسخة واجهة برمجية مهيّأة، فلا شيء يُقرأ ولن يحمي أي مفتاح هنا شيئًا.",
+  "This organization only allows administrator sign-ins from its own networks. This address is not one of them.":
+    "لا تسمح هذه المنشأة بدخول المسؤولين إلا من شبكاتها. وهذا العنوان ليس منها.",
   // ── Not this change's string: `main` is red on check-i18n without it ───────
   // WorkflowBuilder.tsx landed with this literal and no Arabic, so the gate
   // fails on an untouched checkout of main. Added here because a shared gate

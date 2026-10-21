@@ -14,6 +14,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:passwords": "tsx scripts/set-demo-passwords.ts",
+    "db:encrypt-backfill": "tsx scripts/encrypt-backfill.ts",
+    "db:reencrypt": "tsx scripts/reencrypt-fields.ts",
     "db:reset": "tsx scripts/migrate.ts --reset && tsx scripts/seed.ts",
     "db:migrate:deploy": "tsx scripts/deploy-migrate.ts",
     "ops:restore-drill": "tsx scripts/backup-restore-drill.ts",

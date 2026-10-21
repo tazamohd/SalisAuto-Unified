@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-20",
+  "generatedAt": "2026-10-19",
   "domains": [
     {
       "id": "workshop",
@@ -887,6 +887,15 @@
           "route": "/branches",
           "status": "built",
           "mobile": "designed",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "ForcePasswordChange",
+          "route": "/force-password-change",
+          "status": "built",
+          "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
@@ -4057,8 +4066,8 @@
     }
   ],
   "totals": {
-    "total": 438,
-    "built": 438,
+    "total": 439,
+    "built": 439,
     "designedMobile": 114
   }
 }

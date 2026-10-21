@@ -37,6 +37,8 @@ import {
   isoTimestamp,
 } from './compliance-derive'
 import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
+/* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
+import { context, openStored } from './security/encrypted-fields'
 
 /** The row as it comes out of the driver. Each `define` call below narrows it
  *  to the table's own inferred type; the erased form is what the generic
@@ -204,6 +206,34 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
+  /* Vehicle party roles (V5-05): owner, operator, driver, payer and the rest,
+   * each independent of the others. Filtered by `vehicleId` so the Vehicle
+   * screen reads one car's roles; `active` is coerced to a boolean by the list
+   * layer, so `?filter[active]=true` narrows to current roles. */
+  define({
+    key: 'vehicleParties',
+    path: 'vehicle-parties',
+    table: s.vehicleParties,
+    module: 'vehicles',
+    entity: 'vehicle_party',
+    search: ['partyName'],
+    sortable: ['role', 'startDate', 'createdAt'],
+    filterable: ['vehicleId', 'role', 'partyType', 'partyId', 'active'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      vehicleId: row.vehicleId,
+      role: row.role,
+      partyType: row.partyType,
+      partyId: row.partyId,
+      partyName: row.partyName ?? null,
+      startDate: isoDateOf(row.startDate),
+      endDate: isoDateOf(row.endDate),
+      active: Boolean(row.active),
+      notes: row.notes ?? null,
+    }),
+  }),
   /* MM-01: the driver master record. Gated on `vehicles` — the same module
    * the vehicle register is, because a driver is read next to the car they
    * are assigned to, and a role that may see the fleet may see who drives
@@ -214,6 +244,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     table: s.drivers,
     module: 'vehicles',
     entity: 'driver',
+    /* `licenceNumber` is sealed at rest (OC-02), so it is searched through its
+     * blind index — by whole number, not by fragment. `query.ts` makes that
+     * swap from `security/encrypted-fields.ts`; the other three are plain
+     * columns and still match on substring. */
     search: ['name', 'licenceNumber', 'vehicleLabel', 'vehiclePlate'],
     sortable: ['name', 'licenceExpiresOn', 'status', 'createdAt'],
     filterable: ['status', 'vehicleId'],
@@ -222,11 +256,14 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     present: (row) => ({
       ...meta(row),
       name: row.name,
-      licenceNumber: row.licenceNumber,
+      /* Sealed at rest; opened here so the roster shows what is on the card to
+       * the roles already permitted to read it. Sealing changed where the
+       * plaintext lives, not who may see it. */
+      licenceNumber: openStored(row.licenceNumber as string | null, context('drivers', 'licence_number')),
       /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
        * today to say whether the licence is still inside its term. */
       licenceExpiresOn: isoDateOf(row.licenceExpiresOn),
-      iqamaNumber: row.iqamaNumber ?? null,
+      iqamaNumber: openStored(row.iqamaNumber as string | null, context('drivers', 'iqama_number')),
       iqamaExpiresOn: isoDateOf(row.iqamaExpiresOn),
       vehicleId: row.vehicleId ?? null,
       vehicleLabel: row.vehicleLabel ?? null,
