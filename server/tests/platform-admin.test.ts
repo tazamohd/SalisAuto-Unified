@@ -175,6 +175,10 @@ const ENDPOINTS = (id: string) =>
     ['POST', `/platform/organizations/${id}/suspend`],
     ['POST', `/platform/organizations/${id}/activate`],
     ['GET', '/platform/audit'],
+    /* OC-06's break-glass. On the same fence as the rest: it turns a tenant's
+     * administrator IP allowlist off, which is the one way back from a tenant
+     * locking itself out, and it must be the platform operator's alone. */
+    ['POST', `/platform/organizations/${id}/admin-ip-allowlist/disable`],
   ] as const
 
 describe('who may use /platform/*', () => {
@@ -182,7 +186,7 @@ describe('who may use /platform/*', () => {
     expect(PLATFORM_OPERATOR_ROLES).toEqual(['superadmin'])
   })
 
-  it('refuses every other role with 403 on all five endpoints — owner and test included', async () => {
+  it('refuses every other role with 403 on every endpoint — owner and test included', async () => {
     for (const role of ROLE_IDS.filter((r) => r !== 'superadmin')) {
       const bearer = await token(role)
       for (const [method, url] of ENDPOINTS(SEED.otherOrgId)) {
