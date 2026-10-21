@@ -56,7 +56,7 @@ const reader: Principal = {
 }
 
 /** `impersonation_sessions` is readable only under the platform scope or by the
- *  row's own subject (`drizzle/0111`), so the tenant-wide `reader` above sees
+ *  row's own subject (`drizzle/0112`), so the tenant-wide `reader` above sees
  *  nothing there — which is the isolation, asserted on its own below. Reads of
  *  that table in these tests use this instead. */
 const platformReader: Principal = { ...reader, role: 'superadmin', scope: 'platform' }
@@ -360,6 +360,26 @@ describe('what an impersonated session may not do', () => {
       expect(res.statusCode, method).toBe(403)
       expect((res.json() as { error: { code: string } }).error.code).toBe('impersonation_blocked')
     }
+  })
+
+  it('refuses resetting another account’s password, which hands over a credential', async () => {
+    const started = await impersonate('owner@salisauto.sa')
+    /* OC-05 added this route after OC-07's guard list was written, and it is
+     * the sharpest credential surface of the three: `PUT /admin/sso` makes the
+     * operator wait for somebody to authenticate, whereas this one returns
+     * `temporaryPassword` in its own response body. An operator impersonating
+     * an owner (who holds `admin:e`) would simply be handed a colleague's
+     * credential and could sign in as them after the window shut.
+     *
+     * The id is deliberately one that does not exist: the guard runs before the
+     * grant check and before any lookup, so a 403 here proves the refusal does
+     * not depend on the target resolving — and a 404 would mean the guard was
+     * placed after the lookup. */
+    const res = await call('POST', '/admin/staff/01M00000000000000000000000/reset-password', started.accessToken, {})
+    expect(res.statusCode, res.payload).toBe(403)
+    const body = res.json() as { error: { code: string; messages?: { ar: string } } }
+    expect(body.error.code).toBe('impersonation_blocked')
+    expect(body.error.messages?.ar).toBeTruthy()
   })
 
   it('refuses provisioning a customer portal account', async () => {

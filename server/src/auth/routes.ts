@@ -930,6 +930,17 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
    *  Shown once, to the administrator who will hand it over. */
   app.post('/admin/staff/:id/reset-password', veryStrictLimit, async (request, reply) => {
     const principal = principalOf(request)
+    /* OC-07. A credential, and the sharpest of them: this route hands the new
+     * password back in the response. An operator impersonating an owner — who
+     * holds `admin:e` — could reset any colleague's password, read it here, and
+     * sign in as that person long after the window shut. Same reasoning as
+     * `PUT /admin/sso`, except there the operator had to wait for the person to
+     * authenticate; here they are simply handed the credential.
+     *
+     * Before the grant check, like the money guards: the rule is "an
+     * impersonated session cannot move credentials", not "…unless the subject's
+     * role lacked `admin:e` anyway, in which case a different refusal". */
+    assertNotImpersonating(principal, 'credentials')
     requirePermission(principal, 'admin', 'e')
     const { id } = request.params as { id: string }
     const result = await service.resetStaffPassword(principal, { userId: id }, facts(request))
