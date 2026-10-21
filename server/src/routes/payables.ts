@@ -79,6 +79,7 @@ import {
   requireDifferentApprover,
   requirePermission,
 } from '../security/permissions'
+import { assertNotImpersonating } from '../security/impersonation'
 import { count } from '../present'
 import { WRITERS, assertTransition } from '../writers'
 import { presentRow, type RouteDeps } from './collections'
@@ -467,6 +468,11 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
   /* --------------------------------------------------------------------- pay */
   app.post('/accounting/supplier-bills/:id/payments', async (request, reply) => {
     const principal = principalOf(request)
+    /* OC-07, before the grant check (see `routes/expenses.ts`): paying a
+     * supplier moves money outward. Reviewer finding on #154 — the first pass
+     * guarded the customer-facing money routes and missed the payables side,
+     * which is the direction that cannot be recalled. */
+    assertNotImpersonating(principal, 'payments')
     /* Money out follows the refund precedent (POST /credit-notes/:id/refund):
      * the gate is `payments:c` — the grant that moves cash — plus sight of the
      * bill (`accounting:v`), and the ceiling below is the `approvals` one.

@@ -86,7 +86,9 @@ async function decide(
 
   if (event !== CONSENT_EVENT) {
     if (prefEnabled === undefined) return ALLOWED
-    return decision(prefEnabled, 'preference')
+    /* A switch turned off is an opt-out, and the run log says so; 'preference'
+     * is the reason only while the switch allows the send. */
+    return prefEnabled ? decision(true, 'preference') : decision(false, 'opted_out')
   }
 
   /* Marketing: the append-only consent record is the authority. `order by …
@@ -200,7 +202,12 @@ export async function partitionRecipientsInTx(
       const consent = consentByCustomer.get(customerId)
       let verdict: ContactDecision
       if (input.event !== CONSENT_EVENT) {
-        verdict = prefEnabled === undefined ? ALLOWED : decision(prefEnabled, 'preference')
+        verdict =
+          prefEnabled === undefined
+            ? ALLOWED
+            : prefEnabled
+              ? decision(true, 'preference')
+              : decision(false, 'opted_out')
       } else {
         const consentAllows = consent === 'granted'
         const prefAllows = prefEnabled === undefined ? defaultEnabledForEvent(input.event) : prefEnabled

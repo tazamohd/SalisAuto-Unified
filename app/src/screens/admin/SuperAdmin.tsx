@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/
 import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { ImpersonationPanel } from './ImpersonationPanel'
 import {
   RepositoryError,
   platformApi,
@@ -206,6 +207,11 @@ export function SuperAdmin() {
             </ul>
           )}
         </Card>
+
+        {/* OC-07: starting, reading and ending an impersonation. Renders
+            nothing for a role whose scope is not `platform`, and says so
+            plainly on a build with no API rather than simulating a record. */}
+        <ImpersonationPanel />
       </div>
     </>,
   )

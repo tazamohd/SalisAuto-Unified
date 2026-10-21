@@ -200,7 +200,16 @@ function insertLines(tx: Tx, lines: LineSpec[]) {
     values ${sql.join(values, sql`, `)}`)
 }
 
-/** A committed, balanced two-line entry: D100 / C100. */
+/** A committed, balanced two-line entry: D100 / C100.
+ *
+ *  Draft, not posted. The blocks below edit and delete this entry's lines to
+ *  show the *balance* rule rejecting them, and OC-01 (drizzle/0106) froze a
+ *  posted entry against UPDATE and DELETE outright — on a posted entry those
+ *  statements would now be refused by the immutability trigger with 42501
+ *  before the balance trigger ever ran at COMMIT, and this file would be
+ *  testing 0103 rather than 0031. A draft entry is the shape 0031 governs:
+ *  editable, and still obliged to balance. The posted case has its own file,
+ *  `ledger-immutability.test.ts`. */
 async function balancedEntry(): Promise<{ entry: string; debitLine: string; creditLine: string }> {
   const entry = id()
   const debitLine = id()
@@ -208,7 +217,7 @@ async function balancedEntry(): Promise<{ entry: string; debitLine: string; cred
   await withAuthPlane(harness.handle.db, async (tx) => {
     await tx.execute(sql`
       insert into journal_entries (id, org_id, code, entry_date, debit_halalas, credit_halalas, status)
-      values (${entry}, ${org()}, ${'JE-T9-' + entry.slice(-12)}, '2026-07-01', 100, 100, 'posted')`)
+      values (${entry}, ${org()}, ${'JE-T9-' + entry.slice(-12)}, '2026-07-01', 100, 100, 'draft')`)
     await insertLines(tx, [
       { entry, debit: 100, id: debitLine },
       { entry, credit: 100, id: creditLine },
