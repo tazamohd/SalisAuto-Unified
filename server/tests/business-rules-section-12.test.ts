@@ -17,14 +17,13 @@
  *    6. The four distinct labour values stay distinct         — SKIPPED, see below
  *    7. A financial transaction links to its originating op    — FK + source keys
  *
- *  Two rules name a feature that is not built yet and are `it.skip`ped with the
+ *  One rule names a feature that is not built yet and is `it.skip`ped with the
  *  blocking task, so the skip is a tracked gap rather than a silent hole:
  *
- *    - Rule 2 (contract eligibility at transaction time) is blocked on
- *      V5-26-FOLLOWUP · FLEET-CONTRACT-ELIGIBILITY. The lifecycle of a fleet
- *      contract (status, dates, renew) exists, but no route refuses to invoice
- *      or open a job against an expired or suspended contract — nothing reads
- *      `fleets.contract_status` at transaction time.
+ *    - Rule 2 (contract eligibility at transaction time) is built and proved
+ *      end to end in `fleet-contract-eligibility.test.ts` (the gate is
+ *      `assertFleetContractUsable`, wired into invoice, estimate and job-card
+ *      creation), so it is not skipped here.
  *
  *    - Rule 6 (the four distinct labour values) is blocked on
  *      V5-26-FOLLOWUP · LABOUR-VALUES. `diag_labour` carries a single `hours`
@@ -410,24 +409,9 @@ describe('Rule 7 — a financial transaction links to its originating operation'
 
 /* ──────────────────────── Rules not yet built — tracked skips ────────────── */
 
-describe('Rule 2 — a contract is eligible only at transaction time', () => {
-  /** Blocked on V5-26-FOLLOWUP · FLEET-CONTRACT-ELIGIBILITY.
-   *
-   *  The fleet contract lifecycle is built — `fleets.contract_status`,
-   *  `contract_start_date`/`contract_end_date`, and the status machine with its
-   *  renew action (`routes/fleets.ts`, `FLEET_CONTRACT_STATUS_TRANSITIONS`).
-   *  What does not exist is the gate the rule names: no invoice, estimate or
-   *  job-card route reads the contract's status or dates before letting a
-   *  transaction be created against it, so an expired or suspended contract can
-   *  still be billed. There is no server behaviour to assert against yet.
-   *
-   *  When built, this proves the gate: a fleet whose contract_end_date is past
-   *  (or whose contract_status is 'expired'/'suspended') is refused at the
-   *  point a transaction is raised against it, and an active one is accepted. */
-  it.skip('[blocked: V5-26-FOLLOWUP · FLEET-CONTRACT-ELIGIBILITY] refuses a transaction against an expired or suspended contract', () => {
-    // Pending the transaction-time eligibility gate on fleet contracts.
-  })
-})
+/* Rule 2 is proved in `fleet-contract-eligibility.test.ts` — the gate this
+ * pack tracked as blocked (V5-26-FOLLOWUP · FLEET-CONTRACT-ELIGIBILITY) is
+ * built. */
 
 describe('Rule 6 — the four distinct labour values stay distinct', () => {
   /** Blocked on V5-26-FOLLOWUP · LABOUR-VALUES.
