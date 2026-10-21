@@ -37,7 +37,7 @@ function contractActivityLabels(): string[] {
 /** The seeded form definitions, read out of the migration's JSON literals. */
 function migrationForms(): { titles: string[]; sections: string[]; fields: string[] } {
   const source = readFileSync(
-    resolve(__dirname, '../../../server/drizzle/0103_business_registration.sql'),
+    resolve(__dirname, '../../../server/drizzle/0114_business_registration.sql'),
     'utf8',
   )
   const block = source.slice(source.indexOf('INSERT INTO "registration_form_definitions"'))

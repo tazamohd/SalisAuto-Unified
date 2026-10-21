@@ -7,7 +7,7 @@
  *    `packages/contract/src/entities/registration.ts`, whose `label` the
  *    registration screens render for every declared activity;
  *  - the **industry forms** — the titles, section headings, field labels,
- *    option labels and help text seeded by `server/drizzle/0103_business_registration.sql`
+ *    option labels and help text seeded by `server/drizzle/0114_business_registration.sql`
  *    into `registration_form_definitions`, which the form renderer passes
  *    through `t()` one field at a time.
  *

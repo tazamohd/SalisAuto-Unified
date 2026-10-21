@@ -22,7 +22,7 @@ const live = vi.hoisted(() => ({
   api: null as null | {
     list: ReturnType<typeof vi.fn>
     verifyManually: ReturnType<typeof vi.fn>
-    verifyWithOfficialSource: ReturnType<typeof vi.fn>
+    verifyOfficially: ReturnType<typeof vi.fn>
   },
 }))
 
@@ -44,38 +44,46 @@ const OFFICIAL_MESSAGE = {
 }
 
 const LIST = {
-  subjectKind: 'vehicle' as const,
+  subject: 'vehicle' as const,
   subjectId: '01JVEHICLE00000000000001',
   documents: [
     {
-      _id: null,
-      _version: null,
-      _createdAt: null,
-      _updatedAt: null,
-      subjectKind: 'vehicle' as const,
+      _id: '01JDOCREGISTRATION00000001',
+      _version: 1,
+      _createdAt: '2026-09-20T08:00:00.000Z',
+      _updatedAt: '2026-09-20T08:00:00.000Z',
+      subject: 'vehicle' as const,
       subjectId: '01JVEHICLE00000000000001',
-      documentKind: 'registration' as const,
+      subjectLabel: 'ABC-1234',
+      documentType: 'registration' as const,
       referenceNumber: null,
+      issuedOn: null,
+      expiresOn: null,
       verificationStatus: 'unverified' as const,
       verificationSource: null,
       verifiedAt: null,
       verifiedBy: null,
       verificationNote: null,
+      notes: null,
     },
     {
-      _id: '01JVERIFICATION0000000000001',
+      _id: '01JVERIFICATION0000000001',
       _version: 1,
       _createdAt: '2026-10-01T08:00:00.000Z',
       _updatedAt: '2026-10-01T08:00:00.000Z',
-      subjectKind: 'vehicle' as const,
+      subject: 'vehicle' as const,
       subjectId: '01JVEHICLE00000000000001',
-      documentKind: 'insurance' as const,
+      subjectLabel: 'ABC-1234',
+      documentType: 'insurance' as const,
       referenceNumber: 'POL-4477',
+      issuedOn: '2026-01-01',
+      expiresOn: '2027-01-01',
       verificationStatus: 'verified' as const,
       verificationSource: 'manual' as const,
       verifiedAt: '2026-10-01T08:00:00.000Z',
       verifiedBy: '01JUSER0000000000000000001',
       verificationNote: 'Original policy card seen.',
+      notes: null,
     },
   ],
   byStatus: { unverified: 1, verified: 1, failed: 0 },
@@ -93,7 +101,7 @@ beforeEach(() => {
   live.api = {
     list: vi.fn().mockResolvedValue(LIST),
     verifyManually: vi.fn().mockResolvedValue(LIST.documents[1]),
-    verifyWithOfficialSource: vi.fn(),
+    verifyOfficially: vi.fn(),
   }
 })
 
@@ -146,7 +154,7 @@ describe('DocumentVerificationPanel', () => {
     )
     const button = (await screen.findAllByRole('button', { name: /Verify with official source/ }))[0]
     await user.click(button)
-    expect(live.api!.verifyWithOfficialSource).not.toHaveBeenCalled()
+    expect(live.api!.verifyOfficially).not.toHaveBeenCalled()
   })
 
   it('will not record a check without a note', async () => {
@@ -164,12 +172,10 @@ describe('DocumentVerificationPanel', () => {
     await waitFor(() => expect(mark).not.toBeDisabled())
     await user.click(mark)
     await waitFor(() =>
-      expect(live.api!.verifyManually).toHaveBeenCalledWith(
-        'vehicle',
-        '01JVEHICLE00000000000001',
-        'registration',
-        { outcome: 'verified', note: 'Card seen, matches.' },
-      ),
+      expect(live.api!.verifyManually).toHaveBeenCalledWith('01JDOCREGISTRATION00000001', {
+        outcome: 'verified',
+        note: 'Card seen, matches.',
+      }),
     )
   })
 

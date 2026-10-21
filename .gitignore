@@ -53,3 +53,6 @@ server/d.key
 server/vitest*.tmp.config.ts
 docs/Untitled.base
 docs/Untitled.canvas
+
+# npm cache dropped by a sandboxed npm run
+app/.npm-cache/

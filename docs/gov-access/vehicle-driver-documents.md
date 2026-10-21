@@ -1,148 +1,138 @@
-# Vehicle and driver document verification (G-03)
+# Vehicle and driver documents — open questions for an official source
 
-**Status: not started at the authority side. Everything below is a question, not a finding.**
+Register row: **G-03**. Port: **`DocumentVerifier`**
+(`server/src/gov/ports/document-verifier.ts`).
+Task: **GV-02** (checklist N01, N03). Written 2026-10-19.
 
-This file holds the open questions for a human to put to the authorities we would
-need. It names no endpoint, no service, no field name and no document format,
-because none of those has been confirmed with anyone, and a guessed one is worse
-than an absent one: it looks like an integration and fails silently in
-production.
+**Nothing in this file has been confirmed with an authority.** No endpoint,
+field name, signing scheme or error code is named here, because none has been
+seen. Everything below is either a fact about our own data or a question for a
+human to put to the authority that owns the answer.
 
-What GV-02 built is the **place** an official check plugs into:
+## What this covers
 
-| Piece | Where | What it is |
-|---|---|---|
-| The port | `server/src/gov/ports/document-verifier.ts` | `DocumentVerifier` — our own types. `verify(target, decision, context)` returns an outcome or throws. It knows nothing about any authority. |
-| The refusal | `server/src/gov/ports/document-verifier.ts` | `GovAccessNotConfigured` — raised when the requested source has no adapter. The route turns it into the contract's `external_dependency_unavailable` (503) with the reason in both languages. |
-| The registry | `server/src/gov/adapters/registry.ts` | Adapters register by id. **`manual` is the only one registered.** `gov_api` is reserved and absent, which is what keeps the official button disabled with a reason. |
-| The one adapter | `server/src/gov/adapters/manual-document-verifier.ts` | A staff member's own check: an outcome and a note. It reaches nothing outside the building. |
-| The route | `server/src/routes/document-verification.ts` | `GET /document-verifications/:subjectKind/:subjectId`, `POST …/verify`, `POST …/verify-official`. The last one is routed on purpose: it answers with the explicit refusal today, and runs an adapter the day one is registered. |
-| The record | `server/src/db/schema.ts` (`documentVerifications`), migration `server/drizzle/0092_document_verifications.sql` | `verification_status` (`unverified` · `verified` · `failed`), `verification_source` (`manual` · `gov_api`), `verified_at`, `verified_by`, `verification_note`, `reference_number`. A CHECK holds the status and its evidence together, so a "verified" cannot be written without a source, a time and a reason. |
-| The contract | `packages/contract/src/entities/document-verification.ts` | The vocabulary the server, the driver's roster (MM-01), the expiry engine (MM-02) and the screens all share. |
-| The screens | `app/src/screens/registry/DocumentVerificationPanel.tsx`, mounted in `VehicleDetail.tsx` and `DriverDetail.tsx` | The badge, the manual check, and the **disabled** "Verify with official source" button that points at the server's reason. |
+Five documents. Three belong to a vehicle, two to the person who drives it.
+All five are entered by hand today, and all five are the kind of paper an
+authority could in principle confirm.
 
-**No code path writes `gov_api` today.** The column exists so that the day an
-authority answers, the answer has somewhere to land without a schema change.
-
-## The documents, and the identifiers we hold
-
-| Document | Whose | Where the workshop's copy lives now | The identifier we hold | What we do **not** hold |
+| Document | Subject | Authority that owns the record (to be confirmed) | Identifier we hold | Where we hold it |
 |---|---|---|---|---|
-| **Registration** (the vehicle's certificate) | vehicle | MM-02's `vehicle_documents` (kind `registration`); the expiry engine reads its expiry | the number as printed on the certificate — free text, up to 80 characters | the authority's own record of the certificate, its issue history, or any statement that the certificate is genuine |
-| **Insurance** (the policy) | vehicle | MM-02's `vehicle_documents` (kind `insurance`) | the policy number as printed | the insurer's record, the cover's terms, or whether the policy was ever in force on a given day |
-| **Periodic inspection** (the certificate) | vehicle | MM-02's `vehicle_documents` (kind `periodic_inspection`) | the certificate number as printed | the inspection record itself, the pass/fail result, or the vehicle's inspection history |
-| **Driving licence** | driver | MM-01's `drivers` row (`licence_number`, `licence_expires_on`) | the licence number as printed on the card | the licence holder's record, the categories, the endorsements, or whether the card has been cancelled |
-| **Residence permit (iqama)** | driver | MM-01's `drivers` row (`iqama_number`, `iqama_expires_on`), when the driver holds one | the permit number as printed | the permit holder's record, its validity, or the sponsor's standing |
+| Vehicle registration (*istimara*) | vehicle | Traffic authority / vehicle registry | `reference_number` (the registration card's number), plus the vehicle's `plate` and VIN | `vehicle_driver_documents`; `vehicles.plate`, `vehicles.vin` |
+| Insurance policy | vehicle | The insurer, and the central insurance register | `reference_number` (policy number) | `vehicle_driver_documents` |
+| Periodic inspection (*fahas*) | vehicle | Periodic inspection operator / traffic authority | `reference_number` (certificate number), plus plate and VIN | `vehicle_driver_documents` |
+| Driving licence | driver | Traffic authority | `reference_number` (licence number) | `vehicle_driver_documents`; also `drivers.licence_number` (MM-01) |
+| Iqama (residence permit) | driver | Interior / residency authority | `reference_number` (iqama number) | `vehicle_driver_documents`; also `drivers.iqama_number` (MM-01) |
 
-Two things are worth stating plainly, because the screens must not blur them:
+`reference_number` is free text of a fixed width (80 characters). The formats
+differ by authority and this system does not guess one — a check digit or a
+length rule we invented would reject real documents.
 
-- **An expiry is not a verification.** The state beside a date (valid /
-  expiring / expired) is arithmetic on the date we recorded; it says what the
-  date says. The verification state is a separate question — *has anybody
-  checked this paper, and what did they find* — and it is the only one this
-  feature records.
-- **A number is not a proof.** We store the number as printed. We do not
-  assume a format, we do not validate one, and we do not check a checksum,
-  because the formats differ by authority and none has been confirmed with one.
+## Where our code stops
 
-## The identifiers we hold, and the ones an official check would need
+`server/src/gov/adapters/registry.ts`. The registry maps an adapter id to an
+adapter, and exactly one id is registered: `manual`
+(`server/src/gov/adapters/manual-document-verifier.ts`), where a staff member
+reads the paper and records what they saw with a required note.
 
-If an official check exists, it will key on something. What we hold today:
+`gov_api` is a reserved id with no adapter behind it. Asking for it raises
+`GovAccessNotConfigured`, which
+`server/src/routes/document-verification.ts` turns into a 503 carrying
+`external_dependency_unavailable` and a message in both languages. The
+`POST /vehicle-driver-documents/:id/verify-official` route exists and is
+routed precisely so that the day an adapter is registered, nothing else
+changes. The screen reads the same answer from
+`GET /vehicle-driver-documents` (`officialVerification.available`, false) and
+keeps its official button disabled with that reason shown.
 
-- **the document's own number**, as printed (`reference_number` on the
-  verification record, and the number columns on `vehicle_documents` /
-  `drivers`);
-- **the subject**: a `vehicles.id` for a car's papers, a `drivers.id` for a
-  person's;
-- **the vehicle's plate and VIN** (`vehicles.plate`, `vehicles.vin`) — a plate
-  is a display string and a VIN is a written-down number, so neither is an
-  authority-side key on its own;
-- **the dates**: the issue date and the expiry date, as recorded.
+No code path in this repository writes `verification_source = 'gov_api'`, and
+the table's `vehicle_driver_documents_verification_evidence_check` CHECK makes
+a `verified` row without a source, a time and a reason impossible to store at
+all.
 
-So the question that decides everything is: **for each of the five documents,
-what does the authority key on — the document number we read off the paper, the
-vehicle's VIN, the driver's identity, or something else entirely?** Until that
-is answered, no request shape can be written, and none has been guessed.
+## Open questions for a human
 
-## Open questions
+**Access and legal basis**
 
-1. **Which authority issues each of the five, and which of them can be checked
-   by machine at all?** A registration certificate and an inspection
-   certificate are issued by different bodies, and a motor insurance policy is
-   issued by a private insurer — which may not be a government body at all, in
-   which case it does not belong in this register and needs its own line
-   (perhaps a regulated-authority row of its own).
-2. **Is there a verification service at all for each one, or only a registry
-   to read in person?** Some may have no query interface, in which case
-   "verified" can only ever mean "a person checked the paper", and the product
-   should say so rather than promise an official answer it cannot get.
-3. **What is the query key, and is it the number on the paper?** If the
-   authority keys on a different identifier — a VIN, a plate, a file number
-   printed elsewhere, an internal id — then the workshop's copy of the number
-   is not enough, and either the paper must carry that identifier too or the
-   check must be done on another field.
-4. **What does a response look like, and what does it *not* include?** Does an
-   answer state that the document is current, or only that a document with
-   that number exists? The difference decides whether `verified` can mean
-   "genuine and current" or must mean "an authority recognised this number".
-   A response that does not carry a validity statement must not be recorded
-   as a pass.
-5. **What is the cost, the rate limit and the availability window per
-   document?** A check the workshop cannot afford per customer, or cannot run
-   outside office hours, is a product decision before it is an integration.
-6. **What consent or lawful basis covers checking a person's licence and
-   residence permit against a source?** This is G-07's territory (PDPL) as
-   much as G-03's: the verification record holds a person's licence number and
-   a note about it, and the retention period and the erasure path for that
-   record are counsel's question, not ours.
-7. **May a check be performed on a document the customer has not produced
-   themselves?** If a check needs the subject's consent, a garage holding a
-   licence copy on a counter is already holding personal data; the record of a
-   check adds to it.
-8. **Who may perform and record a check?** Today the answer is "a workshop
-   staff member with the `vehicles` module". A driver document rides the
-   vehicle's grant because MM-01's registry entry says so; if a future
-   `drivers` module is introduced, the grant for checking a person's licence
-   should move with it, and that is a change to the RBAC matrix rather than to
-   this feature.
-9. **Should a `failed` check be kept, or only its reason?** A failed check on
-   a customer's licence is a record about a person that will be read by
-   somebody. Keeping it is more honest than deleting it; deleting it is
-   smaller. This is a counsel question with a product answer attached.
-10. **What happens to a document that the authority says no longer exists?**
-    The `failed` state exists and is recorded with its reason, but whether the
-    workshop may work on the vehicle while a document has failed is a policy
-    decision the product does not make yet — deliberately. The screen states
-    the failure; it does not block the work.
+1. Which authority, or which licensed intermediary, exposes each of the five
+   records to a private workshop? Our assumption is that at least some are
+   reachable only through a licensed intermediary rather than directly, and
+   that assumption has not been tested.
+2. What is the legal basis for a workshop to query a *person's* licence or
+   iqama? A vehicle in the bay is the workshop's business; the driver's
+   residency status may not be. Does a check need the driver's recorded
+   consent, and if so, does our consent record (OC-14 / MM-08) satisfy it?
+3. Is the result of a check something we are permitted to store, or only to
+   display? `verification_note` and `verified_at` persist today. If an
+   authority's answer may not be retained, the manual note stays and the
+   official answer becomes display-only — which changes the table, not just
+   the adapter.
+4. Per-query cost or rate limit, and who pays it. This decides whether a check
+   is a button a staff member presses or a nightly batch.
 
-## What must not happen meanwhile
+**Identity and matching**
 
-- No endpoint, service name, request shape, field name, credential or
-  certificate is to be written down in code, in a test, or in a document, until
-  a human has confirmed it with the authority. The `gov_api` source id and the
-  `DocumentVerifier` port are the *shape* of the integration, not its content.
-- No check may report `verified` without a source, a time and a reason. The
-  database enforces it (`document_verifications_evidence_check`), the contract
-  enforces it, and the audit trail records the act beside the change.
-- The official button stays **disabled and explained** while the source is
-  absent. Hiding it would make a missing capability look like a feature nobody
-  built.
+5. What does an authority match a *vehicle* on — plate, VIN, registration
+   number, or a combination? We hold all three, but not always all three at
+   once: `vehicles.vin` is nullable.
+6. What does it match a *driver* on — licence number, iqama number, national
+   id, or date of birth as a second factor? We hold the first two.
+7. What happens when the subject matches but a detail disagrees (a plate
+   transferred, a name transliterated differently)? Three states exist today —
+   `unverified`, `verified`, `failed` — and a "matched with discrepancies"
+   answer has no state. Adding a fourth is a contract and migration change, so
+   it needs to be known before an adapter is written, not after.
 
-## Neighbours
+**Semantics of the answer**
 
-- **MM-01** (driver master record, G-01/G-03) holds the licence and iqama as
-  the workshop read them, and derives the expiry state on read. It claims no
-  verification, and GV-02 does not change it. MM-01 asked whether a driver
-  document should point at `drivers.id` or at `customers.id`: GV-02 now points
-  at **`drivers.id`**, so the question is answered in the direction MM-01
-  suggested, and nothing was written against a `customers` id.
-- **MM-02** (expiry alerts, G-03) reads the dates of the same five documents
-  and raises the alerts. It reads dates, never authenticity, and GV-02 adds
-  nothing to its tables.
-- **MM-04** (fuel log) and **MM-16** (driver app) would reuse this port if they
-  ever need to know whether a document is genuine; today they read the vehicle
-  identity only.
-- **GV-01** (identity verification, G-01) is a different question — *is this
-  person who they say they are* — and has its own port.
-- **GL-11 / GV-03** (employee iqama) reuse the same five-document vocabulary
-  but are about staff records, not drivers.
+8. Is the answer a point-in-time fact or a subscription? If an authority can
+   notify us that a registration lapsed, that is a webhook and a
+   different shape from `verify()`, and MM-02's expiry engine — not this
+   port — is where it would land.
+9. How long does an answer stay good? `verified_at` records when we asked.
+   Nothing re-asks. A staleness rule needs the authority's own view of it.
+10. What does the authority return for a document that has expired, versus one
+    that never existed, versus one it refuses to answer about? Today all three
+    would have to collapse into `failed` plus a note, which loses the
+    distinction the workshop most needs.
+
+**Our own open question, not the authority's**
+
+11. **A driver document is filed against a `customers` row, not against the
+    `drivers` master record.** `vehicle_driver_documents.subject_id` for a
+    `driver` subject resolves against `customers`
+    (`server/src/routes/document-verification.ts`, `requireSubject`). That was
+    correct when 0092 was written — MM-01 did not exist yet, and the schema
+    comment says so. MM-01 has since landed: migration `0102_drivers.sql`
+    creates a `drivers` table that already holds `licence_number`,
+    `licence_expires_on`, `iqama_number` and `iqama_expires_on`, and MM-02's
+    expiry engine reads those columns. So a driving licence can now be
+    *verified* against a customer row while being *watched for expiry* on a
+    driver row, and the two need not be the same person.
+
+    This is not fixed here because MM-01 ships no route: there is no API path
+    that creates a `drivers` row, so retargeting `subject_id` at `drivers`
+    today would make driver documents unreachable rather than more correct.
+    The decision a human owes: does a driver document hang off `drivers`
+    (and GV-02 waits for MM-01's routes), or does `drivers` carry the
+    verification columns itself and GV-02 cover vehicles only? Either answer
+    is a migration plus a route change, and picking one by default would be a
+    guess about the data model.
+
+12. There is no `drivers` permission module. The driver's papers ride the
+    `vehicles` module grant (read `v`, create `c`, verify `e`) because that is
+    the only grant that exists. If a workshop should be able to let a service
+    advisor see a car's registration but not a driver's iqama, that needs its
+    own module, and it is an access decision rather than a technical one.
+
+## What would change when access is granted
+
+One file is added — an adapter under `server/src/gov/adapters/` implementing
+`DocumentVerifier` — and one line registers it in
+`registerDefaultDocumentVerifiers()`. The table, the contract, the route and
+the screen do not change: `officialVerification.available` becomes true because
+the registry answers differently, and the button stops being disabled because
+the server said so, not because the screen was edited.
+
+If the answers to questions 7 or 10 require a fourth status, that is the one
+case where the contract and a migration change too — which is why those
+questions are worth asking before an adapter is commissioned.

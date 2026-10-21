@@ -7,8 +7,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import {
   documentVerificationApi,
-  type DocumentKind,
-  type DocumentVerificationRow,
+  type VehicleDriverDocumentRow,
 } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -42,11 +41,13 @@ import { EndpointLabel, OpsNote } from '../workshop/ops-notes'
  *  only the second one is this panel's.
  */
 
+type DocumentType = VehicleDriverDocumentRow['documentType']
+
 /** The five documents, in the words the rest of the product uses. */
-const KIND_LABEL: Record<DocumentKind, string> = {
+const KIND_LABEL: Record<DocumentType, string> = {
   registration: 'Registration',
   insurance: 'Insurance',
-  periodic_inspection: 'Periodic Inspection',
+  inspection: 'Periodic Inspection',
   driving_licence: 'Driving Licence',
   iqama: 'Residence Permit',
 }
@@ -73,19 +74,22 @@ export function DocumentVerificationPanel({
   const { can } = useSession()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const [openKind, setOpenKind] = useState<DocumentKind | null>(null)
+  const [openKind, setOpenKind] = useState<DocumentType | null>(null)
   const [note, setNote] = useState('')
 
   const key = ['document-verifications', subjectKind, subjectId]
   const list = useQuery({
     queryKey: key,
-    queryFn: () => documentVerificationApi!.list(subjectKind, subjectId!),
+    queryFn: () =>
+      documentVerificationApi!.list(
+        subjectKind === 'vehicle' ? { vehicleId: subjectId! } : { customerId: subjectId! },
+      ),
     enabled: documentVerificationApi !== null && Boolean(subjectId),
   })
 
   const check = useMutation({
-    mutationFn: (input: { kind: DocumentKind; outcome: 'verified' | 'failed'; note: string }) =>
-      documentVerificationApi!.verifyManually(subjectKind, subjectId!, input.kind, {
+    mutationFn: (input: { id: string; outcome: 'verified' | 'failed'; note: string }) =>
+      documentVerificationApi!.verifyManually(input.id, {
         outcome: input.outcome,
         note: input.note,
       }),
@@ -105,7 +109,7 @@ export function DocumentVerificationPanel({
     return (
       <OpsNote title="Verification is recorded by the server">
         {t('Who checked a document, when, and why is a recorded act with an auditor, which this build cannot fake:')}{' '}
-        <EndpointLabel path="/document-verifications/:subjectKind/:subjectId" />
+        <EndpointLabel path="/vehicle-driver-documents" />
       </OpsNote>
     )
   }
@@ -146,11 +150,11 @@ export function DocumentVerificationPanel({
       <ul className="m-0 list-none space-y-2 p-0">
         {(list.data?.documents ?? []).map((doc) => (
           <li
-            key={doc.documentKind}
+            key={doc.documentType}
             className="rounded-lg border border-border bg-card px-4 py-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-heading">{t(KIND_LABEL[doc.documentKind])}</span>
+              <span className="font-medium text-heading">{t(KIND_LABEL[doc.documentType])}</span>
               <VerificationBadge doc={doc} />
             </div>
 
@@ -169,7 +173,7 @@ export function DocumentVerificationPanel({
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    setOpenKind(openKind === doc.documentKind ? null : doc.documentKind)
+                    setOpenKind(openKind === doc.documentType ? null : doc.documentType)
                     setNote('')
                   }}
                 >
@@ -192,13 +196,13 @@ export function DocumentVerificationPanel({
               </Button>
             </div>
 
-            {openKind === doc.documentKind ? (
+            {openKind === doc.documentType ? (
               <div className="mt-2 space-y-2">
-                <label className="block text-[13px] text-muted" htmlFor={`note-${doc.documentKind}`}>
+                <label className="block text-[13px] text-muted" htmlFor={`note-${doc.documentType}`}>
                   {t('What was checked, and what you saw')}
                 </label>
                 <Textarea
-                  id={`note-${doc.documentKind}`}
+                  id={`note-${doc.documentType}`}
                   rows={2}
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
@@ -210,7 +214,7 @@ export function DocumentVerificationPanel({
                     size="sm"
                     disabled={note.trim().length === 0 || check.isPending}
                     onClick={() =>
-                      check.mutate({ kind: doc.documentKind, outcome: 'verified', note: note.trim() })
+                      check.mutate({ id: doc._id, outcome: 'verified', note: note.trim() })
                     }
                   >
                     {t('Mark verified')}
@@ -220,7 +224,7 @@ export function DocumentVerificationPanel({
                     size="sm"
                     disabled={note.trim().length === 0 || check.isPending}
                     onClick={() =>
-                      check.mutate({ kind: doc.documentKind, outcome: 'failed', note: note.trim() })
+                      check.mutate({ id: doc._id, outcome: 'failed', note: note.trim() })
                     }
                   >
                     {t('Mark failed')}
@@ -236,7 +240,7 @@ export function DocumentVerificationPanel({
 }
 
 /** The state of one document, in the product's own three states. */
-function VerificationBadge({ doc }: { doc: DocumentVerificationRow }) {
+function VerificationBadge({ doc }: { doc: VehicleDriverDocumentRow }) {
   const { t } = usePreferences()
   const style = STATUS_STYLE[doc.verificationStatus]
   return (
