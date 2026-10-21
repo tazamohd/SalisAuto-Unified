@@ -8581,4 +8581,159 @@ export const AR_OVERRIDES: Record<string, string> = {
   // stays red for everyone until someone does, and the translation is not in
   // doubt — see the PR, which flags it as not belonging to this change.
   // (The key itself is translated above, with the Workflow Builder block.)
+
+  // ── MM-09: the QR gate pass — the barrier where a vehicle is released ─────
+  "Gate Pass": "تصريح الخروج",
+  "Scan the pass the customer shows to release their vehicle.":
+    "امسح التصريح الذي يعرضه العميل للإفراج عن مركبته.",
+  "Scan a gate pass": "امسح تصريح خروج",
+  "Each pass releases one vehicle. A pass cannot be used twice.":
+    "كل تصريح يُخرج مركبة واحدة، ولا يمكن استخدامه مرتين.",
+  "Gate pass code": "رمز تصريح الخروج",
+  "Gate pass code required": "رمز تصريح الخروج مطلوب",
+  "Release vehicle": "الإفراج عن المركبة",
+  "Vehicle released": "تم الإفراج عن المركبة",
+  "The pass was not accepted": "لم يتم قبول التصريح",
+  "Unknown error": "خطأ غير معروف",
+  "Gate passes": "تصاريح الخروج",
+  "Passes issued to vehicles, and the ones that have left the yard.":
+    "التصاريح الصادرة للمركبات، وتلك التي غادرت الساحة.",
+  "Loading gate passes...": "جارٍ تحميل تصاريح الخروج...",
+  "Couldn't load the gate passes": "تعذر تحميل تصاريح الخروج",
+  "No gate passes yet": "لا توجد تصاريح خروج بعد",
+  "A pass appears here once an advisor issues one at the delivery desk.":
+    "يظهر التصريح هنا بمجرد أن يصدره مستشار عند مكتب التسليم.",
+  "Waiting at the gate": "في انتظار البوابة",
+  "Loading gate pass...": "جارٍ تحميل تصريح الخروج...",
+  "The gate pass could not be loaded": "تعذر تحميل تصريح الخروج",
+  "Gate pass issued": "تم إصدار تصريح الخروج",
+  "Could not issue the gate pass": "تعذر إصدار تصريح الخروج",
+  "The gate pass could not be issued.": "تعذر إصدار تصريح الخروج.",
+  "Show this code to the guard at the gate.": "اعرض هذا الرمز لحارس البوابة.",
+  "Issue a pass the customer shows at the gate to collect the vehicle.":
+    "أصدر تصريحًا يعرضه العميل عند البوابة لاستلام مركبته.",
+  "Issue Gate Pass": "إصدار تصريح خروج",
+  // ── MM-01 · The driver master record ───────────────────────────────────────
+  // The roster of who may drive, under which licence, and until when. A
+  // record, not an account: nothing here signs anybody in.
+  "Drivers": "السائقون",
+  "All Drivers": "كل السائقين",
+  "Roster": "قائمة السائقين",
+  "Search drivers...": "ابحث في السائقين...",
+  "Loading drivers...": "جارٍ تحميل السائقين...",
+  "Total Drivers": "إجمالي السائقين",
+  "No drivers found": "لم يتم العثور على سائقين",
+  "Driver roster": "سجل السائقين",
+  "Add Driver": "إضافة سائق",
+  "Add New Driver": "إضافة سائق جديد",
+  "Edit Driver": "تعديل السائق",
+  "Driver added": "تمت إضافة السائق",
+  "Driver updated": "تم تحديث السائق",
+  "Driver deleted": "تم حذف السائق",
+  "Delete Driver?": "حذف السائق؟",
+  "Driver not found": "السائق غير موجود",
+  "Licence Number": "رقم الرخصة",
+  "Licence Expiry": "انتهاء الرخصة",
+  "Iqama Number": "رقم الإقامة",
+  "Iqama Expiry": "انتهاء الإقامة",
+  "Assigned Vehicle": "المركبة المسندة",
+  "Days Left": "الأيام المتبقية",
+  "Driving Licence": "رخصة القيادة",
+  "Residence Permit": "الإقامة",
+  "Expires On": "تنتهي في",
+  "Number": "الرقم",
+  "Documents held for this driver": "المستندات المسجلة لهذا السائق",
+  "No documents on record for this driver.": "لا توجد مستندات مسجلة لهذا السائق.",
+  "No vehicle assigned": "لا توجد مركبة مسندة",
+  "The number as printed on the licence.": "الرقم كما هو مطبوع على الرخصة.",
+  "The last day the licence is inside its term.": "آخر يوم تكون فيه الرخصة سارية.",
+  "Read-only — your role can view this driver but not change it.":
+    "للقراءة فقط — يمكن لدورك عرض هذا السائق لكنه لا يستطيع تعديله.",
+  "The vehicle keeps its record and returns to no assigned driver":
+    "المركبة تحتفظ بسجلها وتعود إلى عدم إسناد سائق",
+  "The licence number is freed for another driver": "رقم الرخصة يصبح متاحًا لسائق آخر",
+  "Expires Soon": "تنتهي قريبًا",
+  // ── end MM-01 ──
+  // ── GV-02 · Document verification ──
+  // The paper behind a car and behind the person who drives it: what has been
+  // checked, by whom, and what the official source would say if the workshop
+  // could reach one. "Not checked" is the honest state for a document nobody
+  // has looked at, and it is never dressed up as a pass.
+  "Document verification": "توثيق المستندات",
+  "Verification is recorded by the server": "التوثيق يُسجَّل بواسطة الخادم",
+  "Who checked a document, when, and why is a recorded act with an auditor, which this build cannot fake:":
+    "من راجع المستند ومتى ولماذا هو فعل موثّق يمكن تدقيقه، وهذا البناء لا يستطيع اختلاقه:",
+  "Loading the documents…": "جارٍ تحميل المستندات…",
+  "The documents could not be read": "تعذّرت قراءة المستندات",
+  "The server did not answer. Nothing here is a statement about the documents.":
+    "لم يستجب الخادم. لا شيء هنا يُعبّر عن المستندات.",
+  "Periodic Inspection": "الفحص الدوري",
+  "Not checked": "لم يُراجع",
+  "Checked on": "تاريخ المراجعة",
+  "Check by hand": "مراجعة يدوية",
+  "What was checked, and what you saw": "ما الذي راجعته وما الذي رأيته",
+  "The note is required — an unexplained verification cannot be audited.":
+    "الملاحظة مطلوبة — لا يمكن تدقيق توثيق بلا سبب.",
+  "Mark verified": "تحديد كموثّق",
+  "Mark failed": "تحديد كغير موثّق",
+  "Verify with official source": "التحقق من المصدر الرسمي",
+  "Official verification needs government access.": "التحقق الرسمي يحتاج إلى وصول حكومي.",
+  "Verification recorded": "تم تسجيل التوثيق",
+  "Verification failed": "تعذّر التوثيق",
+  "The verification was not recorded.": "لم يُسجَّل التوثيق.",
+  // ── end GV-02 ──
+  // ── MM-04 · The fuel log ──────────────────────────────────────────────────
+  // What each vehicle was put in, and the two ways a fill fails to add up. The
+  // reconciliation flags; it never refuses. "Unmeasured" is a real state here
+  // and is never dressed up as a pass: a vehicle with no recorded tank size
+  // cannot be checked against a tank at all.
+  "Fuel Log": "سجل الوقود",
+  "What each vehicle was put in, and what does not add up":
+    "ما الذي أُضيف إلى كل مركبة، وما الذي لا يتطابق",
+  "Import fuel file": "استيراد ملف الوقود",
+  "The reconciliation is computed by the server":
+    "المطابقة يحسبها الخادم",
+  "It reads the fills of every vehicle against the previous fill on the same car, which needs the API this build does not have:":
+    "يقرأ تعبئة كل مركبة مقارنةً بالتعبئة السابقة على السيارة نفسها، وهذا يحتاج واجهة برمجية لا يملكها هذا البناء:",
+  "Fills": "عمليات التعبئة",
+  "Odometer went backwards": "عداد المسافة تراجع",
+  "Above tank size": "أكبر من سعة الخزان",
+  "Reconciliation": "المطابقة",
+  "Fuel reconciliation": "مطابقة الوقود",
+  "Fuel fills": "تعبئات الوقود",
+  "How a fill is judged": "كيف تُحكم على التعبئة",
+  "Two rules, each a comparison with something else: an odometer lower than the previous fill on the same vehicle, and more litres than that vehicle’s recorded tank size. A receipt that breaks a rule is still a receipt — it is flagged, never refused.":
+    "قاعدتان، كلتاهما مقارنة بشيء آخر: عداد مسافة أقل من التعبئة السابقة على المركبة نفسها، وعدد لترات أكثر من سعة الخزان المسجَّلة لتلك المركبة. الإيصال الذي يخالف قاعدة يبقى إيصالًا — يُعلَّم ولا يُرفَض.",
+  "Unmeasured vehicles": "مركبات غير مقيسة",
+  "Some vehicles have no recorded tank size, so their fills cannot be checked against a tank.":
+    "بعض المركبات ليس لها سعة خزان مسجَّلة، لذلك لا يمكن مقارنة تعبئتها بخزان.",
+  "A vehicle with no recorded tank size cannot be checked against its tank, and a fill with no odometer has nothing to be compared to. Neither is a pass: they are counted as unmeasured. There is no consumption figure — litres per 100 km needs a full tank at both ends, and nothing records when a tank was last full.":
+    "لا يمكن مقارنة مركبة ليس لها سعة خزان مسجَّلة بخزانها، وتعبئة بلا عداد مسافة لا شيء تقارَن به. أيٌّ منهما ليس نجاحًا: كلاهما يُحسب غير مقيس. ولا يوجد مؤشر استهلاك — اللترات لكل 100 كم يحتاج خزانًا ممتلئًا في الطرفين، ولا شيء يسجّل متى كان الخزان ممتلئًا آخر مرة.",
+  "Nothing flagged": "لا شيء معلَّم",
+  "Every fill that could be checked adds up.": "كل تعبئة أمكن التحقق منها متطابقة.",
+  "No fills yet": "لا توجد تعبئات بعد",
+  "A fill appears here when a fuel file is imported, or when one is recorded.":
+    "تظهر التعبئة هنا عند استيراد ملف وقود أو عند تسجيل تعبئة.",
+  "Search by vehicle, station or driver...": "ابحث بالمركبة أو المحطة أو السائق...",
+  "Search fuel fills": "ابحث في تعبئات الوقود",
+  "Odometer": "عداد المسافة",
+  "Station": "المحطة",
+  "What does not add up": "ما الذي لا يتطابق",
+  "Price per litre": "سعر اللتر",
+  "Total": "الإجمالي",
+  "Import fuel file columns": "أعمدة ملف الوقود",
+  "The columns a fuel file carries": "الأعمدة التي يحملها ملف الوقود",
+  "One row per fill. The plate names the car, and the date is the day of the fill.":
+    "صف واحد لكل تعبئة. اللوحة تسمّي السيارة، والتاريخ هو يوم التعبئة.",
+  "Paste the file": "ألصق الملف",
+  "What the file contains": "محتوى الملف",
+  "What was imported": "ما تم استيراده",
+  "Rows read, ready to import, and written.": "الصفوف المقروءة، والجاهزة للاستيراد، والمكتوبة.",
+  "Problems found.": "المشاكل الموجودة.",
+  "A file with any problem in it is refused whole — nothing is imported from it.":
+    "يُرفَض الملف بالكامل إذا كان فيه أي خلل — ولا يُستورد منه شيء.",
+  "Your role may check a fuel file but not write one — writing a file of fills is an administrative act.":
+    "يمكن لدورك فحص ملف الوقود لكنه لا يستطيع كتابته — فكتابة ملف تعبئات عمل إداري.",
+  "Line": "السطر",
+  // ── end MM-04 ──
 }

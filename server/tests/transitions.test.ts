@@ -112,10 +112,14 @@ import { ORGANIZATION_STATUS_TRANSITIONS, organizationStatus } from '@salis/cont
 /* ── end pack Q ── */
 /* ── BLK-013 pack T: time & attendance ── */
 import { TIME_CLOCK_STATUS_TRANSITIONS, timeClockStatus } from '@salis/contract'
+import { JOB_TIMER_STATUS_TRANSITIONS, jobTimerStatus } from '@salis/contract'
 /* ── end pack T ── */
 /* ── BLK-013 pack U ── */
 import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS, performanceReviewStatus } from '@salis/contract'
 /* ── end pack U ── */
+/* ── CC-01: per-job timer with pause reasons ── */
+import { JOB_TIMER_STATUS_TRANSITIONS, jobTimerStatus } from '@salis/contract'
+/* ── end CC-01 ── */
 
 type Table = Readonly<Record<string, readonly string[]>>
 
@@ -324,6 +328,14 @@ const CASES: readonly {
     terminal: ['voided'],
   },
   /* ── end pack T ── */
+  /* ── CC-01: per-job timer with pause reasons ── */
+  {
+    key: 'jobTimer',
+    table: JOB_TIMER_STATUS_TRANSITIONS,
+    states: jobTimerStatus.options,
+    terminal: ['stopped'],
+  },
+  /* ── end CC-01 ── */
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   {
     key: 'performanceReview',
@@ -332,6 +344,14 @@ const CASES: readonly {
     terminal: ['acknowledged'],
   },
   /* ── end pack U ── */
+  /* ── CC-01: per-job timer with pause reasons ── */
+  {
+    key: 'jobTimer',
+    table: JOB_TIMER_STATUS_TRANSITIONS,
+    states: jobTimerStatus.options,
+    terminal: ['stopped'],
+  },
+  /* ── end CC-01 ── */
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()

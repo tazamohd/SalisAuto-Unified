@@ -448,6 +448,63 @@ export const vehicles = pgTable(
   }),
 )
 
+/** Vehicle party roles (V5-05). Who a vehicle's people and organizations are,
+ *  by the role each one holds, so owner, operator, driver and payer are
+ *  independent of one another: the driver need not be the owner, and the owner
+ *  need not be the party billed.
+ *
+ *  The directory link `vehicles.customer_id` / `owner_name` stays the owner of
+ *  record and is migrated to a `legal_owner` row here (0109); the other roles
+ *  are additive. A party is either a `customers` row or an `organizations` row,
+ *  named by `party_type` + `party_id`; `party_name` is the denormalised label
+ *  kept for display the way `vehicles.owner_name` is. One party may hold
+ *  several roles at once (owner, employee of a company, beneficiary), and one
+ *  role may be held by several parties — except an exact (role, party) pairing,
+ *  which 0109's partial unique index admits only once while active, so adding
+ *  the same role to the same party twice is a no-op rather than a duplicate.
+ *
+ *  `active` plus the `start_date`/`end_date` window say whether a role is
+ *  current; a role that ended keeps its row for history. `role`, `party_type`
+ *  and the date order are bounded by CHECKs in 0109. */
+export const vehicleParties = pgTable(
+  'vehicle_parties',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /** One of `VEHICLE_PARTY_ROLES` (contract). 0109's CHECK is the authority:
+     *  `legal_owner` · `registered_operator` · `authorized_driver` · `company`
+     *  · `responsible_payer` · `beneficiary` · `approval_authority` ·
+     *  `warranty_provider` · `insurance_provider`. */
+    role: varchar('role', { length: 24 }).notNull(),
+    /** `customer` · `organization` — which table `party_id` points into. */
+    partyType: varchar('party_type', { length: 16 }).notNull(),
+    /** The `customers.id` or `organizations.id` this role belongs to. No FK:
+     *  it is polymorphic, and `vehicles.customer_id` carries none either —
+     *  existence is checked under the caller's RLS context at write time, the
+     *  way the job card's `assigned_tech_id` is. */
+    partyId: varchar('party_id', { length: ULID_LENGTH }).notNull(),
+    /** Denormalised party label for display, like `vehicles.owner_name`. */
+    partyName: varchar('party_name', { length: 200 }),
+    /** The day the role began, and the day it ended — null while current. */
+    startDate: date('start_date'),
+    endDate: date('end_date'),
+    active: boolean('active').notNull().default(true),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('vehicle_parties_org_idx').on(t.orgId, t.branchId),
+    byVehicle: index('vehicle_parties_vehicle_idx').on(t.orgId, t.vehicleId, t.role),
+    /** At most one live row per (vehicle, role, party): the same role may go to
+     *  many parties and a party may hold many roles, but not the identical
+     *  pairing twice. Partial on the soft-delete and `active` flags so a role
+     *  that ended, or a row retired, frees the pairing to be set again. */
+    oneActivePerPairing: uniqueIndex('vehicle_parties_pairing_idx')
+      .on(t.orgId, t.vehicleId, t.role, t.partyId)
+      .where(sql`${t.deletedAt} is null and ${t.active}`),
+  }),
+)
 /** MM-01 (N03): the driver master record.
  *
  *  A person who drives one of the workshop's vehicles: who they are, the
@@ -497,6 +554,89 @@ export const drivers = pgTable(
     /** One licence per tenant: the same card cannot sit on two drivers. */
     licencePerOrg: uniqueIndex('drivers_org_licence_idx').on(t.orgId, t.licenceNumber),
     byVehicle: index('drivers_vehicle_idx').on(t.orgId, t.vehicleId),
+  }),
+)
+
+/** MM-02: a registration, an insurance or a periodic inspection, with the date
+ *  it runs out. One current document per vehicle per kind; a superseded one is
+ *  soft-deleted, not replaced. Created by migration 0103; declared here so the
+ *  schema parity check sees what the database holds. */
+export const vehicleDocuments = pgTable(
+  'vehicle_documents',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    /** `registration` · `insurance` · `periodic_inspection` ·
+     *  `driving_licence` · `iqama` (CHECK in 0103). */
+    kind: varchar('kind', { length: 32 }).notNull(),
+    reference: varchar('reference', { length: 80 }),
+    issueDate: date('issue_date'),
+    expiryDate: date('expiry_date').notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    liveKind: uniqueIndex('vehicle_documents_live_kind_idx')
+      .on(t.orgId, t.vehicleId, t.kind)
+      .where(sql`${t.deletedAt} is null`),
+    byExpiry: index('vehicle_documents_expiry_idx').on(t.orgId, t.expiryDate),
+    byOrg: index('vehicle_documents_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/** MM-02: a tenant's own expiry lead times. No row means the contract
+ *  defaults; the absence of a row is a real answer. Migration 0103. */
+export const documentExpirySettings = pgTable(
+  'document_expiry_settings',
+  {
+    ...tenant,
+    leadTimes: integer('lead_times')
+      .array()
+      .notNull()
+      .default(sql`'{60,30,7}'::integer[]`),
+  },
+  (t) => ({
+    onePerOrg: uniqueIndex('document_expiry_settings_org_idx')
+      .on(t.orgId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** MM-02: what the daily expiry job raised — one row per subject per document
+ *  per lead time. The unique index is the fires-once guarantee, and it is
+ *  deliberately not partial on `deleted_at`: an acknowledged, archived alert
+ *  must still block a re-raise for the same document at the same lead time.
+ *  Migration 0103. */
+export const expiryAlerts = pgTable(
+  'expiry_alerts',
+  {
+    ...tenant,
+    /** `vehicle` · `driver` (CHECK in 0103). */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    subjectLabel: varchar('subject_label', { length: 200 }).notNull(),
+    documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
+    kind: varchar('kind', { length: 32 }).notNull(),
+    expiryDate: date('expiry_date').notNull(),
+    thresholdDays: integer('threshold_days').notNull(),
+    daysLeftAtFire: integer('days_left_at_fire').notNull(),
+    /** `info` · `warning` · `critical` (CHECK in 0103). */
+    severity: varchar('severity', { length: 16 }).notNull(),
+    notificationId: varchar('notification_id', { length: ULID_LENGTH }),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
+  },
+  (t) => ({
+    firesOnce: uniqueIndex('expiry_alerts_once_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.kind,
+      t.expiryDate,
+      t.thresholdDays,
+    ),
+    outstanding: index('expiry_alerts_outstanding_idx')
+      .on(t.orgId, t.expiryDate)
+      .where(sql`${t.acknowledgedAt} is null`),
+    byOrg: index('expiry_alerts_org_idx').on(t.orgId, t.branchId),
   }),
 )
 
@@ -1778,6 +1918,14 @@ export const chartOfAccounts = pgTable(
   (t) => ({ codePerOrg: uniqueIndex('coa_org_code_idx').on(t.orgId, t.code) }),
 )
 
+/** The general-ledger entry header.
+ *
+ *  A posted entry is append-only in the database (OC-01, `drizzle/0106`):
+ *  triggers refuse UPDATE, DELETE and TRUNCATE once `status` is `'posted'`, on
+ *  this table and on `journal_lines`. A correction is a new, reversing entry —
+ *  which is already the only correction `accounting/credit-effects.ts` makes.
+ *  A draft entry is ordinary editable data; `journal_lines_balanced`
+ *  (`drizzle/0031`) is the rule that governs it. */
 export const journalEntries = pgTable(
   'journal_entries',
   {
@@ -1820,6 +1968,12 @@ export const journalEntries = pgTable(
  *  `accountCode` sits beside `accountId` on purpose: the code is what a person
  *  reads on a trial balance and what the posting rules are written against, and
  *  it stays legible on the row if the account is later renamed.
+ *
+ *  Two database-level rules apply, neither of them modelled here because
+ *  drizzle-kit does not model triggers: the lines of one entry must balance
+ *  (`journal_lines_balanced`, `drizzle/0031`, checked at COMMIT), and the lines
+ *  of a *posted* entry cannot be changed, deleted or truncated at all (OC-01,
+ *  `drizzle/0106`).
  */
 export const journalLines = pgTable(
   'journal_lines',
@@ -3011,16 +3165,95 @@ export const oemTools = pgTable('oem_tools', {
   subscriptionStatus: varchar('subscription_status', { length: 16 }),
 })
 
-export const integrations = pgTable('integrations', {
-  ...tenant,
-  name: varchar('name', { length: 160 }).notNull(),
-  nameAr: varchar('name_ar', { length: 160 }),
-  category: varchar('category', { length: 64 }),
-  icon: varchar('icon', { length: 64 }),
-  status: varchar('status', { length: 24 }).notNull(),
-  detail: text('detail'),
-  detailAr: text('detail_ar'),
-})
+/** An integration this organization could be, or is, connected to (V5-03,
+ *  drizzle/0106).
+ *
+ *  One row per provider per tenant, and one status model for all of them:
+ *  `not_connected` · `needs_credentials` · `sandbox` · `live`, computed only
+ *  by `integrationStatusFor` in the contract and held to that by the table's
+ *  `integrations_live_needs_health_check` CHECK — neither `sandbox` nor
+ *  `live` is writable without a credential set on record and a health check
+ *  that passed in that mode.
+ *
+ *  `credentialsSealed` is AES-256-GCM ciphertext from `security/secretbox.ts`
+ *  and never leaves the server: no presenter returns it, and the route reads
+ *  it back only to list which declared field names are on record. */
+export const integrations = pgTable(
+  'integrations',
+  {
+    ...tenant,
+    name: varchar('name', { length: 160 }).notNull(),
+    nameAr: varchar('name_ar', { length: 160 }),
+    category: varchar('category', { length: 64 }),
+    icon: varchar('icon', { length: 64 }),
+    status: varchar('status', { length: 24 }).notNull(),
+    detail: text('detail'),
+    detailAr: text('detail_ar'),
+    /** The catalog key (`INTEGRATION_CATALOG`). Nullable: a row carrying a key
+     *  the catalog does not list is served by the `integrations` collection as
+     *  before and is not shown by the Center. */
+    providerKey: varchar('provider_key', { length: 64 }),
+    credentialsSealed: text('credentials_sealed'),
+    /** SHA-256 of the sealed set's field names and values — what a screen
+     *  compares to notice a credential changed, without seeing one. */
+    credentialsDigest: varchar('credentials_digest', { length: 64 }),
+    credentialsUpdatedAt: timestamp('credentials_updated_at', { withTimezone: true }),
+    /** The field NAMES the sealed set holds. Names are not secrets, and the
+     *  list read needs them to say what is missing without decrypting. */
+    credentialKeys: jsonb('credential_keys').$type<string[]>(),
+    /** The last health check. Null until one has been run — which is why a
+     *  fresh credential set is `needs_credentials` and not `sandbox`. */
+    healthOk: boolean('health_ok'),
+    healthMode: varchar('health_mode', { length: 16 }),
+    healthCheckedAt: timestamp('health_checked_at', { withTimezone: true }),
+    healthDetail: text('health_detail'),
+    healthDetailAr: text('health_detail_ar'),
+    /** The workshop's request that this integration sync. A request, not a
+     *  promise: an integration that is not live syncs nothing. */
+    syncEnabled: boolean('sync_enabled').notNull().default(false),
+    lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
+    lastSyncOutcome: varchar('last_sync_outcome', { length: 16 }),
+  },
+  (t) => ({
+    /** One row per provider per tenant: a second would give one integration
+     *  two statuses, which is what this task removes. */
+    byProvider: uniqueIndex('integrations_org_provider_idx')
+      .on(t.orgId, t.providerKey)
+      .where(sql`${t.providerKey} IS NOT NULL AND ${t.deletedAt} IS NULL`),
+  }),
+)
+
+/** The audit trail behind an integration's status (V5-03, drizzle/0106).
+ *
+ *  Append-only. One row per act — a credential saved or cleared, a health
+ *  check, a sync toggled or run — with the status before and after, so a
+ *  status that reads `live` can be traced to the check that said so. It
+ *  carries no credential value and no provider response body: an outcome and
+ *  a reason in both languages. */
+export const integrationEvents = pgTable(
+  'integration_events',
+  {
+    ...tenant,
+    providerKey: varchar('provider_key', { length: 64 }).notNull(),
+    /** `credentials_saved` · `credentials_cleared` · `health_check` ·
+     *  `sync_enabled` · `sync_disabled` · `sync_run`. */
+    kind: varchar('kind', { length: 24 }).notNull(),
+    /** `ok` · `refused` · `failed`. `refused` is the common one: an
+     *  integration with no adapter refuses, and the refusal is recorded. */
+    outcome: varchar('outcome', { length: 16 }).notNull(),
+    statusBefore: varchar('status_before', { length: 24 }),
+    statusAfter: varchar('status_after', { length: 24 }).notNull(),
+    detail: text('detail').notNull(),
+    detailAr: text('detail_ar').notNull(),
+    /** Who did it. Null for a scheduled run. */
+    actorId: varchar('actor_id', { length: ULID_LENGTH }),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byOrg: index('integration_events_org_idx').on(t.orgId, t.branchId),
+    byProvider: index('integration_events_provider_idx').on(t.orgId, t.providerKey, t.occurredAt),
+  }),
+)
 
 export const kbProcedures = pgTable('kb_procedures', {
   ...tenant,
