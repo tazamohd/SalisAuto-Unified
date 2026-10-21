@@ -591,8 +591,27 @@ export const drivers = pgTable(
   {
     ...tenant,
     name: varchar('name', { length: 200 }).notNull(),
-    /** The driving licence number, as printed. */
-    licenceNumber: varchar('licence_number', { length: 40 }).notNull(),
+    /** The driving licence number, as printed — **sealed at rest** (OC-02,
+     *  `security/encrypted-fields.ts`, `drizzle/0103`). `text` rather than
+     *  `varchar(40)` because the stored value is now a ciphertext envelope,
+     *  which is longer than the number it carries and varies in length with
+     *  it; the 40-character limit on what a caller may *enter* is still
+     *  enforced, by `driverCreate` in the contract.
+     *
+     *  In Saudi Arabia this number is normally the holder's national ID or
+     *  iqama number, which is why it is sealed and not merely the `iqama_number`
+     *  column below. */
+    licenceNumber: text('licence_number').notNull(),
+    /** The keyed hash of `licence_number`, carrying the two things the sealed
+     *  column can no longer do for itself: uniqueness per tenant, and lookup.
+     *  Randomised ciphertext defeats both — the same licence sealed twice is
+     *  two different strings — so a UNIQUE on `licence_number` would have gone
+     *  on constraining nothing, and `?q=` would have searched gibberish.
+     *
+     *  Nullable only for the window between `drizzle/0103` and
+     *  `scripts/encrypt-backfill.ts`; the unique index below is partial so
+     *  that an un-backfilled row does not collide with every other one. */
+    licenceNumberBidx: varchar('licence_number_bidx', { length: 64 }),
     /** The last day the licence is inside its term. Not nullable: a driver
      *  whose expiry nobody recorded is a driver nobody can warn (MM-02 reads
      *  this date, and it cannot warn about a date that was never written). */
@@ -600,7 +619,9 @@ export const drivers = pgTable(
     /** The residence permit, when the driver holds one. Independent of the
      *  licence — the two expire on different days, and MM-02 tracks them as
      *  separate kinds. */
-    iqamaNumber: varchar('iqama_number', { length: 40 }),
+    /** Sealed at rest (OC-02). `text` for the same reason as
+     *  `licence_number`; the contract still caps what may be entered at 40. */
+    iqamaNumber: text('iqama_number'),
     iqamaExpiresOn: date('iqama_expires_on'),
     /** The vehicle this driver is assigned to. A soft link, like
      *  `tyre_sets.vehicle_id`: the id points at a row the caller can see, and
@@ -615,8 +636,20 @@ export const drivers = pgTable(
   },
   (t) => ({
     byOrg: index('drivers_org_idx').on(t.orgId, t.branchId),
-    /** One licence per tenant: the same card cannot sit on two drivers. */
-    licencePerOrg: uniqueIndex('drivers_org_licence_idx').on(t.orgId, t.licenceNumber),
+    /** One licence per tenant: the same card cannot sit on two drivers.
+     *  Enforced on the blind index, because the sealed column cannot carry it
+     *  (see `licenceNumberBidx`). Partial, so rows still awaiting the backfill
+     *  are exempt rather than all equal to each other.
+     *
+     *  **The name is load-bearing.** `uniqueViolationField` in `app.ts` reads
+     *  the middle segment of `<table>_org_<column>_idx` to tell a form which
+     *  control collided, so naming this after the index's own column would put
+     *  `licenceBidx` — a field no form is bound to and no caller has heard of —
+     *  into a user-facing 409. It is named for the thing it actually makes
+     *  unique, which is also the contract's field name. */
+    licencePerOrg: uniqueIndex('drivers_org_licence_number_idx')
+      .on(t.orgId, t.licenceNumberBidx)
+      .where(sql`${t.licenceNumberBidx} is not null and ${t.deletedAt} is null`),
     byVehicle: index('drivers_vehicle_idx').on(t.orgId, t.vehicleId),
   }),
 )
@@ -751,10 +784,16 @@ export const vehicleDriverDocuments = pgTable(
      *  `iqama`. Which half a type belongs to is enforced by the route and by
      *  the CHECK below. */
     documentType: varchar('document_type', { length: 24 }).notNull(),
-    /** The number printed on the document, as read off the paper. Free text of
-     *  a fixed width: the formats differ by authority, and a schema that
-     *  guessed one would refuse a real number. */
-    referenceNumber: varchar('reference_number', { length: 80 }),
+    /** The number printed on the document, as read off the paper — **sealed at
+     *  rest** (OC-02, `drizzle/0103`). Free text: the formats differ by
+     *  authority, and a schema that guessed one would refuse a real number.
+     *  The contract still caps an entered value at 80 characters.
+     *
+     *  Sealed for every document type, not only `iqama` and `driving_licence`
+     *  where the value is literally a national identifier. A column that were
+     *  ciphertext for two of its five types would need every reader to know
+     *  which, and an insurance policy number is not worth that ambiguity. */
+    referenceNumber: text('reference_number'),
     issuedOn: date('issued_on'),
     expiresOn: date('expires_on'),
     /** `unverified` · `verified` · `failed`. */
