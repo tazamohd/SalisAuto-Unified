@@ -21,10 +21,12 @@ import { findOne } from '../query'
 import {
   ObdBridgeUnavailable,
   obdStatus,
-  type IntegrationStatus,
   type ObdBridge,
   type ObdCommand,
 } from '../integrations/obd'
+/* The shared status shape lives in `integrations/config`, beside the
+ * configuration it describes; the OBD module only uses it. */
+import type { IntegrationStatus } from '../integrations/config'
 import type { IntegrationConfig } from '../integrations/config'
 import { messagingStatus, type MessagingTransport } from '../integrations/messaging'
 import { pushStatus, type PushTransport } from '../notify/push'

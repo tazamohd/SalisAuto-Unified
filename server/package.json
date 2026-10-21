@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "SALIS AUTO API \u2014 Node 20 + Fastify + Drizzle + PostgreSQL row-level security.",
+  "description": "SALIS AUTO API — Node 20 + Fastify + Drizzle + PostgreSQL row-level security.",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
@@ -25,7 +25,8 @@
     "test:watch": "vitest",
     "zatca:mock": "tsx scripts/zatca-mock.ts",
     "zatca:drain": "tsx scripts/zatca-drain.ts",
-    "zatca:sandbox": "tsx scripts/zatca-sandbox.ts"
+    "zatca:sandbox": "tsx scripts/zatca-sandbox.ts",
+    "audit:rls-coverage": "tsx scripts/check-rls-coverage.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",

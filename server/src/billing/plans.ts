@@ -19,6 +19,7 @@
  *  the tenant down with it.
  */
 import { and, eq, isNull } from 'drizzle-orm'
+import { ulid } from 'ulid'
 import { organizations, plans, tenantFeatureFlags } from '../db/schema'
 import type { Tx } from '../db/tenant'
 import { ApiError } from '../http/errors'
@@ -112,6 +113,7 @@ export async function materializePlanFlags(
   const rows = features
     .filter((f): f is string => typeof f === 'string')
     .map((key) => ({
+      id: ulid(),
       orgId,
       key,
       enabled: true,

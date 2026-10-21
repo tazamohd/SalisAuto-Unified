@@ -48,7 +48,7 @@
           "route": "/dashboard",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -4043,13 +4043,31 @@
           "mobileDone": false,
           "source": "spec",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Fuel Log",
+          "route": "/fuel-log",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Vehicle Cost Report",
+          "route": "/vehicle-cost-report",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
         }
       ]
     }
   ],
   "totals": {
-    "total": 437,
-    "built": 437,
+    "total": 439,
+    "built": 439,
     "designedMobile": 114
   }
 }

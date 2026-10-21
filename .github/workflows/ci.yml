@@ -134,6 +134,41 @@ jobs:
             docs/MASTER_GAP_REPORT.md
           retention-days: 14
 
+  lockfiles:
+    name: Lockfiles install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Its own job, and deliberately not a step inside another one.
+    #
+    # `npm ci` already ran in five jobs before this existed, and it was already
+    # the thing that caught the 69521c01 lockfile deletion — but it caught it as
+    # the *install step* those jobs depend on, so the whole pipeline read as
+    # "Server / Typecheck failed", "Server / Unit Tests failed", "Live E2E
+    # failed", each dying in under a minute on an npm usage message. `main` was
+    # red for a day on a one-line cause that five red jobs actively obscured.
+    #
+    # So the point of this job is the name in the checks list. A 30-second
+    # runner is cheap next to the hour it costs to work out that five unrelated
+    # failures are one accidental edit to a file nobody meant to touch.
+    #
+    # No `needs:`, because it must report whatever else is broken.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            server/package-lock.json
+            packages/contract/package-lock.json
+
+      # All three workspaces. There is no root workspace here, so each has its
+      # own lockfile and any one of them can break the jobs that install it.
+      - name: Every lockfile is in step and installable
+        run: node tools/ci/check-lockfiles.mjs
+
   e2e:
     name: Route, behaviour and brand checks
     runs-on: ubuntu-latest

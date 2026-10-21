@@ -57,6 +57,12 @@ import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicApprovalRoutes } from './routes/public-approval'
+/* ── V5-04: data retention ── */
+import { registerRetentionRoutes } from './routes/retention'
+/* ── OC-03: consent and data-subject erasure ── */
+import { registerErasureRequestRoutes } from './routes/erasure-requests'
+/* ── MM-05: per-vehicle cost of ownership ── */
+import { registerVehicleCostRoutes } from './routes/vehicle-costs'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
@@ -73,6 +79,8 @@ import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
 /* ── GV-02: vehicle and driver document verification ── */
 import { registerDocumentVerificationRoutes } from './routes/document-verification'
+/* ── V5-03: the Integration Center ── */
+import { registerIntegrationCenterRoutes } from './routes/integration-center'
 import { registerEstimateVideoRoutes } from './routes/estimate-videos'
 import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
 import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
@@ -153,6 +161,7 @@ import {
   startApprovalReminderScheduler,
   type ApprovalReminderScheduler,
 } from './jobs/approval-link-reminders'
+import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -943,6 +952,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerVehicleHealthRoutes(api, { db: deps.db })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
+      /* ── V5-03: the Integration Center — one status model for every
+       * integration. Reads the same config, gateway and transport the rest of
+       * the app already uses; it reports on them and changes nothing. */
+      registerIntegrationCenterRoutes(api, {
+        db: deps.db,
+        config: integrationConfig,
+        authConfig: auth.config,
+        gateway: paymentGateway,
+        messaging: messagingTransport,
+      })
       registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
       registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
       registerOemSubscriptionRoutes(api, { db: deps.db })
@@ -988,6 +1007,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
+      /* ── V5-04: data retention ── */
+      registerRetentionRoutes(api, { db: deps.db })
+      /* ── OC-03: consent and data-subject erasure ── */
+      registerErasureRequestRoutes(api, { db: deps.db })
+      /* ── MM-05: per-vehicle cost of ownership ── */
+      registerVehicleCostRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
@@ -1009,6 +1034,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       reminders.stop()
     })
   }
+
+  /* Data retention (V5-04). Started unconditionally, unlike the reminder
+   *  worker above: that one needs a message transport it may not have, while
+   *  this one only reads and writes this database. It is still inert for a
+   *  tenant that has set no policy — discovery visits only tenants with a
+   *  policy row, and a policy acts only once it carries a period, is enabled
+   *  and has counsel's confirmation recorded. The handle is closed on
+   *  shutdown so a graceful exit does not leave a worker anonymising rows. */
+  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
+  app.addHook('onClose', async () => {
+    retention.stop()
+  })
 
   return app
 }

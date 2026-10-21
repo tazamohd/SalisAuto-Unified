@@ -724,8 +724,57 @@
     {
       "idx": 103,
       "version": "7",
-      "when": 1795615200009,
-      "tag": "0103_auth_hardening",
+      "when": 1795615201008,
+      "tag": "0103_document_expiry_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1795615201009,
+      "tag": "0104_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1795615201010,
+      "tag": "0105_erasure_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1795615201011,
+      "tag": "0106_ledger_immutability",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1795615201012,
+      "tag": "0107_rls_initplan_promotions",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1795615201013,
+      "tag": "0108_integration_center",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1795615201014,
+      "tag": "0109_vehicle_parties",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1795615201015,
+      "tag": "0110_auth_hardening",
       "breakpoints": true
     }
   ]
