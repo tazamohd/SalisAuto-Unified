@@ -7,6 +7,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { ROLES, PERMS, FIELD_RULES } from '@/data/rbac'
 import { AccessPolicyPanel } from './AccessPolicyPanel'
+import { AdminIpAllowlistPanel } from './AdminIpAllowlistPanel'
 import type { Action } from '@/data/types'
 
 /** Human labels for the enforced modules. This is a naming table, not the list
@@ -167,6 +168,12 @@ export function RolesPermissions() {
           A reader who wants to know what somebody can do has to see the
           switch before the table, or the table reads as the whole answer. */}
       <AccessPolicyPanel />
+
+      {/* OC-06. Beside the access policy rather than on Security-Settings,
+          which every role may open and which only reads: this is an editable
+          authorization control, so it belongs behind the same static `admin`
+          gate the policy above sits behind. */}
+      <AdminIpAllowlistPanel />
 
       <div className="flex flex-col gap-2.5">
         <p className="font-action text-[11px] font-bold uppercase tracking-[.05em] text-muted">

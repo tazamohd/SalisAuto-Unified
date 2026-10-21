@@ -746,6 +746,7 @@
       "idx": 106,
       "version": "7",
       "when": 1795615201011,
+      "tag": "0106_admin_ip_allowlist",
       "tag": "0106_ledger_immutability",
       "breakpoints": true
     },

@@ -10,6 +10,9 @@
  *    POST /platform/organizations/:id/suspend   active → suspended
  *    POST /platform/organizations/:id/activate  suspended → active
  *    GET  /platform/audit                       the platform's own audit feed
+ *    POST /platform/organizations/:id/admin-ip-allowlist/disable
+ *                                               break-glass: turns a tenant's
+ *                                               administrator IP allowlist off
  *
  *  **Who.** `requirePlatformOperator` (`../security/platform.ts`) — scope
  *  `platform` AND the `superadmin` module grant — before any database access.
@@ -53,6 +56,7 @@
 import { and, asc, desc, eq, ilike, isNull, lt, or, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import {
+  adminIpAllowlistBreakGlass,
   organizationActivate,
   organizationSuspend,
   platformAuditQuery,
@@ -63,7 +67,14 @@ import {
 } from '@salis/contract'
 import { writePlatformAudit } from '../audit/platform'
 import type { Database } from '../db/client'
-import { auditLog, organizations, subscriptionRequests, userSessions, users } from '../db/schema'
+import {
+  auditLog,
+  orgAccessPolicy,
+  organizations,
+  subscriptionRequests,
+  userSessions,
+  users,
+} from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated, versionConflict } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -487,6 +498,82 @@ export function registerPlatformRoutes(app: FastifyInstance, deps: PlatformDeps)
       version: input.version,
     })
   })
+
+  /* ── OC-06: the break-glass path ──────────────────────────────────────── */
+
+  /** Turns a tenant's administrator IP allowlist off.
+   *
+   *  The lock-out this feature can cause is the whole reason it needs a way
+   *  back. A tenant that allow-lists an office and then loses that office — a
+   *  moved workshop, a changed ISP, a typo in a range — has refused its own
+   *  administrators, and there is nobody inside the tenant left to fix it: the
+   *  only roles that may edit the list are the roles the list is refusing.
+   *
+   *  So the recovery sits outside the tenant, with the operator who is already
+   *  trusted across tenants and is never refused by a tenant's list
+   *  (`isIpAllowlistEnforced` excludes the platform scope, derived rather than
+   *  written as an exception in the sign-in path). It needs `superadmin:e` and
+   *  a reason, exactly like a suspension, and it writes a platform audit row:
+   *  an operator reaching into a tenant's security configuration is precisely
+   *  the act the platform audit feed exists to record.
+   *
+   *  **Off, never on.** There is no platform route that turns a tenant's list
+   *  *on*, or that edits its rules. Those are the tenant's to decide; this
+   *  endpoint only ever widens access, so the worst an abused one can do is
+   *  return a tenant to the behaviour that ships. Turning one on from here, or
+   *  adding a range to it, would let the operator decide where a tenant's
+   *  administrators may work from, which is not the platform's business.
+   *
+   *  Idempotent: a tenant with no policy row, or one already off, answers 200
+   *  and writes no audit row. Nothing changed, so there is nothing to record,
+   *  and a retried recovery should not read as a second incident.
+   */
+  app.post('/platform/organizations/:id/admin-ip-allowlist/disable', async (request) => {
+    const principal = principalOf(request)
+    requirePlatformOperator(principal, 'e')
+    const id = orgIdParam(request)
+    const input = parseOrThrow(
+      adminIpAllowlistBreakGlass.safeParse(request.body ?? {}),
+      'A reason is required.',
+    )
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const [org] = await tx
+        .select({ id: organizations.id })
+        .from(organizations)
+        .where(and(eq(organizations.id, id), isNull(organizations.deletedAt)))
+        .limit(1)
+      if (!org) throw notFound('Organization')
+
+      const [policy] = await tx
+        .select({ id: orgAccessPolicy.id, enabled: orgAccessPolicy.adminIpAllowlistEnabled })
+        .from(orgAccessPolicy)
+        .where(and(eq(orgAccessPolicy.orgId, id), isNull(orgAccessPolicy.deletedAt)))
+        .limit(1)
+
+      if (!policy || !policy.enabled) return { organizationId: id, enabled: false, changed: false }
+
+      await tx
+        .update(orgAccessPolicy)
+        .set({ adminIpAllowlistEnabled: false, updatedAt: new Date(), updatedBy: principal.userId })
+        .where(eq(orgAccessPolicy.id, policy.id))
+
+      await writePlatformAudit(tx, {
+        actor: principal,
+        action: 'update',
+        entity: 'admin_ip_allowlist',
+        entityId: id,
+        before: { enabled: true },
+        after: { enabled: false },
+        reason: input.reason,
+        ...metaOf(request),
+      })
+
+      return { organizationId: id, enabled: false, changed: true }
+    })
+  })
+
+  /* ── end OC-06 ── */
 
   app.get('/platform/audit', async (request) => {
     const principal = principalOf(request)
