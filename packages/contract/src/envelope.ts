@@ -70,6 +70,13 @@ export const errorCode = z.enum([
   // WebAuthn, social login and TOTP; without it in the enum, a client parsing
   // with `errorEnvelope` rejects a response the server legitimately sends.
   'external_dependency_unavailable',
+  // The caller is authenticated and their password must be changed before
+  // anything else (OC-05/T13): an administrator reset it, so the credential
+  // they just signed in with is one somebody else chose and knows. 403, and a
+  // code of its own rather than a plain `forbidden`, because the client's
+  // response is specific — send them to the change-password screen — and
+  // indistinguishable from "you may not open this screen" without it.
+  'password_change_required',
   'internal',
 ])
 
@@ -106,6 +113,7 @@ export const HTTP_STATUS_FOR_CODE: Record<ErrorCode, number> = {
   rate_limited: 429,
   plan_limit_exceeded: 403,
   feature_not_enabled: 403,
+  password_change_required: 403,
   // 503, not 500: the service is fine, the integration is not configured. A
   // client should tell the user the feature is unavailable, not that something
   // broke.

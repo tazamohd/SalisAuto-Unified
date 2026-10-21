@@ -229,6 +229,19 @@ export const users = pgTable(
      *  everyone else, and null for an unlinked supplier, who then sees nothing. */
     supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),
+    /** The account must choose a new password before it may do anything else.
+     *
+     *  Set when an administrator resets the password or hands out a temporary
+     *  one (`drizzle/0103`): that credential is one somebody other than the
+     *  account holder chose and still knows, so signing in with it buys
+     *  nothing but the chance to replace it. Login still succeeds — refusing
+     *  it would leave the holder with no way to clear the flag — and every
+     *  route but `POST /auth/change-password` and `GET /auth/me` is refused
+     *  (`app.ts`'s authentication hook) until it is false again.
+     *
+     *  Cleared by `changePassword` and by `resetPassword`, the two paths where
+     *  the new password is one only the account holder knows. */
+    mustChangePassword: boolean('must_change_password').notNull().default(false),
     status: varchar('status', { length: 20 }).notNull().default('active'),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
   },
@@ -258,6 +271,57 @@ export const userSessions = pgTable(
     replacedBy: varchar('replaced_by', { length: ULID_LENGTH }),
   },
   (t) => ({ byUser: index('user_sessions_user_idx').on(t.orgId, t.userId) }),
+)
+
+/** The devices an account has signed in from, one row per device per user.
+ *
+ *  What a "device" is here: the SHA-256 of a long-lived id this server set in
+ *  the `salis_did` cookie, together with the browser and platform family read
+ *  off the user agent (`auth/devices.ts`). Neither half is stored — the
+ *  fingerprint is a digest, and the label is the family (`Chrome on Android`),
+ *  not the agent string. A sign-in whose fingerprint is not already here is a
+ *  new device: the account holder is emailed and an audit row is written
+ *  (OC-05/T22). It never refuses a sign-in; it only says one happened.
+ *
+ *  Deliberately not `user_sessions`: a session is one sign-in and is revoked,
+ *  rotated and expired, so "have I seen this device before" cannot be asked of
+ *  it — a revoked session would make a familiar laptop look new. And
+ *  deliberately not `device_tokens`, which is a push address a phone registers
+ *  and a phone that never enables notifications has none.
+ *
+ *  The cookie is a correlator, not a credential: holding it proves nothing and
+ *  authorizes nothing. Clearing it makes the next sign-in look new, which is
+ *  the safe direction for this feature to fail in — an alert too many, never
+ *  one too few.
+ *
+ *  The `user_id` foreign key cascades, which is the one departure from the
+ *  RESTRICT rule 0077 settled; `drizzle/0103` says why at length. In short: a
+ *  digest and a browser-family label mean nothing once the account they belong
+ *  to is gone, the event is already in the append-only audit log, and RESTRICT
+ *  would make every hard delete of a `users` row fail the moment that user had
+ *  ever signed in. */
+export const userLoginDevices = pgTable(
+  'user_login_devices',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** `sha256(deviceId + '\n' + userAgentFamily)`, hex. */
+    fingerprint: varchar('fingerprint', { length: 64 }).notNull(),
+    /** The user-agent family, for the alert and the device list to name. */
+    label: varchar('label', { length: 120 }).notNull(),
+    lastIp: varchar('last_ip', { length: 64 }),
+    firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    loginCount: integer('login_count').notNull().default(1),
+  },
+  (t) => ({
+    byFingerprint: uniqueIndex('user_login_devices_user_fingerprint_idx').on(
+      t.orgId,
+      t.userId,
+      t.fingerprint,
+    ),
+    byUser: index('user_login_devices_user_idx').on(t.orgId, t.userId),
+  }),
 )
 
 /* ---------------------------------------------------- customers & vehicles */

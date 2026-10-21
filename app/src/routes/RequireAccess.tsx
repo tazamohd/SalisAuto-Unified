@@ -20,6 +20,11 @@ import { PILOT_SCREENS } from '@/lib/pilot-screens'
  *  - **Never signed in** → `/login`.
  *  - **Signed in, wrong role** → `/unauthorized`. A redirect to `/login` would
  *    be a lie: they proved who they are, and the answer is still no.
+ *  - **Signed in on a password an administrator reset** → `/force-password-change`
+ *    (OC-05/T13). Before the role check, because the answer does not depend on
+ *    the role: the server refuses every screen to this session, so routing on
+ *    whether the role *would* have been allowed would send some of them to
+ *    `/unauthorized` for a reason that is not the real one.
  *
  *  **This is convenience, not security.** Every one of these decisions is made
  *  again on the server, from the same matrix, on every request. Editing the
@@ -48,7 +53,7 @@ export function RequireAccess({
    *  frame and bottom tab bar, not the operational shell. */
   shell?: 'app' | 'customer-app' | Shell | null
 }) {
-  const { signedIn, canScreen, featureOff, status, expired } = useSession()
+  const { signedIn, canScreen, featureOff, status, expired, mustChangePassword } = useSession()
   const location = useLocation()
 
   /* Marks the document while a pilot-flow screen is open so the phone
@@ -73,6 +78,11 @@ export function RequireAccess({
   }
   if (!signedIn) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  }
+  /* The one screen such a session may open is the one it is being sent to, so
+   * the guard must not bounce it there from itself. */
+  if (mustChangePassword && screen !== 'ForcePasswordChange') {
+    return <Navigate to="/force-password-change" replace />
   }
   if (!canScreen(screen)) {
     return <Navigate to="/unauthorized" replace />

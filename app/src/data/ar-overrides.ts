@@ -1,4 +1,18 @@
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── OC-05 · ForcePasswordChange — after an administrator reset ──
+  // The temporary password is "كلمة المرور المؤقتة" rather than "الحالية": the
+  // person did not choose it and would not recognise it as theirs.
+  "Choose a New Password": "اختر كلمة مرور جديدة",
+  "An administrator reset your password, so the one you just used is known to somebody else. Choose your own to continue.":
+    "قام أحد المسؤولين بإعادة تعيين كلمة المرور الخاصة بك، لذلك فإن الكلمة التي استخدمتها الآن معروفة لشخص آخر. اختر كلمة مرور خاصة بك للمتابعة.",
+  "Temporary Password": "كلمة المرور المؤقتة",
+  "Set New Password": "تعيين كلمة المرور الجديدة",
+  "Sign out instead": "تسجيل الخروج بدلاً من ذلك",
+  "Enter the temporary password you were given": "أدخل كلمة المرور المؤقتة التي أُعطيت لك",
+  "The new password must differ from the temporary one": "يجب أن تختلف كلمة المرور الجديدة عن المؤقتة",
+  "You are not signed in, so no password was changed. Sign in and try again.":
+    "لم تسجّل الدخول، لذلك لم تُغيَّر أي كلمة مرور. سجّل الدخول وحاول مرة أخرى.",
+  // ── end OC-05 ──
   // ── MM-08 · Client Portal > Notification preferences ──
   // The per-channel, per-event grid and the marketing consent. The grid labels
   // are full sentences ("Invoices by WhatsApp") rather than the row and column

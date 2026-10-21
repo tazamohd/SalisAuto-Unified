@@ -2918,6 +2918,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Financial statements": "القوائم المالية",
   "Fleet contract": "عقد الأسطول",
   "Flow spec": "مواصفات التدفق",
+  "Force password change": "تغيير كلمة المرور إلزامي",
   "Forgot password": "نسيت كلمة المرور",
   "HR Payroll": "رواتب الموارد البشرية",
   "Invoice create": "إنشاء فاتورة",

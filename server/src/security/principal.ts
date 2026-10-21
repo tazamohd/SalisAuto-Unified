@@ -21,6 +21,7 @@ export interface TokenClaims extends JWTPayload {
   branch_id?: string | null
   customer_id?: string | null
   name?: string
+  must_change_password?: boolean
 }
 
 export interface Verifier {
@@ -75,6 +76,14 @@ export function principalFromClaims(claims: TokenClaims): Principal {
       ? claims.customer_id
       : null,
     name: typeof claims.name === 'string' ? claims.name : undefined,
+    /* Read from the token like `customer_id`, and for the same reason: it only
+     * narrows. `true` confines the holder to the change-password endpoint
+     * (`app.ts`), so forging it buys a useless session and stripping it buys
+     * nothing — the flag is re-read from `users` on every refresh, and setting
+     * it revokes the account's existing sessions. Anything but a literal
+     * `true` is false, so a claim of the wrong shape fails to the *safe*
+     * direction for a narrowing flag: the ordinary session the row says it is. */
+    mustChangePassword: claims.must_change_password === true,
   }
 }
 

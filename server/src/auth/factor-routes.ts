@@ -19,7 +19,7 @@ import type { Principal } from '../db/tenant'
 import type { AuthConfig } from './config'
 import { MfaRefused, TOTP_KEYS, type MfaService } from './mfa'
 import { ProviderNotConfigured } from './providers'
-import { authFailureReply, facts, parse, presentUser, unavailable } from './routes'
+import { authFailureReply, facts, parse, presentUser, signInFacts, unavailable } from './routes'
 import type { AuthService } from './service'
 import { SsoRefused, type SsoService } from './sso'
 import { PasskeyRefused, type WebAuthnService } from './webauthn'
@@ -30,6 +30,10 @@ export interface FactorRouteDeps {
   mfa: MfaService
   webauthn: WebAuthnService
   sso: SsoService
+  /** `NODE_ENV === 'production'`: the device correlator these sign-in paths
+   *  set is then `Secure` even on a loopback host, exactly as the refresh
+   *  cookie is. */
+  production: boolean
 }
 
 const codeBody = z.object({ code: z.string().trim().min(6).max(32) })
@@ -90,7 +94,7 @@ function handle(reply: FastifyReply, request: FastifyRequest, error: unknown) {
 }
 
 export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps): void {
-  const { config, service, mfa, webauthn, sso } = deps
+  const { config, service, mfa, webauthn, sso, production } = deps
   const limit = { config: { rateLimit: { max: config.LOGIN_RATE_LIMIT_PER_MINUTE, timeWindow: '1 minute' } } }
   const accountOf = async (principal: Principal) => {
     const user = await service.me(principal)
@@ -153,7 +157,10 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
     if (!config.totpConfigured) return totpUnconfigured(reply, request)
     const body = parse(verifyBody, request.body)
     try {
-      return tokensReply(reply, await mfa.redeem(body, facts(request)))
+      /* A sign-in, so it carries the device correlator the new-device alert is
+       * recorded against (OC-05/T22) — a second factor must not make a device
+       * invisible to the alert that a password sign-in would have raised. */
+      return tokensReply(reply, await mfa.redeem(body, signInFacts(request, reply, production)))
     } catch (error) {
       return handle(reply, request, error)
     }
@@ -211,7 +218,7 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
     try {
       const result = await webauthn.authenticate(
         { challengeId: body.challengeId, response: body.response as unknown as AuthenticationResponseJSON },
-        facts(request),
+        signInFacts(request, reply, production),
       )
       return tokensReply(reply, result)
     } catch (error) {
@@ -246,7 +253,7 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
     try {
       if (!config.ssoConfigured) return await sso.callback({ code: '', state: '' }, facts(request)) // throws the 503
       const body = parse(ssoCallbackBody, request.body)
-      return tokensReply(reply, await sso.callback(body, facts(request)))
+      return tokensReply(reply, await sso.callback(body, signInFacts(request, reply, production)))
     } catch (error) {
       return handle(reply, request, error)
     }

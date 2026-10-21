@@ -113,7 +113,17 @@ export type SessionStatus = 'loading' | 'anonymous' | 'authenticated' | 'expired
  *  collapsing them signs people out on a flaky connection. */
 type RenewOutcome = 'ok' | 'none' | 'offline' | 'expired'
 
-export type SignInResult = { ok: true; role: RoleId } | { ok: false; message: string }
+export type SignInResult =
+  | {
+      ok: true
+      role: RoleId
+      /** An administrator reset this account's password, so the server will
+       *  refuse every route but the change-password one until it is replaced
+       *  (OC-05/T13). The caller lands the user on `/force-password-change`
+       *  instead of a dashboard they cannot load. */
+      mustChangePassword: boolean
+    }
+  | { ok: false; message: string }
 
 export interface SessionUser {
   id: string
@@ -126,6 +136,10 @@ export interface SessionUser {
   baseRole?: RoleId
   orgId: string
   branchId: string | null
+  /** The account must choose a new password before it may do anything else
+   *  (OC-05/T13). Read from the server on every sign-in, refresh and
+   *  `GET /auth/me`, so it is never stale by more than an access token. */
+  mustChangePassword?: boolean
 }
 
 export type RegisterInput = {
@@ -185,6 +199,11 @@ interface SessionValue {
   expired: boolean
   /** Null in demo mode: there is no server-side user behind a picked role. */
   user: SessionUser | null
+  /** The signed-in account must replace its password before anything else
+   *  (OC-05/T13). `RequireAccess` sends such a session to
+   *  `/force-password-change` rather than letting it collect a 403 from the
+   *  first screen it opens. Always false in demo mode, which has no account. */
+  mustChangePassword: boolean
   /** True when this session came from the API rather than the role picker. */
   live: boolean
   /** Demo mode's sign-in. `account` is passed when the identity came from the
@@ -531,7 +550,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       /* `isRoleId` guards the boundary: a role the client does not know is not
        * silently treated as one it does. `roleMeta` fails closed on it either
        * way, and the API decides regardless — this only picks a landing page. */
-      return { ok: true, role: isRoleId(tokens.user?.role) ? tokens.user.role : DEFAULT_ROLE }
+      return {
+        ok: true,
+        role: isRoleId(tokens.user?.role) ? tokens.user.role : DEFAULT_ROLE,
+        mustChangePassword: tokens.user?.mustChangePassword === true,
+      }
     },
     [adopt],
   )
@@ -815,6 +838,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       status: LIVE ? status : demoSignedIn ? 'authenticated' : 'anonymous',
       expired: status === 'expired',
       user,
+      /* Only ever true for a live session: demo mode has no account, so there
+       * is no password for an administrator to have reset. */
+      mustChangePassword: LIVE && user?.mustChangePassword === true,
       live: LIVE,
       signIn,
       baseRole,
