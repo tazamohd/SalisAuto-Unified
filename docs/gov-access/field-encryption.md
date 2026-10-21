@@ -6,7 +6,7 @@ these are decisions that need somebody with authority over the product or the
 contract with an authority, not work waiting to be typed.
 
 Built by OC-02, 2026-10-19. Code: `server/src/security/field-crypto.ts`,
-`server/src/security/encrypted-fields.ts`, `server/drizzle/0103_field_encryption.sql`,
+`server/src/security/encrypted-fields.ts`, `server/drizzle/0113_field_encryption.sql`,
 `server/scripts/encrypt-backfill.ts`, `server/scripts/reencrypt-fields.ts`.
 Register rows touched: G-01, G-03 (`docs/gov-access/REGISTER.md`).
 

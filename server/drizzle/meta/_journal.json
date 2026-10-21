@@ -724,8 +724,6 @@
     {
       "idx": 103,
       "version": "7",
-      "when": 1795615200009,
-      "tag": "0103_field_encryption",
       "when": 1795615201008,
       "tag": "0103_document_expiry_alerts",
       "breakpoints": true
@@ -791,6 +789,13 @@
       "version": "7",
       "when": 1795615201017,
       "tag": "0112_impersonation_and_account_expiry",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1795615201018,
+      "tag": "0113_field_encryption",
       "breakpoints": true
     }
   ]
