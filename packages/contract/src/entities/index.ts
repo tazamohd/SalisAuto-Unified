@@ -110,6 +110,9 @@ export * from './commission'
 export * from './rbac-matrix'
 export * from './user-access'
 /* ── end RBAC matrix ── */
+/* ── OC-06: the admin IP allowlist ── */
+export * from './admin-ip-allowlist'
+/* ── end OC-06 ── */
 export * from './emerging'
 /* ── GV-02: vehicle and driver document verification ── */
 export * from './document-verification'

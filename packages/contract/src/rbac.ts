@@ -403,6 +403,46 @@ export function isPlatformOperator(role: RoleId, act: Action = 'v'): boolean {
 export const PLATFORM_OPERATOR_ROLES: readonly RoleId[] = ROLE_IDS.filter((r) => isPlatformOperator(r))
 /* ── end pack Q ── */
 
+/* ── OC-06: administrative roles, for the admin IP allowlist ── */
+/** The modules that make a role an administrator of its organization.
+ *
+ *  Holding any letter on any of these is what "administrator" means here:
+ *  `admin` (branches, users, integrations, templates), `aiadmin` (the AI
+ *  platform), `settings` (tenant configuration) and `superadmin` (the
+ *  cross-tenant console). An `accountant` who may post a journal entry is not
+ *  one of these; a `manager` who may read `admin` and edit `settings` is. */
+export const ADMIN_AUTHORITY_MODULES: readonly ModuleId[] = [
+  'admin',
+  'aiadmin',
+  'settings',
+  'superadmin',
+]
+
+/** Does `role` administer its organization? Derived from the matrix rather
+ *  than listed, for the same reason `isPlatformOperator` is: a role added or
+ *  a cell opened later is covered without anybody remembering to extend a
+ *  list. Today it is exactly `owner`, `superadmin`, `manager` and `test`. */
+export function isAdministrativeRole(role: RoleId): boolean {
+  return ADMIN_AUTHORITY_MODULES.some((mod) => (PERMS[mod]?.[role] ?? '') !== '')
+}
+
+export const ADMIN_ROLE_IDS: readonly RoleId[] = ROLE_IDS.filter(isAdministrativeRole)
+
+/** May an organization's IP allowlist refuse this role?
+ *
+ *  Administrative roles, minus the platform operator. The exemption is the
+ *  break-glass half of the feature and it is derived, not a special case in
+ *  the enforcement path: a tenant that allow-lists an office it then loses
+ *  access to is recovered by the platform operator, who is never refused by a
+ *  tenant's own list. A tenant cannot grant itself this exemption, because
+ *  `platform` scope is not a thing any tenant role holds. */
+export function isIpAllowlistEnforced(role: RoleId): boolean {
+  return isAdministrativeRole(role) && !isPlatformOperator(role)
+}
+
+export const IP_ALLOWLIST_ENFORCED_ROLES: readonly RoleId[] = ROLE_IDS.filter(isIpAllowlistEnforced)
+/* ── end OC-06 ── */
+
 /* ── OC-07: support impersonation ── */
 /** May `role` start, read or end an impersonation? Both halves must hold, for
  *  the same reason `isPlatformOperator` needs both: the data scope has to be

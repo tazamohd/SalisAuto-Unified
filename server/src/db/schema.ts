@@ -24,6 +24,7 @@ import {
   type AnyPgColumn,
   bigint,
   boolean,
+  cidr,
   date,
   doublePrecision,
   foreignKey,
@@ -252,7 +253,7 @@ export const users = pgTable(
     /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
      * (`drizzle/0040`); `id` is the primary key, so it adds no uniqueness. */
     orgScopedId: uniqueIndex('users_org_id_key').on(t.orgId, t.id),
-    /* OC-07. Partial in `drizzle/0106`: an account with no expiry is the
+    /* OC-07. Partial in `drizzle/0110`: an account with no expiry is the
      * overwhelming majority and is never the answer to "which accounts lapse
      * this week". */
     byExpiry: index('users_expires_idx').on(t.orgId, t.expiresAt).where(sql`expires_at IS NOT NULL`),
@@ -280,7 +281,7 @@ export const userSessions = pgTable(
 /* ── OC-07: support impersonation ── */
 
 /** One impersonation: platform support acting as a named tenant user
- *  (`drizzle/0106`).
+ *  (`drizzle/0110`).
  *
  *  **The row is the authority, not the token.** The access token an
  *  impersonated session carries names this row and repeats its deadline, so an
@@ -296,7 +297,7 @@ export const userSessions = pgTable(
  *  because where the operator came from is a different fact.
  *
  *  **Who can read it.** The platform scope and the subject themselves, and
- *  nobody else — not the subject's own owner. See the policies in 0106: the
+ *  nobody else — not the subject's own owner. See the policies in 0110: the
  *  operator's identity is not disclosed to a tenant's auditors (the rule pack Q
  *  settled for `audit/platform.ts`), and it *is* disclosed to the one person it
  *  is about, which is what the banner renders.
@@ -336,7 +337,7 @@ export const impersonationSessions = pgTable(
     subjectUserId: varchar('subject_user_id', { length: ULID_LENGTH }).notNull(),
     subjectRole: varchar('subject_role', { length: 32 }).notNull(),
     /** Mandatory, and with a floor the database agrees with rather than trusts
-     *  the route about (`length(btrim(reason)) >= 10` in 0106). It is the only
+     *  the route about (`length(btrim(reason)) >= 10` in 0110). It is the only
      *  part of the record a reader cannot reconstruct from the rest. */
     reason: text('reason').notNull(),
     /** The refresh **family** the impersonation runs under, not one session row.
@@ -365,7 +366,7 @@ export const impersonationSessions = pgTable(
       .where(sql`ended_at IS NULL`),
     byActor: index('impersonation_sessions_actor_idx').on(t.actorUserId, t.startedAt),
     /* One live impersonation per subject, decided by the database rather than
-     * by a check the route makes a statement earlier — see 0106. */
+     * by a check the route makes a statement earlier — see 0110. */
     oneLive: uniqueIndex('impersonation_sessions_one_live_idx')
       .on(t.subjectUserId)
       .where(sql`ended_at IS NULL`),
@@ -5991,6 +5992,12 @@ export const orgAccessPolicy = pgTable(
     ...tenant,
     accessModel: varchar('access_model', { length: 16 }).notNull().default('role'),
     branchConfinement: varchar('branch_confinement', { length: 16 }).notNull().default('off'),
+    /** OC-06. The switch for `admin_ip_allowlist`, on the row that already
+     *  holds one-per-organization access configuration rather than in a table
+     *  of its own for one boolean. Off by default and off for every existing
+     *  row, so an upgrade changes nobody's sign-in: a tenant types its ranges
+     *  in first and turns the list on when it is ready. */
+    adminIpAllowlistEnabled: boolean('admin_ip_allowlist_enabled').notNull().default(false),
     updatedBy: varchar('updated_by', { length: ULID_LENGTH }).notNull(),
   },
   (t) => ({
@@ -6026,6 +6033,38 @@ export const userAccessGrants = pgTable(
     byUser: index('user_access_grants_user_idx').on(t.orgId, t.userId),
   }),
 )
+
+/* ── OC-06: the administrator IP allowlist ── */
+
+/** One allowed network per row. Inert until
+ *  `org_access_policy.admin_ip_allowlist_enabled` is true.
+ *
+ *  `cidr`, not `varchar`: the column refuses anything that is not a network,
+ *  stores it masked (`10.0.0.5/8` is kept as `10.0.0.0/8`), and lets the match
+ *  be `$ip::inet <<= cidr` — PostgreSQL's own containment, rather than address
+ *  arithmetic written twice and agreeing by luck. It also makes the two
+ *  families behave: an IPv4 address is never contained in an IPv6 range, which
+ *  is the correct answer and not one a string comparison would have reached.
+ *
+ *  Organization-owned, like the policy row it hangs off: `branch_id` is always
+ *  null, so a branch-scoped administrator reads the same list the owner does.
+ *  Nobody signs in "to a branch". */
+export const adminIpAllowlist = pgTable(
+  'admin_ip_allowlist',
+  {
+    ...tenant,
+    cidr: cidr('cidr').notNull(),
+    label: varchar('label', { length: 120 }),
+    updatedBy: varchar('updated_by', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    oncePerOrg: uniqueIndex('admin_ip_allowlist_org_cidr_idx')
+      .on(t.orgId, t.cidr)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/* ── end OC-06 ── */
 
 export const rbacMatrix = pgTable(
   'rbac_matrix',

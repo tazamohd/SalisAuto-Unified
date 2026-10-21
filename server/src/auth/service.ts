@@ -82,6 +82,15 @@ import {
   type DeviceSummary,
 } from './sessions'
 import { InvalidRefreshToken, digestsMatch, hashSecret, type TokenSigner } from './tokens'
+/* ── OC-06: the administrator IP allowlist ── */
+import {
+  evaluateAdminIpAllowlist,
+  isAllowlistSubject,
+  normalizeClientIp,
+  refusesSignIn,
+} from '../security/admin-ip-allowlist'
+/* ── end OC-06 ── */
+
 import * as impersonations from './impersonation'
 
 export class AuthFailure extends Error {
@@ -93,6 +102,10 @@ export class AuthFailure extends Error {
     /* ── BLK-013 pack Q: platform administration ── */
     | 'organization_suspended'
     /* ── end pack Q ── */
+    /* ── OC-06: the organization's IP allowlist refused this address ── */
+    | 'admin_ip_not_allowed'
+    /* ── end OC-06 ── */
+
     /* ── OC-07: support impersonation and time-limited accounts ── */
     /** The account has passed `users.expires_at`. Distinct from
      *  `account_disabled`: a disabled account can be re-enabled by an
@@ -569,6 +582,81 @@ async function assertOrganizationActive(tx: Tx, orgId: string): Promise<void> {
 }
 /* ── end pack Q ── */
 
+/* ── OC-06: the administrator IP allowlist ── */
+export const ADMIN_IP_REFUSAL =
+  'This organization only allows administrator sign-ins from its own networks. ' +
+  'This address is not one of them.'
+
+/** Refuses an administrator's session from an address the organization's
+ *  allowlist does not cover, and writes the refusal to the audit log.
+ *
+ *  Called where a session is minted — `openSession` (login, second factor,
+ *  passkey, SSO, registration, role switch) and `refresh` — so the list holds
+ *  the front door and the way back in alike. An access token already issued
+ *  outlives the move by its own fifteen minutes and no longer; that is the
+ *  same bound `assertOrganizationActive` accepts for a suspended tenant, and
+ *  it is accepted here for the same reason: a database read on every one of
+ *  the hundred-odd tenant routes would buy a quarter of an hour.
+ *
+ *  **Which users.** `isAllowlistSubject` — anyone holding an administrative
+ *  module in the matrix *as this tenant has customized it*, minus the platform
+ *  operator. Not the shipped table: an organization may grant `admin` or
+ *  `settings` to a role the published matrix calls ordinary, and reading the
+ *  static table would wave exactly that customized administrator through. A
+ *  technician on mobile data is never refused, and the platform operator is
+ *  never refused by a tenant's list, which is the break-glass path
+ *  (`routes/platform.ts` also turns a tenant's list off).
+ *
+ *  **Two transactions, deliberately.** The verdict is read in one and the
+ *  audit row written in another, because the refusal is a thrown error: a row
+ *  written in the transaction that then throws is a row that never existed,
+ *  and an unaudited lock-out is the one outcome an administrator cannot
+ *  diagnose. Nothing else is written on this path, so there is no half-done
+ *  state for the second transaction to leave behind.
+ *
+ *  **It is not reached before the credential is proved.** `openSession` runs
+ *  after the password (or the second factor, or the assertion) verified, so the
+ *  refusal never tells an unauthenticated caller which networks an
+ *  organization allows, or indeed that it allows any.
+ */
+async function assertAdminIpAllowed(
+  db: Database,
+  user: AuthenticatedUser,
+  facts: RequestFacts,
+): Promise<void> {
+  const principal = principalOf(user)
+  /* The *effective* matrix, not the shipped table: a tenant may grant `admin`
+   * or `settings` to a role the published matrix calls ordinary, and that
+   * account administers the organization for real. See `isAllowlistSubject`. */
+  if (!(await isAllowlistSubject(db, principal))) return
+  const ip = normalizeClientIp(facts.ip)
+  const verdict = await withTenant(db, principal, (tx) =>
+    evaluateAdminIpAllowlist(tx, user.orgId, ip),
+  )
+  if (!refusesSignIn(verdict)) return
+
+  await withTenant(db, principal, async (tx) => {
+    await writeAudit(tx, {
+      actor: principal,
+      action: 'command',
+      entity: 'admin_ip_allowlist',
+      entityId: user.orgId,
+      after: {
+        event: 'sign_in_refused',
+        role: user.role,
+        /* Null when the request carried no address this server could use —
+         * which is a refusal, not a pass. Recorded as null rather than as a
+         * guess, because "we could not tell" is the thing worth reading back. */
+        ip,
+      },
+      ...facts,
+    })
+  })
+
+  throw new AuthFailure('admin_ip_not_allowed', ADMIN_IP_REFUSAL)
+}
+/* ── end OC-06 ── */
+
 /* ── OC-07: time-limited accounts ── */
 /** Refuses a session for an account that has passed its expiry.
  *
@@ -652,6 +740,9 @@ export function createAuthService(deps: AuthDeps) {
     impersonation?: NonNullable<Principal['impersonation']>,
   ): Promise<TokenPair> {
     const principal = principalOf(user)
+    /* ── OC-06: before anything is written, and before a token is signed ── */
+    await assertAdminIpAllowed(db, user, facts)
+    /* ── end OC-06 ── */
     /* The session id is chosen before anything is written, so the refresh token
      * can be signed for the row that is about to exist. One insert carrying the
      * real digest, rather than an insert with a placeholder and a follow-up
@@ -1917,6 +2008,13 @@ export function createAuthService(deps: AuthDeps) {
 
       const user = toUser(row)
       const principal = principalOf(user)
+      /* ── OC-06. Before `judge`, like the suspension check inside the
+       * transaction below, so an administrator refreshing from outside the
+       * organization's networks gets that refusal rather than having a
+       * perfectly good token read as reuse — which would revoke the whole
+       * family and sign out the devices that are still inside the office. ── */
+      await assertAdminIpAllowed(db, user, facts)
+      /* ── end OC-06 ── */
       const secretHash = hashSecret(claims.secret)
 
       const outcome = await withTenant(db, principal, async (tx) => {

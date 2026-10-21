@@ -7,7 +7,7 @@ question is not lost, and so nobody later reads the absence of an answer as a de
 
 ## What changed
 
-`audit_log` gained three columns (`drizzle/0106_impersonation_and_account_expiry.sql`):
+`audit_log` gained three columns (`drizzle/0110_impersonation_and_account_expiry.sql`):
 
 - `impersonator_id` — the platform operator who actually performed the act
 - `impersonator_role` — the role that authorised it at the time

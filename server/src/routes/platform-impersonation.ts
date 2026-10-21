@@ -17,7 +17,7 @@
  *  end runs inside the impersonated session, whose principal carries the
  *  *subject's* role and scope — it could never satisfy the operator guard, and
  *  it should not have to. It is gated by identity instead: the session's token
- *  names the impersonation it is running under, and `p_subject_end` (0106) lets
+ *  names the impersonation it is running under, and `p_subject_end` (0110) lets
  *  that session close that row and nothing else. So the control works for the
  *  person being impersonated as well as for the operator, which is the point
  *  of a visible banner — the tenant can stop it without finding somebody.
