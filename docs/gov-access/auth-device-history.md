@@ -6,7 +6,7 @@ it is not a plan, and no code waits on it.
 
 ## What exists
 
-`user_login_devices` (migration `drizzle/0103_auth_hardening.sql`) holds one row
+`user_login_devices` (migration `drizzle/0111_auth_hardening.sql`) holds one row
 per (user, device):
 
 | Column | What it is |
