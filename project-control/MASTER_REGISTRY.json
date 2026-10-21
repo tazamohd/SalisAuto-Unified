@@ -15169,6 +15169,7 @@
         "estimates",
         "jobs",
         "odometerReadings",
+        "vehicleParties",
         "vehicles"
       ],
       "crud": {

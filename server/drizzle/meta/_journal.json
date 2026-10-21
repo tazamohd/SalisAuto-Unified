@@ -763,6 +763,13 @@
       "when": 1795615201013,
       "tag": "0108_integration_center",
       "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1795615201014,
+      "tag": "0109_vehicle_parties",
+      "breakpoints": true
     }
   ]
 }
