@@ -610,9 +610,6 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
       /* Through the query builder, not a raw `select jp.*`: the raw form hands
        * back the columns under their SQL names, and `presentPause` reads the
        * entity's own — every timestamp would be `undefined`. */
-      /* Through drizzle, not raw SQL: `presentPause` reads the mapped
-       * camelCase row, and a raw execute's snake_case columns fed it
-       * `undefined` dates, which `toISOString()` turned into a 500. */
       const list = await tx
         .select({
           pause: jobPauses,
@@ -628,12 +625,6 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
           ...presentPause(r.pause),
           technicianName: r.technicianName,
           jobCode: r.jobCode,
-        .orderBy(jobPauses.startedAt)
-      return {
-        rows: list.map((r) => ({
-          ...presentPause(r.pause as PauseRow),
-          technicianName: String(r.technicianName ?? ''),
-          jobCode: String(r.jobCode ?? ''),
         })),
       }
     })

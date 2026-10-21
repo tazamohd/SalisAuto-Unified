@@ -139,20 +139,6 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
     expect(delivered.statusCode, delivered.body).toBe(200)
 
     // 7. The completed work becomes an invoice, also summed server-side.
-    // 6. The work is done and delivered — DF-002: a job must reach delivery
-    //    before it can be invoiced, so the card walks its own stage machine
-    //    (estimate → repair → qc → delivery) the way the workshop does. The
-    //    quality check is a second pair of hands: segregation of duties
-    //    refuses the user who performed the repair.
-    const manager = await harness.token('manager')
-    const repair = await send('POST', `/jobs/${jobId}/transition`, owner, { to: 'repair' })
-    expect(repair.statusCode, repair.body).toBe(200)
-    /* Moving out of repair is also "Perform repair", so the owner does both
-     * repair legs and the manager — who never touched repair — passes QC. */
-    const qc = await send('POST', `/jobs/${jobId}/transition`, owner, { to: 'qc' })
-    expect(qc.statusCode, qc.body).toBe(200)
-    const delivery = await send('POST', `/jobs/${jobId}/transition`, manager, { to: 'delivery' })
-    expect(delivery.statusCode, delivery.body).toBe(200)
 
     //    The completed work becomes an invoice, also summed server-side.
     const invoice = await send('POST', '/invoices', owner, {
@@ -186,19 +172,6 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
       { amountHalalas: 115000, method: 'Cash' },
       { 'idempotency-key': `gp1-pay-${stamp}` },
     )
-    // 8. A payment clears the full balance; the invoice flips to paid. The
-    //    route demands an Idempotency-Key so a retried request cannot take the
-    //    money twice.
-    const payment = await harness.app.inject({
-      method: 'POST',
-      url: `${API}/invoices/${invoiceId}/payments`,
-      headers: {
-        authorization: `Bearer ${owner}`,
-        'content-type': 'application/json',
-        'idempotency-key': `gp1-pay-${invoiceId}`,
-      },
-      payload: JSON.stringify({ amountHalalas: 115000, method: 'Cash' }),
-    })
     expect(payment.statusCode, payment.body).toBe(201)
     const paymentBody = payment.json() as {
       payment: { _id: string; amountHalalas: number }

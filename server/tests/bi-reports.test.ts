@@ -225,13 +225,6 @@ describe('GET /bi/reports/overview', () => {
     const months = body.monthly as { month: string; revenueHalalas: number; expenseHalalas: number }[]
     expect(months.map((m) => m.month)).toEqual(['2019-03', '2019-05', '2019-06', '2019-07', '2019-08'])
     /* The monthly split still sums back to the period's ledger figures. */
-    /* The monthly split sums back to the period's figures. `monthly` carries
-     * one row per month ANY source has activity in: the ledger (May, August),
-     * this suite's paid/issued invoices (June), and its first-visit job cards
-     * (March, June, July). Only the ledger rows carry revenue and expense, so
-     * the sums below still reconcile to the period's P&L. */
-    const months = body.monthly as { month: string; revenueHalalas: number; expenseHalalas: number }[]
-    expect(months.map((m) => m.month)).toEqual(['2019-03', '2019-05', '2019-06', '2019-07', '2019-08'])
     expect(months.reduce((s, m) => s + m.revenueHalalas, 0)).toBe(2000_00)
     expect(months.reduce((s, m) => s + m.expenseHalalas, 0)).toBe(1200_00)
     expect(body.completionDatesTracked).toBe(false)

@@ -28,11 +28,6 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  own bespoke route against a job card and spent once at the gate, so the
    *  collection serves an empty set until a car is released. */
   gatePasses: [],
-  /** No design fixture — a gate pass is new (MM-09) and single-use: it is born
-   *  from `POST /job-cards/:id/gate-pass` and spent by `POST /gate-passes/scan`
-   *  (`src/routes/gate-pass.ts`), never seeded, so the collection serves an
-   *  empty set until a delivery mints one. */
-  gatePasses: [],
   /** No design fixture — the fuel log is new (MM-04) and a fill is a receipt:
    *  rows are born from the bespoke import/create writer the schema reserves
    *  for `routes/fuel-logs.ts`, never seeded, so the collection serves an
@@ -482,6 +477,12 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * first permit/supplement. `_id`/`_version` are exercised against
        * real rows in tests/insurance-case.test.ts. */
       if (['insuranceRepairAuthorizations', 'insuranceClaimSupplements'].includes(def.key)) continue
+      /* ── repair authorization workspace: all four start genuinely empty —
+       * a case is born at intake through `POST /repair-cases`, and its lines,
+       * photos and decisions through the case's own routes, never the seed.
+       * `_id`/`_version` are exercised against real written rows in
+       * tests/repair-cases.test.ts. */
+      if (['repairCases', 'repairCaseLines', 'repairCasePhotos', 'repairCaseDecisions'].includes(def.key)) continue
       // ── BLK-013 wave 2 · pack AH1 (Sprint 3, PR-04) ──
       /* The four registers start genuinely empty, for the reason their
        * FIXTURES entries give: a curated row is the only thing that fills
