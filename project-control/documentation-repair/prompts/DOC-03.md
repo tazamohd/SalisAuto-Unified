@@ -28,7 +28,7 @@ Reconcile the requirements baseline, sign-off package and PRD/SRS with what is a
 - **D08** — Unreconciled MVP/provider/channel scope
 - **D09** — Unsupported commercial/legal/NFR claims
 
-Full evidence: `project-control/documentation-repair/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
+Full evidence: `project-control/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
 
 ## File scope
 

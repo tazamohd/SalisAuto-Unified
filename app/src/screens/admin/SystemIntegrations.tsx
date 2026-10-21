@@ -57,7 +57,12 @@ const MODE_STYLES: Record<Mode, { bg: string; fg: string; label: string; note: s
 
 const KNOWN_NAMES: Record<string, string> = {
   obd: 'OBD bridge',
-  otp: 'One-time codes (OTP)',
+  /* The key is the id the server sends. It is `otp_sms`, not `otp`: the
+   * diagnostics route reports the SMS/OTP delivery path under that id
+   * (`otpStatus` in `server/src/routes/obd.ts`). Keyed as `otp`, this row
+   * fell through to the raw id and the screen showed "otp_sms" — a Latin
+   * id on a page that is Arabic in Arabic, and a name no one reads. */
+  otp_sms: 'One-time codes (OTP)',
   messaging: 'SMS / WhatsApp messaging',
   push: 'Push notifications',
   payments: 'Payment gateway',
