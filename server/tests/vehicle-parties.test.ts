@@ -61,7 +61,7 @@ function ownerBackfillStatements(): string[] {
   const file = path.join(
     path.dirname(path.dirname(fileURLToPath(import.meta.url))),
     'drizzle',
-    '0090_vehicle_parties.sql',
+    '0109_vehicle_parties.sql',
   )
   const sqlText = readFileSync(file, 'utf8')
   const start = sqlText.indexOf('-- ── owner backfill ──')
