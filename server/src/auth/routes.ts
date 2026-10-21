@@ -50,10 +50,17 @@ import {
   REFRESH_CSRF_HEADER,
   REFRESH_CSRF_VALUE,
   clearRefreshCookie,
+  deviceCookie,
   readCookie,
   refreshCookie,
   secureFor,
 } from './cookies'
+import {
+  DEVICE_COOKIE,
+  DEVICE_COOKIE_MAX_AGE_SECONDS,
+  isDeviceId,
+  newDeviceId,
+} from './devices'
 import { ProviderNotConfigured, providerStatus, type Providers } from './providers'
 import { ResendTooSoon, TransportUnavailable } from './otp'
 import {
@@ -205,6 +212,48 @@ export function facts(request: FastifyRequest): RequestFacts {
   return { ip: meta.ip, userAgent: meta.userAgent, requestId: meta.requestId }
 }
 
+/** `facts`, plus the device correlator a sign-in is recorded against
+ *  (OC-05/T22).
+ *
+ *  Reads `salis_did` and mints one when the request carries none, setting it on
+ *  the reply so the *next* sign-in from this browser is recognised. A value
+ *  that is not one we could have written is replaced rather than hashed: see
+ *  `isDeviceId`.
+ *
+ *  Only the endpoints that open a session *against an existing account* call
+ *  this: login, and the second-factor, passkey and SSO paths. Everything else
+ *  uses plain `facts`, because a cookie set on an arbitrary data request would
+ *  start correlating devices for requests that are not sign-ins.
+ *
+ *  `POST /auth/register` is deliberately not one of them. A brand-new account
+ *  has no device history to compare against, so registration records no device
+ *  and raises no alert; setting the correlator there would buy nothing, since
+ *  the owner's first actual sign-in is a new device either way.
+ *
+ *  The cookie is not a credential — it authorizes nothing and proves nothing —
+ *  so setting it needs no consent banner and losing it costs nothing but an
+ *  extra alert. `auth/devices.ts` is where that reasoning lives in full. */
+export function signInFacts(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  production: boolean,
+): RequestFacts {
+  const existing = readCookie(request.headers.cookie, DEVICE_COOKIE)
+  const deviceId = isDeviceId(existing) ? existing : newDeviceId()
+  if (deviceId !== existing) {
+    reply.header(
+      'set-cookie',
+      deviceCookie({
+        name: DEVICE_COOKIE,
+        value: deviceId,
+        maxAgeSeconds: DEVICE_COOKIE_MAX_AGE_SECONDS,
+        secure: secureFor(request, production),
+      }),
+    )
+  }
+  return { ...facts(request), deviceId }
+}
+
 /** A refusal that is a *deployment state*, not a caller error.
  *
  *  503 rather than 501 or a 200 with `{configured:false}`: the endpoint exists
@@ -315,7 +364,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/auth/login', veryStrictLimit, async (request, reply) => {
     const body = parse(loginBody, request.body)
     try {
-      const result = await service.login(body, facts(request))
+      const result = await service.login(body, signInFacts(request, reply, production))
       if ('mfaRequired' in result) {
         /* 200 with no tokens: the password was right, the sign-in is not
          * finished. The client shows the code prompt and posts the ticket to
@@ -863,6 +912,52 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     }
   })
 
+  /** An administrator resets a staff password (OC-05/T13).
+   *
+   *  `admin:e`, not `admin:c`: this edits an existing account rather than
+   *  creating one, and it is the grant a `manager` can plausibly hold while
+   *  account *creation* stays with the owner. Whether any given role holds it
+   *  is the design bundle's decision, not this file's —
+   *  `rbac-parity.test.ts` fails the moment the two disagree.
+   *
+   *  409, not 403, for resetting one's own password: the caller is allowed to
+   *  reset passwords, and the state of the world — that this one is theirs —
+   *  is what refuses them. `POST /auth/change-password` is the path for one's
+   *  own, and it proves the current password first.
+   *
+   *  The temporary password is in the response and nowhere else: not in the
+   *  audit payload, not in a log line, and not in the database in plaintext.
+   *  Shown once, to the administrator who will hand it over. */
+  app.post('/admin/staff/:id/reset-password', veryStrictLimit, async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'admin', 'e')
+    const { id } = request.params as { id: string }
+    const result = await service.resetStaffPassword(principal, { userId: id }, facts(request))
+    if (!result.ok) {
+      if (result.code === 'self') {
+        return reply.code(409).send({
+          error: {
+            code: 'conflict',
+            message: 'Change your own password from your profile, where the current one is required.',
+            requestId: request.id,
+          },
+        })
+      }
+      /* 404 for another tenant's user exactly as for one that does not exist —
+       * the RLS-scoped update cannot tell them apart and neither may the
+       * response. */
+      return reply.code(404).send({
+        error: { code: 'not_found', message: 'User not found.', requestId: request.id },
+      })
+    }
+    return reply.code(200).send({
+      /* Shown once. Not persisted anywhere in plaintext past this response. */
+      temporaryPassword: result.temporaryPassword,
+      mustChangePassword: true,
+      sessionsRevoked: result.sessionsRevoked,
+    })
+  })
+
   /** The second way a customer gets an account (Phase B) — staff-granted,
    *  beside the public phone-OTP self-signup. `customers:e`: granting a
    *  login is a change to the customer record's standing, gated the same as
@@ -912,6 +1007,7 @@ export function presentUser(user: {
   baseRole?: string
   orgId: string
   branchId: string | null
+  mustChangePassword?: boolean
 }) {
   return {
     id: user.id,
@@ -925,6 +1021,11 @@ export function presentUser(user: {
     baseRole: user.baseRole ?? user.role,
     orgId: user.orgId,
     branchId: user.branchId,
+    /* So the client can land a forced change on the right screen rather than
+     * discovering the flag by collecting a 403 from the first route it tries
+     * (OC-05/T13). Always present, true or false: a client that reads it as
+     * `undefined` on some responses and `false` on others would have to guess. */
+    mustChangePassword: user.mustChangePassword === true,
   }
 }
 

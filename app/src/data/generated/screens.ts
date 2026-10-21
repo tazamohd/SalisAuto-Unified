@@ -15,6 +15,12 @@ import type { ScreenMeta } from '../types'
  *    (Sprint 2, P0).
  *  - `CannedJobs` — predefined, priced service packages an advisor can
  *    apply to an estimate (build-order item 5).
+ *  - `ForcePasswordChange` — the only screen a session whose password an
+ *    administrator reset may open (OC-05/T13). The design bundle has no
+ *    screen for it because the capability did not exist when the bundle was
+ *    drawn, so `hasMobile` is false: it is responsive like every other
+ *    undesigned screen, and claiming a `.Mobile.dc.html` that does not exist
+ *    would put a design source in the registry that nobody drew.
  *
  *  `npm run registry` (`build-registry.mjs`) still discovers each correctly
  *  from its route plus its screen file; leaving them here rather than
@@ -407,6 +413,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/flow-spec",
     "hasMobile": false,
     "purpose": "Cross-screen workflow specification (approvals, notifications)"
+  },
+  {
+    "name": "ForcePasswordChange",
+    "route": "/force-password-change",
+    "hasMobile": false,
+    "purpose": "Choose a new password after an administrator reset it"
   },
   {
     "name": "ForgotPassword",

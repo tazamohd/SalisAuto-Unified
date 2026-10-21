@@ -781,7 +781,14 @@
       "idx": 111,
       "version": "7",
       "when": 1795615201016,
-      "tag": "0111_impersonation_and_account_expiry",
+      "tag": "0111_auth_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1795615201017,
+      "tag": "0112_impersonation_and_account_expiry",
       "breakpoints": true
     }
   ]

@@ -1046,6 +1046,7 @@ export const RBAC_UNGATED: readonly string[] = [
   "BiometricSetup",
   "CookiePolicy",
   "CreatePIN",
+  "ForcePasswordChange",
   "ForgotPassword",
   "InviteAcceptance",
   "LanguageSelection",

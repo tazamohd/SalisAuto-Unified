@@ -205,33 +205,30 @@ export async function revokeAllSessions(
   return rows.length
 }
 
-/** Revokes every live session of **another** user — the administrative
- *  counterpart of `revokeAllSessions`, which only ever reaches the caller's
- *  own (OC-07).
+/** Signs one *other* user's devices out — the administrative counterpart of
+ *  `revokeAllSessions`, which can only ever reach the caller's own.
  *
- *  Its one caller is `setUserExpiry`, where an expiry that has already passed
- *  has to take effect on sessions that are already open; without this, an
- *  account could be cut off at the front door while its live sessions carried
- *  on refreshing until their own expiry. Returns how many were still live,
- *  which goes into the audit row.
+ *  Needed by `resetStaffPassword`: an administrator resetting a password does
+ *  it because the old credential is suspect, and the sessions opened with it
+ *  are exactly what the reset is supposed to end. It is also what makes the
+ *  forced-password-change flag bite immediately — a live access token issued
+ *  before the reset carries no flag, and revoking the session is what stops
+ *  that token being refreshed into a new one.
  *
- *  Deliberately **not** scope-`own`-safe by construction, because it cannot
- *  be: the point is to reach rows `app_user()` does not own. What bounds it is
- *  the caller's ordinary tenant context — `p_tenant` confines it to this
- *  organization, so an id from another tenant updates nothing and reads back
- *  as zero — and the one route that calls it, which is gated on `admin:e`.
- *  `r_own` lets an `all`- or `branch`-scoped principal through (its predicate
- *  narrows only `own`, `self` and `assigned`), which is exactly the set of
- *  roles that administer a tenant's accounts. */
+ *  Not a widening: `user_sessions`' `r_own` policy still applies, so this
+ *  reaches another user's rows only under a principal whose scope is broader
+ *  than `own` (an owner, a manager). A narrower caller updates nothing and
+ *  gets 0, which the caller treats as "no sessions to end" — the row-level
+ *  policy is the authority, as everywhere else. */
 export async function revokeUserSessions(
   tx: Tx,
-  principal: Principal,
-  userId: string,
+  actor: Principal,
+  targetUserId: string,
 ): Promise<number> {
   const rows = await tx
     .update(userSessions)
-    .set({ revokedAt: new Date(), updatedBy: principal.userId })
-    .where(and(eq(userSessions.userId, userId), isNull(userSessions.revokedAt)))
+    .set({ revokedAt: new Date(), updatedBy: actor.userId })
+    .where(and(eq(userSessions.userId, targetUserId), isNull(userSessions.revokedAt)))
     .returning({ id: userSessions.id })
   return rows.length
 }
