@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-438 capabilities · 438 rendering · 0 placeholder · 309 data-backed.
+439 capabilities · 439 rendering · 0 placeholder · 310 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -19,8 +19,6 @@
 | DeclinedJobs | `/declined-jobs` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | TESTED |
 | CannedJobs | `/canned-jobs` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | TESTED |
 | HealthCheckReport | `/customer-portal/health-check-report` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
-| Technician-Portal-Job-Timer | `/technician-portal-job-timer` | app | timeclock | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
-| Supervisor-Job-Timer-Approvals | `/supervisor-job-timer-approvals` | app | timeclock | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | AuditLog | `/audit-log` | app | audit | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | AutomationRules | `/automation-rules` | app | aiadmin | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 3 roles | route | DATA_BACKED |
 | Backup | `/backup` | app | superadmin | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 1 roles | route | DATA_BACKED |
@@ -58,7 +56,7 @@
 | Customers | `/customers` | app | customers | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
 | CustomerSegments | `/customer-segments` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | CustomReports | `/custom-reports` | app | reports | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
-| Dashboard | `/dashboard` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | PRODUCTION_READY |
+| Dashboard | `/dashboard` | app | dashboard | DONE | DONE | MISSING | VERIFIED | VERIFIED | DONE | 13 roles | route | TESTED |
 | Departments | `/departments` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | DiagnosticReport | `/diagnostic-report` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | TESTED |
 | EmailMarketing | `/email-marketing` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
@@ -72,6 +70,7 @@
 | FleetContract | `/fleet-contract` | app | vehicles | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
 | FleetManagement | `/fleet-management` | app | vehicles | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
 | FlowSpec | `/flow-spec` | reference | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | REFERENCE_ONLY |
+| ForcePasswordChange | `/force-password-change` | app | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | ForgotPassword | `/forgot-password` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | GlobalSearch | `/global-search` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | DATA_BACKED |
 | HRPayroll | `/hrpayroll` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
@@ -444,3 +443,5 @@
 | SMS Integration | `/sms-integration` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | EXTERNAL_DEPENDENCY |
 | Sales Guide | `/sales-guide` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Client Portal Notification Preferences | `/client-portal-notification-preferences` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
+| Fuel Log | `/fuel-log` | app | vehicles | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
+| Vehicle Cost Report | `/vehicle-cost-report` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |

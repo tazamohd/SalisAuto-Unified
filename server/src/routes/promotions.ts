@@ -52,14 +52,7 @@ import {
   discountCodeValidateBody,
   type DiscountCodeRow,
 } from '@salis/contract'
-import {
-  computeInvoiceTotals,
-  discountAvailability,
-  isDiscountCapRefusal,
-  quoteDiscountCode,
-  type DiscountFacts,
-  type RuleFailure,
-} from '@salis/contract/rules'
+import { computeInvoiceTotals, discountAvailability, quoteDiscountCode, type DiscountFacts } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import {
@@ -219,17 +212,6 @@ async function requireCode(tx: Tx, orgId: string, id: string): Promise<CodeRow> 
   return row
 }
 
-/** A refusal from the rules, as HTTP. The two cap refusals are 409 and the rest
- *  are 422, which is the same split `capError` applies to the database guard's
- *  wording below: a cap already spent is a state of the code, not a malformed
- *  request, and a client that retries it gets the same answer forever. Without
- *  this the request that checked first got a 422 and the one that lost the race
- *  to the guard got a 409 for the identical condition. */
-function refuse(failure: RuleFailure): never {
-  if (isDiscountCapRefusal(failure)) throw conflict(failure.message)
-  throw ruleViolated(failure.message, failure.field)
-}
-
 /** The guard's own answers, translated. The route has already caught these cases
  *  under the lock in the common path; these are the ones that lost the race, and
  *  a losing request is not a server error. */
@@ -343,7 +325,16 @@ async function applyCode(args: {
     nowIso: now,
     documentHasCode: document.discountCodeId !== null,
   })
-  if ('code' in quoted) refuse(quoted)
+  if ('code' in quoted) {
+    /* Cap exhaustion is contention over a scarce slot — the same case the DB
+     * guard answers through capError when two applies race — so it is 409,
+     * not a 422 asking the client to edit its request. The other refusals
+     * (paused, window, minimum subtotal, already-carrying) stay rule errors. */
+    if (quoted.message.includes('reached its limit') || quoted.message.includes('already used this discount code')) {
+      throw conflict(quoted.message)
+    }
+    throw ruleViolated(quoted.message, quoted.field)
+  }
 
   const totals = await recompute(tx, table, where, quoted.discountHalalas)
   const documentTable = kind === 'estimate' ? estimates : invoices
@@ -459,46 +450,48 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
      * a module an advisor holds. Pricing an offer is the company's decision. */
     requirePermission(principal, 'settings', 'e')
     const input = parseBody(discountCodeCreate, request.body, 'Invalid discount code.')
-    const created = await withTenant(deps.db, principal, async (tx) => {
+    return withTenant(deps.db, principal, async (tx) => {
       const id = ulid()
-      const inserted = await tx
-        .insert(discountCodes)
-        .values({
-          id,
-          orgId: principal.orgId,
-          code: input.code,
-          label: input.label,
-          labelAr: input.labelAr ?? null,
-          kind: input.kind,
-          value: input.value,
-          maxDiscountHalalas: input.maxDiscountHalalas ?? null,
-          minSubtotalHalalas: input.minSubtotalHalalas ?? null,
-          startsAt: input.startsAt ? new Date(input.startsAt) : null,
-          endsAt: input.endsAt ? new Date(input.endsAt) : null,
-          maxRedemptions: input.maxRedemptions ?? null,
-          maxPerCustomer: input.maxPerCustomer ?? null,
-          notes: input.notes ?? null,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
+      let created
+      try {
+        created = await tx
+          .insert(discountCodes)
+          .values({
+            id,
+            orgId: principal.orgId,
+            code: input.code,
+            label: input.label,
+            labelAr: input.labelAr ?? null,
+            kind: input.kind,
+            value: input.value,
+            maxDiscountHalalas: input.maxDiscountHalalas ?? null,
+            minSubtotalHalalas: input.minSubtotalHalalas ?? null,
+            startsAt: input.startsAt ? new Date(input.startsAt) : null,
+            endsAt: input.endsAt ? new Date(input.endsAt) : null,
+            maxRedemptions: input.maxRedemptions ?? null,
+            maxPerCustomer: input.maxPerCustomer ?? null,
+            notes: input.notes ?? null,
+            createdBy: principal.userId,
+            updatedBy: principal.userId,
+          })
+          .returning()
+      } catch (error) {
+        /* The unique index on (org_id, code) is the arbiter for two offers
+         * typed differently but normalising to the same code: 409, not 500. */
+        throw capError(error)
+      }
       await writeAudit(tx, {
         actor: principal,
         action: 'create',
         entity: 'discount_code',
         entityId: id,
         before: null,
-        after: presentCode(inserted[0]),
+        after: presentCode(created[0]),
         ...metaOf(request),
       })
-      return { row: presentCode(inserted[0]) }
+      reply.code(201)
+      return { row: presentCode(created[0]) }
     })
-
-    /* A code that did not exist before this request, so 201 and not 200 — the
-     * answer every other create route in this server gives, and the one a
-     * client distinguishes "catalogue entry added" by. */
-    reply.code(201)
-    return created
   })
 
   app.patch('/discount-codes/:id', async (request) => {
@@ -563,7 +556,7 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
         subtotalHalalas: input.subtotalHalalas,
         nowIso: new Date().toISOString(),
       })
-      if ('code' in quoted) refuse(quoted)
+      if ('code' in quoted) throw ruleViolated(quoted.message, quoted.field)
       /* The same `computeInvoiceTotals` call the apply route makes, with the
        * same discount — so the figures a screen shows while someone types the
        * code are the figures that end up stored. VAT lands on the net, which is

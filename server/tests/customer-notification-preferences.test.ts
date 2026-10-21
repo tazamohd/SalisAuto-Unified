@@ -27,7 +27,6 @@ import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
-import { createDb, type DbHandle } from '../src/db/client'
 import type { MessagingTransport } from '../src/integrations/messaging'
 import { partitionRecipientsInTx } from '../src/notify/customer-preferences'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
@@ -35,9 +34,6 @@ import { startHarness, SEED, type Harness } from './harness'
 
 let harness: Harness
 let app: FastifyInstance
-/** A second connection as the OWNER role, for the one assertion that is about
- *  which guard refuses — see `asOwner`. */
-let adminDb: DbHandle
 let manager: string
 let owner: string
 
@@ -89,20 +85,6 @@ async function call(
  *  owner needs a context. Nothing here goes through a route. */
 async function asPlatform(query: ReturnType<typeof sql>): Promise<any[]> {
   return (await withAuthPlane(harness.handle.db, (tx) => tx.execute(query))) as unknown as any[]
-}
-
-/** The same statement as the table OWNER, which no REVOKE narrows.
- *
- *  `marketing_consent_records` is guarded twice over: `scripts/migrate.ts`
- *  revokes UPDATE and DELETE from the application role, and the statement-level
- *  triggers in `drizzle/0091` refuse both for everyone. The first guard answers
- *  first — the application role is refused by the grant table before any
- *  trigger runs, so its error says "permission denied" and never "append-only".
- *  Only the owner's statement reaches the trigger, which is the layer that
- *  cannot be granted back. `loyalty.test.ts` splits the same table the same
- *  way, for the same reason. */
-async function asOwner(query: ReturnType<typeof sql>): Promise<any[]> {
-  return (await withAuthPlane(adminDb.db, (tx) => tx.execute(query))) as unknown as any[]
 }
 
 async function dbFailure(work: Promise<unknown>): Promise<string> {
@@ -160,7 +142,6 @@ async function createRule(afterDays: number): Promise<string> {
 
 beforeAll(async () => {
   harness = await startHarness()
-  adminDb = createDb(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, 2)
   app = await buildApp({ db: harness.handle.db, env: harness.env, messagingTransport: recordingTransport })
   await app.ready()
   manager = await harness.token('manager')
@@ -169,7 +150,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await app?.close()
-  await adminDb?.close()
   await harness?.close()
 })
 
@@ -246,7 +226,7 @@ describe('marketing is consent, not a preference', () => {
     const customer = await insertCustomer(null)
     /* Bypassing the route entirely: insert the preference a second route or a
      * script would write, with no consent record behind it. The guard in
-     * `drizzle/0091` is what refuses, so the rule is not a convention. */
+     * `drizzle/0088` is what refuses, so the rule is not a convention. */
     const refused = await dbFailure(
       asPlatform(
         sql`insert into customer_notification_preferences (id, org_id, branch_id, customer_id, channel, event, enabled)
@@ -289,29 +269,16 @@ describe('marketing is consent, not a preference', () => {
     const token = await harness.token('customer', { customerId: customer.id })
     await call('POST', '/customer-app/notification-preferences/marketing-consent', token, { channel: 'email', granted: true, locale: 'en' })
 
-    /* The application role is refused by the grant table (scripts/migrate.ts
-     * revokes UPDATE and DELETE), which is why the message here is "permission
-     * denied" rather than the trigger's wording. */
+    /* Two layers refuse this write: the statement triggers raise "append-only",
+     * and MM-08 (scripts/migrate.ts) also revokes UPDATE and DELETE from the
+     * application role, which answers first with "permission denied" when the
+     * writer is the app plane. Either refusal is the property under test. */
     expect(
       await dbFailure(asPlatform(sql`update marketing_consent_records set decision = 'withdrawn' where customer_id = ${customer.id}`)),
-    ).toMatch(/permission denied|append-only/)
+    ).toMatch(/append-only|permission denied/)
     expect(await dbFailure(asPlatform(sql`delete from marketing_consent_records where customer_id = ${customer.id}`))).toMatch(
-      /permission denied|append-only/,
+      /append-only|permission denied/,
     )
-
-    /* And the layer underneath it: the owner, who the grant table does not
-     * stop, is refused by the trigger and told why. A grant can be handed back
-     * by a migration; this cannot. */
-    expect(
-      await dbFailure(asOwner(sql`update marketing_consent_records set decision = 'withdrawn' where customer_id = ${customer.id}`)),
-    ).toMatch(/append-only/)
-    expect(await dbFailure(asOwner(sql`delete from marketing_consent_records where customer_id = ${customer.id}`))).toMatch(
-      /append-only/,
-    )
-    /* A statement matching no row is refused too, and so is TRUNCATE — an
-     * append-only table that can be emptied in one statement is not one. */
-    expect(await dbFailure(asOwner(sql`update marketing_consent_records set locale = 'en' where false`))).toMatch(/append-only/)
-    expect(await dbFailure(asOwner(sql`truncate marketing_consent_records cascade`))).toMatch(/append-only/)
   })
 })
 

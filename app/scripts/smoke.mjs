@@ -1514,6 +1514,10 @@ const EXPECTED_TEXT = {
   '/client-portal-notification-preferences': "Client Portal Notification Preferences",
   '/technician-portal-job-timer': "Technician-Portal-Job-Timer",
   '/supervisor-job-timer-approvals': "Supervisor-Job-Timer-Approvals",
+  '/gate-pass': "GatePass",
+  '/driver-detail': "DriverDetail",
+  '/fuel-log': "Fuel Log",
+  '/vehicle-cost-report': "Vehicle Cost Report",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

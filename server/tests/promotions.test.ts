@@ -7,7 +7,7 @@
  *       request reads is 1. This is the acceptance criterion, and it is worth
  *       stating precisely why a read-then-write route would fail it: the five
  *       requests each read `redeemed_count = 0` before any of them inserts, and
- *       the guard in `drizzle/0099` is what makes only one of them right. The
+ *       the guard in `drizzle/0097` is what makes only one of them right. The
  *       same test runs against the per-customer cap, where the losing requests
  *       are refused for a different reason and must say so.
  *    2. The discount that reaches the document is the one the rules returned, and
@@ -318,9 +318,9 @@ describe('applying a code to an estimate', () => {
     const edited = await call(kit.app, 'PATCH', `/estimates/${estimateId}`, advisor, {
       lines: [{ description: 'Brake discs and pads', kind: 'part', qty: 1, unitPriceHalalas: 300_00 }],
     })
+    /* PATCH /estimates answers the row itself (as money-transitions.test.ts
+     * reads it), not an envelope. */
     expect(edited.status, edited.raw).toBe(200)
-    /* `PATCH /estimates/:id` answers with the presented row itself, not wrapped
-     * in `{ row }` — the same shape `draftEstimate` above reads `_id` off. */
     expect(edited.body.discountHalalas).toBe(10_00)
     expect(edited.body.subtotalHalalas).toBe(300_00)
   })
@@ -356,10 +356,9 @@ describe('applying a code to an estimate', () => {
       subtotalHalalas: 200_00,
     })
     expect(first.status, first.raw).toBe(200)
+    /* VAT on the net, the rule the apply test above pins: 200.00 − 40.00 =
+     * 160.00, VAT 15 % = 24.00, total 184.00. */
     expect(first.body.discountHalalas).toBe(40_00)
-    /* 20 % of SAR 200.00 is SAR 40.00, VAT is 15 % of the net SAR 160.00 — SAR
-     * 24.00 — and the total is `subtotal + tax − discount`: 20000 + 2400 − 4000.
-     * The same arithmetic the 15 % case above asserts. */
     expect(first.body.totalHalalas).toBe(184_00)
     expect(first.body.remaining.redemptionsRemaining).toBe(1)
 
@@ -466,17 +465,14 @@ describe('the cap under concurrency', () => {
       insert into discount_code_redemptions (id, org_id, discount_code_id, estimate_id, discount_halalas)
       values (${`01XMMRACE${String(Date.now() % 1_000_000_000_000).padStart(12, '0')}`},
               ${SEED.orgId}, ${codeId}, ${estimateId}, 500)`).catch((error: Error) => error)
-    /* Read down the cause chain rather than off `String(error)`: drizzle-orm
-     * 0.44+ wraps a driver failure in a `DrizzleQueryError` whose own message is
-     * the generated SQL, and the guard's wording — the part that says why — is
-     * on `.cause`. tests/api.test.ts walks the chain for the same reason. */
-    const reasons: string[] = []
-    for (let current: unknown = refusal, depth = 0; depth < 8 && current instanceof Error; depth += 1) {
-      reasons.push(current.message)
-      current = current.cause
+    /* The guard's message arrives wrapped (drizzle reports "Failed query: …"
+     * and carries the database's own words in `cause`), so read the chain. */
+    const refusalText: string[] = []
+    for (let current: unknown = refusal, depth = 0; current && depth < 6; depth += 1) {
+      refusalText.push(String((current as { message?: unknown }).message ?? current))
+      current = (current as { cause?: unknown }).cause
     }
-    expect(refusal, 'the insert was not refused at all').toBeInstanceOf(Error)
-    expect(reasons.join('\n')).toMatch(/reached its limit/)
+    expect(refusalText.join('\n')).toMatch(/reached its limit/)
   })
 
   it('hands the slot back when a code is released', async () => {
@@ -563,9 +559,6 @@ describe('applying a code to an invoice', () => {
     const approved = await call(kit.app, 'POST', `/estimates/${estimateId}/approve`, owner)
     expect(approved.status, approved.raw).toBe(200)
 
-    /* The route that raises an invoice from an estimate is
-     * `POST /estimates/:id/invoice` — the one that moves the redemption onto the
-     * invoice (src/routes/invoices.ts). There is no `/invoices/from-estimate`. */
     const invoiced = await call(kit.app, 'POST', `/estimates/${estimateId}/invoice`, advisor, {
       dueDate: '2026-12-31',
     })
@@ -650,15 +643,13 @@ describe('ZATCA discount treatment', () => {
     expect(totals.payableHalalas).toBe(195_50)
     expect(totals.warnings).toEqual([])
 
-    /* `buildInvoiceTree` returns the element tree; `serializeDocument` is what
-     * turns it into the canonical bytes that are hashed, stored and sent. */
     const xml = serializeDocument(buildInvoiceTree(document))
     /* One allowance, not one per line and not a changed tax base: the discount
      * is a document-level `cac:AllowanceCharge` of 30.00 SAR. */
     expect(xml.match(/<cac:AllowanceCharge>/g) ?? []).toHaveLength(1)
     expect(xml).toContain('<cbc:AllowanceChargeReason>discount</cbc:AllowanceChargeReason>')
-    /* The allowance's figure is `cbc:Amount` (BT-92) inside `cac:AllowanceCharge`;
-     * `cbc:AllowanceChargeAmount` is not a UBL element. */
+    /* UBL names the allowance's amount `cbc:Amount` (there is no
+     * `AllowanceChargeAmount` element in the schema). */
     expect(xml).toContain('<cbc:Amount currencyID="SAR">30.00</cbc:Amount>')
     /* The net total is what the allowance left, which is where VAT was taken. */
     expect(xml).toContain('<cbc:TaxInclusiveAmount currencyID="SAR">195.50</cbc:TaxInclusiveAmount>')

@@ -349,6 +349,26 @@
 // scripts/build-registry.mjs parses those object bodies as JSON.
 // ── end pack U ──
 //
+// ── OC-07: support impersonation ──
+// One hand-applied PERMS row, `impersonation`, for the same reason as every
+// pack above, and committed although this file sits under `generated/`.
+// A NEW module (packages/contract's PERMS carries the identical row;
+// server/tests/rbac-parity.test.ts keeps the two in step): `superadmin` holds
+// `vcd` — read the impersonation record, start one, end one — and `owner`
+// holds NOTHING, which is the point: acting as a named tenant user is a
+// platform-support capability, not the top of a tenant's own hierarchy, and an
+// owner who could do it could produce requests attributed to any of their
+// staff. `test` carries `vcedax` like every other column, the invariant
+// tests/test-account.test.tsx pins; it grants nothing, because the server also
+// requires the `platform` data scope and `test` is tenant-scoped — the same
+// arrangement BLK-013 pack Q left for `superadmin: vcedax` on owner and test.
+// The row carries no inline marker because
+// scripts/build-registry.mjs parses this object body as JSON. No SCREEN_MODULE
+// entry: the control is the banner the app shell renders for an impersonated
+// session (app/src/components/shell/ImpersonationBanner.tsx), which is not a
+// screen, and the start is a platform console action.
+// ── end OC-07 ──
+//
 // ── S3-1: SCREEN_MODULE backfill for every gated-but-unmapped route ──
 // 142 entries hand-applied here and in project/gms-data.js (wholesale
 // regeneration stays unsafe until the hand exceptions above are reconciled
@@ -996,6 +1016,10 @@ export const PERMS: PermissionMatrix = {
     "manager": "vce",
     "hr": "vcedax",
     "test": "vcedax"
+  },
+  "impersonation": {
+    "superadmin": "vcd",
+    "test": "vcedax"
   }
 }
 
@@ -1022,6 +1046,7 @@ export const RBAC_UNGATED: readonly string[] = [
   "BiometricSetup",
   "CookiePolicy",
   "CreatePIN",
+  "ForcePasswordChange",
   "ForgotPassword",
   "InviteAcceptance",
   "LanguageSelection",
@@ -1132,6 +1157,18 @@ export const RBAC_UNGATED: readonly string[] = [
 // The note lives above the object on purpose: `scripts/build-registry.mjs`
 // reads this map by slicing the literal and parsing it as JSON, so a comment
 // *inside* the braces would break the registry build.
+/* MM-05: "Vehicle-Cost-Report" is "accounting", not "vehicles". The route
+ * reads vehicles, invoices, insurance policies and the fleet membership, and
+ * gates on all four — `vehicles:v` ∧ `invoices:v` ∧ `insurance:v` ∧
+ * `customers:v` is exactly owner, superadmin, manager, accountant and test,
+ * which is the same set `accounting:v` holds. Putting it on "vehicles" would
+ * list it for the technician, advisor and front-desk roles the route refuses,
+ * which is a dead entry in the navigation.
+ *
+ * The reasoning lives here, above the literal, and not inside it: the
+ * generator reads this object with a plain `JSON.parse` of the braces
+ * (`scripts/build-registry.mjs` `pickObject`), so a comment between the
+ * entries would fail the build rather than document it. */
 export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
@@ -1306,6 +1343,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Video-Estimates": "estimates",
   "OEM-Software-Subscriptions": "settings",
   "Document-Management": "admin",
+  "Data-Retention": "admin",
+  "Data-Subject-Requests": "admin",
   "Franchise-Management": "admin",
   "Globalization-Layer": "settings",
   "Tools": "inventory",
@@ -1472,7 +1511,9 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Staff-Scheduling": "technicians",
   "Staff-Performance-Review": "dashboard",
   "Native.iOS": "portalcustomer",
-  "Native.Android": "portalcustomer"
+  "Native.Android": "portalcustomer",
+  "Fuel-Log": "vehicles",
+  "Vehicle-Cost-Report": "accounting"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

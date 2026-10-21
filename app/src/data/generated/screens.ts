@@ -6,8 +6,8 @@ import type { ScreenMeta } from '../types'
  *  handoff/SCREEN_MAP.md — 211 screens (three AI chatbot screens retired
  *  into `AIAssistant` in batch 8).
  *
- *  The entries below are hand-added rather than ported, for the same reason: no
- *  design source exists for the capability, so there was nothing for
+ *  Two entries are hand-added rather than ported, for the same reason: no
+ *  design source exists for either capability, so there was nothing for
  *  `port-design-data.mjs` to port.
  *
  *  - `DeclinedJobs` — Declined Job Tracking & Follow-Up (Sprint 1, P0).
@@ -15,19 +15,12 @@ import type { ScreenMeta } from '../types'
  *    (Sprint 2, P0).
  *  - `CannedJobs` — predefined, priced service packages an advisor can
  *    apply to an estimate (build-order item 5).
- *  - `Technician-Portal-Job-Timer` and `Supervisor-Job-Timer-Approvals` — the
- *    per-job timer and its pause-approval queue (CC-01, checklist W12). Both
- *    components and their routes in `routes/index.tsx` existed before these
- *    entries did, and neither rendered: the router builds its table from
- *    `SCREENS` and `SPEC_SCREENS` alone, so a screen in neither has no path to
- *    reach it. The feature map has no id or screenshot for either, so inventing
- *    a `SPEC_SCREENS` row would misstate provenance; they belong here. Both
- *    carry `hasMobile: false` for the same reason: the flag is read as "a
- *    `.Mobile.dc.html` design exists" (`designMobileSource` in
- *    `build-registry.mjs`), and claiming one that was never drawn owes a
- *    designed mobile layout that nobody can deliver — it books BLK-006 against
- *    a file that does not exist. Both screens are responsive rather than
- *    separately designed, which is what `false` records.
+ *  - `ForcePasswordChange` — the only screen a session whose password an
+ *    administrator reset may open (OC-05/T13). The design bundle has no
+ *    screen for it because the capability did not exist when the bundle was
+ *    drawn, so `hasMobile` is false: it is responsive like every other
+ *    undesigned screen, and claiming a `.Mobile.dc.html` that does not exist
+ *    would put a design source in the registry that nobody drew.
  *
  *  `npm run registry` (`build-registry.mjs`) still discovers each correctly
  *  from its route plus its screen file; leaving them here rather than
@@ -114,18 +107,6 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/customer-portal/health-check-report",
     "hasMobile": true,
     "purpose": "Customer-facing digital vehicle health check: findings, severity and photo/video evidence for one visit"
-  },
-  {
-    "name": "Technician-Portal-Job-Timer",
-    "route": "/technician-portal-job-timer",
-    "hasMobile": false,
-    "purpose": "Start, pause with a reason, resume and stop the timer on one assigned job"
-  },
-  {
-    "name": "Supervisor-Job-Timer-Approvals",
-    "route": "/supervisor-job-timer-approvals",
-    "hasMobile": false,
-    "purpose": "Approve or reject the job-timer pauses that need a supervisor"
   },
   {
     "name": "AuditLog",
@@ -432,6 +413,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/flow-spec",
     "hasMobile": false,
     "purpose": "Cross-screen workflow specification (approvals, notifications)"
+  },
+  {
+    "name": "ForcePasswordChange",
+    "route": "/force-password-change",
+    "hasMobile": false,
+    "purpose": "Choose a new password after an administrator reset it"
   },
   {
     "name": "ForgotPassword",

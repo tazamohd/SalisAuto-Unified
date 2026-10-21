@@ -1,4 +1,18 @@
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── OC-05 · ForcePasswordChange — after an administrator reset ──
+  // The temporary password is "كلمة المرور المؤقتة" rather than "الحالية": the
+  // person did not choose it and would not recognise it as theirs.
+  "Choose a New Password": "اختر كلمة مرور جديدة",
+  "An administrator reset your password, so the one you just used is known to somebody else. Choose your own to continue.":
+    "قام أحد المسؤولين بإعادة تعيين كلمة المرور الخاصة بك، لذلك فإن الكلمة التي استخدمتها الآن معروفة لشخص آخر. اختر كلمة مرور خاصة بك للمتابعة.",
+  "Temporary Password": "كلمة المرور المؤقتة",
+  "Set New Password": "تعيين كلمة المرور الجديدة",
+  "Sign out instead": "تسجيل الخروج بدلاً من ذلك",
+  "Enter the temporary password you were given": "أدخل كلمة المرور المؤقتة التي أُعطيت لك",
+  "The new password must differ from the temporary one": "يجب أن تختلف كلمة المرور الجديدة عن المؤقتة",
+  "You are not signed in, so no password was changed. Sign in and try again.":
+    "لم تسجّل الدخول، لذلك لم تُغيَّر أي كلمة مرور. سجّل الدخول وحاول مرة أخرى.",
+  // ── end OC-05 ──
   // ── MM-08 · Client Portal > Notification preferences ──
   // The per-channel, per-event grid and the marketing consent. The grid labels
   // are full sentences ("Invoices by WhatsApp") rather than the row and column
@@ -8526,6 +8540,56 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Recurring bookings need a live server.": "الحجوزات المتكررة تحتاج إلى خادم يعمل",
   // ── Support assignee names (BLK-013 follow-up, 2026-10) ────────────────────
   "No user matches this id": "لا يوجد مستخدم مطابق لهذا المعرّف",
+  // ── OC-06 · Administrator sign-in networks (the IP allowlist) ─────────────
+  // The editor lives on Roles & Permissions; Security Settings reports the
+  // state read-only. "الشبكات" is used for the ranges throughout rather than
+  // "عناوين IP", because a rule is a network and not one address.
+  "Administrator sign-in networks": "شبكات دخول المسؤولين",
+  "Administrator Sign-in Networks": "شبكات دخول المسؤولين",
+  "allowed networks": "شبكة مسموح بها",
+  "Off — administrators may sign in from anywhere": "متوقفة — يمكن للمسؤولين الدخول من أي مكان",
+  "Not shown for your role": "غير معروضة لدورك",
+  "While this is in force, the roles below may only sign in from one of the networks listed here, and an attempt from anywhere else is refused and recorded. Every other role is unaffected.":
+    "ما دامت سارية، لا يمكن للأدوار أدناه الدخول إلا من إحدى الشبكات المدرجة هنا، وأي محاولة من غيرها تُرفض وتُسجَّل. ولا تتأثر بها بقية الأدوار.",
+  "Roles this applies to": "الأدوار التي تنطبق عليها",
+  "Allowed networks": "الشبكات المسموح بها",
+  "No networks yet.": "لا توجد شبكات بعد.",
+  "Add a network": "إضافة شبكة",
+  "Add network": "أضف الشبكة",
+  "Address or range": "العنوان أو النطاق",
+  "203.0.113.0/24 or a single address": "203.0.113.0/24 أو عنوان واحد",
+  "What this network is": "ما هذه الشبكة",
+  "Head office, for example": "المركز الرئيسي، مثلًا",
+  "A range is stored as the network it covers, so it reads back as what it actually matches. IPv6 is accepted in the same form.":
+    "يُحفظ النطاق على هيئة الشبكة التي يغطيها، فيُقرأ كما يُطابِق فعلًا. ويُقبل IPv6 بالصيغة نفسها.",
+  "Write an address or a range first": "اكتب عنوانًا أو نطاقًا أولًا",
+  "Turn the allowlist on": "تشغيل قائمة السماح",
+  "Turn the allowlist off": "إيقاف قائمة السماح",
+  "Anyone this organization has separately granted administrative access to is held to the list too, whatever their role is called.":
+    "ويخضع للقائمة أيضًا كل من منحته هذه المنشأة صلاحيات إدارية بصورة منفصلة، مهما كان مسمى دوره.",
+  "Add at least one network first — an empty list in force refuses everyone.":
+    "أضف شبكة واحدة على الأقل — قائمة سارية وفارغة ترفض الجميع.",
+  "Allowlist in force": "قائمة السماح سارية",
+  "Allowlist turned off": "تم إيقاف قائمة السماح",
+  "Network added": "تمت إضافة الشبكة",
+  "Network removed": "تمت إزالة الشبكة",
+  "The network was not added.": "لم تُضَف الشبكة.",
+  "The network was not removed.": "لم تُزَل الشبكة.",
+  "The allowlist was not changed.": "لم تُغيَّر قائمة السماح.",
+  "Could not load the IP allowlist.": "تعذّر تحميل قائمة السماح.",
+  "Loading the IP allowlist…": "جارٍ تحميل قائمة السماح…",
+  "You are on this list.": "عنوانك مدرج في هذه القائمة.",
+  "Your current address is not on this list.": "عنوانك الحالي غير مدرج في هذه القائمة.",
+  "Your next sign-in from here will be refused. Add this address, or ask the platform operator to turn the list off.":
+    "سيُرفض دخولك القادم من هنا. أضف هذا العنوان، أو اطلب من مشغّل المنصة إيقاف القائمة.",
+  "Add it before turning the list on, or you will be refused from here.":
+    "أضفه قبل تشغيل القائمة، وإلا فسيُرفض دخولك من هنا.",
+  "The server cannot tell which address this request came from, so no rule can match it. Turning the list on would refuse your own next sign-in.":
+    "لا يستطيع الخادم تحديد العنوان الذي وصل منه هذا الطلب، فلا يمكن لأي قاعدة مطابقته. وتشغيل القائمة سيرفض دخولك القادم.",
+  "The allowlist is stored by the server and read on every administrator sign-in. This build has no API configured, so there is nothing to read and a switch here would protect nothing.":
+    "تُحفظ قائمة السماح في الخادم وتُقرأ عند كل دخول لمسؤول. ولا يوجد في هذه النسخة واجهة برمجية مهيّأة، فلا شيء يُقرأ ولن يحمي أي مفتاح هنا شيئًا.",
+  "This organization only allows administrator sign-ins from its own networks. This address is not one of them.":
+    "لا تسمح هذه المنشأة بدخول المسؤولين إلا من شبكاتها. وهذا العنوان ليس منها.",
   // ── Not this change's string: `main` is red on check-i18n without it ───────
   // WorkflowBuilder.tsx landed with this literal and no Arabic, so the gate
   // fails on an untouched checkout of main. Added here because a shared gate
@@ -8591,4 +8655,159 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Counted as due soon within": "تُحسب قريبة الاستحقاق خلال",
   "Not tracked": "غير متتبّعة",
   "Due": "الاستحقاق",
+
+  // ── MM-09: the QR gate pass — the barrier where a vehicle is released ─────
+  "Gate Pass": "تصريح الخروج",
+  "Scan the pass the customer shows to release their vehicle.":
+    "امسح التصريح الذي يعرضه العميل للإفراج عن مركبته.",
+  "Scan a gate pass": "امسح تصريح خروج",
+  "Each pass releases one vehicle. A pass cannot be used twice.":
+    "كل تصريح يُخرج مركبة واحدة، ولا يمكن استخدامه مرتين.",
+  "Gate pass code": "رمز تصريح الخروج",
+  "Gate pass code required": "رمز تصريح الخروج مطلوب",
+  "Release vehicle": "الإفراج عن المركبة",
+  "Vehicle released": "تم الإفراج عن المركبة",
+  "The pass was not accepted": "لم يتم قبول التصريح",
+  "Unknown error": "خطأ غير معروف",
+  "Gate passes": "تصاريح الخروج",
+  "Passes issued to vehicles, and the ones that have left the yard.":
+    "التصاريح الصادرة للمركبات، وتلك التي غادرت الساحة.",
+  "Loading gate passes...": "جارٍ تحميل تصاريح الخروج...",
+  "Couldn't load the gate passes": "تعذر تحميل تصاريح الخروج",
+  "No gate passes yet": "لا توجد تصاريح خروج بعد",
+  "A pass appears here once an advisor issues one at the delivery desk.":
+    "يظهر التصريح هنا بمجرد أن يصدره مستشار عند مكتب التسليم.",
+  "Waiting at the gate": "في انتظار البوابة",
+  "Loading gate pass...": "جارٍ تحميل تصريح الخروج...",
+  "The gate pass could not be loaded": "تعذر تحميل تصريح الخروج",
+  "Gate pass issued": "تم إصدار تصريح الخروج",
+  "Could not issue the gate pass": "تعذر إصدار تصريح الخروج",
+  "The gate pass could not be issued.": "تعذر إصدار تصريح الخروج.",
+  "Show this code to the guard at the gate.": "اعرض هذا الرمز لحارس البوابة.",
+  "Issue a pass the customer shows at the gate to collect the vehicle.":
+    "أصدر تصريحًا يعرضه العميل عند البوابة لاستلام مركبته.",
+  "Issue Gate Pass": "إصدار تصريح خروج",
+  // ── MM-01 · The driver master record ───────────────────────────────────────
+  // The roster of who may drive, under which licence, and until when. A
+  // record, not an account: nothing here signs anybody in.
+  "Drivers": "السائقون",
+  "All Drivers": "كل السائقين",
+  "Roster": "قائمة السائقين",
+  "Search drivers...": "ابحث في السائقين...",
+  "Loading drivers...": "جارٍ تحميل السائقين...",
+  "Total Drivers": "إجمالي السائقين",
+  "No drivers found": "لم يتم العثور على سائقين",
+  "Driver roster": "سجل السائقين",
+  "Add Driver": "إضافة سائق",
+  "Add New Driver": "إضافة سائق جديد",
+  "Edit Driver": "تعديل السائق",
+  "Driver added": "تمت إضافة السائق",
+  "Driver updated": "تم تحديث السائق",
+  "Driver deleted": "تم حذف السائق",
+  "Delete Driver?": "حذف السائق؟",
+  "Driver not found": "السائق غير موجود",
+  "Licence Number": "رقم الرخصة",
+  "Licence Expiry": "انتهاء الرخصة",
+  "Iqama Number": "رقم الإقامة",
+  "Iqama Expiry": "انتهاء الإقامة",
+  "Assigned Vehicle": "المركبة المسندة",
+  "Days Left": "الأيام المتبقية",
+  "Driving Licence": "رخصة القيادة",
+  "Residence Permit": "الإقامة",
+  "Expires On": "تنتهي في",
+  "Number": "الرقم",
+  "Documents held for this driver": "المستندات المسجلة لهذا السائق",
+  "No documents on record for this driver.": "لا توجد مستندات مسجلة لهذا السائق.",
+  "No vehicle assigned": "لا توجد مركبة مسندة",
+  "The number as printed on the licence.": "الرقم كما هو مطبوع على الرخصة.",
+  "The last day the licence is inside its term.": "آخر يوم تكون فيه الرخصة سارية.",
+  "Read-only — your role can view this driver but not change it.":
+    "للقراءة فقط — يمكن لدورك عرض هذا السائق لكنه لا يستطيع تعديله.",
+  "The vehicle keeps its record and returns to no assigned driver":
+    "المركبة تحتفظ بسجلها وتعود إلى عدم إسناد سائق",
+  "The licence number is freed for another driver": "رقم الرخصة يصبح متاحًا لسائق آخر",
+  "Expires Soon": "تنتهي قريبًا",
+  // ── end MM-01 ──
+  // ── GV-02 · Document verification ──
+  // The paper behind a car and behind the person who drives it: what has been
+  // checked, by whom, and what the official source would say if the workshop
+  // could reach one. "Not checked" is the honest state for a document nobody
+  // has looked at, and it is never dressed up as a pass.
+  "Document verification": "توثيق المستندات",
+  "Verification is recorded by the server": "التوثيق يُسجَّل بواسطة الخادم",
+  "Who checked a document, when, and why is a recorded act with an auditor, which this build cannot fake:":
+    "من راجع المستند ومتى ولماذا هو فعل موثّق يمكن تدقيقه، وهذا البناء لا يستطيع اختلاقه:",
+  "Loading the documents…": "جارٍ تحميل المستندات…",
+  "The documents could not be read": "تعذّرت قراءة المستندات",
+  "The server did not answer. Nothing here is a statement about the documents.":
+    "لم يستجب الخادم. لا شيء هنا يُعبّر عن المستندات.",
+  "Periodic Inspection": "الفحص الدوري",
+  "Not checked": "لم يُراجع",
+  "Checked on": "تاريخ المراجعة",
+  "Check by hand": "مراجعة يدوية",
+  "What was checked, and what you saw": "ما الذي راجعته وما الذي رأيته",
+  "The note is required — an unexplained verification cannot be audited.":
+    "الملاحظة مطلوبة — لا يمكن تدقيق توثيق بلا سبب.",
+  "Mark verified": "تحديد كموثّق",
+  "Mark failed": "تحديد كغير موثّق",
+  "Verify with official source": "التحقق من المصدر الرسمي",
+  "Official verification needs government access.": "التحقق الرسمي يحتاج إلى وصول حكومي.",
+  "Verification recorded": "تم تسجيل التوثيق",
+  "Verification failed": "تعذّر التوثيق",
+  "The verification was not recorded.": "لم يُسجَّل التوثيق.",
+  // ── end GV-02 ──
+  // ── MM-04 · The fuel log ──────────────────────────────────────────────────
+  // What each vehicle was put in, and the two ways a fill fails to add up. The
+  // reconciliation flags; it never refuses. "Unmeasured" is a real state here
+  // and is never dressed up as a pass: a vehicle with no recorded tank size
+  // cannot be checked against a tank at all.
+  "Fuel Log": "سجل الوقود",
+  "What each vehicle was put in, and what does not add up":
+    "ما الذي أُضيف إلى كل مركبة، وما الذي لا يتطابق",
+  "Import fuel file": "استيراد ملف الوقود",
+  "The reconciliation is computed by the server":
+    "المطابقة يحسبها الخادم",
+  "It reads the fills of every vehicle against the previous fill on the same car, which needs the API this build does not have:":
+    "يقرأ تعبئة كل مركبة مقارنةً بالتعبئة السابقة على السيارة نفسها، وهذا يحتاج واجهة برمجية لا يملكها هذا البناء:",
+  "Fills": "عمليات التعبئة",
+  "Odometer went backwards": "عداد المسافة تراجع",
+  "Above tank size": "أكبر من سعة الخزان",
+  "Reconciliation": "المطابقة",
+  "Fuel reconciliation": "مطابقة الوقود",
+  "Fuel fills": "تعبئات الوقود",
+  "How a fill is judged": "كيف تُحكم على التعبئة",
+  "Two rules, each a comparison with something else: an odometer lower than the previous fill on the same vehicle, and more litres than that vehicle’s recorded tank size. A receipt that breaks a rule is still a receipt — it is flagged, never refused.":
+    "قاعدتان، كلتاهما مقارنة بشيء آخر: عداد مسافة أقل من التعبئة السابقة على المركبة نفسها، وعدد لترات أكثر من سعة الخزان المسجَّلة لتلك المركبة. الإيصال الذي يخالف قاعدة يبقى إيصالًا — يُعلَّم ولا يُرفَض.",
+  "Unmeasured vehicles": "مركبات غير مقيسة",
+  "Some vehicles have no recorded tank size, so their fills cannot be checked against a tank.":
+    "بعض المركبات ليس لها سعة خزان مسجَّلة، لذلك لا يمكن مقارنة تعبئتها بخزان.",
+  "A vehicle with no recorded tank size cannot be checked against its tank, and a fill with no odometer has nothing to be compared to. Neither is a pass: they are counted as unmeasured. There is no consumption figure — litres per 100 km needs a full tank at both ends, and nothing records when a tank was last full.":
+    "لا يمكن مقارنة مركبة ليس لها سعة خزان مسجَّلة بخزانها، وتعبئة بلا عداد مسافة لا شيء تقارَن به. أيٌّ منهما ليس نجاحًا: كلاهما يُحسب غير مقيس. ولا يوجد مؤشر استهلاك — اللترات لكل 100 كم يحتاج خزانًا ممتلئًا في الطرفين، ولا شيء يسجّل متى كان الخزان ممتلئًا آخر مرة.",
+  "Nothing flagged": "لا شيء معلَّم",
+  "Every fill that could be checked adds up.": "كل تعبئة أمكن التحقق منها متطابقة.",
+  "No fills yet": "لا توجد تعبئات بعد",
+  "A fill appears here when a fuel file is imported, or when one is recorded.":
+    "تظهر التعبئة هنا عند استيراد ملف وقود أو عند تسجيل تعبئة.",
+  "Search by vehicle, station or driver...": "ابحث بالمركبة أو المحطة أو السائق...",
+  "Search fuel fills": "ابحث في تعبئات الوقود",
+  "Odometer": "عداد المسافة",
+  "Station": "المحطة",
+  "What does not add up": "ما الذي لا يتطابق",
+  "Price per litre": "سعر اللتر",
+  "Total": "الإجمالي",
+  "Import fuel file columns": "أعمدة ملف الوقود",
+  "The columns a fuel file carries": "الأعمدة التي يحملها ملف الوقود",
+  "One row per fill. The plate names the car, and the date is the day of the fill.":
+    "صف واحد لكل تعبئة. اللوحة تسمّي السيارة، والتاريخ هو يوم التعبئة.",
+  "Paste the file": "ألصق الملف",
+  "What the file contains": "محتوى الملف",
+  "What was imported": "ما تم استيراده",
+  "Rows read, ready to import, and written.": "الصفوف المقروءة، والجاهزة للاستيراد، والمكتوبة.",
+  "Problems found.": "المشاكل الموجودة.",
+  "A file with any problem in it is refused whole — nothing is imported from it.":
+    "يُرفَض الملف بالكامل إذا كان فيه أي خلل — ولا يُستورد منه شيء.",
+  "Your role may check a fuel file but not write one — writing a file of fills is an administrative act.":
+    "يمكن لدورك فحص ملف الوقود لكنه لا يستطيع كتابته — فكتابة ملف تعبئات عمل إداري.",
+  "Line": "السطر",
+  // ── end MM-04 ──
 }

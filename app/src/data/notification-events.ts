@@ -18,4 +18,5 @@ export const NOTIFICATION_EVENT_TITLES = [
   'Technician asked for a change on a job',
   'Your change request was answered',
   /* ── end CC-03 ── */
+  'A document is close to its expiry date',
 ] as const

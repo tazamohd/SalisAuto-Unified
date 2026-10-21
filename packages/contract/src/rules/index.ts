@@ -1,5 +1,6 @@
 export * from './money'
 export * from './approvals'
+export * from './fleet'
 export * from './inventory'
 export * from './workshop'
 export * from './loans'

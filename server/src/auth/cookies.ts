@@ -74,6 +74,33 @@ export function clearRefreshCookie(options: { path: string; secure: boolean }): 
   return refreshCookie({ value: '', maxAgeSeconds: 0, path: options.path, secure: options.secure })
 }
 
+/** The device correlator (`salis_did`, OC-05/T22) — same writer, different
+ *  rules, and the differences are deliberate:
+ *
+ *  - `Path=/`, not the auth path. The refresh cookie is scoped tightly because
+ *    it is a credential and must not ride along on data requests; this one is
+ *    not a credential, and it has to be present on whichever path a sign-in is
+ *    attempted from.
+ *  - `SameSite=Lax`, not `Strict`. Strict is the refresh token's primary CSRF
+ *    defence; here there is nothing to defend — the cookie authorizes nothing
+ *    — and Lax keeps a device recognised when the sign-in page was arrived at
+ *    from a link in an email, which Strict would make look like a new device
+ *    every time.
+ *  - `HttpOnly` all the same: nothing in the page needs to read it, and a
+ *    value no script can touch is one an XSS cannot copy to make a stolen
+ *    password's sign-in look familiar.
+ */
+export function deviceCookie(options: { name: string; value: string; maxAgeSeconds: number; secure: boolean }): string {
+  return [
+    `${options.name}=${options.value}`,
+    'Path=/',
+    `Max-Age=${Math.max(0, Math.floor(options.maxAgeSeconds))}`,
+    'HttpOnly',
+    'SameSite=Lax',
+    ...(options.secure ? ['Secure'] : []),
+  ].join('; ')
+}
+
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]'])
 
 /** `Secure` everywhere except a loopback host outside production. Fastify 5's

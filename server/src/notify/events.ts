@@ -45,6 +45,10 @@ export const EVENT_TITLES = {
   jobAssignmentChangeRequested: 'Technician asked for a change on a job',
   jobAssignmentAnswered: 'Your change request was answered',
   /* ── end CC-03 ── */
+  /** MM-02: a document's expiry date has come close. The message names what
+   *  expires — the plate, or the driver's name — and the date. It says
+   *  nothing about what follows, because nothing in this system knows. */
+  documentExpiring: 'A document is close to its expiry date',
 } as const
 
 export interface EventTarget {

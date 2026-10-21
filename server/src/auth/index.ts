@@ -7,6 +7,7 @@
 import type { FastifyInstance } from 'fastify'
 import type { Database } from '../db/client'
 import type { Env } from '../env'
+import { memoryAlerts, unconfiguredAlerts, type MemoryAlerts, type SecurityAlertSink } from './alerts'
 import { loadAuthConfig, type AuthConfig } from './config'
 import { memoryTransport, transportFor, type MemoryTransport, type OtpTransport } from './otp'
 import { buildProviders, type Providers } from './providers'
@@ -27,6 +28,9 @@ export { AuthFailure, LockedOut } from './service'
 export { hashPassword, verifyPassword, checkPasswordPolicy, needsRehash, MIN_PASSWORD_LENGTH } from './password'
 export { memoryTransport } from './otp'
 export type { MemoryTransport, OtpTransport } from './otp'
+export { AlertUndeliverable, memoryAlerts, unconfiguredAlerts } from './alerts'
+export type { MemoryAlerts, NewDeviceAlert, SecurityAlertSink } from './alerts'
+export { DEVICE_COOKIE } from './devices'
 export { providerStatus } from './providers'
 
 export interface AuthModule {
@@ -34,6 +38,7 @@ export interface AuthModule {
   config: AuthConfig
   signer: TokenSigner
   transport: OtpTransport
+  alerts: SecurityAlertSink
   providers: Providers
   mfa: MfaService
   webauthn: WebAuthnService
@@ -52,6 +57,10 @@ export interface BuildAuthOptions {
   /** The provider-backed transport `OTP_TRANSPORT=live` selects, assembled by
    *  `app.ts` from the messaging and email integrations. */
   liveTransport?: OtpTransport
+  /** Where new-device sign-in alerts go (OC-05/T22). `app.ts` passes the email
+   *  adapter; a test passes `memoryAlerts()`. Omitted, the refusing sink
+   *  records the alert as undelivered rather than pretending. */
+  alerts?: SecurityAlertSink
   log?: (line: string) => void
 }
 
@@ -69,12 +78,14 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
     transportFor(config, options.log ?? ((line) => process.stderr.write(`${line}\n`)), options.liveTransport)
   const providers = buildProviders()
   const throttle = new LoginThrottle(options.db, config)
+  const alerts = options.alerts ?? unconfiguredAlerts
   const service = createAuthService({
     db: options.db,
     config,
     signer,
     transport,
     throttle,
+    alerts,
     /* The test account's role switch is a development and QA instrument; a
      * production process refuses it outright (S0-T4). */
     allowRoleSwitch: options.env.NODE_ENV !== 'production',
@@ -94,6 +105,7 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
     config,
     signer,
     transport,
+    alerts,
     providers,
     mfa,
     webauthn,
@@ -115,13 +127,17 @@ export function registerAuth(app: FastifyInstance, module: AuthModule): void {
     mfa: module.mfa,
     webauthn: module.webauthn,
     sso: module.sso,
+    production: module.production,
   })
 }
 
 /** Convenience for a suite that wants the whole module with a capturable
  *  transport. */
-export function buildAuthForTests(options: BuildAuthOptions): AuthModule & { codes: MemoryTransport } {
+export function buildAuthForTests(
+  options: BuildAuthOptions,
+): AuthModule & { codes: MemoryTransport; alerts: MemoryAlerts } {
   const codes = memoryTransport()
-  const module = buildAuth({ ...options, transport: codes })
-  return { ...module, codes }
+  const alerts = memoryAlerts()
+  const module = buildAuth({ ...options, transport: codes, alerts })
+  return { ...module, codes, alerts }
 }

@@ -17,6 +17,9 @@ import { formatDate, DATE_TIME } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+/* ── V5-01: business registration and verification states ── */
+import { RegistrationVerificationPanel } from './RegistrationVerification'
+/* ── end V5-01 ── */
 import {
   RepositoryError,
   platformApi,
@@ -353,6 +356,10 @@ export function Organizations() {
             </ul>
           )}
         </section>
+
+        {/* V5-01: the tenant's legal identity and its six verification
+            states, decided one at a time by a person. */}
+        <RegistrationVerificationPanel orgId={org.id} canDecide={canChange} />
 
         <section>
           <h3 className="mb-2 text-xs font-bold text-heading">{t('Platform activity')}</h3>

@@ -167,22 +167,27 @@ describe('state machine', () => {
   it('refuses a technician not assigned to the job', async () => {
     const C = await newTech('Job Timer Tech C')
     await asOrg(SEED.orgId, (tx) => tx.execute(sql`insert into time_clock_entries (id, org_id, branch_id, technician_id, technician_name, user_id, work_date, clock_in_at, status) values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${C.id}, 'Job Timer Tech C', ${C.sub}, (now() at time zone 'Asia/Riyadh')::date, now(), 'open')`))
-    const response = await call('POST', '/job-timer/start', C.token, { jobCardId: AJob.id })
-    /* 404, not the route's 422 "That job is not assigned to you": `job_cards`'
-     * `r_own` (drizzle/0014) narrows a technician to the cards they created or
-     * are assigned to, so A's card is not visible to C at all and the read
-     * returns nothing before the assignment check is reached. RLS refusing
-     * first is the stronger of the two answers, because it does not confirm to
-     * C that the card exists; the route's 422 remains for a caller whose scope
-     * does let it read another technician's card. This case asserted the 422
-     * and so could never have passed under own scope — what it is really
-     * about, and still proves, is that C cannot start a timer on A's job. */
-    expect(response.statusCode, response.body).toBe(404)
-    expect(response.json().error.code).toBe('not_found')
-    const [started] = await rows<{ n: number }>(
-      sql`select count(*)::int as n from job_time_entries where technician_id = ${C.id}`,
+
+    /* A job the technician cannot even see (someone else's, `own` scope)
+     * answers 404, the same non-disclosure every read here gives. */
+    const invisible = await call('POST', '/job-timer/start', C.token, { jobCardId: AJob.id })
+    expect(invisible.statusCode, invisible.body).toBe(404)
+
+    /* A job the technician CAN see but is not assigned to — they opened the
+     * card themselves, the work went to someone else — is the explicit
+     * refusal: the timer belongs to the assignee. */
+    const visibleId = ulid()
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`
+        insert into job_cards
+          (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage, priority, assigned_tech_id, created_by)
+        values
+          (${visibleId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`JOB-${ulid().slice(-8)}`}, 'Test Customer', 'Test Vehicle', 'oil_change', 'pending', 'checkin', 'medium', ${A.id}, ${C.sub})
+      `),
     )
-    expect(Number(started!.n)).toBe(0)
+    const response = await call('POST', '/job-timer/start', C.token, { jobCardId: visibleId })
+    expect(response.statusCode, response.body).toBe(422)
+    expect(response.json().error.field).toBe('jobCardId')
   })
 
   it('cannot pause, resume or stop a stopped job', async () => {

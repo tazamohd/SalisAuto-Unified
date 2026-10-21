@@ -18,14 +18,14 @@
  *  are this job's technician. So the route resolves the caller's own
  *  `technicians` row through `technicians.user_id` and compares it with the
  *  offer — the same `user_id` link `routes/job-timer.ts` uses, and the same one
- *  `r_own` in `drizzle/0104` narrows the own/assigned scopes by. A manager
+ *  `r_own` in `drizzle/0116` narrows the own/assigned scopes by. A manager
  *  holding `jobcards:e` cannot answer on the technician's behalf: that is the
  *  signature the record is claiming to carry.
  *
  *  **A rejected job returns to the unassigned pool** in the same transaction as
  *  the rejection, by clearing `job_cards.assigned_tech_id`. Not a derived view:
  *  a pool computed from the offers could disagree with the card, and the card
- *  is what the board reads. That write is also why `drizzle/0104` widens
+ *  is what the board reads. That write is also why `drizzle/0116` widens
  *  `job_cards`' `r_own` WITH CHECK by one clause — under the `assigned` scope
  *  the NEW row names no technician and matched neither branch of the old
  *  policy, so RLS refused the one write this feature exists to make. The note
@@ -210,7 +210,7 @@ export function registerJobAssignmentRoutes(app: FastifyInstance, deps: RouteDep
 
   /** The technician's answer. `accept` · `reject` · `request_change`; the last
    *  two require a reason, which `checkAssignmentResponse` decides and the
-   *  CHECK in 0104 enforces a second time. */
+   *  CHECK in 0116 enforces a second time. */
   app.post('/jobs/:id/assignment/respond', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'e')

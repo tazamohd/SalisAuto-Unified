@@ -35,10 +35,12 @@ import {
   publicCustomerResend,
   publicCustomerVerify,
   publicGarageQuery,
+  userExpirySet,
   type ModuleId,
 } from '@salis/contract'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { assertNotImpersonating } from '../security/impersonation'
 import { GRANT_ACTIONS, describeAction } from '../security/actions'
 import { ceilingHalalas } from '../security/approvals'
 import { requirePermission } from '../security/permissions'
@@ -48,10 +50,17 @@ import {
   REFRESH_CSRF_HEADER,
   REFRESH_CSRF_VALUE,
   clearRefreshCookie,
+  deviceCookie,
   readCookie,
   refreshCookie,
   secureFor,
 } from './cookies'
+import {
+  DEVICE_COOKIE,
+  DEVICE_COOKIE_MAX_AGE_SECONDS,
+  isDeviceId,
+  newDeviceId,
+} from './devices'
 import { ProviderNotConfigured, providerStatus, type Providers } from './providers'
 import { ResendTooSoon, TransportUnavailable } from './otp'
 import {
@@ -179,6 +188,10 @@ const staffCreateBody = z.object({
   role: z.enum(STAFF_ROLES as [string, ...string[]]),
   branchId: z.string().trim().min(1).max(40).optional(),
   mode: z.enum(['direct', 'invite']),
+  /* OC-07. Optional, and omitting it is what it has always meant: an account
+   * that does not expire. `null` is accepted as the same thing so a form that
+   * clears its own date field does not have to delete the key. */
+  expiresAt: z.string().datetime({ offset: true }).nullable().optional(),
 })
 
 const inviteAcceptBody = z.object({
@@ -197,6 +210,48 @@ export function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer
 export function facts(request: FastifyRequest): RequestFacts {
   const meta = metaOf(request)
   return { ip: meta.ip, userAgent: meta.userAgent, requestId: meta.requestId }
+}
+
+/** `facts`, plus the device correlator a sign-in is recorded against
+ *  (OC-05/T22).
+ *
+ *  Reads `salis_did` and mints one when the request carries none, setting it on
+ *  the reply so the *next* sign-in from this browser is recognised. A value
+ *  that is not one we could have written is replaced rather than hashed: see
+ *  `isDeviceId`.
+ *
+ *  Only the endpoints that open a session *against an existing account* call
+ *  this: login, and the second-factor, passkey and SSO paths. Everything else
+ *  uses plain `facts`, because a cookie set on an arbitrary data request would
+ *  start correlating devices for requests that are not sign-ins.
+ *
+ *  `POST /auth/register` is deliberately not one of them. A brand-new account
+ *  has no device history to compare against, so registration records no device
+ *  and raises no alert; setting the correlator there would buy nothing, since
+ *  the owner's first actual sign-in is a new device either way.
+ *
+ *  The cookie is not a credential — it authorizes nothing and proves nothing —
+ *  so setting it needs no consent banner and losing it costs nothing but an
+ *  extra alert. `auth/devices.ts` is where that reasoning lives in full. */
+export function signInFacts(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  production: boolean,
+): RequestFacts {
+  const existing = readCookie(request.headers.cookie, DEVICE_COOKIE)
+  const deviceId = isDeviceId(existing) ? existing : newDeviceId()
+  if (deviceId !== existing) {
+    reply.header(
+      'set-cookie',
+      deviceCookie({
+        name: DEVICE_COOKIE,
+        value: deviceId,
+        maxAgeSeconds: DEVICE_COOKIE_MAX_AGE_SECONDS,
+        secure: secureFor(request, production),
+      }),
+    )
+  }
+  return { ...facts(request), deviceId }
 }
 
 /** A refusal that is a *deployment state*, not a caller error.
@@ -309,7 +364,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/auth/login', veryStrictLimit, async (request, reply) => {
     const body = parse(loginBody, request.body)
     try {
-      const result = await service.login(body, facts(request))
+      const result = await service.login(body, signInFacts(request, reply, production))
       if ('mfaRequired' in result) {
         /* 200 with no tokens: the password was right, the sign-in is not
          * finished. The client shows the code prompt and posts the ticket to
@@ -627,9 +682,18 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     if (!user) {
       /* The token verified but the row is gone — deleted while a token was
        * still live. Not an error: an absent user is simply not signed in. */
-      return { user: null, entitlements: null }
+      return { user: null, entitlements: null, impersonation: null }
     }
-    return { user: presentUser(user), entitlements: entitlementsFor(user.role, principal.permissionMatrix) }
+    return {
+      user: presentUser(user),
+      entitlements: entitlementsFor(user.role, principal.permissionMatrix),
+      /* OC-07. Null for every ordinary session, which is the shape the client
+       * reads as "render no banner". Present only while a platform operator is
+       * acting as this user, and it carries the operator's own identity: the
+       * person whose account is being driven is entitled to know who is
+       * driving it, and the banner is where they find out. */
+      impersonation: await service.impersonationBanner(principal),
+    }
   })
 
   app.patch('/auth/me', async (request, reply) => {
@@ -651,6 +715,13 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
    *  survived a password nothing set. */
   app.post('/auth/change-password', async (request, reply) => {
     const principal = principalOf(request)
+    /* OC-07. The sharpest of the blocked actions: a password the operator
+     * chose outlives the impersonation window, so without this the feature
+     * would be a way to take an account rather than to look through its eyes.
+     * The audit row naming both parties would record the theft, not prevent
+     * it. Refused before the body is parsed — there is no shape of request
+     * that makes this allowed. */
+    assertNotImpersonating(principal, 'credentials')
     const body = parse(changePasswordBody, request.body)
     const result = await service.changePassword(
       principal,
@@ -671,6 +742,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
    *  caller can fix — rather than 403, which would read as "not allowed". */
   app.post('/auth/delete-account', veryStrictLimit, async (request, reply) => {
     const principal = principalOf(request)
+    /* OC-07. Closing the account one is borrowing is not a support action by
+     * any reading, and it is the one act on this list the subject could not
+     * undo even with help. */
+    assertNotImpersonating(principal, 'account_lifecycle')
     const body = parse(deleteAccountBody, request.body)
     const result = await service.deleteAccount(principal, { password: body.password }, facts(request))
     if (!result.ok) {
@@ -737,7 +812,13 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     const principal = principalOf(request)
     requirePermission(principal, 'admin', 'v')
     const staff = await service.listStaffUsers(principal)
-    return { users: staff.map((u) => ({ ...presentUser(u), status: u.status })) }
+    /* `expiresAt` beside `status` and for the same reason: the list is where
+     * an administrator finds out which accounts are time-limited, and one that
+     * showed only the status would present a lapsing contractor as active
+     * right up until the day they could not sign in (OC-07). */
+    return {
+      users: staff.map((u) => ({ ...presentUser(u), status: u.status, expiresAt: u.expiresAt })),
+    }
   })
 
   /** A garage's own employee account — `admin:c`, so today only `owner`,
@@ -748,6 +829,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/admin/staff', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'admin', 'c')
+    /* OC-07. An account the operator creates while impersonating survives the
+     * window with a password only the operator ever saw — the same hole as
+     * changing one, reached from the other side. */
+    assertNotImpersonating(principal, 'account_lifecycle')
     const body = parse(staffCreateBody, request.body)
     try {
       const result = await service.createStaffUser(principal, body, facts(request))
@@ -782,6 +867,108 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     }
   })
 
+  /** `PATCH /admin/staff/:id/expiry` — set, move or clear an account's end
+   *  date (OC-07).
+   *
+   *  Gated on `admin:e`, which is where the rest of account administration
+   *  lives: the same authority that can disable an account can date one. Not
+   *  `admin:c` — this is not creating anything — and not a new module, because
+   *  "who may administer this tenant's accounts" is a question `admin` already
+   *  answers and a second answer would be a second thing to keep in step.
+   *
+   *  404 for an id in another tenant exactly as for one that does not exist:
+   *  the service reads under the caller's own RLS context, so the two are
+   *  indistinguishable without a lookup the caller cannot make. */
+  app.patch('/admin/staff/:id/expiry', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'admin', 'e')
+    assertNotImpersonating(principal, 'account_lifecycle')
+    const { id } = request.params as { id: string }
+    const parsed = userExpirySet.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid end date.', issue?.path.join('.') || undefined)
+    }
+    try {
+      const user = await service.setUserExpiry(principal, id, parsed.data, facts(request))
+      if (!user) {
+        return reply.code(404).send({
+          error: { code: 'not_found', message: 'Account not found.', requestId: request.id },
+        })
+      }
+      return { user: { ...presentUser(user), status: user.status, expiresAt: user.expiresAt } }
+    } catch (error) {
+      if (error instanceof StaffCreationRefused) {
+        return reply.code(400).send({
+          error: {
+            code: 'bad_request',
+            message: error.message,
+            field: error.field,
+            requestId: request.id,
+          },
+        })
+      }
+      throw error
+    }
+  })
+
+  /** An administrator resets a staff password (OC-05/T13).
+   *
+   *  `admin:e`, not `admin:c`: this edits an existing account rather than
+   *  creating one, and it is the grant a `manager` can plausibly hold while
+   *  account *creation* stays with the owner. Whether any given role holds it
+   *  is the design bundle's decision, not this file's —
+   *  `rbac-parity.test.ts` fails the moment the two disagree.
+   *
+   *  409, not 403, for resetting one's own password: the caller is allowed to
+   *  reset passwords, and the state of the world — that this one is theirs —
+   *  is what refuses them. `POST /auth/change-password` is the path for one's
+   *  own, and it proves the current password first.
+   *
+   *  The temporary password is in the response and nowhere else: not in the
+   *  audit payload, not in a log line, and not in the database in plaintext.
+   *  Shown once, to the administrator who will hand it over. */
+  app.post('/admin/staff/:id/reset-password', veryStrictLimit, async (request, reply) => {
+    const principal = principalOf(request)
+    /* OC-07. A credential, and the sharpest of them: this route hands the new
+     * password back in the response. An operator impersonating an owner — who
+     * holds `admin:e` — could reset any colleague's password, read it here, and
+     * sign in as that person long after the window shut. Same reasoning as
+     * `PUT /admin/sso`, except there the operator had to wait for the person to
+     * authenticate; here they are simply handed the credential.
+     *
+     * Before the grant check, like the money guards: the rule is "an
+     * impersonated session cannot move credentials", not "…unless the subject's
+     * role lacked `admin:e` anyway, in which case a different refusal". */
+    assertNotImpersonating(principal, 'credentials')
+    requirePermission(principal, 'admin', 'e')
+    const { id } = request.params as { id: string }
+    const result = await service.resetStaffPassword(principal, { userId: id }, facts(request))
+    if (!result.ok) {
+      if (result.code === 'self') {
+        return reply.code(409).send({
+          error: {
+            code: 'conflict',
+            message: 'Change your own password from your profile, where the current one is required.',
+            requestId: request.id,
+          },
+        })
+      }
+      /* 404 for another tenant's user exactly as for one that does not exist —
+       * the RLS-scoped update cannot tell them apart and neither may the
+       * response. */
+      return reply.code(404).send({
+        error: { code: 'not_found', message: 'User not found.', requestId: request.id },
+      })
+    }
+    return reply.code(200).send({
+      /* Shown once. Not persisted anywhere in plaintext past this response. */
+      temporaryPassword: result.temporaryPassword,
+      mustChangePassword: true,
+      sessionsRevoked: result.sessionsRevoked,
+    })
+  })
+
   /** The second way a customer gets an account (Phase B) — staff-granted,
    *  beside the public phone-OTP self-signup. `customers:e`: granting a
    *  login is a change to the customer record's standing, gated the same as
@@ -790,6 +977,12 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
   app.post('/customers/:id/portal-access', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'customers', 'e')
+    /* OC-07. This mints a `users` row and emails an invite, so it is account
+     * creation wearing a customer-record verb — and the invite goes to
+     * whatever address the customer row carries, which an impersonated
+     * session may legitimately edit. The pair is a way to keep access after
+     * the window closes. Reviewer finding on #154. */
+    assertNotImpersonating(principal, 'account_lifecycle')
     const { id } = request.params as { id: string }
     try {
       const result = await service.grantCustomerPortalAccess(principal, id, facts(request))
@@ -825,6 +1018,7 @@ export function presentUser(user: {
   baseRole?: string
   orgId: string
   branchId: string | null
+  mustChangePassword?: boolean
 }) {
   return {
     id: user.id,
@@ -838,6 +1032,11 @@ export function presentUser(user: {
     baseRole: user.baseRole ?? user.role,
     orgId: user.orgId,
     branchId: user.branchId,
+    /* So the client can land a forced change on the right screen rather than
+     * discovering the flag by collecting a 403 from the first route it tries
+     * (OC-05/T13). Always present, true or false: a client that reads it as
+     * `undefined` on some responses and `false` on others would have to guess. */
+    mustChangePassword: user.mustChangePassword === true,
   }
 }
 

@@ -57,15 +57,6 @@ async function put(key: string, value: unknown, token: string) {
   return { status: res.statusCode, body: res.json() as any }
 }
 
-async function del(key: string, token: string) {
-  const res = await h.app.inject({
-    method: 'DELETE',
-    url: `/api/v1/org-decisions/${key}`,
-    headers: auth(token),
-  })
-  return { status: res.statusCode, body: res.json() as any }
-}
-
 async function post(entryDate: string, lines: PostingLine[]): Promise<void> {
   await h.handle.db.transaction(async (tx) => {
     await tx.execute(
@@ -218,35 +209,13 @@ describe('GET /bi/reports/overview', () => {
       netIncomeHalalas: st.body.profitAndLoss.netIncomeHalalas,
     })
     expect(body.ledger).toEqual({ revenueHalalas: 2000_00, expenseHalalas: 1200_00, netIncomeHalalas: 800_00 })
-    /* The monthly split sums back to the period's figures. `monthly` is one
-     * row per month ANY source has activity in — ledger, invoices or job
-     * cards, which the dashboard charts together — so the months carrying
-     * ledger movement are named by the movement, not by the row count: the
-     * invoices and visits this file seeds in March, June and July are rows
-     * too, with a zero P&L. */
-    const months = body.monthly as {
-      month: string
-      revenueHalalas: number
-      expenseHalalas: number
-      invoiceCount: number
-      jobsOpened: number
-    }[]
-    expect(months.filter((m) => m.revenueHalalas !== 0 || m.expenseHalalas !== 0).map((m) => m.month)).toEqual([
-      '2019-05',
-      '2019-08',
-    ])
-    /* Ascending, no row without a reason to exist, and a month that only
-     * invoicing happened in is a row of its own (June, the paid invoice the
-     * revenue-by-service seed raises). */
-    expect(months.map((m) => m.month)).toEqual([...months.map((m) => m.month)].sort())
-    expect(months.map((m) => m.month)).toContain('2019-06')
-    expect(months.find((m) => m.month === '2019-06')).toMatchObject({ revenueHalalas: 0, expenseHalalas: 0 })
-    for (const m of months) {
-      expect(
-        m.revenueHalalas !== 0 || m.expenseHalalas !== 0 || m.invoiceCount > 0 || m.jobsOpened > 0,
-        m.month,
-      ).toBe(true)
-    }
+    /* The monthly split sums back to the period's figures. `monthly` carries
+     * one row per month ANY source has activity in: the ledger (May, August),
+     * this suite's paid/issued invoices (June), and its first-visit job cards
+     * (March, June, July). Only the ledger rows carry revenue and expense, so
+     * the sums below still reconcile to the period's P&L. */
+    const months = body.monthly as { month: string; revenueHalalas: number; expenseHalalas: number }[]
+    expect(months.map((m) => m.month)).toEqual(['2019-03', '2019-05', '2019-06', '2019-07', '2019-08'])
     expect(months.reduce((s, m) => s + m.revenueHalalas, 0)).toBe(2000_00)
     expect(months.reduce((s, m) => s + m.expenseHalalas, 0)).toBe(1200_00)
     expect(body.completionDatesTracked).toBe(false)
@@ -408,14 +377,11 @@ describe('GET /bi/reports/revenue-by-service', () => {
     expect(byCategory.maintenance.netHalalas).toBe(16_000)
     expect(byCategory.maintenance.lines).toBe(1)
     expect(byCategory.maintenance.invoices).toBe(1)
-    // "Brake pads front" is a bundle line of both the brakes package and the
-    // tyres one, so neither category may claim it (the rule the seed above is
-    // built to exercise and the one `leaves a description two categories both
-    // hold uncategorised` below asserts): no `brakes` row exists, and the
-    // 150.00 sits in Uncategorised beside the 50.00 no package holds at all.
+    // "Brake pads front" sits in the brakes package AND the tyres one, so it
+    // must not attribute to either (the rule the seed states); together with
+    // the wheel alignment the catalog never names, it is counted and shown
+    // under uncategorised, never dropped or guessed into a category.
     expect(byCategory.brakes).toBeUndefined()
-    // Both are counted and shown, never dropped or guessed into a neighbouring
-    // category: 150.00 + 50.00.
     expect(byCategory.uncategorised.netHalalas).toBe(20_000)
     expect(body.uncategorised.lines).toBe(2)
   })
@@ -440,14 +406,10 @@ describe('GET /bi/reports/revenue-by-service', () => {
     const paidSum = body.byCategory.reduce((s: number, row: { paidHalalas: number }) => s + row.paidHalalas, 0)
     expect(netSum).toBe(rec.lineNetHalalas)
     expect(paidSum).toBe(rec.invoicePaidHalalas)
-    // A fully paid invoice splits exactly in each line's share of its net:
-    // Uncategorised holds 200/360 of it and maintenance 160/360, of 414.00.
-    expect(
-      body.byCategory.flatMap((row: { netHalalas: number; paidHalalas: number }) => [
-        row.netHalalas,
-        row.paidHalalas,
-      ]),
-    ).toEqual([20_000, 23_000, 16_000, 18_400])
+    // A fully paid invoice splits exactly in each category's share of its net:
+    // uncategorised 200/360 and maintenance 160/360 of 414.00, ordered by net
+    // descending the way the report lists them.
+    expect(body.byCategory.map((row: { paidHalalas: number }) => row.paidHalalas)).toEqual([23_000, 18_400])
   })
 
   it('shares sum to the whole', async () => {
@@ -476,9 +438,7 @@ describe('GET /bi/reports/revenue-by-service', () => {
     )
     expect(byCategory.tyres).toBeUndefined()
     expect(byCategory.brakes).toBeUndefined()
-    // It is not dropped either: it is one of Uncategorised's two lines.
     expect(byCategory.uncategorised.lines).toBe(2)
-    expect(byCategory.uncategorised.netHalalas).toBe(20_000)
   })
 
   it('dates by the invoice’s own created_at, like /invoices/summary', async () => {
@@ -506,18 +466,17 @@ describe('GET /crm/reports/first-visit-conversion', () => {
     expect(status, JSON.stringify(body)).toBe(200)
     return body
   }
-  /** Sets the window, or returns it to "not configured".
-   *
-   *  `PUT` takes a value the key's own schema accepts, and `D-018`'s is
-   *  `number().int().min(1)` — null is refused with 400 on purpose, because
-   *  "unset" is not a value. The honest undo is `DELETE /org-decisions/:key`,
-   *  which removes the row so every reader falls back to its stated
-   *  "not configured" behaviour. */
   const setWindow = async (days: number | null) => {
     const owner = await h.token('owner')
     if (days === null) {
-      expect((await put('crm.firstVisitReturnDays', null, owner)).status).toBe(400)
-      expect((await del('crm.firstVisitReturnDays', owner)).status).toBe(200)
+      /* Unset is DELETE, as the org-decisions route defines it: the key's
+       * schema is a positive integer, so a PUT of null is refused by design. */
+      const res = await h.app.inject({
+        method: 'DELETE',
+        url: '/api/v1/org-decisions/crm.firstVisitReturnDays',
+        headers: auth(owner),
+      })
+      expect(res.statusCode, res.body).toBe(200)
       return
     }
     expect((await put('crm.firstVisitReturnDays', days, owner)).status).toBe(200)

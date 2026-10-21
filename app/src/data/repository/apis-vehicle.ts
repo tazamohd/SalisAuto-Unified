@@ -989,3 +989,8 @@ export function createAdminRemainderApi(baseUrl: string): AdminRemainderApi {
  *  figure and a checkout all need the server, and the screens say so rather
  *  than substituting a figure. */
 export const adminRemainderApi: AdminRemainderApi | null = API_URL ? createAdminRemainderApi(API_URL) : null
+
+/* ── MM-05: per-vehicle cost of ownership ── */
+/* Its own file: `apis-vehicle.ts` had reached the 1,000-line budget the UX
+ * ratchet enforces. The names are unchanged for every importer. */
+export * from './apis-vehicle-cost'

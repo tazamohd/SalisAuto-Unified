@@ -602,12 +602,9 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'a')
     return withTenant(deps.db, principal, async (tx) => {
-      /* Read through the query builder rather than raw SQL. `presentPause`
-       * reads the camelCase names drizzle returns; a `select jp.*` handed it
-       * snake_case keys instead, so `row.createdAt` and `row.startedAt` were
-       * undefined and `new Date(undefined).toISOString()` threw. The queue
-       * therefore answered 500 in exactly the case it exists for — a pause
-       * waiting in it — and 200 only while it was empty. */
+      /* Through drizzle, not raw SQL: `presentPause` reads the mapped
+       * camelCase row, and a raw execute's snake_case columns fed it
+       * `undefined` dates, which `toISOString()` turned into a 500. */
       const list = await tx
         .select({
           pause: jobPauses,
@@ -620,9 +617,9 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
         .orderBy(jobPauses.startedAt)
       return {
         rows: list.map((r) => ({
-          ...presentPause(r.pause),
-          technicianName: r.technicianName ?? '',
-          jobCode: r.jobCode ?? '',
+          ...presentPause(r.pause as PauseRow),
+          technicianName: String(r.technicianName ?? ''),
+          jobCode: String(r.jobCode ?? ''),
         })),
       }
     })
