@@ -92,6 +92,9 @@ import { SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS } from '../entities/subscriptio
 import { FLEET_CONTRACT_STATUS_TRANSITIONS } from '../entities/fleet'
 import { VEHICLE_STATUS_TRANSITIONS } from '../entities/vehicle'
 import { DRIVER_STATUS_TRANSITIONS } from '../entities/driver'
+/* ── V5-01: business registration and verification states ── */
+import { VERIFICATION_STATUS_TRANSITIONS } from '../entities/registration'
+/* ── end V5-01 ── */
 import {
   INSURANCE_CLAIM_STATUS_TRANSITIONS,
   INSURANCE_POLICY_STATUS_TRANSITIONS,
@@ -175,6 +178,9 @@ export type LifecycleKey =
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   | 'performanceReview'
   /* ── end pack U ── */
+  /* ── V5-01: business registration and verification states ── */
+  | 'verificationState'
+  /* ── end V5-01 ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -454,6 +460,24 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'The platform suspends or activates it.',
   },
   /* ── end pack Q ── */
+
+  /* ── V5-01: business registration and verification states ── */
+  /* One of the six verification states on a business registration. Six rows
+   * move through this table independently: verifying the tax registration is
+   * not a statement about the industry licence, so there is no combined status
+   * and no order between them. Nothing is terminal (R4) — a verified CR
+   * expires, a licence lapses, a representative leaves — and every move but
+   * the one back to `pending` carries a mandatory reason, enforced by
+   * `verificationDecision`. Nothing is editable: the only path is the
+   * platform's own decision route. */
+  verificationState: {
+    table: VERIFICATION_STATUS_TRANSITIONS,
+    label: 'A verification state',
+    field: 'status',
+    editable: [],
+    editHint: 'The platform decides each verification state.',
+  },
+  /* ── end V5-01 ── */
 
   /* ── BLK-013 pack R: call center ── */
   callLog: {

@@ -197,6 +197,9 @@ import { registerCallCenterRoutes } from './routes/call-center'
 import { registerRbacMatrixRoutes } from './routes/rbac-matrix'
 import { registerAccessPolicyRoutes } from './routes/access-policy'
 import { registerFeatureFlagRoutes, registerFeatureGate } from './routes/feature-flags'
+/* ── V5-01: business registration and verification states ── */
+import { registerActivityGate, registerRegistrationRoutes } from './routes/registration'
+/* ── end V5-01 ── */
 /* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
@@ -971,6 +974,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     async (api) => {
       /* First, so every route below sits behind it. */
       registerFeatureGate(api, { db: deps.db }, API_PREFIX)
+      /* Beside it, and for the same reason: a hook only covers the routes
+       * registered after it. This one refuses a restricted activity
+       * (`BUSINESS_ACTIVITIES`) the organization has not had approved — and
+       * nothing else, so a workspace works while its registration is read. */
+      registerActivityGate(api, { db: deps.db }, API_PREFIX)
       registerAuth(api, auth)
       registerCollectionRoutes(api, { db: deps.db })
       /* A credit note is issued and refunded at one URL whichever document it
@@ -1148,6 +1156,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerAccessPolicyRoutes(api, { db: deps.db })
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
+      /* ── V5-01: business registration and verification states ── */
+      registerRegistrationRoutes(api, { db: deps.db })
+      /* ── end V5-01 ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
       /* ── V5-04: data retention ── */
       registerRetentionRoutes(api, { db: deps.db })

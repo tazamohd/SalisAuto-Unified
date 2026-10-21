@@ -3132,6 +3132,288 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Price List": "قائمة الأسعار",
   "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
   "Contract History": "سجل العقد",
+
+  // ── V5-01 business registration and verification states (2026-10) ──
+  // Screen copy plus every English source string the API sends through
+  // t(): the six state names, the legal forms, the activity catalogue
+  // (`BUSINESS_ACTIVITIES`) and the industry forms seeded by 0103, whose
+  // labels reach t() by variable through the form renderer.
+  "Business registration":
+    "السجل التجاري للنشاط",
+  "Reading the business registration…":
+    "جارٍ قراءة السجل التجاري…",
+  "Could not read the business registration":
+    "تعذّرت قراءة السجل التجاري",
+  "Could not submit the registration":
+    "تعذّر إرسال السجل",
+  "Could not record the decision":
+    "تعذّر تسجيل القرار",
+  "Every verification state goes back to the platform for review.":
+    "تعود حالات التوثيق الست جميعها إلى المنصة للمراجعة.",
+  "Verification state recorded":
+    "تم تسجيل حالة التوثيق",
+  "Start the registration":
+    "ابدأ تسجيل النشاط",
+  "Amend the registration":
+    "تعديل السجل",
+  "Close the form":
+    "إغلاق النموذج",
+  "Submit the registration":
+    "أرسل السجل",
+  "Replace the registration":
+    "استبدل السجل",
+  "Replacing it sends all six verification states back for review.":
+    "استبداله يعيد حالات التوثيق الست جميعها إلى المراجعة.",
+  "Recording…":
+    "جارٍ التسجيل…",
+  "No registration has been submitted yet. The workspace works without one; activities that need an approval stay closed until it is submitted and verified.":
+    "لم يُرسل أي سجل بعد. مساحة العمل تعمل دونه، أما الأنشطة التي تحتاج موافقة فتبقى مغلقة حتى يُرسل السجل ويُوثَّق.",
+  "Six states, each decided on its own evidence by the platform. One being verified says nothing about the others.":
+    "ست حالات، تبتّ المنصة في كل منها بمستنداتها الخاصة. توثيق إحداها لا يقول شيئًا عن البقية.",
+  "Legal identity":
+    "الهوية النظامية",
+  "Legal name":
+    "الاسم النظامي",
+  "Legal name on the registration":
+    "الاسم النظامي في السجل",
+  "Legal name (Arabic)":
+    "الاسم النظامي (بالعربية)",
+  "Legal form":
+    "الشكل النظامي",
+  "Registration standing":
+    "حالة السجل",
+  "Registration issued on":
+    "تاريخ إصدار السجل",
+  "Registration expires on":
+    "تاريخ انتهاء السجل",
+  "Registration expires":
+    "انتهاء السجل",
+  "VAT applies to this organization":
+    "ضريبة القيمة المضافة تنطبق على هذه المنشأة",
+  "Applies, number not recorded":
+    "تنطبق، والرقم غير مسجّل",
+  "Does not apply":
+    "لا تنطبق",
+  "National address on the registration":
+    "العنوان الوطني في السجل",
+  "Building number":
+    "رقم المبنى",
+  "Street":
+    "الشارع",
+  "District":
+    "الحي",
+  "Postal code":
+    "الرمز البريدي",
+  "Additional number":
+    "الرقم الإضافي",
+  "Short address":
+    "العنوان المختصر",
+  "An address needs its building number, street, district, city and postal code together.":
+    "يحتاج العنوان إلى رقم المبنى والشارع والحي والمدينة والرمز البريدي مجتمعة.",
+  "Activities":
+    "الأنشطة",
+  "Declared activities":
+    "الأنشطة المعلنة",
+  "This registration declares no activity yet.":
+    "لا يعلن هذا السجل أي نشاط بعد.",
+  "Needs an approval:":
+    "يحتاج موافقة:",
+  "Available as soon as it is declared.":
+    "متاح بمجرد إعلانه.",
+  "no approval needed":
+    "لا يحتاج موافقة",
+  "waiting on":
+    "في انتظار",
+  "· approved":
+    "· مُعتمد",
+  "Licences held":
+    "الرخص المملوكة",
+  "Add a licence":
+    "أضف رخصة",
+  "Remove this licence":
+    "احذف هذه الرخصة",
+  "Issuing authority":
+    "الجهة المصدرة",
+  "Licence type":
+    "نوع الرخصة",
+  "Licence number":
+    "رقم الرخصة",
+  "Licence":
+    "رخصة",
+  "Expires on":
+    "تنتهي في",
+  "expires":
+    "تنتهي",
+  "Where the copy is filed":
+    "مكان حفظ النسخة",
+  "Held for the activity":
+    "مملوكة للنشاط",
+  "Not tied to one activity":
+    "غير مرتبطة بنشاط واحد",
+  "A location is a branch. Recording its national address here updates the branch.":
+    "الموقع هو فرع. تسجيل عنوانه الوطني هنا يحدّث بيانات الفرع.",
+  "Authorized representative":
+    "المفوّض بالتوقيع",
+  "Representative":
+    "المفوّض",
+  "Identity document":
+    "وثيقة الهوية",
+  "Identity number":
+    "رقم الهوية",
+  "ID ending":
+    "هوية تنتهي بـ",
+  "On record, ending":
+    "المسجّل ينتهي بـ",
+  "Type it again to amend the registration.":
+    "اكتبه مرة أخرى لتعديل السجل.",
+  "Stored for the platform to match against the document.":
+    "يُحفظ لتطابقه المنصة مع الوثيقة.",
+  "Evidence of authorization":
+    "إثبات التفويض",
+  "Where that document can be found":
+    "مكان العثور على تلك الوثيقة",
+  "Administration this person is authorized for":
+    "الإدارات المفوّض بها هذا الشخص",
+  "Permission modules, comma separated. Recorded as what the organization authorizes — it does not grant access, which stays a role on a user.":
+    "وحدات الصلاحيات، مفصولة بفواصل. تُسجَّل كما تفوّضه المنشأة — وهي لا تمنح وصولًا، فالوصول يبقى دورًا على المستخدم.",
+  "No industry questions are configured for this kind of business yet.":
+    "لا توجد أسئلة قطاعية مهيّأة لهذا النوع من النشاط بعد.",
+  "Anything else the reviewer should know":
+    "أي شيء آخر ينبغي أن يعرفه المراجع",
+  "Submitted information":
+    "المعلومات المُرسلة",
+  "Legal registration":
+    "السجل النظامي",
+  "Industry licence":
+    "رخصة القطاع",
+  "Platform approval":
+    "موافقة المنصة",
+  "Not reviewed yet":
+    "لم تُراجع بعد",
+  "Being reviewed":
+    "قيد المراجعة",
+  "Establishment":
+    "مؤسسة",
+  "Limited liability company":
+    "شركة ذات مسؤولية محدودة",
+  "Joint stock company":
+    "شركة مساهمة",
+  "Partnership":
+    "شركة تضامن",
+  "Branch of a foreign company":
+    "فرع لشركة أجنبية",
+  "Non-profit entity":
+    "جهة غير ربحية",
+  "Another legal form":
+    "شكل نظامي آخر",
+  "Residence permit (iqama)":
+    "الإقامة",
+  "Passport":
+    "جواز السفر",
+  "Named as manager on the commercial registration":
+    "مذكور كمدير في السجل التجاري",
+  "Power of attorney":
+    "وكالة شرعية",
+  "Board resolution":
+    "قرار مجلس إدارة",
+  "Delegation letter":
+    "خطاب تفويض",
+  "General vehicle repair and maintenance":
+    "إصلاح وصيانة المركبات العامة",
+  "Bodywork and paint":
+    "السمكرة والدهان",
+  "Roadside assistance and towing":
+    "المساعدة على الطريق والسحب",
+  "Spare parts retail":
+    "تجزئة قطع الغيار",
+  "Periodic technical inspection":
+    "الفحص الفني الدوري",
+  "Insurance claims handling":
+    "إدارة مطالبات التأمين",
+  "Spare parts import and distribution":
+    "استيراد قطع الغيار وتوزيعها",
+  "Workshop registration":
+    "تسجيل ورشة",
+  "Parts business registration":
+    "تسجيل نشاط قطع غيار",
+  "Insurance company registration":
+    "تسجيل شركة تأمين",
+  "Fleet operator registration":
+    "تسجيل مشغّل أسطول",
+  "Parts trade":
+    "تجارة قطع الغيار",
+  "Supervision":
+    "الإشراف",
+  "Fleet":
+    "الأسطول",
+  "Number of service bays":
+    "عدد مواقف الخدمة",
+  "Number of technicians":
+    "عدد الفنيين",
+  "Municipality licence number":
+    "رقم رخصة البلدية",
+  "Civil defence certificate held":
+    "شهادة الدفاع المدني متوفرة",
+  "Environmental permit number (paint and bodywork)":
+    "رقم التصريح البيئي (الدهان والسمكرة)",
+  "Required before bodywork and paint can be reviewed.":
+    "مطلوب قبل مراجعة نشاط السمكرة والدهان.",
+  "Number of warehouses":
+    "عدد المستودعات",
+  "Sells genuine manufacturer parts":
+    "يبيع قطعًا أصلية من المصنّع",
+  "Import licence number":
+    "رقم رخصة الاستيراد",
+  "Required before parts import and distribution can be reviewed.":
+    "مطلوب قبل مراجعة نشاط استيراد قطع الغيار وتوزيعها.",
+  "SASO conformity certificate reference":
+    "مرجع شهادة المطابقة السعودية",
+  "Insurance supervisory licence number":
+    "رقم رخصة الإشراف على التأمين",
+  "Licence expiry date":
+    "تاريخ انتهاء الرخصة",
+  "Motor lines written":
+    "فروع تأمين المركبات المكتتبة",
+  "Comprehensive":
+    "شامل",
+  "Third party liability":
+    "ضد الغير",
+  "Both":
+    "كلاهما",
+  "Claims department email":
+    "بريد إدارة المطالبات",
+  "Number of vehicles operated":
+    "عدد المركبات المُشغَّلة",
+  "Operates heavy vehicles":
+    "يشغّل مركبات ثقيلة",
+  "Transport authority permit number":
+    "رقم تصريح هيئة النقل",
+  "Required before vehicle leasing can be reviewed.":
+    "مطلوب قبل مراجعة نشاط تأجير المركبات.",
+  "Cities operated in":
+    "المدن التي يعمل بها",
+  "Check the commercial registry":
+    "تحقّق من السجل التجاري",
+  "Asking the registry…":
+    "جارٍ سؤال السجل…",
+  "The automatic check could not be run":
+    "تعذّر تشغيل التحقق التلقائي",
+  "The commercial registry answered":
+    "أجاب السجل التجاري",
+  "This organization has not submitted a business registration.":
+    "لم تُرسل هذه المنشأة سجلًا تجاريًا للنشاط.",
+  "Back to the queue":
+    "إرجاع إلى قائمة الانتظار",
+  "Start reviewing":
+    "ابدأ المراجعة",
+  "Verify":
+    "توثيق",
+  "Required. Say what was checked and what was seen.":
+    "مطلوب. اذكر ما تم فحصه وما تم رؤيته.",
+  "Optional note.":
+    "ملاحظة اختيارية.",
+  "checked by a person":
+    "تحقّق منه شخص",
   // ── V5-03 Integration Center (2026-10) ──
   // The statuses, the catalog's groups and the trail's event names. These
   // reach t() by variable, so they are here rather than found by the static

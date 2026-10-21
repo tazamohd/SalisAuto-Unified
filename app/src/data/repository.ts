@@ -160,6 +160,15 @@ export * from './repository/apis-document-verification'
 export * from './repository/apis-document-expiry'
 export * from './repository/apis-fuel'
 export * from './repository/apis-blk013'
+/* ── V5-01: business registration and verification states ──
+ *
+ *  Deliberately NOT re-exported here. `repository.ts` is reached from the
+ *  entry chunk, which `check-bundle` holds to 300 kB and which every first
+ *  paint downloads; the registration client is needed by two lazily loaded
+ *  admin screens and nothing else, so they import
+ *  `@/data/repository/apis-registration` directly and it lands in their chunk
+ *  instead of everybody's. The types and the two clients live there.
+ *  ── end V5-01 ── */
 /* OC-07's client is deliberately NOT re-exported here. `repository.ts` is in
  * the entry chunk, so anything it re-exports is downloaded on every first
  * paint — and the impersonation client is reached from one lazily loaded
