@@ -61,7 +61,17 @@ export function buildUrl(base: string, path: string, query: Query = {}): string 
 }
 
 export interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
+  error?: {
+    code?: string
+    message?: string
+    field?: string
+    requestId?: string
+    /** Both languages, for the refusals that carry them — an unconfigured
+     *  integration or government dependency answers with the reason in
+     *  Arabic and English so the screen renders the server's wording rather
+     *  than keeping its own copy of it in step (V5-03, GV-02). */
+    messages?: { en: string; ar: string }
+  }
 }
 
 export async function request<TResult>(
@@ -108,6 +118,7 @@ export async function request<TResult>(
         field: envelope.error?.field,
         status: response.status,
         requestId: envelope.error?.requestId,
+        messages: envelope.error?.messages,
       },
     )
   }

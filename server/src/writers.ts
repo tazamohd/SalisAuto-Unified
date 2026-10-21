@@ -70,6 +70,8 @@ import {
   trainingEnrolmentUpdate,
   vehicleCreate,
   vehicleUpdate,
+  vehiclePartyCreate,
+  vehiclePartyUpdate,
   warehouseZoneCreate,
   warehouseZoneUpdate,
   warrantyCreate,
@@ -125,6 +127,7 @@ import {
   towTrucks,
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { assertFleetContractUsable } from './fleet-contract'
 import { recordOdometerReading } from './odometer'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
@@ -137,6 +140,9 @@ import { insuranceProviderCreate, insuranceProviderUpdate } from '@salis/contrac
 import { callLogCreate, callLogUpdate } from '@salis/contract'
 import { customers, jobCards, vehicles } from './db/schema'
 /* ── end pack R ── */
+/* Vehicle party roles (V5-05). */
+import { organizations } from './db/schema'
+import { resolvePayerForBilling } from './vehicle-parties'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from './db/schema'
@@ -262,6 +268,72 @@ const RAW_WRITERS: Record<string, Writer> = {
     },
   },
 
+  /* Vehicle party roles (V5-05). Validates the links a foreign key cannot —
+   * the vehicle and the party must both be visible to this tenant — and
+   * denormalises the party's name for display when the caller omits it. Role
+   * independence is the table's whole point, so nothing here ties one role to
+   * another; the only uniqueness is the pairing index in 0109. */
+  vehicleParties: {
+    create: vehiclePartyCreate,
+    update: vehiclePartyUpdate,
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      const merged = { ...(existing ?? {}), ...value }
+
+      /* A role cannot end before it begins. The DB CHECK is the backstop; this
+       * turns it into a 400 naming the field rather than a 500. */
+      const start = merged.startDate as string | null | undefined
+      const end = merged.endDate as string | null | undefined
+      if (start && end && end < start) {
+        throw badRequest('A role cannot end before it begins.', 'endDate')
+      }
+
+      /* The vehicle must be one this tenant can see. `vehicle_id` has a foreign
+       * key, but it is global — without this a caller could attach a role to
+       * another organization's car. Looked up under the caller's RLS context,
+       * so a foreign id reads as absent, the way the job card's
+       * `assigned_tech_id` does. */
+      if (typeof value.vehicleId === 'string') {
+        const [veh] = await ctx.tx
+          .select({ id: vehicles.id })
+          .from(vehicles)
+          .where(and(eq(vehicles.id, value.vehicleId), isNull(vehicles.deletedAt)))
+          .limit(1)
+        if (!veh) throw badRequest('No such vehicle in this organization.', 'vehicleId')
+      }
+
+      /* The party must exist under the caller's visibility; its name is
+       * denormalised for display when the caller did not supply one. A
+       * `customer` party is a `customers` row, an `organization` party an
+       * `organizations` row — two lookups rather than one over a union so each
+       * reads its own table. */
+      const partyType = merged.partyType as string | undefined
+      const partyId = ('partyId' in value ? value.partyId : existing?.partyId) as string | undefined
+      if (typeof partyId === 'string' && partyType) {
+        let name: string | null = null
+        if (partyType === 'customer') {
+          const [row] = await ctx.tx
+            .select({ name: customers.name })
+            .from(customers)
+            .where(and(eq(customers.id, partyId), isNull(customers.deletedAt)))
+            .limit(1)
+          if (!row) throw badRequest('No such party in this organization.', 'partyId')
+          name = row.name
+        } else {
+          const [row] = await ctx.tx
+            .select({ name: organizations.name })
+            .from(organizations)
+            .where(and(eq(organizations.id, partyId), isNull(organizations.deletedAt)))
+            .limit(1)
+          if (!row) throw badRequest('No such party in this organization.', 'partyId')
+          name = row.name
+        }
+        if (!merged.partyName) value.partyName = name
+      }
+      return value
+    },
+  },
+
   /* MM-01: the driver master record.
    *
    *  The assigned vehicle is resolved here, under the caller's RLS context:
@@ -326,8 +398,26 @@ const RAW_WRITERS: Record<string, Writer> = {
           )
         }
         value.code = jobCode()
+        /* SALIS §12 rule 2: opening a job card for a fleet customer is a
+         * transaction raised against its service contract, so the contract
+         * must be usable now. A no-op for a walk-in or an individual customer;
+         * runs only on create, not on a later edit of an open card. */
+        await assertFleetContractUsable(ctx.tx, value.customerId as string | undefined)
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* Who pays (V5-05): a new card for a known vehicle, opened without a
+       * customer named, is billed to the responsible payer recorded on that
+       * vehicle — the `responsible_payer` party, or the `legal_owner` when
+       * none is set. Only fills the gap: a caller that names a customer keeps
+       * it, and a vehicle with no payer or owner recorded leaves the card's
+       * customer as the caller sent it. */
+      if (!existing && typeof value.vehicleId === 'string' && !value.customerId) {
+        const payer = await resolvePayerForBilling(ctx.tx, value.vehicleId)
+        if (payer?.customerId) {
+          value.customerId = payer.customerId
+          value.customerName = payer.customerName
+        }
+      }
       /* The same check `POST /jobs/:id/assign` makes: `assigned_tech_id` has
        * no foreign key, so without this a create or PATCH could store any id,
        * including another organization's technician. Looked up under the

@@ -208,7 +208,12 @@ const schema = z.object({
  *  the same question: what the deployment is configured with, and what it can
  *  actually do. The adapters import it from here rather than from each other,
  *  so no adapter's status shape is the one every other adapter has to agree
- *  with. */
+ *  with.
+ *
+ *  This is the **deployment-wide** view. The Integration Center
+ *  (`integrations/center/`) reports the same facts per organization, in its
+ *  own four-word vocabulary, and reads these adapters rather than replacing
+ *  them. */
 export interface IntegrationStatus {
   /** Which integration this is: `obd`, `email`, `messaging`, `payments`,
    *  `vision_qc`, `push`. */

@@ -748,6 +748,28 @@
       "when": 1795615201011,
       "tag": "0106_ledger_immutability",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1795615201012,
+      "tag": "0107_rls_scope_gaps",
+      "tag": "0107_rls_initplan_promotions",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1795615201013,
+      "tag": "0108_integration_center",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1795615201014,
+      "tag": "0109_vehicle_parties",
+      "breakpoints": true
     }
   ]
 }
