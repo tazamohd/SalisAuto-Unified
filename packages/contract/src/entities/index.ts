@@ -119,3 +119,12 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- V5-04: data retention policies and the data-class taxonomy -- */
+export * from './retention'
+/* -- end V5-04 -- */
+/* -- OC-03: consent and data-subject erasure -- */
+export * from './erasure-request'
+/* -- end OC-03 -- */
+/* -- MM-05: per-vehicle cost of ownership -- */
+export * from './vehicle-cost'
+/* -- end MM-05 -- */

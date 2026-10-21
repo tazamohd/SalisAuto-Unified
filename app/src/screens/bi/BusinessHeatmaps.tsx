@@ -14,6 +14,7 @@ import {
   usePeriodChoice,
 } from '@/screens/accounting/PeriodControls'
 import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
+import { DataModeBadge } from '@/components/shell/DataModeBadge'
 import { shadeFor } from './BiViews'
 import { useBusinessHeatmap } from './useBiReports'
 
@@ -42,6 +43,7 @@ export function BusinessHeatmaps() {
       icon="Grid3x3"
       title="Business Heatmaps"
       subtitle="When and where activity is recorded"
+      badge={<DataModeBadge screen="Business-Heatmaps" apiConfigured={biReports !== null} />}
       actions={
         biReports ? <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} /> : null
       }

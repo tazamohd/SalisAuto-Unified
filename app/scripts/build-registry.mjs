@@ -121,7 +121,15 @@ function dedupeByName(screens) {
 // ── sources ──────────────────────────────────────────────────────────────────
 
 const SCREENS = dedupeByName(literal('src/data/generated/screens.ts'))
-const SPEC_SCREENS = literal('src/data/generated/spec-screens.ts')
+// `spec-screens.ts` carries only the routing fields (the entry-chunk split in
+// check-bundle.mjs); the prose — purpose, roles, group, screenshot — lives in
+// `spec-screen-details.ts`. The registry wants the whole record, so merge the
+// two back together here, keyed by spec id.
+const SPEC_SCREEN_DETAILS = literal('src/data/generated/spec-screen-details.ts')
+const SPEC_SCREENS = literal('src/data/generated/spec-screens.ts').map((s) => ({
+  ...s,
+  ...(SPEC_SCREEN_DETAILS[s.id] ?? {}),
+}))
 const NAV = literal('src/data/generated/nav.ts')
 const rbacSrc = readApp('src/data/generated/rbac.ts')
 const pickObject = (src, name) => {

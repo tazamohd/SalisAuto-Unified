@@ -27,7 +27,7 @@ Restrict commercial, marketing and legal claims to what is evidenced, and label 
 - **D08** — Unreconciled MVP/provider/channel scope
 - **D09** — Unsupported commercial/legal/NFR claims
 
-Full evidence: `project-control/documentation-repair/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
+Full evidence: `project-control/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
 
 ## File scope
 
