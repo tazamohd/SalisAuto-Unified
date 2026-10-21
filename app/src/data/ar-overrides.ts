@@ -8745,7 +8745,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Incorrect or expired code": "الرمز غير صحيح أو منتهي الصلاحية",
   "Consent": "الموافقة",
   "Record consent": "تسجيل الموافقة",
-  "Consent withdrawn": "سُحبت الموافقة",
   "Share claim data, photos and the estimate with the insurer for this claim": "مشاركة بيانات المطالبة والصور والتقدير مع شركة التأمين لهذه المطالبة",
   "Use vehicle and contact data to process this repair only (PDPL)": "استخدام بيانات المركبة والتواصل لمعالجة هذا الإصلاح فقط (نظام حماية البيانات الشخصية)",
   "Consent can be recorded only after the policyholder confirms the OTP.": "لا يمكن تسجيل الموافقة إلا بعد تأكيد حامل الوثيقة لرمز التحقق.",
@@ -8781,7 +8780,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Required for rejection or amendment": "مطلوب عند الرفض أو طلب التعديل",
   "Request amendment": "طلب تعديل",
   "Sent back for amendment": "أُعيد للتعديل",
-  "Repair authorized": "اعتُمد الإصلاح",
   "Claim rejected": "رُفضت المطالبة",
   "Amendment and rejection need a reason of at least 10 characters. The approval must exceed the deductible and cannot exceed the submitted estimate.":
     "يتطلب التعديل والرفض سببًا من 10 أحرف على الأقل. ويجب أن يتجاوز المبلغ المعتمد مبلغ التحمل وألا يتجاوز التقدير المقدم.",
