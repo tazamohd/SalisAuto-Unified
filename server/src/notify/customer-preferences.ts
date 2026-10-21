@@ -86,11 +86,9 @@ async function decide(
 
   if (event !== CONSENT_EVENT) {
     if (prefEnabled === undefined) return ALLOWED
-    /* Either way the stored switch is what decided it, so the reason is
-     * 'preference'. 'opted_out' belongs to the marketing path below: it names
-     * a switch that contradicts a consent record, and a transactional event
-     * has no consent record to contradict. */
-    return prefEnabled ? decision(true, 'preference') : decision(false, 'preference')
+    /* A switch turned off is an opt-out, and the run log says so; 'preference'
+     * is the reason only while the switch allows the send. */
+    return prefEnabled ? decision(true, 'preference') : decision(false, 'opted_out')
   }
 
   /* Marketing: the append-only consent record is the authority. `order by …
@@ -204,13 +202,12 @@ export async function partitionRecipientsInTx(
       const consent = consentByCustomer.get(customerId)
       let verdict: ContactDecision
       if (input.event !== CONSENT_EVENT) {
-        /* The stored switch decided it either way — 'preference', the same
-         * reason `decide` gives; 'opted_out' stays the marketing path's name
-         * for a switch contradicting a consent record. */
         verdict =
           prefEnabled === undefined
             ? ALLOWED
-            : decision(prefEnabled, 'preference')
+            : prefEnabled
+              ? decision(true, 'preference')
+              : decision(false, 'opted_out')
       } else {
         const consentAllows = consent === 'granted'
         const prefAllows = prefEnabled === undefined ? defaultEnabledForEvent(input.event) : prefEnabled
