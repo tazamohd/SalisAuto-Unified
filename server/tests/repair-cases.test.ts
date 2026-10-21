@@ -136,7 +136,7 @@ describe('the repair-authorization stage machine', () => {
     const misses = await query<{ n: number }>(sql`
       select count(*)::int as n from audit_log
       where entity = 'repair_case' and entity_id = ${caseId}
-        and after::text like '%"result":"mismatch"%'
+        and after->>'command' = 'verify_holder' and after->>'result' = 'mismatch'
     `)
     expect(Number(misses[0]!.n)).toBe(1)
 
@@ -253,7 +253,9 @@ describe('the repair-authorization stage machine', () => {
       await api('owner').post('/api/v1/repair-cases/:id/decision', { id: caseId }, { decision: 'approve', approvedHalalas: 160_000 }),
       200,
     )
-    expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/start-repair', { id: caseId }, {}), 200)
+    /* The work had already started before the supplement paused it, so the
+     * started fact persists across the loop and finishing needs no re-start. */
+    expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/start-repair', { id: caseId }, {}), 422)
     const done = expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/finish', { id: caseId }, {}), 200) as Row
     expect(done.stage).toBe('completion')
   })
@@ -277,7 +279,7 @@ describe('the repair-authorization stage machine', () => {
     const attempts = await query<{ n: number }>(sql`
       select count(*)::int as n from audit_log
       where entity = 'repair_case' and entity_id = ${caseId}
-        and after::text like '%close_blocked%'
+        and after->>'command' = 'close_blocked'
     `)
     expect(Number(attempts[0]!.n)).toBe(1)
 
@@ -302,10 +304,10 @@ describe('the repair-authorization stage machine', () => {
     const mk = (id: string, code: string, profile: string, status: string) => sql`
       insert into invoices (id, org_id, branch_id, code, customer_name, due_date, status,
                             subtotal_halalas, tax_halalas, total_halalas,
-                            zatca_profile, zatca_status, zatca_uuid, signed_xml, hash_scheme)
+                            zatca_profile, zatca_status, zatca_uuid, signed_xml, hash_scheme, hash_self)
       values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${code}, 'Wadi Cooperative Insurance', current_date, 'issued',
               110000, 16500, 126500,
-              ${profile}, ${status}, ${id.toLowerCase()}, '<Invoice/>', 'zatca')
+              ${profile}, ${status}, ${id.toLowerCase()}, '<Invoice/>', 'zatca', 'dGVzdC1oYXNo')
     `
     await query(mk(insurerInvoiceId, 'INV-RAC-TEST-1', 'standard', 'cleared'))
     await query(mk(customerInvoiceId, 'INV-RAC-TEST-2', 'simplified', 'reported'))

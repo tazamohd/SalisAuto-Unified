@@ -342,12 +342,15 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
     if (!parsed.success) throw badRequest('Expected { idLast4 }: four digits.', 'idLast4')
     const { id } = request.params as { id: string }
 
-    return withTenant(deps.db, principal, async (tx) => {
+    /* The failed check is a fact worth keeping — repeated misses on one case
+     * are what a fraud review looks for — so the refusal is decided inside the
+     * transaction and thrown only after it commits: an audit row written and
+     * then thrown over would roll back with the transaction and record
+     * nothing. */
+    const outcome = await withTenant(deps.db, principal, async (tx) => {
       const row = await loadCase(tx, id)
       requireStage(row, 'verify')
       if (parsed.data.idLast4 !== row.holderIdLast4) {
-        /* The failed check is a fact worth keeping: repeated misses on one
-         * case are what a fraud review looks for. */
         await writeAudit(tx, {
           actor: principal,
           action: 'command',
@@ -356,7 +359,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
           after: { command: 'verify_holder', result: 'mismatch' },
           ...metaOf(request),
         })
-        throw badRequest('Does not match the policy record. Ask for the original ID.', 'idLast4')
+        return { matched: false as const }
       }
       const [next] = await tx
         .update(repairCases)
@@ -372,8 +375,10 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
         after: { command: 'verify_holder', result: 'match' },
         ...metaOf(request),
       })
-      return presentRow(def('repairCases'), principal, next as Record<string, unknown>)
+      return { matched: true as const, next }
     })
+    if (!outcome.matched) throw badRequest('Does not match the policy record. Ask for the original ID.', 'idLast4')
+    return presentRow(def('repairCases'), principal, outcome.next as Record<string, unknown>)
   })
 
   /* --------------------------------------------------- consent OTP: request */
@@ -1231,13 +1236,15 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
     const principal = principalOf(request)
     requireApproval(principal, undefined, MODULE)
     const { id } = request.params as { id: string }
-    return withTenant(deps.db, principal, async (tx) => {
+    /* A blocked attempt is a fact the compliance report counts, so it is
+     * audited and *committed* before the 409 is thrown — thrown inside the
+     * transaction, the record of the attempt would roll back with it. */
+    const outcome = await withTenant(deps.db, principal, async (tx) => {
       const row = await loadCase(tx, id)
       requireStage(row, 'settlement')
       assertTransition('repairCase', row.stage, 'closed')
       const blockers = await closeBlockers(tx, row)
       if (blockers.length) {
-        /* The blocked attempt is a fact the compliance report counts. */
         await writeAudit(tx, {
           actor: principal,
           action: 'command',
@@ -1246,7 +1253,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
           after: { command: 'close_blocked', blockers },
           ...metaOf(request),
         })
-        throw conflict(`Closing is blocked: ${blockers.join(', ')}.`)
+        return { closed: false as const, blockers }
       }
       const [next] = await tx
         .update(repairCases)
@@ -1263,8 +1270,10 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
         after: { stage: 'closed', outcome: 'completed' },
         ...metaOf(request),
       })
-      return presentRow(def('repairCases'), principal, next as Record<string, unknown>)
+      return { closed: true as const, next }
     })
+    if (!outcome.closed) throw conflict(`Closing is blocked: ${outcome.blockers.join(', ')}.`)
+    return presentRow(def('repairCases'), principal, outcome.next as Record<string, unknown>)
   })
 
   /* ------------------------------------------------- the screen in one read */
