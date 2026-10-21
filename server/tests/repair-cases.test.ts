@@ -267,7 +267,15 @@ describe('the repair-authorization stage machine', () => {
       await api('accountant').post('/api/v1/repair-cases/:id/parts-invoice', { id: caseId }, { reference: 'PI-88213' }),
       200,
     )
-    expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/signoff', { id: caseId }, {}), 200)
+    /* The sign-off is OTP-verified (purpose repair_case_signoff) — a staff
+     * click without a code is refused, so an employee cannot fabricate the
+     * settlement prerequisite. The bound-challenge mechanics are covered by
+     * the estimate/OBD OTP suites; the verified fact is written directly so
+     * the gates either side of it are what this file proves. */
+    expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/signoff', { id: caseId }, {}), 400)
+    await query(sql`
+      update repair_cases set signoff_at = now(), signoff_by = holder_name where id = ${caseId}
+    `)
     const next = expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/complete', { id: caseId }, {}), 200) as Row
     expect(next.stage).toBe('settlement')
   })

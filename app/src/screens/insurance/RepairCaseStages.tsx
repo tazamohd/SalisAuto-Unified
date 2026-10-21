@@ -150,6 +150,13 @@ function VerifyCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
     await run(async () => {
       const verdict = await api().verifyConsentOtp(row._id!, { challengeId, code: code.trim() })
       if (!verdict.verified) {
+        /* A dead challenge (expired, exhausted, last attempt spent) can never
+         * succeed, so the Send OTP action comes back instead of a stuck code
+         * field. */
+        if (verdict.reason !== 'wrong_code' || verdict.attemptsLeft === 0) {
+          setChallengeId(null)
+          setCode('')
+        }
         toast.show({ title: t('Incorrect or expired code'), error: true })
         throw new Error(verdict.reason)
       }
@@ -519,7 +526,10 @@ function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
   const { busy, run } = useAction(onChanged)
   const row = ws.case
   const subtotalSar = ws.estimateSubtotalHalalas / 100
-  const mayDecide = canApprove(role, subtotalSar, 'insurance')
+  /* Deciding at all needs the authority grant; the ceiling bounds only the
+   *  approval amount, so amendment and rejection stay available above it. */
+  const mayDecide = can('insurance', 'a', role)
+  const mayApprove = canApprove(role, subtotalSar, 'insurance')
   const [amount, setAmount] = useState(formatSar(subtotalSar, { bare: true }))
   const [note, setNote] = useState('')
 
@@ -557,7 +567,12 @@ function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" disabled={busy} onClick={() => void run(() => api().decide(row._id!, { decision: 'approve', approvedHalalas: Math.round(parseSar(amount) * 100), note: note.trim() || undefined }), 'Repair authorized')}>
+        <Button
+          size="sm"
+          disabled={busy || !mayApprove}
+          title={mayApprove ? undefined : t('This amount is above your approval ceiling.')}
+          onClick={() => void run(() => api().decide(row._id!, { decision: 'approve', approvedHalalas: Math.round(parseSar(amount) * 100), note: note.trim() || undefined }), 'Repair authorized')}
+        >
           {t('Approve')}
         </Button>
         <Button size="sm" variant="outline" disabled={busy || note.trim().length < 10} onClick={() => void run(() => api().decide(row._id!, { decision: 'amend', note: note.trim() }), 'Sent back for amendment')}>
@@ -631,9 +646,29 @@ function CompletionCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
   const { busy, run } = useAction(onChanged)
   const row = ws.case
   const may = can('insurance', 'e', role)
+  const toast = useToast()
   const [partsRef, setPartsRef] = useState(row.partsInvoiceRef ?? '')
+  const [signoffChallengeId, setSignoffChallengeId] = useState<string | null>(null)
+  const [signoffCode, setSignoffCode] = useState('')
   const after = ws.photos.filter((p) => p.phase === 'after')
-  const ready = after.length >= 2 && Boolean(row.partsInvoiceRef) && Boolean(row.signoffAt)
+  const hasPartLines = ws.lines.some((l) => l.kind === 'part')
+  const ready = after.length >= 2 && (!hasPartLines || Boolean(row.partsInvoiceRef)) && Boolean(row.signoffAt)
+
+  async function verifySignoff() {
+    if (!signoffChallengeId) return
+    await run(async () => {
+      const verdict = await api().signoff(row._id!, { challengeId: signoffChallengeId, code: signoffCode.trim() })
+      if (!verdict.verified) {
+        if (verdict.reason !== 'wrong_code' || verdict.attemptsLeft === 0) {
+          setSignoffChallengeId(null)
+          setSignoffCode('')
+        }
+        toast.show({ title: t('Incorrect or expired code'), error: true })
+        throw new Error(verdict.reason)
+      }
+    }, 'Sign-off captured')
+  }
+
   return (
     <ActionCard title={STAGE_EN.completion}>
       <PhotoGrid ws={ws} phase="after" minimum={2} onChanged={onChanged} mayEdit={may} busy={busy} run={run} />
@@ -653,9 +688,33 @@ function CompletionCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
           <p className="m-0 text-[12.5px] text-body">
             {t('Customer sign-off')} · {row.signoffBy}
           </p>
+        ) : signoffChallengeId ? (
+          <span className="flex items-center gap-2">
+            <Input
+              value={signoffCode}
+              onChange={(e) => setSignoffCode(e.target.value)}
+              className="w-24"
+              dir="ltr"
+              inputMode="numeric"
+              aria-label={t('One-time code')}
+            />
+            <Button size="sm" disabled={busy || !may || signoffCode.trim().length < 4} onClick={() => void verifySignoff()}>
+              {t('Confirm sign-off')}
+            </Button>
+          </span>
         ) : (
-          <Button size="sm" variant="outline" disabled={busy || !may} onClick={() => void run(() => api().signoff(row._id!), 'Sign-off captured')}>
-            {t('Capture customer sign-off')}
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy || !may}
+            onClick={() =>
+              void run(async () => {
+                const result = await api().requestSignoffOtp(row._id!)
+                setSignoffChallengeId(result.challengeId)
+              }, 'OTP sent to the policyholder')
+            }
+          >
+            {t('Send sign-off OTP')}
           </Button>
         )}
       </div>

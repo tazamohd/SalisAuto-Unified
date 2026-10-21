@@ -330,7 +330,10 @@ function RepairCaseDetail({ id, onClose }: { id: string; onClose: () => void }) 
 function RepairCaseBody({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () => void }) {
   const { t } = usePreferences()
   const row = ws.case
-  const idx = STAGES.indexOf(row.stage)
+  /* A rejection closes the file straight from review, so the rail must not
+   * paint the repair/completion/settlement stages it skipped as done. */
+  const rejected = row.outcome === 'rejected'
+  const idx = rejected ? STAGES.indexOf('review') : STAGES.indexOf(row.stage)
   return (
     <div className="flex flex-col gap-4">
       {/* stage rail */}
@@ -340,7 +343,7 @@ function RepairCaseBody({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
             <span
               className={
                 'flex h-5 w-5 items-center justify-center rounded-full border border-solid font-mono text-[10px] ' +
-                (i < idx || (row.stage === 'closed' && row.outcome === 'completed')
+                (i < idx || row.outcome === 'completed'
                   ? 'border-salis-blue bg-salis-blue text-white'
                   : i === idx
                     ? 'border-salis-orange text-salis-orange-ink'
@@ -348,7 +351,7 @@ function RepairCaseBody({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
               }
               aria-hidden="true"
             >
-              {i < idx || (row.stage === 'closed' && row.outcome === 'completed') ? '✓' : i + 1}
+              {i < idx || row.outcome === 'completed' ? '✓' : i + 1}
             </span>
             <span className={i === idx ? 'font-semibold text-heading' : 'text-muted'}>{t(STAGE_EN[s])}</span>
           </li>

@@ -30063,6 +30063,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "signoff_challenge_id": {
+          "name": "signoff_challenge_id",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "insurer_invoice_id": {
           "name": "insurer_invoice_id",
           "type": "varchar(26)",
@@ -30145,6 +30151,12 @@
           "columns": [
             {
               "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "insurer_name",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

@@ -5758,6 +5758,9 @@ export const repairCases = pgTable(
     partsInvoiceRef: varchar('parts_invoice_ref', { length: 120 }),
     signoffAt: timestamp('signoff_at', { withTimezone: true }),
     signoffBy: varchar('signoff_by', { length: 200 }),
+    /** The verified bound challenge the sign-off was confirmed against —
+     *  like the estimate signature, the fact lives on the record (DF-007). */
+    signoffChallengeId: varchar('signoff_challenge_id', { length: ULID_LENGTH }),
     insurerInvoiceId: varchar('insurer_invoice_id', { length: ULID_LENGTH }),
     customerInvoiceId: varchar('customer_invoice_id', { length: ULID_LENGTH }),
     insurerPaidAt: timestamp('insurer_paid_at', { withTimezone: true }),
@@ -5770,11 +5773,12 @@ export const repairCases = pgTable(
   },
   (t) => ({
     numberPerOrg: uniqueIndex('repair_cases_org_number_idx').on(t.orgId, t.caseNumber),
-    /** One *open* case per claim reference: a second intake with the same
-     *  insurer reference is a duplicate, but a closed file does not block a
-     *  genuinely new claim that reuses a reference. */
+    /** One *open* case per insurer claim reference: a second intake with the
+     *  same reference from the same insurer is a duplicate, but two insurers
+     *  may legitimately coin the same CLM number, and a closed file does not
+     *  block a genuinely new claim that reuses one. */
     openClaimRefPerOrg: uniqueIndex('repair_cases_org_claim_ref_open_idx')
-      .on(t.orgId, t.claimRef)
+      .on(t.orgId, t.insurerName, t.claimRef)
       .where(sql`${t.closedAt} is null and ${t.deletedAt} is null`),
     byOrg: index('repair_cases_org_idx').on(t.orgId, t.branchId, t.stage),
   }),

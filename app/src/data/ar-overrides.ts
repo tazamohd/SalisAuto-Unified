@@ -8840,5 +8840,10 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Your role cannot perform this step.": "دورك لا يسمح بتنفيذ هذه الخطوة.",
   "Amendment requested": "طُلب تعديل",
   "Supplement requested": "طُلب ملحق",
+  "Send sign-off OTP": "إرسال رمز توقيع العميل",
+  "Confirm sign-off": "تأكيد التوقيع",
+  "This amount is above your approval ceiling.": "هذا المبلغ يتجاوز سقف الاعتماد لدورك.",
+  "The damage photos no longer meet the minimum": "صور الضرر لم تعد تفي بالحد الأدنى",
+  "The after-repair photos no longer meet the minimum": "صور ما بعد الإصلاح لم تعد تفي بالحد الأدنى",
   // ── end repair authorization ──
 }

@@ -149,25 +149,39 @@ function tooSoon(reply: FastifyReply, request: FastifyRequest, error: ResendTooS
 }
 
 /** The loss date as the policy world checks it: not in the future, and not so
- *  old the policy period is in question. */
+ *  old the policy period is in question. Compared as calendar dates in
+ *  Asia/Riyadh — the workshop's day, the convention the server's other
+ *  date-of-day logic uses — so an accident entered just after local midnight
+ *  is not "in the future" by UTC arithmetic. */
+const RIYADH_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' })
 function checkLossDate(lossDate: string): void {
-  const at = new Date(`${lossDate}T00:00:00Z`).getTime()
+  const at = Date.parse(`${lossDate}T00:00:00Z`)
   if (!Number.isFinite(at)) throw badRequest('Not a date.', 'lossDate')
-  if (at > Date.now()) throw badRequest('Loss date cannot be in the future.', 'lossDate')
-  if (Date.now() - at > 365 * DAY_MS) {
+  const today = RIYADH_DAY.format(new Date())
+  if (lossDate > today) throw badRequest('Loss date cannot be in the future.', 'lossDate')
+  if (Date.parse(`${today}T00:00:00Z`) - at > 365 * DAY_MS) {
     throw badRequest('Loss date is more than a year ago; check the policy period.', 'lossDate')
   }
 }
 
-/** A second open file on the same insurer claim reference is a duplicate. The
- *  partial unique index is the backstop; this answers with the sentence. */
-async function refuseDuplicateClaimRef(tx: Tx, orgId: string, claimRef: string, exceptId?: string): Promise<void> {
+/** A second open file on the same insurer's claim reference is a duplicate.
+ *  Scoped to the insurer, because references are issued per insurer and two
+ *  insurers may legitimately coin the same CLM-YYYY-NNNNNN. The partial unique
+ *  index is the backstop; this answers with the sentence. */
+async function refuseDuplicateClaimRef(
+  tx: Tx,
+  orgId: string,
+  insurerName: string,
+  claimRef: string,
+  exceptId?: string,
+): Promise<void> {
   const [dupe] = await tx
     .select({ id: repairCases.id, caseNumber: repairCases.caseNumber })
     .from(repairCases)
     .where(
       and(
         eq(repairCases.orgId, orgId),
+        eq(repairCases.insurerName, insurerName),
         eq(repairCases.claimRef, claimRef),
         isNull(repairCases.closedAt),
         isNull(repairCases.deletedAt),
@@ -201,8 +215,11 @@ function estimateSubtotal(lines: { qty: number; unitHalalas: number }[]): number
 }
 
 /** Why this case may not close yet — stable codes the screen translates.
- *  Order: documents first, then money, because that is the order the
- *  accountant can act on them. */
+ *  Order: documents first, then money, then evidence. The customer-side pair
+ *  applies only when a deductible exists: a zero-deductible case has no
+ *  customer document or payment to demand, and demanding one would force an
+ *  invented invoice. The evidence recheck is here because photos can be
+ *  retracted after the stage that counted them. */
 async function closeBlockers(tx: Tx, row: CaseRow): Promise<string[]> {
   const out: string[] = []
   const ids = [row.insurerInvoiceId, row.customerInvoiceId].filter((v): v is string => v !== null)
@@ -216,11 +233,16 @@ async function closeBlockers(tx: Tx, row: CaseRow): Promise<string[]> {
   const insurer = row.insurerInvoiceId ? byId.get(row.insurerInvoiceId) : undefined
   const customer = row.customerInvoiceId ? byId.get(row.customerInvoiceId) : undefined
   if (!insurer || insurer.zatcaStatus !== 'cleared') out.push('insurer_invoice_not_cleared')
-  if (!customer || !['cleared', 'reported'].includes(customer.zatcaStatus ?? '')) {
-    out.push('customer_invoice_not_reported')
+  if (row.deductibleHalalas > 0) {
+    if (!customer || !['cleared', 'reported'].includes(customer.zatcaStatus ?? '')) {
+      out.push('customer_invoice_not_reported')
+    }
   }
   if (!row.insurerPaidAt) out.push('insurer_payment_missing')
-  if (!row.deductiblePaidAt) out.push('deductible_payment_missing')
+  if (row.deductibleHalalas > 0 && !row.deductiblePaidAt) out.push('deductible_payment_missing')
+  const [damage, after] = await Promise.all([livePhotos(tx, row.id, 'damage'), livePhotos(tx, row.id, 'after')])
+  if (damage.length < REPAIR_CASE_MIN_DAMAGE_PHOTOS) out.push('damage_photos_missing')
+  if (after.length < REPAIR_CASE_MIN_AFTER_PHOTOS) out.push('after_photos_missing')
   return out
 }
 
@@ -238,7 +260,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
     checkLossDate(input.lossDate)
 
     const created = await withTenant(deps.db, principal, async (tx) => {
-      await refuseDuplicateClaimRef(tx, principal.orgId, input.claimRef)
+      await refuseDuplicateClaimRef(tx, principal.orgId, input.insurerName, input.claimRef)
       const id = ulid()
       const [row] = await tx
         .insert(repairCases)
@@ -304,7 +326,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       const row = await loadCase(tx, id)
       requireStage(row, 'intake')
       assertTransition('repairCase', row.stage, 'verify')
-      await refuseDuplicateClaimRef(tx, principal.orgId, input.claimRef, row.id)
+      await refuseDuplicateClaimRef(tx, principal.orgId, input.insurerName ?? row.insurerName, input.claimRef, row.id)
       const [next] = await tx
         .update(repairCases)
         .set({
@@ -318,9 +340,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
           lossDate: input.lossDate,
           updatedBy: principal.userId,
         })
-        .where(eq(repairCases.id, row.id))
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'intake')))
         .returning()
-      if (!next) throw notFound('Repair case')
+      if (!next) throw conflict('The case moved while this action was in flight; reload and retry.')
       await writeAudit(tx, {
         actor: principal,
         action: 'transition',
@@ -513,6 +535,12 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
     return withTenant(deps.db, principal, async (tx) => {
       const row = await loadCase(tx, id)
       requireStage(row, 'verify', 'evidence')
+      /* Consent is attributed to the policyholder, so both identity facts come
+       * first: the ID last-4 match and the OTP. Consent recorded on the OTP
+       * alone would attribute it to whoever holds the phone. */
+      if (!row.holderVerifiedAt) {
+        throw ruleViolated('Consent can be recorded only after the ID last-4 check has passed.', 'kind')
+      }
       if (!row.otpVerifiedAt) {
         throw ruleViolated('Consent can be recorded only after the policyholder confirms the OTP.', 'kind')
       }
@@ -594,9 +622,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       const [next] = await tx
         .update(repairCases)
         .set({ stage: 'evidence', updatedBy: principal.userId })
-        .where(eq(repairCases.id, row.id))
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'verify')))
         .returning()
-      if (!next) throw notFound('Repair case')
+      if (!next) throw conflict('The case moved while this action was in flight; reload and retry.')
       await writeAudit(tx, {
         actor: principal,
         action: 'transition',
@@ -722,15 +750,23 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
 
     return withTenant(deps.db, principal, async (tx) => {
       const row = await loadCase(tx, id)
-      if (row.stage === 'closed') throw ruleViolated('A closed case does not change.', 'stage')
+      /* A photo is retractable only in the stage that collects its phase —
+       * evidence already submitted or completed is not quietly unpicked. The
+       * close blockers recount both phases regardless, as the backstop. */
       const [photo] = await tx
-        .update(repairCasePhotos)
-        .set({ deletedAt: sql`now()`, updatedBy: principal.userId })
+        .select()
+        .from(repairCasePhotos)
         .where(
           and(eq(repairCasePhotos.id, photoId), eq(repairCasePhotos.caseId, row.id), isNull(repairCasePhotos.deletedAt)),
         )
-        .returning()
+        .limit(1)
       if (!photo) throw notFound('Repair case photo')
+      if (photo.phase === 'damage') requireStage(row, 'evidence')
+      else requireStage(row, 'completion', 'settlement')
+      await tx
+        .update(repairCasePhotos)
+        .set({ deletedAt: sql`now()`, updatedBy: principal.userId })
+        .where(eq(repairCasePhotos.id, photo.id))
       await writeAudit(tx, {
         actor: principal,
         action: 'delete',
@@ -785,9 +821,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
           amendmentNote: null,
           updatedBy: principal.userId,
         })
-        .where(eq(repairCases.id, row.id))
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'evidence')))
         .returning()
-      if (!next) throw notFound('Repair case')
+      if (!next) throw conflict('The case moved while this action was in flight; reload and retry.')
       await writeAudit(tx, {
         actor: principal,
         action: 'transition',
@@ -811,9 +847,11 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
     }
     const input = parsed.data
 
-    /* Approving spends the insurer's money against this workshop's file, so it
-     * runs under the approval ceiling; amendment and rejection need the same
-     * authority gate (`a`) without an amount. */
+    /* The uniform route gate first, then the ceiling: approving spends the
+     * insurer's money against this workshop's file, so it runs under the
+     * approval ceiling; amendment and rejection need the same authority (`a`)
+     * without an amount. */
+    requirePermission(principal, MODULE, 'a')
     requireApproval(principal, input.decision === 'approve' ? input.approvedHalalas : undefined, MODULE)
     const { id } = request.params as { id: string }
 
@@ -849,9 +887,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
             amendmentNote: null,
             updatedBy: principal.userId,
           })
-          .where(eq(repairCases.id, row.id))
+          .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'review')))
           .returning()
-        if (!next) throw notFound('Repair case')
+        if (!next) throw conflict('Another decision landed on this revision first; reload the case.')
         await tx.insert(repairCaseDecisions).values({
           id: ulid(),
           orgId: principal.orgId,
@@ -897,9 +935,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
             decidedBy: principal.userId,
             updatedBy: principal.userId,
           })
-          .where(eq(repairCases.id, row.id))
+          .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'review')))
           .returning()
-        if (!next) throw notFound('Repair case')
+        if (!next) throw conflict('Another decision landed on this revision first; reload the case.')
         await tx.insert(repairCaseDecisions).values({
           id: ulid(),
           orgId: principal.orgId,
@@ -936,9 +974,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
           decidedBy: principal.userId,
           updatedBy: principal.userId,
         })
-        .where(eq(repairCases.id, row.id))
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'review')))
         .returning()
-      if (!next) throw notFound('Repair case')
+      if (!next) throw conflict('Another decision landed on this revision first; reload the case.')
       await tx.insert(repairCaseDecisions).values({
         id: ulid(),
         orgId: principal.orgId,
@@ -976,9 +1014,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       const [next] = await tx
         .update(repairCases)
         .set({ repairStartedAt: sql`now()`, updatedBy: principal.userId })
-        .where(eq(repairCases.id, row.id))
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'repair'), isNull(repairCases.repairStartedAt)))
         .returning()
-      if (!next) throw notFound('Repair case')
+      if (!next) throw conflict('The case moved while this action was in flight; reload and retry.')
       await writeAudit(tx, {
         actor: principal,
         action: 'command',
@@ -1001,6 +1039,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       const row = await loadCase(tx, id)
       requireStage(row, 'repair')
       assertTransition('repairCase', row.stage, 'evidence')
+      if (!row.repairStartedAt) {
+        throw ruleViolated('A supplement records damage found during repair; the repair has not started.', 'stage')
+      }
       const note = parsed.data.note.trim()
       const [next] = await tx
         .update(repairCases)
@@ -1010,9 +1051,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
           estimateRev: row.estimateRev + 1,
           updatedBy: principal.userId,
         })
-        .where(eq(repairCases.id, row.id))
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'repair')))
         .returning()
-      if (!next) throw notFound('Repair case')
+      if (!next) throw conflict('The case moved while this action was in flight; reload and retry.')
       await tx.insert(repairCaseDecisions).values({
         id: ulid(),
         orgId: principal.orgId,
@@ -1050,9 +1091,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       const [next] = await tx
         .update(repairCases)
         .set({ stage: 'completion', updatedBy: principal.userId })
-        .where(eq(repairCases.id, row.id))
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'repair')))
         .returning()
-      if (!next) throw notFound('Repair case')
+      if (!next) throw conflict('The case moved while this action was in flight; reload and retry.')
       await writeAudit(tx, {
         actor: principal,
         action: 'transition',
@@ -1067,17 +1108,109 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   })
 
   /* ------------------------------------------------- completion evidence */
-  app.post('/repair-cases/:id/signoff', async (request) => {
+  /* The sign-off is the customer saying "the repair is done to my
+   * satisfaction", so — like consent — it is the policyholder's OTP, not a
+   * staff click: a bodyless endpoint here would let an employee fabricate the
+   * settlement prerequisite. Same bound-challenge machinery, its own purpose
+   * (`repair_case_signoff`), so a consent code cannot be spent as a sign-off. */
+  app.post('/repair-cases/:id/signoff-otp/request', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    const { id } = request.params as { id: string }
+    try {
+      const result = await withTenant(deps.db, principal, async (tx) => {
+        const row = await loadCase(tx, id)
+        requireStage(row, 'completion')
+        const challenge = await issueChallenge(
+          tx,
+          {
+            channel: 'approval',
+            destination: row.holderPhone,
+            binding: { purpose: 'repair_case_signoff', subjectId: row.id },
+          },
+          app.auth.config,
+        )
+        await app.auth.transport.send({
+          channel: 'sms',
+          destination: row.holderPhone,
+          code: challenge.code,
+          purpose: 'approval',
+        })
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'command',
+          entity: 'repair_case',
+          entityId: row.id,
+          after: {
+            command: 'request_signoff_otp',
+            channel: 'sms',
+            purpose: 'repair_case_signoff',
+            destination: maskPhone(row.holderPhone),
+          },
+          ...metaOf(request),
+        })
+        return {
+          challengeId: challenge.id,
+          expiresAt: challenge.expiresAt.toISOString(),
+          destination: maskPhone(row.holderPhone),
+        }
+      })
+      reply.code(202)
+      return result
+    } catch (error) {
+      if (error instanceof TransportUnavailable) return unavailable(reply, request, error)
+      if (error instanceof ResendTooSoon) return tooSoon(reply, request, error)
+      throw error
+    }
+  })
+
+  app.post('/repair-cases/:id/signoff', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, MODULE, 'e')
+    const parsed = repairCaseConsentOtpVerifyBody.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      throw badRequest('Expected { challengeId, code }.', String(parsed.error.issues[0]?.path[0] ?? 'code'))
+    }
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
       const row = await loadCase(tx, id)
       requireStage(row, 'completion')
+      const verdict = await verifyBoundChallenge(
+        tx,
+        {
+          challengeId: parsed.data.challengeId,
+          code: parsed.data.code,
+          destination: row.holderPhone,
+          purpose: 'repair_case_signoff',
+          subjectId: row.id,
+        },
+        app.auth.config,
+      )
+      if (verdict.kind !== 'verified') {
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'command',
+          entity: 'repair_case',
+          entityId: row.id,
+          after: { command: 'customer_signoff', result: verdict.kind },
+          ...metaOf(request),
+        })
+        reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
+        return {
+          verified: false,
+          reason: verdict.kind,
+          ...(verdict.kind === 'wrong_code' ? { attemptsLeft: verdict.attemptsLeft } : {}),
+        }
+      }
       const [next] = await tx
         .update(repairCases)
-        .set({ signoffAt: sql`now()`, signoffBy: row.holderName, updatedBy: principal.userId })
-        .where(eq(repairCases.id, row.id))
+        .set({
+          signoffAt: sql`now()`,
+          signoffBy: row.holderName,
+          signoffChallengeId: verdict.challengeId,
+          updatedBy: principal.userId,
+        })
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'completion')))
         .returning()
       if (!next) throw notFound('Repair case')
       await writeAudit(tx, {
@@ -1085,10 +1218,15 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
         action: 'command',
         entity: 'repair_case',
         entityId: row.id,
-        after: { command: 'customer_signoff', by: row.holderName },
+        after: {
+          command: 'customer_signoff',
+          by: row.holderName,
+          challengeId: verdict.challengeId,
+          destination: maskPhone(row.holderPhone),
+        },
         ...metaOf(request),
       })
-      return presentRow(def('repairCases'), principal, next as Record<string, unknown>)
+      return { verified: true, case: presentRow(def('repairCases'), principal, next as Record<string, unknown>) }
     })
   })
 
@@ -1128,19 +1266,22 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       requireStage(row, 'completion')
       assertTransition('repairCase', row.stage, 'settlement')
       const after = await livePhotos(tx, row.id, 'after')
+      const lines = await liveLines(tx, row.id)
       const missing: string[] = []
       if (after.length < REPAIR_CASE_MIN_AFTER_PHOTOS) {
         missing.push(`at least ${REPAIR_CASE_MIN_AFTER_PHOTOS} after-repair photos (${after.length} attached)`)
       }
-      if (!row.partsInvoiceRef) missing.push('the parts invoice reference')
+      /* A labour- or paint-only repair bought no parts, so there is no supplier
+       * invoice to demand. */
+      if (lines.some((l) => l.kind === 'part') && !row.partsInvoiceRef) missing.push('the parts invoice reference')
       if (!row.signoffAt) missing.push("the customer's sign-off")
       if (missing.length) throw ruleViolated(`Completion cannot be submitted without ${missing.join('; ')}.`, 'stage')
       const [next] = await tx
         .update(repairCases)
         .set({ stage: 'settlement', updatedBy: principal.userId })
-        .where(eq(repairCases.id, row.id))
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'completion')))
         .returning()
-      if (!next) throw notFound('Repair case')
+      if (!next) throw conflict('The case moved while this action was in flight; reload and retry.')
       await writeAudit(tx, {
         actor: principal,
         action: 'transition',
@@ -1172,15 +1313,33 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
         (v): v is string => v !== undefined,
       )
       const found = await tx
-        .select({ id: invoices.id })
+        .select({ id: invoices.id, zatcaProfile: invoices.zatcaProfile })
         .from(invoices)
         .where(and(inArray(invoices.id, wanted), isNull(invoices.deletedAt)))
       if (found.length !== wanted.length) throw notFound('Invoice')
+      /* One document cannot fill both settlement roles, and a document that
+       * already carries a ZATCA profile must carry the right one: the
+       * insurer's is a standard (clearance) invoice, the customer's a
+       * simplified (reporting) one. */
+      const nextInsurerId = parsed.data.insurerInvoiceId ?? row.insurerInvoiceId
+      const nextCustomerId = parsed.data.customerInvoiceId ?? row.customerInvoiceId
+      if (nextInsurerId && nextCustomerId && nextInsurerId === nextCustomerId) {
+        throw badRequest('The insurer invoice and the deductible invoice must be two different documents.')
+      }
+      const profileOf = new Map(found.map((i) => [i.id, i.zatcaProfile]))
+      const insurerProfile = parsed.data.insurerInvoiceId ? profileOf.get(parsed.data.insurerInvoiceId) : undefined
+      if (insurerProfile != null && insurerProfile !== 'standard') {
+        throw badRequest('The insurer invoice must be a standard (clearance) tax invoice.', 'insurerInvoiceId')
+      }
+      const customerProfile = parsed.data.customerInvoiceId ? profileOf.get(parsed.data.customerInvoiceId) : undefined
+      if (customerProfile != null && customerProfile !== 'simplified') {
+        throw badRequest('The deductible invoice must be a simplified (reporting) invoice.', 'customerInvoiceId')
+      }
       const [next] = await tx
         .update(repairCases)
         .set({
-          insurerInvoiceId: parsed.data.insurerInvoiceId ?? row.insurerInvoiceId,
-          customerInvoiceId: parsed.data.customerInvoiceId ?? row.customerInvoiceId,
+          insurerInvoiceId: nextInsurerId,
+          customerInvoiceId: nextCustomerId,
           updatedBy: principal.userId,
         })
         .where(eq(repairCases.id, row.id))
@@ -1234,6 +1393,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
 
   app.post('/repair-cases/:id/close', async (request) => {
     const principal = principalOf(request)
+    requirePermission(principal, MODULE, 'a')
     requireApproval(principal, undefined, MODULE)
     const { id } = request.params as { id: string }
     /* A blocked attempt is a fact the compliance report counts, so it is
@@ -1258,9 +1418,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       const [next] = await tx
         .update(repairCases)
         .set({ stage: 'closed', outcome: 'completed', closedAt: sql`now()`, updatedBy: principal.userId })
-        .where(eq(repairCases.id, row.id))
+        .where(and(eq(repairCases.id, row.id), eq(repairCases.stage, 'settlement')))
         .returning()
-      if (!next) throw notFound('Repair case')
+      if (!next) throw conflict('The case moved while this action was in flight; reload and retry.')
       await writeAudit(tx, {
         actor: principal,
         action: 'transition',

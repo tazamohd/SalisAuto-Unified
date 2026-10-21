@@ -21,7 +21,7 @@
  *  crosses the boundary client-computed: the server sums lines itself.
  */
 import { z } from 'zod'
-import { halalas, isoDate, lineQuantity, nonEmpty, ulid } from '../primitives'
+import { halalas, isoDate, lineQuantity, nonEmpty, phone, ulid } from '../primitives'
 import { appRow } from './common'
 
 export const repairCaseStage = z.enum([
@@ -117,7 +117,10 @@ export const repairCaseCreate = z.object({
   policyPlate: nonEmpty.max(16),
   holderName: nonEmpty.max(200),
   holderIdLast4: idLast4,
-  holderPhone: nonEmpty.max(24),
+  /** The consent and sign-off OTPs go to this number, and intake corrections
+   *  cannot change it — so a malformed value would strand the case. The shared
+   *  phone primitive refuses one at the boundary. */
+  holderPhone: phone,
   deductibleHalalas: halalas.default(0),
   /* links into the existing case layer, when the records exist */
   claimId: ulid.optional(),

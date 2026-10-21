@@ -96,8 +96,11 @@ export interface RepairCasesApi {
   startRepair(id: string): Promise<RepairCaseRow>
   requestSupplement(id: string, note: string): Promise<RepairCaseRow>
   finishRepair(id: string): Promise<RepairCaseRow>
-  signoff(id: string): Promise<RepairCaseRow>
+  /** Verifies the policyholder's sign-off OTP; a staff click alone cannot
+   *  fabricate the settlement prerequisite. */
+  signoff(id: string, body: { challengeId: string; code: string }): Promise<RepairCaseOtpVerdict>
   attachPartsInvoice(id: string, reference: string): Promise<RepairCaseRow>
+  requestSignoffOtp(id: string): Promise<RepairCaseOtpRequested>
   complete(id: string): Promise<RepairCaseRow>
   linkInvoices(id: string, body: { insurerInvoiceId?: string; customerInvoiceId?: string }): Promise<RepairCaseRow>
   recordPayment(id: string, kind: 'insurer' | 'deductible'): Promise<RepairCaseRow>
@@ -197,8 +200,19 @@ export function createRepairCasesApi(baseUrl: string): RepairCasesApi {
     async finishRepair(id) {
       return post(`${kase(id)}/finish`)
     },
-    async signoff(id) {
-      return post(`${kase(id)}/signoff`)
+    async requestSignoffOtp(id) {
+      return post(`${kase(id)}/signoff-otp/request`)
+    },
+    async signoff(id, body) {
+      return request<RepairCaseOtpVerdict>(`${kase(id)}/signoff`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+        acceptBody: (status, parsed) =>
+          (status === 401 || status === 410) &&
+          typeof parsed === 'object' &&
+          parsed !== null &&
+          'verified' in parsed,
+      })
     },
     async attachPartsInvoice(id, reference) {
       return post(`${kase(id)}/parts-invoice`, { reference })

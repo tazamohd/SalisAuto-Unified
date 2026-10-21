@@ -75,6 +75,7 @@ CREATE TABLE IF NOT EXISTS "repair_cases" (
 	"parts_invoice_ref" varchar(120),
 	"signoff_at" timestamp with time zone,
 	"signoff_by" varchar(200),
+	"signoff_challenge_id" varchar(26),
 	"insurer_invoice_id" varchar(26),
 	"customer_invoice_id" varchar(26),
 	"insurer_paid_at" timestamp with time zone,
@@ -256,11 +257,12 @@ EXCEPTION WHEN duplicate_object THEN null; END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS "repair_cases_org_number_idx"
   ON "repair_cases" ("org_id","case_number");
 --> statement-breakpoint
--- One *open* case per insurer claim reference: a second intake with the same
--- reference is a duplicate, but a closed file does not block a genuinely new
--- claim that reuses one.
+-- One *open* case per insurer claim reference: scoped to the insurer, because
+-- references are issued per insurer and two insurers may legitimately coin the
+-- same CLM number. A closed file does not block a genuinely new claim that
+-- reuses one.
 CREATE UNIQUE INDEX IF NOT EXISTS "repair_cases_org_claim_ref_open_idx"
-  ON "repair_cases" ("org_id","claim_ref")
+  ON "repair_cases" ("org_id","insurer_name","claim_ref")
   WHERE "closed_at" is null and "deleted_at" is null;
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "repair_cases_org_idx"

@@ -41,6 +41,8 @@ export const BLOCKER_EN: Record<string, string> = {
   customer_invoice_not_reported: 'The customer invoice for the deductible is not reported to ZATCA',
   insurer_payment_missing: 'The insurer payment is not recorded',
   deductible_payment_missing: 'The deductible payment is not recorded',
+  damage_photos_missing: 'The damage photos no longer meet the minimum',
+  after_photos_missing: 'The after-repair photos no longer meet the minimum',
 }
 
 export const LINE_KINDS = ['part', 'labour', 'paint'] as const
