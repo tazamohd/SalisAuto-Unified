@@ -43,6 +43,7 @@ export type {
   EquipmentWarrantyRow,
   EstimateRow,
   FeedbackRow,
+  GatePassRow,
   InspectionAnnotation,
   InspectionFindingRow,
   InspectionMediaRow,
@@ -155,6 +156,9 @@ export * from './repository/apis-finance-portal'
 export * from './repository/apis-customer'
 export * from './repository/apis-promotions'
 export * from './repository/apis-vehicle'
+export * from './repository/apis-document-verification'
+export * from './repository/apis-document-expiry'
+export * from './repository/apis-fuel'
 export * from './repository/apis-blk013'
 /* OC-07's client is deliberately NOT re-exported here. `repository.ts` is in
  * the entry chunk, so anything it re-exports is downloaded on every first
@@ -163,3 +167,5 @@ export * from './repository/apis-blk013'
  * directly, which keeps it in that screen's chunk where it belongs.
  * `check-bundle` is the gate that cares; the entry budget is the one cost no
  * route can avoid. */
+/* ── V5-03: the Integration Center ── */
+export * from './repository/apis-integration-center'

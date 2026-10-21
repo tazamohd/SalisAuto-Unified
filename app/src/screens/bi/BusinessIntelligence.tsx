@@ -16,6 +16,7 @@ import {
 } from '@/screens/accounting/PeriodControls'
 import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
 import { HalalasCell } from '@/screens/accounting/StatementViews'
+import { DataModeBadge } from '@/components/shell/DataModeBadge'
 import { useBiOverview } from './useBiReports'
 
 /** Business Intelligence (BLK-013 wave 2, pack AA) — the whole business for a
@@ -63,6 +64,7 @@ export function BusinessIntelligence() {
       icon="BarChart3"
       title="Business Intelligence"
       subtitle="The business for a period, from the ledger and the records"
+      badge={<DataModeBadge screen="Business-Intelligence" apiConfigured={biReports !== null} />}
       actions={
         biReports ? <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} /> : null
       }

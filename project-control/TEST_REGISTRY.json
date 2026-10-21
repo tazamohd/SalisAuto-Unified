@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 533,
-    "cases": 5709,
+    "cases": 5711,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 317,
       "SECURITY": 315,
-      "UNIT_OR_API": 4185,
+      "UNIT_OR_API": 4187,
       "CONTRACT": 256,
       "DATA_FIDELITY": 15
     }
@@ -5424,15 +5424,17 @@
         "lists the served rows",
         "empty register: the honest empty state, never the retired gap copy",
         "lists inspections with their outcome",
-        "translates persisted status and result values",
+        "shows a pending inspection as pending, not failed",
+        "reports a genuinely failed inspection as Failed",
         "paginates inspections beyond the first page",
         "empty register: the honest empty state, never the retired gap copy",
         "lists the defined workflows with their status and run count",
         "arabic: the empty states render translated, with no English left",
         "arabic: served rows keep their translated chrome in Arabic mode",
-        "arabic: quality check statuses and results are translated"
+        "arabic: a pending check shows its translated status, not a failure",
+        "arabic: a failed check translates its result to فشل"
       ],
-      "caseCount": 13,
+      "caseCount": 15,
       "touches": [],
       "touchesRoles": [
         "owner"

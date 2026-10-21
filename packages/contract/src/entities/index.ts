@@ -2,6 +2,7 @@ export * from './common'
 export * from './branch'
 export * from './customer'
 export * from './vehicle'
+export * from './vehicle-party'
 export * from './appointment'
 export * from './jobCard'
 export * from './estimate'
@@ -119,6 +120,9 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- V5-03: the Integration Center's one status model -- */
+export * from './integration-center'
+/* -- end V5-03 -- */
 /* -- V5-04: data retention policies and the data-class taxonomy -- */
 export * from './retention'
 /* -- end V5-04 -- */
@@ -129,3 +133,6 @@ export * from './erasure-request'
 /* -- OC-07: support impersonation and time-limited accounts -- */
 export * from './impersonation'
 /* -- end OC-07 -- */
+/* -- MM-05: per-vehicle cost of ownership -- */
+export * from './vehicle-cost'
+/* -- end MM-05 -- */
