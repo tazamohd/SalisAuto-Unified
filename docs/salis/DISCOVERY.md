@@ -22,7 +22,7 @@ There is no root `CLAUDE.md`.
 - it renumbered `0088_document_expiry_alerts` to `0103`;
 - it rebuilt the snapshot chain.
 
-Now there are 106 migrations, `0000`–`0105`, one file per number (`0104_retention` and `0105_erasure_requests` arrived with #152). `ls server/drizzle/*.sql | sed 's/_.*//' | sort | uniq -d` prints nothing. Nothing needs renumbering.
+Re-measured on `main` at `784b9d5fc` (2026-10-21): there are 109 migrations, `0000`–`0108`, one file per number. Since the first measurement, `0104_retention` and `0105_erasure_requests` arrived with #152, `0106_ledger_immutability` with #158, `0107_rls_initplan_promotions` with #170 and `0108_integration_center` with #151. `ls server/drizzle/*.sql | sed 's/_.*//' | sort | uniq -d` prints nothing. Nothing needs renumbering.
 
 ## 1. Auth-bypass flags — whole repository
 
@@ -92,10 +92,10 @@ It also sets `frameguard: { action: 'deny' }`. This is the strictest workable po
 ## 4. `npm run check-migrations` (server)
 
 ```
-check-migrations OK — 106 migrations, journal and files in step, tip snapshot 0105_snapshot.json present, generate reports no schema changes
+check-migrations OK — 109 migrations, journal and files in step, tip snapshot 0108_snapshot.json present, generate reports no schema changes
 ```
 
-The gate itself rejects duplicate numbers. `scripts/check-migrations.mjs:69` flags two journal entries that share a 4-digit prefix ("share the number"), and the check above it flags an entry whose number does not match its journal position. A second `0088` or `0099` would therefore fail it. This PR adds no migration, and the next free number is `0106`.
+The gate itself rejects duplicate numbers. `scripts/check-migrations.mjs:69` flags two journal entries that share a 4-digit prefix ("share the number"), and the check above it flags an entry whose number does not match its journal position. A second `0088` or `0099` would therefore fail it. This document adds no migration. On `main` at `784b9d5fc` the next free number is `0109`.
 
 ## 5. Gate and test results
 
