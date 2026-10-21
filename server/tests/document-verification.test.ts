@@ -283,6 +283,11 @@ describe('vehicle and driver documents (GV-02)', () => {
     const missing = await api.post('/vehicle-driver-documents', token, {
       subject: 'vehicle',
       subjectId: `01${'Z'.repeat(24)}`,
+    /* A well-formed ULID (first character 0–7) that names nothing: a malformed
+     * id would be refused 400 at the schema before existence is ever asked. */
+    const missing = await api.post('/vehicle-driver-documents', token, {
+      subject: 'vehicle',
+      subjectId: '01ZZZZZZZZZZZZZZZZZZZZZZZZ',
       documentType: 'registration',
     })
     expect(missing.statusCode, missing.body).toBe(404)

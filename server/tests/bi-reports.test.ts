@@ -225,6 +225,13 @@ describe('GET /bi/reports/overview', () => {
     const months = body.monthly as { month: string; revenueHalalas: number; expenseHalalas: number }[]
     expect(months.map((m) => m.month)).toEqual(['2019-03', '2019-05', '2019-06', '2019-07', '2019-08'])
     /* The monthly split still sums back to the period's ledger figures. */
+    /* The monthly split sums back to the period's figures. `monthly` carries
+     * one row per month ANY source has activity in: the ledger (May, August),
+     * this suite's paid/issued invoices (June), and its first-visit job cards
+     * (March, June, July). Only the ledger rows carry revenue and expense, so
+     * the sums below still reconcile to the period's P&L. */
+    const months = body.monthly as { month: string; revenueHalalas: number; expenseHalalas: number }[]
+    expect(months.map((m) => m.month)).toEqual(['2019-03', '2019-05', '2019-06', '2019-07', '2019-08'])
     expect(months.reduce((s, m) => s + m.revenueHalalas, 0)).toBe(2000_00)
     expect(months.reduce((s, m) => s + m.expenseHalalas, 0)).toBe(1200_00)
     expect(body.completionDatesTracked).toBe(false)
@@ -391,6 +398,11 @@ describe('GET /bi/reports/revenue-by-service', () => {
     expect(byCategory.brakes).toBeUndefined()
     // It lands with the line no package holds at all: 150.00 + 50.00. Both are
     // counted and shown, never dropped or guessed into a neighbouring category.
+    // "Brake pads front" sits in the brakes package AND the tyres one, so it
+    // must not attribute to either (the rule the seed states); together with
+    // the wheel alignment the catalog never names, it is counted and shown
+    // under uncategorised, never dropped or guessed into a category.
+    expect(byCategory.brakes).toBeUndefined()
     expect(byCategory.uncategorised.netHalalas).toBe(20_000)
     expect(body.uncategorised.lines).toBe(2)
   })
@@ -424,6 +436,10 @@ describe('GET /bi/reports/revenue-by-service', () => {
         row.paidHalalas,
       ]),
     ).toEqual([20_000, 23_000, 16_000, 18_400])
+    // A fully paid invoice splits exactly in each category's share of its net:
+    // uncategorised 200/360 and maintenance 160/360 of 414.00, ordered by net
+    // descending the way the report lists them.
+    expect(body.byCategory.map((row: { paidHalalas: number }) => row.paidHalalas)).toEqual([23_000, 18_400])
   })
 
   it('shares sum to the whole', async () => {
@@ -487,6 +503,18 @@ describe('GET /crm/reports/first-visit-conversion', () => {
       ? await unset('crm.firstVisitReturnDays', owner)
       : await put('crm.firstVisitReturnDays', days, owner)
     expect(res.status, JSON.stringify(res.body)).toBe(200)
+    if (days === null) {
+      /* Unset is DELETE, as the org-decisions route defines it: the key's
+       * schema is a positive integer, so a PUT of null is refused by design. */
+      const res = await h.app.inject({
+        method: 'DELETE',
+        url: '/api/v1/org-decisions/crm.firstVisitReturnDays',
+        headers: auth(owner),
+      })
+      expect(res.statusCode, res.body).toBe(200)
+      return
+    }
+    expect((await put('crm.firstVisitReturnDays', days, owner)).status).toBe(200)
   }
 
   it('states what "converted" means, and where the window comes from', async () => {

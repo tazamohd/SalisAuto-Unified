@@ -8609,6 +8609,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   // checked, by whom, and what the official source would say if the workshop
   // could reach one. "Not checked" is the honest state for a document nobody
   // has looked at, and it is never dressed up as a pass.
+  "Document verification": "توثيق المستندات",
   "Verification is recorded by the server": "التوثيق يُسجَّل بواسطة الخادم",
   "Who checked a document, when, and why is a recorded act with an auditor, which this build cannot fake:":
     "من راجع المستند ومتى ولماذا هو فعل موثّق يمكن تدقيقه، وهذا البناء لا يستطيع اختلاقه:",

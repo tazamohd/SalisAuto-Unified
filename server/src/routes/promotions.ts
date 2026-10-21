@@ -345,6 +345,14 @@ async function applyCode(args: {
       documentHasCode: document.discountCodeId !== null,
     })
     throw withoutCaps === null ? conflict(quoted.message) : ruleViolated(quoted.message, quoted.field)
+    /* Cap exhaustion is contention over a scarce slot — the same case the DB
+     * guard answers through capError when two applies race — so it is 409,
+     * not a 422 asking the client to edit its request. The other refusals
+     * (paused, window, minimum subtotal, already-carrying) stay rule errors. */
+    if (quoted.message.includes('reached its limit') || quoted.message.includes('already used this discount code')) {
+      throw conflict(quoted.message)
+    }
+    throw ruleViolated(quoted.message, quoted.field)
   }
 
   const totals = await recompute(tx, table, where, quoted.discountHalalas)
@@ -484,6 +492,34 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
           updatedBy: principal.userId,
         })
         .returning()
+      let created
+      try {
+        created = await tx
+          .insert(discountCodes)
+          .values({
+            id,
+            orgId: principal.orgId,
+            code: input.code,
+            label: input.label,
+            labelAr: input.labelAr ?? null,
+            kind: input.kind,
+            value: input.value,
+            maxDiscountHalalas: input.maxDiscountHalalas ?? null,
+            minSubtotalHalalas: input.minSubtotalHalalas ?? null,
+            startsAt: input.startsAt ? new Date(input.startsAt) : null,
+            endsAt: input.endsAt ? new Date(input.endsAt) : null,
+            maxRedemptions: input.maxRedemptions ?? null,
+            maxPerCustomer: input.maxPerCustomer ?? null,
+            notes: input.notes ?? null,
+            createdBy: principal.userId,
+            updatedBy: principal.userId,
+          })
+          .returning()
+      } catch (error) {
+        /* The unique index on (org_id, code) is the arbiter for two offers
+         * typed differently but normalising to the same code: 409, not 500. */
+        throw capError(error)
+      }
       await writeAudit(tx, {
         actor: principal,
         action: 'create',
@@ -494,6 +530,8 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
         ...metaOf(request),
       })
       return { row: presentCode(inserted[0]) }
+      reply.code(201)
+      return { row: presentCode(created[0]) }
     })
 
     reply.code(201)

@@ -26,7 +26,7 @@ Bring data-model, relationship and physical-schema documentation in line with th
 - **D02** — Incorrect final-schema/security inventory
 - **D05** — Outdated architecture and product status
 
-Full evidence: `project-control/documentation-repair/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
+Full evidence: `project-control/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
 
 ## File scope
 

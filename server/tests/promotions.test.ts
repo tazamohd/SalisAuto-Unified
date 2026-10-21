@@ -330,6 +330,8 @@ describe('applying a code to an estimate', () => {
     const edited = await call(kit.app, 'PATCH', `/estimates/${estimateId}`, advisor, {
       lines: [{ description: 'Brake discs and pads', kind: 'part', qty: 1, unitPriceHalalas: 300_00 }],
     })
+    /* PATCH /estimates answers the row itself (as money-transitions.test.ts
+     * reads it), not an envelope. */
     expect(edited.status, edited.raw).toBe(200)
     expect(edited.body.discountHalalas).toBe(10_00)
     expect(edited.body.subtotalHalalas).toBe(300_00)
@@ -366,6 +368,8 @@ describe('applying a code to an estimate', () => {
       subtotalHalalas: 200_00,
     })
     expect(first.status, first.raw).toBe(200)
+    /* VAT on the net, the rule the apply test above pins: 200.00 − 40.00 =
+     * 160.00, VAT 15 % = 24.00, total 184.00. */
     expect(first.body.discountHalalas).toBe(40_00)
     /* VAT lands on the net, so SAR 200 less 20 % is 160.00 + 24.00. */
     expect(first.body.totalHalalas).toBe(184_00)
@@ -475,6 +479,14 @@ describe('the cap under concurrency', () => {
       values (${`01XMMRACE${String(Date.now() % 1_000_000_000_000).padStart(12, '0')}`},
               ${SEED.orgId}, ${codeId}, ${estimateId}, 500)`).catch((error: Error) => error)
     expect(reasonOf(refusal)).toMatch(/reached its limit/)
+    /* The guard's message arrives wrapped (drizzle reports "Failed query: …"
+     * and carries the database's own words in `cause`), so read the chain. */
+    const refusalText: string[] = []
+    for (let current: unknown = refusal, depth = 0; current && depth < 6; depth += 1) {
+      refusalText.push(String((current as { message?: unknown }).message ?? current))
+      current = (current as { cause?: unknown }).cause
+    }
+    expect(refusalText.join('\n')).toMatch(/reached its limit/)
   })
 
   it('hands the slot back when a code is released', async () => {
@@ -651,6 +663,8 @@ describe('ZATCA discount treatment', () => {
     expect(xml.match(/<cac:AllowanceCharge>/g) ?? []).toHaveLength(1)
     expect(xml).toContain('<cbc:AllowanceChargeReason>discount</cbc:AllowanceChargeReason>')
     // `cac:AllowanceCharge` carries its figure as UBL's own `cbc:Amount`.
+    /* UBL names the allowance's amount `cbc:Amount` (there is no
+     * `AllowanceChargeAmount` element in the schema). */
     expect(xml).toContain('<cbc:Amount currencyID="SAR">30.00</cbc:Amount>')
     /* The net total is what the allowance left, which is where VAT was taken. */
     expect(xml).toContain('<cbc:TaxInclusiveAmount currencyID="SAR">195.50</cbc:TaxInclusiveAmount>')

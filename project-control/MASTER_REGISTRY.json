@@ -37,7 +37,7 @@
     "crudDelete": 40,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 23
+    "productionReady": 24
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -12766,6 +12766,11 @@
       "dataBacked": true,
       "dataSource": [
         "diagnostics/integrations"
+        "integration-center",
+        "integration-center/:id/credentials",
+        "integration-center/:id/events",
+        "integration-center/:id/health-check",
+        "integration-center/:id/sync"
       ],
       "crud": {
         "create": false,
@@ -12780,7 +12785,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12790,7 +12795,7 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
