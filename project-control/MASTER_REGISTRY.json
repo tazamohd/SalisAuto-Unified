@@ -12765,6 +12765,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/integrations"
         "integration-center",
         "integration-center/:id/credentials",
         "integration-center/:id/events",

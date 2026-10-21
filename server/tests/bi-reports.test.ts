@@ -57,6 +57,13 @@ async function put(key: string, value: unknown, token: string) {
   return { status: res.statusCode, body: res.json() as any }
 }
 
+/** Returns a decision to "not configured". `PUT` cannot do it: no key's schema
+ *  accepts null, and deleting the row is the route's own stated undo. */
+async function unset(key: string, token: string) {
+  const res = await h.app.inject({ method: 'DELETE', url: `/api/v1/org-decisions/${key}`, headers: auth(token) })
+  return { status: res.statusCode, body: res.json() as any }
+}
+
 async function post(entryDate: string, lines: PostingLine[]): Promise<void> {
   await h.handle.db.transaction(async (tx) => {
     await tx.execute(
@@ -82,12 +89,13 @@ async function asOwner<T>(body: (tx: Tx) => Promise<T>): Promise<T> {
 
 /** The catalog and the invoice the revenue-by-service report reads.
  *
- *  A paid invoice raised 2019-06-05 with three lines, two of which match a
- *  canned job's bundle line and one of which matches none:
+ *  A paid invoice raised 2019-06-05 with three lines, one of which attributes
+ *  and two of which land in `Uncategorised` — for the two different reasons
+ *  the report has:
  *
- *    Engine oil 15W-40   2 × SAR 80  = SAR 160   → maintenance
- *    Brake pads front   1 × SAR 150 = SAR 150   → brakes
- *    Wheel alignment    1 × SAR 50  = SAR  50   → uncategorised
+ *    Engine oil 15W-40  2 × SAR 80  = SAR 160  → maintenance (one category)
+ *    Brake pads front   1 × SAR 150 = SAR 150  → uncategorised (two hold it)
+ *    Wheel alignment    1 × SAR 50  = SAR  50  → uncategorised (none holds it)
  *
  *  360.00 net, 54.00 VAT, 414.00 paid in full. Every category share divides
  *  exactly, so the report's own totals can be asserted to the halala.
@@ -209,6 +217,14 @@ describe('GET /bi/reports/overview', () => {
       netIncomeHalalas: st.body.profitAndLoss.netIncomeHalalas,
     })
     expect(body.ledger).toEqual({ revenueHalalas: 2000_00, expenseHalalas: 1200_00, netIncomeHalalas: 800_00 })
+    /* Every month any of the three sources has something in, not the ledger's
+     * alone: the row carries revenue, expense, invoicing and intake together,
+     * so a month with job cards and no posting is still a row — with zeroes in
+     * the ledger columns. March and July are the MM-13 visit fixture, June its
+     * invoices and one visit, May and August the postings above. */
+    const months = body.monthly as { month: string; revenueHalalas: number; expenseHalalas: number }[]
+    expect(months.map((m) => m.month)).toEqual(['2019-03', '2019-05', '2019-06', '2019-07', '2019-08'])
+    /* The monthly split still sums back to the period's ledger figures. */
     /* The monthly split sums back to the period's figures. `monthly` carries
      * one row per month ANY source has activity in: the ledger (May, August),
      * this suite's paid/issued invoices (June), and its first-visit job cards
@@ -377,6 +393,11 @@ describe('GET /bi/reports/revenue-by-service', () => {
     expect(byCategory.maintenance.netHalalas).toBe(16_000)
     expect(byCategory.maintenance.lines).toBe(1)
     expect(byCategory.maintenance.invoices).toBe(1)
+    // The brake line's description is in two categories' packages, so it
+    // attributes to neither and `brakes` never appears as a row.
+    expect(byCategory.brakes).toBeUndefined()
+    // It lands with the line no package holds at all: 150.00 + 50.00. Both are
+    // counted and shown, never dropped or guessed into a neighbouring category.
     // "Brake pads front" sits in the brakes package AND the tyres one, so it
     // must not attribute to either (the rule the seed states); together with
     // the wheel alignment the catalog never names, it is counted and shown
@@ -406,6 +427,15 @@ describe('GET /bi/reports/revenue-by-service', () => {
     const paidSum = body.byCategory.reduce((s: number, row: { paidHalalas: number }) => s + row.paidHalalas, 0)
     expect(netSum).toBe(rec.lineNetHalalas)
     expect(paidSum).toBe(rec.invoicePaidHalalas)
+    // A fully paid invoice splits exactly in each line's share of its net:
+    // 200/360 to the two uncategorised lines and 160/360 to the oil, of
+    // 414.00. Net and paid per row, in the report's own order (net descending).
+    expect(
+      body.byCategory.flatMap((row: { netHalalas: number; paidHalalas: number }) => [
+        row.netHalalas,
+        row.paidHalalas,
+      ]),
+    ).toEqual([20_000, 23_000, 16_000, 18_400])
     // A fully paid invoice splits exactly in each category's share of its net:
     // uncategorised 200/360 and maintenance 160/360 of 414.00, ordered by net
     // descending the way the report lists them.
@@ -438,6 +468,7 @@ describe('GET /bi/reports/revenue-by-service', () => {
     )
     expect(byCategory.tyres).toBeUndefined()
     expect(byCategory.brakes).toBeUndefined()
+    // The line is still counted — one of the two Uncategorised ones.
     expect(byCategory.uncategorised.lines).toBe(2)
   })
 
@@ -468,6 +499,10 @@ describe('GET /crm/reports/first-visit-conversion', () => {
   }
   const setWindow = async (days: number | null) => {
     const owner = await h.token('owner')
+    const res = days === null
+      ? await unset('crm.firstVisitReturnDays', owner)
+      : await put('crm.firstVisitReturnDays', days, owner)
+    expect(res.status, JSON.stringify(res.body)).toBe(200)
     if (days === null) {
       /* Unset is DELETE, as the org-decisions route defines it: the key's
        * schema is a positive integer, so a PUT of null is refused by design. */

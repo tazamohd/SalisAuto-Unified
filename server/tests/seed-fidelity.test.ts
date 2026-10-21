@@ -24,6 +24,10 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  is written by the workshop, one driver at a time, so the collection
    *  serves an empty set until one is added through `POST /drivers`. */
   drivers: [],
+  /** No design fixture — the gate pass is new (MM-05). A pass is minted by its
+   *  own bespoke route against a job card and spent once at the gate, so the
+   *  collection serves an empty set until a car is released. */
+  gatePasses: [],
   /** No design fixture — a gate pass is new (MM-09) and single-use: it is born
    *  from `POST /job-cards/:id/gate-pass` and spent by `POST /gate-passes/scan`
    *  (`src/routes/gate-pass.ts`), never seeded, so the collection serves an
@@ -440,6 +444,17 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * path is the only thing that fills them. Their `_id` and `_version` are
        * exercised against rows those paths wrote in tests/workshop-ops.test.ts. */
       if (WORKSHOP_OPS_COLLECTIONS.some((c) => c.key === def.key)) continue
+      /* drivers and gatePasses start genuinely empty for the bespoke-route
+       * reason: a driver is added one at a time through `POST /drivers`, and a
+       * gate pass is minted against a job card and spent at the gate. Their
+       * `_id`/`_version` are exercised on real written rows in
+       * tests/drivers.test.ts and tests/gate-pass.test.ts. */
+      if (def.key === 'drivers' || def.key === 'gatePasses') continue
+      /* appointmentSeries starts empty for the same reason: a series is born
+       * from `POST /appointment-series` (MM-10), and the bookings it makes are
+       * ordinary appointment rows. Exercised end to end in
+       * tests/appointment-series.test.ts. */
+      if (def.key === 'appointmentSeries') continue
       /* ── BLK-013 pack R ── callLogs starts empty for the reason its FIXTURES
        * entry gives: an agent logging a call is the only thing that fills it.
        * `_id` and `_version` are exercised in tests/call-logs.test.ts. */
