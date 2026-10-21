@@ -11788,16 +11788,6 @@
         },
         "licence_number": {
           "name": "licence_number",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "licence_number_bidx": {
-          "name": "licence_number_bidx",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": false
-        },
           "type": "varchar(40)",
           "primaryKey": false,
           "notNull": true
@@ -11810,7 +11800,6 @@
         },
         "iqama_number": {
           "name": "iqama_number",
-          "type": "text",
           "type": "varchar(40)",
           "primaryKey": false,
           "notNull": false
@@ -11881,8 +11870,6 @@
           "method": "btree",
           "with": {}
         },
-        "drivers_org_licence_number_idx": {
-          "name": "drivers_org_licence_number_idx",
         "drivers_org_licence_idx": {
           "name": "drivers_org_licence_idx",
           "columns": [
@@ -11893,7 +11880,6 @@
               "nulls": "last"
             },
             {
-              "expression": "licence_number_bidx",
               "expression": "licence_number",
               "isExpression": false,
               "asc": true,
@@ -11901,7 +11887,6 @@
             }
           ],
           "isUnique": true,
-          "where": "\"drivers\".\"licence_number_bidx\" is not null and \"drivers\".\"deleted_at\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -35718,7 +35703,6 @@
         },
         "reference_number": {
           "name": "reference_number",
-          "type": "text",
           "type": "varchar(80)",
           "primaryKey": false,
           "notNull": false
@@ -38283,8 +38267,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "c6035e8a-9d05-4749-b560-0a3e9471e756",
-  "prevId": "219f76f0-78e7-4206-920e-ba0565db43e5"
   "id": "e7a37f93-d05c-4a6c-8033-c32a684d1ce9",
   "prevId": "759d5b9d-6f81-47cf-a960-a695b5df0de7"
 }
