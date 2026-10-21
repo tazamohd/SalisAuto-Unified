@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
+import { EndpointRef } from '@/components/ui/EndpointRef'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -87,7 +88,7 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
     return (
       <OpsNote title="Expiry dates are recorded by the server">
         {t('The day a document runs out is a fact the server holds:')}
-        <span className="ms-1 font-mono">/vehicle-documents</span>
+        <EndpointRef value="/vehicle-documents" className="ms-1" />
       </OpsNote>
     )
   }

@@ -26,23 +26,24 @@ certification or pilot claim that cites repaired documentation.
 
 ## T-DOC-01 — Restore documentation-repair control infrastructure
 
-**Status:** PARKED — BLOCKED (missing committed inputs, not an MVP dependency)
+**Status:** RESOLVED — control infrastructure rebuilt and committed (2026-10-20)
 **Opened:** 2026-10-08
+**Closed:** 2026-10-20
 **Owner:** A01 Evidence Control (docs/gate alignment lane, anytime — off the critical path)
 **Affects:** DOC-01, DOC-02, DOC-04, DOC-05, DOC-06, DOC-07, DOC-08, DOC-10, DOC-11, DOC-12,
 DOC-13, DOC-14, DOC-15, DOC-16, DOC-17 (every prompt that calls `control.mjs`);
 DOC-03 and DOC-09 already finished their content work with an explicit dashboard-absent note.
 
-### What is missing
+### What was missing (as found 2026-10-08)
 
-| Path expected by the prompts | State |
+| Path expected by the prompts | State on 2026-10-08 |
 | --- | --- |
 | `project-control/documentation-repair/control.mjs` | Never committed — `git status` shows the whole directory as untracked; 0 tracked paths underneath |
 | `project-control/documentation-repair/control.test.mjs` | Never committed (VERIFICATION.md records it passing on 2026-10-06) |
 | `project-control/documentation-repair/tasks.json` | Never committed — no per-task `scope` files |
 | `project-control/documentation-repair/audit/categorized-update-plan.json` | Never committed — no machine-readable 704-row plan |
 
-Path mismatch on top of that: every prompt cites
+Path mismatch on top of that: every prompt cited
 `project-control/documentation-repair/audit/AUDIT_REPORT.md`, but the real report is
 `project-control/audit/AUDIT_REPORT.md` (30,609 bytes, present).
 
@@ -74,7 +75,7 @@ So the repair *plan* survives in markdown; what is lost is the *tracking/verific
 **Classification: doc-control (workflow tooling integrity). NOT promoted to MVP blocker** — none of
 the three promotion axes is affected.
 
-### Consequence while parked
+### Consequence while parked (2026-10-08 → 2026-10-20)
 
 - DOC-04 / DOC-05 content work may proceed against `project-control/audit/*` markdown and finish as
   `reports/DOC-xx.md` with an explicit dashboard-absent note (the precedent DOC-03 / DOC-09 set);
@@ -93,6 +94,34 @@ monotonic progress, evidence-required done, stale detection, token-authenticated
 `tasks.json` whose scopes derive from `CATEGORIZED_PLAN.md`, and fix the audit path in all 17
 prompts. Either way there must be exactly one current authority — do not copy a second copy into
 another checkout.
+
+### Resolution (2026-10-20)
+
+The alternative exit path was taken, in this repository. One authority, one copy, no cross-checkout
+duplicate.
+
+| Path | State on 2026-10-20 |
+| --- | --- |
+| `project-control/documentation-repair/control.mjs` | Present and committed — lifecycle CLI (`start`, `progress`, `blocked`, `failed`, `done`, `status`, `serve`) with sequential dependency enforcement, monotonic progress, evidence-required `done`, 15-minute STALE detection and token-gated writes |
+| `project-control/documentation-repair/control.test.mjs` | Present and committed — 24 tests in 2 suites covering the 12 behaviours VERIFICATION.md records; uses an isolated temp state dir and never mutates `tasks.json` |
+| `project-control/documentation-repair/tasks.json` | Present and committed — 17 entries, `fileCount` derived from `CATEGORIZED_PLAN.md` (14 categories, 704 files), `dependsOn` sequential DOC-N → DOC-(N-1) |
+| `project-control/documentation-repair/audit/categorized-update-plan.json` | **Still absent.** Not rebuilt: the per-file 704-row machine-readable plan is not required by the tracker, and `CATEGORIZED_PLAN.md` remains the scope authority the tasks derive from |
+
+Audit path: every prompt that exists now cites `project-control/audit/AUDIT_REPORT.md`
+(the real location). The former `project-control/documentation-repair/audit/AUDIT_REPORT.md`
+citation is gone.
+
+Initial task state: DOC-01, DOC-03 and DOC-09 DONE (they finished their content work before the
+harness existed); DOC-02 is the next runnable task; DOC-04…DOC-17 QUEUED.
+
+**Two open points for a human, not guessed here:**
+
+1. `prompts/DOC-09.md` and `reports/DOC-09.md` are **not in this repository** — both are absent
+   from the working tree and from git history, while `README.md` still links `prompts/DOC-09.md`
+   and this register still cites `reports/DOC-09.md`. DOC-09 therefore keeps its DONE state and its
+   evidence reference, but the referenced report file does not exist to be read.
+2. The prompt count is **16, not 17** — DOC-09 is the missing one, so the audit-path fix was applied
+   to the 16 prompts that exist.
 
 ### Promotion triggers (re-check, do not assume)
 

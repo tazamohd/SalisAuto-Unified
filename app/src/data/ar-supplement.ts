@@ -3028,17 +3028,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "completed QC for": "أكمل فحص الجودة لـ",
   "recorded payment": "سجّل دفعة",
   "started repair on": "بدأ الإصلاح في",
-  "OBD bridge": "جسر OBD",
-  "One-time codes (OTP)": "رموز التحقق لمرة واحدة (OTP)",
-  "SMS / WhatsApp messaging": "رسائل SMS / واتساب",
-  "Payment gateway": "بوابة الدفع",
-  "Card tokeniser": "محوّل بيانات البطاقة",
-  "Media storage": "تخزين الوسائط",
-  "Vision QC": "فحص الجودة بالرؤية",
-  "Credentials are present; requests reach the real provider.": "بيانات الاعتماد متوفرة؛ تصل الطلبات إلى المزوّد الفعلي.",
-  "Development transport: responses are simulated and flagged mock.": "قناة تطوير: الردود محاكاة وموسومة بأنها وهمية.",
-  "No credentials in this deployment; actions that need it are refused.": "لا توجد بيانات اعتماد في هذا النشر؛ تُرفض الإجراءات التي تحتاجها.",
-  "Integration status is reported by the live API, which this build is not connected to.": "حالة التكاملات يُبلِّغ عنها الخادم المباشر، وهذه النسخة غير متصلة به.",
 
   // ── MM-06: fleet contract extras — price list, SLA, contract history (2026-10) ──
   // The contract's price list, its downtime promises and the history of both.
@@ -3116,6 +3105,61 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Price List": "قائمة الأسعار",
   "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
   "Contract History": "سجل العقد",
+  // ── V5-03 Integration Center (2026-10) ──
+  // The statuses, the catalog's groups and the trail's event names. These
+  // reach t() by variable, so they are here rather than found by the static
+  // scan. "Live", "Not connected", "Insurance", "Payments",
+  // "Communications", "Failed", "Recorded" and "Sync" are deliberately absent:
+  // ar-overrides.ts already translates them and an override wins, so a copy
+  // here would be a dead entry that looks load-bearing.
+  "Integration Center": "مركز التكاملات",
+  "One status for every integration": "حالة واحدة لكل تكامل",
+  "Needs credentials": "يحتاج بيانات اعتماد",
+  "Sandbox": "بيئة اختبار",
+  "Automotive": "السيارات",
+  "Accounting & ERP": "المحاسبة وتخطيط الموارد",
+  "CRM": "إدارة العلاقات",
+  "Call centre": "مركز الاتصال",
+  "Marketing": "التسويق",
+  "Maps & logistics": "الخرائط والخدمات اللوجستية",
+  "Credentials saved": "تم حفظ بيانات الاعتماد",
+  "Credentials removed": "تمت إزالة بيانات الاعتماد",
+  "Connection check": "فحص الاتصال",
+  "Sync turned on": "تم تشغيل المزامنة",
+  "Sync turned off": "تم إيقاف المزامنة",
+  "Sync run": "تشغيل المزامنة",
+  "Succeeded": "نجح",
+  "Refused": "مرفوض",
+  "Check connection": "فحص الاتصال",
+  "Check this connection": "افحص هذا الاتصال",
+  "Sync now": "زامن الآن",
+  "Run a sync now": "شغّل المزامنة الآن",
+  "Turn sync on or off": "تشغيل المزامنة أو إيقافها",
+  "History": "السجل",
+  "Show this integration\u2019s history": "اعرض سجل هذا التكامل",
+  "Save credentials": "احفظ بيانات الاعتماد",
+  "Save these credentials": "احفظ بيانات الاعتماد هذه",
+  "Remove credentials": "أزل بيانات الاعتماد",
+  "Remove the stored credentials": "أزل بيانات الاعتماد المخزّنة",
+  "Not on record": "غير مسجّل",
+  "On record \u2014 type to replace": "مسجّل \u2014 اكتب لاستبداله",
+  "Still needed": "ما زال مطلوبًا",
+  "No connection check has been run for this integration yet.":
+    "لم يُجرَ أي فحص اتصال لهذا التكامل بعد.",
+  "Nothing has happened to this integration yet": "لم يحدث شيء لهذا التكامل بعد",
+  "Reading the integrations\u2026": "جارٍ قراءة التكاملات\u2026",
+  "Reading the history\u2026": "جارٍ قراءة السجل\u2026",
+  "Could not read the integrations": "تعذّرت قراءة التكاملات",
+  "Not done": "لم يتم",
+  "The action could not be completed.": "تعذّر إكمال الإجراء.",
+  "Adapters in this build": "المهايئات في هذا الإصدار",
+  "Saving replaces the whole set, so every field is needed. Credentials are sealed on the server and are never shown again.":
+    "الحفظ يستبدل المجموعة بالكامل، لذلك جميع الحقول مطلوبة. تُخزَّن بيانات الاعتماد مشفّرة في الخادم ولا تُعرض مرة أخرى.",
+  "This is a catalog of integrations, not a list of what is available today. An integration this build ships no adapter for is listed and cannot be connected.":
+    "هذه قائمة بالتكاملات الممكنة، وليست قائمة بما هو متاح اليوم. التكامل الذي لا يتضمن هذا الإصدار مهايئًا له يُدرج فقط ولا يمكن ربطه.",
+  "The Integration Center needs the live API": "يحتاج مركز التكاملات إلى الواجهة الحيّة",
+  "Whether an integration is connected is decided by the server from stored credentials and a health check. A fixture answer here would be the false \u201cconnected\u201d this screen exists to remove.":
+    "يحدّد الخادم ما إذا كان التكامل مرتبطًا من بيانات الاعتماد المخزّنة ومن فحص الاتصال. وأي إجابة من بيانات تجريبية هنا ستكون نفس ادّعاء «مرتبط» الكاذب الذي أُنشئت هذه الشاشة لإزالته.",
 
   // ── V5-04 data retention (Data Retention screen, 2026-10) ──
   // The counsel notice, the exemption reasons and the class labels are NOT
@@ -3240,7 +3284,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Or refuse the request": "أو ارفض الطلب",
   "Why it is refused": "سبب الرفض",
   "Refuse": "رفض",
-  "Refused": "مرفوض",
   "Request refused": "تم رفض الطلب",
   "What was done, class by class": "ما تم، فئة بفئة",
   "This is the answer the person is owed. Every kind of data is listed, including the ones nothing happened to.":

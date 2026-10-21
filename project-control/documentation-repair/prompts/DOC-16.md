@@ -29,7 +29,7 @@ Fix release-readiness logic and evidence semantics, refresh current registers by
 - **D04** — Conflicting or stale release evidence
 - **D11** — Verification and coverage semantics
 
-Full evidence: `project-control/documentation-repair/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
+Full evidence: `project-control/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
 
 ## File scope
 

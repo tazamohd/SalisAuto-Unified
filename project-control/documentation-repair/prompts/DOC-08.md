@@ -26,7 +26,7 @@ Make setup, deployment and operations guidance executable and correct for the cu
 - **D06** — Incorrect setup or runtime guidance
 - **D09** — Unsupported commercial/legal/NFR claims
 
-Full evidence: `project-control/documentation-repair/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
+Full evidence: `project-control/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
 
 ## File scope
 
