@@ -198,6 +198,61 @@ export function deleteUserAccessGrant(id: string): Promise<void> {
   return del(`admin/user-access-grants/${encodeURIComponent(id)}`)
 }
 
+/* ── OC-06: the administrator IP allowlist ───────────────────────────────── */
+
+/** The per-organization list of networks administrator sign-ins must come
+ *  from (`server/src/routes/security.ts`).
+ *
+ *  Gated on `admin` in the **static** matrix, like the access policy above:
+ *  `owner`, `superadmin` and `test` write, those plus `manager` read. The
+ *  route picks `admin` rather than `settings` deliberately — the matrix gives
+ *  `manager` `settings: 've'`, and a branch manager is itself one of the roles
+ *  this list refuses, so editing it would be the subject of a control editing
+ *  the control.
+ */
+export interface AdminIpAllowlistRule {
+  id: string
+  /** As stored — masked to its network, so `10.0.0.5/8` reads back as
+   *  `10.0.0.0/8` and the list says what it actually matches. */
+  cidr: string
+  label: string | null
+  createdAt: string
+}
+
+export interface AdminIpAllowlistState {
+  enabled: boolean
+  rules: AdminIpAllowlistRule[]
+  /** The address this request arrived from, as the server resolved it. Behind
+   *  a reverse proxy the client cannot know this, which is why the lock-out
+   *  warning below is the server's answer and not a guess made here. */
+  currentIp: string | null
+  currentIpAllowed: boolean
+  /** The roles the list can refuse, so the screen names them instead of
+   *  asking an administrator what "admin roles" covers. */
+  enforcedRoles: string[]
+}
+
+export function getAdminIpAllowlist(): Promise<AdminIpAllowlistState> {
+  return get('security/admin-ip-allowlist')
+}
+
+export function setAdminIpAllowlistEnabled(enabled: boolean): Promise<AdminIpAllowlistState> {
+  return put('security/admin-ip-allowlist', { enabled })
+}
+
+export function addAdminIpAllowlistRule(input: {
+  cidr: string
+  label?: string
+}): Promise<AdminIpAllowlistState> {
+  return post('security/admin-ip-allowlist/rules', input)
+}
+
+export function removeAdminIpAllowlistRule(id: string): Promise<AdminIpAllowlistState> {
+  return del(`security/admin-ip-allowlist/rules/${encodeURIComponent(id)}`)
+}
+
+/* ── end OC-06 ── */
+
 /** What to put in front of the user when a call above fails. The API's own
  *  wording wins wherever it has any — it is the only party that knows which
  *  rule refused. */

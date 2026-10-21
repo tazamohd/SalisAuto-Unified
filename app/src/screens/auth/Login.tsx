@@ -83,7 +83,13 @@ export function Login() {
       const result = await signInWithPassword(normalized, password)
       setBusy(false)
       if (!result.ok) {
-        toast.show({ title: t('Sign in failed'), description: result.message, error: true })
+        /* Through `t`: the API's refusals are English strings, and the two
+         * this screen shows most — the credential failure and OC-06's
+         * allowlist refusal — have Arabic in the catalogue. An untranslated
+         * key falls back to the English it was given, so this is safe for a
+         * message no one has translated yet and correct for the ones that
+         * are. */
+        toast.show({ title: t('Sign in failed'), description: t(result.message), error: true })
         return
       }
       if (result.mustChangePassword) {

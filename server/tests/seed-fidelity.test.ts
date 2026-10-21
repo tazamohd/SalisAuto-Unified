@@ -27,7 +27,6 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   /** No design fixture — the gate pass is new (MM-05). A pass is minted by its
    *  own bespoke route against a job card and spent once at the gate, so the
    *  collection serves an empty set until a car is released. */
-  gatePasses: [],
   /** No design fixture — a gate pass is new (MM-09) and single-use: it is born
    *  from `POST /job-cards/:id/gate-pass` and spent by `POST /gate-passes/scan`
    *  (`src/routes/gate-pass.ts`), never seeded, so the collection serves an

@@ -37,9 +37,17 @@ import { scrub } from './audit'
 
 export interface PlatformAuditInput {
   actor: Principal
-  action: 'read' | 'transition'
-  /** `organizations` for a directory read, `organization` for one tenant. */
-  entity: 'organizations' | 'organization'
+  /** `update` is OC-06's break-glass, and it is deliberately not
+   *  `transition`: `GET /platform/organizations/:id` builds a tenant's status
+   *  history from `action = 'transition'` rows and reads `before.status` /
+   *  `after.status` off each one, so an allowlist row filed as a transition
+   *  would appear in that history as a status change from nothing to
+   *  nothing. */
+  action: 'read' | 'transition' | 'update'
+  /** `organizations` for a directory read, `organization` for one tenant, and
+   *  `admin_ip_allowlist` for OC-06's break-glass — which targets a tenant's
+   *  security configuration rather than the tenant row itself. */
+  entity: 'organizations' | 'organization' | 'admin_ip_allowlist'
   entityId: string | null
   before?: unknown
   after?: unknown
