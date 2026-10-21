@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-10-20",
+  "generatedAt": "2026-10-19",
   "totals": {
-    "capabilities": 438,
-    "product": 379,
+    "capabilities": 439,
+    "product": 380,
     "referenceOnly": 28,
     "externalDependency": 31,
-    "rendered": 438,
+    "rendered": 439,
     "placeholder": 0,
     "designedMobileOwed": 1,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 309,
-    "e2eCovered": 438,
+    "dataBacked": 310,
+    "e2eCovered": 439,
     "contentAsserted": 438,
-    "renderedWithoutAssertion": 0,
+    "renderedWithoutAssertion": 1,
     "hasLoadingState": 313,
     "hasErrorState": 307,
     "hasEmptyState": 314,
     "hasSuccessState": 80,
-    "axeSwept": 438,
+    "axeSwept": 439,
     "successStateOwed": 0,
-    "tabletVerified": 438,
-    "arabicVerified": 438,
+    "tabletVerified": 439,
+    "arabicVerified": 439,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -42,7 +42,7 @@
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 72,
-      "DATA_BACKED": 217,
+      "DATA_BACKED": 218,
       "TESTED": 66,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 24,
@@ -72,12 +72,12 @@
       "dataBacked": 2
     },
     "app": {
-      "total": 315,
-      "rendered": 315,
+      "total": 316,
+      "rendered": 316,
       "placeholder": 0,
       "mobileOwed": 1,
-      "e2e": 315,
-      "dataBacked": 284
+      "e2e": 316,
+      "dataBacked": 285
     },
     "call-center": {
       "total": 2,
@@ -146,12 +146,12 @@
       "dataBacked": 2
     },
     "admin": {
-      "total": 25,
-      "rendered": 25,
+      "total": 26,
+      "rendered": 26,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 25,
-      "dataBacked": 20
+      "e2e": 26,
+      "dataBacked": 21
     },
     "ai": {
       "total": 11,
@@ -252,12 +252,12 @@
   },
   "byModule": {
     "ungated": {
-      "total": 98,
-      "rendered": 98,
+      "total": 99,
+      "rendered": 99,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 98,
-      "dataBacked": 3
+      "e2e": 99,
+      "dataBacked": 4
     },
     "settings": {
       "total": 13,

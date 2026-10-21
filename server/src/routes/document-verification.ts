@@ -49,6 +49,9 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { metaOf, principalOf } from '../http/context'
 import { badRequest, conflict, externalDependencyUnavailable, forbidden, notFound } from '../http/errors'
 import { requirePermission } from '../security/permissions'
+/* OC-02: `reference_number` is sealed at rest. Imported under an alias
+ * because `context` is already a local name on the verification path. */
+import { context as sealContext, openStored, sealOrNull } from '../security/encrypted-fields'
 import { documentVerifierFor, registerDefaultDocumentVerifiers, unavailableDocumentVerifiers } from '../gov/adapters/registry'
 import {
   GovAccessNotConfigured,
@@ -95,7 +98,9 @@ function present(row: DocumentRow): VehicleDriverDocumentRow {
      * list, never accepted as input. */
     subjectLabel: row.vehiclePlate ?? row.driverName ?? '—',
     documentType: row.documentType as VehicleDriverDocumentType,
-    referenceNumber: row.referenceNumber,
+    /* Sealed at rest (OC-02); opened for the roles already permitted to read
+     * the document. */
+    referenceNumber: openStored(row.referenceNumber, sealContext('vehicle_driver_documents', 'reference_number')),
     issuedOn: row.issuedOn,
     expiresOn: row.expiresOn,
     verificationStatus: row.verificationStatus as VehicleDriverDocumentRow['verificationStatus'],
@@ -333,7 +338,7 @@ export function registerDocumentVerificationRoutes(app: FastifyInstance, deps: R
           subject: input.subject,
           subjectId: input.subjectId,
           documentType: input.documentType,
-          referenceNumber: input.referenceNumber ?? null,
+          referenceNumber: sealOrNull(input.referenceNumber ?? null, sealContext('vehicle_driver_documents', 'reference_number')),
           issuedOn: input.issuedOn ?? null,
           expiresOn: input.expiresOn ?? null,
           notes: input.notes ?? null,
@@ -402,7 +407,10 @@ export function registerDocumentVerificationRoutes(app: FastifyInstance, deps: R
       const target: DocumentVerificationTarget = {
         documentId: before.id,
         documentType: before.documentType,
-        referenceNumber: before.referenceNumber,
+        /* Plaintext deliberately: the port exists to check this number
+         * against an authority, and cannot check a ciphertext. It goes no
+         * further than the adapter — nothing on this path logs it. */
+        referenceNumber: openStored(before.referenceNumber, sealContext('vehicle_driver_documents', 'reference_number')),
         subject: before.subject,
         subjectId: before.subjectId,
         subjectLabel: before.vehiclePlate ?? before.driverName ?? '—',
@@ -430,7 +438,14 @@ export function registerDocumentVerificationRoutes(app: FastifyInstance, deps: R
           verifiedAt: new Date(outcome.verifiedAt),
           verifiedBy: principal.userId,
           verificationNote: outcome.note,
-          referenceNumber: outcome.referenceNumber ?? before.referenceNumber,
+          /* `outcome.referenceNumber` is plaintext from the verifier and is
+           * sealed here; `before.referenceNumber` is already the stored
+           * envelope and is kept as it is. Sealing the latter again would
+           * double-wrap it. */
+          referenceNumber:
+            outcome.referenceNumber == null
+              ? before.referenceNumber
+              : sealOrNull(outcome.referenceNumber, sealContext('vehicle_driver_documents', 'reference_number')),
           updatedBy: principal.userId,
         })
         .where(eq(vehicleDriverDocuments.id, before.id))

@@ -27,6 +27,14 @@ export interface Principal {
   customerId?: string | null
   /** Display name, used for audit readability only. */
   name?: string
+  /** The account must replace its password before it may do anything else
+   *  (OC-05/T13). Resolved from the access token's `must_change_password`
+   *  claim in `security/principal.ts`; the authentication hook in `app.ts`
+   *  refuses every route but the change-password endpoint and `GET /auth/me`
+   *  while it is true. Absent means "nothing set it", which every principal
+   *  built outside the request path (a seed, a job, a test) is — and those are
+   *  not sign-ins, so they are never confined by it. */
+  mustChangePassword?: boolean
   /** This tenant's effective permission matrix — static `PERMS` with the org's
    *  own `rbac_matrix` cells overlaid, resolved once per request by the
    *  authentication hook in `app.ts`.
@@ -41,6 +49,33 @@ export interface Principal {
    *  Typed structurally rather than as `PermissionMatrix` to keep this module
    *  free of a cycle: `security/permission-matrix.ts` imports this file. */
   permissionMatrix?: Readonly<Record<string, Readonly<Record<string, string>>>>
+  /** Set only while a platform operator is acting as this user (OC-07).
+   *
+   *  Everything else on this principal is the *subject's*: the user id, the
+   *  org, the role, the scope. That is the point — an impersonated request is
+   *  authorised, scoped and row-level-secured exactly as the subject's own
+   *  request would be, so no handler has to know the feature exists and none
+   *  of them can accidentally grant the operator more than the person they are
+   *  helping has.
+   *
+   *  What this field adds is the other half of the record, for the two things
+   *  that do need to know: `audit/audit.ts`, which names the operator beside
+   *  the subject on every row, and `security/impersonation.ts`, which refuses
+   *  the actions an impersonated session may not take. Its presence is the
+   *  whole test — a principal without it is an ordinary session.
+   *
+   *  It comes from the signed access token (`security/principal.ts`), so it
+   *  cannot be asserted by a caller, and `endsAt` is repeated there so an
+   *  expired impersonation is refused with no database read. */
+  impersonation?: {
+    /** The `impersonation_sessions` row this session runs under. */
+    id: string
+    actorUserId: string
+    actorOrgId: string
+    actorRole: RoleId
+    /** When the window closes. Checked on every request. */
+    endsAt: Date
+  }
 }
 
 /** A transaction with the tenant context already applied. */

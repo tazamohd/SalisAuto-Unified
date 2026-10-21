@@ -19,11 +19,16 @@
 import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
+  IMPERSONATION_MAX_MINUTES,
   ORGANIZATION_KIND_META,
+  accountExpired,
   defaultServicesFor,
   ROLE_IDS,
   roleId,
   scopeOf,
+  type ImpersonationBanner,
+  type ImpersonationRow,
+  type ImpersonationStart,
   type OrganizationKind,
   type PublicGarage,
   type PublicGarageQuery,
@@ -38,13 +43,16 @@ import {
   organizations,
   services,
   technicians,
+  userLoginDevices,
   userMfa,
   users,
 } from '../db/schema'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
+import { AlertUndeliverable, unconfiguredAlerts, type SecurityAlertSink } from './alerts'
 import type { AuthConfig } from './config'
+import { deviceIdentity, recordLoginDevice } from './devices'
 import {
   ResendTooSoon,
   issueChallenge,
@@ -73,6 +81,7 @@ import {
   revokeAllSessions,
   revokeFamily,
   revokeSession,
+  revokeUserSessions,
   type DeviceSummary,
 } from './sessions'
 import { InvalidRefreshToken, digestsMatch, hashSecret, type TokenSigner } from './tokens'
@@ -84,6 +93,8 @@ import {
   refusesSignIn,
 } from '../security/admin-ip-allowlist'
 /* ── end OC-06 ── */
+
+import * as impersonations from './impersonation'
 
 export class AuthFailure extends Error {
   readonly code:
@@ -97,6 +108,18 @@ export class AuthFailure extends Error {
     /* ── OC-06: the organization's IP allowlist refused this address ── */
     | 'admin_ip_not_allowed'
     /* ── end OC-06 ── */
+
+    /* ── OC-07: support impersonation and time-limited accounts ── */
+    /** The account has passed `users.expires_at`. Distinct from
+     *  `account_disabled`: a disabled account can be re-enabled by an
+     *  administrator, while an expired one has reached a date somebody set,
+     *  and the fix is a new expiry rather than a status change. */
+    | 'account_expired'
+    /** The impersonation this session ran under has been ended or has run
+     *  out. Not `session_invalid`: the refresh token itself is sound, the
+     *  authority behind it is not, and the operator needs to know which. */
+    | 'impersonation_ended'
+    /* ── end OC-07 ── */
   constructor(code: AuthFailure['code'], message: string) {
     super(message)
     this.name = 'AuthFailure'
@@ -129,6 +152,17 @@ export interface AuthenticatedUser {
    *  so unlinking an account takes effect within an access token's lifetime. */
   customerId: string | null
   status: string
+  /** When this account stops working, ISO-8601, or null for one that does not
+   *  (OC-07). Read from the row on every login and refresh rather than carried
+   *  forward, so moving or clearing an expiry takes effect within an access
+   *  token's lifetime rather than a refresh token's — the same reasoning
+   *  `customerId` above is re-read for. */
+  expiresAt: string | null
+  /** An administrator reset this account's password, so the credential it just
+   *  signed in with is one somebody else chose and knows. Read from `users` on
+   *  every login and refresh, and carried into the access token, so clearing it
+   *  takes effect within the token's lifetime. */
+  mustChangePassword: boolean
 }
 
 /** The only role permitted to act as another one. */
@@ -174,8 +208,49 @@ export class CustomerPortalAccessRefused extends Error {
   }
 }
 
+/* ── OC-07: support impersonation ── */
+/** Why an impersonation could not be started. Each code is a different
+ *  sentence to the operator — "that account is disabled" and "somebody is
+ *  already acting as them" send them to different places — so the route maps
+ *  the code rather than relaying one refusal for all of them. */
+export class ImpersonationRefused extends Error {
+  readonly code: impersonations.ImpersonationRefusal
+  constructor(code: impersonations.ImpersonationRefusal, message: string) {
+    super(message)
+    this.name = 'ImpersonationRefused'
+    this.code = code
+  }
+}
+/** The sentence for each refusal. Separate from the class so the words live
+ *  beside each other and the difference between them is reviewable: an
+ *  operator told "that account is disabled" goes to the tenant's
+ *  administrator, one told "somebody is already acting as them" goes to the
+ *  impersonation feed, and one told nothing useful opens a support ticket
+ *  about the support tool. */
+export function refusalMessage(code: impersonations.ImpersonationRefusal): string {
+  switch (code) {
+    case 'not_found':
+      return 'There is no such account.'
+    case 'self':
+      return 'You cannot act as your own account.'
+    case 'platform_operator':
+      return 'A platform operator cannot be impersonated.'
+    case 'inactive':
+      return 'That account is not active, so no session can be opened as it.'
+    case 'expired':
+      return 'That account has reached its end date, so no session can be opened as it.'
+    case 'organization_suspended':
+      return 'That organization is suspended, so no session can be opened inside it.'
+    case 'already_active':
+      return 'Somebody is already acting as that account. End that impersonation first.'
+    case 'window_too_long':
+      return `An impersonation may not run longer than ${IMPERSONATION_MAX_MINUTES} minutes.`
+  }
+}
+/* ── end OC-07 ── */
+
 export class StaffCreationRefused extends Error {
-  readonly code: 'email_taken' | 'invalid_role' | 'invalid_branch'
+  readonly code: 'email_taken' | 'invalid_role' | 'invalid_branch' | 'invalid_expiry'
   readonly field: string
   constructor(code: StaffCreationRefused['code'], message: string, field: string) {
     super(message)
@@ -229,6 +304,12 @@ export interface RequestFacts {
   ip?: string
   userAgent?: string
   requestId?: string
+  /** The `salis_did` correlator the route read from the request's cookies, or
+   *  the fresh one it is about to set (OC-05/T22). A correlator, never a
+   *  credential: `auth/devices.ts` says what it is and is not. Absent for a
+   *  caller that keeps no cookies, which makes every sign-in look like a new
+   *  device — an alert too many rather than one too few. */
+  deviceId?: string
 }
 
 /** What a sign-in attempt is counted against. `account` is the normalised
@@ -425,6 +506,10 @@ export interface AuthDeps {
   signer: TokenSigner
   transport: OtpTransport
   throttle: LoginThrottle
+  /** Where a new-device sign-in alert goes (OC-05/T22). Defaults to the
+   *  refusing sink, which records the alert as undelivered rather than
+   *  pretending it was sent. */
+  alerts?: SecurityAlertSink
   /** Whether `POST /auth/switch-role` is served at all. Off in production
    *  (`buildAuth` passes `NODE_ENV !== 'production'`): the test account is a
    *  development and QA instrument, and a deployment that happens to carry one
@@ -473,6 +558,8 @@ function toUser(row: UserRow): AuthenticatedUser {
     branchId: row.branchId,
     customerId: row.customerId ?? null,
     status: row.status,
+    expiresAt: row.expiresAt?.toISOString() ?? null,
+    mustChangePassword: row.mustChangePassword === true,
   }
 }
 
@@ -589,6 +676,47 @@ async function assertAdminIpAllowed(
 }
 /* ── end OC-06 ── */
 
+/* ── OC-07: time-limited accounts ── */
+/** Refuses a session for an account that has passed its expiry.
+ *
+ *  Called at every point a session is opened or renewed — `login`,
+ *  `startVerifiedSession`, `refresh`, `switchRole` — beside the
+ *  `status !== 'active'` check that has always been there, because the two
+ *  answer different questions and either one alone leaves a hole: a status
+ *  somebody has to change, and a date that arrives on its own.
+ *
+ *  It takes the row rather than the id, so it cannot be called without the
+ *  read that would have told it the answer, and it is checked **after** the
+ *  password verified wherever a password is involved — an unexpired-account
+ *  oracle for an address whose password the caller does not know would make
+ *  the timing-equal `invalid_credentials` pointless.
+ *
+ *  The comparison lives in `@salis/contract` (`accountExpired`), shared with
+ *  the per-request hook in `app.ts` and with the app, so "expired" cannot come
+ *  to mean three slightly different instants. */
+function assertAccountNotExpired(row: { expiresAt: Date | null }, now = new Date()): void {
+  if (!accountExpired(row.expiresAt, now)) return
+  throw new AuthFailure(
+    'account_expired',
+    'This account has reached its end date. Ask an administrator to extend it.',
+  )
+}
+/** How many seconds the access token just signed is actually good for.
+ *
+ *  `signAccessToken` caps an impersonated token's `exp` to the impersonation's
+ *  deadline, so the configured TTL is an upper bound rather than the answer.
+ *  Floored at one second: a caller that is handed zero has nothing to schedule
+ *  against, and the token is refused on its next use anyway. */
+function accessTokenLifetimeSeconds(
+  impersonation: NonNullable<Principal['impersonation']> | undefined,
+  configured: number,
+): number {
+  if (!impersonation) return configured
+  const remaining = Math.floor((impersonation.endsAt.getTime() - Date.now()) / 1000)
+  return Math.max(1, Math.min(configured, remaining))
+}
+/* ── end OC-07 ── */
+
 /** A URL-safe, unique-in-the-database slug for a newly registered tenant.
  *
  *  Derived from the organization's name, falling back to the local part of the
@@ -615,12 +743,21 @@ async function uniqueSlug(tx: Tx, orgName: string, email: string): Promise<strin
 
 export function createAuthService(deps: AuthDeps) {
   const { db, config, signer, transport, throttle, allowRoleSwitch } = deps
+  const alerts = deps.alerts ?? unconfiguredAlerts
 
-  /** Issues a token pair and the session row behind it. */
+  /** Issues a token pair and the session row behind it.
+   *
+   *  `impersonation` is set only by `startImpersonation` (OC-07). It changes
+   *  two things and nothing else: the access token carries the actor claims,
+   *  and `last_login_at` is left alone — the subject did not sign in, and
+   *  writing their row's login timestamp would put a platform operator's
+   *  working hours into the tenant's own record of when that person was at
+   *  work. */
   async function openSession(
     user: AuthenticatedUser,
     facts: RequestFacts,
     familyId = newFamilyId(),
+    impersonation?: NonNullable<Principal['impersonation']>,
   ): Promise<TokenPair> {
     const principal = principalOf(user)
     /* ── OC-06: before anything is written, and before a token is signed ── */
@@ -650,7 +787,9 @@ export function createAuthService(deps: AuthDeps) {
         userAgent: facts.userAgent ?? null,
         ip: facts.ip ?? null,
       })
-      await tx.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id))
+      if (!impersonation) {
+        await tx.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id))
+      }
       const accessToken = await signer.signAccessToken({
         userId: user.id,
         role: user.role,
@@ -658,15 +797,111 @@ export function createAuthService(deps: AuthDeps) {
         branchId: user.branchId,
         customerId: user.customerId,
         name: user.name,
+        ...(impersonation ? { impersonation } : {}),
+        mustChangePassword: user.mustChangePassword,
       })
       return {
         accessToken,
         refreshToken: refresh.token,
-        expiresIn: signer.accessTokenTtlSeconds,
+        /* The *signed* lifetime, not the configured one (reviewer finding on
+         * #154). `signAccessToken` caps `exp` to the impersonation deadline,
+         * so on a short window — or a rotation near the end of one — the
+         * configured TTL overstates it, and a client that schedules its
+         * renewal from this number stays locally "signed in" after the token
+         * is already dead, discovering it on its next request instead. */
+        expiresIn: accessTokenLifetimeSeconds(impersonation, signer.accessTokenTtlSeconds),
         tokenType: 'Bearer' as const,
         sessionId,
       }
     })
+  }
+
+  /** Records which device a sign-in came from and alerts the account holder
+   *  when it is one they have not used before (OC-05/T22).
+   *
+   *  **It never fails a sign-in.** Every step is inside the try: a database
+   *  error recording the device, an SMTP relay that is down, a deployment with
+   *  no email provider at all — none of them is a reason to refuse someone who
+   *  proved their password. A failure is logged as an audit row and the
+   *  sign-in proceeds, which is the whole trade this feature makes: it is a
+   *  notification, not a second factor.
+   *
+   *  **The audit row is written whether or not the email went out, and says
+   *  which.** `emailed: false` with a reason is the honest record of an
+   *  unconfigured deployment; a row claiming an alert nobody sent would be
+   *  worse than no row.
+   *
+   *  A caller with no device correlator — no cookies, a server-to-server
+   *  client — is not recorded and not alerted. Fingerprinting a sign-in on the
+   *  user agent alone would put every such caller on one "device" and silence
+   *  the alert for all of them.
+   *
+   *  Runs under the signing-in user's own principal: `r_user`
+   *  (`drizzle/0103`) admits no other. */
+  async function noteSignInDevice(
+    user: AuthenticatedUser,
+    facts: RequestFacts,
+    method: SignInMethod,
+  ): Promise<void> {
+    if (!facts.deviceId) return
+    const principal = principalOf(user)
+    try {
+      const identity = deviceIdentity(facts.deviceId, facts.userAgent)
+      const device = await withTenant(db, principal, (tx) =>
+        recordLoginDevice(tx, principal, { identity, ip: facts.ip ?? null }),
+      )
+      if (!device.isNew) return
+
+      const at = new Date()
+      let emailed = false
+      let reason: string | null = null
+      try {
+        await alerts.newDevice({
+          email: user.email,
+          name: user.name,
+          deviceLabel: device.label,
+          ip: facts.ip ?? null,
+          at,
+        })
+        emailed = true
+      } catch (error) {
+        reason =
+          error instanceof AlertUndeliverable
+            ? `${error.message} ${error.detail}`
+            : error instanceof Error
+              ? error.message
+              : String(error)
+      }
+
+      await withTenant(db, principal, (tx) =>
+        writeAudit(tx, {
+          actor: principal,
+          action: 'create',
+          /* `session`, like the login row beside it, so the audit-log screen's
+           * `auth` category picks it up without a fourth notion of what counts
+           * as an authentication event (`routes/audit-log.ts`). */
+          entity: 'session',
+          entityId: device.id,
+          after: {
+            event: 'new_device',
+            method,
+            device: device.label,
+            transport: alerts.name,
+            emailed,
+            ...(reason ? { reason } : {}),
+          },
+          ...facts,
+        }),
+      )
+    } catch (error) {
+      /* Nothing here may cost a sign-in, so the last resort is a log line
+       * rather than a throw. Logging it (instead of swallowing it) is what
+       * keeps a persistently broken alert path discoverable. */
+      process.stderr.write(
+        `[new-device alert] sign-in recorded without an alert for user ${user.id}: ` +
+          `${error instanceof Error ? error.message : String(error)}\n`,
+      )
+    }
   }
 
   async function startSession(
@@ -685,6 +920,11 @@ export function createAuthService(deps: AuthDeps) {
         ...facts,
       })
     })
+    /* After the session exists and its audit row is committed: the alert is
+     * about a sign-in that happened, and awaiting it here (rather than leaving
+     * it to float) is what makes the audit row a reliable record of whether
+     * anybody was told. */
+    await noteSignInDevice(user, facts, method)
     return { tokens, user }
   }
 
@@ -747,6 +987,11 @@ export function createAuthService(deps: AuthDeps) {
       if (row.status !== 'active') {
         throw new AuthFailure('account_disabled', 'This account is not active.')
       }
+      /* OC-07, and after the password for the reason the guard's own docstring
+       * gives: the account's end date is disclosed only to somebody who proved
+       * the credential. Before `throttle.succeed`, so an expired account's
+       * attempts are not also counted as settled sign-ins. */
+      assertAccountNotExpired(row)
 
       const user = toUser(row)
       await throttle.succeed(throttleKeys)
@@ -807,6 +1052,9 @@ export function createAuthService(deps: AuthDeps) {
       )
       if (!row) throw new AuthFailure('invalid_credentials', 'That account no longer exists.')
       if (row.status !== 'active') throw new AuthFailure('account_disabled', 'This account is not active.')
+      /* OC-07. A second factor, a passkey or an SSO callback proves identity;
+       * it does not extend an account past its end date. */
+      assertAccountNotExpired(row)
       return startSession(toUser(row), facts, method)
     },
 
@@ -1246,6 +1494,119 @@ export function createAuthService(deps: AuthDeps) {
       return rows.map((row) => toUser(row as UserRow))
     },
 
+    /* ── OC-07: time-limited accounts ── */
+
+    /** `PATCH /admin/staff/:id/expiry` — set, move or clear an account's end
+     *  date.
+     *
+     *  **A past date is accepted here**, unlike on the create path. Cutting an
+     *  account off *now* is what an administrator reaches for when somebody
+     *  leaves mid-shift, and refusing it would send them to the status field
+     *  instead — which revokes nothing and leaves every live session running.
+     *  So when the expiry it sets has already passed, this revokes that
+     *  account's sessions, which is the difference between recording a
+     *  decision and enforcing one.
+     *
+     *  It does not revoke anything for a future date, on purpose: the
+     *  per-request check in `app.ts` and the re-read on every refresh are what
+     *  enforce that one, and signing somebody out now because their account
+     *  ends on Friday would be a bug with a plausible-looking cause.
+     *
+     *  Runs under the caller's own tenant context, so `p_tenant` is the floor:
+     *  an id in another organization reads back as nothing and gets the same
+     *  "no such account" as one that does not exist. */
+    async setUserExpiry(
+      principal: Principal,
+      userId: string,
+      input: { expiresAt: string | null; reason?: string },
+      facts: RequestFacts,
+    ): Promise<AuthenticatedUser | null> {
+      let expiresAt: Date | null = null
+      if (input.expiresAt) {
+        expiresAt = new Date(input.expiresAt)
+        if (Number.isNaN(expiresAt.getTime())) {
+          throw new StaffCreationRefused('invalid_expiry', 'That end date is not a date.', 'expiresAt')
+        }
+      }
+
+      return withTenant(db, principal, async (tx) => {
+        /* Three predicates, and the last two were missing (reviewer finding on
+         * #154).
+         *
+         * `org_id = principal.orgId` is the one that matters most. RLS is the
+         * floor for a *tenant* principal, but a platform-scoped `superadmin`
+         * holds `admin:e` and `p_tenant` admits every organization to it — so
+         * without this, a tenant-administration endpoint re-dated any user in
+         * any tenant and could revoke all of their sessions. The same
+         * reasoning `createStaffUser` already applies to the branch it is
+         * handed (DEF-010): RLS does not say "this tenant" to a platform
+         * caller, so the query has to.
+         *
+         * `role <> 'customer'` keeps the route to the staff it is named for.
+         * A customer's portal account is granted and revoked through
+         * `/customers/:id/portal-access`, which has its own audience. */
+        const [before] = await tx
+          .select()
+          .from(users)
+          .where(
+            and(
+              eq(users.id, userId),
+              eq(users.orgId, principal.orgId),
+              ne(users.role, 'customer'),
+              isNull(users.deletedAt),
+            ),
+          )
+          .limit(1)
+        if (!before) return null
+        /* An account may not re-date itself. Not a permission question — the
+         * caller holds `admin:e` or it would not be here — but a control one:
+         * an expiry the holder can move is not a limit on the holder. */
+        if (before.id === principal.userId) {
+          throw new StaffCreationRefused(
+            'invalid_expiry',
+            'You cannot change your own account’s end date.',
+            'expiresAt',
+          )
+        }
+
+        const [row] = await tx
+          .update(users)
+          .set({ expiresAt, updatedBy: principal.userId })
+          .where(and(eq(users.id, userId), eq(users.orgId, principal.orgId)))
+          .returning()
+        const already = accountExpired(expiresAt)
+        const revoked = already ? await revokeUserSessions(tx, principal, userId) : 0
+        /* The impersonation record is deliberately *not* closed here, though
+         * the reviewer's finding about it is real (#154). A tenant
+         * administrator has no read on `impersonation_sessions` — by design —
+         * and an UPDATE that reports what it changed needs one, so this
+         * context cannot do it. It is done by the operator's feed instead
+         * (`listImpersonations` sweeps a subject that has been cut off and
+         * records `revoked`), and the access is stopped on the very next
+         * request by the per-request checks in `app.ts`. */
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'update',
+          entity: 'user',
+          entityId: userId,
+          reason: input.reason ?? null,
+          before: { expiresAt: before.expiresAt?.toISOString() ?? null },
+          after: {
+            event: 'account_expiry_set',
+            expiresAt: expiresAt?.toISOString() ?? null,
+            /* Recorded even when zero: "nobody was signed out" is a fact a
+             * reviewer asking what this change did needs, and its absence
+             * would read as the question not having been asked. */
+            sessionsRevoked: revoked,
+          },
+          ...facts,
+        })
+        return toUser(row as UserRow)
+      })
+    },
+
+    /* ── end OC-07 ── */
+
     /** `POST /admin/staff` — a garage's own employee account, made by its
      *  owner or manager rather than by the person themselves.
      *
@@ -1272,6 +1633,15 @@ export function createAuthService(deps: AuthDeps) {
         role: string
         branchId?: string | null
         mode: 'direct' | 'invite'
+        /** OC-07. The day this account stops working, or absent for one that
+         *  does not. A contractor, an auditor or a locum advisor gets a date
+         *  decided here instead of one somebody has to remember to act on.
+         *
+         *  A past date is refused on this path, unlike `setUserExpiry`:
+         *  cutting an existing account off *now* is a thing an administrator
+         *  genuinely reaches for, but creating an account that is already
+         *  expired is a typo every time. */
+        expiresAt?: string | null
       },
       facts: RequestFacts,
     ): Promise<
@@ -1304,6 +1674,24 @@ export function createAuthService(deps: AuthDeps) {
           'That email address already has an account in this organization.',
           'email',
         )
+      }
+
+      /* OC-07, validated before anything is written and before the branch
+       * read below, so a bad date costs no queries. */
+      let expiresAt: Date | null = null
+      if (input.expiresAt) {
+        const parsed = new Date(input.expiresAt)
+        if (Number.isNaN(parsed.getTime())) {
+          throw new StaffCreationRefused('invalid_expiry', 'That end date is not a date.', 'expiresAt')
+        }
+        if (parsed.getTime() <= Date.now()) {
+          throw new StaffCreationRefused(
+            'invalid_expiry',
+            'That end date has already passed, so the account could never be used.',
+            'expiresAt',
+          )
+        }
+        expiresAt = parsed
       }
 
       const requestedBranchId = input.branchId?.trim() || principal.branchId || null
@@ -1359,7 +1747,15 @@ export function createAuthService(deps: AuthDeps) {
               name,
               role,
               passwordHash,
+              /* The temporary password below is shown to the administrator
+               * who created the account, so they know it too. The new
+               * employee signs in with it and gets exactly one thing: the
+               * change-password screen (OC-05/T13). Without this, a
+               * credential two people hold would stay a working login for as
+               * long as nobody got round to changing it. */
+              mustChangePassword: true,
               status: 'active',
+              expiresAt,
               createdBy: principal.userId,
               updatedBy: principal.userId,
             })
@@ -1370,7 +1766,14 @@ export function createAuthService(deps: AuthDeps) {
             action: 'create',
             entity: 'user',
             entityId: userId,
-            after: { event: 'staff_created', email, role, mode: 'direct' },
+            after: {
+              event: 'staff_created',
+              email,
+              role,
+              mode: 'direct',
+              expiresAt: expiresAt?.toISOString() ?? null,
+              mustChangePassword: true,
+            },
             ...facts,
           })
           return toUser(row as UserRow)
@@ -1392,6 +1795,7 @@ export function createAuthService(deps: AuthDeps) {
              * invariant `registerCustomer` relies on for its own pending
              * accounts. */
             status: 'pending',
+            expiresAt,
             createdBy: principal.userId,
             updatedBy: principal.userId,
           })
@@ -1416,7 +1820,7 @@ export function createAuthService(deps: AuthDeps) {
           action: 'create',
           entity: 'user',
           entityId: userId,
-          after: { event: 'staff_invited', email, role },
+          after: { event: 'staff_invited', email, role, expiresAt: expiresAt?.toISOString() ?? null },
           ...facts,
         })
       })
@@ -1651,6 +2055,9 @@ export function createAuthService(deps: AuthDeps) {
           .limit(1),
       )
       if (!row) throw new AuthFailure('session_invalid', 'That session no longer exists.')
+      /* OC-07. `openSession` below mints a new token pair, so this is one of
+       * the ways back in a lapsed account must not have. */
+      assertAccountNotExpired(row)
 
       const current = toUser(row)
       if (current.baseRole !== SWITCHABLE_BASE_ROLE) {
@@ -1714,6 +2121,12 @@ export function createAuthService(deps: AuthDeps) {
       )
       if (!row) throw new AuthFailure('session_invalid', 'That session no longer exists.')
       if (row.status !== 'active') throw new AuthFailure('account_disabled', 'This account is not active.')
+      /* OC-07, and this is the half that enforces an expiry on a session that
+       * is already live: the row is re-read on every rotation, so an account
+       * that lapses stops being renewable within an access token's lifetime
+       * however long its refresh token had left. Nothing is written first — an
+       * expired account's refresh is a clean 401, never read as token reuse. */
+      assertAccountNotExpired(row)
 
       const user = toUser(row)
       const principal = principalOf(user)
@@ -1731,6 +2144,55 @@ export function createAuthService(deps: AuthDeps) {
          * the clear 401 and never read as token reuse. Nothing is written. ── */
         await assertOrganizationActive(tx, user.orgId)
         /* ── end pack Q ── */
+        /* ── OC-07: before `judge`, for the same reason pack Q's check is —
+         * an impersonation that has been ended or has run out is a clear 401
+         * and must never be read as token reuse, and nothing is written for
+         * it. The link is the `fid` the presented token already carries, so
+         * there is no impersonation claim on a refresh token to forge. A
+         * family with no record is an ordinary session and falls through. ── */
+        const impersonation = impersonations.judge(await impersonations.byFamily(tx, claims.familyId))
+        if (impersonation.kind === 'ended' || impersonation.kind === 'expired') {
+          /* The window closing is recorded as `expired` the first time a
+           * refresh notices, so the row says what happened rather than
+           * reading as open forever. Idempotent; the operator's console and
+           * the banner race this by design. */
+          if (impersonation.kind === 'expired') {
+            await impersonations.end(tx, principal, impersonation.row.id, 'expired')
+          }
+          /* Every device in the chain goes, not only the presented session:
+           * an impersonation is one authority, and leaving a sibling session
+           * of the same family alive would leave it running under an
+           * authority that has ended. */
+          await revokeFamily(tx, principal, claims.familyId)
+          await writeAudit(tx, {
+            actor: principal,
+            action: 'reject',
+            entity: 'impersonation',
+            entityId: impersonation.row.id,
+            orgId: impersonation.row.orgId,
+            branchId: impersonation.row.branchId,
+            reason: impersonation.kind === 'expired' ? 'impersonation_expired' : 'impersonation_ended',
+            after: { event: 'impersonation_refresh_refused', familyId: claims.familyId },
+            ...facts,
+          })
+          return { kind: 'impersonation_ended' as const }
+        }
+        /* The claims every token minted on this refresh must carry, computed
+         * once from the row the check above just read. Both rotation paths
+         * below use this one value: the grace path used to build its own
+         * response without it, which silently promoted an impersonated
+         * session to an ordinary one on a double page load. */
+        const impersonationClaims: NonNullable<Principal['impersonation']> | undefined =
+          impersonation.kind === 'live'
+            ? {
+                id: impersonation.row.id,
+                actorUserId: impersonation.row.actorUserId,
+                actorOrgId: impersonation.row.actorOrgId,
+                actorRole: impersonation.row.actorRole as RoleId,
+                endsAt: impersonation.row.expiresAt,
+              }
+            : undefined
+
         const session = await loadSession(tx, claims.sessionId)
         const verdict = judge(session, secretHash, new Date(), config.REFRESH_REUSE_GRACE_SECONDS)
 
@@ -1785,7 +2247,12 @@ export function createAuthService(deps: AuthDeps) {
               },
               ...facts,
             })
-            return { kind: 'rotated' as const, sessionId: successor.id, refreshToken: replayed.token }
+            return {
+              kind: 'rotated' as const,
+              sessionId: successor.id,
+              refreshToken: replayed.token,
+              impersonation: impersonationClaims,
+            }
           }
         }
 
@@ -1844,9 +2311,24 @@ export function createAuthService(deps: AuthDeps) {
           after: { event: 'refresh_rotated', familyId: verdict.session.familyId },
           ...facts,
         })
-        return { kind: 'rotated' as const, sessionId: nextId, refreshToken: refreshed.token }
+        return {
+          kind: 'rotated' as const,
+          sessionId: nextId,
+          refreshToken: refreshed.token,
+          /* Carried out of the transaction so the access token below is signed
+           * with the window as the row states it — re-read on every rotation,
+           * which is what makes the deadline something an operator cannot
+           * extend by holding a token. */
+          impersonation: impersonationClaims,
+        }
       })
 
+      if (outcome.kind === 'impersonation_ended') {
+        throw new AuthFailure(
+          'impersonation_ended',
+          'That impersonation has ended. Start a new one if you still need it.',
+        )
+      }
       if (outcome.kind === 'reused') {
         throw new AuthFailure(
           'reuse_detected',
@@ -1864,12 +2346,14 @@ export function createAuthService(deps: AuthDeps) {
         branchId: user.branchId,
         customerId: user.customerId,
         name: user.name,
+        ...(outcome.impersonation ? { impersonation: outcome.impersonation } : {}),
+        mustChangePassword: user.mustChangePassword,
       })
       return {
         tokens: {
           accessToken,
           refreshToken: outcome.refreshToken,
-          expiresIn: signer.accessTokenTtlSeconds,
+          expiresIn: accessTokenLifetimeSeconds(outcome.impersonation, signer.accessTokenTtlSeconds),
           tokenType: 'Bearer',
           sessionId: outcome.sessionId,
         },
@@ -2020,7 +2504,14 @@ export function createAuthService(deps: AuthDeps) {
       const principal = principalOf(user)
       const hashed = await hashPassword(input.password, config)
       await withTenant(db, principal, async (tx) => {
-        await tx.update(users).set({ passwordHash: hashed, updatedBy: user.id }).where(eq(users.id, user.id))
+        await tx
+          .update(users)
+          /* Cleared: the recovery link proved the mailbox, and the password
+           * behind it is one only the account holder knows. Leaving the flag
+           * set after a self-service reset would send someone who just chose a
+           * password to a screen asking them to choose one. */
+          .set({ passwordHash: hashed, mustChangePassword: false, updatedBy: user.id })
+          .where(eq(users.id, user.id))
         /* Every device, including the one doing the reset. A password changed
          * because it may have leaked is worthless if the sessions opened with
          * it survive. */
@@ -2038,20 +2529,29 @@ export function createAuthService(deps: AuthDeps) {
     },
 
     /** Sets a password directly. Used by administrative provisioning and by the
-     *  test suite; never reachable without an already-authorized caller. */
+     *  test suite; never reachable without an already-authorized caller.
+     *
+     *  `mustChange` is **off by default**, and that default is the interesting
+     *  decision. This method is how provisioning and the test suite put a
+     *  password on an account, and neither is an administrator handing a
+     *  colleague a credential they both now know. The flag belongs to that act
+     *  specifically — `resetStaffPassword` below, and the temporary password
+     *  `createStaffUser` issues — not to every write of a password hash. */
     async setPassword(
       actor: Principal,
       target: { userId: string },
       password: string,
       facts: RequestFacts,
+      options: { mustChange?: boolean } = {},
     ): Promise<void> {
       const policy = checkPasswordPolicy(password)
       if (policy) throw new AuthFailure('invalid_credentials', policy.message)
       const hashed = await hashPassword(password, config)
+      const mustChange = options.mustChange === true
       await withTenant(db, actor, async (tx) => {
         const updated = await tx
           .update(users)
-          .set({ passwordHash: hashed, updatedBy: actor.userId })
+          .set({ passwordHash: hashed, mustChangePassword: mustChange, updatedBy: actor.userId })
           .where(and(eq(users.id, target.userId), isNull(users.deletedAt)))
           .returning({ id: users.id })
         if (updated.length === 0) {
@@ -2062,10 +2562,71 @@ export function createAuthService(deps: AuthDeps) {
           action: 'update',
           entity: 'user',
           entityId: target.userId,
-          after: { event: 'password_set' },
+          after: { event: 'password_set', mustChangePassword: mustChange },
           ...facts,
         })
       })
+    },
+
+    /** `POST /admin/staff/:id/reset-password` — an administrator resets one of
+     *  their organization's staff passwords (OC-05/T13).
+     *
+     *  Three things happen together, and each is there for a reason:
+     *
+     *  1. **A generated temporary password**, returned once and persisted
+     *     nowhere in plaintext — the same shape `createStaffUser`'s direct mode
+     *     already uses. The administrator never chooses it: a password a person
+     *     invents for someone else is a password they will reuse for the next
+     *     person.
+     *  2. **`must_change_password`**, because the administrator knows this
+     *     credential. Signing in with it buys nothing but the chance to replace
+     *     it (`app.ts` refuses every other route), so a reset cannot be used to
+     *     *become* a colleague — only to let them back in.
+     *  3. **Every one of the target's sessions is revoked.** A reset is done
+     *     because the old credential is suspect, and the sessions opened with
+     *     it are exactly what must end. It is also what makes (2) immediate: an
+     *     access token issued before the reset carries no flag, and killing the
+     *     session is what stops it being refreshed into a new one.
+     *
+     *  Refusing to reset one's *own* password here is deliberate: the holder of
+     *  an account proves the current password through
+     *  `POST /auth/change-password`, and an administrator who could hand
+     *  themselves a temporary one would have an authenticated path around that
+     *  check — and around the audit trail it leaves. The RLS-scoped update is
+     *  what confines this to the caller's own organization: another tenant's
+     *  user matches no row and gets the same `not_found` an absent one does.
+     */
+    async resetStaffPassword(
+      actor: Principal,
+      target: { userId: string },
+      facts: RequestFacts,
+    ): Promise<{ ok: true; temporaryPassword: string; sessionsRevoked: number } | { ok: false; code: 'not_found' | 'self' }> {
+      if (target.userId === actor.userId) return { ok: false, code: 'self' }
+
+      const temporaryPassword = generateTemporaryPassword()
+      const hashed = await hashPassword(temporaryPassword, config)
+      const outcome = await withTenant(db, actor, async (tx) => {
+        const updated = await tx
+          .update(users)
+          .set({ passwordHash: hashed, mustChangePassword: true, updatedBy: actor.userId })
+          .where(and(eq(users.id, target.userId), isNull(users.deletedAt)))
+          .returning({ id: users.id })
+        if (updated.length === 0) return null
+        const sessionsRevoked = await revokeUserSessions(tx, actor, target.userId)
+        await writeAudit(tx, {
+          actor,
+          action: 'update',
+          entity: 'user',
+          entityId: target.userId,
+          /* No password and no hash in the payload — `writeAudit` redacts both
+           * by key, and nothing here hands it one to redact. */
+          after: { event: 'password_reset_by_admin', mustChangePassword: true, sessionsRevoked },
+          ...facts,
+        })
+        return { sessionsRevoked }
+      })
+      if (!outcome) return { ok: false, code: 'not_found' }
+      return { ok: true, temporaryPassword, sessionsRevoked: outcome.sessionsRevoked }
     },
 
     /** `POST /auth/request-otp` — the issuing half of `verify-otp`. */
@@ -2096,6 +2657,293 @@ export function createAuthService(deps: AuthDeps) {
         verifyChallenge(tx, { destination: input.destination, code: input.code }, config),
       )
     },
+
+    /* ── OC-07: support impersonation ── */
+
+    /** `POST /platform/impersonation` — begin acting as a tenant user.
+     *
+     *  The authority check is the route's (`requireImpersonationOperator`).
+     *
+     *  **Two transactions, by necessity.** The record and its audit row are
+     *  written under the **operator's** platform-scoped principal — they are
+     *  the only part of this that has to cross a tenant boundary — and the
+     *  session is opened under the **subject's**, which is what makes the
+     *  impersonated session an ordinary tenant session in every respect a
+     *  handler can see. One transaction carries one `app.*` context, so they
+     *  cannot be the same one; `createStaffUser` below is split for the
+     *  mirror-image reason.
+     *
+     *  That leaves one gap, and it is closed rather than described: if opening
+     *  the session fails, the record would name an impersonation that never
+     *  happened and would hold the subject's one live slot against the next
+     *  attempt. So the record is ended, with `revoked` — the reason that says
+     *  the session was cut off underneath it rather than finished.
+     *
+     *  The audit row is filed in the **subject's** tenant with the operator as
+     *  its actor. That is the one disclosure this feature makes to a tenant
+     *  about a platform operator, and it is deliberate: an outsider driving
+     *  one of your accounts is exactly the thing your own audit log should be
+     *  able to tell you. */
+    async startImpersonation(
+      operator: Principal,
+      input: ImpersonationStart,
+      facts: RequestFacts,
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser; impersonation: ImpersonationBanner }> {
+      const now = new Date()
+      const expiresAt = new Date(now.getTime() + input.minutes * 60_000)
+      /* Belt and braces over the schema's own ceiling: this is the value that
+       * reaches the row's CHECK, and a caller that reached the service
+       * directly would otherwise be the one path the ceiling did not bind. */
+      const maxEndsAt = new Date(now.getTime() + IMPERSONATION_MAX_MINUTES * 60_000)
+      if (expiresAt.getTime() > maxEndsAt.getTime()) {
+        throw new ImpersonationRefused('window_too_long', refusalMessage('window_too_long'))
+      }
+
+      /* The operator's own row and the target's, both under the operator's
+       * platform scope — the one scope that can read across tenants at all.
+       * The operator's address and name are snapshotted onto the record (see
+       * the column's note in `schema.ts`): the banner is rendered by the
+       * subject's session, which cannot read an operator in another org. */
+      const id = impersonations.newImpersonationId()
+      const familyId = newFamilyId()
+
+      /* One transaction for the operator's row, the target's, the lapsed-row
+       * sweep and the insert (reviewer finding on #154). The first pass
+       * resolved the target in one transaction and inserted in another, so two
+       * operators starting on the same subject at the same moment could both
+       * read "none live" and both insert. The window between the check and the
+       * write is now closed on three sides: it is one transaction,
+       * `endLapsedFor` clears a stale slot inside it, and
+       * `impersonation_sessions_one_live_idx` is the floor underneath both —
+       * a concurrent insert gets 23505 rather than a second live record. */
+      const resolved = await withTenant(db, operator, async (tx) => {
+        const [row] = await tx
+          .select({ email: users.email, name: users.name })
+          .from(users)
+          .where(and(eq(users.id, operator.userId), isNull(users.deletedAt)))
+          .limit(1)
+        if (!row) return { ok: false as const, refusal: 'operator_unknown' as const }
+        await impersonations.endLapsedFor(tx, operator, input.userId, now)
+        const target = await impersonations.resolveTarget(tx, operator, input.userId, now)
+        if (!target.ok) return target
+        const actorRow: impersonations.ImpersonationActor = {
+          userId: operator.userId,
+          orgId: operator.orgId,
+          role: operator.role,
+          email: row.email,
+          name: row.name,
+        }
+        const created = await impersonations.create(tx, {
+          id,
+          familyId,
+          reason: input.reason,
+          expiresAt,
+          subject: {
+            userId: target.target.userId,
+            orgId: target.target.orgId,
+            branchId: target.target.branchId,
+            role: target.target.role,
+          },
+          actor: actorRow,
+        })
+        /* The race `impersonation_sessions_one_live_idx` decides: another
+         * operator inserted between this transaction's check and its write.
+         * It means exactly what the check means, so it is reported with the
+         * same words rather than as a 500. */
+        if (!created) return { ok: false as const, refusal: 'already_active' as const }
+        await writeAudit(tx, {
+          actor: operator,
+          action: 'create',
+          entity: 'impersonation',
+          entityId: id,
+          reason: input.reason,
+          /* Explicit, because the actor is platform-scoped and `auditTargetOf`
+           * would otherwise have to infer the tenant from a payload that is a
+           * summary rather than a row. */
+          orgId: target.target.orgId,
+          branchId: target.target.branchId,
+          after: {
+            event: 'impersonation_started',
+            subjectUserId: target.target.userId,
+            subjectEmail: target.target.email,
+            subjectRole: target.target.role,
+            expiresAt: expiresAt.toISOString(),
+            minutes: input.minutes,
+          },
+          ...facts,
+        })
+        return { ...target, actor: actorRow }
+      })
+      if (!resolved.ok) {
+        /* An operator whose own row is gone is not a refusal about the target,
+         * and must not be reported as one: the record cannot name who
+         * authorised it, so there is nothing honest to write. */
+        if (resolved.refusal === 'operator_unknown') {
+          throw new AuthFailure('session_invalid', 'That operator account no longer exists.')
+        }
+        throw new ImpersonationRefused(resolved.refusal, refusalMessage(resolved.refusal))
+      }
+      const { target, actor } = resolved
+
+      const subjectUser: AuthenticatedUser = {
+        id: target.userId,
+        email: target.email,
+        name: target.name,
+        role: target.role,
+        baseRole: target.role,
+        orgId: target.orgId,
+        branchId: target.branchId,
+        /* Carried from the target row, not forced to null (reviewer finding on
+         * #154). `app_customer()` is what every `r_self` policy narrows by, so
+         * a null here meant an impersonated *customer* session could see none
+         * of that customer's own records until its first refresh re-read the
+         * row — support looking at a blank portal and concluding the portal
+         * was broken. Null for staff, which is everybody else. */
+        customerId: target.customerId,
+        status: 'active',
+        expiresAt: null,
+        /* An impersonated session is already confined by its own window and
+         * audit trail; forcing the subject's pending password change onto the
+         * operator would only block support from seeing what the user sees,
+         * and the flag is enforced on the user's own next sign-in regardless. */
+        mustChangePassword: false,
+      }
+      const banner: NonNullable<Principal['impersonation']> = {
+        id,
+        actorUserId: operator.userId,
+        actorOrgId: operator.orgId,
+        actorRole: operator.role,
+        endsAt: expiresAt,
+      }
+
+      let tokens: TokenPair
+      try {
+        tokens = await openSession(subjectUser, facts, familyId, banner)
+      } catch (error) {
+        /* See the docstring: the record must not outlive a session that was
+         * never opened. Best-effort, and it cannot mask the original failure —
+         * the operator is told what actually went wrong. */
+        await withTenant(db, operator, (tx) =>
+          impersonations.end(tx, operator, id, 'revoked'),
+        ).catch(() => undefined)
+        throw error
+      }
+
+      return {
+        tokens,
+        user: subjectUser,
+        impersonation: {
+          id,
+          actorEmail: actor.email,
+          actorName: actor.name,
+          reason: input.reason,
+          expiresAt: expiresAt.toISOString(),
+        },
+      }
+    },
+
+    /** End an impersonation — `DELETE /platform/impersonation/:id` for the
+     *  operator, `POST /auth/impersonation/end` for the banner's one-click
+     *  control inside the impersonated session itself.
+     *
+     *  Both arrive here, and both are idempotent: the row's `ended_at IS NULL`
+     *  predicate means the first writer wins, so the banner and the console
+     *  racing each other is a non-event rather than an error on one of them.
+     *  `revokeFamily` then signs out every device in the chain, which is what
+     *  makes ending it take effect on the refresh path; the access token the
+     *  operator is holding dies at its own `exp`, which was capped to the
+     *  window when it was signed.
+     *
+     *  Runs under whichever principal called it. The operator's platform scope
+     *  reaches any row; the subject's own session reaches exactly one —
+     *  `p_subject_end` admits `subject_user_id = app_user()` and nothing else —
+     *  so the same code is safe for both callers without branching on who
+     *  asked. */
+    async endImpersonation(
+      principal: Principal,
+      id: string,
+      facts: RequestFacts,
+    ): Promise<boolean> {
+      return withTenant(db, principal, async (tx) => {
+        const row = await impersonations.byId(tx, id)
+        if (!row) return false
+        const ended = await impersonations.end(tx, principal, id, 'ended')
+        if (!ended) return false
+        await revokeFamily(tx, principal, row.familyId)
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'delete',
+          entity: 'impersonation',
+          entityId: id,
+          orgId: row.orgId,
+          branchId: row.branchId,
+          reason: row.reason,
+          before: { active: true, expiresAt: row.expiresAt.toISOString() },
+          after: {
+            event: 'impersonation_ended',
+            subjectUserId: row.subjectUserId,
+            actorUserId: row.actorUserId,
+            /* Who pressed the button, which is not always the operator: the
+             * banner's control is in the subject's own session. */
+            endedBy: principal.userId,
+          },
+          ...facts,
+        })
+        return true
+      })
+    },
+
+    /** `GET /platform/impersonation` — the operator's feed.
+     *
+     *  Sweeps passed windows to `expired` first, so the feed cannot show a
+     *  stale "active" row. That is a record-keeping write, not a control: a
+     *  passed window already grants nothing (`judge` refuses it, and the
+     *  token's own `exp` was capped to it). */
+    async listImpersonations(
+      operator: Principal,
+      options: { limit: number; subjectUserId?: string; activeOnly?: boolean },
+    ): Promise<ImpersonationRow[]> {
+      return withTenant(db, operator, async (tx) => {
+        /* Two sweeps, in this order: a window that ran out is `expired`, and a
+         * subject that was cut off underneath a still-open window is
+         * `revoked`. Both are record-keeping, not control — a passed window
+         * grants nothing and a cut-off subject is refused per request — but
+         * this is the only place these rows are read, so it is the place a
+         * stale "active" has to be corrected before a human sees it. */
+        await impersonations.sweepExpired(tx, operator)
+        await impersonations.revokeCutOffSubjects(tx, operator)
+        return impersonations.list(tx, options)
+      })
+    },
+
+    /** What an impersonated session is told about itself, for `GET /auth/me`.
+     *
+     *  Null for every ordinary session, and null for an impersonated one whose
+     *  row has gone or has been ended — a session cannot be shown a banner it
+     *  cannot end.
+     *
+     *  One read, of one row the subject's own `p_subject_read` policy admits
+     *  (`subject_user_id = app_user()`). The operator's address and name come
+     *  off that row rather than from a join: a subject cannot read the `users`
+     *  row of an operator in another organization, and a platform operator
+     *  normally is in another one. */
+    async impersonationBanner(principal: Principal): Promise<ImpersonationBanner | null> {
+      const active = principal.impersonation
+      if (!active) return null
+      return withTenant(db, principal, async (tx) => {
+        const row = await impersonations.byId(tx, active.id)
+        if (!row || row.endedAt) return null
+        return {
+          id: row.id,
+          actorEmail: row.actorEmail,
+          actorName: row.actorName,
+          reason: row.reason,
+          expiresAt: row.expiresAt.toISOString(),
+        }
+      })
+    },
+
+    /* ── end OC-07 ── */
 
     /** `GET /auth/me`. */
     async me(principal: Principal): Promise<AuthenticatedUser | null> {
@@ -2178,7 +3026,9 @@ export function createAuthService(deps: AuthDeps) {
       await withTenant(db, principal, async (tx) => {
         await tx
           .update(users)
-          .set({ passwordHash: hashed, updatedBy: principal.userId })
+          /* The flag's one exit: the caller proved the current password and
+           * chose the next one, so the credential is theirs alone again. */
+          .set({ passwordHash: hashed, mustChangePassword: false, updatedBy: principal.userId })
           .where(eq(users.id, principal.userId))
         const revoked = await revokeAllSessions(tx, principal)
         await writeAudit(tx, {
@@ -2277,6 +3127,12 @@ export function createAuthService(deps: AuthDeps) {
          * principal and nobody else, which is exactly who is asking. */
         const devices = await tx.delete(deviceTokens).returning({ id: deviceTokens.id })
         await tx.delete(notificationPreferences)
+        /* The sign-in history goes with the account (OC-05/T22). Same `r_user`
+         * shape as the two above — the policy narrows the bare DELETE to this
+         * principal's own rows whatever its scope — and an account whose name
+         * and email have just been overwritten must not leave behind a list of
+         * the devices the person used. */
+        await tx.delete(userLoginDevices)
         const sessionsRevoked = await revokeAllSessions(tx, principal)
 
         await tx

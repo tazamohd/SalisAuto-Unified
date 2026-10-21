@@ -41,6 +41,9 @@ const ALL_MODULES = [
   /* ── BLK-013 pack U ── */
   'performance',
   /* ── end pack U ── */
+  /* ── OC-07: support impersonation ── */
+  'impersonation',
+  /* ── end OC-07 ── */
 ]
 
 const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
@@ -55,10 +58,11 @@ describe('RBAC data integrity', () => {
   })
 
   /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
-   * pack AF's `compliance`, `quality` and `safety`. MERGE HOTSPOT: a parallel
-   * pack adding its own module adds its own one here too. */
-  it('defines exactly 37 modules', () => {
-    expect(Object.keys(PERMS)).toHaveLength(37)
+   * pack AF's `compliance`, `quality` and `safety` + OC-07's `impersonation`.
+   * MERGE HOTSPOT: a parallel pack adding its own module adds its own one
+   * here too. */
+  it('defines exactly 38 modules', () => {
+    expect(Object.keys(PERMS)).toHaveLength(38)
   })
 
   it('ROLES ids match the expected list', () => {

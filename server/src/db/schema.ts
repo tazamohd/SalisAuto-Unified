@@ -229,8 +229,35 @@ export const users = pgTable(
      *  everyone else, and null for an unlinked supplier, who then sees nothing. */
     supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),
+    /** The account must choose a new password before it may do anything else.
+     *
+     *  Set when an administrator resets the password or hands out a temporary
+     *  one (`drizzle/0103`): that credential is one somebody other than the
+     *  account holder chose and still knows, so signing in with it buys
+     *  nothing but the chance to replace it. Login still succeeds — refusing
+     *  it would leave the holder with no way to clear the flag — and every
+     *  route but `POST /auth/change-password` and `GET /auth/me` is refused
+     *  (`app.ts`'s authentication hook) until it is false again.
+     *
+     *  Cleared by `changePassword` and by `resetPassword`, the two paths where
+     *  the new password is one only the account holder knows. */
+    mustChangePassword: boolean('must_change_password').notNull().default(false),
     status: varchar('status', { length: 20 }).notNull().default('active'),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
+    /** The instant this account stops working — a time-limited account (OC-07).
+     *
+     *  Null, for every account that already exists and most that ever will,
+     *  means it does not expire. A contractor, an auditor or a locum advisor
+     *  gets a date decided when the account is made, instead of one somebody
+     *  has to remember to disable.
+     *
+     *  Deliberately not a `status` value. A status is a state somebody put the
+     *  account into and must take it out of; this takes effect on its own. The
+     *  two are checked side by side wherever a session is opened or renewed
+     *  (`auth/service.ts`) and again per request (`app.ts`), so neither can
+     *  stand in for the other and an account can be both suspended and
+     *  expired without the row losing either fact. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
   },
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
@@ -239,6 +266,10 @@ export const users = pgTable(
     /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
      * (`drizzle/0040`); `id` is the primary key, so it adds no uniqueness. */
     orgScopedId: uniqueIndex('users_org_id_key').on(t.orgId, t.id),
+    /* OC-07. Partial in `drizzle/0112`: an account with no expiry is the
+     * overwhelming majority and is never the answer to "which accounts lapse
+     * this week". */
+    byExpiry: index('users_expires_idx').on(t.orgId, t.expiresAt).where(sql`expires_at IS NOT NULL`),
   }),
 )
 
@@ -258,6 +289,155 @@ export const userSessions = pgTable(
     replacedBy: varchar('replaced_by', { length: ULID_LENGTH }),
   },
   (t) => ({ byUser: index('user_sessions_user_idx').on(t.orgId, t.userId) }),
+)
+
+/* ── OC-07: support impersonation ── */
+
+/** One impersonation: platform support acting as a named tenant user
+ *  (`drizzle/0112`).
+ *
+ *  **The row is the authority, not the token.** The access token an
+ *  impersonated session carries names this row and repeats its deadline, so an
+ *  ordinary request can refuse an expired impersonation with no read at all —
+ *  but this is what a refresh re-reads and what ending one writes to. A
+ *  self-contained token cannot be taken back; a row can, which is what makes
+ *  one-click end mean anything. `user_sessions` beside it is built on the same
+ *  reasoning.
+ *
+ *  **`orgId` is the subject's organization**, not the operator's: the record is
+ *  about one of that tenant's users, and it is where the audit rows the session
+ *  produces are filed (`audit/target.ts`). `actorOrgId` is kept beside it
+ *  because where the operator came from is a different fact.
+ *
+ *  **Who can read it.** The platform scope and the subject themselves, and
+ *  nobody else — not the subject's own owner. See the policies in 0112: the
+ *  operator's identity is not disclosed to a tenant's auditors (the rule pack Q
+ *  settled for `audit/platform.ts`), and it *is* disclosed to the one person it
+ *  is about, which is what the banner renders.
+ *
+ *  **Who can end it.** Those two and nobody else. A tenant administrator who
+ *  cuts an account off cannot close its impersonation record — an UPDATE with
+ *  RETURNING needs a SELECT policy for the rows it reports, and granting the
+ *  tenant one would undo the non-disclosure above. The record is corrected by
+ *  the operator's own feed instead, which sweeps a row whose subject has been
+ *  cut off and marks it `revoked`; the access stops on the next request
+ *  regardless, through the per-request checks in `app.ts`. */
+export const impersonationSessions = pgTable(
+  'impersonation_sessions',
+  {
+    ...tenant,
+    /** The platform operator who started it, their home tenant and their role.
+     *  The role is stored rather than re-read: it is what authorised the
+     *  impersonation at the time, and a later role change must not rewrite
+     *  what the record says happened. */
+    actorUserId: varchar('actor_user_id', { length: ULID_LENGTH }).notNull(),
+    actorOrgId: varchar('actor_org_id', { length: ULID_LENGTH }).notNull(),
+    actorRole: varchar('actor_role', { length: 32 }).notNull(),
+    /** The operator's address and display name as they stood when the
+     *  impersonation started.
+     *
+     *  Snapshotted, not joined: the banner is rendered by the **subject's**
+     *  session, and `users` carries `p_tenant`, so a subject cannot read the
+     *  row of an operator in another organization — which a platform operator
+     *  normally is. Without these the banner would name nobody in exactly the
+     *  deployment that matters. They are also the truer record: the identity
+     *  that authorised the session, not whatever that account is renamed to
+     *  afterwards. */
+    actorEmail: varchar('actor_email', { length: 254 }).notNull(),
+    actorName: varchar('actor_name', { length: 200 }).notNull(),
+    /** The tenant user being acted as, and the role the session therefore ran
+     *  with — stored for the same reason as `actorRole`. */
+    subjectUserId: varchar('subject_user_id', { length: ULID_LENGTH }).notNull(),
+    subjectRole: varchar('subject_role', { length: 32 }).notNull(),
+    /** Mandatory, and with a floor the database agrees with rather than trusts
+     *  the route about (`length(btrim(reason)) >= 10` in 0112). It is the only
+     *  part of the record a reader cannot reconstruct from the rest. */
+    reason: text('reason').notNull(),
+    /** The refresh **family** the impersonation runs under, not one session row.
+     *
+     *  A family id survives every rotation (`auth/sessions.ts`), so this link
+     *  holds for the whole impersonation instead of going stale on the first
+     *  refresh — which is also what lets a refresh re-read the window from the
+     *  `fid` the presented token already carries, with no extra claim to
+     *  forge. Ending an impersonation is `revokeFamily` on this id: the same
+     *  mechanism a stolen refresh token already triggers. */
+    familyId: varchar('family_id', { length: ULID_LENGTH }).notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    /** The deadline, inside `IMPERSONATION_MAX_MINUTES` of `startedAt` — a
+     *  CHECK, not only a schema, because the row outlives both the request
+     *  that made it and the token it issued. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    /** `ended` · `expired` · `revoked` — see `impersonationEndReason`. Null
+     *  exactly while `endedAt` is. */
+    endedReason: varchar('ended_reason', { length: 16 }),
+  },
+  (t) => ({
+    byOrg: index('impersonation_sessions_org_idx').on(t.orgId, t.branchId),
+    live: index('impersonation_sessions_live_idx')
+      .on(t.subjectUserId, t.expiresAt)
+      .where(sql`ended_at IS NULL`),
+    byActor: index('impersonation_sessions_actor_idx').on(t.actorUserId, t.startedAt),
+    /* One live impersonation per subject, decided by the database rather than
+     * by a check the route makes a statement earlier — see 0112. */
+    oneLive: uniqueIndex('impersonation_sessions_one_live_idx')
+      .on(t.subjectUserId)
+      .where(sql`ended_at IS NULL`),
+    byFamily: uniqueIndex('impersonation_sessions_family_idx').on(t.familyId),
+  }),
+)
+
+/* ── end OC-07 ── */
+
+/** The devices an account has signed in from, one row per device per user.
+ *
+ *  What a "device" is here: the SHA-256 of a long-lived id this server set in
+ *  the `salis_did` cookie, together with the browser and platform family read
+ *  off the user agent (`auth/devices.ts`). Neither half is stored — the
+ *  fingerprint is a digest, and the label is the family (`Chrome on Android`),
+ *  not the agent string. A sign-in whose fingerprint is not already here is a
+ *  new device: the account holder is emailed and an audit row is written
+ *  (OC-05/T22). It never refuses a sign-in; it only says one happened.
+ *
+ *  Deliberately not `user_sessions`: a session is one sign-in and is revoked,
+ *  rotated and expired, so "have I seen this device before" cannot be asked of
+ *  it — a revoked session would make a familiar laptop look new. And
+ *  deliberately not `device_tokens`, which is a push address a phone registers
+ *  and a phone that never enables notifications has none.
+ *
+ *  The cookie is a correlator, not a credential: holding it proves nothing and
+ *  authorizes nothing. Clearing it makes the next sign-in look new, which is
+ *  the safe direction for this feature to fail in — an alert too many, never
+ *  one too few.
+ *
+ *  The `user_id` foreign key cascades, which is the one departure from the
+ *  RESTRICT rule 0077 settled; `drizzle/0103` says why at length. In short: a
+ *  digest and a browser-family label mean nothing once the account they belong
+ *  to is gone, the event is already in the append-only audit log, and RESTRICT
+ *  would make every hard delete of a `users` row fail the moment that user had
+ *  ever signed in. */
+export const userLoginDevices = pgTable(
+  'user_login_devices',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** `sha256(deviceId + '\n' + userAgentFamily)`, hex. */
+    fingerprint: varchar('fingerprint', { length: 64 }).notNull(),
+    /** The user-agent family, for the alert and the device list to name. */
+    label: varchar('label', { length: 120 }).notNull(),
+    lastIp: varchar('last_ip', { length: 64 }),
+    firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    loginCount: integer('login_count').notNull().default(1),
+  },
+  (t) => ({
+    byFingerprint: uniqueIndex('user_login_devices_user_fingerprint_idx').on(
+      t.orgId,
+      t.userId,
+      t.fingerprint,
+    ),
+    byUser: index('user_login_devices_user_idx').on(t.orgId, t.userId),
+  }),
 )
 
 /* ---------------------------------------------------- customers & vehicles */
@@ -527,8 +707,27 @@ export const drivers = pgTable(
   {
     ...tenant,
     name: varchar('name', { length: 200 }).notNull(),
-    /** The driving licence number, as printed. */
-    licenceNumber: varchar('licence_number', { length: 40 }).notNull(),
+    /** The driving licence number, as printed — **sealed at rest** (OC-02,
+     *  `security/encrypted-fields.ts`, `drizzle/0103`). `text` rather than
+     *  `varchar(40)` because the stored value is now a ciphertext envelope,
+     *  which is longer than the number it carries and varies in length with
+     *  it; the 40-character limit on what a caller may *enter* is still
+     *  enforced, by `driverCreate` in the contract.
+     *
+     *  In Saudi Arabia this number is normally the holder's national ID or
+     *  iqama number, which is why it is sealed and not merely the `iqama_number`
+     *  column below. */
+    licenceNumber: text('licence_number').notNull(),
+    /** The keyed hash of `licence_number`, carrying the two things the sealed
+     *  column can no longer do for itself: uniqueness per tenant, and lookup.
+     *  Randomised ciphertext defeats both — the same licence sealed twice is
+     *  two different strings — so a UNIQUE on `licence_number` would have gone
+     *  on constraining nothing, and `?q=` would have searched gibberish.
+     *
+     *  Nullable only for the window between `drizzle/0103` and
+     *  `scripts/encrypt-backfill.ts`; the unique index below is partial so
+     *  that an un-backfilled row does not collide with every other one. */
+    licenceNumberBidx: varchar('licence_number_bidx', { length: 64 }),
     /** The last day the licence is inside its term. Not nullable: a driver
      *  whose expiry nobody recorded is a driver nobody can warn (MM-02 reads
      *  this date, and it cannot warn about a date that was never written). */
@@ -536,7 +735,9 @@ export const drivers = pgTable(
     /** The residence permit, when the driver holds one. Independent of the
      *  licence — the two expire on different days, and MM-02 tracks them as
      *  separate kinds. */
-    iqamaNumber: varchar('iqama_number', { length: 40 }),
+    /** Sealed at rest (OC-02). `text` for the same reason as
+     *  `licence_number`; the contract still caps what may be entered at 40. */
+    iqamaNumber: text('iqama_number'),
     iqamaExpiresOn: date('iqama_expires_on'),
     /** The vehicle this driver is assigned to. A soft link, like
      *  `tyre_sets.vehicle_id`: the id points at a row the caller can see, and
@@ -551,8 +752,20 @@ export const drivers = pgTable(
   },
   (t) => ({
     byOrg: index('drivers_org_idx').on(t.orgId, t.branchId),
-    /** One licence per tenant: the same card cannot sit on two drivers. */
-    licencePerOrg: uniqueIndex('drivers_org_licence_idx').on(t.orgId, t.licenceNumber),
+    /** One licence per tenant: the same card cannot sit on two drivers.
+     *  Enforced on the blind index, because the sealed column cannot carry it
+     *  (see `licenceNumberBidx`). Partial, so rows still awaiting the backfill
+     *  are exempt rather than all equal to each other.
+     *
+     *  **The name is load-bearing.** `uniqueViolationField` in `app.ts` reads
+     *  the middle segment of `<table>_org_<column>_idx` to tell a form which
+     *  control collided, so naming this after the index's own column would put
+     *  `licenceBidx` — a field no form is bound to and no caller has heard of —
+     *  into a user-facing 409. It is named for the thing it actually makes
+     *  unique, which is also the contract's field name. */
+    licencePerOrg: uniqueIndex('drivers_org_licence_number_idx')
+      .on(t.orgId, t.licenceNumberBidx)
+      .where(sql`${t.licenceNumberBidx} is not null and ${t.deletedAt} is null`),
     byVehicle: index('drivers_vehicle_idx').on(t.orgId, t.vehicleId),
   }),
 )
@@ -687,10 +900,16 @@ export const vehicleDriverDocuments = pgTable(
      *  `iqama`. Which half a type belongs to is enforced by the route and by
      *  the CHECK below. */
     documentType: varchar('document_type', { length: 24 }).notNull(),
-    /** The number printed on the document, as read off the paper. Free text of
-     *  a fixed width: the formats differ by authority, and a schema that
-     *  guessed one would refuse a real number. */
-    referenceNumber: varchar('reference_number', { length: 80 }),
+    /** The number printed on the document, as read off the paper — **sealed at
+     *  rest** (OC-02, `drizzle/0103`). Free text: the formats differ by
+     *  authority, and a schema that guessed one would refuse a real number.
+     *  The contract still caps an entered value at 80 characters.
+     *
+     *  Sealed for every document type, not only `iqama` and `driving_licence`
+     *  where the value is literally a national identifier. A column that were
+     *  ciphertext for two of its five types would need every reader to know
+     *  which, and an insurance policy number is not worth that ambiguity. */
+    referenceNumber: text('reference_number'),
     issuedOn: date('issued_on'),
     expiresOn: date('expires_on'),
     /** `unverified` · `verified` · `failed`. */
@@ -4036,11 +4255,32 @@ export const auditLog = pgTable(
     requestId: varchar('request_id', { length: 64 }),
     ip: varchar('ip', { length: 64 }),
     userAgent: text('user_agent'),
+    /** The operator who actually performed the act, when it was performed
+     *  while impersonating (OC-07). Null otherwise — which is every row
+     *  written outside an impersonation, so `impersonator_id IS NOT NULL` is
+     *  exactly the set of acts support took wearing somebody else's identity.
+     *
+     *  `actorId` keeps its meaning: the identity the act was attributed to.
+     *  Both halves are needed, and overwriting either would lose a question
+     *  the log is asked — "what did this user's account do" and "what did this
+     *  operator do" are not the same review. */
+    impersonatorId: varchar('impersonator_id', { length: ULID_LENGTH }),
+    impersonatorRole: varchar('impersonator_role', { length: 32 }),
+    /** The `impersonation_sessions` row, so a reviewer goes from one audited
+     *  act to the reason the whole session was authorised under. Not a foreign
+     *  key: `audit_log` references nothing by design — a log whose insert can
+     *  fail on another table's state is a log that stops recording. */
+    impersonationId: varchar('impersonation_id', { length: ULID_LENGTH }),
     ts: timestamp('ts', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
     byEntity: index('audit_entity_idx').on(t.orgId, t.entity, t.entityId),
     byTs: index('audit_ts_idx').on(t.orgId, t.ts),
+    /* OC-07: "everything support did while acting as somebody". Partial, so it
+     * costs nothing on the ordinary rows. */
+    byImpersonator: index('audit_impersonator_idx')
+      .on(t.impersonatorId, t.ts)
+      .where(sql`impersonator_id IS NOT NULL`),
   }),
 )
 

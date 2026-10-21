@@ -72,6 +72,20 @@ export const approvalRequired = (message: string) => new ApiError('approval_requ
 export const validationFailed = (message: string, field?: string) =>
   new ApiError('validation_failed', message, { field })
 
+/** The caller is acting as another user (OC-07) and this is one of the acts an
+ *  impersonated session may not take. Built by
+ *  `security/impersonation.ts`, which carries both languages of the reason;
+ *  this is the taxonomy entry so the code lives with every other one. */
+export const impersonationBlockedError = (
+  message: string,
+  messages?: { en: string; ar: string },
+) => new ApiError('impersonation_blocked', message, { messages })
+
+/** The account has passed its `expires_at` (OC-07). 401, like every other
+ *  "this credential no longer works", but its own code: signing in again does
+ *  not help, and a client that said so would be lying. */
+export const accountExpired = (message: string) => new ApiError('account_expired', message)
+
 /** An integration exists but is not configured — no access was granted, no
  *  credentials were issued, or the authority cannot be reached. 503, and the
  *  reason in both languages, because "this check cannot be run" is a different

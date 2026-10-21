@@ -56,17 +56,54 @@ const staffForm = z
     email: z.string().email('Please enter a valid email address.'),
     role: z.string().min(1, 'Please choose a role.'),
     mode: z.enum(['direct', 'invite']),
+    /* OC-07. A `date` field, so the value is `YYYY-MM-DD` and empty means
+     * "no end date" — the default, and what every account created before this
+     * field existed has. */
+    expiresOn: z.string(),
   })
   .refine((values) => (STAFF_ROLES as readonly string[]).includes(values.role), {
     message: 'Please choose a valid role.',
     path: ['role'],
   })
+  .refine((values) => values.expiresOn === '' || endOfDay(values.expiresOn) !== null, {
+    message: 'Please enter the end date as YYYY-MM-DD.',
+    path: ['expiresOn'],
+  })
+  .refine(
+    (values) => {
+      const at = values.expiresOn === '' ? null : endOfDay(values.expiresOn)
+      return at === null || at.getTime() > Date.now()
+    },
+    {
+      /* The server refuses a past date on this path too; saying so here saves
+       * a round trip and words it as the correction rather than the refusal. */
+      message: 'That end date has already passed. Choose a date in the future.',
+      path: ['expiresOn'],
+    },
+  )
   .transform((values) => ({
     name: values.name.trim(),
     email: values.email.trim().toLowerCase(),
     role: values.role as StaffRole,
     mode: values.mode,
+    ...(values.expiresOn === ''
+      ? {}
+      : { expiresAt: endOfDay(values.expiresOn)?.toISOString() }),
   }))
+
+/** The last instant of `YYYY-MM-DD` in the viewer's own time zone, or null for
+ *  a value that is not a date.
+ *
+ *  End of day, not midnight: an administrator who types a contractor's last
+ *  working day means that the account works *on* that day. Midnight would cut
+ *  them off the night before, which is the kind of off-by-one that reads as
+ *  the product being broken rather than as a date entered wrongly. */
+function endOfDay(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return null
+  const at = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 23, 59, 59, 999)
+  return Number.isNaN(at.getTime()) ? null : at
+}
 
 type StaffFormValues = z.input<typeof staffForm>
 
@@ -97,7 +134,7 @@ export function AddStaffModal({
 
   const form = useZodForm({
     schema: staffForm,
-    initial: { name: '', email: '', role: '', mode: 'direct' } as StaffFormValues,
+    initial: { name: '', email: '', role: '', mode: 'direct', expiresOn: '' } as StaffFormValues,
     async onSubmit(values) {
       try {
         const created = await createStaff(values)
@@ -117,7 +154,7 @@ export function AddStaffModal({
     if (form.pending) return
     if (!result && !(await confirmDiscard())) return
     setResult(null)
-    form.reset({ name: '', email: '', role: '', mode: 'direct' } as StaffFormValues)
+    form.reset({ name: '', email: '', role: '', mode: 'direct', expiresOn: '' } as StaffFormValues)
     onClose()
   }
 
@@ -191,6 +228,15 @@ export function AddStaffModal({
           <Field name="email" label="Email" kind="email" required />
           <Field name="role" label="Role" kind="select" options={ROLE_OPTIONS} required />
           <Field name="mode" label="How should they sign in the first time?" kind="select" options={MODE_OPTIONS} />
+          {/* OC-07. Optional, and empty is the default: most accounts do not
+              end. A contractor, an auditor or a locum advisor gets a date here
+              instead of one somebody has to remember to act on. */}
+          <Field
+            name="expiresOn"
+            label="Last day this account works (optional)"
+            kind="date"
+            hint="Leave empty for an account that does not expire. The account stops working at the end of this day."
+          />
           <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={form.pending}>
             {t('Add Staff')}
           </button>
