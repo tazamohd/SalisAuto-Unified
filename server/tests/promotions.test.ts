@@ -49,18 +49,6 @@ afterAll(async () => {
 
 let codeCounter = 0
 
-/** Every message in a thrown error's `cause` chain. `drizzle` wraps a failed
- *  query in an error whose own message is the SQL, so the server's reason — the
- *  guard's own `RAISE` — is one level down. */
-function reasonOf(error: unknown): string {
-  const messages: string[] = []
-  for (let current: unknown = error, depth = 0; current instanceof Error && depth < 8; depth += 1) {
-    messages.push(current.message)
-    current = current.cause
-  }
-  return messages.join(' | ')
-}
-
 /** A code string no other test in this file has used. */
 function freshCode(prefix = 'SAVE'): string {
   codeCounter += 1
@@ -371,7 +359,6 @@ describe('applying a code to an estimate', () => {
     /* VAT on the net, the rule the apply test above pins: 200.00 − 40.00 =
      * 160.00, VAT 15 % = 24.00, total 184.00. */
     expect(first.body.discountHalalas).toBe(40_00)
-    /* VAT lands on the net, so SAR 200 less 20 % is 160.00 + 24.00. */
     expect(first.body.totalHalalas).toBe(184_00)
     expect(first.body.remaining.redemptionsRemaining).toBe(1)
 
@@ -478,7 +465,6 @@ describe('the cap under concurrency', () => {
       insert into discount_code_redemptions (id, org_id, discount_code_id, estimate_id, discount_halalas)
       values (${`01XMMRACE${String(Date.now() % 1_000_000_000_000).padStart(12, '0')}`},
               ${SEED.orgId}, ${codeId}, ${estimateId}, 500)`).catch((error: Error) => error)
-    expect(reasonOf(refusal)).toMatch(/reached its limit/)
     /* The guard's message arrives wrapped (drizzle reports "Failed query: …"
      * and carries the database's own words in `cause`), so read the chain. */
     const refusalText: string[] = []
@@ -662,7 +648,6 @@ describe('ZATCA discount treatment', () => {
      * is a document-level `cac:AllowanceCharge` of 30.00 SAR. */
     expect(xml.match(/<cac:AllowanceCharge>/g) ?? []).toHaveLength(1)
     expect(xml).toContain('<cbc:AllowanceChargeReason>discount</cbc:AllowanceChargeReason>')
-    // `cac:AllowanceCharge` carries its figure as UBL's own `cbc:Amount`.
     /* UBL names the allowance's amount `cbc:Amount` (there is no
      * `AllowanceChargeAmount` element in the schema). */
     expect(xml).toContain('<cbc:Amount currencyID="SAR">30.00</cbc:Amount>')
