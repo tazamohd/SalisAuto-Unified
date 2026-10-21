@@ -14,6 +14,13 @@
  *     reason. Both are gated on `hr:a` server-side and record the approver for
  *     segregation of duties.
  *
+ *  The commission calls (CC-07) are here for the same reason: `/commissions/rules`
+ *  and `/commissions/statement` are bespoke routes rather than registered
+ *  collections, so no repository query key reaches them. `commission_lines`
+ *  themselves are never written from here — the server derives them inside the
+ *  invoice, job and credit-note transactions — so this module can read the
+ *  statement but not author an earning.
+ *
  *  None is a registered collection, so — exactly as `screens/workshop/api.ts`
  *  and `screens/crm/api.ts` document — there is no base URL that turns
  *  `createHttpRepository` into them. This module makes the call itself and reads
@@ -23,7 +30,7 @@
  *  which override the reader directly so the request shape, the gating and the
  *  error mapping are proven without a session.
  */
-import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
+import { API_URL, RepositoryError, getAccessToken, isLive, type EntityMeta } from '@/data/repository'
 
 type TokenReader = () => string | null | undefined
 
@@ -55,7 +62,9 @@ function authHeaders(): Headers {
   return headers
 }
 
-async function post<TResult>(path: string, body: unknown): Promise<TResult> {
+/** One request, one place. `body` is omitted for a read, so a GET carries no
+ *  payload and no `content-type` claim it does not honour. */
+async function send<TResult>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown): Promise<TResult> {
   if (!isLive) {
     throw new RepositoryError(
       'unsupported',
@@ -65,9 +74,9 @@ async function post<TResult>(path: string, body: unknown): Promise<TResult> {
   let response: Response
   try {
     response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method: 'POST',
+      method,
       headers: authHeaders(),
-      body: JSON.stringify(body),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       credentials: 'include',
     })
   } catch {
@@ -78,6 +87,10 @@ async function post<TResult>(path: string, body: unknown): Promise<TResult> {
   const parsed: unknown = text ? JSON.parse(text) : null
   if (!response.ok) throw errorFrom(parsed, response.status)
   return parsed as TResult
+}
+
+function post<TResult>(path: string, body: unknown): Promise<TResult> {
+  return send<TResult>('POST', path, body)
 }
 
 /** Posts a draft payroll run. `ref` is the ULID or the `YYYY-MM` period the
@@ -97,6 +110,81 @@ export function approveLeave(ref: string, reason?: string): Promise<Record<strin
 /** Rejects a leave request. The server requires a reason. */
 export function rejectLeave(ref: string, reason: string): Promise<Record<string, unknown>> {
   return post(`leave-requests/${encodeURIComponent(ref)}/reject`, { reason })
+}
+
+// ── Commissions (CC-07) ──────────────────────────────────────────────────────
+
+/** A commission rule as `GET /commissions/rules` presents it. `rateBps` is set
+ *  on a percentage rule and `fixedHalalas` on a fixed one — never both, which
+ *  the server holds with a CHECK, so the UI reads whichever the `type` names. */
+export interface CommissionRule extends EntityMeta {
+  name: string
+  earnerRole: 'technician' | 'advisor'
+  scope: 'role' | 'service' | 'canned_job'
+  service: string | null
+  cannedJobId: string | null
+  employeeId: string | null
+  type: 'percentage' | 'fixed'
+  rateBps: number | null
+  fixedHalalas: number | null
+  base: 'labour' | 'parts' | 'total'
+  trigger: 'delivered' | 'paid'
+  active: boolean
+}
+
+/** One employee's net commission for a period: accruals less reversals, summed
+ *  by the server. Negative when a period's credit notes outweigh its accruals,
+ *  which is a real outcome and not an error to hide. */
+export interface CommissionStatementRow {
+  employeeId: string
+  employeeName: string
+  amountHalalas: number
+}
+
+export interface CommissionStatement {
+  period: string
+  rows: readonly CommissionStatementRow[]
+}
+
+/** The body `POST /commissions/rules` accepts (`commissionRuleCreate`). The
+ *  optional fields are sent only when the scope or type calls for them; the
+ *  server refuses the wrong combination rather than quietly ignoring it. */
+export interface CommissionRuleInput {
+  name: string
+  earnerRole: CommissionRule['earnerRole']
+  scope: CommissionRule['scope']
+  service?: string
+  cannedJobId?: string
+  employeeId?: string
+  type: CommissionRule['type']
+  rateBps?: number
+  fixedHalalas?: number
+  base: CommissionRule['base']
+  trigger: CommissionRule['trigger']
+  active?: boolean
+}
+
+export function listCommissionRules(): Promise<{ rows: readonly CommissionRule[] }> {
+  return send('GET', 'commissions/rules')
+}
+
+export function createCommissionRule(input: CommissionRuleInput): Promise<CommissionRule> {
+  return send('POST', 'commissions/rules', input)
+}
+
+/** Patches one rule. Used for the pause/resume toggle, which is the one edit
+ *  worth a single tap: a paused rule accrues nothing from the next trigger on,
+ *  and the lines it already earned stay exactly as they were. */
+export function updateCommissionRule(
+  ref: string,
+  patch: Partial<CommissionRuleInput>,
+): Promise<CommissionRule> {
+  return send('PATCH', `commissions/rules/${encodeURIComponent(ref)}`, patch)
+}
+
+/** The monthly statement for `YYYY-MM`. The server requires that exact form. */
+export function commissionStatement(period: string): Promise<CommissionStatement> {
+  return send('GET', `commissions/statement?period=${encodeURIComponent(period)}`)
 }
 
 /** What to put in front of the user when an action is refused.

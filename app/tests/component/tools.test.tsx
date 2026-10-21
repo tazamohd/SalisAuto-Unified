@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey, type WorkshopToolSummary } from '@/data/repository'
+import {
+  repository,
+  type CollectionKey,
+  type WorkshopToolLateReturns,
+  type WorkshopToolMaintenanceDue,
+  type WorkshopToolSummary,
+} from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Tools (BLK-013). The workshop tool register (`workshopTools`) and its
@@ -8,7 +14,13 @@ import { renderWithProviders } from '../helpers/render'
  *  the whole register (`GET /workshop-tools/summary`) — pinned by giving the
  *  mocked endpoint totals that disagree with the visible rows — and a fixture
  *  build names that aggregate rather than counting its own page. None of the
- *  old "system tools" (Database Optimizer, Cache Manager…) comes back. */
+ *  old "system tools" (Database Optimizer, Cache Manager…) comes back.
+ *
+ *  GL-10 added three aggregates to the same rule: late returns, service
+ *  reminders and the request queue are all the server's answers over the whole
+ *  register, so the fixtures below disagree with the rows on purpose. The late
+ *  list's own arithmetic is `tests/tool-rules.test.ts`, over the contract's
+ *  pure functions. */
 
 const live = vi.hoisted(() => ({ api: null as unknown }))
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -28,6 +40,54 @@ const SUMMARY: WorkshopToolSummary = {
   tools: 57,
   byStatus: { available: 40, checkedOut: 11, maintenance: 4, retired: 2 },
   calibration: { overdue: 3, dueSoon: 6, windowDays: 30, noCalibrationDate: 20, asOf: '2026-09-26', timezone: 'Asia/Riyadh' },
+  loans: { onLoan: 11, late: 7, dueToday: 2, openEnded: 1 },
+  maintenance: { overdue: 5, dueSoon: 8, neverServiced: 1, notTracked: 30, windowDays: 30 },
+  requests: { pending: 9, approved: 1 },
+}
+
+const LATE: WorkshopToolLateReturns = {
+  asOf: '2026-09-26',
+  timezone: 'Asia/Riyadh',
+  rows: [
+    {
+      id: '01JTOOL000000000000000001',
+      code: 'TL-LATE01',
+      name: 'Brake lathe arbor',
+      status: 'checked_out',
+      holderTechnicianId: '01JTECH0000000000000000001',
+      holderTechnicianName: 'Saeed Al-Zahrani',
+      expectedReturnOn: '2026-09-20',
+      daysLate: 6,
+      severity: 'critical',
+    },
+  ],
+  totals: { late: 7, onLoanWithDate: 10 },
+}
+
+const SERVICE_DUE: WorkshopToolMaintenanceDue = {
+  asOf: '2026-09-26',
+  timezone: 'Asia/Riyadh',
+  windowDays: 30,
+  rows: [
+    {
+      toolId: '01JTOOL000000000000000002',
+      toolCode: 'TL-SRV001',
+      toolName: 'Wheel balancer',
+      dueOn: '2026-09-10',
+      daysLeft: -16,
+      standing: 'overdue',
+      severity: 'critical',
+    },
+  ],
+  totals: { due: 13, onSchedule: 27 },
+}
+
+/** The whole live surface this screen uses, so a card that calls an endpoint
+ *  the fixture forgot fails loudly here rather than in a browser. */
+const liveApi = {
+  toolSummary: async () => SUMMARY,
+  toolLateReturns: async () => LATE,
+  toolMaintenanceDue: async () => SERVICE_DUE,
 }
 
 beforeEach(() => {
@@ -70,21 +130,38 @@ describe('Tools', () => {
   })
 
   it('live: shows the server totals, not ones counted from the visible rows', async () => {
-    live.api = { toolSummary: async () => SUMMARY }
+    live.api = liveApi
     const { Tools } = await import('@/screens/admin/Tools')
     renderWithProviders(<Tools />, { role: 'owner' })
     expect(await screen.findByText('57')).toBeInTheDocument()
     expect(screen.getByText('11')).toBeInTheDocument()
+    /* The late and service counts are the server's too — there is not one
+     * checked-out tool on this page to count them from. */
+    expect(screen.getByText('7')).toBeInTheDocument()
+    expect(screen.getByText('5')).toBeInTheDocument()
     expect(screen.queryByText('workshop-tools/summary')).not.toBeInTheDocument()
   })
 
+  it('live: names the overdue loan and the overdue service from the server lists', async () => {
+    live.api = liveApi
+    const { Tools } = await import('@/screens/admin/Tools')
+    renderWithProviders(<Tools />, { role: 'owner' })
+    expect(await screen.findByText('Brake lathe arbor')).toBeInTheDocument()
+    expect(screen.getByText('TL-LATE01')).toBeInTheDocument()
+    expect(screen.getByText('Wheel balancer')).toBeInTheDocument()
+    expect(screen.getByText('TL-SRV001')).toBeInTheDocument()
+  })
+
   it('gives a view-only role no checkout or add controls', async () => {
-    live.api = { toolSummary: async () => SUMMARY }
+    live.api = liveApi
     const { Tools } = await import('@/screens/admin/Tools')
     renderWithProviders(<Tools />, { role: 'technician' })
     await screen.findByText('57')
     expect(screen.queryByRole('button', { name: /Add tool/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Return/ })).not.toBeInTheDocument()
+    /* But asking for one is the one write a view-only technician has, and the
+     * decision on it is somebody else's (GL-10). */
+    expect(screen.queryByRole('button', { name: /Approve/ })).not.toBeInTheDocument()
   })
 
   it('renders the error state when the register fails', async () => {

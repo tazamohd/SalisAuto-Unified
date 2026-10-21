@@ -21,6 +21,9 @@ import {
   transitionJob,
 } from '@/screens/workshop/api'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
+/* ── CC-03: accept, reject or ask for a change on the offer ── */
+import { TechnicianAssignmentActions } from '@/screens/workshop/AssignmentOffer'
+/* ── end CC-03 ── */
 
 /** One job, from the technician's side — `TechnicianPortal.JobDetail.dc.html`.
  *
@@ -154,6 +157,11 @@ export function TechnicianPortalJobDetail() {
           <p className="mt-0.5 truncate text-xs text-muted">{job.veh}</p>
         </div>
       </Card>
+
+      {/* CC-03: the offer comes before the work. Accept it, reject it with a
+          reason (it goes back to the pool), or ask the assigner for a change.
+          Absent once answered, and absent for a job that was never offered. */}
+      <TechnicianAssignmentActions jobRef={job._id ?? job.id} />
 
       {/* Stage checklist — the record's own rail as the design's task list. */}
       <Card className="flex flex-col gap-2.5 p-3.5">

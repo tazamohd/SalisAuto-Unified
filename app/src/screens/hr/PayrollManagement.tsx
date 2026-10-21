@@ -17,6 +17,7 @@ import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow, type PayrollLineRow, type PayrollRunRow } from '@/data/repository'
 import { actionFailureMessage, isRefusal, postPayrollRun } from './api'
+import { CommissionRulesCard, CommissionStatementCard } from './Commissions'
 import { ConnectApi, Pay, ProvenanceNote, StatusPill } from './bits'
 
 /** Payroll Management (`Payroll-Management`, `/payroll-management`).
@@ -32,6 +33,12 @@ import { ConnectApi, Pay, ProvenanceNote, StatusPill } from './bits'
  *  Net pay is never computed here: it is `gross + allowances − deductions` on the
  *  server, and the client only displays it. Create/edit are gated on `hr:c`/`hr:e`
  *  as UX the server re-checks.
+ *
+ *  Commissions (CC-07) live on this screen because they are a payroll input:
+ *  `CommissionRulesCard` configures what a technician or an advisor earns, and
+ *  `CommissionStatementCard` shows one period's net commission per employee
+ *  inside that period's run, where the allowance is entered. Commission lines
+ *  are derived by the server, never by this screen — see `./Commissions`.
  *
  *  Provenance: feature-map spec + screenshot, no `.dc.html` — design-system
  *  layout, borrowing the pixel-designed `HRPayroll` payroll table. See `./bits`.
@@ -138,6 +145,8 @@ export function PayrollManagement() {
           </ul>
         </Card>
       )}
+
+      <CommissionRulesCard />
 
       {selected ? <RunDetail run={selected} onClose={() => setSelectedId(null)} /> : null}
       {creating ? <CreateRun onClose={() => setCreating(false)} /> : null}
@@ -250,6 +259,11 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
             )}
           />
         )}
+
+        {/* What commission this period earned, per employee — the figure that
+            belongs in a line's allowances. Shown for a posted run too: it is
+            the record of what the frozen totals were built from. */}
+        <CommissionStatementCard period={run.period} />
 
         {/* Frozen run totals — the server's figures, shown after posting. */}
         {posted ? (

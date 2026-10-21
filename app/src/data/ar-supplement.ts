@@ -1,5 +1,72 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── CC-05 attendance at punch: location, device biometric, PDPL (2026-10) ──
+  // The punch screens (TechnicianAppClock, TechnicianPortalTimeClock) and
+  // time-clock-parts.tsx. The PDPL notice wording is a privacy promise, so the
+  // Arabic states the same two limits as the English: one fix at the punch, and
+  // no biometric data ever leaving the device.
+  "Before you punch": "قبل تسجيل الحضور",
+  "Your location is read once, at the moment you punch, to check you are at the workshop. It is never tracked between punches.":
+    "يُقرأ موقعك مرة واحدة، في لحظة تسجيل الحضور، للتحقق من وجودك في الورشة. ولا يُتابع موقعك بين تسجيل وآخر.",
+  "Your device checks your fingerprint or face itself. SALIS AUTO records only that the check passed, never your fingerprint or face.":
+    "يتحقق جهازك من بصمتك أو وجهك بنفسه. ولا تسجّل SALIS AUTO سوى نجاح التحقق، ولا تسجّل بصمتك أو صورة وجهك إطلاقاً.",
+  "This garage has no attendance area set yet. Ask a manager to set it before punching.":
+    "لم تُحدَّد بعد منطقة الحضور لهذه الورشة. اطلب من المدير تحديدها قبل تسجيل الحضور.",
+
+  // Device-side refusals: each names its own remedy, so the Arabic must too.
+  "This device cannot report a location. Ask a supervisor to record your punch.":
+    "لا يستطيع هذا الجهاز تحديد الموقع. اطلب من المشرف تسجيل حضورك.",
+  "Location permission is off. Allow location for this site, then punch again.":
+    "إذن الموقع مُعطَّل. اسمح بالوصول إلى الموقع لهذا الموقع الإلكتروني، ثم أعد تسجيل الحضور.",
+  "No location fix yet. Step outside or near a window and try again.":
+    "لم يُحدَّد الموقع بعد. اخرج إلى الهواء الطلق أو اقترب من نافذة ثم حاول مرة أخرى.",
+  "This device has no fingerprint or face unlock registered for SALIS AUTO.":
+    "لا توجد بصمة أو فتح بالوجه مُسجَّل لـ SALIS AUTO على هذا الجهاز.",
+  "Device verification did not complete. Try again.":
+    "لم يكتمل التحقق من الجهاز. حاول مرة أخرى.",
+
+  // Outside the fence: a reason, then a supervisor's decision.
+  "You are outside the workshop area": "أنت خارج منطقة الورشة",
+  "This punch was taken outside the garage’s attendance area. Say why, and a supervisor will review it.":
+    "سُجّل هذا الحضور خارج منطقة حضور الورشة. وضّح السبب، وسيراجعه المشرف.",
+  "Submit for approval": "إرسال للاعتماد",
+  "Outside area": "خارج المنطقة",
+  "Device verified": "تم التحقق من الجهاز",
+
+  // ── CC-02 technician KPIs and expected duration (2026-10) ──
+  // Column headers and the help text under the Technician Leaderboards table.
+  // The column headers and the per-metric notes reach t() through KPI_LABELS /
+  // KPI_NOTES — t(variable), which check-i18n counts as dynamic and skips, so
+  // they are listed here by their English source exactly as t() resolves them
+  // at runtime. The formula expressions are not translated: they are
+  // arithmetic over named quantities and render LTR in a dir="ltr" span.
+  // "Productivity", "Efficiency", "Rework" and "Quality" are not repeated here:
+  // ar-overrides.ts already carries all four with exactly this Arabic, and an
+  // override wins over the supplement — a second copy would be a key nothing
+  // ever reads (tests/i18n-supplement.test.ts fails on one).
+  "Attendance": "الحضور",
+  "How each figure is computed": "كيف يُحسب كل رقم",
+  "(shown as a percentage)": "(يُعرض كنسبة مئوية)",
+  "Expected job time as a share of the time clocked at work. Withheld while none of a technician’s completed jobs carries an expected duration — 0% would be a claim about the technician rather than about a missing expectation.":
+    "وقت العمل المتوقع كنسبة من الوقت المسجَّل في الورشة. ويُحجب هذا الرقم ما لم يحمل أي أمر عمل مكتمل للفني مدةً متوقعة — فإظهار 0% سيكون حكمًا على الفني لا على غياب التقدير.",
+  "Expected job time against the net time the job timer recorded: clocked time less approved pauses, so a pause a supervisor rejected counts as working time. Above 100% means the work beat its expectation, and is not capped.":
+    "وقت العمل المتوقع مقابل الوقت الصافي الذي سجَّله مؤقت المهمة: الوقت المسجَّل ناقص فترات التوقف المعتمدة، فأي توقف رفضه المشرف يُحسب وقت عمل. وما زاد على 100% يعني أن العمل أُنجز في أقل من مدته المتوقعة، ولا حدّ أعلى له.",
+  "Comebacks raised against their completed jobs. A comeback is a job card linked to the job it redoes, and it counts against the technician of the original job — the only attribution that answers whether the work held.":
+    "حالات الرجوع المسجَّلة على أوامر العمل المكتملة للفني. وحالة الرجوع أمر عمل مرتبط بأمر العمل الذي يعيده، وتُحسب على فني أمر العمل الأصلي — وهو الإسناد الوحيد الذي يجيب عن سؤال: هل صمد العمل؟",
+  "The share of their completed jobs that no comeback was raised against. Not the opposite of rework: rework counts comebacks, so a job redone twice counts twice, while this counts jobs that came back at all.":
+    "نسبة أوامر العمل المكتملة التي لم تُسجَّل عليها أي حالة رجوع. وهي ليست عكس إعادة العمل: إعادة العمل تَعُدّ حالات الرجوع، فأمر العمل الذي أُعيد مرتين يُحسب مرتين، أما هذه فتَعُدّ أوامر العمل التي رجعت أصلًا.",
+  "Clocked attendance against published rostered hours. A draft shift is not a commitment, so it is left out, and a technician with no published shift reads “—” rather than 0%.":
+    "الحضور المسجَّل مقابل ساعات الجدول المنشور. ومناوبة المسودة ليست التزامًا فتُستثنى، والفني الذي لا مناوبة منشورة له يُعرض له «—» لا 0%.",
+  "The customer’s rating of the visit, averaged over the rated jobs shown in brackets — not an appraisal of the technician, and not a stored rating.":
+    "تقييم العميل للزيارة، بمتوسط أوامر العمل المقيَّمة المذكورة بين قوسين — وليس تقييمًا لأداء الفني، ولا هو التقييم المحفوظ.",
+  "A figure reads “—” when its denominator is zero, never 0% — a technician who clocked no time has no productivity, which is not the same as having produced nothing.":
+    "يُعرض «—» عندما يكون المقام صفرًا، ولا يُعرض 0% أبدًا — فالفني الذي لم يسجِّل أي وقت لا إنتاجية له، وهذا يختلف عن أن يكون قد عمل دون إنتاج.",
+  "No job card carries an expected duration yet, so productivity and efficiency are withheld. Whoever assigns a job sets its expected duration.":
+    "لا يحمل أي أمر عمل مدةً متوقعة حتى الآن، لذا تُحجب الإنتاجية والكفاءة. ومن يُسنِد أمر العمل هو من يحدد مدته المتوقعة.",
+  "No job card has been linked to a job it redoes, so rework reads 0% and quality reads 100% because nothing was recorded — which is not the same as no work having come back.":
+    "لم يُربط أي أمر عمل بأمر العمل الذي يعيده، لذا تُعرض إعادة العمل 0% والجودة 100% لأن شيئًا لم يُسجَّل — وهذا يختلف عن عدم رجوع أي عمل.",
+  "Productivity, efficiency, rework, quality and attendance are ratios over every record in the workshop, so the server computes them and they read “—” until this build has an API behind it.":
+    "الإنتاجية والكفاءة وإعادة العمل والجودة والحضور نسبٌ تُحسب على كل سجلات الورشة، لذا يحسبها الخادم وتُعرض «—» إلى أن تكون لهذه النسخة واجهة برمجية.",
   // ── GV-02: vehicle and driver document verification (2026-10) ──
   // The panel on the vehicle register (VehicleDriverDocumentsPanel). The
   // refusal wording for the official check is NOT here: the server sends it in
@@ -49,6 +116,21 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── CC-09 workshop check-in policy (2026-10) ──
   "A check-in photo is required by this workshop before continuing.":
     "تشترط هذه الورشة التقاط صورة استلام قبل المتابعة.",
+  "This workshop requires the exterior-condition walkaround to be recorded before continuing.":
+    "تشترط هذه الورشة تسجيل جولة فحص الحالة الخارجية قبل المتابعة.",
+  "Add-On Suggestions": "اقتراحات الخدمات الإضافية",
+  "Offer these to the customer and mark what they accepted. The advisor prices them on the estimate.":
+    "اعرضها على العميل وحدِّد ما قَبِله، ويسعّرها مستشار الخدمة في عرض السعر.",
+  "No service packages on file": "لا توجد حزم خدمة مسجلة",
+  "This workshop asks the counter to offer add-ons at check-in, but no active package is priced yet. Create one under Canned Jobs.":
+    "تطلب هذه الورشة عرض الخدمات الإضافية عند الاستلام، ولا توجد حزمة مفعّلة ومسعّرة بعد. أنشئ واحدة من صفحة الأعمال الجاهزة.",
+
+  // ── CC-09 customer decline on the public approval link (2026-10) ──
+  "Tell the workshop a little more": "أخبر الورشة بالمزيد",
+  "Pick a reason to continue": "اختر سببًا للمتابعة",
+  "Add a few words for the workshop": "أضف كلمات قليلة للورشة",
+  "Send my decline": "إرسال الرفض",
+  "Send my request": "إرسال الطلب",
 
   // ── Privacy Policy v1.3: location, map tiles, ZATCA e-invoicing (2026-10) ──
   // Clause text reaches t() by variable through LegalDocument.
@@ -3172,6 +3254,92 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Utilisation & SLA": "الاستخدام واتفاقية مستوى الخدمة",
   "Contract History": "سجل العقد",
 
+  // ── CC-03: the technician answers an assignment (W9 · N20), 2026-10 ──
+  // The four notification titles the server files (notify/events.ts), then the
+  // offer panel and the technician's three answers.
+  "Technician accepted an assigned job": "قبل الفني أمر عمل مُسنَدًا إليه",
+  "Technician rejected an assigned job": "رفض الفني أمر عمل مُسنَدًا إليه",
+  "Technician asked for a change on a job": "طلب الفني تغييرًا على أمر عمل",
+  "Your change request was answered": "تم الرد على طلب التغيير الخاص بك",
+  "Waiting for the technician to answer": "بانتظار رد الفني",
+  "Accepted by the technician": "مقبول من الفني",
+  "Rejected — back in the unassigned pool": "مرفوض — أُعيد إلى الأعمال غير المُسندة",
+  "A change was requested": "تم طلب تغيير",
+  "Reason given": "السبب المذكور",
+  "What needs to change": "ما الذي يجب تغييره",
+  "Your answer": "ردك",
+  "Answer the change request": "الرد على طلب التغيير",
+  "What you are doing about it — the technician sees this.":
+    "ما الذي ستفعله بشأنه — يرى الفني هذا الرد.",
+  "Send answer": "إرسال الرد",
+  "The job stays with this technician, who can then accept or reject it.":
+    "يبقى العمل مع هذا الفني، ويمكنه بعد ذلك قبوله أو رفضه.",
+  "This job has not been offered to a technician yet.":
+    "لم يُعرض هذا العمل على أي فني بعد.",
+  "Loading assignment...": "جارٍ تحميل الإسناد...",
+  "The assignment could not be loaded.": "تعذّر تحميل الإسناد.",
+  "The answer could not be sent.": "تعذّر إرسال الرد.",
+  "Your answer could not be sent.": "تعذّر إرسال ردك.",
+  "Who the job was offered to, and what they answered, comes from the API. Set VITE_API_URL to see it.":
+    "تأتي بيانات مَن عُرض عليه العمل وما أجاب به من الواجهة البرمجية. اضبط VITE_API_URL لعرضها.",
+  "This job was offered to you": "عُرض عليك هذا العمل",
+  "Answering an assignment needs edit on job cards, which your role does not hold.":
+    "يتطلب الرد على الإسناد صلاحية التعديل على أوامر العمل، وهي غير متاحة لدورك.",
+  "The assigner has been told. You can still accept or reject the job.":
+    "تم إبلاغ مَن أسند العمل. ولا يزال بإمكانك قبول العمل أو رفضه.",
+  "Request a change": "طلب تغيير",
+  "Why you cannot take this job": "سبب عدم قدرتك على تنفيذ هذا العمل",
+  "The assigner reads this and decides what happens next.":
+    "يقرأ مَن أسند العمل هذا النص ويقرر الخطوة التالية.",
+  "Send to the assigner": "إرسال إلى مَن أسند العمل",
+
+  // ── CC-07 technician and advisor commissions (2026-10) ──
+  // app/src/screens/hr/Commissions.tsx, on the payroll workspace.
+  "Commission rules": "قواعد العمولة",
+  "What technicians and advisors earn, and when it is earned":
+    "ما يستحقه الفنيون ومستشارو الخدمة، ومتى يُستحق",
+  "No commission rules yet": "لا توجد قواعد عمولة بعد",
+  "No commission rules to show": "لا توجد قواعد عمولة لعرضها",
+  "With no rules, no commission is accrued and payroll totals are unaffected.":
+    "بدون قواعد لا تُستحق أي عمولة، ولا تتأثر إجماليات الرواتب.",
+  "Commission rules decide what an invoice pays a technician or an advisor, and the lines they earn are derived by the server inside the invoice’s own transaction. Connect a live API to read and set them.":
+    "تحدد قواعد العمولة ما تصرفه الفاتورة للفني أو لمستشار الخدمة، وتُستخرج بنود العمولة على الخادم داخل معاملة الفاتورة نفسها. اربط واجهة برمجية فعلية لقراءتها وضبطها.",
+  "Loading commission rules...": "جارٍ تحميل قواعد العمولة...",
+  "Connect a live API to add a rule": "اربط واجهة برمجية فعلية لإضافة قاعدة",
+  "Your role cannot add a commission rule": "دورك لا يسمح بإضافة قاعدة عمولة",
+  "Your role cannot edit a commission rule": "دورك لا يسمح بتعديل قاعدة عمولة",
+  "Could not add the rule": "تعذّرت إضافة القاعدة",
+  // "Could not change the rule" is already in ar-overrides.ts, which wins.
+  "Commission rule added": "تمت إضافة قاعدة عمولة",
+  "New commission rule": "قاعدة عمولة جديدة",
+  "Earned by": "يستحقها",
+  "Applies to": "تنطبق على",
+  "Every invoice": "كل فاتورة",
+  "One canned job": "خدمة جاهزة واحدة",
+  "Select a service": "اختر خدمة",
+  "Select a canned job": "اختر خدمة جاهزة",
+  "No canned jobs are loaded to choose from.": "لا توجد خدمات جاهزة محمّلة للاختيار منها.",
+  "A percentage of the base": "نسبة من الأساس",
+  "A fixed amount": "مبلغ ثابت",
+  "Stored in basis points, so a half percent is exact.":
+    "تُخزَّن بنقاط الأساس، فنصف في المئة يكون دقيقًا.",
+  "Base": "الأساس",
+  "Invoice net is the subtotal less discount, before VAT — commission is never paid on collected tax.":
+    "صافي الفاتورة هو المجموع الجزئي ناقص الخصم قبل ضريبة القيمة المضافة — ولا تُصرف عمولة على الضريبة المحصَّلة.",
+  "Always pay this employee (optional)": "اصرفها دائمًا لهذا الموظف (اختياري)",
+  "Resolve from the job or the estimate": "يُحدَّد من أمر العمل أو عرض السعر",
+  "Left unset, the server resolves the technician from the job card and the advisor from the estimate.":
+    "إن تُرك فارغًا، يحدد الخادم الفني من أمر العمل ومستشار الخدمة من عرض السعر.",
+  "10% of labour to the technician": "10% من أجور العمل للفني",
+  "Commission statement": "كشف العمولة",
+  "Commission for this period": "عمولة هذه الفترة",
+  "Loading commission...": "جارٍ تحميل العمولة...",
+  "No commission was earned in this period. Payroll is unaffected.":
+    "لم تُستحق أي عمولة في هذه الفترة، ولا تتأثر الرواتب.",
+  "Commission is summed on the server. Connect a live API to read this period’s statement.":
+    "تُجمع العمولة على الخادم. اربط واجهة برمجية فعلية لقراءة كشف هذه الفترة.",
+  "Enter an employee’s net commission as their allowances on this run. A reversed commission lowers it.":
+    "أدخل صافي عمولة الموظف كبدلات له في هذه الدورة، والعمولة المرتجعة تخفضه.",
   // ── V5-01 business registration and verification states (2026-10) ──
   // Screen copy plus every English source string the API sends through
   // t(): the six state names, the legal forms, the activity catalogue

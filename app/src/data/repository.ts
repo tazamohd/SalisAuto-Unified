@@ -160,6 +160,7 @@ export * from './repository/apis-document-verification'
 export * from './repository/apis-document-expiry'
 export * from './repository/apis-fuel'
 export * from './repository/apis-blk013'
+export * from './repository/apis-time-clock'
 /* ── V5-01: business registration and verification states ──
  *
  *  Deliberately NOT re-exported here. `repository.ts` is reached from the

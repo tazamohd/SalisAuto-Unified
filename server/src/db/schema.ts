@@ -954,6 +954,7 @@ export const vehicleDriverDocuments = pgTable(
   }),
 )
 
+
 export const services = pgTable('services', {
   ...tenant,
   icon: varchar('icon', { length: 64 }).notNull(),
@@ -1000,12 +1001,45 @@ export const jobCards = pgTable(
      *  `PUT /jobs/:id/bay`, never the generic PATCH. A bay's occupancy is read
      *  from this column on a job in a live stage — see `service_bays`. */
     bayId: varchar('bay_id', { length: ULID_LENGTH }),
+    /* ── CC-02: expected duration, and the comeback link ──────────────────
+     *
+     * `expectedMinutes` is how long the work was expected to take, set by
+     * whoever assigned the job (`POST /jobs/:id/assign`). It is the numerator
+     * of the efficiency KPI, whose denominator is CC-01's net timer minutes —
+     * which is why the figure could not exist before 0094. Null on a card
+     * assigned before the garage started setting durations, and the KPI is
+     * withheld for that technician rather than reported as 0.
+     *
+     * `expectedSource` records where the number came from (`manual`,
+     * `standard` from a canned job's standard time, `suggested` from the
+     * garage's own median net time). Two identical integers mean different
+     * things, and only this column tells them apart when the efficiency
+     * figure is later disputed. CHECKs in 0118 keep the three expected_*
+     * columns from disagreeing: a minute count with no source, or a source
+     * with no minute count, is refused by the database.
+     *
+     * `redoesJobCardId` is the comeback link — this job card redoes that one.
+     * It is what the rework and quality KPIs count, and it points at
+     * `job_cards` itself (FK in 0118, never itself per a CHECK). A comeback
+     * counts against the technician of the *original* job, which is the only
+     * attribution that answers "did the work hold?". */
+    expectedMinutes: integer('expected_minutes'),
+    expectedSource: varchar('expected_source', { length: 16 }),
+    expectedSetBy: varchar('expected_set_by', { length: ULID_LENGTH }),
+    expectedSetAt: timestamp('expected_set_at', { withTimezone: true }),
+    redoesJobCardId: varchar('redoes_job_card_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
     byAppointment: index('job_cards_appointment_idx').on(t.orgId, t.appointmentId),
+    /** The rework KPI reads comebacks by the job they redo, so the lookup is
+     *  by the target and not by the comeback. Partial: almost no job card is a
+     *  comeback. */
+    byRedoes: index('job_cards_redoes_idx')
+      .on(t.orgId, t.redoesJobCardId)
+      .where(sql`${t.redoesJobCardId} is not null`),
   }),
 )
 
@@ -1380,9 +1414,31 @@ export const cannedJobs = pgTable(
      *  Defaults to hidden; `r_self` lets a customer read only visible, active
      *  packages. */
     customerVisible: boolean('customer_visible').notNull().default(false),
+    /* ── CC-02: the standard job time ─────────────────────────────────────
+     *
+     * `service` is which job-card service this package is the garage's
+     * standard bundle for, and `standardMinutes` is the standard job time a
+     * job card's expected duration prefills from. Both null on a package that
+     * makes no such claim, which is most of them — this catalog is a priced
+     * bundle first.
+     *
+     * The service is needed because `canned_jobs` carries no link to a job
+     * card: `category` is free text an advisor types, and a prefill cannot be
+     * resolved from it. 0118 adds a partial unique index so at most one
+     * canned job per organization states the standard time for a given
+     * service, which is what lets `GET /jobs/:id/expected-duration` return one
+     * number instead of choosing between two. */
+    service: varchar('service', { length: 32 }),
+    standardMinutes: integer('standard_minutes'),
   },
   (t) => ({
     byOrg: index('canned_jobs_org_idx').on(t.orgId, t.branchId, t.active),
+    /** One standard job time per service per organization. Partial on both
+     *  columns: a package may tag a service without claiming to be the
+     *  standard for it. */
+    standardPerService: uniqueIndex('canned_jobs_standard_service_idx')
+      .on(t.orgId, t.service)
+      .where(sql`${t.service} is not null and ${t.standardMinutes} is not null and ${t.deletedAt} is null`),
   }),
 )
 
@@ -5320,6 +5376,20 @@ export const workshopTools = pgTable(
     assignedTechnicianName: varchar('assigned_technician_name', { length: 200 }),
     /** Null when the tool is not a calibrated instrument. */
     calibrationDue: date('calibration_due'),
+    /** How often the tool is serviced, in days. Null means it is not on a
+     *  service schedule — a different fact from "due in the future"
+     *  (GL-10, `drizzle/0117`). */
+    maintenanceIntervalDays: integer('maintenance_interval_days'),
+    /** The last service recorded by `POST /workshop-tools/:id/service`. */
+    lastServicedOn: date('last_serviced_on'),
+    /** When the next service is due. Written by the service route from the
+     *  interval, or set outright when a calibration house books the visit, so
+     *  it is stored rather than always derived. */
+    maintenanceDue: date('maintenance_due'),
+    /** The date the current holder promised the tool back. Null while the tool
+     *  is in, and null for an open-ended loan — which is never late
+     *  (`rules/tools.ts`). Set and cleared only by checkout / return. */
+    expectedReturnOn: date('expected_return_on'),
     warrantyId: varchar('warranty_id', { length: ULID_LENGTH }),
     /** `available` · `checked_out` · `maintenance` · `retired`. */
     status: varchar('status', { length: 16 }).notNull().default('available'),
@@ -5347,11 +5417,57 @@ export const workshopToolCheckouts = pgTable(
     action: varchar('action', { length: 16 }).notNull(),
     technicianId: varchar('technician_id', { length: ULID_LENGTH }),
     technicianName: varchar('technician_name', { length: 200 }),
+    /** On a `checkout` row: the date promised back, as it was promised at the
+     *  time. On a `return` row: the date that had been promised, so the log
+     *  says on its own whether the return was late (GL-10). */
+    expectedReturnOn: date('expected_return_on'),
+    /** The approved request this checkout fulfilled, when there was one. */
+    requestId: varchar('request_id', { length: ULID_LENGTH }),
     note: varchar('note', { length: 500 }),
     recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
     byTool: index('workshop_tool_checkouts_tool_idx').on(t.orgId, t.toolId, t.recordedAt),
+  }),
+)
+
+/** The request-and-approve step before a checkout (GL-10).
+ *
+ *  A technician who cannot be handed a tool at the counter asks for it; whoever
+ *  runs the crib approves or refuses. The row is the decision's record: who
+ *  asked, for what, until when, who decided and what they said.
+ *
+ *  `status` moves `pending → approved → fulfilled`, or `pending → rejected`,
+ *  or `pending → cancelled`, and only through the request routes — the
+ *  collection is read-only for a generic write, the same footing the checkout
+ *  log stands on. A checkout that fulfils the request stamps `checkoutId`, so
+ *  the request and the log row point at each other. */
+export const workshopToolRequests = pgTable(
+  'workshop_tool_requests',
+  {
+    ...tenant,
+    toolId: varchar('tool_id', { length: ULID_LENGTH }).notNull(),
+    toolCode: varchar('tool_code', { length: 16 }).notNull(),
+    toolName: varchar('tool_name', { length: 200 }).notNull(),
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }).notNull(),
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    /** When the technician needs it from; null means "as soon as possible". */
+    neededFrom: date('needed_from'),
+    /** Required: asking for a tool is promising a date it comes back, and that
+     *  promise is what the late-return list is built on. */
+    expectedReturnOn: date('expected_return_on').notNull(),
+    reason: varchar('reason', { length: 500 }),
+    /** `pending` · `approved` · `rejected` · `cancelled` · `fulfilled`. */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    decisionNote: varchar('decision_note', { length: 500 }),
+    /** The `workshop_tool_checkouts` row that fulfilled it. */
+    checkoutId: varchar('checkout_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byTool: index('workshop_tool_requests_tool_idx').on(t.orgId, t.toolId, t.status),
+    queue: index('workshop_tool_requests_queue_idx').on(t.orgId, t.status, t.expectedReturnOn),
   }),
 )
 
@@ -6773,6 +6889,76 @@ export const discountCodeRedemptions = pgTable(
 
 /* ── end MM-11 ── */
 
+/* ── CC-03: the technician accepts, rejects or asks for a change (W9 · N20) ── */
+
+/** One offer of one job card to one technician (`drizzle/0116`).
+ *
+ *  **Assigning is an offer, not a fact.** `POST /jobs/:id/assign` still writes
+ *  `job_cards.assigned_tech_id` — the board, the `assigned` data scope and the
+ *  technician's own job list all key off that column and none of them change —
+ *  and it now also files a row here in `offered`. The technician answers it:
+ *  `accepted`, `rejected`, or `change_requested` with what needs to change.
+ *
+ *  **Why a table and not two columns on `job_cards`.** The answer carries a
+ *  reason, the assigner carries a reply, and both are the history of the job:
+ *  "offered to Khalid, who could not take it because the lift was down, then
+ *  offered to Omar" is three facts about three different moments. Columns on
+ *  the card would hold only the latest, and the one before it is exactly what
+ *  a supervisor asking "why is this car still here" needs.
+ *
+ *  **The live offer.** A partial unique index over `(org_id, job_card_id)`
+ *  where `superseded_at IS NULL` makes exactly one offer current per job, so a
+ *  reassignment cannot leave two offers racing to be answered. Reassigning
+ *  stamps `superseded_at` on the outgoing offer rather than deleting it.
+ *
+ *  **A rejected job returns to the unassigned pool.** The respond route clears
+ *  `job_cards.assigned_tech_id` in the same transaction as the rejection, so
+ *  the pool is never a derived view that can disagree with the offer.
+ *
+ *  `user_id` is the technician's linked login, copied at offer time, and is
+ *  what `r_own` in 0116 narrows the own/assigned scopes by — a technician sees
+ *  the offers made to them and no one else's. It is nullable because
+ *  `technicians.user_id` is: a technician with no login cannot be the one to
+ *  answer, and the route says so instead of inventing an answer. */
+export const jobAssignmentOffers = pgTable(
+  'job_assignment_offers',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    /** The job's human code, copied so a notification and a list read without
+     *  a join — the same snapshot `job_time_entries` keeps. */
+    jobCode: varchar('job_code', { length: 32 }).notNull(),
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }).notNull(),
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }),
+    /** `offered` · `accepted` · `rejected` · `change_requested`, moved only
+     *  through `JOB_ASSIGNMENT_STATUS_TRANSITIONS`. */
+    status: varchar('status', { length: 24 }).notNull().default('offered'),
+    /** The technician's reason. Required by a CHECK for `rejected` and
+     *  `change_requested`; null while the offer is unanswered. */
+    reason: text('reason'),
+    respondedAt: timestamp('responded_at', { withTimezone: true }),
+    /** The assigner's reply to a change request. Writing it re-offers the job,
+     *  so `status` goes back to `offered` with the reply kept here. */
+    answer: text('answer'),
+    answeredAt: timestamp('answered_at', { withTimezone: true }),
+    /** The user who made the offer — the one notified of the answer. */
+    offeredBy: varchar('offered_by', { length: ULID_LENGTH }).notNull(),
+    /** Set when a later offer replaces this one. Null is the live offer. */
+    supersededAt: timestamp('superseded_at', { withTimezone: true }),
+  },
+  (t) => ({
+    live: uniqueIndex('job_assignment_offers_live_idx')
+      .on(t.orgId, t.jobCardId)
+      .where(sql`${t.supersededAt} is null and ${t.deletedAt} is null`),
+    byJob: index('job_assignment_offers_job_idx').on(t.orgId, t.jobCardId),
+    byTech: index('job_assignment_offers_tech_idx').on(t.orgId, t.technicianId, t.status),
+    byUser: index('job_assignment_offers_user_idx').on(t.orgId, t.userId),
+    byOrg: index('job_assignment_offers_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/* ── end CC-03 ── */
 /* ── V5-04: data retention ─────────────────────────────────────────────────── */
 
 /** One retention policy per (tenant, data class) — V5-04.

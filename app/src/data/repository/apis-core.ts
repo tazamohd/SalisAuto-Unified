@@ -625,6 +625,12 @@ export interface PublicSignInput {
   consent?: boolean
   acceptedLineIds?: string[]
   reason?: string
+  /** The declined-job reason code, mirrored from `declinedJobReasonCategory`.
+   *  Required on `reject`, and nothing the other two actions take: the server
+   *  files every
+   *  line of a declined estimate under this code, and the declined-jobs report
+   *  groups the shop's lost revenue by it (CC-09 W10). */
+  reasonCategory?: 'cost' | 'timing' | 'second_opinion' | 'not_urgent' | 'trust' | 'other'
   challengeId: string
 }
 

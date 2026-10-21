@@ -56,7 +56,11 @@
  *
  *  Pure: no I/O and no clock. Creation is not a transition — the initial state
  *  is decided by the create path, not checked here. */
-import { JOB_STAGE_TRANSITIONS, JOB_STATUS_TRANSITIONS } from '../entities/jobCard'
+import {
+  JOB_ASSIGNMENT_STATUS_TRANSITIONS,
+  JOB_STAGE_TRANSITIONS,
+  JOB_STATUS_TRANSITIONS,
+} from '../entities/jobCard'
 import { ESTIMATE_STATUS_TRANSITIONS } from '../entities/estimate'
 import { INVOICE_STATUS_TRANSITIONS, INVOICE_ZATCA_TRANSITIONS } from '../entities/invoice'
 import { CREDIT_NOTE_STATUS_TRANSITIONS } from '../entities/creditNote'
@@ -138,6 +142,9 @@ export type LifecycleKey =
   | 'loanContract'
   | 'loanRepayment'
   | 'jobStatus'
+  /* ── CC-03: the technician answers an assignment ── */
+  | 'jobAssignment'
+  /* ── end CC-03 ── */
   | 'appointment'
   | 'inspectionMediaStage'
   | 'declinedJob'
@@ -294,6 +301,19 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editable: [],
     editHint: 'It follows the stage; use POST /jobs/:id/transition.',
   },
+  /* ── CC-03: the technician answers an assignment (W9 · N20) ── */
+  jobAssignment: {
+    table: JOB_ASSIGNMENT_STATUS_TRANSITIONS,
+    label: 'An assignment',
+    field: 'status',
+    /* No PATCH reaches this table: it is not a registered collection, and the
+     * two routes that move it (`respond`, `answer`) each carry their own
+     * identity check — only the technician the job was offered to answers it,
+     * and only a caller with `jobcards:e` answers the change request. */
+    editable: [],
+    editHint: 'Use Accept, Reject or Request change on the job, or answer the change request.',
+  },
+  /* ── end CC-03 ── */
   appointment: {
     table: APPOINTMENT_STATUS_TRANSITIONS,
     label: 'An appointment',

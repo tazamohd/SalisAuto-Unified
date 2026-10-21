@@ -811,6 +811,27 @@
       "when": 1795615201020,
       "tag": "0115_vehicle_driver_documents_scope_reads",
       "breakpoints": true
+    },
+    {
+      "version": "7",
+      "breakpoints": true,
+      "idx": 116,
+      "tag": "0116_job_assignment_offers",
+      "when": 1795615201136
+    },
+    {
+      "version": "7",
+      "breakpoints": true,
+      "idx": 117,
+      "tag": "0117_tool_requests_and_service",
+      "when": 1795615201137
+    },
+    {
+      "version": "7",
+      "breakpoints": true,
+      "idx": 118,
+      "tag": "0118_expected_duration_kpis",
+      "when": 1795615201138
     }
   ]
 }

@@ -117,4 +117,28 @@ describe('assignJob', () => {
     expect(url).toBe('https://api.test/api/v1/jobs/A3F8B2C1/assign')
     expect(JSON.parse(String(init.body))).toEqual({ techId: '01JTECH' })
   })
+
+  /* CC-02: whoever assigns the job sets its expected duration in the same
+   * request. */
+  it('sends the expected duration and its source together when one is given', async () => {
+    const fetchMock = vi.fn(() => respond(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    await assignJob('A3F8B2C1', '01JTECH', { minutes: 90, source: 'standard' })
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(JSON.parse(String(init.body))).toEqual({
+      techId: '01JTECH',
+      expected: { minutes: 90, source: 'standard' },
+    })
+  })
+
+  it('omits the key entirely rather than sending a null duration', async () => {
+    /* `expected: null` and "no expected duration sent" mean different things
+     * to the route: the second lets the garage's auto-fill decide, the first
+     * would be a value the body schema does not accept. */
+    const fetchMock = vi.fn(() => respond(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    await assignJob('A3F8B2C1', '01JTECH')
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(Object.keys(JSON.parse(String(init.body)))).toEqual(['techId'])
+  })
 })
