@@ -88,6 +88,14 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   insuranceClaimSupplements: [],
   insuranceProviders: [],
   /* ── end NS7 ── */
+  /** ── repair authorization workspace ── no design fixture; a case is opened
+   *  at intake through `POST /repair-cases` and nothing is seeded, so all four
+   *  collections serve an empty set until a workshop opens one. */
+  repairCases: [],
+  repairCaseLines: [],
+  repairCasePhotos: [],
+  repairCaseDecisions: [],
+  /* ── end repair authorization ── */
   /** No design fixture for any HR table (vertical B). The collections serve the
    *  seeded coherence rows (SEED_COHERENCE_EXTRAS). */
   employees: [],
