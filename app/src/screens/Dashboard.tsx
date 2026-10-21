@@ -8,6 +8,7 @@ import type { RoleId } from '@/data/types'
 import { useRevenueMetric } from './dashboard/kpis'
 import { OperationalDashboard } from './dashboard/OperationalDashboard'
 import { MiniList, MetricCard } from '@/components/dashboard/DashboardCards'
+import { ExpiryAlertsCard } from './dashboard/ExpiryAlertsCard'
 
 /** Every internal staff role reaches this route (`PERMS.dashboard`); customer
  *  and supplier land on their own portal instead and never do. What each of
@@ -238,6 +239,11 @@ function AdvisorDashboard() {
           </div>
         )}
       />
+
+      {/* The documents coming up for expiry — the daily job's list, read as
+       * it stands. The manager is the one who has to act on it, so it sits
+       * here and not on a screen only the owner can open. */}
+      <ExpiryAlertsCard />
     </>
   )
 }

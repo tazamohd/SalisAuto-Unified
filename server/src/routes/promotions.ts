@@ -325,7 +325,16 @@ async function applyCode(args: {
     nowIso: now,
     documentHasCode: document.discountCodeId !== null,
   })
-  if ('code' in quoted) throw ruleViolated(quoted.message, quoted.field)
+  if ('code' in quoted) {
+    /* Cap exhaustion is contention over a scarce slot — the same case the DB
+     * guard answers through capError when two applies race — so it is 409,
+     * not a 422 asking the client to edit its request. The other refusals
+     * (paused, window, minimum subtotal, already-carrying) stay rule errors. */
+    if (quoted.message.includes('reached its limit') || quoted.message.includes('already used this discount code')) {
+      throw conflict(quoted.message)
+    }
+    throw ruleViolated(quoted.message, quoted.field)
+  }
 
   const totals = await recompute(tx, table, where, quoted.discountHalalas)
   const documentTable = kind === 'estimate' ? estimates : invoices
@@ -435,7 +444,7 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
     })
   })
 
-  app.post('/discount-codes', async (request) => {
+  app.post('/discount-codes', async (request, reply) => {
     const principal = principalOf(request)
     /* Org configuration, so `settings:e` — owner, superadmin, manager — and not
      * a module an advisor holds. Pricing an offer is the company's decision. */
@@ -443,27 +452,34 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
     const input = parseBody(discountCodeCreate, request.body, 'Invalid discount code.')
     return withTenant(deps.db, principal, async (tx) => {
       const id = ulid()
-      const created = await tx
-        .insert(discountCodes)
-        .values({
-          id,
-          orgId: principal.orgId,
-          code: input.code,
-          label: input.label,
-          labelAr: input.labelAr ?? null,
-          kind: input.kind,
-          value: input.value,
-          maxDiscountHalalas: input.maxDiscountHalalas ?? null,
-          minSubtotalHalalas: input.minSubtotalHalalas ?? null,
-          startsAt: input.startsAt ? new Date(input.startsAt) : null,
-          endsAt: input.endsAt ? new Date(input.endsAt) : null,
-          maxRedemptions: input.maxRedemptions ?? null,
-          maxPerCustomer: input.maxPerCustomer ?? null,
-          notes: input.notes ?? null,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
+      let created
+      try {
+        created = await tx
+          .insert(discountCodes)
+          .values({
+            id,
+            orgId: principal.orgId,
+            code: input.code,
+            label: input.label,
+            labelAr: input.labelAr ?? null,
+            kind: input.kind,
+            value: input.value,
+            maxDiscountHalalas: input.maxDiscountHalalas ?? null,
+            minSubtotalHalalas: input.minSubtotalHalalas ?? null,
+            startsAt: input.startsAt ? new Date(input.startsAt) : null,
+            endsAt: input.endsAt ? new Date(input.endsAt) : null,
+            maxRedemptions: input.maxRedemptions ?? null,
+            maxPerCustomer: input.maxPerCustomer ?? null,
+            notes: input.notes ?? null,
+            createdBy: principal.userId,
+            updatedBy: principal.userId,
+          })
+          .returning()
+      } catch (error) {
+        /* The unique index on (org_id, code) is the arbiter for two offers
+         * typed differently but normalising to the same code: 409, not 500. */
+        throw capError(error)
+      }
       await writeAudit(tx, {
         actor: principal,
         action: 'create',
@@ -473,6 +489,7 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
         after: presentCode(created[0]),
         ...metaOf(request),
       })
+      reply.code(201)
       return { row: presentCode(created[0]) }
     })
   })

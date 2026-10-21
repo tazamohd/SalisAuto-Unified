@@ -66,6 +66,10 @@ interface Draft {
   damageKind: string
   note: string
   notes: string
+  /* The reason a supervisor gave for recording a reading below the vehicle's
+   * highest earlier one (CC-04). Empty until someone writes one: the server
+   * refuses the reading without it. */
+  overrideReason: string
 }
 
 const BLANK: Draft = {
@@ -80,6 +84,7 @@ const BLANK: Draft = {
   damageKind: 'scratch',
   note: '',
   notes: '',
+  overrideReason: '',
 }
 
 function WalkaroundDetail({ walkaround, mayRecord }: { walkaround: Walkaround; mayRecord: boolean }) {
@@ -177,6 +182,9 @@ export function DigitalVehicleWalkaround() {
         ...(fuel !== undefined ? { fuelEighths: fuel } : {}),
         damage: draft.damage,
         ...(draft.notes.trim() ? { notes: draft.notes.trim() } : {}),
+        /* Only sent when a supervisor has written a reason: the server refuses
+         * a reading below the vehicle's highest earlier one without it. */
+        ...(draft.overrideReason.trim() ? { odometerOverride: { reason: draft.overrideReason.trim() } } : {}),
       })
     }, 'Walkaround recorded')
     if (created) {
@@ -300,6 +308,18 @@ export function DigitalVehicleWalkaround() {
               </Select>
             </Labeled>
           </div>
+          {/* A reading below the vehicle's highest earlier one is a rollback:
+           * the server refuses it unless a supervisor gives a reason. The
+           * field sits under the reading it explains. */}
+          <Labeled label={t('Supervisor override reason')}>
+            <Input
+              value={draft.overrideReason}
+              onChange={(e) => setDraft({ ...draft, overrideReason: e.target.value })}
+              maxLength={500}
+              placeholder={t('Only if the reading is lower than the vehicle’s last one.')}
+              aria-label={t('Supervisor override reason')}
+            />
+          </Labeled>
           <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
             <p className="m-0 text-[12.5px] font-semibold text-heading">{t('Damage Marks')}</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

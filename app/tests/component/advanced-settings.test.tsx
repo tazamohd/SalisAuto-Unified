@@ -24,6 +24,9 @@ type Api = {
 const live = vi.hoisted(() => ({
   api: null as Api | null,
   org: null as { taxProfile: ReturnType<typeof vi.fn> } | null,
+  /** Rows for the `integrations` collection, or null to leave the real
+   *  fixture seam alone (V5-03). */
+  integrations: null as Record<string, unknown>[] | null,
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -35,6 +38,22 @@ vi.mock('@/data/repository', async (importOriginal) => {
     },
     get organizationApi() {
       return live.org
+    },
+    /** The repository the screen reads its collections through. Only
+     *  `integrations` is replaced, and only when a test asks for it. */
+    get repository() {
+      if (!live.integrations) return mod.repository
+      const rows = live.integrations
+      return {
+        ...mod.repository,
+        integrations: {
+          ...mod.repository.integrations,
+          list: async () => ({
+            rows,
+            page: { page: 1, pageSize: rows.length || 1, total: rows.length, totalPages: 1 },
+          }),
+        },
+      }
     },
   }
 })
@@ -77,6 +96,7 @@ function api(admin: unknown, extra: Partial<Api> = {}): Api {
 
 beforeEach(() => {
   live.api = null
+  live.integrations = null
   live.org = {
     taxProfile: vi.fn().mockResolvedValue({
       name: 'Real Workshop Co',
@@ -236,5 +256,33 @@ describe('AdvancedSettings', () => {
     await mount('owner', 'ar')
     expect(await screen.findByText(arabic('Business hours'))).toBeInTheDocument()
     expect(screen.getByText(arabic('Display prefixes'))).toBeInTheDocument()
+  })
+
+  /** V5-03: this summary is the *other* consumer of `integrations.status`.
+   *
+   *  It compared against `'connected'`, a value migration 0104 removed from
+   *  the column's CHECK, so every provider the Integration Center had
+   *  successfully checked would have read **Not connected** here — a second,
+   *  disagreeing answer to the one question that work exists to answer once.
+   *  Codex review raised it; this pins the four-state vocabulary. */
+  it('reads the Integration Center’s four statuses, not the removed “connected”', async () => {
+    live.api = api({ row: row(), branches: [] })
+    live.integrations = [
+      { _id: '01JINTEG0000000000000LIVE1', name: 'Card payment gateway', ar: '', status: 'live' },
+      { _id: '01JINTEG0000000000000SAND1', name: 'SMS and WhatsApp messaging', ar: '', status: 'sandbox' },
+      { _id: '01JINTEG0000000000000NEED1', name: 'Accounting ledger export', ar: '', status: 'needs_credentials' },
+      { _id: '01JINTEG00000000000000NOT1', name: 'Maps and geocoding', ar: '', status: 'not_connected' },
+    ]
+    await mount()
+
+    const gateway = await screen.findByText('Card payment gateway')
+    const integrations = gateway.closest('div')?.parentElement as HTMLElement
+    expect(within(integrations).getByText('Live')).toBeInTheDocument()
+
+    expect(await screen.findByText('Sandbox')).toBeInTheDocument()
+    expect(screen.getByText('Needs credentials')).toBeInTheDocument()
+    expect(screen.getByText('Not connected')).toBeInTheDocument()
+    /* And never the word the database no longer allows. */
+    expect(screen.queryByText('Connected')).not.toBeInTheDocument()
   })
 })

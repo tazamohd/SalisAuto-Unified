@@ -127,6 +127,7 @@ import {
   towTrucks,
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { assertFleetContractUsable } from './fleet-contract'
 import { recordOdometerReading } from './odometer'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
@@ -271,7 +272,7 @@ const RAW_WRITERS: Record<string, Writer> = {
    * the vehicle and the party must both be visible to this tenant — and
    * denormalises the party's name for display when the caller omits it. Role
    * independence is the table's whole point, so nothing here ties one role to
-   * another; the only uniqueness is the pairing index in 0107. */
+   * another; the only uniqueness is the pairing index in 0109. */
   vehicleParties: {
     create: vehiclePartyCreate,
     update: vehiclePartyUpdate,
@@ -397,6 +398,11 @@ const RAW_WRITERS: Record<string, Writer> = {
           )
         }
         value.code = jobCode()
+        /* SALIS §12 rule 2: opening a job card for a fleet customer is a
+         * transaction raised against its service contract, so the contract
+         * must be usable now. A no-op for a walk-in or an individual customer;
+         * runs only on create, not on a later edit of an open card. */
+        await assertFleetContractUsable(ctx.tx, value.customerId as string | undefined)
       }
       fillVehicleLabel(value, 'vehicleLabel')
       /* Who pays (V5-05): a new card for a known vehicle, opened without a
