@@ -61,6 +61,8 @@ import { registerPublicApprovalRoutes } from './routes/public-approval'
 import { registerRetentionRoutes } from './routes/retention'
 /* ── OC-03: consent and data-subject erasure ── */
 import { registerErasureRequestRoutes } from './routes/erasure-requests'
+/* ── MM-05: per-vehicle cost of ownership ── */
+import { registerVehicleCostRoutes } from './routes/vehicle-costs'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
@@ -926,6 +928,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerRetentionRoutes(api, { db: deps.db })
       /* ── OC-03: consent and data-subject erasure ── */
       registerErasureRequestRoutes(api, { db: deps.db })
+      /* ── MM-05: per-vehicle cost of ownership ── */
+      registerVehicleCostRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )

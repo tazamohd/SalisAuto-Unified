@@ -125,3 +125,6 @@ export * from './retention'
 /* -- OC-03: consent and data-subject erasure -- */
 export * from './erasure-request'
 /* -- end OC-03 -- */
+/* -- MM-05: per-vehicle cost of ownership -- */
+export * from './vehicle-cost'
+/* -- end MM-05 -- */
