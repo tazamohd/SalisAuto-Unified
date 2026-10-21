@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-436 capabilities · 436 rendering · 0 placeholder · 307 data-backed.
+438 capabilities · 438 rendering · 0 placeholder · 309 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -56,7 +56,7 @@
 | Customers | `/customers` | app | customers | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
 | CustomerSegments | `/customer-segments` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | CustomReports | `/custom-reports` | app | reports | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
-| Dashboard | `/dashboard` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | PRODUCTION_READY |
+| Dashboard | `/dashboard` | app | dashboard | DONE | DONE | MISSING | VERIFIED | VERIFIED | DONE | 13 roles | route | TESTED |
 | Departments | `/departments` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | DiagnosticReport | `/diagnostic-report` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | TESTED |
 | EmailMarketing | `/email-marketing` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
@@ -442,3 +442,5 @@
 | SMS Integration | `/sms-integration` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | EXTERNAL_DEPENDENCY |
 | Sales Guide | `/sales-guide` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Client Portal Notification Preferences | `/client-portal-notification-preferences` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
+| Fuel Log | `/fuel-log` | app | vehicles | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
+| Vehicle Cost Report | `/vehicle-cost-report` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |

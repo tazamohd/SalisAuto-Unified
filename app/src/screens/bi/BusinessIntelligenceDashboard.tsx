@@ -10,6 +10,7 @@ import { fromHalalas } from '@/screens/finance/money'
 import { PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from '@/screens/accounting/PeriodControls'
 import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
 import { HalalasCell } from '@/screens/accounting/StatementViews'
+import { DataModeBadge } from '@/components/shell/DataModeBadge'
 import { BarList } from './BiViews'
 import { useBiOverview } from './useBiReports'
 
@@ -29,6 +30,7 @@ export function BusinessIntelligenceDashboard() {
       icon="LineChart"
       title="Business Intelligence Dashboard"
       subtitle="Month by month, from the ledger and the records"
+      badge={<DataModeBadge screen="Business-Intelligence-Dashboard" apiConfigured={biReports !== null} />}
       actions={
         biReports ? <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} /> : null
       }
