@@ -57,6 +57,12 @@ import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicApprovalRoutes } from './routes/public-approval'
+/* ── V5-04: data retention ── */
+import { registerRetentionRoutes } from './routes/retention'
+/* ── OC-03: consent and data-subject erasure ── */
+import { registerErasureRequestRoutes } from './routes/erasure-requests'
+/* ── MM-05: per-vehicle cost of ownership ── */
+import { registerVehicleCostRoutes } from './routes/vehicle-costs'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
@@ -73,6 +79,8 @@ import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
 /* ── GV-02: vehicle and driver document verification ── */
 import { registerDocumentVerificationRoutes } from './routes/document-verification'
+/* ── V5-03: the Integration Center ── */
+import { registerIntegrationCenterRoutes } from './routes/integration-center'
 import { registerEstimateVideoRoutes } from './routes/estimate-videos'
 import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
 import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
@@ -112,7 +120,14 @@ import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
 /* ── a6-defects/DEF-010 ── */
 import { registerPlatformReadAudit } from './audit/platform-reads'
 /* ── end ── */
-import { buildAuth, isPublicAuthPath, loadAuthConfig, registerAuth, type AuthModule } from './auth'
+import {
+  buildAuth,
+  isPublicAuthPath,
+  loadAuthConfig,
+  registerAuth,
+  type AuthModule,
+  type SecurityAlertSink,
+} from './auth'
 import type { OtpTransport } from './auth'
 import { loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
 import type { FatooraClient } from './zatca/fatoora'
@@ -128,6 +143,7 @@ import {
   type MessagingTransport,
 } from './integrations/messaging'
 import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
+import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
 import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
@@ -145,6 +161,7 @@ import {
   startApprovalReminderScheduler,
   type ApprovalReminderScheduler,
 } from './jobs/approval-link-reminders'
+import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -326,6 +343,9 @@ export interface AppDeps {
   /** Overrides the transactional email sender. Only the test suite passes
    *  one; otherwise it comes from `EMAIL_TRANSPORT`, default refusing. */
   emailSender?: EmailSender
+  /** Where new-device sign-in alerts go (OC-05/T22). A test passes
+   *  `memoryAlerts()`; omitted, it is built from `emailSender`. */
+  securityAlerts?: SecurityAlertSink
   // ── BLK-013 wave 2 · pack AH1 ──
   /** Overrides the payment tokeniser. Only the test suite passes one;
    *  otherwise it comes from `PAYMENT_TOKENISER_TRANSPORT`, whose default
@@ -478,7 +498,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     integration: integrationConfig,
     auth: loadAuthConfig(),
   })
-  const auth = buildAuth({ db: deps.db, env: deps.env, transport: deps.otpTransport, liveTransport })
+  /* New-device sign-in alerts (OC-05/T22) ride the same SMTP sender, ledger and
+   * per-recipient budget as every other transactional mail. Unconfigured, it
+   * refuses and the sign-in is audited as unalerted rather than claiming a
+   * mail nobody sent — `integrations/security-alerts.ts`. */
+  const securityAlerts =
+    deps.securityAlerts ?? emailSecurityAlerts({ email: emailSender, integration: integrationConfig })
+  const auth = buildAuth({
+    db: deps.db,
+    env: deps.env,
+    transport: deps.otpTransport,
+    liveTransport,
+    alerts: securityAlerts,
+  })
   app.decorate('auth', auth)
   const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
   const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
@@ -522,6 +554,32 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     }
   }
 
+  /** The routes an account whose password an administrator reset may still
+   *  reach (OC-05/T13).
+   *
+   *  Exactly two, and both are needed for the flag to be escapable:
+   *
+   *  - **`POST /auth/change-password`** is the way out. Refusing it would lock
+   *    the account out permanently, which is a worse outcome than the shared
+   *    credential the flag exists to end.
+   *  - **`GET /auth/me`** is how the client learns who it is after a reload.
+   *    Without it the app cannot render the change-password screen's own
+   *    chrome, and the user sees a spinner instead of a form.
+   *
+   *  `POST /auth/logout` and `POST /auth/refresh` are not listed because they
+   *  never reach this hook at all — `isPublicAuthPath` returns before it, so
+   *  signing out always works. Everything else is refused: a temporary
+   *  password somebody else chose buys the chance to replace it and nothing
+   *  more.
+   *
+   *  Keyed on method **and** path, not path alone: `/auth/me` is a GET that
+   *  reads and a PATCH that renames the account, and a credential two people
+   *  hold has no business editing a profile. */
+  const PASSWORD_CHANGE_ALLOWED = new Set([
+    `POST ${API_PREFIX}/auth/change-password`,
+    `GET ${API_PREFIX}/auth/me`,
+  ])
+
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
     if (PUBLIC_PATHS.has(path)) return
@@ -539,6 +597,28 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     }
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
     request.principal = await withAccessContext(request.principal)
+
+    /* Authenticated, and confined to replacing the password (OC-05/T13).
+     *
+     * Here rather than in each route for the reason every other decision in
+     * this hook is: a route that had to remember to check would be a route
+     * that one day forgot. A distinct error code rather than a plain 403, so
+     * the client sends the user to the change-password screen instead of
+     * showing "you may not open this page" — see `password_change_required` in
+     * the contract's error taxonomy.
+     *
+     * `GET` is not exempt: the credential is shared, and a shared credential
+     * reading the customer list is the disclosure, not the write that might
+     * follow it. */
+    if (
+      request.principal.mustChangePassword &&
+      !PASSWORD_CHANGE_ALLOWED.has(`${request.method} ${path}`)
+    ) {
+      throw new ApiError(
+        'password_change_required',
+        'Your password was reset by an administrator. Choose a new password before continuing.',
+      )
+    }
   })
 
   const aiConfig = deps.aiConfig ?? loadAiConfig()
@@ -872,6 +952,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerVehicleHealthRoutes(api, { db: deps.db })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
+      /* ── V5-03: the Integration Center — one status model for every
+       * integration. Reads the same config, gateway and transport the rest of
+       * the app already uses; it reports on them and changes nothing. */
+      registerIntegrationCenterRoutes(api, {
+        db: deps.db,
+        config: integrationConfig,
+        authConfig: auth.config,
+        gateway: paymentGateway,
+        messaging: messagingTransport,
+      })
       registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
       registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
       registerOemSubscriptionRoutes(api, { db: deps.db })
@@ -917,6 +1007,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
+      /* ── V5-04: data retention ── */
+      registerRetentionRoutes(api, { db: deps.db })
+      /* ── OC-03: consent and data-subject erasure ── */
+      registerErasureRequestRoutes(api, { db: deps.db })
+      /* ── MM-05: per-vehicle cost of ownership ── */
+      registerVehicleCostRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
@@ -938,6 +1034,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       reminders.stop()
     })
   }
+
+  /* Data retention (V5-04). Started unconditionally, unlike the reminder
+   *  worker above: that one needs a message transport it may not have, while
+   *  this one only reads and writes this database. It is still inert for a
+   *  tenant that has set no policy — discovery visits only tenants with a
+   *  policy row, and a policy acts only once it carries a period, is enabled
+   *  and has counsel's confirmation recorded. The handle is closed on
+   *  shutdown so a graceful exit does not leave a worker anonymising rows. */
+  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
+  app.addHook('onClose', async () => {
+    retention.stop()
+  })
 
   return app
 }

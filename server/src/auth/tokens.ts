@@ -50,6 +50,15 @@ export interface AccessTokenInput {
    *  token's lifetime rather than a refresh token's. */
   customerId?: string | null
   name?: string
+  /** The account must replace its password before it may do anything else
+   *  (OC-05/T13). A claim rather than a per-request database read: the
+   *  authentication hook already resolves three things per request, and this
+   *  one is settled the moment the token is issued. Read back from `users` on
+   *  every issue and refresh, so clearing the flag takes effect within an
+   *  access token's fifteen minutes, and an administrator setting it revokes
+   *  the account's sessions so the next token carries it. Omitted when false,
+   *  so the overwhelmingly common token is byte-for-byte what it was. */
+  mustChangePassword?: boolean
 }
 
 export interface TokenSigner {
@@ -144,6 +153,12 @@ export function createTokenSigner(config: {
          * that carries no link cannot be told from one whose link is null. */
         ...(input.customerId ? { customer_id: input.customerId } : {}),
         ...(input.name ? { name: input.name } : {}),
+        /* Trusted for the same reason `customer_id` is: it only ever *narrows*
+         * what the holder may do — to one endpoint — so a tampered claim trades
+         * a working session for a useless one. Dropping it would not widen
+         * anything either, because the flag is re-read from `users` on every
+         * refresh and the sessions that predate it are revoked. */
+        ...(input.mustChangePassword ? { must_change_password: true } : {}),
       })
         .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
         .setSubject(input.userId)

@@ -3,12 +3,12 @@ import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { OEMIntegrations } from '@/screens/admin/OEMIntegrations'
-import { SystemIntegrations } from '@/screens/admin/SystemIntegrations'
 import { AccountingIntegration } from '@/screens/accounting/AccountingIntegration'
 import { ExpensesManagement } from '@/screens/accounting/ExpensesManagement'
 import { EmailMarketingCampaigns } from '@/screens/marketing/EmailMarketingCampaigns'
 import { MarketingHub } from '@/screens/marketing/MarketingHub'
 import { SMSIntegration } from '@/screens/integrations/SMSIntegration'
+import { SystemIntegrations } from '@/screens/admin/SystemIntegrations'
 import { Reports } from '@/screens/accounting/ReportSuite'
 
 /** Screens moved off a hardcoded local array and onto the repository seam.
@@ -50,26 +50,39 @@ describe('OEM Integrations reads oemTools', () => {
   })
 })
 
-describe('System Integrations reads integrations', () => {
-  it('renders the connectors and groups them by the category the data carries', async () => {
+/** The Integration Center (V5-03) replaced the fixture-backed connector list
+ *  this block used to assert, and it is **live only** — on purpose. Whether an
+ *  integration is connected is decided by the server from stored credentials
+ *  and a health check (`integrationStatusFor`), so there is no fixture that
+ *  could answer it: the old screen read a seeded `status` column and showed
+ *  ZATCA, Absher, Najm, Tawuniya, Mada and SADAD as "connected" in a build
+ *  that had never authenticated against any of them.
+ *
+ *  No API is configured in these tests, so what is asserted here is the honest
+ *  gap: the screen says it needs the live API, names the endpoint, and shows
+ *  **no provider and no status at all** rather than a plausible list. */
+describe('the Integration Center refuses to answer from fixtures', () => {
+  it('names the live read it needs instead of listing connectors', async () => {
     renderScreen(SystemIntegrations, { role: 'owner' })
 
-    expect(await screen.findByText('ZATCA E-Invoicing')).toBeInTheDocument()
-    expect(screen.getByText('Phase 2 clearance · 15% VAT · QR')).toBeInTheDocument()
-    expect(screen.getByText('Government')).toBeInTheDocument()
-    // A category no longer in a fixed list — it comes from the rows themselves.
-    expect(screen.getByText('Telematics')).toBeInTheDocument()
+    expect(await screen.findByText(/needs the live API/i)).toBeInTheDocument()
+    expect(screen.getByText('integration-center')).toBeInTheDocument()
   })
 
-  it('GAP: shows no adapter version or last-activity clock, and names the read', async () => {
+  it('GAP: shows no provider and no status claim without the API', async () => {
     renderScreen(SystemIntegrations, { role: 'owner' })
-    await screen.findByText('ZATCA E-Invoicing')
+    await screen.findByText(/needs the live API/i)
 
-    expect(screen.queryByText('v3.1')).not.toBeInTheDocument()
-    expect(screen.queryByText(/5 min ago/)).not.toBeInTheDocument()
-    expect(screen.getByText(/GET \/diagnostics\/integrations/)).toBeInTheDocument()
+    // The fixture rows the old screen rendered, and the words a status pill
+    // would carry. None of them can appear from a fixture any more.
+    expect(screen.queryByText('ZATCA E-Invoicing')).not.toBeInTheDocument()
+    expect(screen.queryByText('Mada / HyperPay')).not.toBeInTheDocument()
+    expect(screen.queryByText('Live')).not.toBeInTheDocument()
+    expect(screen.queryByText('Sandbox')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Connected$/)).not.toBeInTheDocument()
   })
 })
+
 
 describe('Accounting Integrations reads integrations, filtered to ERP', () => {
   it('renders the real ERP connectors, none of them fabricated as Connected', async () => {

@@ -27,7 +27,7 @@ Reconcile business-domain, process and workflow documentation with implemented b
 - **D07** — Overstated security controls
 - **D12** — Duplicate authority or unclear document lifecycle
 
-Full evidence: `project-control/documentation-repair/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
+Full evidence: `project-control/audit/AUDIT_REPORT.md` (read the sections for these findings before you start).
 
 ## File scope
 

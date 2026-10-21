@@ -206,6 +206,34 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
+  /* Vehicle party roles (V5-05): owner, operator, driver, payer and the rest,
+   * each independent of the others. Filtered by `vehicleId` so the Vehicle
+   * screen reads one car's roles; `active` is coerced to a boolean by the list
+   * layer, so `?filter[active]=true` narrows to current roles. */
+  define({
+    key: 'vehicleParties',
+    path: 'vehicle-parties',
+    table: s.vehicleParties,
+    module: 'vehicles',
+    entity: 'vehicle_party',
+    search: ['partyName'],
+    sortable: ['role', 'startDate', 'createdAt'],
+    filterable: ['vehicleId', 'role', 'partyType', 'partyId', 'active'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      vehicleId: row.vehicleId,
+      role: row.role,
+      partyType: row.partyType,
+      partyId: row.partyId,
+      partyName: row.partyName ?? null,
+      startDate: isoDateOf(row.startDate),
+      endDate: isoDateOf(row.endDate),
+      active: Boolean(row.active),
+      notes: row.notes ?? null,
+    }),
+  }),
   /* MM-01: the driver master record. Gated on `vehicles` — the same module
    * the vehicle register is, because a driver is read next to the car they
    * are assigned to, and a role that may see the fleet may see who drives

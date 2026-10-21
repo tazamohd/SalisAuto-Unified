@@ -1496,6 +1496,20 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     ),
   )
 
+  /* The design bundle's integration list. Its `status` now has to be one of
+   * the Integration Center's four words (V5-03) — the bundle used to carry
+   * `connected` for ZATCA, Absher, Najm, Tawuniya, Mada and SADAD, which was
+   * never true of any of them, and `integrations_status_check`
+   * (drizzle/0103) refuses the word outright. The fixture is seeded as it
+   * stands rather than mapped here, so a bundle that reintroduces a status
+   * nobody earned fails this seed loudly instead of being quietly rewritten
+   * into something plausible.
+   *
+   * `providerKey` is deliberately left null. These are the bundle's provider
+   * names, and several of them (QuickBooks, Xero, Oracle, Sage) are one
+   * catalog entry — `integrations_org_provider_idx` allows a single row per
+   * key per tenant, correctly. The Center creates its own rows against
+   * `INTEGRATION_CATALOG` when an integration is first touched. */
   await tx.insert(s.integrations).values(
     T.SYS_INTEGRATIONS.map((i) =>
       row({

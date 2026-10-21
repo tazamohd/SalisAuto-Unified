@@ -25,9 +25,6 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
   JOB_PAUSE_REASON_DEFAULTS,
-  JOB_TIMER_SETTINGS_DEFAULTS,
-  elapsedWholeMinutes,
-  jobNetMinutes,
   jobPauseApprove,
   jobPauseReject,
   jobTimerPause,
@@ -36,6 +33,11 @@ import {
   jobTimerStart,
   jobTimerStop,
 } from '@salis/contract'
+/* The rules live in the `rules` namespace of the contract, not at its root:
+ * `@salis/contract` re-exports them as `export * as rules`, so a rule is
+ * imported from `@salis/contract/rules` — the way every other route imports
+ * one. */
+import { JOB_TIMER_SETTINGS_DEFAULTS, elapsedWholeMinutes, jobNetMinutes } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import {
   jobCards,
@@ -61,13 +63,23 @@ const LIVE = ['running', 'paused'] as const
 type EntryRow = typeof jobTimeEntries.$inferSelect
 type PauseRow = typeof jobPauses.$inferSelect
 
-function parseBody<T extends { safeParse: (v: unknown) => unknown }>(schema: T, body: unknown) {
+/** The shape `safeParse` answers with. Declared here rather than left to
+ *  inference, so the `success` branch narrows: with `safeParse` typed as
+ *  returning `unknown`, `parsed.success` is `unknown` and the guard below
+ *  cannot narrow it. */
+interface ParseOutcome {
+  success: boolean
+  data?: unknown
+  error?: { issues: Array<{ message: string; path: (string | number)[] }> }
+}
+
+function parseBody<T extends { safeParse: (v: unknown) => ParseOutcome }>(schema: T, body: unknown) {
   const parsed = schema.safeParse(body ?? {})
   if (!parsed.success) {
-    const issue = (parsed as { error: { issues: Array<{ message: string; path: (string | number)[] }> } }).error.issues[0]
+    const issue = parsed.error?.issues[0]
     throw badRequest(issue?.message ?? 'Invalid request body.', issue?.path.join('.') || undefined)
   }
-  return (parsed as { data: unknown }).data as Record<string, unknown>
+  return parsed.data as Record<string, unknown>
 }
 
 function iso(value: Date | null | undefined): string | null {
@@ -590,20 +602,24 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'a')
     return withTenant(deps.db, principal, async (tx) => {
-      const rows = await tx.execute(sql`
-        select jp.*, jte.technician_name as entry_technician_name, jte.job_code as entry_job_code
-          from job_pauses jp
-          join job_time_entries jte on jte.id = jp.job_time_entry_id
-         where jp.status = 'pending'
-           and jp.deleted_at is null
-         order by jp.started_at
-      `)
-      const list = rows as unknown as Array<Record<string, unknown>>
+      /* Through drizzle, not raw SQL: `presentPause` reads the mapped
+       * camelCase row, and a raw execute's snake_case columns fed it
+       * `undefined` dates, which `toISOString()` turned into a 500. */
+      const list = await tx
+        .select({
+          pause: jobPauses,
+          technicianName: jobTimeEntries.technicianName,
+          jobCode: jobTimeEntries.jobCode,
+        })
+        .from(jobPauses)
+        .innerJoin(jobTimeEntries, eq(jobTimeEntries.id, jobPauses.jobTimeEntryId))
+        .where(and(eq(jobPauses.status, 'pending'), isNull(jobPauses.deletedAt)))
+        .orderBy(jobPauses.startedAt)
       return {
         rows: list.map((r) => ({
-          ...presentPause(r as unknown as PauseRow),
-          technicianName: String(r.entry_technician_name ?? ''),
-          jobCode: String(r.entry_job_code ?? ''),
+          ...presentPause(r.pause as PauseRow),
+          technicianName: String(r.technicianName ?? ''),
+          jobCode: String(r.jobCode ?? ''),
         })),
       }
     })

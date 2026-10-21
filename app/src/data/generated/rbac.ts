@@ -1022,6 +1022,7 @@ export const RBAC_UNGATED: readonly string[] = [
   "BiometricSetup",
   "CookiePolicy",
   "CreatePIN",
+  "ForcePasswordChange",
   "ForgotPassword",
   "InviteAcceptance",
   "LanguageSelection",
@@ -1132,6 +1133,18 @@ export const RBAC_UNGATED: readonly string[] = [
 // The note lives above the object on purpose: `scripts/build-registry.mjs`
 // reads this map by slicing the literal and parsing it as JSON, so a comment
 // *inside* the braces would break the registry build.
+/* MM-05: "Vehicle-Cost-Report" is "accounting", not "vehicles". The route
+ * reads vehicles, invoices, insurance policies and the fleet membership, and
+ * gates on all four — `vehicles:v` ∧ `invoices:v` ∧ `insurance:v` ∧
+ * `customers:v` is exactly owner, superadmin, manager, accountant and test,
+ * which is the same set `accounting:v` holds. Putting it on "vehicles" would
+ * list it for the technician, advisor and front-desk roles the route refuses,
+ * which is a dead entry in the navigation.
+ *
+ * The reasoning lives here, above the literal, and not inside it: the
+ * generator reads this object with a plain `JSON.parse` of the braces
+ * (`scripts/build-registry.mjs` `pickObject`), so a comment between the
+ * entries would fail the build rather than document it. */
 export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
@@ -1306,6 +1319,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Video-Estimates": "estimates",
   "OEM-Software-Subscriptions": "settings",
   "Document-Management": "admin",
+  "Data-Retention": "admin",
+  "Data-Subject-Requests": "admin",
   "Franchise-Management": "admin",
   "Globalization-Layer": "settings",
   "Tools": "inventory",
@@ -1472,7 +1487,9 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Staff-Scheduling": "technicians",
   "Staff-Performance-Review": "dashboard",
   "Native.iOS": "portalcustomer",
-  "Native.Android": "portalcustomer"
+  "Native.Android": "portalcustomer",
+  "Fuel-Log": "vehicles",
+  "Vehicle-Cost-Report": "accounting"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

@@ -17,6 +17,8 @@ import {
 import { ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
 import { HalalasCell } from '@/screens/accounting/StatementViews'
 import { BarList } from './BiViews'
+import { DataModeBadge } from '@/components/shell/DataModeBadge'
+import { RevenueByService } from './RevenueByService'
 import { useProfitReport } from './useBiReports'
 
 /** Profit Analysis (BLK-013 wave 2, pack AA), from `GET /bi/reports/profit`.
@@ -55,6 +57,7 @@ export function ProfitAnalysis() {
       icon="TrendingUp"
       title="Profit Analysis"
       subtitle="Profit by account, month and branch, from the posted ledger"
+      badge={<DataModeBadge screen="Profit-Analysis" apiConfigured={biReports !== null} />}
       actions={
         biReports ? <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} /> : null
       }
@@ -176,6 +179,11 @@ export function ProfitAnalysis() {
               </div>
             </>
           )}
+          {/* Revenue by service type reads the invoices, not the ledger, so it
+              stands on its own: a workshop can have invoiced in a period with
+              nothing posted to the ledger yet, and its revenue is still
+              revenue. */}
+          <RevenueByService query={query} />
         </>
       ) : null}
     </div>

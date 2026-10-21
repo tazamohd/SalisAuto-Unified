@@ -24,6 +24,7 @@ import {
   type AnyPgColumn,
   bigint,
   boolean,
+  cidr,
   date,
   doublePrecision,
   foreignKey,
@@ -228,6 +229,19 @@ export const users = pgTable(
      *  everyone else, and null for an unlinked supplier, who then sees nothing. */
     supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),
+    /** The account must choose a new password before it may do anything else.
+     *
+     *  Set when an administrator resets the password or hands out a temporary
+     *  one (`drizzle/0103`): that credential is one somebody other than the
+     *  account holder chose and still knows, so signing in with it buys
+     *  nothing but the chance to replace it. Login still succeeds — refusing
+     *  it would leave the holder with no way to clear the flag — and every
+     *  route but `POST /auth/change-password` and `GET /auth/me` is refused
+     *  (`app.ts`'s authentication hook) until it is false again.
+     *
+     *  Cleared by `changePassword` and by `resetPassword`, the two paths where
+     *  the new password is one only the account holder knows. */
+    mustChangePassword: boolean('must_change_password').notNull().default(false),
     status: varchar('status', { length: 20 }).notNull().default('active'),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
   },
@@ -257,6 +271,57 @@ export const userSessions = pgTable(
     replacedBy: varchar('replaced_by', { length: ULID_LENGTH }),
   },
   (t) => ({ byUser: index('user_sessions_user_idx').on(t.orgId, t.userId) }),
+)
+
+/** The devices an account has signed in from, one row per device per user.
+ *
+ *  What a "device" is here: the SHA-256 of a long-lived id this server set in
+ *  the `salis_did` cookie, together with the browser and platform family read
+ *  off the user agent (`auth/devices.ts`). Neither half is stored — the
+ *  fingerprint is a digest, and the label is the family (`Chrome on Android`),
+ *  not the agent string. A sign-in whose fingerprint is not already here is a
+ *  new device: the account holder is emailed and an audit row is written
+ *  (OC-05/T22). It never refuses a sign-in; it only says one happened.
+ *
+ *  Deliberately not `user_sessions`: a session is one sign-in and is revoked,
+ *  rotated and expired, so "have I seen this device before" cannot be asked of
+ *  it — a revoked session would make a familiar laptop look new. And
+ *  deliberately not `device_tokens`, which is a push address a phone registers
+ *  and a phone that never enables notifications has none.
+ *
+ *  The cookie is a correlator, not a credential: holding it proves nothing and
+ *  authorizes nothing. Clearing it makes the next sign-in look new, which is
+ *  the safe direction for this feature to fail in — an alert too many, never
+ *  one too few.
+ *
+ *  The `user_id` foreign key cascades, which is the one departure from the
+ *  RESTRICT rule 0077 settled; `drizzle/0103` says why at length. In short: a
+ *  digest and a browser-family label mean nothing once the account they belong
+ *  to is gone, the event is already in the append-only audit log, and RESTRICT
+ *  would make every hard delete of a `users` row fail the moment that user had
+ *  ever signed in. */
+export const userLoginDevices = pgTable(
+  'user_login_devices',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** `sha256(deviceId + '\n' + userAgentFamily)`, hex. */
+    fingerprint: varchar('fingerprint', { length: 64 }).notNull(),
+    /** The user-agent family, for the alert and the device list to name. */
+    label: varchar('label', { length: 120 }).notNull(),
+    lastIp: varchar('last_ip', { length: 64 }),
+    firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    loginCount: integer('login_count').notNull().default(1),
+  },
+  (t) => ({
+    byFingerprint: uniqueIndex('user_login_devices_user_fingerprint_idx').on(
+      t.orgId,
+      t.userId,
+      t.fingerprint,
+    ),
+    byUser: index('user_login_devices_user_idx').on(t.orgId, t.userId),
+  }),
 )
 
 /* ---------------------------------------------------- customers & vehicles */
@@ -447,6 +512,63 @@ export const vehicles = pgTable(
   }),
 )
 
+/** Vehicle party roles (V5-05). Who a vehicle's people and organizations are,
+ *  by the role each one holds, so owner, operator, driver and payer are
+ *  independent of one another: the driver need not be the owner, and the owner
+ *  need not be the party billed.
+ *
+ *  The directory link `vehicles.customer_id` / `owner_name` stays the owner of
+ *  record and is migrated to a `legal_owner` row here (0109); the other roles
+ *  are additive. A party is either a `customers` row or an `organizations` row,
+ *  named by `party_type` + `party_id`; `party_name` is the denormalised label
+ *  kept for display the way `vehicles.owner_name` is. One party may hold
+ *  several roles at once (owner, employee of a company, beneficiary), and one
+ *  role may be held by several parties — except an exact (role, party) pairing,
+ *  which 0109's partial unique index admits only once while active, so adding
+ *  the same role to the same party twice is a no-op rather than a duplicate.
+ *
+ *  `active` plus the `start_date`/`end_date` window say whether a role is
+ *  current; a role that ended keeps its row for history. `role`, `party_type`
+ *  and the date order are bounded by CHECKs in 0109. */
+export const vehicleParties = pgTable(
+  'vehicle_parties',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => vehicles.id, { onDelete: 'restrict' }),
+    /** One of `VEHICLE_PARTY_ROLES` (contract). 0109's CHECK is the authority:
+     *  `legal_owner` · `registered_operator` · `authorized_driver` · `company`
+     *  · `responsible_payer` · `beneficiary` · `approval_authority` ·
+     *  `warranty_provider` · `insurance_provider`. */
+    role: varchar('role', { length: 24 }).notNull(),
+    /** `customer` · `organization` — which table `party_id` points into. */
+    partyType: varchar('party_type', { length: 16 }).notNull(),
+    /** The `customers.id` or `organizations.id` this role belongs to. No FK:
+     *  it is polymorphic, and `vehicles.customer_id` carries none either —
+     *  existence is checked under the caller's RLS context at write time, the
+     *  way the job card's `assigned_tech_id` is. */
+    partyId: varchar('party_id', { length: ULID_LENGTH }).notNull(),
+    /** Denormalised party label for display, like `vehicles.owner_name`. */
+    partyName: varchar('party_name', { length: 200 }),
+    /** The day the role began, and the day it ended — null while current. */
+    startDate: date('start_date'),
+    endDate: date('end_date'),
+    active: boolean('active').notNull().default(true),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('vehicle_parties_org_idx').on(t.orgId, t.branchId),
+    byVehicle: index('vehicle_parties_vehicle_idx').on(t.orgId, t.vehicleId, t.role),
+    /** At most one live row per (vehicle, role, party): the same role may go to
+     *  many parties and a party may hold many roles, but not the identical
+     *  pairing twice. Partial on the soft-delete and `active` flags so a role
+     *  that ended, or a row retired, frees the pairing to be set again. */
+    oneActivePerPairing: uniqueIndex('vehicle_parties_pairing_idx')
+      .on(t.orgId, t.vehicleId, t.role, t.partyId)
+      .where(sql`${t.deletedAt} is null and ${t.active}`),
+  }),
+)
 /** MM-01 (N03): the driver master record.
  *
  *  A person who drives one of the workshop's vehicles: who they are, the
@@ -529,6 +651,89 @@ export const drivers = pgTable(
       .on(t.orgId, t.licenceNumberBidx)
       .where(sql`${t.licenceNumberBidx} is not null and ${t.deletedAt} is null`),
     byVehicle: index('drivers_vehicle_idx').on(t.orgId, t.vehicleId),
+  }),
+)
+
+/** MM-02: a registration, an insurance or a periodic inspection, with the date
+ *  it runs out. One current document per vehicle per kind; a superseded one is
+ *  soft-deleted, not replaced. Created by migration 0103; declared here so the
+ *  schema parity check sees what the database holds. */
+export const vehicleDocuments = pgTable(
+  'vehicle_documents',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    /** `registration` · `insurance` · `periodic_inspection` ·
+     *  `driving_licence` · `iqama` (CHECK in 0103). */
+    kind: varchar('kind', { length: 32 }).notNull(),
+    reference: varchar('reference', { length: 80 }),
+    issueDate: date('issue_date'),
+    expiryDate: date('expiry_date').notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    liveKind: uniqueIndex('vehicle_documents_live_kind_idx')
+      .on(t.orgId, t.vehicleId, t.kind)
+      .where(sql`${t.deletedAt} is null`),
+    byExpiry: index('vehicle_documents_expiry_idx').on(t.orgId, t.expiryDate),
+    byOrg: index('vehicle_documents_org_idx').on(t.orgId, t.branchId),
+  }),
+)
+
+/** MM-02: a tenant's own expiry lead times. No row means the contract
+ *  defaults; the absence of a row is a real answer. Migration 0103. */
+export const documentExpirySettings = pgTable(
+  'document_expiry_settings',
+  {
+    ...tenant,
+    leadTimes: integer('lead_times')
+      .array()
+      .notNull()
+      .default(sql`'{60,30,7}'::integer[]`),
+  },
+  (t) => ({
+    onePerOrg: uniqueIndex('document_expiry_settings_org_idx')
+      .on(t.orgId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** MM-02: what the daily expiry job raised — one row per subject per document
+ *  per lead time. The unique index is the fires-once guarantee, and it is
+ *  deliberately not partial on `deleted_at`: an acknowledged, archived alert
+ *  must still block a re-raise for the same document at the same lead time.
+ *  Migration 0103. */
+export const expiryAlerts = pgTable(
+  'expiry_alerts',
+  {
+    ...tenant,
+    /** `vehicle` · `driver` (CHECK in 0103). */
+    subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    subjectLabel: varchar('subject_label', { length: 200 }).notNull(),
+    documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
+    kind: varchar('kind', { length: 32 }).notNull(),
+    expiryDate: date('expiry_date').notNull(),
+    thresholdDays: integer('threshold_days').notNull(),
+    daysLeftAtFire: integer('days_left_at_fire').notNull(),
+    /** `info` · `warning` · `critical` (CHECK in 0103). */
+    severity: varchar('severity', { length: 16 }).notNull(),
+    notificationId: varchar('notification_id', { length: ULID_LENGTH }),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
+  },
+  (t) => ({
+    firesOnce: uniqueIndex('expiry_alerts_once_idx').on(
+      t.orgId,
+      t.subjectKind,
+      t.subjectId,
+      t.kind,
+      t.expiryDate,
+      t.thresholdDays,
+    ),
+    outstanding: index('expiry_alerts_outstanding_idx')
+      .on(t.orgId, t.expiryDate)
+      .where(sql`${t.acknowledgedAt} is null`),
+    byOrg: index('expiry_alerts_org_idx').on(t.orgId, t.branchId),
   }),
 )
 
@@ -1816,6 +2021,14 @@ export const chartOfAccounts = pgTable(
   (t) => ({ codePerOrg: uniqueIndex('coa_org_code_idx').on(t.orgId, t.code) }),
 )
 
+/** The general-ledger entry header.
+ *
+ *  A posted entry is append-only in the database (OC-01, `drizzle/0106`):
+ *  triggers refuse UPDATE, DELETE and TRUNCATE once `status` is `'posted'`, on
+ *  this table and on `journal_lines`. A correction is a new, reversing entry —
+ *  which is already the only correction `accounting/credit-effects.ts` makes.
+ *  A draft entry is ordinary editable data; `journal_lines_balanced`
+ *  (`drizzle/0031`) is the rule that governs it. */
 export const journalEntries = pgTable(
   'journal_entries',
   {
@@ -1858,6 +2071,12 @@ export const journalEntries = pgTable(
  *  `accountCode` sits beside `accountId` on purpose: the code is what a person
  *  reads on a trial balance and what the posting rules are written against, and
  *  it stays legible on the row if the account is later renamed.
+ *
+ *  Two database-level rules apply, neither of them modelled here because
+ *  drizzle-kit does not model triggers: the lines of one entry must balance
+ *  (`journal_lines_balanced`, `drizzle/0031`, checked at COMMIT), and the lines
+ *  of a *posted* entry cannot be changed, deleted or truncated at all (OC-01,
+ *  `drizzle/0106`).
  */
 export const journalLines = pgTable(
   'journal_lines',
@@ -3049,16 +3268,95 @@ export const oemTools = pgTable('oem_tools', {
   subscriptionStatus: varchar('subscription_status', { length: 16 }),
 })
 
-export const integrations = pgTable('integrations', {
-  ...tenant,
-  name: varchar('name', { length: 160 }).notNull(),
-  nameAr: varchar('name_ar', { length: 160 }),
-  category: varchar('category', { length: 64 }),
-  icon: varchar('icon', { length: 64 }),
-  status: varchar('status', { length: 24 }).notNull(),
-  detail: text('detail'),
-  detailAr: text('detail_ar'),
-})
+/** An integration this organization could be, or is, connected to (V5-03,
+ *  drizzle/0106).
+ *
+ *  One row per provider per tenant, and one status model for all of them:
+ *  `not_connected` · `needs_credentials` · `sandbox` · `live`, computed only
+ *  by `integrationStatusFor` in the contract and held to that by the table's
+ *  `integrations_live_needs_health_check` CHECK — neither `sandbox` nor
+ *  `live` is writable without a credential set on record and a health check
+ *  that passed in that mode.
+ *
+ *  `credentialsSealed` is AES-256-GCM ciphertext from `security/secretbox.ts`
+ *  and never leaves the server: no presenter returns it, and the route reads
+ *  it back only to list which declared field names are on record. */
+export const integrations = pgTable(
+  'integrations',
+  {
+    ...tenant,
+    name: varchar('name', { length: 160 }).notNull(),
+    nameAr: varchar('name_ar', { length: 160 }),
+    category: varchar('category', { length: 64 }),
+    icon: varchar('icon', { length: 64 }),
+    status: varchar('status', { length: 24 }).notNull(),
+    detail: text('detail'),
+    detailAr: text('detail_ar'),
+    /** The catalog key (`INTEGRATION_CATALOG`). Nullable: a row carrying a key
+     *  the catalog does not list is served by the `integrations` collection as
+     *  before and is not shown by the Center. */
+    providerKey: varchar('provider_key', { length: 64 }),
+    credentialsSealed: text('credentials_sealed'),
+    /** SHA-256 of the sealed set's field names and values — what a screen
+     *  compares to notice a credential changed, without seeing one. */
+    credentialsDigest: varchar('credentials_digest', { length: 64 }),
+    credentialsUpdatedAt: timestamp('credentials_updated_at', { withTimezone: true }),
+    /** The field NAMES the sealed set holds. Names are not secrets, and the
+     *  list read needs them to say what is missing without decrypting. */
+    credentialKeys: jsonb('credential_keys').$type<string[]>(),
+    /** The last health check. Null until one has been run — which is why a
+     *  fresh credential set is `needs_credentials` and not `sandbox`. */
+    healthOk: boolean('health_ok'),
+    healthMode: varchar('health_mode', { length: 16 }),
+    healthCheckedAt: timestamp('health_checked_at', { withTimezone: true }),
+    healthDetail: text('health_detail'),
+    healthDetailAr: text('health_detail_ar'),
+    /** The workshop's request that this integration sync. A request, not a
+     *  promise: an integration that is not live syncs nothing. */
+    syncEnabled: boolean('sync_enabled').notNull().default(false),
+    lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
+    lastSyncOutcome: varchar('last_sync_outcome', { length: 16 }),
+  },
+  (t) => ({
+    /** One row per provider per tenant: a second would give one integration
+     *  two statuses, which is what this task removes. */
+    byProvider: uniqueIndex('integrations_org_provider_idx')
+      .on(t.orgId, t.providerKey)
+      .where(sql`${t.providerKey} IS NOT NULL AND ${t.deletedAt} IS NULL`),
+  }),
+)
+
+/** The audit trail behind an integration's status (V5-03, drizzle/0106).
+ *
+ *  Append-only. One row per act — a credential saved or cleared, a health
+ *  check, a sync toggled or run — with the status before and after, so a
+ *  status that reads `live` can be traced to the check that said so. It
+ *  carries no credential value and no provider response body: an outcome and
+ *  a reason in both languages. */
+export const integrationEvents = pgTable(
+  'integration_events',
+  {
+    ...tenant,
+    providerKey: varchar('provider_key', { length: 64 }).notNull(),
+    /** `credentials_saved` · `credentials_cleared` · `health_check` ·
+     *  `sync_enabled` · `sync_disabled` · `sync_run`. */
+    kind: varchar('kind', { length: 24 }).notNull(),
+    /** `ok` · `refused` · `failed`. `refused` is the common one: an
+     *  integration with no adapter refuses, and the refusal is recorded. */
+    outcome: varchar('outcome', { length: 16 }).notNull(),
+    statusBefore: varchar('status_before', { length: 24 }),
+    statusAfter: varchar('status_after', { length: 24 }).notNull(),
+    detail: text('detail').notNull(),
+    detailAr: text('detail_ar').notNull(),
+    /** Who did it. Null for a scheduled run. */
+    actorId: varchar('actor_id', { length: ULID_LENGTH }),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byOrg: index('integration_events_org_idx').on(t.orgId, t.branchId),
+    byProvider: index('integration_events_provider_idx').on(t.orgId, t.providerKey, t.occurredAt),
+  }),
+)
 
 export const kbProcedures = pgTable('kb_procedures', {
   ...tenant,
@@ -5660,6 +5958,12 @@ export const orgAccessPolicy = pgTable(
     ...tenant,
     accessModel: varchar('access_model', { length: 16 }).notNull().default('role'),
     branchConfinement: varchar('branch_confinement', { length: 16 }).notNull().default('off'),
+    /** OC-06. The switch for `admin_ip_allowlist`, on the row that already
+     *  holds one-per-organization access configuration rather than in a table
+     *  of its own for one boolean. Off by default and off for every existing
+     *  row, so an upgrade changes nobody's sign-in: a tenant types its ranges
+     *  in first and turns the list on when it is ready. */
+    adminIpAllowlistEnabled: boolean('admin_ip_allowlist_enabled').notNull().default(false),
     updatedBy: varchar('updated_by', { length: ULID_LENGTH }).notNull(),
   },
   (t) => ({
@@ -5695,6 +5999,38 @@ export const userAccessGrants = pgTable(
     byUser: index('user_access_grants_user_idx').on(t.orgId, t.userId),
   }),
 )
+
+/* ── OC-06: the administrator IP allowlist ── */
+
+/** One allowed network per row. Inert until
+ *  `org_access_policy.admin_ip_allowlist_enabled` is true.
+ *
+ *  `cidr`, not `varchar`: the column refuses anything that is not a network,
+ *  stores it masked (`10.0.0.5/8` is kept as `10.0.0.0/8`), and lets the match
+ *  be `$ip::inet <<= cidr` — PostgreSQL's own containment, rather than address
+ *  arithmetic written twice and agreeing by luck. It also makes the two
+ *  families behave: an IPv4 address is never contained in an IPv6 range, which
+ *  is the correct answer and not one a string comparison would have reached.
+ *
+ *  Organization-owned, like the policy row it hangs off: `branch_id` is always
+ *  null, so a branch-scoped administrator reads the same list the owner does.
+ *  Nobody signs in "to a branch". */
+export const adminIpAllowlist = pgTable(
+  'admin_ip_allowlist',
+  {
+    ...tenant,
+    cidr: cidr('cidr').notNull(),
+    label: varchar('label', { length: 120 }),
+    updatedBy: varchar('updated_by', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    oncePerOrg: uniqueIndex('admin_ip_allowlist_org_cidr_idx')
+      .on(t.orgId, t.cidr)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/* ── end OC-06 ── */
 
 export const rbacMatrix = pgTable(
   'rbac_matrix',
@@ -6058,3 +6394,293 @@ export const discountCodeRedemptions = pgTable(
 )
 
 /* ── end MM-11 ── */
+
+/* ── V5-04: data retention ─────────────────────────────────────────────────── */
+
+/** One retention policy per (tenant, data class) — V5-04.
+ *
+ *  The class vocabulary is the contract's `DATA_CLASSES`, and the classes the
+ *  law requires us to keep carry `exempt: true` there. A policy on an exempt
+ *  class is refused by the route and skipped by the job, and the CHECK below
+ *  refuses it in the database too, naming the four classes in the one place
+ *  SQL can see them. Three layers for one rule, because the failure this
+ *  prevents — a tenant quietly erasing a statutory record — is not one anybody
+ *  can put back.
+ *
+ *  **No period ships.** `retention_months` is nullable with no default, and a
+ *  policy acts only when it is set, `enabled` is true, *and* someone has
+ *  recorded that counsel confirmed it. The three are independent on purpose:
+ *  the cost of this job running when it should not is data nobody can get
+ *  back. `RETENTION_COUNSEL_NOTICE` is the wording both the API and the screen
+ *  put beside every period. */
+export const retentionPolicies = pgTable(
+  'retention_policies',
+  {
+    ...tenant,
+    /** A `DataClassId`. Not an enum column: the taxonomy is the contract's,
+     *  and a class added there must not need a migration to be usable. The
+     *  CHECK below pins only the exempt ones, which is the half that matters. */
+    dataClass: varchar('data_class', { length: 48 }).notNull(),
+    /** Months, counted from the class's own date. Null = no period set. */
+    retentionMonths: integer('retention_months'),
+    /** `anonymise` · `archive`. */
+    action: varchar('action', { length: 16 }).notNull().default('anonymise'),
+    enabled: boolean('enabled').notNull().default(false),
+    /** When someone recorded that counsel confirmed this period, and who. Null
+     *  until they do, and the job does not act while it is null. */
+    counselConfirmedAt: timestamp('counsel_confirmed_at', { withTimezone: true }),
+    counselConfirmedBy: varchar('counsel_confirmed_by', { length: ULID_LENGTH }),
+    /** What counsel said. Required by the contract when confirming: a
+     *  confirmation with no reference cannot be relied on later. */
+    counselNote: text('counsel_note'),
+  },
+  (t) => ({
+    /** One policy per class per tenant, so a class cannot carry two periods. */
+    classPerOrg: uniqueIndex('retention_policies_org_class_idx').on(t.orgId, t.dataClass),
+  }),
+)
+
+/** One row per retention run per tenant — what the job did, and when.
+ *
+ *  The admin screen's "last run" reads the newest of these. A run is recorded
+ *  whether or not it changed anything: "the job ran last night and nothing was
+ *  due" and "the job has not run" are different facts, and an administrator
+ *  deciding whether retention is working needs to tell them apart. */
+export const retentionRuns = pgTable(
+  'retention_runs',
+  {
+    ...tenant,
+    /** `schedule` · `manual`. */
+    trigger: varchar('trigger', { length: 16 }).notNull(),
+    /** `completed` · `failed`. `completed` with a non-zero `classes_failed` is
+     *  the normal partial case: one class's failure does not stop the others,
+     *  and the per-class error is on the item row. */
+    status: varchar('status', { length: 16 }).notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+    rowsAnonymised: integer('rows_anonymised').notNull().default(0),
+    rowsArchived: integer('rows_archived').notNull().default(0),
+    classesActed: integer('classes_acted').notNull().default(0),
+    classesSkipped: integer('classes_skipped').notNull().default(0),
+    classesFailed: integer('classes_failed').notNull().default(0),
+  },
+  (t) => ({
+    /** The screen reads the newest run for the tenant. */
+    recent: index('retention_runs_org_started_idx').on(t.orgId, t.startedAt),
+  }),
+)
+
+/** What a run decided about one class. One row per class per run, including
+ *  the classes it passed over — with the reason, because a run that reported
+ *  "0 rows" without saying why is indistinguishable from a job that is
+ *  quietly broken. */
+export const retentionRunItems = pgTable(
+  'retention_run_items',
+  {
+    ...tenant,
+    runId: varchar('run_id', { length: ULID_LENGTH }).notNull(),
+    dataClass: varchar('data_class', { length: 48 }).notNull(),
+    /** Null when the class was skipped — there was no action to take. */
+    action: varchar('action', { length: 16 }),
+    rowsAffected: integer('rows_affected').notNull().default(0),
+    /** A `RetentionSkipReason`, or null when the class was acted on. Exactly
+     *  one of `skip_reason` and "acted" is true, which the CHECK pins. */
+    skipReason: varchar('skip_reason', { length: 32 }),
+    /** The driver's message when this class failed. */
+    error: text('error'),
+  },
+  (t) => ({
+    byRun: index('retention_run_items_run_idx').on(t.orgId, t.runId),
+    /** One item per class per run: a replayed write cannot double-report. */
+    classPerRun: uniqueIndex('retention_run_items_run_class_idx').on(t.orgId, t.runId, t.dataClass),
+  }),
+)
+
+/** Every row the job has already handled — the ledger that makes the job
+ *  idempotent, and the archive, in one table.
+ *
+ *  **Idempotency lives here, not in the job's control flow.** Each eraser's
+ *  candidate query excludes rows that already have an entry, and the unique
+ *  index below means a concurrent or replayed run inserts nothing rather than
+ *  anonymising twice. A second pass over the same data is therefore a no-op
+ *  in the database's own terms, which is what `tests/retention.test.ts` proves
+ *  by running the job twice and comparing.
+ *
+ *  **It is also the archive.** For `archive`, `snapshot` holds the whole
+ *  source row as it was before anonymisation — that is what makes `archive`
+ *  honestly different from `anonymise` rather than a second word for it. For
+ *  `anonymise`, the snapshot is null by design: the point of anonymising is
+ *  that the details are gone, so keeping a copy beside it would undo the act.
+ *  The CHECK pins that correspondence, so the table cannot drift into holding
+ *  a copy of data a tenant believes was anonymised.
+ *
+ *  Append-only, like `audit_log` and `marketing_consent_records`: the grants
+ *  in `scripts/migrate.ts` withhold UPDATE and DELETE from the application
+ *  role, because a ledger that can be edited is not evidence that anything
+ *  was erased. */
+export const retentionErasures = pgTable(
+  'retention_erasures',
+  {
+    ...tenant,
+    dataClass: varchar('data_class', { length: 48 }).notNull(),
+    /** The table the handled row lives in — one of the class's own `tables`. */
+    sourceTable: varchar('source_table', { length: 64 }).notNull(),
+    sourceId: varchar('source_id', { length: ULID_LENGTH }).notNull(),
+    /** `anonymise` · `archive`. */
+    action: varchar('action', { length: 16 }).notNull(),
+    /** Which feature did it — `retention_run` or `erasure_request` (0105).
+     *
+     *  Both write here, and that is the point: the ledger is what makes the
+     *  two **idempotent with respect to each other**. A row the retention job
+     *  already anonymised is not erased a second time by a data-subject
+     *  request, and the request's response can honestly say it was already
+     *  gone rather than claiming to have just erased it. */
+    erasedBy: varchar('erased_by', { length: 16 }).notNull().default('retention_run'),
+    /** The retention run that did it. Null when `erased_by` is
+     *  `erasure_request`. Kept so the admin screen can show a run's work, and
+     *  so a row's handling can be traced to the policy in force then. */
+    runId: varchar('run_id', { length: ULID_LENGTH }),
+    /** The erasure request that did it (OC-03). Null for a retention run. */
+    requestId: varchar('request_id', { length: ULID_LENGTH }),
+    erasedAt: timestamp('erased_at', { withTimezone: true }).notNull().defaultNow(),
+    /** The pre-anonymisation row, for `archive` only. Null for `anonymise`. */
+    snapshot: jsonb('snapshot'),
+  },
+  (t) => ({
+    /** The idempotency guarantee. See the header. */
+    oncePerRow: uniqueIndex('retention_erasures_once_idx').on(
+      t.orgId,
+      t.dataClass,
+      t.sourceTable,
+      t.sourceId,
+    ),
+    byRun: index('retention_erasures_run_idx').on(t.orgId, t.runId),
+    byRequest: index('retention_erasures_request_idx').on(t.orgId, t.requestId),
+  }),
+)
+
+/* ── end V5-04 ── */
+
+/* ── OC-03: consent and data-subject erasure ───────────────────────────────── */
+
+/** A data subject's erasure request — OC-03.
+ *
+ *  The request-based half of the same erasure retention does on a clock. Both
+ *  act through the `DataClassEraser` port over the same `DATA_CLASSES`
+ *  taxonomy, and both record what they did in `retention_erasures`; what
+ *  differs is the trigger (a person, not a date) and the two things a person
+ *  brings with them that a schedule does not:
+ *
+ *  **1. An identity to establish.** Erasing on an unverified request is how a
+ *  system is talked into deleting someone else's data, so a request cannot be
+ *  executed until `identity_verified_at` is set. The check runs through the
+ *  `IdentityVerifier` port (`gov/ports/identity-verifier.ts`, register row
+ *  G-01). Only the `manual` adapter exists — a staff member looks at the
+ *  person's document and records what they saw — and asking for the official
+ *  one answers 503 `GovAccessNotConfigured`, because no government access is
+ *  configured. No code path here marks an identity verified without a source
+ *  behind it.
+ *
+ *  **2. A response to give.** A request over an exempt class cannot simply be
+ *  skipped the way the nightly job skips it: the person is owed an answer
+ *  naming the obligation. Each class's outcome is recorded on
+ *  `erasure_request_items`, including the classes that were refused and why,
+ *  so the response is assembled from what actually happened rather than
+ *  written by hand afterwards.
+ *
+ *  **Nothing here decides a legal question.** Whether retaining a record
+ *  under a statutory obligation is a sufficient answer to a data subject, and
+ *  what must be said when it is, is for counsel —
+ *  `docs/gov-access/identity-verification.md` records it as open. */
+export const erasureRequests = pgTable(
+  'erasure_requests',
+  {
+    ...tenant,
+    /** The `customers` row the request is about. Resolved by staff when the
+     *  request is logged: a request names a person, and a person is a customer
+     *  record here. Null until they resolve it, so a request can be logged the
+     *  moment it arrives rather than held until someone finds the record. */
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    /** The name and contact the requester gave, as they gave them — what was
+     *  received, not what was matched. Kept distinct from the customer row on
+     *  purpose: "the person who wrote in" and "the record we think they are"
+     *  are different facts, and conflating them is how the wrong record gets
+     *  erased. */
+    requesterName: varchar('requester_name', { length: 200 }).notNull(),
+    requesterContact: varchar('requester_contact', { length: 254 }).notNull(),
+    /** How it arrived: `portal` · `email` · `phone` · `in_person` · `letter`. */
+    channel: varchar('channel', { length: 16 }).notNull(),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    /** `received` · `identity_pending` · `identity_verified` · `completed` ·
+     *  `refused`. The lifecycle is in the contract
+     *  (`ERASURE_REQUEST_STATUS_TRANSITIONS`); the CHECK pins the vocabulary. */
+    status: varchar('status', { length: 24 }).notNull().default('received'),
+    /** What the requester asked for, in their words. */
+    requestNote: text('request_note'),
+    /** The identity check. `verification_source` is an `IdentityVerifier` id —
+     *  `manual` today; `gov_api` is reserved and no code path writes it. */
+    identityVerifiedAt: timestamp('identity_verified_at', { withTimezone: true }),
+    identityVerifiedBy: varchar('identity_verified_by', { length: ULID_LENGTH }),
+    identityVerificationSource: varchar('identity_verification_source', { length: 16 }),
+    /** How the identity was established. Required by the contract and by the
+     *  CHECK: an unexplained "verified" on a request that then erases somebody's
+     *  data is the one audit trail that must never be empty. */
+    identityVerificationNote: text('identity_verification_note'),
+    /** When the erasure ran, and who pressed it. */
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    completedBy: varchar('completed_by', { length: ULID_LENGTH }),
+    /** Why the request was refused, when it was. Required with the status. */
+    refusedAt: timestamp('refused_at', { withTimezone: true }),
+    refusedBy: varchar('refused_by', { length: ULID_LENGTH }),
+    refusalReason: text('refusal_reason'),
+  },
+  (t) => ({
+    byOrg: index('erasure_requests_org_idx').on(t.orgId, t.status, t.receivedAt),
+    bySubject: index('erasure_requests_customer_idx').on(t.orgId, t.customerId),
+  }),
+)
+
+/** What the request did about one data class, and why — OC-03.
+ *
+ *  One row per class per request, including the classes nothing happened to,
+ *  for the reason `retention_run_items` carries its skips: a response that
+ *  listed only what was erased would leave the person unable to tell "we hold
+ *  nothing of this kind about you" from "we are keeping it and not saying so".
+ *
+ *  `outcome` is the honest vocabulary:
+ *
+ *  - `erased` — rows were anonymised or archived; `rows_affected` says how many.
+ *  - `nothing_held` — the class holds no row for this subject.
+ *  - `already_erased` — the rows were already in `retention_erasures`, from the
+ *    retention job or an earlier request. Not the same as `erased`: this
+ *    request did not do it, and the response should not claim it did.
+ *  - `retained_by_law` — the class is exempt. `reason` carries the obligation
+ *    from the taxonomy, which is what the person is owed.
+ *  - `not_linkable` — the class holds no link to a data subject, so its rows
+ *    cannot be attributed to this person. `leads` is the case: see
+ *    `DataClassEraser.subjectColumn`.
+ *  - `failed` — the eraser raised; `reason` carries the message. */
+export const erasureRequestItems = pgTable(
+  'erasure_request_items',
+  {
+    ...tenant,
+    requestId: varchar('request_id', { length: ULID_LENGTH }).notNull(),
+    dataClass: varchar('data_class', { length: 48 }).notNull(),
+    outcome: varchar('outcome', { length: 24 }).notNull(),
+    rowsAffected: integer('rows_affected').notNull().default(0),
+    /** Required for `retained_by_law`, `not_linkable` and `failed` — the three
+     *  outcomes that owe the person or the reviewer an explanation. */
+    reason: text('reason'),
+  },
+  (t) => ({
+    byRequest: index('erasure_request_items_request_idx').on(t.orgId, t.requestId),
+    /** One item per class per request: a replayed write cannot double-report. */
+    classPerRequest: uniqueIndex('erasure_request_items_request_class_idx').on(
+      t.orgId,
+      t.requestId,
+      t.dataClass,
+    ),
+  }),
+)
+
+/* ── end OC-03 ── */
