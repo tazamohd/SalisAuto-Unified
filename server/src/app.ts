@@ -45,6 +45,7 @@ import { registerHistoryRoutes } from './routes/history'
 import { registerMetrics } from './observability/plugin'
 import { registerInsuranceClaimRoutes } from './routes/insurance-claims'
 import { registerInsuranceCaseRoutes } from './routes/insurance-incidents'
+import { registerRepairCaseRoutes } from './routes/repair-cases'
 import { registerInspectionRoutes } from './routes/inspection'
 import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
@@ -836,6 +837,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── NS7 insurance cases ── */
       registerInsuranceCaseRoutes(api, { db: deps.db })
       /* ── end NS7 ── */
+      /* ── repair authorization workspace ── */
+      registerRepairCaseRoutes(api, { db: deps.db, mediaStore })
+      /* ── end repair authorization ── */
       registerPayrollRoutes(api, { db: deps.db })
       registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })

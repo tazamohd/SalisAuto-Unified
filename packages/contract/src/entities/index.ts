@@ -125,3 +125,6 @@ export * from './retention'
 /* -- OC-03: consent and data-subject erasure -- */
 export * from './erasure-request'
 /* -- end OC-03 -- */
+/* -- repair authorization workspace: insurer-funded repairs, stage by stage -- */
+export * from './repair-case'
+/* -- end repair authorization -- */

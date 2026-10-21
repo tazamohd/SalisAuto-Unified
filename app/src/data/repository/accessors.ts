@@ -13,6 +13,7 @@ import type {
   PurchaseOrderRow,
 } from './rows'
 import type { Repository } from './collections'
+import { createRepairCasesApi, type RepairCasesApi } from './apis-repair-cases'
 import { DEFAULT_PAGE_SIZE } from './mock'
 import { request } from './http'
 import {
@@ -127,6 +128,13 @@ export const publicEstimateApi: PublicEstimateApi | null = API_URL
 export const insuranceClaimsApi: InsuranceClaimsApi | null = API_URL
   ? createInsuranceClaimsApi(API_URL)
   : null
+
+/** The repair-authorization lifecycle (stage machine, identity/consent OTP,
+ *  estimate revisions, the insurer's decision, the ZATCA-gated close), live
+ *  only. Null on the fixtures: every one of those is a server transition
+ *  under RLS, RBAC, SoD and the approval ceiling, and a mock that faked one
+ *  would be the fake-completion this seam refuses. */
+export const repairCasesApi: RepairCasesApi | null = API_URL ? createRepairCasesApi(API_URL) : null
 
 /** The financial-product aggregates (vertical A), live only. Null on the
  *  fixtures: a claim total or a loan-outstanding figure is a server computation

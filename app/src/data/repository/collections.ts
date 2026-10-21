@@ -9,6 +9,7 @@ import type {
   WasteDisposalRow,
 } from '../compliance-types'
 import type { Collection } from './types'
+import type { RepairCaseRow } from './rows-repair-cases'
 import type { EntityMeta } from './types'
 import type {
   AppointmentRow,
@@ -182,6 +183,7 @@ export interface Repository {
   insuranceClaims: Collection<InsuranceClaimRow>
   insuranceIncidents: Collection<InsuranceIncidentRow>
   insuranceProviders: Collection<InsuranceProviderRow>
+  repairCases: Collection<RepairCaseRow>
   loanContracts: Collection<LoanContractRow>
   loanRepayments: Collection<LoanRepaymentRow>
   employees: Collection<EmployeeRow>
@@ -325,6 +327,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   insuranceClaims: 'insurance-claims',
   insuranceIncidents: 'insurance-incidents',
   insuranceProviders: 'insurance-providers',
+  repairCases: 'repair-cases',
   loanContracts: 'loan-contracts',
   loanRepayments: 'loan-repayments',
   emergingTechnologies: 'emerging-technologies',

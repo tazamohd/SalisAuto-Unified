@@ -40,9 +40,10 @@ export const OTP_LENGTH = 6
  *  eight characters because `otp_challenges.channel` is varchar(8). */
 export type OtpChannel = 'email' | 'sms' | 'reset' | 'invite' | 'approval'
 
-/** What a bound challenge is proof of. One today: a customer's signature on
- *  one estimate. */
-export type OtpPurpose = 'estimate_approval'
+/** What a bound challenge is proof of. A customer's signature on one estimate,
+ *  or the policyholder confirming they are on the line before PDPL consent is
+ *  recorded on one repair case (`routes/repair-cases.ts`). */
+export type OtpPurpose = 'estimate_approval' | 'repair_case_consent'
 
 /** The channels a *login* code lives on. `verifyChallenge` without an explicit
  *  channel is restricted to these, so `/auth/verify-otp` can never match an

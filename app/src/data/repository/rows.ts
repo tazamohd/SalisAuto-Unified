@@ -536,6 +536,7 @@ export interface InsuranceSupplementRespondInput {
   approvedAmountHalalas?: number
 }
 
+
 /** An auto-loan contract, as `GET /loan-contracts` presents it (vertical A). No
  *  design fixture, so declared here. Read-only; the monthly instalment is the
  *  amortised figure the server computes at origination. */
