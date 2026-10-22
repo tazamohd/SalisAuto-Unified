@@ -15,6 +15,7 @@ on:
       - 'docs/training/**'
       - 'docs/enablement/**'
       - 'docs/marketing/media/**'
+      - 'marketing/store/**'
       - '.github/workflows/site.yml'
   pull_request:
     paths:
@@ -22,6 +23,7 @@ on:
       - 'docs/training/**'
       - 'docs/enablement/**'
       - 'docs/marketing/media/**'
+      - 'marketing/store/**'
       - '.github/workflows/site.yml'
   workflow_dispatch:
 
