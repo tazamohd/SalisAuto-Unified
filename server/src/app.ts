@@ -877,6 +877,25 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         },
       })
     }
+    /* 42501 insufficient_privilege — what PostgreSQL raises when a row-level
+     * security policy refuses the row. Every tenant table here is under RLS, so
+     * this is the database answering "not yours" to a write the caller was never
+     * entitled to make: a `self`-scoped login writing to a staff table, for
+     * instance. It is a refusal of the request, not a fault in the server, and it
+     * used to fall through to the 500 branch — which told the client the server
+     * had broken and logged a stack trace for a request that was correctly
+     * denied. The policy name is not forwarded: it names a table and a policy,
+     * which is the schema's business rather than the caller's. */
+    if (driverCode === '42501') {
+      reply.code(403)
+      return reply.send({
+        error: {
+          code: 'forbidden',
+          message: 'That record is outside what your access may reach.',
+          requestId: request.id,
+        },
+      })
+    }
     /* ── BLK-013 pack U: staff scheduling & reviews ── */
     /* 23P01 exclusion_violation. The first exclusion constraint in the schema is
      * `staff_schedules_no_overlap` (drizzle/0040): the database's guarantee that
