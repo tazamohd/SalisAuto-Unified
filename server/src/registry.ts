@@ -35,6 +35,7 @@ import {
   isOverdue,
   isoDateOf,
   isoTimestamp,
+  driverDerived,
 } from './compliance-derive'
 import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
@@ -253,25 +254,39 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     filterable: ['status', 'vehicleId'],
     defaultSort: { column: 'name', dir: 'asc' },
     writable: true,
-    present: (row) => ({
-      ...meta(row),
-      name: row.name,
-      /* Sealed at rest; opened here so the roster shows what is on the card to
-       * the roles already permitted to read it. Sealing changed where the
-       * plaintext lives, not who may see it. */
-      licenceNumber: openStored(row.licenceNumber as string | null, context('drivers', 'licence_number')),
-      /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
-       * today to say whether the licence is still inside its term. */
-      licenceExpiresOn: isoDateOf(row.licenceExpiresOn),
-      iqamaNumber: openStored(row.iqamaNumber as string | null, context('drivers', 'iqama_number')),
-      iqamaExpiresOn: isoDateOf(row.iqamaExpiresOn),
-      vehicleId: row.vehicleId ?? null,
-      vehicleLabel: row.vehicleLabel ?? null,
-      vehiclePlate: row.vehiclePlate ?? null,
-      phone: row.phone ?? null,
-      status: row.status,
-      notes: row.notes ?? null,
-    }),
+    present: (row) => {
+      /* The papers' states are derived here, on read, and never stored: they
+       * are a function of the recorded date and today's date, so a stored copy
+       * would be wrong by tomorrow. `driverDerived` is the same arithmetic the
+       * expiry engine counts with. */
+      const licence = driverDerived(isoDateOf(row.licenceExpiresOn))
+      const iqama = driverDerived(isoDateOf(row.iqamaExpiresOn))
+      return {
+        ...meta(row),
+        name: row.name,
+        /* Sealed at rest; opened here so the roster shows what is on the card to
+         * the roles already permitted to read it. Sealing changed where the
+         * plaintext lives, not who may see it. */
+        licenceNumber: openStored(row.licenceNumber as string | null, context('drivers', 'licence_number')),
+        /* The raw `YYYY-MM-DD`, not a display string: a screen compares it with
+         * today to say whether the licence is still inside its term. */
+        licenceExpiresOn: isoDateOf(row.licenceExpiresOn),
+        licenceState: licence?.state ?? 'valid',
+        licenceDaysRemaining: licence?.daysRemaining ?? null,
+        iqamaNumber: openStored(row.iqamaNumber as string | null, context('drivers', 'iqama_number')),
+        iqamaExpiresOn: isoDateOf(row.iqamaExpiresOn),
+        /* Null when the driver holds no permit on record: a state for a
+         * document nobody recorded would be a statement about nothing. */
+        iqamaState: iqama?.state ?? null,
+        iqamaDaysRemaining: iqama?.daysRemaining ?? null,
+        vehicleId: row.vehicleId ?? null,
+        vehicleLabel: row.vehicleLabel ?? null,
+        vehiclePlate: row.vehiclePlate ?? null,
+        phone: row.phone ?? null,
+        status: row.status,
+        notes: row.notes ?? null,
+      }
+    },
   }),
 
   define({

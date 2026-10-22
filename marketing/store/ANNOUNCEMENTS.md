@@ -55,7 +55,7 @@ accepts it.
 
 | Shortcut | Arabic | English |
 |---|---|---|
-| `/order` | «اكتب موديل سيارتك وسنها ونatype الجاهز» | "Send your model and year and we will tell you what fits" |
+| `/order` | «اكتب موديل سيارتك وسنها ونجهّز لك القطعة» | "Send your model and year and we will tell you what fits" |
 | `/pay` | «الدفع: سلة باي، أو ميسر، أو عند الاستلام حتى ١٬٠٠٠ ريال» | "Payment: Salla Pay, Moyasar, or cash on delivery up to SAR 1,000" |
 | `/check` | «المطابقة تتأكد من رقم هيكل سيارتك قبل الشحن» | "We confirm the fitment against your VIN before shipping" |
 | `/invoice` | «الفاتورة تصدر عبر تطبيق الفوترة في سلة» | "The invoice is issued through Salla's own ZATCA app" |

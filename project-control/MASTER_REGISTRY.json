@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-20",
+  "generatedAt": "2026-10-22",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -145,13 +145,14 @@
       "dataBacked": true,
       "dataSource": [
         "branches",
+        "crm/loyalty/summary",
+        "diagnostics/devices/:id",
         "integrations",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
-        "organization",
-        "security/summary"
+        "organization"
       ],
       "crud": {
         "create": false,
@@ -361,7 +362,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "settings"
+        "crm/loyalty/settings"
       ],
       "crud": {
         "create": false,
@@ -504,12 +505,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "appointment-reminders/:id/send",
         "assistant/actions/:id/confirm",
         "assistant/actions/:id/reject",
         "assistant/threads",
-        "assistant/threads/:id",
-        "assistant/threads/:id/messages",
-        "settings"
+        "crm/loyalty/settings",
+        "support/chat/threads",
+        "support/chat/threads/:id"
       ],
       "crud": {
         "create": false,
@@ -729,7 +731,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "approvals",
+        "appointment-reminders",
         "estimates"
       ],
       "crud": {
@@ -1026,7 +1028,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "audit-log"
+        "appointment-reminders"
       ],
       "crud": {
         "create": false,
@@ -1097,7 +1099,7 @@
         "automation/rules",
         "automation/rules/:id",
         "automation/runs",
-        "settings"
+        "crm/loyalty/settings"
       ],
       "crud": {
         "create": false,
@@ -1163,7 +1165,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "backup/drills"
+        "appointment-reminders",
+        "crm/referrals"
       ],
       "crud": {
         "create": false,
@@ -2369,7 +2372,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/insurance"
+        "crm/referrals"
       ],
       "crud": {
         "create": false,
@@ -2590,7 +2593,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/notifications",
+        "appointment-reminders",
         "customer-app/notifications/:id/read",
         "customer-app/notifications/read-all"
       ],
@@ -2887,7 +2890,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customer-app/wallet",
+        "crm/referrals",
         "customer-app/wallet/tokens",
         "customer-app/wallet/tokens/:id"
       ],
@@ -6739,8 +6742,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "outputs",
-        "settings"
+        "crm/loyalty/settings",
+        "job-timer/settings",
+        "outputs"
       ],
       "crud": {
         "create": false,
@@ -7114,6 +7118,7 @@
         "diagnostics/devices/:id/readings",
         "diagnostics/integrations",
         "dtcCodes",
+        "estimates/:id",
         "obdDevices"
       ],
       "crud": {
@@ -12131,12 +12136,13 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "crm/referrals",
+        "diagnostics/devices/:id",
         "org-settings",
         "org-settings/branches/:id",
         "org-settings/effective",
         "org-settings/org",
-        "organization",
-        "subscription"
+        "organization"
       ],
       "crud": {
         "create": false,
@@ -12547,7 +12553,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "subscription",
+        "crm/referrals",
         "subscription/requests"
       ],
       "crud": {
@@ -12831,11 +12837,11 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "integration-center",
         "integration-center/:id/credentials",
         "integration-center/:id/events",
         "integration-center/:id/health-check",
-        "integration-center/:id/sync"
+        "integration-center/:id/sync",
+        "platform/impersonation?${params({\r\n          limit: query.limit,\r\n          subjectUserId: query.subjectUserId,\r\n          /* Sent as the literal "
       ],
       "crud": {
         "create": false,
@@ -15732,11 +15738,11 @@
       "dataBacked": true,
       "dataSource": [
         "cannedJobs",
+        "customer-app/notification-preferences",
         "customers",
         "inspectionFindings",
         "inspectionMedia",
-        "vehicles",
-        "workshop/check-in-policy"
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -17775,7 +17781,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "vehicle-health"
+        "video-estimates"
       ],
       "crud": {
         "create": false,
@@ -18003,10 +18009,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
         "vehicles",
         "vin/decode",
         "vin/decodes/:id/save-to-vehicle",
-        "vin/decodes/summary",
         "vinDecodes"
       ],
       "crud": {
@@ -18313,9 +18319,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
         "towProviders",
-        "towRequests",
-        "towing/summary"
+        "towRequests"
       ],
       "crud": {
         "create": true,
@@ -18391,10 +18397,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
         "towProviders",
         "towRequests",
-        "towTrucks",
-        "towing/summary"
+        "towTrucks"
       ],
       "crud": {
         "create": true,
@@ -18698,7 +18704,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "diagnostics/hub-summary",
+        "integrations/oem-subscriptions/summary",
         "obdDevices",
         "obdReadings"
       ],
@@ -19615,7 +19621,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "credit-notes",
+        "appointment-reminders",
         "invoices"
       ],
       "crud": {
@@ -21907,7 +21913,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "procurement/reports/summary"
+        "crm/loyalty/summary"
       ],
       "crud": {
         "create": false,
@@ -22130,10 +22136,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
         "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
-        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -22422,8 +22428,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
         "time-clock/current",
-        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -23083,10 +23089,10 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "integrations/oem-subscriptions/summary",
         "time-clock/current",
         "time-clock/entries/:id/correct",
         "time-clock/entries/:id/void",
-        "time-clock/summary",
         "timeClockEntries"
       ],
       "crud": {
@@ -26121,8 +26127,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "accounting/payables/summary",
         "chartOfAccounts",
+        "crm/loyalty/summary",
         "purchaseOrders",
         "supplierBills",
         "suppliers"
@@ -27182,6 +27188,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -28194,6 +28201,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -28265,6 +28273,7 @@
       "dataBacked": true,
       "dataSource": [
         "accounting/tax/return",
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -28335,6 +28344,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/devices/:id",
         "organization"
       ],
       "crud": {
@@ -30239,7 +30249,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "backup/drills"
+        "appointment-reminders",
+        "crm/referrals"
       ],
       "crud": {
         "create": false,
@@ -30386,8 +30397,9 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "organization",
-        "security/summary"
+        "crm/loyalty/summary",
+        "diagnostics/devices/:id",
+        "organization"
       ],
       "crud": {
         "create": false,
@@ -30534,7 +30546,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "security/summary"
+        "crm/loyalty/summary"
       ],
       "crud": {
         "create": false,
