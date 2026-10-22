@@ -28,6 +28,7 @@
     "zatca:mock": "tsx scripts/zatca-mock.ts",
     "zatca:drain": "tsx scripts/zatca-drain.ts",
     "zatca:sandbox": "tsx scripts/zatca-sandbox.ts",
+    "expiry:sweep": "tsx scripts/expiry-sweep.ts",
     "audit:rls-coverage": "tsx scripts/check-rls-coverage.ts"
   },
   "dependencies": {

@@ -630,10 +630,19 @@ export const vehicles = pgTable(
     ownerName: varchar('owner_name', { length: 200 }),
     vin: varchar('vin', { length: 17 }),
     mileageKm: integer('mileage_km').notNull().default(0),
-    /** How big the tank is (MM-04, `0088`). Recorded, never derived from a
+    /** How big the tank is (MM-04, `0096`). Recorded, never derived from a
      *  fill: null means "not recorded", and the fuel reconciliation reports a
-     *  vehicle with no tank size as **unmeasured** rather than as passing. */
-    tankCapacityMilliLitres: quantity('tank_capacity_litres'),
+     *  vehicle with no tank size as **unmeasured** rather than as passing.
+     *
+     *  **Litres**, not millilitres: the column is `numeric(12,3)` and holds
+     *  55.000 for a 55-litre tank, the same three decimals `fuel_logs.litres`
+     *  has had since 0030 — because the reconciliation compares the two and a
+     *  float comparison of 60.000 against 60.001 is not one anybody can
+     *  trust. The arithmetic that has to be exact happens in millilitres, in
+     *  `toLitresMilli`; the column keeps the unit a person reads off a
+     *  gauge. The property is named after the column, and the contract's own
+     *  field is `tankCapacityLitres` for the same reason. */
+    tankCapacityLitres: quantity('tank_capacity_litres'),
     lastServiceAt: timestamp('last_service_at', { withTimezone: true }),
     lastServiceLabel: varchar('last_service_label', { length: 64 }),
     status: varchar('status', { length: 16 }).notNull().default('active'),
@@ -815,15 +824,23 @@ export const vehicleDocuments = pgTable(
 )
 
 /** MM-02: a tenant's own expiry lead times. No row means the contract
- *  defaults; the absence of a row is a real answer. Migration 0103. */
+ *  defaults; the absence of a row is a real answer. Migration 0103.
+ *
+ *  **A null `leadTimes` means "never configured".** 0103 gave the column a
+ *  NOT NULL default of `{60,30,7}`, which made a tenant that chose those
+ *  three days and a tenant that chose nothing the same row. 0108 made the
+ *  column nullable so the absence of a choice is a value of its own; the
+ *  defaults live in the contract and are never copied into a row. */
 export const documentExpirySettings = pgTable(
   'document_expiry_settings',
   {
     ...tenant,
-    leadTimes: integer('lead_times')
-      .array()
-      .notNull()
-      .default(sql`'{60,30,7}'::integer[]`),
+    /** The tenant's own lead times, largest first. Null when it has never
+     *  configured any, in which case the contract's defaults apply. */
+    leadTimes: integer('lead_times').array(),
+    /** The day this tenant was last swept. The daily job reads it to know
+     *  which tenants still need a sweep today. */
+    lastSweptOn: date('last_swept_on'),
   },
   (t) => ({
     onePerOrg: uniqueIndex('document_expiry_settings_org_idx')

@@ -20,9 +20,15 @@ The expiry engine and the daily job that runs it:
 - `server/src/routes/document-expiry.ts` — the routes: the alert list, the
   tenant's lead times, the sweep, and the CRUD for the vehicle's own papers.
 - `server/src/db/schema.ts` — `vehicle_documents`, `expiry_alerts` and
-  `document_expiry_settings` (migration `server/drizzle/0103_document_expiry_alerts.sql`).
+  `document_expiry_settings` (migrations `server/drizzle/0103_document_expiry_alerts.sql`
+  and `server/drizzle/0119_document_expiry_discovery.sql`).
 - `packages/contract/src/entities/document-expiry.ts` — the vocabulary and the
   arithmetic.
+- `server/scripts/expiry-sweep.ts` — the operations sweep, run from cron, that
+  reaches the tenants whose staff never open the expiry screen. It lists org
+  ids on the admin connection under the platform scope, the way
+  `server/scripts/zatca-drain.ts` does, and it lives outside `src/` because
+  `tests/isolation.test.ts` fences platform scope out of the request path.
 - `app/src/screens/dashboard/ExpiryAlertsCard.tsx` — the dashboard list.
 - `app/src/screens/registry/VehicleExpiryPanel.tsx` — the Vehicle 360 panel
   where a member of staff records the day each paper runs out.

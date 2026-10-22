@@ -21,6 +21,7 @@
  *  screen the record lives on. The push payload is
  *  separate and carries neither (see `templates.ts`).
  */
+import type { NotificationSeverity } from '@salis/contract'
 import type { Database } from '../db/client'
 import { systemPrincipal } from '../db/tenant'
 import type { RequestMeta } from '../http/context'
@@ -59,7 +60,10 @@ export interface EventTarget {
 }
 
 export interface Notifier {
-  emit(target: EventTarget, event: NotificationEvent, meta?: Partial<RequestMeta>): Promise<void>
+  /** Files the event and returns the inbox row's id, so a producer can point
+   *  at the row it created. `undefined` when the event could not be filed —
+   *  the fault is swallowed and logged, exactly as it always was. */
+  emit(target: EventTarget, event: NotificationEvent, meta?: Partial<RequestMeta>): Promise<string | undefined>
 }
 
 interface Log {
@@ -72,9 +76,11 @@ export function createNotifier(deps: { db: Database; push: PushTransport }, log?
       const principal = { ...systemPrincipal(target.orgId, NOTIFIER_USER_ID), branchId: target.branchId }
       const excludeUserIds = [...(event.excludeUserIds ?? []), ...(target.actorUserId ? [target.actorUserId] : [])]
       try {
-        await notify(deps, principal, { ...event, excludeUserIds }, meta)
+        const { notification } = await notify(deps, principal, { ...event, excludeUserIds }, meta)
+        return notification.id
       } catch (error) {
         log?.warn({ err: error, category: event.category, title: event.title }, 'a notification event was not filed')
+        return undefined
       }
     },
   }
@@ -118,6 +124,28 @@ export const events = {
     message: sku,
     link: '/inventory',
     recipientRoles: ['parts', 'procurement', 'manager'],
+  }),
+  /** MM-02: a document's expiry date has come close. The message names what
+   *  is running out and the date it runs out on — two facts and nothing else.
+   *  It says nothing about what follows the date, because nothing in this
+   *  system has been told what follows it.
+   *
+   *  The category is `system`, so the push carries the generic template and
+   *  never the plate, the driver's name or the date: the payload is built
+   *  from the category and the inbox row's id and nothing else. */
+  documentExpiring: (input: {
+    /** The plate of the car, or the name of the driver. */
+    subjectLabel: string
+    /** `YYYY-MM-DD`. */
+    expiryDate: string
+    severity: NotificationSeverity
+  }): NotificationEvent => ({
+    category: 'system',
+    severity: input.severity,
+    title: EVENT_TITLES.documentExpiring,
+    message: `${input.subjectLabel} — ${input.expiryDate}`,
+    link: '/dashboard',
+    recipientRoles: ['owner', 'manager', 'advisor', 'frontdesk'],
   }),
 }
 

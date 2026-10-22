@@ -66,6 +66,8 @@ import { registerRetentionRoutes } from './routes/retention'
 import { registerErasureRequestRoutes } from './routes/erasure-requests'
 /* ── MM-05: per-vehicle cost of ownership ── */
 import { registerVehicleCostRoutes } from './routes/vehicle-costs'
+/* ── MM-04: fuel log writes and reconciliation ── */
+import { registerFuelLogRoutes } from './routes/fuel-logs'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
 /* ── CC-03: the technician answers an assignment ── */
@@ -86,6 +88,9 @@ import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 import { registerVinRoutes } from './routes/vin'
 import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
+/* ── MM-02: the expiry engine's own routes — a vehicle's papers, the alerts
+ *  raised from them, and the tenant's lead times ── */
+import { registerDocumentExpiryRoutes } from './routes/document-expiry'
 /* ── GV-02: vehicle and driver document verification ── */
 import { registerDocumentVerificationRoutes } from './routes/document-verification'
 /* ── V5-03: the Integration Center ── */
@@ -175,6 +180,7 @@ import {
   type ApprovalReminderScheduler,
 } from './jobs/approval-link-reminders'
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
+import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -1104,6 +1110,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerVinRoutes(api, { db: deps.db })
       registerTowingRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
+      /* ── MM-02: a vehicle's papers, and the alerts raised from them ── */
+      registerDocumentExpiryRoutes(api, { db: deps.db, notifier })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
       /* ── V5-03: the Integration Center — one status model for every
@@ -1178,6 +1186,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerErasureRequestRoutes(api, { db: deps.db })
       /* ── MM-05: per-vehicle cost of ownership ── */
       registerVehicleCostRoutes(api, { db: deps.db })
+      /* ── MM-04: fuel log writes and reconciliation ── */
+      registerFuelLogRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
@@ -1210,6 +1220,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
   app.addHook('onClose', async () => {
     retention.stop()
+  })
+
+  /* The expiry sweep (MM-02). Started unconditionally, like the retention
+   * worker above: it only reads and writes this database. The tick is hourly
+   * and each tenant is swept at most once a day — the `last_swept_on` column
+   * says which tenants have already been swept today, and the unique index on
+   * `expiry_alerts` makes a second sweep of the same tenant raise nothing.
+   * The handle is closed on shutdown so a graceful exit does not leave an
+   * interval running. */
+  const expiry: ExpiryScheduler = startExpiryScheduler({ db: deps.db, log: app.log, notifier })
+  app.addHook('onClose', async () => {
+    expiry.stop()
   })
 
   return app
