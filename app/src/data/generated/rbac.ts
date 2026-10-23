@@ -1311,6 +1311,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Tools": "inventory",
   "Sales-Guide": "crm",
   "Service-Bay-Dashboard": "jobcards",
+  "Blocked-Work": "jobcards",
+  "Reception-Queue": "appointments",
   "Computer-Vision-QC": "jobcards",
   "Vehicle-Checklist": "jobcards",
   "Digital-Vehicle-Walkaround": "jobcards",
