@@ -123,3 +123,6 @@ export * from './driver'
 /* -- V5-05: vehicle party roles -- */
 export * from './vehicle-party'
 /* -- end V5-05 -- */
+/* -- CC-10: blocked work, reception queue, waiting-room display -- */
+export * from './workshop-floor'
+/* -- end CC-10 -- */

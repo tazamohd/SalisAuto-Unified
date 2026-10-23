@@ -47,6 +47,9 @@ import { TireManagement } from '../workshop-ops/TireManagement'
 import { VehicleStorage } from '../workshop-ops/VehicleStorage'
 import { LiveServiceTracking } from '../workshop-ops/LiveServiceTracking'
 import { QualityControl } from '../quality-control/QualityControl'
+// ── CC-10 · workshop floor ──
+import { BlockedWork } from '../workshop-ops/BlockedWork'
+import { ReceptionQueue } from '../workshop-ops/ReceptionQueue'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -95,4 +98,9 @@ export const SCREENS: DomainScreens = {
   // Quality-Control graduated from the feature kit to a real screen reading
   // the quality_control register (jobcards module).
   'Quality-Control': QualityControl,
+  // ── CC-10 · workshop floor ──
+  // No design or feature-map entry exists for these two, so they are routed
+  // explicitly in routes/index.tsx rather than through SCREENS / SPEC_SCREENS.
+  'Blocked-Work': BlockedWork,
+  'Reception-Queue': ReceptionQueue,
 }

@@ -94,6 +94,10 @@ const EstimateApproval = lazyNamed(
   () => import('@/screens/public/EstimateApproval'),
   'EstimateApproval'
 )
+const WaitingRoomBoard = lazyNamed(
+  () => import('@/screens/public/WaitingRoomBoard'),
+  'WaitingRoomBoard'
+)
 
 /** Screens that render without the app shell and without a role check —
  *  the auth chain and the terminal-state pages. */
@@ -280,6 +284,9 @@ export const SCREEN_ENTRIES = composeScreens({
     // ── BLK-013 wave 2 · pack AH1 ──
     // Quality-Control graduated from the feature kit to its real screen.
     'Quality-Control',
+    // ── CC-10 · workshop floor (routed below, in FLOOR_ROUTES) ──
+    'Blocked-Work',
+    'Reception-Queue',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
@@ -578,6 +585,14 @@ export const SCREEN_ENTRIES = composeScreens({
   ]),
 })
 
+/** CC-10: staff screens with no design or feature-map entry, so neither
+ *  `SCREENS` nor `SPEC_SCREENS` gives them a route. Each is still a domain
+ *  screen (`screens/domains/workshop.ts`) behind `RequireAccess`. */
+const FLOOR_ROUTES = [
+  { name: 'Blocked-Work', path: '/blocked-work' },
+  { name: 'Reception-Queue', path: '/reception-queue' },
+] as const
+
 /** The one assistant surface, and the retired routes that redirect to it. */
 const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
 const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
@@ -684,6 +699,22 @@ export function AppRoutes() {
             bounce them to /login. The token is the credential; an absent,
             unknown, expired or spent one renders its own honest state. */}
         <Route path="/estimate-approval" element={<EstimateApproval />} />
+
+        {FLOOR_ROUTES.map(({ name, path }) => {
+          const Floor = SCREEN_ENTRIES[name]?.component
+          return (
+            <Route
+              key={name}
+              path={path}
+              element={<RequireAccess screen={name}>{Floor ? <Floor /> : null}</RequireAccess>}
+            />
+          )
+        })}
+
+        {/* The waiting-room board (CC-10). Ungated for the same reason as the
+            approval page: a lobby screen has no session. The display token is
+            the credential, and an unknown or revoked one renders "not active". */}
+        <Route path="/waiting-room" element={<WaitingRoomBoard />} />
 
         {/* Routes the design references but SCREEN_MAP doesn't list. */}
         <Route path="/customer-app" element={<Navigate to="/customer-app/home" replace />} />

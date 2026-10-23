@@ -57,6 +57,7 @@ import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicApprovalRoutes } from './routes/public-approval'
+import { registerPublicWaitingRoomRoutes } from './routes/public-waiting-room'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
@@ -64,6 +65,7 @@ import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
 import { registerGatePassRoutes } from './routes/gate-pass'
+import { registerWorkshopFloorRoutes } from './routes/workshop-floor'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
@@ -210,8 +212,11 @@ const PUBLIC_PATHS = new Set([
  *  itself the authentication surface: 256 bits of bearer entropy, and the RLS
  *  policy on `approval_links` narrows the table to a lookup by hash. Skipping
  *  the prefix here only avoids a 401 before the route runs; the route still
- *  validates the token and answers 404 for one it cannot find. */
-const PUBLIC_PREFIXES = ['/api/v1/public/estimates/']
+ *  validates the token and answers 404 for one it cannot find.
+ *
+ *  The waiting-room board (CC-10) is the same arrangement: a display token,
+ *  hashed in `waiting_room_displays`, revocable, 404 when unknown or revoked. */
+const PUBLIC_PREFIXES = ['/api/v1/public/estimates/', '/api/v1/public/waiting-room/']
 
 const API_PREFIX = '/api/v1'
 
@@ -795,6 +800,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
       registerGatePassRoutes(api, { db: deps.db })
+      registerWorkshopFloorRoutes(api, { db: deps.db })
       registerCannedJobRoutes(api, { db: deps.db })
       registerHistoryRoutes(api, { db: deps.db })
       registerAuditLogRoutes(api, { db: deps.db })
@@ -924,6 +930,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
+      registerPublicWaitingRoomRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
