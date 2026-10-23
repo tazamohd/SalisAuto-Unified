@@ -59,6 +59,13 @@ export type RepositoryErrorCode =
   | 'rule_violated'
   | 'approval_required'
   | 'rate_limited'
+  /** The tenant's plan does not allow it (OC-04): a seat/branch ceiling is
+   *  reached (`plan_limit_exceeded`) or a feature flag is off
+   *  (`feature_not_enabled`) — mirrored from `packages/contract`'s `ErrorCode`.
+   *  Screens branch on these to say which of the two it was, in the user's
+   *  language (screens/admin/api.ts `actionFailureMessage`). */
+  | 'plan_limit_exceeded'
+  | 'feature_not_enabled'
   /** An integration exists as an adapter but has no credentials configured
    *  (the OBD bridge, SMS/WhatsApp, SSO/WebAuthn) — the server's real code,
    *  mirrored from `packages/contract`'s `ErrorCode`. Screens already branch
@@ -78,11 +85,15 @@ export class RepositoryError extends Error {
   readonly field?: string
   readonly status?: number
   readonly requestId?: string
+  /** The reason in both languages, when the server sent one. Present on the
+   *  refusals that are meant to be read by a person — an integration or a
+   *  government dependency that is not configured — and absent otherwise. */
+  readonly messages?: { en: string; ar: string }
 
   constructor(
     code: RepositoryErrorCode,
     message: string,
-    options: { field?: string; status?: number; requestId?: string } = {},
+    options: { field?: string; status?: number; requestId?: string; messages?: { en: string; ar: string } } = {},
   ) {
     super(message)
     this.name = 'RepositoryError'
@@ -90,6 +101,7 @@ export class RepositoryError extends Error {
     this.field = options.field
     this.status = options.status
     this.requestId = options.requestId
+    this.messages = options.messages
   }
 }
 

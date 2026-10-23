@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-10-19 · 289 requirements
+**Status:** GENERATED · **Sources as of:** 2026-10-19 · 287 requirements
 
 ## What these requirements are, and what they are not
 
@@ -40,7 +40,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-CUSTOMERS-001 | The system provides customer management through 4 screens and 20 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 20 | 4 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-VEHICLES-001 | The system provides vehicle management through 17 screens and 18 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 18 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-INVENTORY-001 | The system provides parts and inventory through 11 screens and 53 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 53 | 11 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-PROCUREMENT-001 | The system provides procurement through 15 screens and 32 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 32 | 15 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-PROCUREMENT-001 | The system provides procurement through 15 screens and 31 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 31 | 15 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-BILLING-001 | The system provides invoicing and payments through 10 screens and 52 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 52 | 10 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-ACCOUNTING-001 | The system provides accounting and finance through 34 screens and 127 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 127 | 34 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-HR-001 | The system provides hr and payroll through 22 screens and 115 API endpoints, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules. | CAP-HR | 115 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -48,8 +48,8 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-REPORTING-001 | The system provides reporting and analytics through 17 screens and 4 API endpoints, gated by the `reports`, `execreports` permission modules. | CAP-REPORTING | 4 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-GOVERNANCE-001 | The system provides approvals, governance and compliance through 7 screens and 65 API endpoints, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules. | CAP-GOVERNANCE | 65 | 7 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PORTALS-001 | The system provides portals and channels through 49 screens and 6 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules. | CAP-PORTALS | 6 | 49 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-AI-001 | The system provides ai and automation through 22 screens and 42 API endpoints, gated by the `ai`, `aiadmin` permission modules. | CAP-AI | 42 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-PLATFORM-001 | The system provides administration and platform through 151 screens and 187 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 187 | 151 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-AI-001 | The system provides ai and automation through 22 screens and 39 API endpoints, gated by the `ai`, `aiadmin` permission modules. | CAP-AI | 39 | 22 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-PLATFORM-001 | The system provides administration and platform through 151 screens and 190 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 190 | 151 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-IDENTITY-001 | The system provides identity and access through 0 screens and 24 API endpoints, gated by the `auth` permission module. | CAP-IDENTITY | 24 | — | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-WEBSITE-001 | The system provides public website and acquisition through 0 screens and 0 API endpoints, gated by the domain permission modules. | CAP-WEBSITE | — | — | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERAPP-001 | The system provides customer mobile application through 0 screens and 0 API endpoints, gated by the domain permission modules. | CAP-CUSTOMERAPP | — | — | `project-control/CAPABILITY_REGISTRY.json` |
@@ -291,9 +291,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-EMERGING-TECHNOLOGIES | `emerging_technologies` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-NEXT-GEN-TECHNOLOGIES | `next_gen_technologies` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-QUALITY-CONTROL | `quality_control` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-WORKFLOW-BUILDER | `workflow_builder` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-WORKFLOW-RUNS | `workflow_runs` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-WORKFLOW-RUN-STEPS | `workflow_run_steps` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-WORKFLOW-BUILDER | `workflow_builder` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 
 ## Security requirements
 

@@ -116,6 +116,32 @@ export const moduleId = z.enum([
    * identity (`employees.user_id`), not by this module. */
   'performance',
   /* ── end pack U ── */
+  /* ── OC-07: support impersonation ── */
+  /* Acting as a tenant user, from the platform. Its own module rather than a
+   *  letter on `superadmin`, because the authority is different in kind: the
+   *  platform console reads and suspends *tenants*, while this signs in **as a
+   *  named person** and produces requests that every downstream route sees as
+   *  theirs. One module means one cell to withhold, and
+   *  `security/impersonation.ts` can refuse on the module alone without
+   *  reasoning about which of `superadmin`'s six letters meant this.
+   *
+   *  The routes read three letters: `v` = read the impersonation record,
+   *  `c` = start one, `d` = end one. Nothing reads `e`, `a` or `x` — an
+   *  impersonation is not editable, approvable or exportable; it is started
+   *  and it is ended.
+   *
+   *  **`owner` holds nothing here, and that is the point.** It is the one role
+   *  a reader might expect to hold it, and a tenant owner who could act as any
+   *  of their own staff could produce requests attributed to each of them.
+   *  `test` carries the full set, like every other column of this table, for
+   *  the reason `tests/test-account.test.tsx` pins: the all-access QA account
+   *  holds every grant by construction, and reading one column out of it would
+   *  make that invariant a matter of memory. It grants `test` nothing in
+   *  practice — `canImpersonate` also requires the `platform` data scope, and
+   *  `test` is tenant-scoped (`all`) — which is exactly the arrangement pack Q
+   *  left in place for `superadmin: vcedax` on `owner` and `test`. */
+  'impersonation',
+  /* ── end OC-07 ── */
 ])
 export type ModuleId = z.infer<typeof moduleId>
 
@@ -247,6 +273,11 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   'performance': { 'owner': 'vcedax', 'superadmin': '', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'vcedax', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   /* ── end pack U ── */
+  /* ── OC-07: support impersonation ── */
+  /* Only the platform operator, and only start/view/end. See the module's own
+   * note in `moduleId` above for why `owner` and `test` are empty here. */
+  'impersonation': { 'owner': '', 'superadmin': 'vcd', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  /* ── end OC-07 ── */
 }
 
 export interface RoleMeta {
@@ -371,3 +402,59 @@ export function isPlatformOperator(role: RoleId, act: Action = 'v'): boolean {
 
 export const PLATFORM_OPERATOR_ROLES: readonly RoleId[] = ROLE_IDS.filter((r) => isPlatformOperator(r))
 /* ── end pack Q ── */
+
+/* ── OC-06: administrative roles, for the admin IP allowlist ── */
+/** The modules that make a role an administrator of its organization.
+ *
+ *  Holding any letter on any of these is what "administrator" means here:
+ *  `admin` (branches, users, integrations, templates), `aiadmin` (the AI
+ *  platform), `settings` (tenant configuration) and `superadmin` (the
+ *  cross-tenant console). An `accountant` who may post a journal entry is not
+ *  one of these; a `manager` who may read `admin` and edit `settings` is. */
+export const ADMIN_AUTHORITY_MODULES: readonly ModuleId[] = [
+  'admin',
+  'aiadmin',
+  'settings',
+  'superadmin',
+]
+
+/** Does `role` administer its organization? Derived from the matrix rather
+ *  than listed, for the same reason `isPlatformOperator` is: a role added or
+ *  a cell opened later is covered without anybody remembering to extend a
+ *  list. Today it is exactly `owner`, `superadmin`, `manager` and `test`. */
+export function isAdministrativeRole(role: RoleId): boolean {
+  return ADMIN_AUTHORITY_MODULES.some((mod) => (PERMS[mod]?.[role] ?? '') !== '')
+}
+
+export const ADMIN_ROLE_IDS: readonly RoleId[] = ROLE_IDS.filter(isAdministrativeRole)
+
+/** May an organization's IP allowlist refuse this role?
+ *
+ *  Administrative roles, minus the platform operator. The exemption is the
+ *  break-glass half of the feature and it is derived, not a special case in
+ *  the enforcement path: a tenant that allow-lists an office it then loses
+ *  access to is recovered by the platform operator, who is never refused by a
+ *  tenant's own list. A tenant cannot grant itself this exemption, because
+ *  `platform` scope is not a thing any tenant role holds. */
+export function isIpAllowlistEnforced(role: RoleId): boolean {
+  return isAdministrativeRole(role) && !isPlatformOperator(role)
+}
+
+export const IP_ALLOWLIST_ENFORCED_ROLES: readonly RoleId[] = ROLE_IDS.filter(isIpAllowlistEnforced)
+/* ── end OC-06 ── */
+
+/* ── OC-07: support impersonation ── */
+/** May `role` start, read or end an impersonation? Both halves must hold, for
+ *  the same reason `isPlatformOperator` needs both: the data scope has to be
+ *  `platform` (derived from the role, never read off a token) **and** the
+ *  `impersonation` module has to grant `act`.
+ *
+ *  Derived rather than listed, so it is exactly `['superadmin']` today and
+ *  stays correct if a role's scope changes. Unlike `superadmin`, the module
+ *  grant is empty for `owner` and `test`, so this is the narrower of the two
+ *  tests on every axis — which is the point: acting as a named person is not
+ *  the same authority as reading the tenant directory. */
+export function canImpersonate(role: RoleId, act: Action = 'c'): boolean {
+  return ROLE_META[role].scope === 'platform' && can('impersonation', act, role)
+}
+/* ── end OC-07 ── */

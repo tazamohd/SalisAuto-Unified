@@ -2,6 +2,7 @@ export * from './common'
 export * from './branch'
 export * from './customer'
 export * from './vehicle'
+export * from './vehicle-party'
 export * from './appointment'
 export * from './jobCard'
 export * from './estimate'
@@ -15,6 +16,10 @@ export * from './declined-job'
 export * from './inspection'
 export * from './approval'
 export * from './deliverySignoff'
+/* -- MM-09: QR gate pass — the one-time release of a vehicle from the yard -- */
+export * from './gatePass'
+/* -- end MM-09 -- */
+export * from './odometer'
 export * from './cannedJob'
 export * from './fleet'
 export * from './department'
@@ -46,6 +51,8 @@ export * from './csv'
 export * from './data-import'
 export * from './payment-token'
 export * from './customer-app'
+// ── MM-08 · customer notification preferences and marketing consent ──
+export * from './customer-notification-preferences'
 // ── BLK-013 wave 2 · pack AG ──
 export * from './crm-loyalty'
 // ── BLK-013 wave 2 · pack AD ──
@@ -53,11 +60,22 @@ export * from './vin'
 export * from './routing'
 export * from './towing'
 export * from './vehicle-health'
+export * from './document-expiry'
+export * from './fuel-log'
 export * from './estimate-video'
 export * from './oem-subscription'
 // ── BLK-013 wave 2 · pack AH2 ──
 export * from './document-template'
 export * from './document'
+/* `documentUpdate` is named explicitly rather than left to the star export.
+ * `document-expiry` used to declare a second shape by that name — the one
+ * this file's writers (`writers-admin.ts`) and the screens do not use — and
+ * two star exports of one name are an ambiguity the compiler refuses. The
+ * expiry entity keeps its own shapes under their own names now
+ * (`vehicleDocumentUpdate`), so the document's stays reachable under the one
+ * name everyone already imports it by. */
+export { documentUpdate } from './document'
+export type { DocumentUpdate } from './document'
 export * from './franchise'
 export * from './workshop-tool'
 export * from './sales-playbook'
@@ -80,17 +98,52 @@ export * from './supplierBill'
 /* ── BLK-013 pack T: time & attendance ── */
 export * from './time-clock'
 /* ── end pack T ── */
+/* ── CC-01: per-job timer with pause reasons ── */
+export * from './job-timer'
+/* ── end CC-01 ── */
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 export * from './staff'
 /* ── end pack U ── */
 export * from './push'
 export * from './ai'
+export * from './commission'
 
 /* ── RBAC matrix (admin) ── */
 export * from './rbac-matrix'
 export * from './user-access'
 /* ── end RBAC matrix ── */
+/* ── OC-06: the admin IP allowlist ── */
+export * from './admin-ip-allowlist'
+/* ── end OC-06 ── */
 export * from './emerging'
 
+/* ── GV-02: vehicle and driver document verification ── */
+export * from './document-verification'
+/* ── end GV-02 ── */
+/* -- MM-11: promotions and discount codes -- */
+export * from './promotion'
+/* -- end MM-11 -- */
+/* -- MM-01: driver master record -- */
+export * from './driver'
+/* -- end MM-01 -- */
+/* -- V5-01: business registration and verification states -- */
+export * from './registration'
+/* -- end V5-01 -- */
+/* -- V5-03: the Integration Center's one status model -- */
+export * from './integration-center'
+/* -- end V5-03 -- */
+/* -- V5-04: data retention policies and the data-class taxonomy -- */
+export * from './retention'
+/* -- end V5-04 -- */
+/* -- OC-03: consent and data-subject erasure -- */
+export * from './erasure-request'
+/* -- end OC-03 -- */
+
+/* -- OC-07: support impersonation and time-limited accounts -- */
+export * from './impersonation'
+/* -- end OC-07 -- */
+/* -- MM-05: per-vehicle cost of ownership -- */
+export * from './vehicle-cost'
+/* -- end MM-05 -- */
 /* ── V5-09: workflow definitions and runs ── */
 export * from './workflow'

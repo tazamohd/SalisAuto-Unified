@@ -588,11 +588,65 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
         if (!updated) throw notFound('Estimate')
         after = { ...after, status: updated.status, totalHalalas: updated.totalHalalas, customerSignedAt: signedAt.toISOString() }
       } else if (body.data.action === 'reject') {
-        await tx
+        const [updated] = await tx
           .update(estimates)
           .set({ status: 'rejected', updatedBy: link.createdBy })
           .where(eq(estimates.id, est.id))
-        after = { status: 'rejected', totalHalalas: est.totalHalalas }
+          .returning({ status: estimates.status })
+        if (!updated) throw notFound('Estimate')
+
+        /* A whole-estimate rejection declines every live line, exactly like
+         * `POST /estimates/:id/reject`: one `declined_jobs` row per line under
+         * the customer's chosen reason code, skipping lines already tracked. */
+        const lineIds = lines.map((line) => line.id)
+        const tracked = await tx
+          .select({ estimateLineId: declinedJobs.estimateLineId })
+          .from(declinedJobs)
+          .where(
+            and(
+              eq(declinedJobs.status, 'declined'),
+              isNull(declinedJobs.deletedAt),
+              inArray(declinedJobs.estimateLineId, lineIds),
+            ),
+          )
+        const alreadyTracked = new Set(tracked.map((row) => row.estimateLineId))
+        for (const line of lines) {
+          if (alreadyTracked.has(line.id)) continue
+          const declinedId = ulid()
+          const row = {
+            id: declinedId,
+            orgId: est.orgId,
+            branchId: est.branchId,
+            estimateId: est.id,
+            estimateLineId: line.id,
+            jobCardId: est.jobCardId ?? null,
+            customerId: est.customerId ?? null,
+            customerName: est.customerName,
+            vehicleId: est.vehicleId ?? null,
+            vehicleLabel: est.vehicleLabel,
+            advisorId: link.createdBy,
+            description: line.description,
+            reasonCategory: body.data.reasonCategory!,
+            reasonNotes: body.data.reason!,
+            safetySeverity: 'monitor',
+            valueHalalas: lineAmountHalalas({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }),
+            status: 'declined',
+            createdBy: null,
+            updatedBy: null,
+          }
+          await tx.insert(declinedJobs).values(row)
+          await writeAudit(tx, {
+            actor: principal,
+            action: 'decline',
+            entity: 'declined_job',
+            entityId: declinedId,
+            after: row,
+            reason: 'customer_rejected_estimate',
+            ...metaOf(request),
+          })
+        }
+
+        after = { status: updated.status, totalHalalas: est.totalHalalas }
       } else {
         /* `request_changes` keeps the estimate open (`sent`) so the advisor
          * can revise; the evidence row records what was requested. */

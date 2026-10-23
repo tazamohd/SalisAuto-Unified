@@ -7,6 +7,7 @@ import { ToastProvider } from '@/components/ui/Toast'
 import { RepositoryProvider } from '@/providers/RepositoryProvider'
 import { AppRoutes } from '@/routes'
 import { TestRoleBar } from '@/components/shell/TestRoleBar'
+import { ImpersonationBannerMount } from '@/components/shell/ImpersonationBannerMount'
 import { NativeBridge } from '@/providers/NativeProvider'
 import { PushBridge } from '@/providers/PushBridge'
 
@@ -33,6 +34,19 @@ export function App() {
                   {/* Push opt-in, registration and tap-to-open. Renders
                       nothing off native or before sign-in. */}
                   <PushBridge />
+                  {/* OC-07. Renders nothing unless platform support is
+                      acting as this account. At the app root rather than in a
+                      shell for the same reason as the role bar below: an
+                      impersonated session can be in the back office, a portal
+                      or the customer app, and a banner only one shell rendered
+                      would vanish exactly where it matters most.
+
+                      The mount is a few lines; the banner itself is behind a
+                      dynamic import, so it costs the entry chunk nothing for
+                      the sessions that will never show it — which is all of
+                      them but a handful. `check-bundle` is why: the entry
+                      budget is the one every first paint pays. */}
+                  <ImpersonationBannerMount />
                   <AppRoutes />
                   {/* Renders nothing unless the signed-in account is the
                       all-access test identity. Mounted here rather than in a

@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>1030 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>1029 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>192 tables<br/>Row-level security on 217<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>190 tables<br/>Row-level security on 215<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -65,8 +65,8 @@ flowchart TB
     authn["authn onRequest hook<br/>authenticated by default"]
   end
   subgraph routing[Routing]
-    generic["collections.ts<br/>580 generated routes<br/>from registry.ts"]
-    explicit["450 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    generic["collections.ts<br/>577 generated routes<br/>from registry.ts"]
+    explicit["452 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -122,7 +122,7 @@ sequenceDiagram
 | accounting | 67 | CAP-ACCOUNTING |
 | admin | 49 | CAP-PLATFORM |
 | ai | 26 | CAP-AI |
-| aiadmin | 16 | CAP-AI |
+| aiadmin | 13 | CAP-AI |
 | appointments | 13 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 2 | CAP-GOVERNANCE |
@@ -143,10 +143,10 @@ sequenceDiagram
 | network | 38 | CAP-PLATFORM |
 | payments | 21 | CAP-BILLING |
 | performance | 12 | CAP-HR |
-| platform | 47 | CAP-PLATFORM |
+| platform | 50 | CAP-PLATFORM |
 | portalcustomer | 4 | CAP-PORTALS |
 | portaltech | 2 | CAP-PORTALS |
-| procurement | 32 | CAP-PROCUREMENT |
+| procurement | 31 | CAP-PROCUREMENT |
 | quality | 29 | CAP-GOVERNANCE |
 | safety | 10 | CAP-GOVERNANCE |
 | settings | 20 | CAP-PLATFORM |

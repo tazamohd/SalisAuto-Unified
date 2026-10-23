@@ -1511,6 +1511,13 @@ const EXPECTED_TEXT = {
   '/customer-portal/vehicles': "CustomerPortal · Vehicles",
   '/find-a-garage': "PublicPortal · FindGarage",
   '/customer-register': "CustomerRegister",
+  '/client-portal-notification-preferences': "Client Portal Notification Preferences",
+  '/technician-portal-job-timer': "Technician-Portal-Job-Timer",
+  '/supervisor-job-timer-approvals': "Supervisor-Job-Timer-Approvals",
+  '/gate-pass': "GatePass",
+  '/driver-detail': "DriverDetail",
+  '/fuel-log': "Fuel Log",
+  '/vehicle-cost-report': "Vehicle Cost Report",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1518,6 +1525,10 @@ const EXPECTED_TEXT = {
 // registry uses PascalCase component names (e.g., "CustomerDetail") but the
 // actual screens render human-readable headings (e.g., "Customers").
 Object.assign(EXPECTED_TEXT, {
+  // CC-01: both screens render their own heading, so the generated
+  // screen-name assertion above has to be shadowed here like the rest.
+  '/technician-portal-job-timer': 'Job Timer',
+  '/supervisor-job-timer-approvals': 'Pause Approvals',
   '/customer-detail': 'Customers',
   '/error404': '404',
   '/estimate-detail': 'Estimate',

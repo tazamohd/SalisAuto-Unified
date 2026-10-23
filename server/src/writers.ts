@@ -29,6 +29,10 @@ import {
   customerUpdate,
   declinedJobCreate,
   declinedJobUpdate,
+  /* ── MM-01: driver master record ── */
+  driverCreate,
+  driverUpdate,
+  /* ── end MM-01 ── */
   departmentCreate,
   departmentUpdate,
   deliverySignoffCreate,
@@ -73,6 +77,8 @@ import {
   trainingEnrolmentUpdate,
   vehicleCreate,
   vehicleUpdate,
+  vehiclePartyCreate,
+  vehiclePartyUpdate,
   warehouseZoneCreate,
   warehouseZoneUpdate,
   warrantyCreate,
@@ -128,6 +134,10 @@ import {
   towTrucks,
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+/* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
+import { blindIndexOrNull, context, sealOrNull } from './security/encrypted-fields'
+import { assertFleetContractUsable } from './fleet-contract'
+import { recordOdometerReading } from './odometer'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
@@ -139,6 +149,9 @@ import { insuranceProviderCreate, insuranceProviderUpdate } from '@salis/contrac
 import { callLogCreate, callLogUpdate } from '@salis/contract'
 import { customers, jobCards, vehicles } from './db/schema'
 /* ── end pack R ── */
+/* Vehicle party roles (V5-05). */
+import { organizations } from './db/schema'
+import { resolvePayerForBilling } from './vehicle-parties'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from './db/schema'
@@ -160,6 +173,10 @@ import { STAFF_WRITERS } from './staff-writers'
 export interface WriteContext {
   tx: Tx
   principal: Principal
+  /** The ULID the generic create route is about to write. Present only on
+   *  create, so a writer that records a side-effect row can link it back to the
+   *  row being created (the job card → its check-in odometer reading). */
+  newId?: string
 }
 
 export interface Writer {
@@ -217,6 +234,15 @@ const RAW_WRITERS: Record<string, Writer> = {
       if ((merged.latMicro == null) !== (merged.lngMicro == null)) {
         throw badRequest('A pin needs both a latitude and a longitude.', 'lngMicro')
       }
+      /* The contract refuses a geofence split inside one body; a PATCH that
+       * sends only the centre onto a branch with no geofence stored is half a
+       * fence too, and only the merged row can say so. */
+      if (
+        (merged.geofenceLatMicro == null) !== (merged.geofenceLngMicro == null) ||
+        (merged.geofenceLatMicro == null) !== (merged.geofenceRadiusM == null)
+      ) {
+        throw badRequest('A geofence needs a latitude, a longitude and a radius.', 'geofenceRadiusM')
+      }
       return value
     },
   },
@@ -251,6 +277,130 @@ const RAW_WRITERS: Record<string, Writer> = {
     },
   },
 
+  /* Vehicle party roles (V5-05). Validates the links a foreign key cannot —
+   * the vehicle and the party must both be visible to this tenant — and
+   * denormalises the party's name for display when the caller omits it. Role
+   * independence is the table's whole point, so nothing here ties one role to
+   * another; the only uniqueness is the pairing index in 0109. */
+  vehicleParties: {
+    create: vehiclePartyCreate,
+    update: vehiclePartyUpdate,
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      const merged = { ...(existing ?? {}), ...value }
+
+      /* A role cannot end before it begins. The DB CHECK is the backstop; this
+       * turns it into a 400 naming the field rather than a 500. */
+      const start = merged.startDate as string | null | undefined
+      const end = merged.endDate as string | null | undefined
+      if (start && end && end < start) {
+        throw badRequest('A role cannot end before it begins.', 'endDate')
+      }
+
+      /* The vehicle must be one this tenant can see. `vehicle_id` has a foreign
+       * key, but it is global — without this a caller could attach a role to
+       * another organization's car. Looked up under the caller's RLS context,
+       * so a foreign id reads as absent, the way the job card's
+       * `assigned_tech_id` does. */
+      if (typeof value.vehicleId === 'string') {
+        const [veh] = await ctx.tx
+          .select({ id: vehicles.id })
+          .from(vehicles)
+          .where(and(eq(vehicles.id, value.vehicleId), isNull(vehicles.deletedAt)))
+          .limit(1)
+        if (!veh) throw badRequest('No such vehicle in this organization.', 'vehicleId')
+      }
+
+      /* The party must exist under the caller's visibility; its name is
+       * denormalised for display when the caller did not supply one. A
+       * `customer` party is a `customers` row, an `organization` party an
+       * `organizations` row — two lookups rather than one over a union so each
+       * reads its own table. */
+      const partyType = merged.partyType as string | undefined
+      const partyId = ('partyId' in value ? value.partyId : existing?.partyId) as string | undefined
+      if (typeof partyId === 'string' && partyType) {
+        let name: string | null = null
+        if (partyType === 'customer') {
+          const [row] = await ctx.tx
+            .select({ name: customers.name })
+            .from(customers)
+            .where(and(eq(customers.id, partyId), isNull(customers.deletedAt)))
+            .limit(1)
+          if (!row) throw badRequest('No such party in this organization.', 'partyId')
+          name = row.name
+        } else {
+          const [row] = await ctx.tx
+            .select({ name: organizations.name })
+            .from(organizations)
+            .where(and(eq(organizations.id, partyId), isNull(organizations.deletedAt)))
+            .limit(1)
+          if (!row) throw badRequest('No such party in this organization.', 'partyId')
+          name = row.name
+        }
+        if (!merged.partyName) value.partyName = name
+      }
+      return value
+    },
+  },
+
+  /* MM-01: the driver master record.
+   *
+   *  The assigned vehicle is resolved here, under the caller's RLS context:
+   *  a foreign org's vehicle id and a missing one are the same 404, so a
+   *  driver can never be pointed at somebody else's car. The label and the
+   *  plate are read from that row, never from the body — the roster and the
+   *  vehicle register cannot disagree about who is on which car. */
+  drivers: {
+    create: driverCreate,
+    update: driverUpdate,
+    lifecycle: 'driver',
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      /* OC-02: the two identifier columns are sealed at rest, so the plaintext
+       * the contract validated is replaced here and never reaches the insert.
+       * `in` rather than a truthiness test because `update` is partial: a body
+       * that does not mention the licence must leave the stored one alone,
+       * which is a different thing from a body that sends null. */
+      if ('licenceNumber' in value) {
+        const licence = value.licenceNumber == null ? null : String(value.licenceNumber)
+        value.licenceNumber = sealOrNull(licence, context('drivers', 'licence_number'))
+        /* The blind index moves with the value or the two disagree, and the
+         * disagreement would show up as a driver who cannot be found by the
+         * licence now on their row. */
+        value.licenceNumberBidx = blindIndexOrNull(licence, context('drivers', 'licence_number'))
+      }
+      if ('iqamaNumber' in value) {
+        value.iqamaNumber = sealOrNull(
+          value.iqamaNumber == null ? null : String(value.iqamaNumber),
+          context('drivers', 'iqama_number'),
+        )
+      }
+      if ('vehicleId' in value) {
+        const vehicleId = value.vehicleId
+        if (vehicleId == null || vehicleId === '') {
+          /* Unassigned: the copy of the label and the plate goes with it. */
+          value.vehicleLabel = null
+          value.vehiclePlate = null
+        } else {
+          const [vehicle] = await ctx.tx
+            .select({ plate: vehicles.plate, makeModel: vehicles.makeModel })
+            .from(vehicles)
+            .where(and(eq(vehicles.id, String(vehicleId)), isNull(vehicles.deletedAt)))
+            .limit(1)
+          if (!vehicle) throw notFound('Vehicle')
+          value.vehicleLabel = `${vehicle.makeModel} · ${vehicle.plate}`
+          value.vehiclePlate = vehicle.plate
+        }
+      } else if (!existing) {
+        /* A driver added with no vehicle yet: no label and no plate, rather
+         * than a stale pair left over from a body that did not carry them. */
+        value.vehicleLabel = null
+        value.vehiclePlate = null
+      }
+      return value
+    },
+  },
+
   jobs: {
     create: jobCardCreate,
     update: jobCardUpdate,
@@ -276,8 +426,26 @@ const RAW_WRITERS: Record<string, Writer> = {
           )
         }
         value.code = jobCode()
+        /* SALIS §12 rule 2: opening a job card for a fleet customer is a
+         * transaction raised against its service contract, so the contract
+         * must be usable now. A no-op for a walk-in or an individual customer;
+         * runs only on create, not on a later edit of an open card. */
+        await assertFleetContractUsable(ctx.tx, value.customerId as string | undefined)
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* Who pays (V5-05): a new card for a known vehicle, opened without a
+       * customer named, is billed to the responsible payer recorded on that
+       * vehicle — the `responsible_payer` party, or the `legal_owner` when
+       * none is set. Only fills the gap: a caller that names a customer keeps
+       * it, and a vehicle with no payer or owner recorded leaves the card's
+       * customer as the caller sent it. */
+      if (!existing && typeof value.vehicleId === 'string' && !value.customerId) {
+        const payer = await resolvePayerForBilling(ctx.tx, value.vehicleId)
+        if (payer?.customerId) {
+          value.customerId = payer.customerId
+          value.customerName = payer.customerName
+        }
+      }
       /* The same check `POST /jobs/:id/assign` makes: `assigned_tech_id` has
        * no foreign key, so without this a create or PATCH could store any id,
        * including another organization's technician. Looked up under the
@@ -290,6 +458,23 @@ const RAW_WRITERS: Record<string, Writer> = {
           .where(and(eq(technicians.id, value.assignedTechId), isNull(technicians.deletedAt)))
           .limit(1)
         if (!tech) throw badRequest('No such technician in this organization.', 'assignedTechId')
+      }
+      const odometerOverride = value.odometerOverride as
+        | { reason: string; supervisorId?: string }
+        | null
+        | undefined
+      delete value.odometerOverride
+      /* Check-in is the first of the three odometer capture points. The reading
+       * is recorded against the vehicle the job card names, and the job card's
+       * own ULID is the link — the generic route hands it to us as `ctx.newId`. */
+      if (!existing && typeof value.odometerKm === 'number' && typeof value.vehicleId === 'string') {
+        await recordOdometerReading(ctx.tx, ctx.principal, {
+          vehicleId: value.vehicleId,
+          jobCardId: ctx.newId ?? null,
+          source: 'checkin',
+          km: value.odometerKm,
+          override: odometerOverride,
+        })
       }
       return value
     },
@@ -1086,8 +1271,33 @@ const RAW_WRITERS: Record<string, Writer> = {
   deliverySignoffs: {
     create: deliverySignoffCreate,
     update: deliverySignoffUpdate,
-    async toColumns(input) {
-      return { ...input }
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      const odometerOverride = value.odometerOverride as
+        | { reason: string; supervisorId?: string }
+        | null
+        | undefined
+      delete value.odometerOverride
+      /* Delivery is the third odometer capture point. The reading is on the
+       * sign-off's `odometerOut`; the vehicle is the job card's. */
+      if (existing && typeof value.odometerOut === 'number') {
+        const jobCardId = String(existing.jobCardId)
+        const [job] = await ctx.tx
+          .select({ vehicleId: jobCards.vehicleId })
+          .from(jobCards)
+          .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
+          .limit(1)
+        if (job?.vehicleId) {
+          await recordOdometerReading(ctx.tx, ctx.principal, {
+            vehicleId: job.vehicleId,
+            jobCardId,
+            source: 'delivery',
+            km: value.odometerOut,
+            override: odometerOverride,
+          })
+        }
+      }
+      return value
     },
   },
 

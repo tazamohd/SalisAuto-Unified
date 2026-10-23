@@ -336,7 +336,19 @@ describe('GET /security/summary (S0-T13)', () => {
     for (const role of ROLE_IDS) {
       const response = await get('/security/summary', await token(role, ownerId()))
       expect(response.statusCode, `${role}: ${response.body}`).toBe(200)
-      const { activeSessions: _count, ...policy } = response.json() as Record<string, unknown>
+      /* Three fields are excluded because three fields are *meant* to vary by
+       * caller, and the rest is deployment configuration that cannot.
+       * `activeSessions` is org-wide only for a role holding `settings:v`
+       * (S0-T13); OC-06's two allowlist fields are narrowed by the same grant
+       * for the same reason — which networks an organization trusts is not a
+       * row for every role's settings page — and are null for everybody else.
+       * Both audiences are pinned in `admin-ip-allowlist.test.ts`. */
+      const {
+        activeSessions: _count,
+        adminIpAllowlistEnabled: _enabled,
+        adminIpAllowlistRules: _rules,
+        ...policy
+      } = response.json() as Record<string, unknown>
       first ??= policy
       expect(policy, role).toEqual(first)
     }

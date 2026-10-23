@@ -13,14 +13,25 @@ const SECURITY_SUMMARY_KEY = ['security-summary'] as const
 /** Six hand-picked values used to sit here: a password minimum, a "Require
  *  2FA" toggle, a "Session Timeout" of 30 minutes, a max-login-attempts
  *  figure, an "IP Whitelist Enabled" toggle and an audit-log retention
- *  period — none of it read from anywhere. Three describe features this
- *  system does not have (2FA, IP allow-listing, audit-log retention) and are
+ *  period — none of it read from anywhere. Three described features this
+ *  system did not have (2FA, IP allow-listing, audit-log retention) and were
  *  dropped rather than re-sourced. The other three are genuinely enforced,
  *  read from `GET /security/summary` — the same figures `checkPasswordPolicy`
  *  and the login throttle actually apply, not a number that merely happened
  *  to coincide with them. `Active Sessions` is the one row this screen could
  *  not have shown before at all: a live count of `user_sessions`, scoped to
- *  whatever the caller's own role can see. */
+ *  whatever the caller's own role can see.
+ *
+ *  **One of the three dropped rows has come back, as a fact rather than a
+ *  toggle.** OC-06 built the allowlist the old row only claimed: a stored list
+ *  of networks, read on every administrator sign-in. So this screen reports it
+ *  again — read-only, from the API, and only when the API is willing to say.
+ *  The editing lives on `Roles & Permissions` behind the static `admin` gate,
+ *  because this screen is in no `SCREEN_MODULE` entry and every role may open
+ *  it; an editable security control on a page with no gate is not a control.
+ *  For a caller without `settings:v` the two fields are null and the row says
+ *  the state is not theirs to read — which is the truth, where "Off" would be
+ *  the old lie wearing a new face. */
 export function SecuritySettings() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
@@ -38,6 +49,14 @@ export function SecuritySettings() {
         { label: t('Lockout Duration'), value: formatSeconds(summary.data.loginLockoutSeconds, t) },
         { label: t('Sign-in Session Length'), value: t(`${summary.data.refreshTokenTtlDays} days`) },
         { label: t('Active Sessions'), value: String(summary.data.activeSessions) },
+        {
+          label: t('Administrator Sign-in Networks'),
+          value: describeAllowlist(
+            summary.data.adminIpAllowlistEnabled,
+            summary.data.adminIpAllowlistRules,
+            t,
+          ),
+        },
       ]
     : []
 
@@ -120,6 +139,25 @@ export function SecuritySettings() {
       </Card>
     </div>
   )
+}
+
+/** The allowlist row's value.
+ *
+ *  Three outcomes, and the third is the point: `null` means the API declined
+ *  to say, because this caller does not administer security settings. Saying
+ *  "Off" there would repeat the exact failure this screen is named for in the
+ *  note above — a security row that reads as an answer and is not one. */
+function describeAllowlist(
+  enabled: boolean | null,
+  rules: number | null,
+  t: (s: string) => string,
+): string {
+  if (enabled === null) return t('Not shown for your role')
+  if (!enabled) return t('Off — administrators may sign in from anywhere')
+  /* The count is interpolated outside `t`, not inside it: a key carrying a
+   * number is a key the Arabic gate cannot check statically, and this row is
+   * the one on the screen that must not quietly fall back to English. */
+  return `${t('In force')} · ${rules ?? 0} ${t('allowed networks')}`
 }
 
 function formatSeconds(seconds: number, t: (s: string) => string): string {

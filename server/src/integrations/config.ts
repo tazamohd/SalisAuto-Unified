@@ -198,6 +198,38 @@ const schema = z.object({
   VISION_QC_MODEL_TOKEN: z.string().default(''),
 })
 
+/** How one integration answers "is it live, and what does it need to be".
+ *
+ *  Every adapter's `status()` returns this shape — the OBD bridge, email,
+ *  messaging, payments, vision and push alike — so the diagnostics screen and
+ *  the readiness check read one list instead of six bespoke answers.
+ *
+ *  It lives here, beside `IntegrationConfig`, because it is the *other half* of
+ *  the same question: what the deployment is configured with, and what it can
+ *  actually do. The adapters import it from here rather than from each other,
+ *  so no adapter's status shape is the one every other adapter has to agree
+ *  with.
+ *
+ *  This is the **deployment-wide** view. The Integration Center
+ *  (`integrations/center/`) reports the same facts per organization, in its
+ *  own four-word vocabulary, and reads these adapters rather than replacing
+ *  them. */
+export interface IntegrationStatus {
+  /** Which integration this is: `obd`, `email`, `messaging`, `payments`,
+   *  `vision_qc`, `push`. */
+  id: string
+  /** True only when a real adapter is wired and its credentials are set. */
+  configured: boolean
+  /** The environment variables that would have to be present for it to be
+   *  live. Empty for an integration that needs nothing. */
+  requires: readonly string[]
+  /** A sentence saying what the integration is doing right now — including
+   *  that it is a mock, when it is one. */
+  state: string
+  /** What this integration depends on outside this codebase. */
+  dependency: string
+}
+
 export interface IntegrationConfig extends z.infer<typeof schema> {
   /** True only when a real bridge is wired — never true today, because no live
    *  adapter exists. Recorded so the status surface has one honest answer. */

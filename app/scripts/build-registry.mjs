@@ -121,7 +121,15 @@ function dedupeByName(screens) {
 // ── sources ──────────────────────────────────────────────────────────────────
 
 const SCREENS = dedupeByName(literal('src/data/generated/screens.ts'))
-const SPEC_SCREENS = literal('src/data/generated/spec-screens.ts')
+// `spec-screens.ts` carries only the routing fields (the entry-chunk split in
+// check-bundle.mjs); the prose — purpose, roles, group, screenshot — lives in
+// `spec-screen-details.ts`. The registry wants the whole record, so merge the
+// two back together here, keyed by spec id.
+const SPEC_SCREEN_DETAILS = literal('src/data/generated/spec-screen-details.ts')
+const SPEC_SCREENS = literal('src/data/generated/spec-screens.ts').map((s) => ({
+  ...s,
+  ...(SPEC_SCREEN_DETAILS[s.id] ?? {}),
+}))
 const NAV = literal('src/data/generated/nav.ts')
 const rbacSrc = readApp('src/data/generated/rbac.ts')
 const pickObject = (src, name) => {
@@ -130,7 +138,19 @@ const pickObject = (src, name) => {
   let depth = 0
   for (let i = brace; i < src.length; i++) {
     if (src[i] === '{') depth++
-    else if (src[i] === '}' && --depth === 0) return JSON.parse(src.slice(brace, i + 1))
+    else if (src[i] === '}' && --depth === 0) {
+      /* A generated file may carry a `//` note inside the literal — a task
+       * explaining why a screen sits in a module — and `JSON.parse` refuses
+       * one. The note is documentation, not data, so full-line comments are
+       * dropped before parsing. Only whole lines: a trailing `//` could sit
+       * inside a string value, and stripping that would change the data. */
+      const literal = src
+        .slice(brace, i + 1)
+        .split('\n')
+        .filter((line) => !line.trim().startsWith('//'))
+        .join('\n')
+      return JSON.parse(literal)
+    }
   }
   throw new Error(`could not read ${name}`)
 }

@@ -49,6 +49,8 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/project-management/pmp/stakeholder-register.md`](../project-management/pmp/stakeholder-register.md) | SALIS AUTO -- Stakeholder Register | `MOVE` |
 | [`docs/project-management/procurement-management.md`](../project-management/procurement-management.md) | SALIS AUTO -- Procurement Management Plan | `MOVE` |
 | [`docs/project-management/resource-management.md`](../project-management/resource-management.md) | SALIS AUTO -- Resource Management Plan | `MOVE` |
+| [`docs/salis/DISCOVERY.md`](../salis/DISCOVERY.md) | Discovery — security gate re-check (V5-00, checklist P0-01 step 0) | `KEEP` |
+| [`docs/salis/HUMAN_ACTIONS.md`](../salis/HUMAN_ACTIONS.md) | Human actions — security gate re-check (V5-00) | `KEEP` |
 
 Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
 

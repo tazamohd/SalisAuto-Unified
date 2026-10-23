@@ -17,8 +17,8 @@
  *     enrolment, and time & attendance (the technician punch ledger);
  *   - supply — supplier, warehouse zone, warranty, and the parts network's
  *     member, request, quotation and order;
- *   - customers — vehicle, fleet contract (on `contractStatus`), CRM task, and
- *     the tenant's subscription request;
+ *   - customers — vehicle, driver (MM-01), fleet contract (on `contractStatus`),
+ *     CRM task, and the tenant's subscription request;
  *   - call center — the call log (logged → follow-up → resolved; pack R).
  *
  *  Four rules shape every table:
@@ -56,7 +56,11 @@
  *
  *  Pure: no I/O and no clock. Creation is not a transition — the initial state
  *  is decided by the create path, not checked here. */
-import { JOB_STAGE_TRANSITIONS, JOB_STATUS_TRANSITIONS } from '../entities/jobCard'
+import {
+  JOB_ASSIGNMENT_STATUS_TRANSITIONS,
+  JOB_STAGE_TRANSITIONS,
+  JOB_STATUS_TRANSITIONS,
+} from '../entities/jobCard'
 import { ESTIMATE_STATUS_TRANSITIONS } from '../entities/estimate'
 import { INVOICE_STATUS_TRANSITIONS, INVOICE_ZATCA_TRANSITIONS } from '../entities/invoice'
 import { CREDIT_NOTE_STATUS_TRANSITIONS } from '../entities/creditNote'
@@ -91,6 +95,10 @@ import { CRM_TASK_STATUS_TRANSITIONS } from '../entities/crm'
 import { SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS } from '../entities/subscription'
 import { FLEET_CONTRACT_STATUS_TRANSITIONS } from '../entities/fleet'
 import { VEHICLE_STATUS_TRANSITIONS } from '../entities/vehicle'
+import { DRIVER_STATUS_TRANSITIONS } from '../entities/driver'
+/* ── V5-01: business registration and verification states ── */
+import { VERIFICATION_STATUS_TRANSITIONS } from '../entities/registration'
+/* ── end V5-01 ── */
 import {
   INSURANCE_CLAIM_STATUS_TRANSITIONS,
   INSURANCE_POLICY_STATUS_TRANSITIONS,
@@ -102,6 +110,9 @@ import {
 /* ── BLK-013 pack T: time & attendance ── */
 import { TIME_CLOCK_STATUS_TRANSITIONS } from '../entities/time-clock'
 /* ── end pack T ── */
+/* ── CC-01: per-job timer with pause reasons ── */
+import { JOB_TIMER_STATUS_TRANSITIONS } from '../entities/job-timer'
+/* ── end CC-01 ── */
 import type { RuleFailure } from './money'
 /* ── BLK-013 pack Q: platform administration ── */
 import { ORGANIZATION_STATUS_TRANSITIONS } from '../entities/organization'
@@ -131,6 +142,9 @@ export type LifecycleKey =
   | 'loanContract'
   | 'loanRepayment'
   | 'jobStatus'
+  /* ── CC-03: the technician answers an assignment ── */
+  | 'jobAssignment'
+  /* ── end CC-03 ── */
   | 'appointment'
   | 'inspectionMediaStage'
   | 'declinedJob'
@@ -150,6 +164,9 @@ export type LifecycleKey =
   | 'subscriptionRequest'
   | 'fleetContract'
   | 'vehicle'
+  /* ── MM-01: driver master record ── */
+  | 'driver'
+  /* ── end MM-01 ── */
   /* ── BLK-013 pack Q: platform administration ── */
   | 'organization'
   /* ── end pack Q ── */
@@ -162,9 +179,15 @@ export type LifecycleKey =
   /* ── BLK-013 pack T: time & attendance ── */
   | 'timeClockEntry'
   /* ── end pack T ── */
+  /* ── CC-01: per-job timer with pause reasons ── */
+  | 'jobTimer'
+  /* ── end CC-01 ── */
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   | 'performanceReview'
   /* ── end pack U ── */
+  /* ── V5-01: business registration and verification states ── */
+  | 'verificationState'
+  /* ── end V5-01 ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -278,6 +301,19 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editable: [],
     editHint: 'It follows the stage; use POST /jobs/:id/transition.',
   },
+  /* ── CC-03: the technician answers an assignment (W9 · N20) ── */
+  jobAssignment: {
+    table: JOB_ASSIGNMENT_STATUS_TRANSITIONS,
+    label: 'An assignment',
+    field: 'status',
+    /* No PATCH reaches this table: it is not a registered collection, and the
+     * two routes that move it (`respond`, `answer`) each carry their own
+     * identity check — only the technician the job was offered to answers it,
+     * and only a caller with `jobcards:e` answers the change request. */
+    editable: [],
+    editHint: 'Use Accept, Reject or Request change on the job, or answer the change request.',
+  },
+  /* ── end CC-03 ── */
   appointment: {
     table: APPOINTMENT_STATUS_TRANSITIONS,
     label: 'An appointment',
@@ -398,6 +434,17 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     field: 'status',
     editable: ['active', 'service', 'inactive'],
   },
+  /* ── MM-01: driver master record ── */
+  /* A directory status, like the vehicle's: a driver is on the road, away
+   * from it, stood down, or no longer driving here. Every state is editable —
+   * the move is a roster change, not a document that needs an action. */
+  driver: {
+    table: DRIVER_STATUS_TRANSITIONS,
+    label: 'A driver',
+    field: 'status',
+    editable: ['active', 'on_leave', 'suspended', 'inactive'],
+  },
+  /* ── end MM-01 ── */
   fleetContract: {
     table: FLEET_CONTRACT_STATUS_TRANSITIONS,
     label: 'A fleet contract',
@@ -433,6 +480,24 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'The platform suspends or activates it.',
   },
   /* ── end pack Q ── */
+
+  /* ── V5-01: business registration and verification states ── */
+  /* One of the six verification states on a business registration. Six rows
+   * move through this table independently: verifying the tax registration is
+   * not a statement about the industry licence, so there is no combined status
+   * and no order between them. Nothing is terminal (R4) — a verified CR
+   * expires, a licence lapses, a representative leaves — and every move but
+   * the one back to `pending` carries a mandatory reason, enforced by
+   * `verificationDecision`. Nothing is editable: the only path is the
+   * platform's own decision route. */
+  verificationState: {
+    table: VERIFICATION_STATUS_TRANSITIONS,
+    label: 'A verification state',
+    field: 'status',
+    editable: [],
+    editHint: 'The platform decides each verification state.',
+  },
+  /* ── end V5-01 ── */
 
   /* ── BLK-013 pack R: call center ── */
   callLog: {
@@ -470,6 +535,17 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'Clock in, clock out and breaks are punches; a manager voids an entry with a reason.',
   },
   /* ── end pack T ── */
+  /* ── CC-01: per-job timer with pause reasons ── */
+  jobTimer: {
+    table: JOB_TIMER_STATUS_TRANSITIONS,
+    label: 'A job timer',
+    field: 'status',
+    /* Start, pause, resume and stop are all actions on
+     * `routes/job-timer.ts`; no generic edit moves a timer. */
+    editable: [],
+    editHint: 'Start, pause, resume and stop are the job timer actions.',
+  },
+  /* ── end CC-01 ── */
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   /* Both moves are actions: submit freezes the ratings (reviewer or HR), and
    * acknowledge is the employee's alone. Nothing is set by an edit. Staff

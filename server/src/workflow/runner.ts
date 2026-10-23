@@ -492,7 +492,7 @@ export async function rejectRun(
 
 /** The step a running run is waiting on. A run whose `current_step` does not
  *  address a written step is a broken record rather than a business state —
- *  0090's CHECK and unique index make it unreachable — so this throws rather
+ *  0120's CHECK and unique index make it unreachable — so this throws rather
  *  than inventing a step to decide. */
 function currentStepOf(view: RunView): StepRow {
   const step = view.steps.find((s) => s.stepIndex === view.run.currentStep)

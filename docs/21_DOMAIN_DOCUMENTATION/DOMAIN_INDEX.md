@@ -22,7 +22,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 4 | 20 | 2 | 4 of 4 |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 17 | 18 | 2 | 12 of 17 |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 11 | 53 | 5 | 11 of 11 |
-| Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 15 | 32 | 3 | 15 of 15 |
+| Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 15 | 31 | 3 | 15 of 15 |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 10 | 52 | 4 | 9 of 10 |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 34 | 127 | 18 | 33 of 34 |
 | HR and payroll | [CAP-HR](HR.md) | 22 | 115 | 12 | 20 of 22 |
@@ -30,8 +30,8 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 17 | 4 | 0 | 17 of 17 |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 7 | 65 | 7 | 7 of 7 |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 49 | 6 | 0 | 46 of 49 |
-| AI and automation | [CAP-AI](AI.md) | 22 | 42 | 5 | 13 of 22 |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 151 | 187 | 13 | 49 of 151 |
+| AI and automation | [CAP-AI](AI.md) | 22 | 39 | 5 | 13 of 22 |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 151 | 190 | 13 | 49 of 151 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 0 | 24 | 0 | 0 of 0 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 0 | 0 | 0 | 0 of 0 |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 0 | 0 | 0 | 0 of 0 |

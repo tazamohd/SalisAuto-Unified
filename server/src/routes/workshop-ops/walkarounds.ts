@@ -23,6 +23,7 @@ import { findOne } from '../../query'
 import { requirePermission } from '../../security/permissions'
 import type { MediaStore } from '../../storage/media'
 import { acceptWorkshopPhoto } from '../../storage/workshop-photos'
+import { recordOdometerReading } from '../../odometer'
 import { presentRow, type RouteDeps } from '../collections'
 import { def, num, parseBody, requireAnyPermission, rows } from './shared'
 
@@ -84,6 +85,18 @@ export function registerWalkaroundRoutes(app: FastifyInstance, deps: WalkaroundD
         })
         .returning()
       if (!row) throw notFound('Walkaround')
+      /* Walkaround is the second odometer capture point. A reading recorded here
+       * also moves the vehicle's latest known mileage and, if it is a rollback,
+       * is refused unless the body carried a supervisor override. */
+      if (typeof body.odometerKm === 'number' && vehicleId) {
+        await recordOdometerReading(tx, principal, {
+          vehicleId,
+          jobCardId,
+          source: 'walkaround',
+          km: body.odometerKm,
+          override: body.odometerOverride ?? null,
+        })
+      }
       await writeAudit(tx, {
         actor: principal,
         action: 'create',

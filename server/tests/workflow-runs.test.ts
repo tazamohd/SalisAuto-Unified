@@ -1,4 +1,4 @@
-/** The workflow runner (V5-09, `drizzle/0090_workflow_runs.sql`).
+/** The workflow runner (V5-09, `drizzle/0120_workflow_runs.sql`).
  *
  *  What is pinned:
  *   - **the default path is unchanged**: with no active chain, a requisition is
@@ -193,7 +193,7 @@ describe('activating a definition', () => {
       title: 'A drawing',
       /* The shape a canvas might store, which the runner cannot walk. The
        * contract refuses it at the door for a definition sent through the
-       * API; 0090 deliberately keeps the column itself schemaless. */
+       * API; 0120 deliberately keeps the column itself schemaless. */
       steps: [{ shape: 'circle', x: 10, y: 20 }],
       appliesTo: 'requisition',
     })

@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-10-16'
+export const REGISTRY_GENERATED_AT = '2026-10-20'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -978,8 +978,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "PRODUCTION_READY",
-    "flags": [],
+    "status": "TESTED",
+    "flags": [
+      "MOBILE_MISSING",
+      "DESKTOP_ONLY"
+    ],
     "inNav": true,
     "designSource": "project/Dashboard.dc.html",
     "designMobileSource": "project/Dashboard.Mobile.dc.html",
@@ -1231,6 +1234,27 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [],
     "inNav": false,
     "designSource": "project/FlowSpec.dc.html",
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-ForcePasswordChange",
+    "name": "ForcePasswordChange",
+    "title": "ForcePasswordChange",
+    "route": "/force-password-change",
+    "surface": "app",
+    "shell": "none",
+    "module": "ungated",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [
+      "NO_CONTENT_ASSERTION"
+    ],
+    "inNav": false,
+    "designSource": null,
     "designMobileSource": null,
     "featureMapSource": null
   },
@@ -8414,5 +8438,62 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": "project/spec-shots/235-Sales-Guide.png"
+  },
+  {
+    "screenId": "F-236",
+    "name": "Client-Portal-Notification-Preferences",
+    "title": "Client Portal Notification Preferences",
+    "route": "/client-portal-notification-preferences",
+    "surface": "app",
+    "shell": "PortalShell",
+    "module": "portalcustomer",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": "project/spec-shots/236-Client-Portal-Notification-Preferences.png"
+  },
+  {
+    "screenId": "F-237",
+    "name": "Fuel-Log",
+    "title": "Fuel Log",
+    "route": "/fuel-log",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "vehicles",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": "project/spec-shots/237-Fuel-Log.png"
+  },
+  {
+    "screenId": "F-238",
+    "name": "Vehicle-Cost-Report",
+    "title": "Vehicle Cost Report",
+    "route": "/vehicle-cost-report",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "accounting",
+    "category": "PRODUCT",
+    "domain": "featuremap",
+    "owner": "08–17",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": "project/spec-shots/238-Vehicle-Cost-Report.png"
   }
 ]

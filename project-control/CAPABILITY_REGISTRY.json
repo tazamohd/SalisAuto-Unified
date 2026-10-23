@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 1030,
-    "endpointsTotal": 1030
+    "endpointsMapped": 1029,
+    "endpointsTotal": 1029
   },
   "capabilities": [
     {
@@ -592,7 +592,7 @@
       ],
       "objective": "OBJ-MARGIN",
       "objectiveName": "Protect parts and labour margin",
-      "endpointCount": 32,
+      "endpointCount": 31,
       "endpoints": [
         "API-GET-PROCUREMENT-DELIVERIES",
         "API-PURCHASEORDERS-GET-LIST",
@@ -614,7 +614,6 @@
         "API-GET-PROCUREMENT-REQUISITIONS-ID-LINES",
         "API-POST-PROCUREMENT-REQUISITIONS-ID-REJECT",
         "API-POST-PROCUREMENT-REQUISITIONS-ID-SUBMIT",
-        "API-GET-PROCUREMENT-REQUISITIONS-ID-WORKFLOW",
         "API-REQUISITIONS-GETEXPORT",
         "API-SUPPLIERS-GET-LIST",
         "API-SUPPLIERS-POST-LIST",
@@ -1621,7 +1620,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 42,
+      "endpointCount": 39,
       "endpoints": [
         "API-AIAGENTS-GET-LIST",
         "API-AIAGENTS-GETID",
@@ -1659,11 +1658,8 @@
         "API-GET-NEXT-GEN-TECHNOLOGIES-ID-HISTORY",
         "API-NEXTGENTECHNOLOGIES-GETEXPORT",
         "API-WORKFLOWBUILDER-GET-LIST",
-        "API-WORKFLOWBUILDER-POST-LIST",
         "API-WORKFLOWBUILDER-GETID",
-        "API-WORKFLOWBUILDER-PATCHID",
         "API-GET-WORKFLOW-BUILDER-ID-HISTORY",
-        "API-WORKFLOWBUILDER-POSTBULK-UPDATE",
         "API-WORKFLOWBUILDER-GETEXPORT"
       ],
       "screenCount": 22,
@@ -1731,7 +1727,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 187,
+      "endpointCount": 190,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -1744,6 +1740,9 @@
         "API-DEPARTMENTS-POSTBULK-DELETE",
         "API-DEPARTMENTS-POSTBULK-UPDATE",
         "API-DEPARTMENTS-GETEXPORT",
+        "API-GET-ADMIN-FEATURE-FLAGS",
+        "API-DELETE-ADMIN-FEATURE-FLAGS-KEY",
+        "API-PUT-ADMIN-FEATURE-FLAGS-KEY",
         "API-GET-ADMIN-RBAC-MATRIX",
         "API-POST-ADMIN-RBAC-MATRIX",
         "API-GET-ADMIN-RBAC-MATRIX-ID-HISTORY",

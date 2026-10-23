@@ -48,6 +48,7 @@ import {
   creditNoteLines,
   creditNoteRefunds,
   creditNotes,
+  discountCodeRedemptions,
   estimateLines,
   estimates,
   invoiceLines,
@@ -64,8 +65,11 @@ import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
 import { redact, requireApproval, requirePermission } from '../security/permissions'
+import { assertNotImpersonating } from '../security/impersonation'
 import { count, meta, sarString } from '../present'
 import { assertTransition } from '../writers'
+import { resolvePayerForBilling } from '../vehicle-parties'
+import { assertFleetContractUsable } from '../fleet-contract'
 import { presentRow, type RouteDeps } from './collections'
 import { events } from '../notify/events'
 import { pihOf, v1Hash } from '../zatca/chain'
@@ -91,6 +95,8 @@ export interface InvoiceRouteDeps extends RouteDeps {
 import { creditNoteStatus } from '@salis/contract'
 import { canApprove, ceilingHalalas, granted } from '../security/permissions'
 /* ── end pack S ── */
+
+import { accrueForInvoice } from '../commissions'
 
 const INVOICES = () => must('invoices')
 const LINES = () => must('invoiceLines')
@@ -238,6 +244,27 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
          * quietly: see DF-002 in project-control/DOCUMENTATION_FINDINGS.json. */
         if (input.jobCardId) await assertJobInvoiceable(tx, input.jobCardId)
 
+        /* Who pays (V5-05): an invoice for a known vehicle raised without a
+         * customer named is billed to the responsible payer recorded on that
+         * vehicle — the `responsible_payer` party, or the `legal_owner` when
+         * none is set. Only fills the gap: a caller that names a customer keeps
+         * it, and a vehicle with no payer or owner recorded leaves the
+         * caller's `customerName` as sent. */
+        let billingCustomerId: string | null = input.customerId ?? null
+        let billingCustomerName: string = input.customerName
+        if (input.vehicleId && !input.customerId) {
+          const payer = await resolvePayerForBilling(tx, input.vehicleId)
+          if (payer?.customerId) {
+            billingCustomerId = payer.customerId
+            billingCustomerName = payer.customerName
+          }
+        }
+        /* SALIS §12 rule 2: a fleet customer's service contract must be usable
+         * at the moment this invoice is raised. A no-op for a walk-in or an
+         * individual customer; refuses an expired or suspended fleet before any
+         * INV number is consumed. */
+        await assertFleetContractUsable(tx, input.customerId)
+
         const totals = computeInvoiceTotals(
           input.lines.map((line: (typeof input.lines)[number]) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
           input.discountHalalas,
@@ -251,8 +278,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             orgId: principal.orgId,
             branchId: principal.branchId,
             code: await nextCode(tx, 'INV'),
-            customerId: input.customerId ?? null,
-            customerName: input.customerName,
+            customerId: billingCustomerId,
+            customerName: billingCustomerName,
             jobCardId: input.jobCardId ?? null,
             vehicleId: input.vehicleId ?? null,
             dueDate: input.dueDate,
@@ -282,6 +309,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             qty: line.qty,
             unitPriceHalalas: line.unitPriceHalalas,
             partSku: line.partSku ?? null,
+            cannedJobId: line.cannedJobId ?? null,
             sort: index,
             createdBy: principal.userId,
             updatedBy: principal.userId,
@@ -358,6 +386,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             qty: line.qty,
             unitPriceHalalas: line.unitPriceHalalas,
             partSku: line.partSku ?? null,
+            cannedJobId: line.cannedJobId ?? null,
             sort: index,
             createdBy: principal.userId,
             updatedBy: principal.userId,
@@ -461,6 +490,12 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
          * quote) is unaffected, exactly as on invoice create. */
         if (estimate.jobCardId) await assertJobInvoiceable(tx, estimate.jobCardId)
 
+        /* SALIS §12 rule 2: the invoice carries the estimate's customer, so the
+         * fleet-contract gate applies here too — an approved estimate for a
+         * fleet whose contract has since lapsed is not invoiced around the
+         * rule. */
+        await assertFleetContractUsable(tx, estimate.customerId)
+
         /* The route's own check, so the caller gets the existing invoice's code
          * rather than a bare unique-violation. The index behind it is what
          * actually guarantees the "once". */
@@ -523,6 +558,13 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             notes: parsed.data.notes ?? estimate.notes,
             createdBy: principal.userId,
             updatedBy: principal.userId,
+            /* The promotion travels with the money it produced (MM-11): the
+             * customer used the code once, on the estimate, so the invoice
+             * inherits `discount_code_id` for provenance and consumes no second
+             * redemption. It is not part of the ZATCA document — `ubl.ts` renders
+             * `discount_halalas` as the document allowance either way, and the
+             * hash and QR are taken over whatever document is issued. */
+            discountCodeId: estimate.discountCodeId,
           })
           .returning()
         if (!invoice) throw notFound('Invoice')
@@ -544,6 +586,28 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             updatedBy: principal.userId,
           })),
         )
+
+        /* The redemption moves with the discount. A redemption belongs to the
+         * document that carries the money off, and after this the invoice does;
+         * leaving it on an approved estimate would strand it — the estimate can
+         * no longer be edited, so the code could never be released and its slot
+         * in the cap would be spent on an invoice nobody could correct.
+         *
+         * The counter does not move: the customer used the code once, so the
+         * total stays spent once. Only which document holds it changes. */
+        if (estimate.discountCodeId) {
+          await tx
+            .update(discountCodeRedemptions)
+            .set({ estimateId: null, invoiceId, updatedBy: principal.userId })
+            .where(
+              and(
+                eq(discountCodeRedemptions.orgId, principal.orgId),
+                eq(discountCodeRedemptions.discountCodeId, estimate.discountCodeId),
+                eq(discountCodeRedemptions.estimateId, estimate.id),
+                isNull(discountCodeRedemptions.releasedAt),
+              ),
+            )
+        }
 
         await writeAudit(tx, {
           actor: principal,
@@ -809,6 +873,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   app.post('/invoices/:id/payments', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
+    /* OC-07. Recording a payment settles a receivable and issues a receipt:
+     * money the customer is told they no longer owe. Support acting as an
+     * advisor may read the invoice; it may not decide that it is paid. */
+    assertNotImpersonating(principal, 'payments')
     const parsed = paymentCreate.safeParse(request.body)
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
@@ -908,6 +976,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
   app.post('/receipts', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
+    assertNotImpersonating(principal, 'payments')
     const parsed = receiptBody.safeParse(request.body ?? {})
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
@@ -1352,6 +1421,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
     requirePermission(principal, 'invoices', 'e')
+    /* OC-07: a refund moves money outward, the direction that cannot be
+     * undone by asking the customer. */
+    assertNotImpersonating(principal, 'payments')
     if (deps.debitReversal && (await reversesDebitNote(deps, principal, (request.params as { id: string }).id))) {
       return deps.debitReversal.refund(request, reply, principal)
     }
@@ -1818,6 +1890,13 @@ export async function settleInvoice(
       { accountCode: ACCOUNT.accountsReceivable, creditHalalas: amount },
     ],
   })
+
+  /* CC-07: a payment that settles the invoice is the `paid` trigger. Accrued
+   *  in the same transaction as the payment, so the two commit or roll back
+   *  together, and guarded against a second accrual by the unique index. */
+  if (updated && next === 'paid') {
+    await accrueForInvoice(tx, principal, updated, 'paid')
+  }
 
   await writeAudit(tx, {
     actor: principal,

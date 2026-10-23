@@ -1,5 +1,5 @@
 /** Workflow definitions and the runs that walk them (V5-09,
- *  `drizzle/0083_workflow_builder.sql` and `drizzle/0090_workflow_runs.sql`).
+ *  `drizzle/0083_workflow_builder.sql` and `drizzle/0120_workflow_runs.sql`).
  *
  *  `workflow_builder` has held definitions since 0083, with `steps` kept
  *  deliberately schemaless: "the canvas has no fixed step shape yet, and a

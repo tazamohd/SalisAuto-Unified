@@ -3,10 +3,10 @@
 | Field          | Value                        |
 |----------------|------------------------------|
 | Document ID    | SA-LGL-003                   |
-| Version        | 1.0                          |
-| Date           | 2026-09-02                   |
+| Version        | 1.1                          |
+| Date           | 2026-10-15                   |
 | Author         | SALIS AUTO PMO               |
-| Status         | Approved                     |
+| Status         | Draft                        |
 | Classification | Internal -- Confidential     |
 
 ---
@@ -107,7 +107,7 @@ The Controller authorizes the Processor to engage the following Sub-processors:
 |--------------------------|-----------------------------------------------|--------------------------------------|---------------------|
 | Cloud hosting provider   | Infrastructure hosting, data storage, backups | All tenant data (encrypted)          | Kingdom of Saudi Arabia |
 | ZATCA (Fatoora Platform) | E-invoice clearance and reporting             | Invoice data, VAT numbers, XML      | Kingdom of Saudi Arabia |
-| Stripe                   | Payment processing                            | Transaction amounts, payment tokens  | Compliant jurisdiction |
+| Moyasar                  | Payment processing                            | Transaction amounts, payment tokens  | Kingdom of Saudi Arabia |
 | SMS provider             | OTP delivery and notifications                | Phone numbers, message content       | Kingdom of Saudi Arabia |
 | Email service provider   | Transactional email delivery                  | Email addresses, notification content| Compliant jurisdiction |
 
@@ -298,3 +298,4 @@ The Processor shall cooperate with the Controller in investigating, remediating,
 | Version | Date       | Author           | Changes                        |
 |---------|------------|------------------|--------------------------------|
 | 1.0     | 2026-09-02 | SALIS AUTO PMO   | Initial release                |
+| 1.1     | 2026-10-15 | SALIS AUTO PMO   | Corrected payment processor to Moyasar; updated Section 4.1 sub-processor list |

@@ -1,0 +1,13 @@
+{
+  "head": "c2670cfa5",
+  "heartbeatAt": "2026-10-17T06:04:40.114Z",
+  "monitorStatus": "blocked-missing-script",
+  "releaseVerification": "not-performed",
+  "codexFiveHourUsedPercent": 2,
+  "recordQuotaStatus": "unavailable; local receipt refreshed",
+  "taskCompletion": "none-inferred",
+  "otherProviderQuotas": "not-refreshed",
+  "codexWeeklyUsedPercent": 65,
+  "quotaEvidence": "Live get_usage_limits response this heartbeat",
+  "workerLaunch": "disabled-pending-preflight"
+}

@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-10-19
 
-1030 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1029 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
-**580 of them are generated.** `server/src/registry.ts` describes each of the 104 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 104 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**577 of them are generated.** `server/src/registry.ts` describes each of the 104 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 104 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**450 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**452 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -69,7 +69,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | accounting | 67 | 39 | 28 | 67 |
 | admin | 49 | 24 | 25 | 42 |
 | ai | 26 | 12 | 14 | 26 |
-| aiadmin | 16 | 6 | 10 | 16 |
+| aiadmin | 13 | 3 | 10 | 13 |
 | appointments | 13 | 8 | 5 | 13 |
 | approvals | 5 | 3 | 2 | 5 |
 | audit | 2 | 0 | 2 | 2 |
@@ -90,10 +90,10 @@ Everything reachable without a token, in full. This list is short on purpose and
 | network | 38 | 32 | 6 | 38 |
 | payments | 21 | 6 | 15 | 20 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 47 | 0 | 47 | 0 |
+| platform | 50 | 0 | 50 | 0 |
 | portalcustomer | 4 | 0 | 4 | 4 |
 | portaltech | 2 | 0 | 2 | 2 |
-| procurement | 32 | 14 | 18 | 32 |
+| procurement | 31 | 14 | 17 | 31 |
 | quality | 29 | 24 | 5 | 29 |
 | safety | 10 | 8 | 2 | 10 |
 | settings | 20 | 6 | 14 | 20 |

@@ -17,6 +17,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
+import { assertFleetContractUsable } from '../fleet-contract'
 import { assertTransition } from '../writers'
 import {
   requireApproval,
@@ -49,6 +50,11 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     const input = parsed.data
 
     const created = await withTenant(deps.db, principal, async (tx) => {
+      /* SALIS §12 rule 2: an estimate for a fleet customer is a transaction
+       * raised against its service contract, so the contract must be usable
+       * now. A no-op for a walk-in or an individual customer. */
+      await assertFleetContractUsable(tx, input.customerId)
+
       const totals = computeInvoiceTotals(
         input.lines.map((line: (typeof input.lines)[number]) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
       )
@@ -145,8 +151,16 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
       if (parsed.data.status) patch.status = parsed.data.status
 
       if (parsed.data.lines) {
+        /* The discount is kept across a line edit rather than recomputed away.
+         * `PATCH /invoices/:id` has always done this (`… ?? before.discount…`);
+         * without it, saving an estimate after applying a promotion would drop
+         * the discount while `discount_code_id` still named the code — a
+         * redemption spent for money nobody got. The discount is recomputed
+         * against the new lines by `computeInvoiceTotals` either way, so the
+         * header still reconciles with the lines that are actually stored. */
         const totals = computeInvoiceTotals(
           parsed.data.lines.map((l: (typeof parsed.data.lines)[number]) => ({ qty: l.qty, unitPriceHalalas: l.unitPriceHalalas })),
+          before.discountHalalas,
         )
         Object.assign(patch, totals)
         await tx.delete(estimateLines).where(eq(estimateLines.estimateId, before.id))

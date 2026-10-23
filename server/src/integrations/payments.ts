@@ -19,7 +19,7 @@ import { ulid } from 'ulid'
 import { ApiError } from '../http/errors'
 import { PAYMENT_KEYS, type IntegrationConfig } from './config'
 import { callProvider, safeEqual, verifyHmacSignature, type FetchLike } from './http'
-import type { IntegrationStatus } from './obd'
+import type { IntegrationStatus } from './config'
 
 export type CheckoutMode = 'hosted' | 'token'
 

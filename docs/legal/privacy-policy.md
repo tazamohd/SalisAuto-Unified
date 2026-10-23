@@ -144,7 +144,7 @@ In accordance with the PDPL, we process personal data on the following legal bas
 | Third Party               | Data Shared                          | Purpose                          | Legal Basis              |
 |----------------------------|--------------------------------------|----------------------------------|--------------------------|
 | ZATCA (Fatoora Platform)  | Invoice data, VAT numbers, XML      | E-invoicing clearance/reporting  | Legal obligation         |
-| Payment processor (Stripe)| Transaction amounts, payment tokens  | Payment processing               | Contractual necessity    |
+| Payment processor (Moyasar)| Transaction amounts, payment tokens  | Payment processing               | Contractual necessity    |
 | SMS provider              | Phone numbers, message content       | OTP delivery, notifications      | Contractual necessity    |
 | Email service provider    | Email addresses, notification content| Transactional emails             | Contractual necessity    |
 | Cloud hosting provider    | All platform data (encrypted)        | Infrastructure hosting           | Contractual necessity    |
