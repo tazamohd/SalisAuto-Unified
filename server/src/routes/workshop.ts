@@ -137,9 +137,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         const walkaround = await walkaroundState(tx, before.id)
         const failure = checkCheckInPolicy(policy, {
           ...walkaround,
-          minutesLate: policy.lateArrivalApproval
-            ? await minutesPastBookedArrival(tx, principal.orgId, before.appointmentId)
-            : null,
+          minutesLate: policy.lateArrivalApproval ? minutesPastBookedArrival(before) : null,
           actorMayApprove: hasPermission(principal, 'jobcards', 'a'),
         })
         if (failure) throw ruleViolated(failure.message, failure.field)
@@ -355,6 +353,11 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           branchId: appointment.branchId ?? principal.branchId,
           code: jobCode(),
           appointmentId: appointment.id,
+          /* The booked instant, in this organization's own zone, so the
+           * late-arrival rule reads it off the card rather than back out of
+           * `appointments` through whatever row scope the caller happens to
+           * hold (0120). */
+          bookedStartAt: sql`(${appointment.scheduledDate}::timestamp + make_interval(mins => ${appointment.startMinute})) at time zone ${await orgTimeZone(tx, principal.orgId)}`,
           customerId: appointment.customerId,
           customerName: appointment.customerName,
           vehicleId: appointment.vehicleId,
@@ -507,30 +510,26 @@ async function walkaroundState(
 
 /** How many minutes past its booked start the vehicle is being checked in, or
  *  null when there is no booking to be late for — a walk-in job card, or one
- *  whose appointment has since been deleted. `checkCheckInPolicy` reads null
- *  as "not late", which is the honest answer when no slot was promised.
+ *  opened before 0120 whose appointment was deleted before the backfill ran.
+ *  `checkCheckInPolicy` reads null as "not late", which is the honest answer
+ *  when no slot was promised.
  *
- *  The booking is a local date plus minutes past midnight, so it is compared
- *  against the organization's own wall clock (`org_settings.timezone`, through
- *  `orgTimeZone`, which falls back to Asia/Riyadh when unset), not
- *  the server's: a 9:00 slot in Riyadh is late at 9:16 Riyadh time wherever
- *  this process happens to run. Measured at the moment check-in completes,
- *  which is the moment the policy asks about. */
-async function minutesPastBookedArrival(
-  tx: Tx,
-  orgId: string,
-  appointmentId: string | null,
-): Promise<number | null> {
-  if (!appointmentId) return null
-  const timeZone = await orgTimeZone(tx, orgId)
-  const [row] = await tx
-    .select({
-      minutesLate: sql<string>`extract(epoch from ((now() at time zone ${timeZone}) - (${appointments.scheduledDate}::timestamp + make_interval(mins => ${appointments.startMinute})))) / 60`,
-    })
-    .from(appointments)
-    .where(and(eq(appointments.id, appointmentId), isNull(appointments.deletedAt)))
-    .limit(1)
-  return row ? Number(row.minutesLate) : null
+ *  Both sides come off the job card, which is the point. This used to read
+ *  `appointments` through the caller's own transaction, and that table carries
+ *  `r_own`: under `own`/`assigned` scope a booking is visible only to the
+ *  technician booked on it or the row's creator. A technician completing a
+ *  check-in therefore found no row, got null, and the rule allowed the
+ *  transition — switching the control off for precisely the principal
+ *  `actorMayApprove: false` exists to stop, while the screen went on showing
+ *  it. `job_cards.booked_start_at` carries the instant instead, governed by the
+ *  card's own policy. See 0120.
+ *
+ *  No time zone at this point: the zone was applied once when the instant was
+ *  stored, so lateness is a subtraction. Measured at the moment check-in
+ *  completes, which is the moment the policy asks about. */
+function minutesPastBookedArrival(job: { bookedStartAt: Date | string | null }): number | null {
+  if (job.bookedStartAt === null) return null
+  return (Date.now() - new Date(job.bookedStartAt).getTime()) / 60_000
 }
 
 /** CC-02: what the assign route writes to the three `expected_*` columns.
