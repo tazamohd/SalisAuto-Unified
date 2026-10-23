@@ -345,3 +345,5 @@ Who else reuses this: any future change to public copy under `app/src/screens/pu
 ### DEF-013 Arabic label audit
 
 Checked for government dependencies: none found. The task only edits Arabic strings in `app/src/data/ar-overrides.ts` and its pin test `app/src/data/ar-def013.test.ts`; no authority, port or `gov_integrations` row is touched or reused.
+
+**BLK-012 / BLK-006 closure checked, 2026-10-23** — adding a smoke content assertion for `/force-password-change` and a phone layout for the role dashboards in `app/src/screens/Dashboard.tsx`. Checked for government or regulated-authority dependencies: none found; no port, adapter, table or credential was added or touched.
