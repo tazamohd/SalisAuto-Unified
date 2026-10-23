@@ -126,12 +126,21 @@ export function presentRun(view: RunView): PresentedRun {
 async function activeRow(
   tx: Tx,
   subjectKind: WorkflowSubjectKind,
+  orgId: string,
 ): Promise<{ id: string; title: string; steps: unknown } | null> {
   const [row] = await tx
     .select({ id: workflowBuilder.id, title: workflowBuilder.title, steps: workflowBuilder.steps })
     .from(workflowBuilder)
     .where(
       and(
+        /* Explicit, not left to RLS. `p_tenant` is `app_scope() = 'platform'
+         * OR org_id = app_org()`, so a platform-scoped principal sees every
+         * organization's definitions — and this query takes `limit(1)` with no
+         * ordering, so it would pick an arbitrary one and run another
+         * organization's approval chain against this requisition. The subject
+         * names the organization whose policy applies; nothing else does.
+         * Reported as a Major by CodeRabbit review on this PR. */
+        eq(workflowBuilder.orgId, orgId),
         isNull(workflowBuilder.deletedAt),
         eq(workflowBuilder.status, 'active'),
         eq(workflowBuilder.appliesTo, subjectKind),
@@ -144,8 +153,9 @@ async function activeRow(
 async function activeDefinition(
   tx: Tx,
   subjectKind: WorkflowSubjectKind,
+  orgId: string,
 ): Promise<{ id: string; steps: WorkflowStep[] } | null> {
-  const row = await activeRow(tx, subjectKind)
+  const row = await activeRow(tx, subjectKind, orgId)
   if (!row) return null
   const parsed = parseWorkflowSteps(row.steps)
   /* An active definition the runner cannot read does not run. Refusing here —
@@ -162,8 +172,9 @@ async function activeDefinition(
 export async function activeChainProblem(
   tx: Tx,
   subjectKind: WorkflowSubjectKind,
+  orgId: string,
 ): Promise<string | null> {
-  const row = await activeRow(tx, subjectKind)
+  const row = await activeRow(tx, subjectKind, orgId)
   if (!row) return null
   const parsed = parseWorkflowSteps(row.steps)
   return parsed.ok ? null : `"${row.title}" is active but its steps are not an approval chain: ${parsed.reason}`
@@ -280,6 +291,11 @@ async function stepsOf(tx: Tx, runId: string): Promise<StepRow[]> {
 export interface StartRunInput {
   subjectKind: WorkflowSubjectKind
   subjectId: string
+  /** The subject's own organization. The run and its steps are stamped with
+   *  this, never with the caller's: for a platform-scoped principal the two
+   *  differ, and a run filed under the wrong organization is invisible to the
+   *  tenant it belongs to and visible to one it does not. */
+  orgId: string
   /** The subject's human code, copied onto the run. */
   subjectReference: string
   /** The subject's branch, so a branch-scoped approver sees the run for a
@@ -301,7 +317,7 @@ export async function startRun(
   principal: Principal,
   input: StartRunInput,
 ): Promise<RunView | null> {
-  const definition = await activeDefinition(tx, input.subjectKind)
+  const definition = await activeDefinition(tx, input.subjectKind, input.orgId)
   if (!definition) return null
 
   const runId = ulid()
@@ -309,7 +325,7 @@ export async function startRun(
     .insert(workflowRuns)
     .values({
       id: runId,
-      orgId: principal.orgId,
+      orgId: input.orgId,
       branchId: input.branchId,
       workflowId: definition.id,
       subjectKind: input.subjectKind,
@@ -332,7 +348,7 @@ export async function startRun(
   await tx.insert(workflowRunSteps).values(
     definition.steps.map((step, index) => ({
       id: ulid(),
-      orgId: principal.orgId,
+      orgId: input.orgId,
       branchId: input.branchId,
       runId,
       stepIndex: index,
@@ -386,6 +402,7 @@ export async function approveStep(
 
   const step = currentStepOf(view)
   requireCurrentApprover(principal, step)
+  requireUndecidedBy(principal, view, step)
 
   /* The same authority as a single-step approval, against the amount the run
    * froze at the start, in the same order the estimate and requisition
@@ -505,6 +522,35 @@ function currentStepOf(view: RunView): StepRow {
   return step
 }
 
+/** One person may not stand in for two signatures of the same chain.
+ *
+ *  A step names a role, not a person, and `workflowSteps` requires unique step
+ *  keys but says nothing about repeated roles — so a chain of two `accountant`
+ *  steps was satisfiable by one accountant clicking twice. The run then
+ *  settled `approved` with the same name on both steps, and a two-step chain
+ *  gave exactly the control a one-step chain gives while appearing to give
+ *  more. That "appears to do something it does not" is this feature's
+ *  recurring failure, and the reason the check is here rather than argued
+ *  away. Reported as a Major (CWE-863) by CodeRabbit review on this PR.
+ *
+ *  It is enforced per run rather than per definition, so a chain naming one
+ *  role twice is still legitimate — it asks for two *different* holders of
+ *  that role, which is what an organization drawing it most likely meant. The
+ *  cost is that such a chain cannot be completed where only one person holds
+ *  the role; the refusal says so, which is better than a second signature
+ *  that is the first one again. */
+function requireUndecidedBy(principal: Principal, view: RunView, step: StepRow): void {
+  const already = view.steps.find(
+    (s) => s.stepIndex < step.stepIndex && s.decidedBy === principal.userId,
+  )
+  if (already) {
+    throw forbidden(
+      `You already decided "${already.stepTitle}" on this request. Another holder of the ` +
+        `${step.approverRole} role has to decide "${step.stepTitle}".`,
+    )
+  }
+}
+
 function requireCurrentApprover(principal: Principal, step: StepRow): void {
   if (principal.role !== (step.approverRole as RoleId)) {
     throw forbidden(
@@ -522,8 +568,15 @@ export function stepStanding(
   view: RunView,
 ): { isCurrentApprover: boolean; approverRole: string; stepTitle: string; stepNumber: number } {
   const step = view.steps.find((s) => s.stepIndex === view.run.currentStep) ?? null
+  /* Holding the role is not enough: a caller who already signed an earlier
+   * step of this run is refused by `approveStep`, so the queue must not offer
+   * them the button either (F-002 — the queue's answer and the server's have
+   * to be the same answer). */
+  const alreadySigned =
+    step != null &&
+    view.steps.some((s) => s.stepIndex < step.stepIndex && s.decidedBy === principal.userId)
   return {
-    isCurrentApprover: step != null && principal.role === step.approverRole,
+    isCurrentApprover: step != null && principal.role === step.approverRole && !alreadySigned,
     approverRole: step?.approverRole ?? '',
     stepTitle: step?.stepTitle ?? '',
     stepNumber: Math.min(view.run.currentStep + 1, view.run.stepCount),

@@ -225,6 +225,10 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         subjectKind: 'requisition',
         subjectId: after.id,
         subjectReference: after.code,
+        /* The requisition's own organization, not the caller's: for a
+         * platform-scoped principal the two differ, and the chain that applies
+         * is the one belonging to the organization the request is for. */
+        orgId: after.orgId,
         branchId: after.branchId ?? null,
         amountHalalas: after.estimatedTotalHalalas,
       })
@@ -423,7 +427,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
          * the chain it walked has settled. `runs` still holds the history. */
         current: live ? presentRun(live) : null,
         runs: runs.map(presentRun),
-        chainProblem: await activeChainProblem(tx, 'requisition'),
+        chainProblem: await activeChainProblem(tx, 'requisition', requisition.orgId),
       }
     })
   })

@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 598,
-    "cases": 6562,
+    "cases": 6566,
     "byKind": {
       "INVENTORY_INTEGRITY": 288,
       "ACCESSIBILITY": 9,
       "E2E": 324,
       "FINANCIAL_INTEGRITY": 319,
       "SECURITY": 316,
-      "UNIT_OR_API": 4907,
+      "UNIT_OR_API": 4911,
       "CONTRACT": 384,
       "DATA_FIDELITY": 15
     }
@@ -32048,6 +32048,8 @@
         "a chain cannot be drawn so that nothing can decide it",
         "a definition is the organization\\'s, not one branch\\'s",
         "an active definition cannot be edited into an idle one",
+        "one person cannot stand in for two signatures",
+        "the chain that runs belongs to the subject\\'s organization",
         "rejecting takes exactly what the single-step path takes",
         "the run walks the chain it started on",
         "the approval queue",
@@ -32072,6 +32074,10 @@
         "still accepts a step naming a role that can approve",
         "is stored with no branch even when its author is branch-scoped",
         "refuses clearing appliesTo while the definition is active",
+        "refuses a second step to the caller who decided the first",
+        "lets a different holder of the same role decide the second step",
+        "does not offer the queue button to someone who already signed",
+        "does not start a run from another organization\\'s definition",
         "lets the raiser withdraw their own request, as they can with no chain",
         "still refuses a role the current step does not name",
         "is unaffected by a later edit to the definition",
@@ -32079,7 +32085,7 @@
         "reports no workflow on a source that has no runner",
         "shows another organization none of the runs, and no chain for our id"
       ],
-      "caseCount": 24,
+      "caseCount": 28,
       "touches": [
         {
           "method": "POST",
@@ -32128,13 +32134,13 @@
         },
         {
           "method": "GET",
-          "path": "/procurement/requisitions/${id}/workflow",
-          "norm": "procurement/requisitions/*/workflow"
+          "path": "/approvals",
+          "norm": "approvals"
         },
         {
           "method": "GET",
-          "path": "/approvals",
-          "norm": "approvals"
+          "path": "/procurement/requisitions/${id}/workflow",
+          "norm": "procurement/requisitions/*/workflow"
         }
       ],
       "touchesRoles": [

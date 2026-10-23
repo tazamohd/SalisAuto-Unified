@@ -66,6 +66,10 @@ async function call(
   return { status: res.statusCode, body: res.json() as any }
 }
 
+/** A second accountant, so a chain naming one role twice can be completed by
+ *  two different people — the same fixed id `budgets.test.ts` uses. */
+const ACCOUNTANT_B = '01JACCOUNTANTBBBBBBBBBBBB2'
+
 /** 1,000 SAR — under every ceiling the chains below name, so a refusal in
  *  these tests is never an accident of the amount. */
 const LINES = [{ description: 'Brake pads', qty: 2, estUnitPriceHalalas: 500_00 }]
@@ -508,6 +512,99 @@ describe('an active definition cannot be edited into an idle one', () => {
     /* And the chain still runs, which is the thing the refusal protects. */
     const { submit } = await raiseAndSubmit()
     expect(submit.body.workflow).toMatchObject({ pending: true, stepCount: 2 })
+  })
+})
+
+describe('one person cannot stand in for two signatures', () => {
+  it('refuses a second step to the caller who decided the first', async () => {
+    await deactivateAll()
+    /* Two steps, one role. `workflowSteps` requires unique step keys but says
+     * nothing about repeated roles, so without the per-run check one
+     * accountant could clear both and the run would settle `approved` with the
+     * same name twice — a two-step chain giving exactly what a one-step chain
+     * gives, while appearing to give more. */
+    await activateChain([
+      { key: 'first', title: 'Finance sign-off', approverRole: 'accountant' },
+      { key: 'second', title: 'Second finance sign-off', approverRole: 'accountant' },
+    ])
+    const { id } = await raiseAndSubmit()
+    const accountant = await h.token('accountant')
+
+    const first = await call('POST', `/procurement/requisitions/${id}/approve`, accountant)
+    expect(first.status, JSON.stringify(first.body)).toBe(200)
+    expect(first.body.status).toBe('submitted')
+
+    const second = await call('POST', `/procurement/requisitions/${id}/approve`, accountant)
+    expect(second.status).toBe(403)
+    expect(second.body.error.message).toMatch(/already decided/i)
+
+    /* And the requisition is still waiting, not quietly approved. */
+    const reread = await call('GET', `/procurement/requisitions/${id}`, await h.token('owner'))
+    expect(reread.body.status).toBe('submitted')
+  })
+
+  it('lets a different holder of the same role decide the second step', async () => {
+    await deactivateAll()
+    await activateChain([
+      { key: 'first', title: 'Finance sign-off', approverRole: 'accountant' },
+      { key: 'second', title: 'Second finance sign-off', approverRole: 'accountant' },
+    ])
+    const { id } = await raiseAndSubmit()
+    await call('POST', `/procurement/requisitions/${id}/approve`, await h.token('accountant'))
+    /* A second accountant — the same role, a different person, which is what a
+     * chain naming one role twice is asking for. */
+    const other = await h.token('accountant', { sub: ACCOUNTANT_B })
+    const second = await call('POST', `/procurement/requisitions/${id}/approve`, other)
+    expect(second.status, JSON.stringify(second.body)).toBe(200)
+    expect(second.body.status).toBe('approved')
+  })
+
+  it('does not offer the queue button to someone who already signed', async () => {
+    await deactivateAll()
+    await activateChain([
+      { key: 'first', title: 'Finance sign-off', approverRole: 'accountant' },
+      { key: 'second', title: 'Second finance sign-off', approverRole: 'accountant' },
+    ])
+    const { code, id } = await raiseAndSubmit()
+    const accountant = await h.token('accountant')
+    await call('POST', `/procurement/requisitions/${id}/approve`, accountant)
+
+    const queue = await call('GET', '/approvals', accountant)
+    const row = queue.body.rows.find((r: any) => r.reference === code)
+    expect(row, 'the requisition is still pending, so it is still queued').toBeDefined()
+    expect(row.workflow.isCurrentApprover).toBe(false)
+    expect(row.approval.canApprove).toBe(false)
+  })
+})
+
+describe('the chain that runs belongs to the subject\'s organization', () => {
+  it('does not start a run from another organization\'s definition', async () => {
+    await deactivateAll()
+    /* The other organization draws a chain; ours draws none. A submission in
+     * our organization must find no chain — `activeRow` filters on the
+     * subject's org explicitly, because RLS deliberately does not scope a
+     * platform-scoped reader and this query takes limit(1) with no ordering. */
+    const otherOwner = await h.token('owner', {
+      orgId: SEED.otherOrgId,
+      branchId: SEED.otherBranchId,
+    })
+    const theirs = await call('POST', '/workflow-builder', otherOwner, {
+      title: 'Their chain',
+      steps: [{ key: 'one', title: 'Their sign-off', approverRole: 'accountant' }],
+      appliesTo: 'requisition',
+    })
+    expect(theirs.status, JSON.stringify(theirs.body)).toBe(201)
+    const activated = await call(
+      'PATCH',
+      `/workflow-builder/${theirs.body._id ?? theirs.body.id}`,
+      otherOwner,
+      { status: 'active' },
+      theirs.body._version,
+    )
+    expect(activated.status, JSON.stringify(activated.body)).toBe(200)
+
+    const { submit } = await raiseAndSubmit()
+    expect(submit.body.workflow, "another organization's chain must not run here").toBeNull()
   })
 })
 
