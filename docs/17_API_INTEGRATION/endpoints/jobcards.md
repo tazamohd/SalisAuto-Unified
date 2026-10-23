@@ -92,7 +92,7 @@
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | token | — | — | 4 | `server/src/routes/delivery.ts` |
 | POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | token | — | — | 2 | `server/src/routes/gate-pass.ts` |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | token | — | — | 4 | `server/src/routes/inspection.ts` |
-| GET | `/api/v1/jobs` | jobcards:v | token | `jobCards` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/jobs` | jobcards:v | token | `jobCards` | — | 15 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/jobs` | jobcards:c | token | `jobCards` | — | 17 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/jobs/:id` | jobcards:d | token | `jobCards` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/jobs/:id` | jobcards:v | token | `jobCards` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

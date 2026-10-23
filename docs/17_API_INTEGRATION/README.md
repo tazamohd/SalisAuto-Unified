@@ -74,6 +74,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | --- | --- | --- |
 | [`docs/gov-access/admin-ip-allowlist.md`](../gov-access/admin-ip-allowlist.md) | OC-06 — administrator IP allowlist: open questions | `KEEP` |
 | [`docs/gov-access/auth-device-history.md`](../gov-access/auth-device-history.md) | Sign-in device history — open questions | `KEEP` |
+| [`docs/gov-access/branded-documents.md`](../gov-access/branded-documents.md) | Branded documents and ZATCA — open questions (V5-02) | `KEEP` |
 | [`docs/gov-access/commercial-registry.md`](../gov-access/commercial-registry.md) | Commercial registry / licence check — open questions | `KEEP` |
 | [`docs/gov-access/document-expiry.md`](../gov-access/document-expiry.md) | Document expiry alerts (MM-02) — open questions | `KEEP` |
 | [`docs/gov-access/driver-licence-and-iqama.md`](../gov-access/driver-licence-and-iqama.md) | Driver licence and residence permit — open questions | `KEEP` |

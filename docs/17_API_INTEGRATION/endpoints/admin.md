@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 66 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 69 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,9 +26,12 @@
 | POST | `/api/v1/admin/staff` | admin:c | token | — | — | 6 | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | token | — | — | 2 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/brand-profile` | admin:v | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
+| PUT | `/api/v1/brand-profile` | admin:e | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
+| PUT | `/api/v1/brand-profile/branches/:branchId` | admin:e | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
 | POST | `/api/v1/data-import/:entity` | admin:c | token | — | — | 1 | `server/src/routes/data-import.ts` |
 | GET | `/api/v1/document-templates` | admin:v | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/document-templates` | admin:c | token | `documentTemplates` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/document-templates` | admin:c | token | `documentTemplates` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/document-templates/:id` | admin:d | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/document-templates/:id` | admin:v | token | `documentTemplates` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/document-templates/:id` | admin:e | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -47,7 +50,7 @@
 | POST | `/api/v1/documents/bulk-delete` | admin:d | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/documents/bulk-update` | admin:e | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/documents/export` | admin:x | token | `documents` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/documents/upload` | admin:c | token | — | — | 2 | `server/src/routes/documents.ts` |
+| POST | `/api/v1/documents/upload` | admin:c | token | — | — | 3 | `server/src/routes/documents.ts` |
 | GET | `/api/v1/erasure-requests` | admin:v | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
 | POST | `/api/v1/erasure-requests` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
 | GET | `/api/v1/erasure-requests/:id` | admin:v | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |

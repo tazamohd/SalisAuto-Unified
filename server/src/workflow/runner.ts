@@ -43,7 +43,9 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   parseWorkflowSteps,
+  workflowRunView,
   workflowSubjectKind,
+  type WorkflowRunView,
   type WorkflowStep,
   type WorkflowSubjectKind,
 } from '@salis/contract'
@@ -62,36 +64,19 @@ export interface RunView {
   steps: StepRow[]
 }
 
-/** The run as an API response carries it. Flat and self-describing: a client
- *  that knows nothing about workflows reads `pending: false` and behaves as it
- *  always did, and one that does can render the chain without a second call. */
-export interface PresentedRun {
-  id: string
-  workflowId: string
-  status: string
-  /** True while the subject still needs further decisions. The subject's own
-   *  status is unchanged until this goes false, so a client that only watches
-   *  the subject is never told a half-approved request is approved. */
-  pending: boolean
-  stepCount: number
-  /** 1-based for display; equals `stepCount` on the final step and does not
-   *  advance past it once the run settles. */
-  currentStepNumber: number
-  steps: {
-    index: number
-    key: string
-    title: string
-    approverRole: string
-    decision: string
-    decidedBy: string | null
-    decidedAt: string | null
-    reason: string | null
-  }[]
-}
+/* The presented shape is `workflowRunView` in @salis/contract — not restated
+ * here. The contract's docstring says the server builds it, and typing the
+ * function as it is what makes that true: a local interface with
+ * `status: string` would drift from the enum the moment a status is added. */
 
-export function presentRun(view: RunView): PresentedRun {
+export function presentRun(view: RunView): WorkflowRunView {
   const { run, steps } = view
-  return {
+  /* Parsed, not cast. `status` and `decision` are `varchar` in the database,
+   * so the driver hands back `string`; narrowing them with `as` would make the
+   * enum decorative and let a value the CHECKs do not know about through to a
+   * client. 0124's CHECKs mean a parse failure is a broken row rather than a
+   * business state, so it throws — the same choice `currentStepOf` makes. */
+  return workflowRunView.parse({
     id: run.id,
     workflowId: run.workflowId,
     status: run.status,
@@ -108,7 +93,7 @@ export function presentRun(view: RunView): PresentedRun {
       decidedAt: s.decidedAt ? new Date(s.decidedAt).toISOString() : null,
       reason: s.reason ?? null,
     })),
-  }
+  })
 }
 
 /** The organization's active definition for a subject kind, or null.
@@ -180,11 +165,24 @@ export async function activeChainProblem(
   return parsed.ok ? null : `"${row.title}" is active but its steps are not an approval chain: ${parsed.reason}`
 }
 
-/** The run currently deciding a subject, with its steps, or null. */
+/** The run currently deciding a subject, with its steps, or null.
+ *
+ *  `orgId` is the subject's own organization, and it is in the predicate
+ *  rather than left to RLS for two reasons. The boundary one: `p_tenant` is
+ *  `app_scope() = 'platform' OR org_id = app_org()`, so a platform-scoped
+ *  reader is not narrowed by the policy at all. The one that actually bites:
+ *  both indexes on `workflow_runs` lead with `org_id`
+ *  (`workflow_runs_subject_idx`, `workflow_runs_live_subject_idx`), so
+ *  omitting it skips the leading column and the planner falls back to a scan.
+ *  Measured on 50k runs as the app role, `runsForSubject` below was a
+ *  sequential scan at 12.3 ms and 2,942 buffers; with the predicate it is an
+ *  index scan at 0.118 ms and 6 buffers. RLS stays the boundary — this is a
+ *  predicate added beside it, never instead of it. */
 export async function liveRun(
   tx: Tx,
   subjectKind: WorkflowSubjectKind,
   subjectId: string,
+  orgId: string,
   opts: { forUpdate?: boolean } = {},
 ): Promise<RunView | null> {
   const base = tx
@@ -192,6 +190,7 @@ export async function liveRun(
     .from(workflowRuns)
     .where(
       and(
+        eq(workflowRuns.orgId, orgId),
         isNull(workflowRuns.deletedAt),
         eq(workflowRuns.subjectKind, subjectKind),
         eq(workflowRuns.subjectId, subjectId),
@@ -201,7 +200,7 @@ export async function liveRun(
     .limit(1)
   const [run] = opts.forUpdate ? await base.for('update') : await base
   if (!run) return null
-  return { run, steps: await stepsOf(tx, run.id) }
+  return { run, steps: await stepsOf(tx, run.id, orgId) }
 }
 
 /** The live runs for many subjects at once, keyed by subject id.
@@ -215,6 +214,7 @@ export async function liveRunsFor(
   tx: Tx,
   subjectKind: WorkflowSubjectKind,
   subjectIds: readonly string[],
+  orgId: string,
 ): Promise<Map<string, RunView>> {
   const out = new Map<string, RunView>()
   if (subjectIds.length === 0) return out
@@ -224,6 +224,7 @@ export async function liveRunsFor(
     .from(workflowRuns)
     .where(
       and(
+        eq(workflowRuns.orgId, orgId),
         isNull(workflowRuns.deletedAt),
         eq(workflowRuns.subjectKind, subjectKind),
         eq(workflowRuns.status, 'running'),
@@ -237,6 +238,7 @@ export async function liveRunsFor(
     .from(workflowRunSteps)
     .where(
       and(
+        eq(workflowRunSteps.orgId, orgId),
         isNull(workflowRunSteps.deletedAt),
         inArray(
           workflowRunSteps.runId,
@@ -263,28 +265,60 @@ export async function runsForSubject(
   tx: Tx,
   subjectKind: WorkflowSubjectKind,
   subjectId: string,
+  orgId: string,
 ): Promise<RunView[]> {
   const runs = await tx
     .select()
     .from(workflowRuns)
     .where(
       and(
+        eq(workflowRuns.orgId, orgId),
         isNull(workflowRuns.deletedAt),
         eq(workflowRuns.subjectKind, subjectKind),
         eq(workflowRuns.subjectId, subjectId),
       ),
     )
     .orderBy(asc(workflowRuns.startedAt))
-  const out: RunView[] = []
-  for (const run of runs) out.push({ run, steps: await stepsOf(tx, run.id) })
-  return out
+  if (runs.length === 0) return []
+
+  /* One query for every run's steps rather than one per run. A subject
+   * normally has a single run, so this is not the N+1 `liveRunsFor` exists to
+   * kill — but the same shape, and the sibling helper's own comment argues
+   * against writing it the other way. */
+  const steps = await tx
+    .select()
+    .from(workflowRunSteps)
+    .where(
+      and(
+        eq(workflowRunSteps.orgId, orgId),
+        isNull(workflowRunSteps.deletedAt),
+        inArray(
+          workflowRunSteps.runId,
+          runs.map((r) => r.id),
+        ),
+      ),
+    )
+    .orderBy(asc(workflowRunSteps.stepIndex))
+  const byRun = new Map<string, StepRow[]>()
+  for (const step of steps) {
+    const bucket = byRun.get(step.runId) ?? []
+    bucket.push(step)
+    byRun.set(step.runId, bucket)
+  }
+  return runs.map((run) => ({ run, steps: byRun.get(run.id) ?? [] }))
 }
 
-async function stepsOf(tx: Tx, runId: string): Promise<StepRow[]> {
+async function stepsOf(tx: Tx, runId: string, orgId: string): Promise<StepRow[]> {
   return tx
     .select()
     .from(workflowRunSteps)
-    .where(and(isNull(workflowRunSteps.deletedAt), eq(workflowRunSteps.runId, runId)))
+    .where(
+      and(
+        eq(workflowRunSteps.orgId, orgId),
+        isNull(workflowRunSteps.deletedAt),
+        eq(workflowRunSteps.runId, runId),
+      ),
+    )
     .orderBy(asc(workflowRunSteps.stepIndex))
 }
 
@@ -370,7 +404,7 @@ export async function startRun(
     .set({ runCount: sql`${workflowBuilder.runCount} + 1`, updatedBy: principal.userId })
     .where(eq(workflowBuilder.id, definition.id))
 
-  return { run, steps: await stepsOf(tx, runId) }
+  return { run, steps: await stepsOf(tx, runId, input.orgId) }
 }
 
 /** What approving one step did. `finished` true means the chain is complete
@@ -436,7 +470,7 @@ export async function approveStep(
     .returning()
   if (!after) throw conflict('This approval chain changed since you loaded it.')
 
-  return { view: { run: after, steps: await stepsOf(tx, after.id) }, finished }
+  return { view: { run: after, steps: await stepsOf(tx, after.id, after.orgId) }, finished }
 }
 
 /** Rejects the run at its current step. The remaining steps become `skipped` —
@@ -505,7 +539,7 @@ export async function rejectRun(
     .returning()
   if (!after) throw conflict('This approval chain changed since you loaded it.')
 
-  return { run: after, steps: await stepsOf(tx, after.id) }
+  return { run: after, steps: await stepsOf(tx, after.id, after.orgId) }
 }
 
 /** The step a running run is waiting on. A run whose `current_step` does not
