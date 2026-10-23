@@ -622,6 +622,13 @@ export const jobCards = pgTable(
      *  `PUT /jobs/:id/bay`, never the generic PATCH. A bay's occupancy is read
      *  from this column on a job in a live stage — see `service_bays`. */
     bayId: varchar('bay_id', { length: ULID_LENGTH }),
+    /** CC-08: how long the work is expected to take, in working minutes. */
+    expectedMinutes: integer('expected_minutes'),
+    /** CC-08: the live finish estimate, kept by the job-timer routes
+     *  (`notifications/service-moves.ts`). Null when it cannot be stated. */
+    etaAt: timestamp('eta_at', { withTimezone: true }),
+    /** CC-08: true while every live timer on the job is paused. */
+    etaPaused: boolean('eta_paused').notNull().default(false),
   },
   (t) => ({
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
@@ -6043,3 +6050,38 @@ export const discountCodeRedemptions = pgTable(
 )
 
 /* ── end MM-11 ── */
+
+/* ── CC-08: customer notification on every job move ── */
+
+/** One customer-visible move on one job, recorded once (CC-08).
+ *
+ *  **The unique index is the "one notification per event" guarantee.**
+ *  `(org_id, job_card_id, event, source_ref)` is unique, and `source_ref` names
+ *  what caused the move (a pause id, the job itself for "started"), so a
+ *  retried request or a second server cannot file the same move twice and a
+ *  customer is never told a move twice. The inbox row (the in-app/push
+ *  boundary) is filed in the same transaction as this row.
+ *
+ *  `external_outcome` is the honest result of the one SMS/WhatsApp attempt:
+ *  `sent_mock` / `accepted` (a transport accepted it — never a delivery),
+ *  `unavailable` (provider not configured), `opted_out`, `no_channel`
+ *  (customer chose neither), `no_phone`, `failed`. Null until attempted. */
+export const jobServiceMoves = pgTable(
+  'job_service_moves',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    event: varchar('event', { length: 24 }).notNull(),
+    sourceRef: varchar('source_ref', { length: 64 }).notNull(),
+    notificationId: varchar('notification_id', { length: ULID_LENGTH }),
+    externalChannel: varchar('external_channel', { length: 16 }),
+    externalOutcome: varchar('external_outcome', { length: 16 }),
+  },
+  (t) => ({
+    oncePerMove: uniqueIndex('job_service_moves_once_idx').on(t.orgId, t.jobCardId, t.event, t.sourceRef),
+    byJob: index('job_service_moves_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/* ── end CC-08 ── */

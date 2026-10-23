@@ -20,6 +20,7 @@ import { writeAudit } from '../audit/audit'
 import { markPlatformReadRecorded, notePlatformRead } from '../audit/platform-reads'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
+import type { MessagingTransport } from '../integrations/messaging'
 import { badRequest, forbidden, notFound, versionConflict } from '../http/errors'
 import { metaOf, parseListQuery, principalOf } from '../http/context'
 import { findOne, listRows } from '../query'
@@ -32,6 +33,10 @@ export interface RouteDeps {
   /** Files the product events a route causes (`notify/events.ts`). Optional:
    *  a route registered without one simply files nothing. */
   notifier?: Notifier
+  /** CC-08: the messaging boundary the service-move notifications go through.
+   *  Optional: absent means no external message is attempted, the in-app inbox
+   *  row is still filed. */
+  messaging?: MessagingTransport
 }
 
 /** The bulk-egress ceiling. An export larger than this is served truncated —

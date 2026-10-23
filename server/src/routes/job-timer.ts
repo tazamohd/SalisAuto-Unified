@@ -37,7 +37,12 @@ import {
  * `@salis/contract` re-exports them as `export * as rules`, so a rule is
  * imported from `@salis/contract/rules` — the way every other route imports
  * one. */
-import { JOB_TIMER_SETTINGS_DEFAULTS, elapsedWholeMinutes, jobNetMinutes } from '@salis/contract/rules'
+import {
+  JOB_TIMER_SETTINGS_DEFAULTS,
+  elapsedWholeMinutes,
+  jobNetMinutes,
+  serviceMoveForPauseReason,
+} from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import {
   jobCards,
@@ -51,6 +56,7 @@ import {
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { announceServiceMove, refreshJobEta } from '../notifications/service-moves'
 import { requirePermission } from '../security/permissions'
 import { assertTransition } from '../writers'
 import type { RouteDeps } from './collections'
@@ -458,8 +464,15 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
         after: row,
         ...metaOf(request),
       })
+      await refreshJobEta(tx, job.id)
       return presentEntry(row)
     })
+    /* CC-08: the customer hears the job has started — once per job, however
+     * many timers are started on it. After the commit, never inside it. */
+    await announceServiceMove(
+      { db: deps.db, messaging: deps.messaging, log: request.log },
+      { orgId: principal.orgId, jobCardId: created.jobCardId, event: 'started', sourceRef: 'first' },
+    )
     reply.code(201)
     return created
   })
@@ -470,7 +483,7 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
     requirePermission(principal, MODULE, 'c')
     const body = parseBody(jobTimerPause, request.body)
 
-    return withTenant(deps.db, principal, async (tx) => {
+    const paused = await withTenant(deps.db, principal, async (tx) => {
       const technician = await requireTechnician(tx, principal)
       const entry = await liveTimer(tx, technician.id)
       if (!entry) throw conflict('You have no running job timer.')
@@ -515,8 +528,21 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
       if (!after) throw conflict('This job timer changed since it was loaded.')
 
       await transitionAudit(tx, principal, request, ENTITY, entry, after, reason.code)
-      return { entry: presentEntry(after), pause: presentPause(pause) }
+      await refreshJobEta(tx, entry.jobCardId)
+      return {
+        body: { entry: presentEntry(after), pause: presentPause(pause) },
+        jobCardId: entry.jobCardId,
+        event: serviceMoveForPauseReason(reason.code),
+        pauseId: pause.id,
+      }
     })
+    /* CC-08: one notification per pause; waiting-for-parts and
+     * waiting-for-approval are their own moves. */
+    await announceServiceMove(
+      { db: deps.db, messaging: deps.messaging, log: request.log },
+      { orgId: principal.orgId, jobCardId: paused.jobCardId, event: paused.event, sourceRef: paused.pauseId },
+    )
+    return paused.body
   })
 
   /* --------------------------------------------------------------- resume */
@@ -554,6 +580,7 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
       if (!after) throw conflict('This job timer changed since it was loaded.')
 
       await transitionAudit(tx, principal, request, ENTITY, entry, after)
+      await refreshJobEta(tx, entry.jobCardId)
       return { entry: presentEntry(after), pause: presentPause(endedPause) }
     })
   })
@@ -593,6 +620,7 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
 
       const recomputed = await recomputeEntry(tx, after, principal)
       await transitionAudit(tx, principal, request, ENTITY, entry, recomputed)
+      await refreshJobEta(tx, entry.jobCardId)
       return { entry: presentEntry(recomputed) }
     })
   })
@@ -651,7 +679,10 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
         .where(eq(jobTimeEntries.id, pause.jobTimeEntryId))
         .limit(1)
         .for('update')
-      if (entry) await recomputeEntry(tx, entry, principal)
+      if (entry) {
+        await recomputeEntry(tx, entry, principal)
+        await refreshJobEta(tx, entry.jobCardId)
+      }
 
       await transitionAudit(tx, principal, request, PAUSE_ENTITY, pause, after)
       return presentPause(after)
@@ -694,7 +725,10 @@ export function registerJobTimerRoutes(app: FastifyInstance, deps: RouteDeps): v
         .where(eq(jobTimeEntries.id, pause.jobTimeEntryId))
         .limit(1)
         .for('update')
-      if (entry) await recomputeEntry(tx, entry, principal)
+      if (entry) {
+        await recomputeEntry(tx, entry, principal)
+        await refreshJobEta(tx, entry.jobCardId)
+      }
 
       await transitionAudit(tx, principal, request, PAUSE_ENTITY, pause, after, String(body.note))
       return presentPause(after)
