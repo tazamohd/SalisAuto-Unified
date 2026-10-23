@@ -10,7 +10,7 @@ const PRODUCTS: readonly IconCardItem[] = [
   {
     icon: 'LayoutDashboard',
     title: 'Mini ERP',
-    description: 'All-in-one invoicing, payments and inventory for small workshops',
+    description: 'Invoicing, payments and inventory for small workshops, on one record',
     tint: 'blue',
     to: '/public-portal/mini-erp',
   },

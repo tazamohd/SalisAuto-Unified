@@ -40,9 +40,9 @@ paths = [
   # Drizzle's generated migrations are schema DDL, never data, and are the one
   # place SQL is expected to live.
   '''^server/drizzle/''',
-  # TEMPORARY. The one historical dump, removed from the tree but still present
-  # in commit a0588f97 and its descendants. Without this entry any full-history
-  # scan fails on that commit until the owner purges it. Delete this entry once
-  # the history purge is done — after that the path must never match again.
-  '''^audits/slsdb\.sql$''',
+  # The temporary `^audits/slsdb\.sql$` entry is gone: that path was purged from
+  # history, so a full-history scan no longer trips on it. The dump blob is
+  # still reachable at the repository root as `slsdb.sql` until the remaining
+  # purge lands — and the `sql-database-dump` rule matches it by its pg_dump
+  # banner, not by path, so it stays caught without an allowlist entry.
 ]
