@@ -230,6 +230,7 @@ describe('technician screens', () => {
       technicianParts: async () => ({
         lines: [{ source: 'estimate', documentCode: 'EST-1', documentStatus: 'approved', jobId: 'j1', jobCode: 'A3F8B2C1', vehicle: 'Toyota Camry 2022', jobStatus: 'in_progress', description: 'Brake pads — front', partSku: 'BP-FR-220', qty: 2 }],
         networkRequests: [],
+        partRequests: [],
       }),
     }
     const { TechnicianPortalParts } = await import('@/screens/portals/technician/TechnicianPortalParts')

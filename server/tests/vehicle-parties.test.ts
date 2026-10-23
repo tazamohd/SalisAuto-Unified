@@ -39,7 +39,7 @@ afterAll(async () => {
 const MIGRATION = path.join(
   path.dirname(path.dirname(fileURLToPath(import.meta.url))),
   'drizzle',
-  '0104_vehicle_parties.sql',
+  '0107_vehicle_parties.sql',
 )
 
 /** 0107's backfill, exactly as the migrator runs it: every statement from the

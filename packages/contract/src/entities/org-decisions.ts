@@ -16,6 +16,7 @@
 import { z } from 'zod'
 import type { ModuleId } from '../rbac'
 import { wasteMonthlyLimit } from './compliance'
+import { partRequestApproverRole } from './job-part-request'
 
 export interface OrgDecisionDef {
   /** What a valid value is. Checked on every write. */
@@ -223,6 +224,18 @@ export const ORG_DECISIONS = {
     module: 'settings',
     decision: 'D-093',
     description: 'Whether a late arrival needs approval before check-in proceeds.',
+  },
+  /* GL-05: who decides a technician's request for more parts on a job. The
+   * roles listed may approve or decline; the requester never may, whatever
+   * their role. Unset, no request can be decided and the queue says D-094 is
+   * open — naming an approver is the organization's call, not this catalog's.
+   * Governed by `settings`, like the check-in policy: owner and manager set
+   * it, and a technician (who holds `inventory:v`) cannot read or widen it. */
+  'inventory.partRequestApproverRoles': {
+    schema: z.array(partRequestApproverRole).min(1).max(16),
+    module: 'settings',
+    decision: 'D-094',
+    description: 'The roles that may approve or decline a technician’s request for more parts on a job.',
   },
 } as const satisfies Record<string, OrgDecisionDef>
 

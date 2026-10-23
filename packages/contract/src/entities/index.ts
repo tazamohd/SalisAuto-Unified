@@ -126,3 +126,6 @@ export * from './vehicle-party'
 /* -- CC-10: blocked work, reception queue, waiting-room display -- */
 export * from './workshop-floor'
 /* -- end CC-10 -- */
+/* -- GL-05: technician part requests -- */
+export * from './job-part-request'
+/* -- end GL-05 -- */

@@ -35,6 +35,7 @@ import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
 import { registerSubscriptionRoutes } from './routes/subscription'
 import { registerPortalRoutes } from './routes/portal'
+import { registerPartRequestRoutes } from './routes/part-requests'
 import { registerOrgDecisionsRoutes } from './routes/org-decisions'
 import { registerOrgAdminRoutes } from './routes/org-admin'
 import { registerSupportReportRoutes } from './routes/support-reports'
@@ -833,6 +834,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       registerEstimateOtpRoutes(api, { db: deps.db, notifier })
       registerInventoryRoutes(api, { db: deps.db, notifier })
+      registerPartRequestRoutes(api, { db: deps.db, notifier })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })

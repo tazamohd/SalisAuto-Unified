@@ -109,6 +109,9 @@ import { TIME_CLOCK_STATUS_TRANSITIONS } from '../entities/time-clock'
 /* ── CC-01: per-job timer with pause reasons ── */
 import { JOB_TIMER_STATUS_TRANSITIONS } from '../entities/job-timer'
 /* ── end CC-01 ── */
+/* ── GL-05: technician part requests ── */
+import { JOB_PART_REQUEST_STATUS_TRANSITIONS } from '../entities/job-part-request'
+/* ── end GL-05 ── */
 import type { RuleFailure } from './money'
 /* ── BLK-013 pack Q: platform administration ── */
 import { ORGANIZATION_STATUS_TRANSITIONS } from '../entities/organization'
@@ -178,6 +181,9 @@ export type LifecycleKey =
   /* ── CC-01: per-job timer with pause reasons ── */
   | 'jobTimer'
   /* ── end CC-01 ── */
+  /* ── GL-05: technician part requests ── */
+  | 'jobPartRequest'
+  /* ── end GL-05 ── */
   /* ── BLK-013 pack U: staff scheduling & reviews ── */
   | 'performanceReview'
   /* ── end pack U ── */
@@ -427,6 +433,18 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     field: 'status',
     editable: ['active', 'service', 'inactive'],
   },
+  /* ── GL-05: technician part requests ── */
+  /* Every move is an action with its own control — the approver's configured
+   * role and independence from the requester, the storekeeper's stock
+   * movement — so nothing is editable (R2). */
+  jobPartRequest: {
+    table: JOB_PART_REQUEST_STATUS_TRANSITIONS,
+    label: 'A part request',
+    field: 'status',
+    editable: [],
+    editHint: 'An approver approves or declines it; the storekeeper issues it.',
+  },
+  /* ── end GL-05 ── */
   /* ── MM-01: driver master record ── */
   /* A directory status, like the vehicle's: a driver is on the road, away
    * from it, stood down, or no longer driving here. Every state is editable —
