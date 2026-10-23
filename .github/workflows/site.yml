@@ -1,3 +1,7 @@
+# Re-registration (2026-10-23): every workflow in this repository was failing to start with
+# "startup_failure" since 2026-10-20, including files whose content had not changed since they
+# were added and which had run successfully beforehand. The YAML here is valid; GitHub's
+# workflow registry was not. This comment forces each file to be parsed and registered again.
 name: Site
 
 # The SALIS AUTO marketing site in sites/salisauto. Its committed HTML is the
