@@ -589,7 +589,7 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     label: 'A data-subject request',
     field: 'status',
     /* Nothing is set by a plain edit. Every move carries something an edit
-     * cannot: accepting the identity, carrying out the erasure, or stating the
+     * cannot: accepting the identity, recording who handled it, or stating the
      * outcome that closing one requires. */
     editable: [],
     editHint:

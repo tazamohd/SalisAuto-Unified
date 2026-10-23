@@ -46,23 +46,25 @@
 -- period it was computed from. A reader can therefore always reconstruct how a
 -- due date was arrived at, and can never be shown one that was invented.
 --
--- ────────────────────────────────────────────── erasure, and the invoice
+-- ──────────────────────────────── erasure is NOT in this migration
 --
--- `customers.anonymised_at` is the marker that an erasure has been carried out
--- on that customer. It exists so the erasure is idempotent (a second erasure
--- request finds the work already done rather than re-running it), so screens
--- can say "erased" instead of rendering the redaction marker as if it were a
--- name, and so a later import cannot quietly refill a name the subject asked us
--- to remove.
+-- V5-04 / #152 owns erasure: `retention_policies`, `retention_erasures`,
+-- `erasure_requests`, the `DataClassEraser` port and the `DATA_CLASSES`
+-- taxonomy. This migration adds nothing to it and deliberately holds no
+-- erasure state of its own — no `anonymised_at` marker, no per-table report,
+-- and no `erasure` request type. Two tables that both recorded an erasure ask
+-- would be the same defect this migration refuses one table over, where it
+-- stops `consent_records` from holding a second copy of a consent that already
+-- has a home.
 --
--- Erasure anonymises; it does not delete. `invoices.customer_name` is one of the
--- six inputs to the pre-Phase-2 document hash in `src/zatca/chain.ts`
--- (`v1Hash`), and that hash is **re-derived from the row** on every chain
--- verification — so rewriting a buyer name on an issued invoice breaks the hash
--- chain from that invoice onwards, and a Phase-2 buyer name sits inside XML
--- signed under a CSID this product cannot re-sign. The statutory retention of a
--- tax invoice points the same way. The field-by-field plan, including every
--- retained column and its reason, is `docs/pdpl-erasure-plan.md`.
+-- Worth keeping in view while reading `DATA_CLASSES`, because it is the one
+-- fact that makes the exemptions non-negotiable rather than cautious:
+-- `invoices.customer_name` is an input to the pre-Phase-2 document hash in
+-- `src/zatca/chain.ts` (`v1Hash`), and `verifyChain` **re-derives that hash
+-- from the row**. The taxonomy marks `tax_invoice` exempt and says so; a class
+-- that ever stopped being exempt would break the hash chain from that invoice
+-- onwards, and `tests/pdpl.test.ts` pins the chain across an erasure so the
+-- constraint is enforced rather than merely written down.
 --
 -- ──────────────────────────────────────────────────────────── row security
 --
@@ -230,13 +232,15 @@ CREATE TABLE IF NOT EXISTS "data_subject_requests" (
 	"response_days_applied" integer,
 	"handled_by" varchar(26),
 	"outcome_note" text,
-	-- What an erasure actually did, table by table, plus every table left alone
-	-- and why. Written by the erasure action, never by a client.
-	"erasure_report" jsonb,
 	CONSTRAINT "data_subject_requests_subject_kind_check"
 	  CHECK ("subject_kind" IN ('organization','customer','employee')),
+	-- Access and correction only. **Erasure is NOT here**: V5-04/#152 owns it,
+	-- in `erasure_requests` with an identity check in front of it and the
+	-- `DataClassEraser` port behind it. A second table that also recorded
+	-- erasure asks would be exactly the duplicate store this migration refuses
+	-- for consent, one table over.
 	CONSTRAINT "data_subject_requests_type_check"
-	  CHECK ("type" IN ('access','correction','erasure')),
+	  CHECK ("type" IN ('access','correction')),
 	-- The vocabulary, pinned where the contract pins it
 	-- (`DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`). A status no screen renders is
 	-- a row nothing can explain.
@@ -253,10 +257,7 @@ CREATE TABLE IF NOT EXISTS "data_subject_requests" (
 	-- ones the transition table treats as final, and a row that reached one with
 	-- nothing said about it is not a record of a decision.
 	CONSTRAINT "data_subject_requests_outcome_check"
-	  CHECK ("status" NOT IN ('completed','refused','withdrawn') OR "outcome_note" IS NOT NULL),
-	-- Only an erasure can carry an erasure report, and only a completed one.
-	CONSTRAINT "data_subject_requests_erasure_report_check"
-	  CHECK ("erasure_report" IS NULL OR ("type" = 'erasure' AND "status" = 'completed'))
+	  CHECK ("status" NOT IN ('completed','refused','withdrawn') OR "outcome_note" IS NOT NULL)
 );
 --> statement-breakpoint
 DO $$ BEGIN
@@ -282,12 +283,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS "data_subject_requests_one_open_idx"
 --> statement-breakpoint
 CREATE TRIGGER data_subject_requests_bump_version BEFORE UPDATE ON "data_subject_requests"
   FOR EACH ROW EXECUTE FUNCTION bump_version();
-
--- ─────────────────────────────────────────── customers.anonymised_at
--- The marker that this customer's personal fields have been overwritten under a
--- completed erasure request. See the header: idempotence, honest screens, and a
--- name that cannot be quietly refilled.
-ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "anonymised_at" timestamp with time zone;
 
 -- ─────────────────────────────────────────────────────────────── row security
 ALTER TABLE "consent_records" ENABLE ROW LEVEL SECURITY;

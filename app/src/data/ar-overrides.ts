@@ -8539,6 +8539,11 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Recurring booking made": "تم إنشاء حجز متكرر",
   "Recurring bookings need a live server.": "الحجوزات المتكررة تحتاج إلى خادم يعمل",
   // ── OC-03 · Privacy Requests (admin) and Client Portal > Privacy requests ──
+  "what they asked for": "ما طلبه",
+  "Asking to be erased": "طلب المحو",
+  "An erasure is handled separately, because the workshop has to establish that the request came from you before it removes anything. Ask the workshop directly — by phone, by email or in person — and they will record it and come back to you. Invoices and the accounting records the law requires them to keep are not deleted.":
+    "يُعالَج طلب المحو على حدة، لأن على الورشة أن تتأكد أن الطلب صادر منك قبل أن تحذف أي شيء. اطلب ذلك من الورشة مباشرةً — هاتفيًا أو بالبريد الإلكتروني أو حضوريًا — وستسجّل الطلب وتعود إليك. أما الفواتير والسجلات المحاسبية التي يُلزمها النظام بحفظها فلا تُحذف.",
+  "Withdraw this request": "سحب هذا الطلب",
   // The PDPL consent register, the data-subject queue, and the subject's own
   // screen for asking.
   //
@@ -8574,7 +8579,6 @@ export const AR_OVERRIDES: Record<string, string> = {
     "لن تحمل الطلبات الجديدة تاريخ استحقاق حتى تُحدَّد المدة مرة أخرى.",
   "A request already raised keeps the due date it was given, together with the period it was computed from, so changing this does not rewrite what was promised.":
     "يحتفظ الطلب المُقدَّم مسبقًا بتاريخ الاستحقاق الذي أُعطي له، ومعه المدة التي حُسب منها، فتغيير هذا الإعداد لا يعيد كتابة ما وُعد به.",
-  "No period set": "لم تُحدَّد مدة",
 
   // The consent register: read from three stores, never copied into one.
   "Consent register": "سجل الموافقات",
@@ -8585,7 +8589,6 @@ export const AR_OVERRIDES: Record<string, string> = {
     "يظهر القرار هنا بعد الموافقة على استخدام الذكاء الاصطناعي، أو رد عميل على إشعار التسويق في بوابته، أو تسجيل موافقة على غرض يحتفظ به هذا السجل.",
   "Recorded in": "مُسجَّل في",
   "Decided": "تاريخ القرار",
-  "Consent given": "مُوافَق عليه",
   "No consent": "لا توجد موافقة",
   "Notice version": "إصدار الإشعار",
   "In the product": "داخل النظام",
@@ -8610,8 +8613,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Handled By": "تمت المعالجة بواسطة",
   "Open Requests": "الطلبات المفتوحة",
   "Still being worked on": "لا يزال العمل عليها جاريًا",
-  "Erasures Open": "طلبات المحو المفتوحة",
-  "Need the destructive grant to complete": "تحتاج صلاحية الحذف لإكمالها",
   "Past Their Due Date": "تجاوزت تاريخ الاستحقاق",
   "Counted only where a period is configured": "تُحتسب فقط عند تحديد مدة استجابة",
   "Completed, refused or withdrawn": "مكتملة أو مرفوضة أو مسحوبة",
@@ -8620,26 +8621,20 @@ export const AR_OVERRIDES: Record<string, string> = {
   "No privacy requests yet": "لا توجد طلبات خصوصية بعد",
   "A request appears here when a customer submits one from their portal.":
     "يظهر الطلب هنا عندما يقدّمه عميل من بوابته.",
-  "Data subject requests": "طلبات أصحاب البيانات",
   // Request types (TYPE_LABEL, admin side).
   "Correction": "التصحيح",
   "Erasure": "المحو",
   // Request statuses (STATUS_LABEL, admin side).
-  "Received": "مُستلَم",
   "Verifying identity": "التحقق من الهوية",
-  "Refused": "مرفوض",
   "Withdrawn": "مسحوب",
   // The moves offered on a row (MOVE_LABEL).
   "Start verifying": "بدء التحقق",
   "Accept identity": "قبول الهوية",
   "Carry out and complete": "التنفيذ والإكمال",
-  "Refuse": "رفض",
 
   // Closing a request, and what an erasure keeps.
-  "Carry out this erasure": "تنفيذ طلب المحو هذا",
   "Complete this request": "إكمال هذا الطلب",
   "Refuse this request": "رفض هذا الطلب",
-  "Carry Out Erasure": "تنفيذ المحو",
   "Complete Request": "إكمال الطلب",
   "Refuse Request": "رفض الطلب",
   "Outcome to record": "النتيجة المراد تسجيلها",
@@ -8647,14 +8642,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "What was done, and on what basis": "ما تم عمله، وعلى أي أساس",
   "A closed request has to say what was done and on what ground, so the record is a decision rather than a row that stopped.":
     "يجب أن يبيّن الطلب المُغلق ما تم عمله وعلى أي أساس، ليكون السجل قرارًا لا مجرد صف توقف عنده العمل.",
-  "The name, telephone number, email address and free-text notes held about this person will be overwritten across the customer, portal account, vehicle, job, estimate and correspondence records. This cannot be undone.":
-    "سيُستبدل الاسم ورقم الهاتف والبريد الإلكتروني والملاحظات النصية المحفوظة عن هذا الشخص في سجلات العميل وحساب البوابة والمركبة وأمر العمل والتقدير والمراسلات. لا يمكن التراجع عن ذلك.",
-  "The issued invoices, credit notes, debit notes, receipts and the accounting entries are kept, with the buyer name on them: a tax invoice is a statutory record, and the buyer name is part of the ZATCA document hash chain, so changing it would invalidate every document issued after it. The stored report lists every table kept and why.":
-    "تُحفَظ الفواتير الصادرة وإشعارات الدائن والمدين وسندات القبض والقيود المحاسبية، وعليها اسم المشتري: الفاتورة الضريبية سجل نظامي، واسم المشتري جزء من سلسلة بصمات مستندات هيئة الزكاة والضريبة والجمارك، فتغييره يُبطل كل مستند صدر بعده. يسرد التقرير المحفوظ كل جدول تم حفظه وسبب حفظه.",
-  "Erasure carried out": "تم تنفيذ المحو",
   "Request moved": "تم تحديث الطلب",
-  "The personal fields were overwritten and the table-by-table record stored on the request.":
-    "تم استبدال الحقول الشخصية وحُفظ سجل التنفيذ جدولًا بجدول على الطلب.",
 
   // ── Client Portal > Privacy requests (the data subject's own screen) ──
   "Ask to see, correct or erase the data the workshop holds about you.":
@@ -8665,10 +8653,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "What you are asking for": "ما تطلبه",
   "See what you hold about me": "الاطلاع على ما تحفظونه عني",
   "Correct something you hold about me": "تصحيح شيء تحفظونه عني",
-  "Erase what you hold about me": "محو ما تحفظونه عني",
-  "What an erasure can and cannot remove": "ما يمكن للمحو إزالته وما لا يمكنه",
-  "Your name, telephone number, email address and any notes about you are removed from the workshop’s records. Invoices and the accounting records the workshop is required by law to keep are not deleted, and your name stays on an invoice already issued to you.":
-    "يُزال اسمك ورقم هاتفك وبريدك الإلكتروني وأي ملاحظات عنك من سجلات الورشة. أما الفواتير والسجلات المحاسبية التي يُلزم النظام الورشة بحفظها فلا تُحذف، ويبقى اسمك على فاتورة صدرت لك من قبل.",
   "In your own words": "بكلماتك",
   "Describe your request in your own words": "اوصف طلبك بكلماتك",
   "For example: please correct the spelling of my name on my invoices.":
@@ -8701,7 +8685,11 @@ export const AR_OVERRIDES: Record<string, string> = {
   "The workshop declined the request and recorded why.":
     "رفضت الورشة الطلب وسجّلت السبب.",
   "This request was withdrawn.": "تم سحب هذا الطلب.",
-    // "Outcome", "In progress" and "Being worked on" are deliberately absent:
+  
+  // Removed with the erasure half: V5-04 owns erasure now, so the strings
+  // for carrying one out are gone from the screens and their overrides go with
+  // them — `ar-coverage.test.ts` ratchets on overrides no source asks for.
+  // "Outcome", "In progress" and "Being worked on" are deliberately absent:
   // `ar-supplement.ts` already carries all three, and `i18n-supplement.test.ts`
   // fails on a key that appears in both (an override wins and hides the
   // supplement's entry). The translations there are the ones these screens use.
@@ -8784,7 +8772,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Request withdrawn": "تم سحب الطلب",
   "The decision was not recorded": "لم يُسجَّل القرار",
   "Waiting for a decision": "في انتظار القرار",
-  "Withdrawn": "مسحوب",
   "Choose the technician asking for the tool.": "اختر الفني الذي يطلب الأداة.",
   "Give the date the tool comes back. A request is a promise to return it.":
     "حدِّد تاريخ إعادة الأداة؛ فالطلب تعهّد بإرجاعها.",

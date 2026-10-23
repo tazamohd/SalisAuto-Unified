@@ -1658,21 +1658,13 @@ export const SPEC_SCREENS: readonly SpecScreenRef[] = [
     "name": "Privacy-Requests",
     "title": "Privacy Requests",
     "route": "/privacy-requests",
-    "purpose": "Access and correction requests, the consent register, and the response period.",
-    "roles": "Garage Owner, Garage Manager",
-    "group": "Compliance",
-    "designScreen": null,
-    "screenshot": "spec-shots/239-Privacy-Requests.png"
+    "designScreen": null
   },
   {
     "id": "240",
     "name": "Client-Portal-Privacy-Requests",
     "title": "Client Portal Privacy Requests",
     "route": "/client-portal-privacy-requests",
-    "purpose": "Ask to see or correct the data the workshop holds about you.",
-    "roles": "Customer",
-    "group": "Client Portal",
-    "designScreen": null,
-    "screenshot": "spec-shots/240-Client-Portal-Privacy-Requests.png"
+    "designScreen": null
   }
 ]

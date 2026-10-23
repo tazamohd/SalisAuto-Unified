@@ -30,10 +30,12 @@ import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '
  * screen says the workshop has not set one rather than inventing a date, and it
  * says in both languages that the period is the workshop's own figure.
  *
- * **Erasure is described as what it actually is.** The copy says, before the
- * request is sent, that invoices and the accounting records the law requires are
- * kept — because a screen that implied everything disappears would be making a
- * promise the server deliberately does not keep.
+ * **Erasure is not offered here, and the screen says where it goes.** V5-04
+ * owns erasure and gates it behind an identity check the portal cannot perform,
+ * so this screen points the person at the workshop rather than filing an
+ * access request and calling it an erasure. It also says plainly that invoices
+ * and the accounting records the law requires are kept, because a screen that
+ * implied everything disappears would make a promise the server does not.
  */
 
 const STATUS_LABEL: Record<DataSubjectRequestStatus, string> = {
@@ -57,10 +59,14 @@ const STATUS_NOTE: Record<DataSubjectRequestStatus, string> = {
 const TYPE_LABEL: Record<DataSubjectRequestType, string> = {
   access: 'See what you hold about me',
   correction: 'Correct something you hold about me',
-  erasure: 'Erase what you hold about me',
 }
 
 const QUERY_KEY = ['customer-app', 'privacy-requests'] as const
+
+/** The states a request can still be withdrawn from, mirroring
+ *  `DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`. The server refuses anything else,
+ *  so this decides what is offered and never what is allowed. */
+const LIVE_STATUSES: readonly DataSubjectRequestStatus[] = ['received', 'verifying', 'in_progress']
 
 export function ClientPortalPrivacyRequests() {
   const { t, language } = usePreferences()
@@ -74,6 +80,11 @@ export function ClientPortalPrivacyRequests() {
     queryKey: QUERY_KEY,
     queryFn: () => customerPrivacyRequestsApi!.read(),
     enabled: customerPrivacyRequestsApi !== null,
+  })
+
+  const withdraw = useMutation({
+    mutationFn: (id: string) => customerPrivacyRequestsApi!.withdraw(id),
+    onSuccess: () => void client.invalidateQueries({ queryKey: QUERY_KEY }),
   })
 
   const submit = useMutation({
@@ -146,26 +157,25 @@ export function ClientPortalPrivacyRequests() {
               >
                 <option value="access">{t(TYPE_LABEL.access)}</option>
                 <option value="correction">{t(TYPE_LABEL.correction)}</option>
-                <option value="erasure">{t(TYPE_LABEL.erasure)}</option>
               </Select>
             </label>
 
-            {/* What erasure really does, said before the request is sent. */}
-            {type === 'erasure' ? (
-              <div className="flex items-start gap-3 rounded-lg border border-border bg-inset px-4 py-3 text-[13px]">
-                <span className="flex flex-shrink-0 rounded-lg bg-tint-orange p-2 text-salis-orange" aria-hidden>
-                  <Icon name="Info" size={16} />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-semibold text-heading">{t('What an erasure can and cannot remove')}</p>
-                  <p className="mt-0.5 text-muted">
-                    {t(
-                      'Your name, telephone number, email address and any notes about you are removed from the workshop’s records. Invoices and the accounting records the workshop is required by law to keep are not deleted, and your name stays on an invoice already issued to you.',
-                    )}
-                  </p>
-                </div>
+            {/* Erasure is not one of the options, so the screen says where it
+                goes rather than leaving the person to wonder why. Filing it as
+                an access request would be worse than not offering it. */}
+            <div className="flex items-start gap-3 rounded-lg border border-border bg-inset px-4 py-3 text-[13px]">
+              <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue" aria-hidden>
+                <Icon name="Info" size={16} />
+              </span>
+              <div className="min-w-0">
+                <p className="font-semibold text-heading">{t('Asking to be erased')}</p>
+                <p className="mt-0.5 text-muted">
+                  {t(
+                    'An erasure is handled separately, because the workshop has to establish that the request came from you before it removes anything. Ask the workshop directly — by phone, by email or in person — and they will record it and come back to you. Invoices and the accounting records the law requires them to keep are not deleted.',
+                  )}
+                </p>
               </div>
-            ) : null}
+            </div>
 
             <label className="flex flex-col gap-1">
               <span className="text-[11px] font-medium text-muted">{t('In your own words')}</span>
@@ -244,6 +254,21 @@ export function ClientPortalPrivacyRequests() {
                       <span className="text-muted">{t('What the workshop did')}: </span>
                       {row.outcomeNote}
                     </p>
+                  ) : null}
+                  {/* The lifecycle has always allowed a withdrawal from every
+                      live state; until now nothing offered it, so a person who
+                      changed their mind had no way to say so. */}
+                  {LIVE_STATUSES.includes(row.status) ? (
+                    <Button
+                      size="sm"
+                      variant="subtle"
+                      className="mt-2"
+                      disabled={withdraw.isPending}
+                      onClick={() => withdraw.mutate(row._id)}
+                      aria-label={`${t('Withdraw this request')}: ${t(TYPE_LABEL[row.type])}`}
+                    >
+                      {t('Withdraw this request')}
+                    </Button>
                   ) : null}
                 </li>
               ))}

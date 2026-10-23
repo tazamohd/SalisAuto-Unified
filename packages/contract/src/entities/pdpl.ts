@@ -1,10 +1,10 @@
-/** PDPL: the consent register, data-subject requests, and what erasure means
+/** PDPL: the consent register and data-subject access/correction requests
  *  (OC-03, checklist N50).
  *
  *  Three things that together are the lawful basis for holding personal data:
  *  a record of what each person agreed to, a record of what each person has
- *  asked us to do about their data, and a definition of erasure that does not
- *  destroy the records the law requires us to keep.
+ *  asked us to do about their data — the consent half of OC-03, beside the
+ *  erasure half V5-04 / #152 already shipped.
  *
  *  ───────────────────────────────────────────────── the register is a read model
  *
@@ -38,20 +38,23 @@
  *  both say the period must be confirmed with counsel, from the server, rather
  *  than each re-deciding whether to mention it.
  *
- *  ───────────────────────────────────────────────── erasure keeps the invoice
+ *  ─────────────────────────────────────────────── erasure is not in this file
  *
- *  Erasure here is **anonymisation, not deletion**, and the field-by-field plan
- *  is `docs/pdpl-erasure-plan.md`. The reason is specific rather than cautious:
- *  `invoices.customer_name` is one of the six inputs to the pre-Phase-2 document
- *  hash (`server/src/zatca/chain.ts`, `v1Hash`), and that hash is **re-derived
- *  from the row** every time the chain is verified. Rewriting the buyer name on
- *  an issued invoice would therefore break the hash chain for that invoice and
- *  every invoice after it, and a Phase-2 document's name is inside XML signed
- *  under a CSID that cannot be re-signed. The statutory retention of a tax
- *  invoice points the same way. So the buyer name on an issued invoice, credit
- *  note, debit note and receipt is **retained**, and the plan says so with its
- *  reason rather than leaving a later reader to discover it from a failing
- *  chain.
+ *  V5-04 / #152 owns erasure end to end — `erasure_requests`, the
+ *  `IdentityVerifier` port in front of it, the `DataClassEraser` port and the
+ *  `DATA_CLASSES` taxonomy behind it. This file adds nothing to that and holds
+ *  no erasure state: `dataSubjectRequestType` is `access | correction`, and a
+ *  person asking to be erased is sent to that flow rather than filing a second
+ *  kind of record here.
+ *
+ *  The one erasure fact worth carrying across, because it is what makes the
+ *  taxonomy's exemptions non-negotiable: `invoices.customer_name` is an input
+ *  to the pre-Phase-2 document hash in `server/src/zatca/chain.ts` (`v1Hash`),
+ *  and `verifyChain` **re-derives that hash from the row**. So a class that
+ *  stopped treating `tax_invoice` as exempt would break the hash chain from
+ *  that invoice onwards. The taxonomy states it; `server/tests/pdpl.test.ts`
+ *  pins it by verifying the chain across an erasure, so it is enforced and not
+ *  merely documented.
  */
 import { z } from 'zod'
 import { nonEmpty, ulid } from '../primitives'
@@ -174,9 +177,16 @@ export interface ConsentRegisterView {
 
 /* ───────────────────────────────────────────────────── data-subject requests */
 
-/** What the person is asking for. PDPL's access, correction and erasure
- *  rights; nothing is offered here that the product cannot actually carry out. */
-export const dataSubjectRequestType = z.enum(['access', 'correction', 'erasure'])
+/** What the person is asking for.
+ *
+ *  **Access and correction only, and erasure's absence is the design.** V5-04 /
+ *  #152 owns erasure: `erasure_requests` records the ask, the `IdentityVerifier`
+ *  port gates it, and the `DataClassEraser` port over `DATA_CLASSES` carries it
+ *  out with a per-class outcome. Offering an `erasure` type here would be a
+ *  second place an erasure ask could live, which is the duplicate-store problem
+ *  this file refuses one section up for consent. The portal screen says where
+ *  an erasure request goes instead of quietly filing one of these. */
+export const dataSubjectRequestType = z.enum(['access', 'correction'])
 export type DataSubjectRequestType = z.infer<typeof dataSubjectRequestType>
 
 export const dataSubjectRequestStatus = z.enum([
@@ -200,10 +210,10 @@ export type DataSubjectRequestStatus = z.infer<typeof dataSubjectRequestStatus>
 
 /** The request lifecycle (enforced by `checkTransition('dataSubjectRequest', …)`).
  *
- *  Forward only, and the three endings are terminal: a completed erasure cannot
- *  be reopened, because the data it anonymised is gone and a reopened request
- *  would promise work that can no longer be done. A person who asks again
- *  raises a new request, which is the honest record of a second ask.
+ *  Forward only, and the three endings are terminal. A closed request is not
+ *  reopened: the answer was given, or refused on a stated ground, or the person
+ *  withdrew it, and reopening would blur which of those happened. A person who
+ *  asks again raises a new request, which is the honest record of a second ask.
  *
  *  `withdrawn` is reachable from every live state, because the person may
  *  change their mind at any point before the work is finished. */
@@ -249,6 +259,13 @@ export const dataSubjectRequestAdvance = z
   .object({
     status: dataSubjectRequestStatus,
     outcomeNote: z.string().trim().max(2000).nullable().optional(),
+    /** The version the caller read, to claim the row it was looking at.
+     *
+     *  Optional, and the route is safe without it: it takes a row lock, so two
+     *  staff members acting at once are serialised and the loser is refused by
+     *  the transition table. What sending this adds is a 409 for a screen whose
+     *  data is stale, instead of a refusal that reads as a bug in the machine. */
+    _version: z.number().int().positive().optional(),
   })
   .strict()
   .superRefine((input, ctx) => {
@@ -263,36 +280,12 @@ export const dataSubjectRequestAdvance = z
   })
 export type DataSubjectRequestAdvance = z.infer<typeof dataSubjectRequestAdvance>
 
-/** What an erasure actually did, per table. Returned by the erasure action and
- *  stored on the request, so the record of the erasure is as specific as the
- *  plan that describes it. */
-export const erasureTableOutcome = z.object({
-  table: z.string(),
-  /** The columns that were overwritten in this table. */
-  columns: z.array(z.string()),
-  /** How many rows were changed. */
-  rows: z.number().int().nonnegative(),
-})
-export type ErasureTableOutcome = z.infer<typeof erasureTableOutcome>
-
-export const erasureReport = z.object({
-  subjectKind: consentSubjectKind,
-  subjectId: ulid,
-  /** Tables whose personal columns were overwritten. */
-  anonymised: z.array(erasureTableOutcome),
-  /** Tables deliberately left alone, each with the reason. The erasure is only
-   *  trustworthy if the exceptions are named, so they are part of the report
-   *  rather than a line in a document somewhere. */
-  retained: z.array(z.object({ table: z.string(), reason: z.string() })),
-  completedAt: z.string(),
-})
-export type ErasureReport = z.infer<typeof erasureReport>
-
 export const dataSubjectRequestRow = appRow({
   subjectKind: consentSubjectKind,
   subjectId: ulid.nullable(),
   /** The subject as a screen names them. Null once their name is erased —
-   *  which is the correct answer for a completed erasure, not a gap. */
+   *  which is the correct answer once V5-04's `customer_contact` class has
+   *  anonymised them, not a gap. */
   subjectLabel: z.string().nullable(),
   type: dataSubjectRequestType,
   status: dataSubjectRequestStatus,
@@ -304,7 +297,6 @@ export const dataSubjectRequestRow = appRow({
   handledBy: ulid.nullable(),
   handledByName: z.string().nullable(),
   outcomeNote: z.string().nullable(),
-  erasureReport: erasureReport.nullable(),
 })
 export type DataSubjectRequestRow = z.infer<typeof dataSubjectRequestRow>
 
@@ -335,22 +327,4 @@ export interface PdplSettingsView {
   responseDays: number | null
   updatedAt: string | null
   counselConfirmationRequired: true
-}
-
-/* ───────────────────────────────────────────────────────── erasure vocabulary */
-
-/** What a personal field is overwritten with.
- *
- *  Not a fabricated name: a visibly redacted marker that reads the same in both
- *  languages, so a screen that has not been taught about erasure still shows
- *  something truthful. Screens that have been taught about it read
- *  `anonymisedAt` and show a translated label instead. */
-export const ERASED_PERSONAL_FIELD = '[erased]'
-
-/** `customers.phone` is `UNIQUE (org_id, phone)` and `NOT NULL`, so it cannot
- *  be nulled or set to a shared marker. It becomes this token, which is unique
- *  by construction, fits the column's 32 characters (6 + a 26-character ULID),
- *  and cannot be mistaken for a telephone number. */
-export function erasedPhoneToken(customerId: string): string {
-  return `erased${customerId}`
 }

@@ -1,5 +1,8 @@
-/** PDPL consent register, data-subject requests and erasure (OC-03 · N50) —
- *  the client half of `server/src/routes/pdpl.ts`.
+/** PDPL consent register and data-subject access/correction requests
+ *  (OC-03 · N50) — the client half of `server/src/routes/pdpl.ts`.
+ *
+ *  **Erasure is not here.** V5-04 owns it, with its own API slice and its own
+ *  Data Subject Requests screen.
  *
  *  **Two seams, because there are two audiences.** `/pdpl/*` is the staff half
  *  (gated by the `compliance` module); `/customer-app/privacy-requests` is the
@@ -36,7 +39,9 @@ export type ConsentSource = 'ai_settings' | 'portal_toggle' | 'attendance_notice
  *  register did and are read rather than copied. */
 export type ConsentOrigin = 'ai_org_settings' | 'marketing_consent_records' | 'consent_records'
 
-export type DataSubjectRequestType = 'access' | 'correction' | 'erasure'
+/** Access and correction only. Erasure is V5-04's `erasure_requests` flow,
+ *  reached from the Data Subject Requests screen, not from here. */
+export type DataSubjectRequestType = 'access' | 'correction'
 export type DataSubjectRequestStatus =
   | 'received'
   | 'verifying'
@@ -72,22 +77,6 @@ export interface ConsentRegisterView {
   counselConfirmationRequired: boolean
 }
 
-export interface ErasureTableOutcome {
-  table: string
-  columns: string[]
-  rows: number
-}
-
-export interface ErasureReport {
-  subjectKind: ConsentSubjectKind
-  subjectId: string
-  anonymised: ErasureTableOutcome[]
-  /** Tables deliberately left alone, each with its reason — the invoices and
-   *  the ZATCA chain among them. */
-  retained: Array<{ table: string; reason: string }>
-  completedAt: string
-}
-
 export interface DataSubjectRequestRow {
   _id: string
   _version: number
@@ -105,7 +94,6 @@ export interface DataSubjectRequestRow {
   handledBy: string | null
   handledByName: string | null
   outcomeNote: string | null
-  erasureReport: ErasureReport | null
 }
 
 export interface DataSubjectRequestsView {
@@ -123,11 +111,16 @@ export interface PdplSettingsView {
 export interface PdplAdminApi {
   register(): Promise<ConsentRegisterView>
   requests(): Promise<DataSubjectRequestsView>
-  /** Moves a request along. Completing an erasure also carries it out, in the
-   *  same transaction, and needs the destructive grant on `compliance`. */
+  /** Moves a request along; needs `compliance:e`. */
   advance(
     id: string,
-    input: { status: DataSubjectRequestStatus; outcomeNote?: string | null },
+    input: {
+      status: DataSubjectRequestStatus
+      outcomeNote?: string | null
+      /** The version the screen read, so a stale one gets a 409 it can explain
+       *  rather than a transition refusal it cannot. */
+      _version?: number
+    },
   ): Promise<DataSubjectRequestRow>
   settings(): Promise<PdplSettingsView>
   /** `null` clears the period, which is a real choice: a tenant that learns its
@@ -168,6 +161,8 @@ export interface CustomerPrivacyRequestsApi {
   read(): Promise<DataSubjectRequestsView>
   /** The subject is the authenticated customer, never a field here. */
   submit(input: { type: DataSubjectRequestType; detail: string }): Promise<DataSubjectRequestRow>
+  /** The subject withdraws their own request. */
+  withdraw(id: string): Promise<DataSubjectRequestRow>
 }
 
 export function createCustomerPrivacyRequestsApi(baseUrl: string): CustomerPrivacyRequestsApi {
@@ -181,6 +176,12 @@ export function createCustomerPrivacyRequestsApi(baseUrl: string): CustomerPriva
         method: 'POST',
         body: JSON.stringify(input),
       })
+    },
+    async withdraw(id) {
+      return request<DataSubjectRequestRow>(
+        `${root}/customer-app/privacy-requests/${encodeURIComponent(id)}/withdraw`,
+        { method: 'POST' },
+      )
     },
   }
 }

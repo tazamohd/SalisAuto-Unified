@@ -608,15 +608,6 @@ export const customers = pgTable(
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
     notes: text('notes'),
-    /** OC-03 (0103): when this customer's personal fields were overwritten
-     *  under a completed erasure request. Set, it means `name`, `phone`,
-     *  `email` and `notes` here are redaction markers rather than a person —
-     *  so a second erasure finds the work done, a screen can say "erased"
-     *  instead of rendering the marker as a name, and an import cannot quietly
-     *  refill a name the subject asked us to remove. Erasure anonymises and
-     *  never deletes: the row stays because the invoices that reference it
-     *  must (`docs/pdpl-erasure-plan.md`). */
-    anonymisedAt: timestamp('anonymised_at', { withTimezone: true }),
   },
   (t) => ({
     byOrg: index('customers_org_idx').on(t.orgId, t.branchId),
@@ -7555,9 +7546,10 @@ export const pdplRequestSettings = pgTable(
  *  `dueOn` and `responseDaysApplied` are both set or both null
  *  (`data_subject_requests_due_on_requires_period_check`), so a reader can
  *  always reconstruct how a due date was arrived at and can never be shown one
- *  the product invented. `erasureReport` is what the anonymiser actually did,
- *  table by table, plus every table it left alone and why — written by the
- *  erasure action and never by a client. */
+ *  the product invented.
+ *
+ *  `type` is `access | correction`. Erasure is V5-04 / #152's
+ *  `erasure_requests`, and is deliberately not a second record here. */
 export const dataSubjectRequests = pgTable(
   'data_subject_requests',
   {
@@ -7565,7 +7557,7 @@ export const dataSubjectRequests = pgTable(
     /** `organization` · `customer` · `employee`. */
     subjectKind: varchar('subject_kind', { length: 16 }).notNull(),
     subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
-    /** `access` · `correction` · `erasure`. */
+    /** `access` · `correction`. Erasure lives in `erasureRequests`. */
     type: varchar('type', { length: 16 }).notNull(),
     /** `received` · `verifying` · `in_progress` · `completed` · `refused`
      *  · `withdrawn` (`DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`). */
@@ -7576,7 +7568,6 @@ export const dataSubjectRequests = pgTable(
     responseDaysApplied: integer('response_days_applied'),
     handledBy: varchar('handled_by', { length: ULID_LENGTH }),
     outcomeNote: text('outcome_note'),
-    erasureReport: jsonb('erasure_report'),
   },
   (t) => ({
     queue: index('data_subject_requests_queue_idx').on(t.orgId, t.status, t.dueOn),

@@ -32,10 +32,10 @@ import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
-import { ERASED_PERSONAL_FIELD, erasedPhoneToken } from '@salis/contract'
-import { ANONYMISED_TABLES, RETAINED_TABLES } from '../src/pdpl/anonymise'
+import { ERASABLE_DATA_CLASSES } from '@salis/contract'
+import { eraserFor, registerDefaultErasers } from '../src/retention/registry'
 import { verifyChain } from '../src/zatca/chain'
-import { invalidatePermissionMatrix } from '../src/security/permission-matrix'
+import { systemPrincipal, withTenant } from '../src/db/tenant'
 import type { Tx } from '../src/db/tenant'
 import { startHarness, SEED, type Harness } from './harness'
 
@@ -168,7 +168,7 @@ async function issueInvoiceFor(customerId: string, customerName: string): Promis
  *  raised: the portal endpoint takes no subject, it uses the caller's. */
 async function raiseRequest(
   customerId: string,
-  type: 'access' | 'correction' | 'erasure',
+  type: 'access' | 'correction',
   detail = 'Please deal with my personal data.',
 ): Promise<{ status: number; body: any; raw: string; token: string }> {
   const token = await harness.token('customer', { customerId })
@@ -199,19 +199,28 @@ afterAll(async () => {
 
 /* ════════════════════════════════════════════════════════════════ erasure */
 
-describe('erasure anonymises the person and keeps the invoice', () => {
-  it('leaves the issued invoice and the ZATCA chain untouched while every personal field goes', async () => {
-    const subject = await insertSubject('Erasure Subject')
+/* ════════════════════════ the constraint erasure must not break ════════════ */
+
+describe('the ZATCA chain survives V5-04’s erasure of a customer', () => {
+  /* This is the one erasure test this file keeps, and it is here rather than
+   * beside V5-04's own suite because of what it pins: `invoices.customer_name`
+   * is an input to the pre-Phase-2 document hash in `src/zatca/chain.ts`
+   * (`v1Hash`), and `verifyChain` RE-DERIVES that hash from the row. The
+   * `DATA_CLASSES` taxonomy marks `tax_invoice` exempt and gives that as the
+   * reason — in prose. Nothing failed if a later class stopped being exempt.
+   *
+   * So: issue a real invoice through the real route, run every erasable class
+   * over that customer, and verify the chain afterwards. A change that makes
+   * `invoices` erasable breaks this test instead of breaking the tenant's
+   * e-invoicing history. */
+  it('verifies byte-for-byte after every erasable class has run over the customer', async () => {
+    const subject = await insertSubject('Chain Subject')
     const invoiceId = await issueInvoiceFor(subject.customerId, subject.name)
 
-    /* The invoice as issued, and the chain as it stands. Both are read before
-     * the erasure so the assertions afterwards compare against a real
-     * before-state rather than against what this test hopes it was. */
     const [beforeInvoice] = await asPlatform(sql`
       select customer_name, total_halalas, tax_halalas, status, icv, hash_prev, hash_self, hash_scheme
         from invoices where id = ${invoiceId} and org_id = ${SEED.orgId}`)
     expect(beforeInvoice.status).toBe('unpaid')
-    /* The fixture is only worth anything if the invoice really is chained. */
     expect(beforeInvoice.hash_self, 'the issued invoice must carry a chain hash').toBeTruthy()
     expect(Number(beforeInvoice.icv), 'the issued invoice must carry an ICV').toBeGreaterThan(0)
 
@@ -219,192 +228,46 @@ describe('erasure anonymises the person and keeps the invoice', () => {
     expect(beforeChain.problems).toEqual([])
     expect(beforeChain.ok).toBe(true)
 
-    /* The request, raised by the subject and carried out by the owner. */
-    const raised = await raiseRequest(subject.customerId, 'erasure')
-    expect(raised.status, raised.raw).toBe(201)
-    const requestId = raised.body._id as string
-
-    for (const status of ['verifying', 'in_progress'] as const) {
-      const moved = await call('PATCH', `/pdpl/requests/${requestId}`, owner, { status })
-      expect(moved.status, moved.raw).toBe(200)
+    /* V5-04's erasure, over every class that can act on a subject. */
+    registerDefaultErasers()
+    for (const dataClass of ERASABLE_DATA_CLASSES) {
+      const eraser = eraserFor(dataClass)
+      if (!eraser.subjectColumn) continue
+      await withTenant(harness.handle.db, systemPrincipal(SEED.orgId, SEED.systemUserId), async (tx) => {
+        const plan = await eraser.plan(tx, { subjectIds: [subject.customerId] })
+        await eraser.apply(tx, plan, 'anonymise', { kind: 'erasure_request', requestId: ulid() })
+      })
     }
-    const completed = await call('PATCH', `/pdpl/requests/${requestId}`, owner, {
-      status: 'completed',
-      outcomeNote: 'Personal fields anonymised; statutory invoice records retained.',
-    })
-    expect(completed.status, completed.raw).toBe(200)
 
-    /* ─── the invoice: every column byte-for-byte what it was ─── */
+    /* The customer really was erased — otherwise the chain surviving would be
+     * trivially true and this test would prove nothing. */
+    const [customer] = await asPlatform(sql`
+      select name from customers where id = ${subject.customerId}`)
+    expect(customer.name).not.toBe(subject.name)
+
+    /* The invoice is untouched, column for column. */
     const [afterInvoice] = await asPlatform(sql`
       select customer_name, total_halalas, tax_halalas, status, icv, hash_prev, hash_self, hash_scheme
         from invoices where id = ${invoiceId} and org_id = ${SEED.orgId}`)
     expect(afterInvoice).toEqual(beforeInvoice)
     expect(afterInvoice.customer_name).toBe(subject.name)
 
-    /* ─── the chain: verified again from the rows, not merely re-read ───
-     *
-     * This is the assertion the whole design turns on. `v1Hash` recomputes the
-     * hash from `customer_name`, so had the anonymiser touched the invoice this
-     * would report a break here and at every document after it. */
+    /* And the chain re-derives, which is the assertion that matters. */
     const afterChain = await platformTx((tx) => verifyChain(tx, SEED.orgId))
     expect(afterChain.problems).toEqual([])
     expect(afterChain.ok).toBe(true)
     expect(afterChain.head).toBe(beforeChain.head)
     expect(afterChain.length).toBe(beforeChain.length)
-
-    /* ─── the person: gone, column by column ─── */
-    const [customer] = await asPlatform(sql`
-      select name, phone, email, notes, anonymised_at, vehicle_count, total_spent_halalas
-        from customers where id = ${subject.customerId} and org_id = ${SEED.orgId}`)
-    expect(customer, 'the customer row is kept — the invoice references it').toBeTruthy()
-    expect(customer.name).toBe(ERASED_PERSONAL_FIELD)
-    expect(customer.phone).toBe(erasedPhoneToken(subject.customerId))
-    expect(customer.phone).not.toContain(subject.phone)
-    expect(customer.email).toBeNull()
-    expect(customer.notes).toBeNull()
-    expect(customer.anonymised_at).toBeTruthy()
-
-    const [user] = await asPlatform(sql`
-      select name, name_ar, email, password_hash from users where id = ${subject.userId}`)
-    expect(user.name).toBe(ERASED_PERSONAL_FIELD)
-    expect(user.name_ar).toBeNull()
-    expect(user.email).toBe(`erased+${subject.userId}@invalid`)
-    /* No credential: `verifyPassword` returns false for a null hash, so the
-     * erased account cannot be signed in to by password at all. */
-    expect(user.password_hash).toBeNull()
-
-    const [vehicle] = await asPlatform(sql`
-      select owner_name, plate, vin from vehicles where id = ${subject.vehicleId}`)
-    expect(vehicle.owner_name).toBeNull()
-    /* Plate and VIN identify the car the retained invoice is about — a
-     * deliberate exception, named in RETAINED_TABLES and in the plan. */
-    expect(vehicle.plate).toBeTruthy()
-    expect(vehicle.vin).toBeTruthy()
-
-    const [jobCard] = await asPlatform(sql`
-      select customer_name, status from job_cards where id = ${subject.jobCardId}`)
-    expect(jobCard.customer_name).toBe(ERASED_PERSONAL_FIELD)
-    /* The work itself is the workshop's own record and is not erased. */
-    expect(jobCard.status).toBe('received')
-
-    /* ─── nothing of the person's name is left anywhere it was written ─── */
-    const leftovers = await asPlatform(sql`
-      select 'customers' as t from customers where org_id = ${SEED.orgId} and name = ${subject.name}
-      union all select 'users' from users where org_id = ${SEED.orgId} and name = ${subject.name}
-      union all select 'vehicles' from vehicles where org_id = ${SEED.orgId} and owner_name = ${subject.name}
-      union all select 'job_cards' from job_cards where org_id = ${SEED.orgId} and customer_name = ${subject.name}`)
-    expect(leftovers).toEqual([])
-
-    /* The one place the name remains, and it is the point of the exercise. */
-    const retainedNames = await asPlatform(sql`
-      select id from invoices where org_id = ${SEED.orgId} and customer_name = ${subject.name}`)
-    expect(retainedNames).toHaveLength(1)
   })
 
-  it('stores a table-by-table report naming what changed and what was deliberately kept', async () => {
-    const subject = await insertSubject('Report Subject')
-    await issueInvoiceFor(subject.customerId, subject.name)
-
-    const raised = await raiseRequest(subject.customerId, 'erasure')
-    const requestId = raised.body._id as string
-    await call('PATCH', `/pdpl/requests/${requestId}`, owner, { status: 'verifying' })
-    await call('PATCH', `/pdpl/requests/${requestId}`, owner, { status: 'in_progress' })
-    const completed = await call('PATCH', `/pdpl/requests/${requestId}`, owner, {
-      status: 'completed',
-      outcomeNote: 'Done.',
-    })
-    expect(completed.status, completed.raw).toBe(200)
-
-    const report = completed.body.erasureReport
-    expect(report.subjectKind).toBe('customer')
-    expect(report.subjectId).toBe(subject.customerId)
-
-    /* The report covers every table the anonymiser knows about, so a table
-     * added to the code without being added to the report cannot slip past. */
-    expect(report.anonymised.map((entry: { table: string }) => entry.table)).toEqual(
-      ANONYMISED_TABLES.map((entry) => entry.table),
-    )
-    /* And the exceptions travel with it — an erasure whose exceptions are not
-     * stated is not one anybody can rely on. */
-    expect(report.retained.map((entry: { table: string }) => entry.table)).toEqual(
-      RETAINED_TABLES.map((entry) => entry.table),
-    )
-    expect(report.retained.every((entry: { reason: string }) => entry.reason.length > 0)).toBe(true)
-
-    /* The rows it says it changed are the rows the fixture gave it. */
-    const changed = new Map<string, number>(
-      report.anonymised.map((entry: { table: string; rows: number }) => [entry.table, entry.rows]),
-    )
-    expect(changed.get('customers')).toBe(1)
-    expect(changed.get('users')).toBe(1)
-    expect(changed.get('vehicles')).toBe(1)
-    expect(changed.get('job_cards')).toBe(1)
-
-    /* Every table named in the retained list must name the invoice problem
-     * somewhere, because that is the reason the whole design exists. */
-    const invoiceReason = report.retained.find((entry: { table: string }) => entry.table === 'invoices')
-    expect(invoiceReason.reason).toMatch(/hash/i)
-  })
-
-  it('is idempotent: a second erasure for the same customer changes nothing', async () => {
-    const subject = await insertSubject('Twice Subject')
-
-    const first = await raiseRequest(subject.customerId, 'erasure')
-    const firstId = first.body._id as string
-    await call('PATCH', `/pdpl/requests/${firstId}`, owner, { status: 'verifying' })
-    await call('PATCH', `/pdpl/requests/${firstId}`, owner, { status: 'in_progress' })
-    const firstDone = await call('PATCH', `/pdpl/requests/${firstId}`, owner, {
-      status: 'completed',
-      outcomeNote: 'First.',
-    })
-    expect(firstDone.status, firstDone.raw).toBe(200)
-    const [afterFirst] = await asPlatform(sql`
-      select name, phone, anonymised_at from customers where id = ${subject.customerId}`)
-
-    /* The first request is closed, so the partial unique index lets a genuine
-     * second ask through — and the second erasure finds the work done. */
-    const second = await raiseRequest(subject.customerId, 'erasure')
-    expect(second.status, second.raw).toBe(201)
-    const secondId = second.body._id as string
-    await call('PATCH', `/pdpl/requests/${secondId}`, owner, { status: 'verifying' })
-    await call('PATCH', `/pdpl/requests/${secondId}`, owner, { status: 'in_progress' })
-    const secondDone = await call('PATCH', `/pdpl/requests/${secondId}`, owner, {
-      status: 'completed',
-      outcomeNote: 'Second — already erased.',
-    })
-    expect(secondDone.status, secondDone.raw).toBe(200)
-
-    /* Every count is zero, which is the truthful answer to "what did this run
-     * change", and the row — `anonymised_at` included — is untouched. */
-    expect(
-      secondDone.body.erasureReport.anonymised.every((entry: { rows: number }) => entry.rows === 0),
-    ).toBe(true)
-    const [afterSecond] = await asPlatform(sql`
-      select name, phone, anonymised_at from customers where id = ${subject.customerId}`)
-    expect(afterSecond).toEqual(afterFirst)
-  })
-
-  it('refuses to claim an employee erasure it has not written', async () => {
-    const id = ulid()
-    await asPlatform(sql`
-      insert into data_subject_requests
-        (id, org_id, branch_id, subject_kind, subject_id, type, status, detail)
-      values (${id}, ${SEED.orgId}, null, 'employee', ${employeeId}, 'erasure', 'in_progress',
-              ${'Remove my staff record.'})`)
-
-    const attempt = await call('PATCH', `/pdpl/requests/${id}`, owner, {
-      status: 'completed',
-      outcomeNote: 'Tried to complete automatically.',
-    })
-    expect(attempt.status, attempt.raw).toBe(422)
-    expect(attempt.body.error.message).toMatch(/by hand/i)
-
-    const [row] = await asPlatform(sql`select status from data_subject_requests where id = ${id}`)
-    expect(row.status, 'a refusal must not have moved the request').toBe('in_progress')
+  it('keeps tax_invoice exempt in the taxonomy, so no eraser can be registered for it', () => {
+    /* The guard in front of the test above: an exempt class has no eraser, and
+     * the registry refuses to hand one out. If `tax_invoice` ever leaves the
+     * exempt list this fails immediately rather than at the next chain check. */
+    expect(ERASABLE_DATA_CLASSES).not.toContain('tax_invoice')
+    expect(() => eraserFor('tax_invoice')).toThrow()
   })
 })
-
-/* ═══════════════════════════════════════════════════ the consent register */
 
 describe('the consent register reads the existing stores instead of copying them', () => {
   it('reports the AI opt-in from ai_org_settings and the marketing decision from its own table', async () => {
@@ -690,16 +553,6 @@ describe('the request lifecycle', () => {
     expect(message).toMatch(/data_subject_requests_one_open_idx/)
   })
 
-  it('refuses an erasure report on anything but a completed erasure', async () => {
-    const subject = await insertSubject('Report Guard Subject')
-    const raised = await raiseRequest(subject.customerId, 'access')
-    const message = await dbFailure(
-      asPlatform(sql`
-        update data_subject_requests set erasure_report = '{"faked": true}'::jsonb
-         where id = ${raised.body._id}`),
-    )
-    expect(message).toMatch(/data_subject_requests_erasure_report_check/)
-  })
 })
 
 /* ════════════════════════════════════════════════════════════════ access */
@@ -745,105 +598,143 @@ describe('who may do what', () => {
     expect((await call('PATCH', '/pdpl/settings', token, { responseDays: 1 })).status).toBe(403)
   })
 
-  it('needs the destructive grant to carry out an erasure, and the edit grant for every other move', async () => {
+  it('needs the edit grant to move a request, and refuses a role holding none', async () => {
     const subject = await insertSubject('Grant Subject')
-    const raised = await raiseRequest(subject.customerId, 'erasure')
+    const raised = await raiseRequest(subject.customerId, 'correction')
     const id = raised.body._id as string
 
-    /* `manager` holds `vce` on compliance: it may move a request… */
+    /* `manager` holds `vce` on compliance, so it may move a request… */
     expect((await call('PATCH', `/pdpl/requests/${id}`, manager, { status: 'verifying' })).status).toBe(200)
-    expect((await call('PATCH', `/pdpl/requests/${id}`, manager, { status: 'in_progress' })).status).toBe(200)
-    /* …and may not carry out the one move that destroys data. */
-    const refused = await call('PATCH', `/pdpl/requests/${id}`, manager, {
-      status: 'completed',
-      outcomeNote: 'Attempted without the destructive grant.',
-    })
-    expect(refused.status, refused.raw).toBe(403)
 
-    /* An advisor holds nothing on compliance at all. */
+    /* …and an advisor holds nothing on compliance at all. */
     expect((await call('GET', '/pdpl/requests', advisor)).status).toBe(403)
+    const refused = await call('PATCH', `/pdpl/requests/${id}`, advisor, { status: 'in_progress' })
+    expect(refused.status, refused.raw).toBe(403)
+  })
 
-    /* The owner holds `d` and can. */
-    const done = await call('PATCH', `/pdpl/requests/${id}`, owner, {
-      status: 'completed',
-      outcomeNote: 'Carried out.',
+  it('serialises two staff acting on the same request, and 409s a stale screen', async () => {
+    /* The P1 Codex raised: both callers validated the same stored status and
+     * the later write silently overwrote the earlier one, so one could close a
+     * request `refused` while the other closed it `withdrawn`, and the recorded
+     * outcome would be whichever transaction committed last.
+     *
+     * Two CLOSING moves is the case that exposes it, which the first version of
+     * this test got wrong: `received → verifying` and `received → refused` are
+     * both legal, so both legitimately succeed in sequence and nothing is lost.
+     * `refused` and `withdrawn` are both legal from `received` and both
+     * TERMINAL, so under the `FOR UPDATE` read the second transaction sees the
+     * first one's terminal status and the transition table refuses it. Without
+     * the lock both would validate against `received` and the loser's outcome
+     * note would end up on a request the winner had closed differently. */
+    const subject = await insertSubject('Race Subject')
+    const raised = await raiseRequest(subject.customerId, 'access')
+    const id = raised.body._id as string
+    const version = raised.body._version as number
+
+    const [first, second] = await Promise.all([
+      call('PATCH', `/pdpl/requests/${id}`, owner, { status: 'refused', outcomeNote: 'Declined.' }),
+      call('PATCH', `/pdpl/requests/${id}`, manager, { status: 'withdrawn', outcomeNote: 'Dropped.' }),
+    ])
+    /* Exactly one may win. Which one is a race; that only one lands is not. */
+    const codes = [first.status, second.status].sort()
+    expect(codes[0], `${first.status} / ${second.status}`).toBe(200)
+    expect(codes[1], `${first.status} / ${second.status}`).not.toBe(200)
+
+    /* And the stored outcome belongs to the status that won — the specific
+     * corruption the lock prevents. */
+    const [row] = await asPlatform(sql`
+      select status, outcome_note from data_subject_requests where id = ${id}`)
+    expect(['refused', 'withdrawn']).toContain(row.status)
+    expect(row.outcome_note).toBe(row.status === 'refused' ? 'Declined.' : 'Dropped.')
+
+    /* And a screen holding a stale version is told so, rather than refused for
+     * a reason it cannot explain. A separate, still-live request, because the
+     * one above is now terminal and would be refused on the transition instead
+     * — which would pass this assertion for the wrong reason. */
+    const other = await insertSubject('Stale Screen Subject')
+    const live = await raiseRequest(other.customerId, 'access')
+    const liveId = live.body._id as string
+    expect((await call('PATCH', `/pdpl/requests/${liveId}`, owner, { status: 'verifying' })).status).toBe(200)
+
+    const stale = await call('PATCH', `/pdpl/requests/${liveId}`, owner, {
+      status: 'in_progress',
+      _version: live.body._version as number,
     })
+    expect(stale.status, stale.raw).toBe(409)
+
+    /* The same move with the current version succeeds, so the 409 was the
+     * version check and not the move being wrong. */
+    const [fresh] = await asPlatform(sql`select version from data_subject_requests where id = ${liveId}`)
+    const ok = await call('PATCH', `/pdpl/requests/${liveId}`, owner, {
+      status: 'in_progress',
+      _version: Number(fresh.version),
+    })
+    expect(ok.status, ok.raw).toBe(200)
+    void version
+  })
+
+  it('lets the subject withdraw their own request, and nobody else’s', async () => {
+    /* The P2 Codex raised: the lifecycle allowed `withdrawn` from every live
+     * state and nothing exposed it, so staff had to misreport a dropped request
+     * as refused. */
+    const mine = await insertSubject('Withdraw Subject')
+    const theirs = await insertSubject('Other Subject')
+    const raised = await raiseRequest(mine.customerId, 'access')
+    const theirsRaised = await raiseRequest(theirs.customerId, 'access')
+
+    const done = await call(
+      'POST',
+      `/customer-app/privacy-requests/${raised.body._id}/withdraw`,
+      raised.token,
+    )
     expect(done.status, done.raw).toBe(200)
+    expect(done.body.status).toBe('withdrawn')
+    /* The contract requires a terminal status to state an outcome, and the
+     * withdrawal supplies its own rather than asking the person to explain. */
+    expect(done.body.outcomeNote).toBeTruthy()
 
-    const [customer] = await asPlatform(sql`
-      select anonymised_at from customers where id = ${subject.customerId}`)
-    expect(customer.anonymised_at, 'the refused attempt must not have erased anything early').toBeTruthy()
+    /* Another subject's request is a 404, not a 403: the caller is not told it
+     * exists. */
+    const foreign = await call(
+      'POST',
+      `/customer-app/privacy-requests/${theirsRaised.body._id}/withdraw`,
+      raised.token,
+    )
+    expect(foreign.status, foreign.raw).toBe(404)
+
+    /* Terminal: it cannot be withdrawn twice. */
+    const again = await call(
+      'POST',
+      `/customer-app/privacy-requests/${raised.body._id}/withdraw`,
+      raised.token,
+    )
+    expect(again.status, again.raw).toBe(422)
   })
 
-  it('refuses an erasure from a branch-narrowed account, which would anonymise only part of it', async () => {
-    const subject = await insertSubject('Narrowed Subject')
-    const raised = await raiseRequest(subject.customerId, 'erasure')
-    const id = raised.body._id as string
-    await call('PATCH', `/pdpl/requests/${id}`, owner, { status: 'verifying' })
-    await call('PATCH', `/pdpl/requests/${id}`, owner, { status: 'in_progress' })
-
-    /* The scenario the guard exists for, built the only way it can arise: no
-     * shipped role holds both `compliance:d` and a narrowed scope (`owner` and
-     * `test` hold `d`, and both are scope `all` — a branch on an owner's token
-     * does not narrow their scope). But the RBAC matrix is tenant-editable, so
-     * a tenant can grant `d` to `manager`, which is branch-scoped. Without the
-     * guard that account would anonymise only the rows its branch can see and
-     * report the erasure as complete. */
-    await asPlatform(sql`
-      insert into rbac_matrix (id, org_id, branch_id, module, role, actions, updated_by)
-      values (${ulid()}, ${SEED.orgId}, null, 'compliance', 'manager', 'vcedax', ${SEED.systemUserId})`)
-    /* The matrix is cached per org for the life of the process, so a row
-     * inserted behind the route's back needs the same invalidation the matrix
-     * editor performs after a save. */
-    invalidatePermissionMatrix(SEED.orgId)
-    const branchManager = await harness.token('manager')
-
-    try {
-      const refused = await call('PATCH', `/pdpl/requests/${id}`, branchManager, {
-        status: 'completed',
-        outcomeNote: 'Attempted from a single branch.',
-      })
-      expect(refused.status, refused.raw).toBe(403)
-      expect(refused.body.error.message).toMatch(/whole organization/i)
-
-      const [customer] = await asPlatform(sql`
-        select anonymised_at, name from customers where id = ${subject.customerId}`)
-      expect(customer.anonymised_at, 'nothing may have been erased').toBeNull()
-      expect(customer.name).toBe(subject.name)
-
-      /* And the grant really was the thing that passed: the same account can
-       * still move the request, so the refusal above is the scope check and not
-       * a missing permission. */
-      const moved = await call('PATCH', `/pdpl/requests/${id}`, branchManager, {
-        status: 'refused',
-        outcomeNote: 'Closed without carrying it out.',
-      })
-      expect(moved.status, moved.raw).toBe(200)
-    } finally {
-      /* The override is tenant-wide state; leaving it behind would hand
-       * `compliance:d` to `manager` for every test that runs after this one. */
-      await asPlatform(
-        sql`delete from rbac_matrix where org_id = ${SEED.orgId} and module = 'compliance' and role = 'manager'`,
-      )
-      invalidatePermissionMatrix(SEED.orgId)
-    }
-  })
-
-  it('reports a subject with no readable name as no name, without claiming it was erased', async () => {
+  it('reports the subject’s name as stored, including V5-04’s own marker', async () => {
+    /* After V5-04's `customer_contact` class runs, the stored name IS the
+     * marker, and showing it is the truthful thing to do — the queue needs no
+     * special case. A missing entry means the reader cannot see that customer,
+     * which the screen renders as "no name shown" rather than claiming an
+     * erasure it cannot know about. */
     const subject = await insertSubject('Label Subject')
-    const raised = await raiseRequest(subject.customerId, 'erasure')
-    const id = raised.body._id as string
-    await call('PATCH', `/pdpl/requests/${id}`, owner, { status: 'verifying' })
-    await call('PATCH', `/pdpl/requests/${id}`, owner, { status: 'in_progress' })
-    await call('PATCH', `/pdpl/requests/${id}`, owner, { status: 'completed', outcomeNote: 'Done.' })
+    const raised = await raiseRequest(subject.customerId, 'access')
 
-    const queue = await call('GET', '/pdpl/requests', owner)
-    const row = queue.body.rows.find((entry: any) => entry._id === id)
-    expect(row.subjectLabel, 'an erased subject has no name to show').toBeNull()
-    /* The request's own type and status are what say an erasure happened — the
-     * label does not, because a branch-narrowed reader sees the same null for a
-     * subject they simply cannot read. */
-    expect(row.type).toBe('erasure')
-    expect(row.status).toBe('completed')
+    const before = await call('GET', '/pdpl/requests', owner)
+    expect(
+      before.body.rows.find((e: any) => e._id === raised.body._id).subjectLabel,
+    ).toBe(subject.name)
+
+    registerDefaultErasers()
+    const eraser = eraserFor('customer_contact')
+    await withTenant(harness.handle.db, systemPrincipal(SEED.orgId, SEED.systemUserId), async (tx) => {
+      const plan = await eraser.plan(tx, { subjectIds: [subject.customerId] })
+      await eraser.apply(tx, plan, 'anonymise', { kind: 'erasure_request', requestId: ulid() })
+    })
+
+    const after = await call('GET', '/pdpl/requests', owner)
+    const label = after.body.rows.find((e: any) => e._id === raised.body._id).subjectLabel
+    expect(label).not.toBe(subject.name)
+    expect(label, 'the stored marker is what the queue shows').toBeTruthy()
   })
 })

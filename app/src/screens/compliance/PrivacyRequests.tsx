@@ -4,7 +4,7 @@ import { StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import { ErrorState } from '@/components/ui/States'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -46,13 +46,15 @@ import { IsoDate, NotTrackedNote, Pill, ServerTotalsNote, type Tone } from './sh
  *  table each row was read from. A consent that could be granted in two places
  *  is one this system could forge.
  *
- *  **An erasure cannot be undone, and the screen says what it will keep.**
- *  Completing an erasure anonymises the person across the customer tables and
- *  deliberately retains the issued invoices, credit notes, receipts and the
- *  accounting record — the buyer name on an issued invoice is an input to the
- *  ZATCA document hash chain, so rewriting it would break every document after
- *  it. The confirmation names that before the button is pressed, and the stored
- *  report names it again afterwards. */
+ *  **Erasure is not on this screen.** V5-04's Data Subject Requests screen owns
+ *  it, with the identity check in front of it and the data-class taxonomy
+ *  behind it; this one handles the access and correction half and the register
+ *  beside it. A second place to file an erasure would be a second place for it
+ *  to go wrong.
+ *
+ *  **The queue is ordered by what needs answering first** — oldest due date,
+ *  undated last — because the screen does not re-sort and newest-first buried
+ *  the overdue request under every later submission. */
 
 const STATUS_TONE: Record<DataSubjectRequestStatus, Tone> = {
   received: 'orange',
@@ -75,7 +77,6 @@ const STATUS_LABEL: Record<DataSubjectRequestStatus, string> = {
 const TYPE_LABEL: Record<DataSubjectRequestType, string> = {
   access: 'Access',
   correction: 'Correction',
-  erasure: 'Erasure',
 }
 
 const PURPOSE_LABEL: Record<string, string> = {
@@ -151,12 +152,27 @@ function ResponsePeriod() {
     onError: (error: Error) => toast.show({ title: t('Could not save'), description: error.message, error: true }),
   })
 
-  const current = settings.data?.responseDays ?? null
+  /* `null` is reserved for a response that loaded and genuinely holds no
+   * period. Collapsing the loading and error states into it would tell the
+   * operator "no period is configured" on a network blip — and on a persistent
+   * failure it would say so for ever. For a feature whose whole position is
+   * "this product asserts no deadline", claiming the tenant has not set one
+   * when the server may hold one is exactly the wrong way to be wrong. */
+  const loaded = settings.isSuccess ? settings.data : null
+  const current = loaded ? loaded.responseDays : null
   const valid = /^\d{1,3}$/.test(draft.trim()) && Number(draft) >= 1 && Number(draft) <= 365
 
   return (
     <Card className="flex flex-col gap-3 p-4">
       <p className="m-0 text-[13px] font-semibold text-heading">{t('Response period')}</p>
+      {settings.isLoading ? (
+        <Loading />
+      ) : settings.isError ? (
+        <ErrorState
+          description={(settings.error as Error | null)?.message}
+          onRetry={() => void settings.refetch()}
+        />
+      ) : (
       <p className="m-0 text-[13px] text-muted">
         {current === null
           ? t(
@@ -169,10 +185,11 @@ function ResponsePeriod() {
           </span>
         )}
       </p>
+      )}
 
       {/* The warning the brief requires, rendered from the server's own flag so
           it cannot be dropped here while the server still means it. */}
-      {settings.data?.counselConfirmationRequired ? (
+      {loaded?.counselConfirmationRequired ? (
         <div className="flex items-start gap-3 rounded-lg border border-border bg-inset px-4 py-3 text-[13px]">
           <span className="flex flex-shrink-0 rounded-lg bg-tint-orange p-2 text-salis-orange" aria-hidden>
             <Icon name="Scale" size={16} />
@@ -188,7 +205,7 @@ function ResponsePeriod() {
         </div>
       ) : null}
 
-      {mayConfigure ? (
+      {mayConfigure && settings.isSuccess ? (
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1">
             <span className="text-[11px] font-medium text-muted">{t('Days from receipt')}</span>
@@ -331,11 +348,13 @@ function ConsentRegister() {
   )
 }
 
-/** The note a closing move needs, and — for an erasure — what it will keep.
+/** The note a closing move needs, with what the subject actually asked for
+ *  beside it.
  *
  *  One component for both terminal moves, because both need the same thing from
- *  the server: a stated outcome. What differs is what the operator is about to
- *  do, so the erasure copy is shown only when the move actually erases. */
+ *  the server: a stated outcome. The request's own words are shown here because
+ *  the queue could not show them — staff were being asked to record what was
+ *  done about a correction without being able to see what needed correcting. */
 function CloseConfirm({
   row,
   target,
@@ -351,40 +370,29 @@ function CloseConfirm({
 }) {
   const { t } = usePreferences()
   const [note, setNote] = useState('')
-  const erasing = target === 'completed' && row.type === 'erasure'
   return (
     <Card className="flex flex-col gap-3 p-4">
       <p className="m-0 text-[13px] font-semibold text-heading">
-        {erasing
-          ? t('Carry out this erasure')
-          : target === 'completed'
-            ? t('Complete this request')
-            : t('Refuse this request')}{' '}
+        {target === 'completed' ? t('Complete this request') : t('Refuse this request')}{' '}
         <span dir="ltr" className="font-mono text-[12px] text-muted">
           {row._id}
         </span>
       </p>
 
-      {erasing ? (
-        <>
-          <p className="m-0 text-[13px] text-muted">
-            {t(
-              'The name, telephone number, email address and free-text notes held about this person will be overwritten across the customer, portal account, vehicle, job, estimate and correspondence records. This cannot be undone.',
-            )}
-          </p>
-          <p className="m-0 text-[13px] text-muted">
-            {t(
-              'The issued invoices, credit notes, debit notes, receipts and the accounting entries are kept, with the buyer name on them: a tax invoice is a statutory record, and the buyer name is part of the ZATCA document hash chain, so changing it would invalidate every document issued after it. The stored report lists every table kept and why.',
-            )}
-          </p>
-        </>
-      ) : (
-        <p className="m-0 text-[13px] text-muted">
-          {t(
-            'A closed request has to say what was done and on what ground, so the record is a decision rather than a row that stopped.',
-          )}
+      {/* What the subject actually asked for, so the outcome is written against
+          it rather than from memory. */}
+      <div className="rounded-lg border border-border bg-inset px-4 py-3 text-[13px]">
+        <p className="m-0 font-semibold text-heading">
+          {t(TYPE_LABEL[row.type])} · {t('what they asked for')}
         </p>
-      )}
+        <p className="m-0 mt-0.5 whitespace-pre-wrap text-muted">{row.detail}</p>
+      </div>
+
+      <p className="m-0 text-[13px] text-muted">
+        {t(
+          'A closed request has to say what was done and on what ground, so the record is a decision rather than a row that stopped.',
+        )}
+      </p>
 
       <label className="flex flex-col gap-1">
         <span className="text-[11px] font-medium text-muted">{t('Outcome to record')}</span>
@@ -401,11 +409,9 @@ function CloseConfirm({
         <Button size="sm" onClick={() => onConfirm(note.trim())} disabled={note.trim().length === 0 || pending}>
           {pending
             ? t('Saving...')
-            : erasing
-              ? t('Carry Out Erasure')
-              : target === 'completed'
-                ? t('Complete Request')
-                : t('Refuse Request')}
+            : target === 'completed'
+              ? t('Complete Request')
+              : t('Refuse Request')}
         </Button>
         <Button size="sm" variant="subtle" onClick={onCancel} disabled={pending}>
           {t('Cancel')}
@@ -429,7 +435,6 @@ export function PrivacyRequests() {
   } | null>(null)
 
   const mayMove = can('compliance', 'e')
-  const mayErase = can('compliance', 'd')
 
   const requests = useQuery({
     queryKey: QUERY_REQUESTS,
@@ -442,16 +447,17 @@ export function PrivacyRequests() {
       id: string
       status: DataSubjectRequestStatus
       outcomeNote?: string | null
-    }) => pdplAdminApi!.advance(input.id, { status: input.status, outcomeNote: input.outcomeNote ?? null }),
+      _version?: number
+    }) =>
+      pdplAdminApi!.advance(input.id, {
+        status: input.status,
+        outcomeNote: input.outcomeNote ?? null,
+        _version: input._version,
+      }),
     onSuccess: (next) => {
       void client.invalidateQueries({ queryKey: QUERY_REQUESTS })
       setClosing(null)
-      toast.show({
-        title: t(next.erasureReport ? 'Erasure carried out' : 'Request moved'),
-        description: next.erasureReport
-          ? t('The personal fields were overwritten and the table-by-table record stored on the request.')
-          : t(STATUS_LABEL[next.status]),
-      })
+      toast.show({ title: t('Request moved'), description: t(STATUS_LABEL[next.status]) })
     },
     onError: (error: Error) => toast.show({ title: t('Could not update'), description: error.message, error: true }),
   })
@@ -472,9 +478,9 @@ export function PrivacyRequests() {
   const stats: Stat[] = [
     { label: 'Open Requests', value: open.length, caption: 'Still being worked on', highlight: true },
     {
-      label: 'Erasures Open',
-      value: open.filter((r) => r.type === 'erasure').length,
-      caption: 'Need the destructive grant to complete',
+      label: 'Awaiting Identity',
+      value: open.filter((r) => r.status === 'verifying').length,
+      caption: 'Identity being established',
       tone: 'warning',
     },
     {
@@ -493,22 +499,22 @@ export function PrivacyRequests() {
    *  would be a 400 the operator could not have anticipated. */
   const moves = (r: DataSubjectRequestRow) =>
     NEXT[r.status].map((target) => {
-      const erasesData = target === 'completed' && r.type === 'erasure'
       const terminal = TERMINAL.includes(target)
-      const allowed = erasesData ? mayErase : mayMove
       const onClick = terminal
         ? () => setClosing({ row: r, target: target as 'completed' | 'refused' })
-        : () => advance.mutate({ id: r._id, status: target })
+        : /* `_version` claims the row this screen read, so a queue that has
+           * moved under the operator says so instead of failing on the
+           * transition. */
+          () => advance.mutate({ id: r._id, status: target, _version: r._version })
       return (
         <Button
           key={target}
           size="sm"
           variant="subtle"
-          disabled={!allowed || advance.isPending}
+          disabled={!mayMove || advance.isPending}
           onClick={onClick}
           aria-label={`${t(MOVE_LABEL[target])}: ${r.subjectLabel ?? t('No name shown')}`}
         >
-          {erasesData ? <Icon name="Trash2" size={13} /> : null}
           {t(MOVE_LABEL[target])}
         </Button>
       )
@@ -539,7 +545,7 @@ export function PrivacyRequests() {
       header: 'Outcome',
       cell: (r) => r.outcomeNote ?? <span className="text-muted">{'—'}</span>,
     },
-    ...(mayMove || mayErase
+    ...(mayMove
       ? [
           {
             header: 'Actions',
@@ -595,7 +601,7 @@ export function PrivacyRequests() {
           <MobileCardRow label={t('Due')}>
             {r.dueOn === null ? t('No period set') : <IsoDate value={r.dueOn} />}
           </MobileCardRow>
-          {mayMove || mayErase ? (
+          {mayMove ? (
             <MobileCardRow>
               <div className="flex flex-wrap gap-2">{moves(r)}</div>
             </MobileCardRow>
@@ -623,7 +629,12 @@ export function PrivacyRequests() {
       pending={advance.isPending}
       onCancel={() => setClosing(null)}
       onConfirm={(note) =>
-        advance.mutate({ id: closing.row._id, status: closing.target, outcomeNote: note })
+        advance.mutate({
+          id: closing.row._id,
+          status: closing.target,
+          outcomeNote: note,
+          _version: closing.row._version,
+        })
       }
     />
   ) : null

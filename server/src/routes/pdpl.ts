@@ -1,13 +1,20 @@
-/** PDPL: the consent register, data-subject requests, and erasure (OC-03, N50).
+/** PDPL: the consent register and data-subject access/correction requests
+ *  (OC-03, N50).
+ *
+ *  **Erasure is not here.** V5-04 / #152 owns it: `erasure_requests`, the
+ *  `IdentityVerifier` port in front of it, the `DataClassEraser` port and the
+ *  `DATA_CLASSES` taxonomy behind it, and its own admin screen. This file adds
+ *  the consent half of OC-03 beside it and holds no erasure state, because two
+ *  places that both record an erasure ask is the same defect the consent
+ *  register refuses a few lines down.
  *
  *  **Two audiences, and the split is the access design.**
  *
  *  The staff half is gated by `compliance` — the module that already holds the
  *  obligations register and the waste-disposal records, so a tenant that has
  *  decided who answers for compliance has already decided who answers for this.
- *  Reading the queue needs `v`, moving a request needs `e`, carrying out an
- *  erasure needs `d` (the destructive grant: it is the one action here that
- *  cannot be undone), and setting the response period needs `c`.
+ *  Reading the queue needs `v`, moving a request needs `e`, and setting the
+ *  response period needs `c`.
  *
  *  The portal half is the subject's own right, and is gated exactly as the
  *  customer's inbox and notification preferences are
@@ -20,23 +27,24 @@
  *  **The subject is never in the body.** `POST /customer-app/privacy-requests`
  *  takes a type and the person's own words and nothing else: the subject is the
  *  authenticated customer. An endpoint that let a request name its own subject
- *  would let one customer ask for another customer's data, which is the single
- *  thing a data-subject endpoint must not permit.
+ *  would let one customer ask about another customer's data, which is the
+ *  single thing a data-subject endpoint must not permit.
  *
  *  **The register reads three sources and writes to one.** `ai_processing` is
  *  read from `ai_org_settings` (0041) and `marketing` from
- *  `marketing_consent_records` (0091); `consent_records` (0103) refuses both
+ *  `marketing_consent_records` (0091); `consent_records` (0124) refuses both
  *  purposes at the database, so the register cannot become a second, staler
  *  answer to "did they consent". Every row says which source it came from.
  *
  *  **No deadline is computed from a constant.** A request's due date is
- *  `received_at + pdpl_request_settings.response_days`, and when that setting is
- *  unset the request carries **no due date at all** rather than a guessed one.
- *  Every response carries `counselConfirmationRequired: true`, so the screen and
- *  any report say the period must be confirmed with counsel because the server
- *  told them to, not because each remembered to.
+ *  `received_at + pdpl_request_settings.response_days`, worked out in the
+ *  tenant's own time zone, and when that setting is unset the request carries
+ *  **no due date at all** rather than a guessed one. Every response carries
+ *  `counselConfirmationRequired: true`, so the screen and any report say the
+ *  period must be confirmed with counsel because the server told them to, not
+ *  because each remembered to.
  */
-import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
@@ -53,7 +61,6 @@ import {
   type DataSubjectRequestRow,
   type DataSubjectRequestStatus,
   type DataSubjectRequestsView,
-  type ErasureReport,
   type PdplSettingsView,
 } from '@salis/contract'
 import { checkTransition } from '@salis/contract/rules'
@@ -70,8 +77,8 @@ import {
 } from '../db/schema'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { anonymiseCustomer, customerExists } from '../pdpl/anonymise'
-import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+import { orgTimeZone } from '../db/org-timezone'
+import { badRequest, conflict, forbidden, notFound, ruleViolated, versionConflict } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 
@@ -79,11 +86,6 @@ export interface PdplDeps {
   db: Database
 }
 
-/** The scopes whose RLS view is narrower than the organization. An erasure
- *  refuses to run under one of these — see the guard in `PATCH
- *  /pdpl/requests/:id`. `platform` and `all` are the two that see the whole
- *  tenant, so everything else is narrowed. */
-const NARROWED_SCOPES: readonly string[] = ['branch', 'own', 'self', 'assigned', 'external']
 
 /* ───────────────────────────────────────────────────────────────── guards */
 
@@ -131,16 +133,33 @@ async function responseDaysOf(tx: Tx, orgId: string): Promise<number | null> {
   return row?.responseDays ?? null
 }
 
-/** `receivedAt + days`, as `YYYY-MM-DD`, or null when there is no period.
+/** `receivedAt + days`, as `YYYY-MM-DD` in the organization's own calendar, or
+ *  null when there is no period.
  *
  *  Null is the honest answer and the only one this product is entitled to give
  *  until a tenant tells it the period: a due date invented here would be this
- *  system asserting a legal deadline, and it would be wrong silently. */
-function dueOnFrom(receivedAt: Date, days: number | null): string | null {
+ *  system asserting a legal deadline, and it would be wrong silently.
+ *
+ *  **The addition happens in PostgreSQL, in the tenant's time zone.** Doing it
+ *  in UTC from a JavaScript `Date` is off by a day for anything received after
+ *  21:00 UTC, because that is already tomorrow in Riyadh — so a request taken
+ *  late one evening would be recorded as due a day earlier than the workshop's
+ *  own calendar says. `orgTimeZone` is the same helper the franchise and
+ *  quality-control reports date their periods with. */
+async function dueOnFrom(
+  tx: Tx,
+  orgId: string,
+  receivedAt: Date,
+  days: number | null,
+): Promise<string | null> {
   if (days === null) return null
-  const due = new Date(receivedAt.getTime())
-  due.setUTCDate(due.getUTCDate() + days)
-  return due.toISOString().slice(0, 10)
+  const zone = await orgTimeZone(tx, orgId)
+  const rows = (await tx.execute(sql`
+    select to_char(
+             ((${receivedAt.toISOString()}::timestamptz at time zone ${zone})::date
+                + make_interval(days => ${days})),
+             'YYYY-MM-DD') as due`)) as unknown as { due: string }[]
+  return rows[0]?.due ?? null
 }
 
 /* ───────────────────────────────────────────────────────────── presenters */
@@ -166,7 +185,6 @@ function presentRequest(
     handledBy: row.handledBy ?? null,
     handledByName,
     outcomeNote: row.outcomeNote ?? null,
-    erasureReport: (row.erasureReport as ErasureReport | null) ?? null,
   }
 }
 
@@ -224,9 +242,15 @@ export function registerPdplRoutes(app: FastifyInstance, deps: PdplDeps): void {
         channel: 'platform',
         textVersion: null,
         grantedAt: aiGranted && ai?.consentAt ? new Date(ai.consentAt).toISOString() : null,
-        /* A withdrawal has a date only when there is a row to read it from;
-         * never having consented is not a withdrawal and carries no timestamp. */
-        withdrawnAt: !aiGranted && ai ? new Date(ai.updatedAt).toISOString() : null,
+        /* **No date is invented for the withdrawal.** `ai_org_settings` records
+         * when consent was GIVEN (`consent_at`) and clears it when AI is turned
+         * off; it records nowhere when it was withdrawn. `updated_at` is not
+         * that date — `bump_version()` moves it on every later edit, so a
+         * budget or model change would be presented as the moment the tenant
+         * withdrew. So the register reports the withdrawal as undated rather
+         * than dating it from a column that means something else, and
+         * `active: false` is the part that is actually known. */
+        withdrawnAt: null,
         source: 'ai_settings',
         origin: 'ai_org_settings',
         active: aiGranted,
@@ -511,7 +535,14 @@ export function registerPdplRoutes(app: FastifyInstance, deps: PdplDeps): void {
         .select()
         .from(dataSubjectRequests)
         .where(and(eq(dataSubjectRequests.orgId, principal.orgId), isNull(dataSubjectRequests.deletedAt)))
-        .orderBy(desc(dataSubjectRequests.createdAt))
+        /* Oldest due date first, with the undated last and receipt time as the
+         * tie-break — the order `data_subject_requests_queue_idx` exists for.
+         * Newest-first buried the request that needed answering soonest under
+         * every later submission, and the screen does not re-sort. */
+        .orderBy(
+          sql`${dataSubjectRequests.dueOn} asc nulls last`,
+          asc(dataSubjectRequests.receivedAt),
+        )
       const customerNames = await labelCustomers(
         tx,
         principal.orgId,
@@ -540,72 +571,46 @@ export function registerPdplRoutes(app: FastifyInstance, deps: PdplDeps): void {
 
   /** Move a request along the lifecycle.
    *
-   *  `d` rather than `e` when the move is an erasure's completion: that one
-   *  overwrites personal fields across sixteen tables and cannot be undone, so
-   *  it is gated by the destructive grant rather than the ordinary edit one.
-   *  Every other move needs `e`.
+   *  Needs `compliance:e`. There is no destructive variant here any more:
+   *  erasure is V5-04 / #152's flow, and the moves this route makes are
+   *  reversible records of who did what.
    *
-   *  The anonymiser runs **inside this transaction**, so a request that reaches
-   *  `completed` and an erasure that was carried out are the same event: there
-   *  is no window in which the record says done and the data says otherwise. */
+   *  **The read takes a row lock.** Two members of staff acting on the same
+   *  request would otherwise each validate the same stored status and the later
+   *  write would silently overwrite the earlier one — one closing it
+   *  `completed` and the other `refused`, leaving a request whose recorded
+   *  outcome is whichever transaction committed last. `FOR UPDATE` serialises
+   *  them, and the loser then validates against the status the winner left and
+   *  is refused by the transition table. The caller may also send `_version`
+   *  to claim the row it read, which turns a stale screen into a 409 rather
+   *  than a surprise. */
   app.patch('/pdpl/requests/:id', async (request) => {
     const principal = principalOf(request)
+    requirePermission(principal, 'compliance', 'e')
     const { id } = request.params as { id: string }
     const input = parse(dataSubjectRequestAdvance, request.body, 'Invalid request update.')
 
     const result = await withTenant(deps.db, principal, async (tx) => {
-      const [existing] = await tx
-        .select()
-        .from(dataSubjectRequests)
-        .where(
-          and(
-            eq(dataSubjectRequests.orgId, principal.orgId),
-            eq(dataSubjectRequests.id, id),
-            isNull(dataSubjectRequests.deletedAt),
-          ),
-        )
-        .limit(1)
+      /* `SELECT … FOR UPDATE` rather than a plain read: see the header. */
+      const locked = (await tx.execute(sql`
+        select * from "data_subject_requests"
+         where "org_id" = ${principal.orgId}
+           and "id" = ${id}
+           and "deleted_at" is null
+         for update`)) as unknown as (typeof dataSubjectRequests.$inferSelect)[]
+      const existing = locked[0]
       if (!existing) throw notFound('Privacy request')
 
-      const completingErasure = existing.type === 'erasure' && input.status === 'completed'
-      /* The grant is chosen by what the move actually does, not by the route:
-       * completing an erasure destroys personal data, so it needs `d`. */
-      requirePermission(principal, 'compliance', completingErasure ? 'd' : 'e')
+      /* An optimistic-concurrency claim, when the client sends one. The lock
+       * above already makes the write safe; this makes a stale screen say so. */
+      if (input._version !== undefined && input._version !== existing.version) {
+        throw versionConflict()
+      }
 
       const failure = checkTransition('dataSubjectRequest', existing.status, input.status, {
         allowSame: false,
       })
       if (failure) throw ruleViolated(failure.message, failure.field)
-
-      let report: ErasureReport | null = null
-      if (completingErasure) {
-        /* The anonymiser runs under the caller's own RLS view, so a principal
-         * whose scope is narrowed to one branch would reach only the rows in
-         * that branch — anonymising the customer's job cards at their branch,
-         * leaving their estimates at another, and reporting success. A partial
-         * erasure that looks complete is worse than a refusal, so a narrowed
-         * scope is refused here.
-         *
-         * No role ships with both `compliance:d` and a branch scope (`owner`
-         * and `test` hold `d`, and both are scope `all`), but the RBAC matrix
-         * is tenant-editable: a tenant can grant `d` to `manager`, which is
-         * branch-scoped. This is the guard for that, not for today's table. */
-        if (NARROWED_SCOPES.includes(principal.scope)) {
-          throw forbidden(
-            'An erasure must be carried out by an account that can see the whole organization: a branch-narrowed account would anonymise only part of this person’s records and report it as complete.',
-          )
-        }
-        if (existing.subjectKind !== 'customer') {
-          /* Only the customer anonymiser exists today. Saying so is the right
-           * answer: silently marking an employee's erasure complete would be
-           * this product claiming to have done work it has not written. */
-          throw ruleViolated(
-            'Only a customer erasure can be carried out automatically; this subject must be handled by hand and the request closed with the outcome stated.',
-            'status',
-          )
-        }
-        report = await anonymiseCustomer(tx, principal.orgId, existing.subjectId)
-      }
 
       const [updated] = await tx
         .update(dataSubjectRequests)
@@ -613,16 +618,12 @@ export function registerPdplRoutes(app: FastifyInstance, deps: PdplDeps): void {
           status: input.status,
           outcomeNote: input.outcomeNote ?? existing.outcomeNote,
           handledBy: principal.userId,
-          erasureReport: report ?? existing.erasureReport,
           updatedBy: principal.userId,
         })
         .where(eq(dataSubjectRequests.id, existing.id))
         .returning()
       if (!updated) throw badRequest('Could not update the request.')
 
-      /* The audit entry names the move and the outcome, and for an erasure the
-       * table-by-table report — so the audit log says what was destroyed, which
-       * is the one record an erasure must leave behind. */
       await writeAudit(tx, {
         actor: principal,
         action: 'update',
@@ -633,11 +634,8 @@ export function registerPdplRoutes(app: FastifyInstance, deps: PdplDeps): void {
           status: updated.status,
           type: updated.type,
           outcomeNote: updated.outcomeNote,
-          erased: report ? report.anonymised.filter((entry) => entry.rows > 0).map((entry) => entry.table) : null,
         },
-        reason: completingErasure
-          ? 'erasure carried out under a data-subject request'
-          : 'data-subject request moved',
+        reason: 'data-subject request moved',
         ...metaOf(request),
       })
 
@@ -684,6 +682,72 @@ export function registerPdplRoutes(app: FastifyInstance, deps: PdplDeps): void {
     return { rows, responseDays, counselConfirmationRequired: true } satisfies DataSubjectRequestsView
   })
 
+  /** The subject withdraws their own request.
+   *
+   *  The lifecycle has always allowed `withdrawn` from every live state, and
+   *  nothing exposed it: the portal could only create and read, and staff had
+   *  to choose between leaving a request open forever and closing it `refused`
+   *  — which says the workshop declined something the person had dropped. So
+   *  the person who raised it can withdraw it, and `refused` goes back to
+   *  meaning what it says.
+   *
+   *  No outcome note is asked of them. The contract requires one for a terminal
+   *  status, and this supplies it: the fact that the subject withdrew the
+   *  request *is* the outcome, and making someone explain why they changed
+   *  their mind about their own data would be a strange thing to require. */
+  app.post('/customer-app/privacy-requests/:id/withdraw', async (request) => {
+    const principal = principalOf(request)
+    const customerId = requireSubject(principal)
+    const { id } = request.params as { id: string }
+
+    const row = await withTenant(deps.db, principal, async (tx) => {
+      /* Locked for the same reason the staff route locks: a withdrawal racing a
+       * member of staff closing the same request must not overwrite them. */
+      const locked = (await tx.execute(sql`
+        select * from "data_subject_requests"
+         where "org_id" = ${principal.orgId}
+           and "id" = ${id}
+           and "subject_kind" = 'customer'
+           and "subject_id" = ${customerId}
+           and "deleted_at" is null
+         for update`)) as unknown as (typeof dataSubjectRequests.$inferSelect)[]
+      const existing = locked[0]
+      /* RLS would hide another customer's request anyway; the explicit subject
+       * predicate means a wrong id is a 404 rather than a silent no-op. */
+      if (!existing) throw notFound('Privacy request')
+
+      const failure = checkTransition('dataSubjectRequest', existing.status, 'withdrawn', {
+        allowSame: false,
+      })
+      if (failure) throw ruleViolated(failure.message, failure.field)
+
+      const [updated] = await tx
+        .update(dataSubjectRequests)
+        .set({
+          status: 'withdrawn',
+          outcomeNote: 'Withdrawn by the data subject.',
+          updatedBy: principal.userId,
+        })
+        .where(eq(dataSubjectRequests.id, existing.id))
+        .returning()
+      if (!updated) throw badRequest('Could not withdraw the request.')
+
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'update',
+        entity: 'data_subject_request',
+        entityId: updated.id,
+        before: { status: existing.status },
+        after: { status: updated.status, type: updated.type },
+        reason: 'data subject withdrew their own privacy request',
+        ...metaOf(request),
+      })
+      return updated
+    })
+
+    return presentRequest(row, null, null)
+  })
+
   app.post('/customer-app/privacy-requests', async (request, reply) => {
     const principal = principalOf(request)
     const customerId = requireSubject(principal)
@@ -727,7 +791,7 @@ export function registerPdplRoutes(app: FastifyInstance, deps: PdplDeps): void {
           status: 'received',
           detail: input.detail,
           receivedAt,
-          dueOn: dueOnFrom(receivedAt, days),
+          dueOn: await dueOnFrom(tx, principal.orgId, receivedAt, days),
           responseDaysApplied: days,
           createdBy: principal.userId,
           updatedBy: principal.userId,
@@ -761,27 +825,34 @@ export function registerPdplRoutes(app: FastifyInstance, deps: PdplDeps): void {
 
 /** Customer names for a set of ids, read under the caller's RLS.
  *
- *  An anonymised customer is reported as **null rather than as the redaction
- *  marker**: the screens then show a translated "no name shown" label instead
- *  of printing `[erased]` where a person's name goes, which is the difference
- *  between a screen that says what happened and one that looks broken.
+ *  The name is returned as stored, including V5-04's own marker: a customer its
+ *  `customer_contact` class has anonymised reads `Erased customer`, which is
+ *  already the truthful thing to show and needs no special case here.
  *
- *  Null has a second cause, which is why the screens' label does not claim the
- *  first: these request and consent rows are org-level, but `customers` rows
- *  carry a branch, so a branch-narrowed reader can see a request whose subject
- *  they cannot name. "Erased" would be a lie in that case, so neither the
- *  server nor the screen asserts it — whether a person was erased is read from
- *  the request's own type and status, which are always visible. */
+ *  A missing entry means the reader cannot see that customer rather than that
+ *  the customer has no name — these request and consent rows are org-level, but
+ *  `customers` rows carry a branch, so a branch-narrowed reader can see a
+ *  request whose subject they cannot name. The screens say "no name shown",
+ *  which is true either way. */
 async function labelCustomers(tx: Tx, orgId: string, ids: string[]): Promise<Map<string, string>> {
   const unique = [...new Set(ids)]
   if (unique.length === 0) return new Map()
   const rows = await tx
-    .select({ id: customers.id, name: customers.name, anonymisedAt: customers.anonymisedAt })
+    .select({ id: customers.id, name: customers.name })
     .from(customers)
     .where(and(eq(customers.orgId, orgId), inArray(customers.id, unique)))
-  return new Map(
-    rows.filter((row) => row.anonymisedAt === null).map((row) => [row.id, row.name] as const),
-  )
+  return new Map(rows.map((row) => [row.id, row.name] as const))
+}
+
+/** Whether the customer exists in this tenant, read under the caller's RLS so a
+ *  foreign tenant's customer and a missing one give the same answer. */
+async function customerExists(tx: Tx, orgId: string, customerId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: customers.id })
+    .from(customers)
+    .where(and(eq(customers.orgId, orgId), eq(customers.id, customerId), isNull(customers.deletedAt)))
+    .limit(1)
+  return Boolean(row)
 }
 
 async function labelUsers(tx: Tx, orgId: string, ids: string[]): Promise<Map<string, string>> {
