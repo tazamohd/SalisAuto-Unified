@@ -237,9 +237,15 @@ describe('activating a definition', () => {
       { status: 'active' },
       second.body._version,
     )
-    /* The partial unique index refuses it: two active chains would make "which
-     * one approved this" depend on row order. */
-    expect(activated.status).toBeGreaterThanOrEqual(400)
+    /* Two active chains would make "which one approved this" depend on row
+     * order. The writer refuses it by name before the partial unique index
+     * would, which is the difference between a message about workflows and
+     * the generic "That value is already in use." the raw 23505 produced.
+     * Asserted exactly: `>= 400` passed just as happily on a 500, which is
+     * the one thing this test exists to catch. */
+    expect(activated.status, JSON.stringify(activated.body)).toBe(409)
+    expect(activated.body.error.code).toBe('conflict')
+    expect(activated.body.error.message).toMatch(/already the active workflow for requisitions/i)
   })
 })
 
