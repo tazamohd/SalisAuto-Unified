@@ -895,6 +895,13 @@
       "when": 1795615325141,
       "tag": "0127_rbac_matrix_self_read",
       "breakpoints": true
+    },
+    {
+      "idx": 128,
+      "version": "7",
+      "when": 1795615326141,
+      "tag": "0128_brand_profiles",
+      "breakpoints": true
     }
   ]
 }
