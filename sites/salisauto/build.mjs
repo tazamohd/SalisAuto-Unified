@@ -13,6 +13,7 @@ import { home } from './page-home.mjs';
 import { lifecycle, features, zatca, parts, fleet, customer, portals, security } from './page-product.mjs';
 import { pricing, about, contact, founding, notFound } from './page-info.mjs';
 import { rolesPage, onboarding, support, roadmap, faqPage, partners, press } from './page-more.mjs';
+import { store } from './page-store.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -45,6 +46,7 @@ function header(page) {
       <ul>
         ${dropdown(page, 'Product', 'المنتج', PRODUCT_MENU, PRODUCT_KEYS)}
         <li><a href="${B}pricing.html"${on('pricing')}>${t('Pricing', 'الأسعار')}</a></li>
+        <li><a href="${B}store.html"${on('store')}>${t('Store', 'المتجر')}</a></li>
         ${dropdown(page, 'Getting started', 'البدء', START_MENU, START_KEYS)}
         ${dropdown(page, 'Company', 'الشركة', COMPANY_MENU, COMPANY_KEYS)}
       </ul>
@@ -60,6 +62,7 @@ function header(page) {
     <span class="grp">${t('Product', 'المنتج')}</span>
     ${PRODUCT_MENU.map(([h, , en, ar]) => `<a href="${B}${h}">${t(en, ar)}</a>`).join('\n    ')}
     <a href="${B}pricing.html">${t('Pricing', 'الأسعار')}</a>
+    <a href="${B}store.html">${t('Store', 'المتجر')}</a>
     <span class="grp">${t('Getting started', 'البدء')}</span>
     ${START_MENU.map(([h, , en, ar]) => `<a href="${B}${h}">${t(en, ar)}</a>`).join('\n    ')}
     <span class="grp">${t('Company', 'الشركة')}</span>
@@ -86,6 +89,7 @@ function footer(page) {
       <ul>
         ${PRODUCT_MENU.map(([h, , en, ar]) => `<li><a href="${B}${h}">${t(en, ar)}</a></li>`).join('\n        ')}
         <li><a href="${B}pricing.html">${t('Pricing', 'الأسعار')}</a></li>
+        <li><a href="${B}store.html">${t('Store', 'المتجر')}</a></li>
       </ul>
     </div>
     <div>
@@ -170,7 +174,7 @@ function head(page) {
 
 const BODIES = {
   home, lifecycle, features, zatca, parts, fleet, customer, portals, security, roles: rolesPage,
-  onboarding, support, roadmap, faq: faqPage, partners, press, pricing, about, contact, founding,
+  onboarding, support, roadmap, faq: faqPage, partners, press, pricing, about, contact, founding, store,
 };
 
 /* ---------------------------------------------------------------- write */

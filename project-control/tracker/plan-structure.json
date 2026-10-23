@@ -1,62 +1,567 @@
 {
   "agents": 24,
   "waves": [
-    { "id":"W0", "name":"Reconnaissance", "active": true, "days": 3,
-      "agents":"Agents 01 Orchestrator · 02 Registry Auditor",
-      "exit":"Control system, master registry, gap report, dependency graph and risk register exist. No mass implementation yet.",
-      "groups":[ {"id":"G0","name":"Repository audit","days":0,"done":true,"domains":[]},
-                 {"id":"G1","name":"Master registry, matrix and generated coverage gates","days":3,"domains":[]} ] },
-    { "id":"W1", "name":"Foundation — the critical path", "days": 42,
-      "agents":"Agents 04 UI · 05 Backend/Data · 06 Auth/Security · 07 Test Infrastructure",
-      "exit":"Contracts stable: primitives, repository + API + schema, authn/authz, test harness. Product agents idle until this lands.",
-      "groups":[ {"id":"G2","name":"UI foundation, modal, form, shells, 23 dead CTAs","days":18,"domains":["ui"]},
-                 {"id":"G3","name":"Server, schema, RLS, auth lifecycle, RBAC, audit, repository swap","days":24,"domains":["auth"]} ] },
-    { "id":"W2", "name":"Product parallelisation", "days": 146,
-      "agents":"Agents 08 Workshop · 09 CRM · 10 Inventory · 11 Procurement · 12 Accounting · 13 Insurance/Fleet/Loans · 14 HR · 15 AI · 16 Portals · 17 Website",
-      "exit":"Every domain capability implemented against real endpoints.",
-      "groups":[ {"id":"G4","name":"Customers and vehicles — CRUD and detail pages","days":12,"domains":["crm"]},
-                 {"id":"G5","name":"Workshop chain, estimates, invoices, payments","days":16,"domains":["workshop"]},
-                 {"id":"G6","name":"Inventory and procurement","days":12,"domains":["parts","procurement"]},
-                 {"id":"G7","name":"Accounting, tax, reconciliation, reports","days":12,"domains":["accounting"]},
-                 {"id":"G9","name":"AI hub and administration","days":14,"domains":["ai","admin"]},
-                 {"id":"G10","name":"Portals, kiosk, customer mobile app","days":20,"domains":["portals","customerapp"]},
-                 {"id":"G11","name":"Public website and landing system","days":14,"domains":["website"]},
-                 {"id":"G12","name":"Feature-map screens","days":28,"domains":["featuremap"]} ] },
-    { "id":"W3", "name":"Cross-cutting hardening — overlaps W2", "days": 44,
-      "agents":"Agents 18 Mobile/Tablet · 19 Arabic/RTL · 20 Accessibility · 21 Security · 22 Performance",
-      "exit":"Sweeps stay current with W2 rather than queueing behind it.",
-      "groups":[ {"id":"G13","name":"Integrations, files, notifications, search, print, security, a11y, performance","days":26,"domains":[]},
-                 {"id":"—","name":"Responsive, tablet and Arabic/RTL sweep (57 mobile backfills)","days":18,"domains":[]} ] },
-    { "id":"W4", "name":"System integration", "days": 18,
-      "agents":"Agents 03 Release Manager · 23 QA/E2E",
-      "exit":"Full regression green: typecheck, build, unit, integration, E2E, RBAC, security, visual, responsive, RTL, performance.",
-      "groups":[ {"id":"G14a","name":"Full suite, contract, integrity, concurrency, large dataset","days":18,"domains":[]} ] },
-    { "id":"W5", "name":"Certification", "days": 12,
-      "agents":"Agents 03 Release Manager · 24 Documentation",
-      "exit":"Registry fully verified, all gates pass, certification report generated.",
-      "groups":[ {"id":"G14b","name":"Backup/DR restore drill, CI/CD, staging, certification report","days":12,"domains":[]} ] }
+    {
+      "id": "W0",
+      "name": "Reconnaissance",
+      "active": true,
+      "days": 3,
+      "agents": "Agents 01 Orchestrator · 02 Registry Auditor",
+      "exit": "Control system, master registry, gap report, dependency graph and risk register exist. No mass implementation yet.",
+      "groups": [
+        {
+          "id": "G0",
+          "name": "Repository audit",
+          "days": 0,
+          "done": true,
+          "domains": []
+        },
+        {
+          "id": "G1",
+          "name": "Master registry, matrix and generated coverage gates",
+          "days": 3,
+          "domains": []
+        }
+      ]
+    },
+    {
+      "id": "W1",
+      "name": "Foundation — the critical path",
+      "days": 42,
+      "agents": "Agents 04 UI · 05 Backend/Data · 06 Auth/Security · 07 Test Infrastructure",
+      "exit": "Contracts stable: primitives, repository + API + schema, authn/authz, test harness. Product agents idle until this lands.",
+      "groups": [
+        {
+          "id": "G2",
+          "name": "UI foundation, modal, form, shells, 23 dead CTAs",
+          "days": 18,
+          "domains": [
+            "ui"
+          ]
+        },
+        {
+          "id": "G3",
+          "name": "Server, schema, RLS, auth lifecycle, RBAC, audit, repository swap",
+          "days": 24,
+          "domains": [
+            "auth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W2",
+      "name": "Product parallelisation",
+      "days": 146,
+      "agents": "Agents 08 Workshop · 09 CRM · 10 Inventory · 11 Procurement · 12 Accounting · 13 Insurance/Fleet/Loans · 14 HR · 15 AI · 16 Portals · 17 Website",
+      "exit": "Every domain capability implemented against real endpoints.",
+      "groups": [
+        {
+          "id": "G4",
+          "name": "Customers and vehicles — CRUD and detail pages",
+          "days": 12,
+          "domains": [
+            "crm"
+          ]
+        },
+        {
+          "id": "G5",
+          "name": "Workshop chain, estimates, invoices, payments",
+          "days": 16,
+          "domains": [
+            "workshop"
+          ]
+        },
+        {
+          "id": "G6",
+          "name": "Inventory and procurement",
+          "days": 12,
+          "domains": [
+            "parts",
+            "procurement"
+          ]
+        },
+        {
+          "id": "G7",
+          "name": "Accounting, tax, reconciliation, reports",
+          "days": 12,
+          "domains": [
+            "accounting"
+          ]
+        },
+        {
+          "id": "G9",
+          "name": "AI hub and administration",
+          "days": 14,
+          "domains": [
+            "ai",
+            "admin"
+          ]
+        },
+        {
+          "id": "G10",
+          "name": "Portals, kiosk, customer mobile app",
+          "days": 20,
+          "domains": [
+            "portals",
+            "customerapp"
+          ]
+        },
+        {
+          "id": "G11",
+          "name": "Public website and landing system",
+          "days": 14,
+          "domains": [
+            "website"
+          ]
+        },
+        {
+          "id": "G12",
+          "name": "Feature-map screens",
+          "days": 28,
+          "domains": [
+            "featuremap"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W3",
+      "name": "Cross-cutting hardening — overlaps W2",
+      "days": 44,
+      "agents": "Agents 18 Mobile/Tablet · 19 Arabic/RTL · 20 Accessibility · 21 Security · 22 Performance",
+      "exit": "Sweeps stay current with W2 rather than queueing behind it.",
+      "groups": [
+        {
+          "id": "G13",
+          "name": "Integrations, files, notifications, search, print, security, a11y, performance",
+          "days": 26,
+          "domains": []
+        },
+        {
+          "id": "—",
+          "name": "Responsive, tablet and Arabic/RTL sweep (57 mobile backfills)",
+          "days": 18,
+          "domains": []
+        }
+      ]
+    },
+    {
+      "id": "W4",
+      "name": "System integration",
+      "days": 18,
+      "agents": "Agents 03 Release Manager · 23 QA/E2E",
+      "exit": "Full regression green: typecheck, build, unit, integration, E2E, RBAC, security, visual, responsive, RTL, performance.",
+      "groups": [
+        {
+          "id": "G14a",
+          "name": "Full suite, contract, integrity, concurrency, large dataset",
+          "days": 18,
+          "domains": []
+        }
+      ]
+    },
+    {
+      "id": "W5",
+      "name": "Certification",
+      "days": 12,
+      "agents": "Agents 03 Release Manager · 24 Documentation",
+      "exit": "Registry fully verified, all gates pass, certification report generated.",
+      "groups": [
+        {
+          "id": "G14b",
+          "name": "Backup/DR restore drill, CI/CD, staging, certification report",
+          "days": 12,
+          "domains": []
+        }
+      ]
+    }
   ],
   "goldenPaths": [
-    "New customer to paid invoice","Existing customer service","Mobile customer booking",
-    "Technician job completion","Customer estimate approval","Parts procurement",
-    "Inventory receiving","Inventory consumption","Supplier order","CRM lead conversion",
-    "Insurance claim","Fleet contract","Loan workflow","Employee onboarding",
-    "Organization / branch setup","User invitation + RBAC","Accounting reconciliation",
-    "Report generation","Customer portal","Technician portal","Supplier portal",
-    "Call center","Kiosk"
+    "New customer to paid invoice",
+    "Existing customer service",
+    "Mobile customer booking",
+    "Technician job completion",
+    "Customer estimate approval",
+    "Parts procurement",
+    "Inventory receiving",
+    "Inventory consumption",
+    "Supplier order",
+    "CRM lead conversion",
+    "Insurance claim",
+    "Fleet contract",
+    "Loan workflow",
+    "Employee onboarding",
+    "Organization / branch setup",
+    "User invitation + RBAC",
+    "Accounting reconciliation",
+    "Report generation",
+    "Customer portal",
+    "Technician portal",
+    "Supplier portal",
+    "Call center",
+    "Kiosk"
   ],
   "releaseCategories": [
-    "Architecture","UI/UX","Desktop","Tablet","Mobile","Arabic/RTL","Backend","Data",
-    "Mini ERP","ERP","Portals","Website","AI","Integrations","RBAC","Security",
-    "Accessibility","Performance","Testing","Observability","Recovery","Documentation"
+    "Architecture",
+    "UI/UX",
+    "Desktop",
+    "Tablet",
+    "Mobile",
+    "Arabic/RTL",
+    "Backend",
+    "Data",
+    "Mini ERP",
+    "ERP",
+    "Portals",
+    "Website",
+    "AI",
+    "Integrations",
+    "RBAC",
+    "Security",
+    "Accessibility",
+    "Performance",
+    "Testing",
+    "Observability",
+    "Recovery",
+    "Documentation"
   ],
   "releaseBlockers": [
-    "No P0 defect open","No P1 defect open","No critical golden-path failure",
-    "No cross-tenant access in the RBAC lab","No unauthorized financial operation",
-    "No financial calculation corruption","No inventory corruption",
-    "No authentication bypass","No critical security vulnerability",
-    "No exposed secret (three chat-exposed PATs rotated)","No major data loss path",
-    "Backup restore drill passed","No broken critical mobile workflow",
+    "No P0 defect open",
+    "No P1 defect open",
+    "No critical golden-path failure",
+    "No cross-tenant access in the RBAC lab",
+    "No unauthorized financial operation",
+    "No financial calculation corruption",
+    "No inventory corruption",
+    "No authentication bypass",
+    "No critical security vulnerability",
+    "No exposed secret (three chat-exposed PATs rotated)",
+    "No major data loss path",
+    "Backup restore drill passed",
+    "No broken critical mobile workflow",
     "Invoice and payment workflows intact"
-  ]
+  ],
+  "dependencyWave": {
+    "note": "Ordered, prerequisite-linked task chains. Every status below is copied from an artifact that records it — a lifecycle state file, a sprint task record or a dated register. No status is inferred from a count and none is invented.",
+    "asOf": "2026-10-23",
+    "sources": [
+      {
+        "lane": "DOC",
+        "file": "project-control/documentation-repair/tasks.json",
+        "what": "control.mjs lifecycle state for the 17 doc-control tasks"
+      },
+      {
+        "lane": "DOC",
+        "file": "project-control/documentation-repair/DOC_CONTROL_TASKS.md",
+        "what": "the T-DOC-01 register, its resolution note and the open points"
+      },
+      {
+        "lane": "MVP",
+        "file": "project-control/mvp/EXECUTION_STATUS.json",
+        "what": "activeLoop.lastCompleted and activeLoop.nextTask"
+      },
+      {
+        "lane": "MVP",
+        "file": "project-control/mvp/SPRINT_0_9_TASK_COMMANDS_PROMPTS_MODELS.md",
+        "what": "sprint order, owners, and each sprint’s NEXT handoff"
+      }
+    ],
+    "gates": [
+      {
+        "id": "T-DOC-01",
+        "title": "Restore documentation-repair control infrastructure",
+        "status": "resolved",
+        "resolvedOn": "2026-10-20",
+        "blocks": [
+          "DOC-02",
+          "DOC-04",
+          "DOC-05",
+          "DOC-06",
+          "DOC-07",
+          "DOC-08",
+          "DOC-10",
+          "DOC-11",
+          "DOC-12",
+          "DOC-13",
+          "DOC-14",
+          "DOC-15",
+          "DOC-16",
+          "DOC-17"
+        ],
+        "why": "Every DOC task that calls control.mjs depends on this gate. Until it was restored, no DOC task could honestly be marked DONE through the control CLI, so the gate held the whole lane.",
+        "evidence": "project-control/documentation-repair/control.mjs, control.test.mjs and tasks.json are committed (3ccbaab03, 2026-10-20). The MODULE_NOT_FOUND wall found on 2026-10-08 no longer applies.",
+        "note": "DOC-04 and DOC-05 were BLOCKED on 2026-10-08 for exactly this reason. The block is gone and tasks.json records both as QUEUED, so they are queued again here — not carried forward as blocked."
+      }
+    ],
+    "lanes": [
+      {
+        "id": "DOC",
+        "title": "Documentation repair — doc-control tasks",
+        "ordering": "DOC-01 → DOC-02 → DOC-04 → DOC-05 → DOC-06 → DOC-07 → DOC-08 → DOC-10 → DOC-11 → DOC-12 → DOC-13 → DOC-14 → DOC-15 → DOC-16 → DOC-17. DOC-03 and DOC-09 are done out of sequence and sit outside the chain.",
+        "statusSource": "project-control/documentation-repair/tasks.json",
+        "statusNote": "Status is the task’s own lifecycle state in tasks.json. DONE and QUEUED are the only two states that file holds today.",
+        "tasks": [
+          {
+            "id": "DOC-01",
+            "title": "API extractor repair",
+            "status": "done",
+            "dependsOn": [],
+            "fileCount": 0,
+            "evidence": "project-control/documentation-repair/reports/DOC-01.md"
+          },
+          {
+            "id": "DOC-02",
+            "title": "Schema/security extractor repair",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-01"
+            ],
+            "fileCount": 0,
+            "next": true
+          },
+          {
+            "id": "DOC-04",
+            "title": "Architecture and decisions",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-02"
+            ],
+            "fileCount": 95
+          },
+          {
+            "id": "DOC-05",
+            "title": "APIs and integrations",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-04"
+            ],
+            "fileCount": 54
+          },
+          {
+            "id": "DOC-06",
+            "title": "Database and integrity",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-05"
+            ],
+            "fileCount": 16
+          },
+          {
+            "id": "DOC-07",
+            "title": "Security and privacy",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-06"
+            ],
+            "fileCount": 18
+          },
+          {
+            "id": "DOC-08",
+            "title": "Setup and operations",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-07"
+            ],
+            "fileCount": 33
+          },
+          {
+            "id": "DOC-10",
+            "title": "Agent instructions",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-08"
+            ],
+            "fileCount": 21
+          },
+          {
+            "id": "DOC-11",
+            "title": "Commercial and legal claims",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-10"
+            ],
+            "fileCount": 62
+          },
+          {
+            "id": "DOC-12",
+            "title": "Governance and delivery",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-11"
+            ],
+            "fileCount": 69
+          },
+          {
+            "id": "DOC-13",
+            "title": "Documentation migration",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-12"
+            ],
+            "fileCount": 51
+          },
+          {
+            "id": "DOC-14",
+            "title": "Guides and training",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-13"
+            ],
+            "fileCount": 184
+          },
+          {
+            "id": "DOC-15",
+            "title": "Business workflows",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-14"
+            ],
+            "fileCount": 35
+          },
+          {
+            "id": "DOC-16",
+            "title": "Testing and release evidence",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-15"
+            ],
+            "fileCount": 24
+          },
+          {
+            "id": "DOC-17",
+            "title": "Regeneration and final verification",
+            "status": "queued",
+            "dependsOn": [
+              "DOC-16"
+            ],
+            "fileCount": 0
+          }
+        ],
+        "outOfSequenceDone": [
+          {
+            "id": "DOC-03",
+            "title": "MVP scope and acceptance",
+            "status": "done",
+            "dependsOn": [],
+            "fileCount": 29,
+            "evidence": "project-control/documentation-repair/reports/DOC-03.md",
+            "note": "Finished before its prerequisite; the register records it DONE and it sits outside the ordered chain."
+          },
+          {
+            "id": "DOC-09",
+            "title": "UI, Arabic and accessibility",
+            "status": "done",
+            "dependsOn": [],
+            "fileCount": 13,
+            "evidence": "project-control/documentation-repair/reports/DOC-09.md",
+            "note": "Recorded DONE with evidence project-control/documentation-repair/reports/DOC-09.md, but that report file is not in this repository. The register keeps the DONE state and calls the evidence reference dangling."
+          }
+        ]
+      },
+      {
+        "id": "MVP",
+        "title": "MVP execution — sprints 0 to 9",
+        "ordering": "The sprint order written in SPRINT_0_9_TASK_COMMANDS_PROMPTS_MODELS.md. Sprint 0 hands off to Sprint 1 or Sprint 2, whichever is unblocked; from Sprint 1 the chain is strictly sequential through Sprint 9.",
+        "statusSource": "project-control/mvp/EXECUTION_STATUS.json (activeLoop.lastCompleted, activeLoop.nextTask)",
+        "statusNote": "A sprint is done only when its own task ids are recorded DONE, partial when one is recorded PARTIAL, and in-progress when one of its tasks is the active nextTask. A sprint with no recorded task has not started and is queued. The phases[] ladder in the same file is a different granularity and is not merged into this lane.",
+        "tasks": [
+          {
+            "id": "S0",
+            "title": "Control, truth and lane safety",
+            "owner": "A00 Program Conductor · A01 Evidence Control · A00-observer",
+            "status": "done",
+            "dependsOn": [],
+            "evidence": "T-SYNC-01 and T-SYNC-02 are recorded DONE in EXECUTION_STATUS.activeLoop.lastCompleted; activeLoop.blocked is empty."
+          },
+          {
+            "id": "S1",
+            "title": "RB-09 dependency security",
+            "owner": "A02-RB09-security · A04 Frontend · A01 Evidence",
+            "status": "in-progress",
+            "dependsOn": [
+              "S0"
+            ],
+            "next": true,
+            "evidence": "T-RB09-01 is recorded DONE; T-RB09-02 (Tailwind 3.4.19 to 4.x) is the active nextTask in EXECUTION_STATUS.activeLoop."
+          },
+          {
+            "id": "S2",
+            "title": "RB-11 and server-backed gates",
+            "owner": "A03-RB11-db · A02 Security · A05 QA",
+            "status": "partial",
+            "dependsOn": [
+              "S1"
+            ],
+            "evidence": "RB-11-SCHEMA is recorded PARTIAL in EXECUTION_STATUS.activeLoop.lastCompleted. T-SRV-FAIL-01 is closed against the 2026-10-13 server run (3100/3100, 0 failed)."
+          },
+          {
+            "id": "S3",
+            "title": "RB-03 golden-path reconciliation",
+            "owner": "A05-RB03-qa · A04 Frontend · A01 Evidence",
+            "status": "done",
+            "dependsOn": [
+              "S2"
+            ],
+            "evidence": "T-GP-ACCEPT-01 is closed and GAP-008 is CLOSED (COMPLETE_EXECUTION_PLAN_2026-10-06.md, 2026-10-20 addendum). GOLDEN_PATHS.json (2026-10-07) records 23/23 passing."
+          },
+          {
+            "id": "S4",
+            "title": "MVP scope freeze and ownership convergence",
+            "owner": "A00 · A01 · A04",
+            "status": "queued",
+            "dependsOn": [
+              "S3"
+            ],
+            "evidence": "T-FREEZE-01 is still open — the freeze of GP-MVP-01/02/03 and the native Android/iOS scope decision are listed under Remaining Work in the 2026-10-20 addendum."
+          },
+          {
+            "id": "S5",
+            "title": "Platform primitives",
+            "owner": "A03 Backend · A02 Security",
+            "status": "queued",
+            "dependsOn": [
+              "S4"
+            ]
+          },
+          {
+            "id": "S6",
+            "title": "Customer and garage certification",
+            "owner": "A04 Frontend · A03 Backend · A05 QA",
+            "status": "queued",
+            "dependsOn": [
+              "S5"
+            ]
+          },
+          {
+            "id": "S7",
+            "title": "Supplier network and ERP certification",
+            "owner": "A03 Backend · A04 Frontend · A05 QA · A10 Finance",
+            "status": "queued",
+            "dependsOn": [
+              "S6"
+            ]
+          },
+          {
+            "id": "S8",
+            "title": "Integrations, ops, security evidence",
+            "owner": "A06 DevOps · A02 Security · A11 Provider Intake",
+            "status": "queued",
+            "dependsOn": [
+              "S7"
+            ]
+          },
+          {
+            "id": "S9",
+            "title": "Business, pilot and production decision",
+            "owner": "A00 · A07 Legal · A08 Ops · A09 Marketing · A10 Finance · A05 QA",
+            "status": "queued",
+            "dependsOn": [
+              "S8"
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }

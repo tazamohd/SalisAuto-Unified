@@ -11,6 +11,7 @@ import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/
 import { PageHeader } from '@/components/ui/PageHeader'
 import { VehicleStatusBadge } from '@/screens/registry/badges'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
+import { VehicleDriverDocumentsPanel } from './VehicleDriverDocumentsPanel'
 
 /** The workshop's vehicle register, read through the repository seam.
  *
@@ -26,6 +27,13 @@ import { derived, UNKNOWN } from '@/screens/registry/writes'
  *  `derived()` uses for "this record does not know" instead of a value invented
  *  to fill it. `vin` and entity metadata are typed on `Repository` itself now
  *  (F-020); `year` is the one column no build projects at all.
+ *
+ *  Selecting a row opens that vehicle's documents (GV-02): registration,
+ *  insurance and periodic inspection, each with whether anybody has checked it.
+ *  The panel is here rather than on its own route because this is the only
+ *  screen that holds a vehicle id a reader has chosen — `/vehicle-history`
+ *  carries none. Selection is display state: the row set is whatever the
+ *  server already decided this principal may see.
  */
 type Vehicle = RowOf<'vehicles'> & {
   /** Not projected by any build today — see the note above. */
@@ -39,6 +47,7 @@ export function VehiclesList() {
   const rows = (data?.rows ?? []) as readonly Vehicle[]
   const total = data?.page.total
   const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState<Vehicle | null>(null)
 
   const filtered = useMemo(() => {
     if (!search.trim()) return rows
@@ -75,6 +84,7 @@ export function VehiclesList() {
       columns={columns}
       rows={filtered}
       rowKey={(r, i) => r._id ?? `${r.plate}-${i}`}
+      onRowClick={(r) => setSelected((was) => (was?._id === r._id ? null : r))}
       empty={
         <EmptyState icon="Car" title={t('No vehicles found')} />
       }
@@ -94,6 +104,9 @@ export function VehiclesList() {
         <MobilePageHeader icon="Car" title={t('Vehicles')} subtitle={t('Registry')} />
         <Input inputSize="sm" placeholder={t('Search vehicles...')} value={search} onChange={(e) => setSearch(e.target.value)} />
         {table}
+        {selected?._id ? (
+          <VehicleDriverDocumentsPanel vehicleId={selected._id} vehicleLabel={derived(selected.plate)} />
+        ) : null}
       </div>
     )
   }
@@ -112,6 +125,10 @@ export function VehiclesList() {
       </div>
 
       {table}
+
+      {selected?._id ? (
+        <VehicleDriverDocumentsPanel vehicleId={selected._id} vehicleLabel={derived(selected.plate)} />
+      ) : null}
     </div>
   )
 }

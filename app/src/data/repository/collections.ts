@@ -19,10 +19,13 @@ import type {
   DashboardWidgetPrefRow,
   DeclinedJobRow,
   DeliverySignoffRow,
+  DriverRow,
   EmployeeRow,
   EquipmentWarrantyRow,
   EstimateRow,
   FeedbackRow,
+  FuelLogRow,
+  GatePassRow,
   InspectionFindingRow,
   InspectionMediaRow,
   InsuranceClaimRow,
@@ -69,6 +72,7 @@ import type {
   TyreRow,
   TyreSetRow,
   VehicleChecklistRow,
+  VehiclePartyRow,
   VehicleWalkaroundRow,
   WorkshopPhotoRow,
 } from './rows-blk013'
@@ -84,6 +88,7 @@ import type {
   TowTruckRow,
   VinDecodeRow,
   WorkshopToolCheckoutRow,
+  WorkshopToolRequestRow,
   WorkshopToolRow,
 } from './apis-vehicle'
 import type {
@@ -140,6 +145,12 @@ export interface WorkflowBuilderRow extends EntityMeta {
 export interface Repository {
   branches: Collection<BranchRow>
   vehicles: Collection<VehicleRow>
+  /* ── MM-04: the fuel log ── */
+  fuelLogs: Collection<FuelLogRow>
+  /* ── end MM-04 ── */
+  /* ── MM-01: the driver master record ── */
+  drivers: Collection<DriverRow>
+  /* ── end MM-01 ── */
   invoices: Collection<InvoiceRow>
   invoiceLines: Collection<WithMeta<(typeof T.INVOICE_LINES)[number]>>
   invoicePayments: Collection<WithMeta<(typeof T.INVOICE_PAYMENTS)[number]>>
@@ -150,6 +161,7 @@ export interface Repository {
   inspectionFindings: Collection<InspectionFindingRow>
   inspectionMedia: Collection<InspectionMediaRow>
   deliverySignoffs: Collection<DeliverySignoffRow>
+  gatePasses: Collection<GatePassRow>
   cannedJobs: Collection<CannedJobRow>
   customers: Collection<CustomerRow>
   fleets: Collection<WithMeta<(typeof T.FLEETS)[number]>>
@@ -229,6 +241,7 @@ export interface Repository {
   franchiseUnits: Collection<FranchiseUnitRow>
   workshopTools: Collection<WorkshopToolRow>
   workshopToolCheckouts: Collection<WorkshopToolCheckoutRow>
+  workshopToolRequests: Collection<WorkshopToolRequestRow>
   salesPlaybookEntries: Collection<SalesPlaybookEntryRow>
   // ── BLK-013 wave 2 · pack AC ──
   serviceBays: Collection<ServiceBayRow>
@@ -246,6 +259,8 @@ export interface Repository {
   loanerAgreements: Collection<LoanerAgreementRow>
   /* ── BLK-013 pack R: call center ── */
   callLogs: Collection<CallLogRow>
+  /* Vehicle party roles (V5-05). */
+  vehicleParties: Collection<VehiclePartyRow>
   /* ── end pack R ── */
   /* ── BLK-013 pack S: accounts payable & refunds ── */
   supplierBills: Collection<SupplierBillRow>
@@ -275,6 +290,12 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   branches: 'branches',
   customers: 'customers',
   vehicles: 'vehicles',
+  /* ── MM-04: the fuel log ── */
+  fuelLogs: 'fuel-logs',
+  /* ── end MM-04 ── */
+  /* ── MM-01: the driver master record ── */
+  drivers: 'drivers',
+  /* ── end MM-01 ── */
   fleets: 'fleets',
   services: 'services',
   jobs: 'jobs',
@@ -284,6 +305,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   inspectionFindings: 'inspection-findings',
   inspectionMedia: 'inspection-media',
   deliverySignoffs: 'delivery-signoffs',
+  gatePasses: 'gate-passes',
   cannedJobs: 'canned-jobs',
   invoices: 'invoices',
   invoiceLines: 'invoice-lines',
@@ -366,6 +388,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   franchiseUnits: 'franchise/units',
   workshopTools: 'workshop-tools',
   workshopToolCheckouts: 'workshop-tool-checkouts',
+  workshopToolRequests: 'workshop-tool-requests',
   salesPlaybookEntries: 'sales-playbook',
   // ── BLK-013 wave 2 · pack AC ──
   serviceBays: 'service-bays',
@@ -383,6 +406,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   loanerAgreements: 'loaner-agreements',
   /* ── BLK-013 pack R: call center ── */
   callLogs: 'call-logs',
+  vehicleParties: 'vehicle-parties',
   /* ── end pack R ── */
   /* ── BLK-013 pack S: accounts payable & refunds ── */
   supplierBills: 'accounting/supplier-bills',

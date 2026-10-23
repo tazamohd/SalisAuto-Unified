@@ -13,13 +13,17 @@ import {
   jobPriority,
   jobService,
   jobTransitionBody,
+  type CheckInPolicy,
+  type ExpectedSource,
+  type JobAssignBody,
   type JobStage,
 } from '@salis/contract'
-import { checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
+import { checkCheckInPolicy, checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../db/schema'
 import { assertTransition, jobCode } from '../writers'
-import { withTenant, type Tx } from '../db/tenant'
+import { withTenant, type Principal, type Tx } from '../db/tenant'
+import { orgTimeZone } from '../db/org-timezone'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
@@ -27,8 +31,12 @@ import { hasPermission, requirePermission } from '../security/permissions'
 import { requireSodClear } from '../security/sod'
 import { presentRow, type RouteDeps } from './collections'
 import { readOrgDecision } from './org-decisions'
+/* CC-02: the role gate and the duration advice live in their own module, so
+ * this file gains two call sites rather than a block of new logic. */
+import { assertMayAssign, expectedDurationFor } from './expected-duration'
 import { events } from '../notify/events'
 import { accrueDeliveredForJob } from '../commissions'
+import { offerAssignment } from './job-assignment'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -114,19 +122,27 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       }
 
       /* CC-09: completing check-in (`checkin → inspection`) honours the
-       * garage's check-in policy. The screen blocks the same way, but this is
-       * the gate a direct API call cannot skip. */
+       * garage's check-in policy. The decision itself is the contract's pure
+       * `checkCheckInPolicy`, so the screen and this route cannot drift and
+       * the rule is tested without a database; everything here is the facts it
+       * judges. The screen blocks on the same two walkaround flags, but this
+       * is the gate a direct API call cannot skip.
+       *
+       * "Approved" for a late arrival means a principal holding `jobcards:a`
+       * completed the check-in: the transition's audit row already names them
+       * and carries the reason they typed, so the approval is on the record
+       * without a second queue to clear. */
       if (parsed.data.to === 'inspection') {
-        const [requirePhoto, requireCondition] = await Promise.all([
-          readOrgDecision(tx, principal.orgId, 'workshop.checkInRequirePhoto'),
-          readOrgDecision(tx, principal.orgId, 'workshop.checkInConditionLog'),
-        ])
-        if ((requirePhoto || requireCondition) && !(await hasCheckinWalkaroundPhoto(tx, before.id))) {
-          throw ruleViolated(
-            'This workshop requires the check-in walkaround photo before the vehicle can move to inspection.',
-            'photo',
-          )
-        }
+        const policy = await readCheckInPolicy(tx, principal.orgId)
+        const walkaround = await walkaroundState(tx, before.id)
+        const failure = checkCheckInPolicy(policy, {
+          ...walkaround,
+          minutesLate: policy.lateArrivalApproval
+            ? await minutesPastBookedArrival(tx, principal.orgId, before.appointmentId)
+            : null,
+          actorMayApprove: hasPermission(principal, 'jobcards', 'a'),
+        })
+        if (failure) throw ruleViolated(failure.message, failure.field)
       }
 
       const [after] = await tx
@@ -172,14 +188,37 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     return presentRow(def(), principal, moved.after as Record<string, unknown>)
   })
 
+  /** `POST /jobs/:id/assign` — the technician, and (CC-02) the expected
+   *  duration whoever assigns the job sets at the same moment.
+   *
+   *  Two gates, not one. `jobcards:e` is the permission; on top of it the
+   *  garage may name the roles allowed to assign (`workshop.expectedDuration-
+   *  Roles`, D-094), which is a narrower, per-tenant question the static matrix
+   *  cannot express. Unset, the second gate is inert and this route behaves
+   *  exactly as it did before CC-02.
+   *
+   *  The duration itself: sent, it is recorded with the source the caller
+   *  declares and the setter and timestamp the server stamps. Omitted, it is
+   *  auto-filled from the garage's own median net time *only* if the garage
+   *  switched auto-fill on (D-095) and there are enough completed jobs of this
+   *  service to have a median — otherwise it stays null and the efficiency KPI
+   *  is withheld for that job rather than computed against a number nobody
+   *  stated. A reassignment never silently rewrites a duration that is already
+   *  on the card: an expectation set before the work started is the one the
+   *  work should be measured against. */
   app.post('/jobs/:id/assign', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'e')
     const parsed = jobAssignBody.safeParse(request.body)
-    if (!parsed.success) throw badRequest('Expected { techId }.', 'techId')
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Expected { techId }.', issue?.path.join('.') || 'techId')
+    }
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
+      /* CC-02: the per-garage role gate, before anything is read or written. */
+      await assertMayAssign(tx, principal)
       const before = await loadJob(tx, id)
       /* The technician is looked up under the caller's own RLS context, so a
        * job cannot be assigned to someone in another organization by id. */
@@ -190,20 +229,36 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         .limit(1)
       if (!tech) throw notFound('Technician')
 
+      const expectedPatch = await resolveAssignedExpected(tx, principal, before, parsed.data)
+
       const [after] = await tx
         .update(jobCards)
-        .set({ assignedTechId: tech.id, updatedBy: principal.userId })
+        .set({ assignedTechId: tech.id, updatedBy: principal.userId, ...expectedPatch })
         .where(and(eq(jobCards.id, before.id), eq(jobCards.version, before.version)))
         .returning()
       if (!after) throw conflict('This job changed since you loaded it.')
+
+      /* CC-03: assigning is an *offer* the technician answers — accepted,
+       * rejected (back to the pool) or change_requested. Filed in this
+       * transaction, so an offer cannot exist for an assignment that did not
+       * commit; the outgoing offer is superseded, never deleted. */
+      await offerAssignment(tx, principal, after, tech)
 
       await writeAudit(tx, {
         actor: principal,
         action: 'assign',
         entity: 'job_card',
         entityId: after.id,
-        before: { assignedTechId: before.assignedTechId },
-        after: { assignedTechId: after.assignedTechId },
+        before: {
+          assignedTechId: before.assignedTechId,
+          expectedMinutes: before.expectedMinutes,
+          expectedSource: before.expectedSource,
+        },
+        after: {
+          assignedTechId: after.assignedTechId,
+          expectedMinutes: after.expectedMinutes,
+          expectedSource: after.expectedSource,
+        },
         ...metaOf(request),
       })
       return presentRow(def(), principal, after as Record<string, unknown>)
@@ -220,20 +275,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     }
     requirePermission(principal, 'jobcards', 'v')
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const [requirePhoto, conditionLog, addOnSuggestions, lateArrivalApproval] = await Promise.all([
-        readOrgDecision(tx, principal.orgId, 'workshop.checkInRequirePhoto'),
-        readOrgDecision(tx, principal.orgId, 'workshop.checkInConditionLog'),
-        readOrgDecision(tx, principal.orgId, 'workshop.checkInAddOnSuggestions'),
-        readOrgDecision(tx, principal.orgId, 'workshop.checkInLateArrivalApproval'),
-      ])
-      return checkInPolicy.parse({
-        requirePhoto: requirePhoto ?? false,
-        conditionLog: conditionLog ?? false,
-        addOnSuggestions: addOnSuggestions ?? false,
-        lateArrivalApproval: lateArrivalApproval ?? false,
-      })
-    })
+    return withTenant(deps.db, principal, async (tx) => readCheckInPolicy(tx, principal.orgId))
   })
 
   /** `POST /appointments/:id/job-card` — the third of the joins DF-007 names.
@@ -404,20 +446,50 @@ async function assignedTechUserId(tx: Tx, assignedTechId: string | null): Promis
   return tech?.userId ?? null
 }
 
-/** Whether the check-in walkaround has been recorded with at least one photo.
- *  The check-in screen records the exterior-condition walkaround as an
- *  `inspection_findings` row (category `Walkaround`) whose first capture both
- *  creates the finding and uploads into it, so "mandatory photo" and
- *  "condition log" both mean this record exists with at least one media row. */
-async function hasCheckinWalkaroundPhoto(tx: Tx, jobCardId: string): Promise<boolean> {
+/** The garage's effective check-in policy (CC-09). Every flag is a
+ *  `workshop.*` org decision with no default, so an unset key is "off" — a
+ *  garage that was never asked the question is not held to the answer. Read by
+ *  `GET /workshop/check-in-policy` for the screen and by the
+ *  `checkin → inspection` transition for the gate, from this one place so the
+ *  two cannot disagree. */
+async function readCheckInPolicy(tx: Tx, orgId: string): Promise<CheckInPolicy> {
+  const [requirePhoto, conditionLog, addOnSuggestions, lateArrivalApproval] = await Promise.all([
+    readOrgDecision(tx, orgId, 'workshop.checkInRequirePhoto'),
+    readOrgDecision(tx, orgId, 'workshop.checkInConditionLog'),
+    readOrgDecision(tx, orgId, 'workshop.checkInAddOnSuggestions'),
+    readOrgDecision(tx, orgId, 'workshop.checkInLateArrivalApproval'),
+  ])
+  return checkInPolicy.parse({
+    requirePhoto: requirePhoto ?? false,
+    conditionLog: conditionLog ?? false,
+    addOnSuggestions: addOnSuggestions ?? false,
+    lateArrivalApproval: lateArrivalApproval ?? false,
+  })
+}
+
+/** The check-in walkaround as recorded so far: whether the exterior-condition
+ *  record exists at all, and how many photos hang off it. The check-in screen
+ *  records the walkaround as an `inspection_findings` row (category
+ *  `Walkaround`) and uploads each capture into it, so the condition log is the
+ *  finding and the mandatory photo is its media — two policy flags over one
+ *  record, counted across every walkaround finding on the job rather than
+ *  whichever one came back first. */
+async function walkaroundState(
+  tx: Tx,
+  jobCardId: string,
+): Promise<{ conditionLogged: boolean; walkaroundPhotos: number }> {
   const [row] = await tx
-    .select({ id: inspectionFindings.id })
+    .select({
+      findings: sql<string>`count(distinct ${inspectionFindings.id})`,
+      photos: sql<string>`count(${inspectionMedia.id})`,
+    })
     .from(inspectionFindings)
-    .innerJoin(
+    .leftJoin(
       inspectionMedia,
       and(
         eq(inspectionMedia.findingId, inspectionFindings.id),
         eq(inspectionMedia.jobCardId, inspectionFindings.jobCardId),
+        isNull(inspectionMedia.deletedAt),
       ),
     )
     .where(
@@ -425,14 +497,86 @@ async function hasCheckinWalkaroundPhoto(tx: Tx, jobCardId: string): Promise<boo
         eq(inspectionFindings.jobCardId, jobCardId),
         eq(inspectionFindings.category, 'Walkaround'),
         isNull(inspectionFindings.deletedAt),
-        isNull(inspectionMedia.deletedAt),
       ),
     )
-    .limit(1)
-  return row !== undefined
+  return {
+    conditionLogged: Number(row?.findings ?? 0) > 0,
+    walkaroundPhotos: Number(row?.photos ?? 0),
+  }
 }
 
-async function loadJob(
+/** How many minutes past its booked start the vehicle is being checked in, or
+ *  null when there is no booking to be late for — a walk-in job card, or one
+ *  whose appointment has since been deleted. `checkCheckInPolicy` reads null
+ *  as "not late", which is the honest answer when no slot was promised.
+ *
+ *  The booking is a local date plus minutes past midnight, so it is compared
+ *  against the organization's own wall clock (`org_settings.timezone`, through
+ *  `orgTimeZone`, which falls back to Asia/Riyadh when unset), not
+ *  the server's: a 9:00 slot in Riyadh is late at 9:16 Riyadh time wherever
+ *  this process happens to run. Measured at the moment check-in completes,
+ *  which is the moment the policy asks about. */
+async function minutesPastBookedArrival(
+  tx: Tx,
+  orgId: string,
+  appointmentId: string | null,
+): Promise<number | null> {
+  if (!appointmentId) return null
+  const timeZone = await orgTimeZone(tx, orgId)
+  const [row] = await tx
+    .select({
+      minutesLate: sql<string>`extract(epoch from ((now() at time zone ${timeZone}) - (${appointments.scheduledDate}::timestamp + make_interval(mins => ${appointments.startMinute})))) / 60`,
+    })
+    .from(appointments)
+    .where(and(eq(appointments.id, appointmentId), isNull(appointments.deletedAt)))
+    .limit(1)
+  return row ? Number(row.minutesLate) : null
+}
+
+/** CC-02: what the assign route writes to the three `expected_*` columns.
+ *
+ *  Four cases, and only the first two write anything:
+ *
+ *   1. the caller sent a duration and its source — recorded as sent, with the
+ *      setter and the server's clock stamped beside it;
+ *   2. the card has no duration yet, the garage switched auto-fill on (D-095)
+ *      and its own history has a median — recorded as `suggested`;
+ *   3. the card already carries a duration — left alone. A reassignment is not
+ *      a re-estimate, and silently moving the number the work will be measured
+ *      against is how an efficiency figure becomes unfalsifiable;
+ *   4. nothing to go on — left null, and the KPI is withheld for that job.
+ *
+ *  The source is what the setter *declares* about where the number came from.
+ *  It is not re-derived: a garage may legitimately type the standard time by
+ *  hand after reading it off the screen, and refusing `manual` for a number
+ *  that happens to equal the standard would be refusing the truth. */
+async function resolveAssignedExpected(
+  tx: Tx,
+  principal: Principal,
+  before: JobRow,
+  body: JobAssignBody,
+): Promise<Record<string, unknown>> {
+  /* `now()`, not the application's clock: `expected_set_at` is the provenance
+   * of a figure someone is accountable for, and 0039 and 0094 both put every
+   * such stamp on the database's clock so two app servers cannot disagree. */
+  const stamp = (minutes: number, source: ExpectedSource) => ({
+    expectedMinutes: minutes,
+    expectedSource: source,
+    expectedSetBy: principal.userId,
+    expectedSetAt: sql`now()`,
+  })
+
+  if (body.expected) return stamp(body.expected.minutes, body.expected.source)
+  if (before.expectedMinutes !== null) return {}
+
+  const advice = await expectedDurationFor(tx, principal, before.service)
+  if (advice.autoFill === true && advice.suggestedMinutes !== null) {
+    return stamp(advice.suggestedMinutes, 'suggested')
+  }
+  return {}
+}
+
+export async function loadJob(
   tx: Tx,
   ref: string,
   options: { forUpdate?: boolean } = {},

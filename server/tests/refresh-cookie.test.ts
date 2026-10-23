@@ -216,10 +216,19 @@ describe('cookie transport — refresh and logout', () => {
 })
 
 describe('body transport (the default) is unchanged', () => {
-  it('sets no cookie and needs no CSRF header', async () => {
+  it('puts no refresh cookie on the reply and needs no CSRF header', async () => {
     const login = await post(bodyApp, '/auth/login', { email: OWNER, password: PASSWORD })
     expect(login.statusCode).toBe(200)
-    expect(login.headers['set-cookie']).toBeUndefined()
+    /* The property this test exists for: under `body` transport the refresh
+     * token travels in the JSON and never in a cookie. Asserted by name rather
+     * than as "no Set-Cookie at all", because a sign-in now also sets the
+     * `salis_did` device correlator (OC-05/T22) — a different cookie, with a
+     * different purpose, that is not a credential and authorizes nothing. Its
+     * own attributes are pinned in `auth-password-change-devices.test.ts`;
+     * what matters here is that the *refresh token* is not among them. */
+    const cookies = login.headers['set-cookie']
+    const all = Array.isArray(cookies) ? cookies : cookies ? [String(cookies)] : []
+    expect(all.some((line) => line.startsWith(`${REFRESH_COOKIE}=`))).toBe(false)
     expect(login.json().refreshToken).toBeTypeOf('string')
     expect(Object.keys(login.json())).toEqual(['accessToken', 'refreshToken', 'expiresIn', 'tokenType', 'user'])
 

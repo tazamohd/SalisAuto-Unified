@@ -121,6 +121,59 @@ function biApi() {
       ],
       rowLimit: 100,
     })),
+    revenueByService: vi.fn(async () => ({
+      period,
+      basis: {
+        invoices: 'paid' as const,
+        datedBy: 'invoices.created_at',
+        excludedStatuses: ['draft', 'cancelled'],
+        categorySource: 'canned_jobs.category',
+        attribution:
+          'A line is counted in a category when its description matches a canned-job bundle line belonging to exactly one category in this organization. Every other line is Uncategorised.',
+      },
+      byCategory: [
+        { category: 'maintenance', lines: 3, invoices: 2, netHalalas: 2000_00, paidHalalas: 1800_00, shareOfNetBps: 6667, shareOfPaidBps: 6000 },
+        { category: 'brakes', lines: 1, invoices: 1, netHalalas: 1000_00, paidHalalas: 1200_00, shareOfNetBps: 3333, shareOfPaidBps: 4000 },
+        { category: null, lines: 1, invoices: 1, netHalalas: 0, paidHalalas: 0, shareOfNetBps: 0, shareOfPaidBps: 0 },
+      ],
+      uncategorised: { lines: 1, netHalalas: 0, paidHalalas: 0 },
+      reconciliation: {
+        invoices: 2,
+        lines: 5,
+        invoiceSubtotalHalalas: 3000_00,
+        lineNetHalalas: 3000_00,
+        categoryNetHalalas: 3000_00,
+        netRoundingHalalas: 0,
+        invoicePaidHalalas: 3000_00,
+        categoryPaidHalalas: 3000_00,
+        paidRoundingHalalas: 0,
+      },
+    })),
+    firstVisitConversion: vi.fn(async () => ({
+      period,
+      definition: {
+        visit: 'A visit is a job card — the record of a workshop visit. An invoice is a billing document and is not used here.',
+        firstVisit:
+          "A customer's first visit is their earliest recorded job card, read as a UTC calendar date. The cohort of a period is the customers whose first visit falls inside it.",
+        converted:
+          'A customer counts as converted when a further job card — one opened strictly after the first — was opened within the return window below.',
+        datedBy: 'job_cards.created_at (UTC calendar date)',
+        byMonth: 'By month of first visit, so a later return never revises an earlier month.',
+      },
+      returnWindow: { days: null, configured: false, decision: 'D-018', settingKey: 'crm.firstVisitReturnDays' },
+      counts: {
+        firstVisits: 4,
+        converted: null,
+        returnedEver: 2,
+        conversionRateBps: null,
+        returnedEverRateBps: 5000,
+      },
+      byMonth: [
+        { month: '2026-05', firstVisits: 3, converted: null, returnedEver: 2, conversionRateBps: null, returnedEverRateBps: 6667 },
+        { month: '2026-08', firstVisits: 1, converted: null, returnedEver: 0, conversionRateBps: null, returnedEverRateBps: 0 },
+      ],
+      monthlyReconciles: true,
+    })),
   }
 }
 
@@ -212,8 +265,7 @@ describe('live BI screens', () => {
     expect(screen.getByText('Ahmed Al-Rashid')).toBeInTheDocument()
   })
 
-  it('Technician Performance divides the server counts at display and shows no efficiency', async () => {
-    live.hr = {
+  it('Technician Performance divides the server counts at display and shows no efficiency', async () => {    live.hr = {
       technicianLeaderboard: vi.fn(async () => ({
         rankedBy: 'jobsCompleted',
         completedStatuses: ['completed', 'delivered'],
@@ -241,5 +293,55 @@ describe('live BI screens', () => {
     expect(screen.getAllByText('75%').length).toBe(2)
     expect(screen.getByText('SAR 1,500.00')).toBeInTheDocument()
     expect(screen.getByText('Why there is no efficiency figure')).toBeInTheDocument()
+  })
+
+  /* ------------------------------------------------------ MM-13: the three
+   * additions — revenue by service type, first-visit conversion, and the
+   * Live/Demo badge the dashboards carry. */
+  it('Profit Analysis shows revenue by service type beside the invoices it reconciles to', async () => {
+    live.bi = biApi()
+    const { ProfitAnalysis } = await import('@/screens/bi/ProfitAnalysis')
+    renderWithProviders(<ProfitAnalysis />, { role: 'owner' })
+    expect((await screen.findAllByText('Revenue by service type')).length).toBeGreaterThan(0)
+    expect(screen.getByText('maintenance')).toBeInTheDocument()
+    expect(screen.getByText('brakes')).toBeInTheDocument()
+    /* The bucket the server leaves uncategorised is labelled by the screen,
+     * so an Arabic reader is not left reading an English word. */
+    expect(screen.getByText('Uncategorised')).toBeInTheDocument()
+    /* The categories are shown as the invoices' own money, not a new total. */
+    expect(screen.getByText('The categories are the invoices')).toBeInTheDocument()
+    expect(screen.getByText('Categories, net')).toBeInTheDocument()
+    expect(screen.getByText('Invoices, subtotal')).toBeInTheDocument()
+  })
+
+  it('Customer LTV Analysis states what a conversion is, and names D-018 while the window is unset', async () => {
+    live.bi = biApi()
+    const { CustomerLtvAnalysis } = await import('@/screens/crm/CustomerLtvAnalysis')
+    renderWithProviders(<CustomerLtvAnalysis />, { role: 'owner' })
+    expect(await screen.findByText('What counts as a conversion')).toBeInTheDocument()
+    /* The definition is the server's own sentence, not the screen's paraphrase. */
+    expect(
+      screen.getByText(
+        'A customer counts as converted when a further job card — one opened strictly after the first — was opened within the return window below.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText('(D-018)')).toBeInTheDocument()
+    /* No window, so no rate: a dash, not a zero. */
+    expect(screen.getByText('No return window is configured')).toBeInTheDocument()
+    expect(screen.getAllByText('2026-05').length).toBeGreaterThan(0)
+  })
+
+  it('a dashboard with a live API says Live, and one without says Demo', async () => {
+    live.bi = biApi()
+    const { ProfitAnalysis } = await import('@/screens/bi/ProfitAnalysis')
+    const live_render = renderWithProviders(<ProfitAnalysis />, { role: 'owner' })
+    expect(await screen.findByText('Live data')).toBeInTheDocument()
+    live_render.unmount()
+
+    live.bi = null
+    const { ProfitAnalysis: FixtureProfit } = await import('@/screens/bi/ProfitAnalysis')
+    renderWithProviders(<FixtureProfit />, { role: 'owner' })
+    expect(await screen.findByText('Demo data')).toBeInTheDocument()
+    expect(screen.queryByText('Live data')).not.toBeInTheDocument()
   })
 })

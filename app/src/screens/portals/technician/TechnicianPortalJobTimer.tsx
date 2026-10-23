@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import { EmptyState, ErrorState, ReadOnlyNotice } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -75,6 +75,18 @@ export function TechnicianPortalJobTimer() {
 
   if (live && current.isError) {
     return <ErrorState onRetry={() => void current.refetch()} />
+  }
+  /* Until `GET /job-timer/current` answers, this screen does not know whether a
+   * timer is already running. Falling through would render the start form —
+   * telling a technician whose timer is live that they have none, and inviting
+   * a second start the one-live index then refuses. Wait for the answer. */
+  if (live && current.isLoading) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        <PageHeader icon="Clock" title={t('Job Timer')} subtitle={t('Track time on an assigned job')} />
+        <Loading label="Loading job timer..." />
+      </div>
+    )
   }
 
   return (

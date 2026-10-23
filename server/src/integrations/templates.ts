@@ -63,6 +63,15 @@ export type EmailTemplate =
   | { kind: 'reset'; link: string; minutes: number }
   | { kind: 'invite'; link: string; orgName: string | null; days: number }
   | {
+      kind: 'new_device'
+      name: string
+      /** The user-agent family, e.g. `Chrome on Android`. Never the agent string. */
+      deviceLabel: string
+      ip: string | null
+      /** Already formatted by the caller, which knows the deployment's zone. */
+      at: string
+    }
+  | {
       kind: 'receipt'
       orgName: string
       receiptCode: string
@@ -164,6 +173,46 @@ export function renderEmail(template: EmailTemplate, locale: Locale): RenderedEm
         ? `مرفق المستند: ${template.title} من ${template.orgName}.\nإن لم يظهر المستند كاملًا في بريدك فاطلب نسخة مطبوعة من المنشأة.`
         : `Document: ${template.title} from ${template.orgName}.\nIf it does not display fully in your mail app, ask the business for a printed copy.`
       return { subject, text, html: template.documentHtml }
+    }
+    case 'new_device': {
+      /* No link and no button, deliberately: an unexpected sign-in alert that
+       * asks you to click something is indistinguishable from the phishing
+       * mail that follows a password leak, and teaching people to click one
+       * trains them to click the other. It names what happened and tells them
+       * where in the app to go. */
+      const subject = ar ? `تسجيل دخول من جهاز جديد — ${BRAND.ar}` : `New device sign-in — ${BRAND.en}`
+      const intro = ar
+        ? `مرحبًا ${template.name}، تم تسجيل الدخول إلى حسابك من جهاز لم نره من قبل.`
+        : `Hello ${template.name}, your account was signed in to from a device we have not seen before.`
+      const rows: [string, string][] = ar
+        ? [
+            ['الجهاز', template.deviceLabel],
+            ['الوقت', template.at],
+            ...(template.ip ? ([['عنوان الشبكة', template.ip]] as [string, string][]) : []),
+          ]
+        : [
+            ['Device', template.deviceLabel],
+            ['Time', template.at],
+            ...(template.ip ? ([['Network address', template.ip]] as [string, string][]) : []),
+          ]
+      const action = ar
+        ? 'إن كان هذا أنت فلا حاجة لأي إجراء. وإن لم يكن، فغيّر كلمة المرور من إعدادات حسابك وأنهِ جلسات الأجهزة الأخرى.'
+        : 'If this was you, there is nothing to do. If it was not, change your password in your account settings and sign your other devices out.'
+      const table = rows
+        .map(
+          ([k, v]) =>
+            `<tr><td style="padding:4px 0;color:#616e7c">${escapeHtml(k)}</td><td style="padding:4px 12px;font-weight:bold">${escapeHtml(v)}</td></tr>`,
+        )
+        .join('')
+      return {
+        subject,
+        text: `${intro}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${action}`,
+        html: layout(
+          locale,
+          subject,
+          `<p>${escapeHtml(intro)}</p><table role="presentation">${table}</table><p>${escapeHtml(action)}</p>`,
+        ),
+      }
     }
     case 'receipt': {
       const amount = formatSar(template.amountHalalas, locale)

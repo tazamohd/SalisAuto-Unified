@@ -48,7 +48,7 @@
           "route": "/dashboard",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -887,6 +887,15 @@
           "route": "/branches",
           "status": "built",
           "mobile": "designed",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "ForcePasswordChange",
+          "route": "/force-password-change",
+          "status": "built",
+          "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
@@ -4036,6 +4045,24 @@
           "category": "PRODUCT"
         },
         {
+          "name": "Fuel Log",
+          "route": "/fuel-log",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Vehicle Cost Report",
+          "route": "/vehicle-cost-report",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
           "name": "Brand Identity",
           "route": "/brand-identity",
           "status": "kit",
@@ -4048,8 +4075,8 @@
     }
   ],
   "totals": {
-    "total": 437,
-    "built": 437,
+    "total": 440,
+    "built": 440,
     "designedMobile": 114
   }
 }

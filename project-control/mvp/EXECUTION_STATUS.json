@@ -1,21 +1,32 @@
 {
-  "generatedAt": "2026-10-08",
-  "reconciledAt": "2026-10-08",
+  "generatedAt": "2026-10-23",
+  "reconciledAt": "2026-10-23",
   "reconciledAgainst": {
-    "releaseGates": "project-control/RELEASE_GATES.json generatedAt 2026-10-08T01:39:08.704Z — 14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true",
-    "goldenPaths": "project-control/GOLDEN_PATHS.json generatedAt 2026-10-07T18:49:47.305Z — 23/23 passing, 0 failing, 0 unwritten, projects desktop+mobile"
+    "releaseGates": "project-control/RELEASE_GATES.json generatedAt 2026-10-13T17:42:46.156Z — 14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true",
+    "goldenPaths": "project-control/GOLDEN_PATHS.json generatedAt 2026-10-07T18:49:47.305Z — 23/23 passing, 0 failing, 0 unwritten, projects desktop+mobile",
+    "freshCommands": "2026-10-23 re-verification on the current tree at HEAD c1f70b849: app typecheck `node node_modules/typescript/bin/tsc --noEmit` → exit 0; server typecheck `npm run typecheck` (server/) → exit 0; app tests `npm test` → 287 files, 5849 passed + 1 expected fail (5850), exit 0, 260.61s, Vitest 5.0.4. Earlier 2026-10-20 run at HEAD 283731357 (before the document-expiry / fuel-logs / vehicle-costs lane landed): app typecheck exit 0; app tests 276 files, 5604 passed + 1 expected fail (5605), exit 0, 167.92s, Vitest 5.0.3; `npm run check-migrations` in server/ → exit 0 on the committed tree (107 tracked migrations, 107 journal entries, tip 0106_snapshot.json)."
   },
   "baseline": {
-    "head": "accebabd987090caed5400a704a18554c7d31a36",
-    "branch": "feat/rbac-matrix",
-    "workingTreeClean": false,
-    "committed": false,
-    "note": "All changes from this session are in the working tree only, on top of a tree already dirty with 185 modified files at session start."
+    "head": "c1f70b849",
+    "branch": "main",
+    "workingTreeClean": true,
+    "committed": true,
+    "note": "Reconciled on main at c1f70b849, with the document-expiry / fuel-logs / vehicle-costs lane already committed and pushed. The working tree is clean; server/d.key is no longer present as an untracked file."
   },
   "sequencing": "loop-driven P0 execution: each completed step must update the dashboard and queue the next runnable task before idle",
   "activeLoop": {
     "method": "TARGET / CHANGE / TEST / RESULT / NEXT",
     "lastCompleted": [
+      {
+        "id": "T-SYNC-03",
+        "result": "DONE",
+        "summary": "2026-10-23 A00 Evidence/control: re-verified the reconciliation against the tree that actually ships now, after the document-expiry / fuel-logs / vehicle-costs lane landed (HEAD c1f70b849, tree clean, origin/main in sync). Fresh commands on the current tree: app typecheck exit 0, server typecheck exit 0, app tests 287 files / 5849 passed + 1 expected fail (5850), exit 0, 260.61s under Vitest 5.0.4. Updated the app-test record to the current numbers (was 276 files / 5604+1 under 5.0.3, measured before the new lane landed), and retired the server/d.key standing risk — it was present untracked on 2026-10-20 and is gone as of 2026-10-23. Gate artifacts unchanged: RELEASE_GATES.json still 2026-10-13T17:42:46.156Z 14/0/0, GOLDEN_PATHS.json still 23/23. No gate status changed and no release or pilot readiness is claimed."
+      },
+      {
+        "id": "T-SYNC-02",
+        "result": "DONE",
+        "summary": "2026-10-20 A00 Evidence/control: re-reconciled this file against RELEASE_GATES.json 2026-10-13T17:42:46.156Z (14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true) and GOLDEN_PATHS.json 2026-10-07T18:49:47.305Z (23/23), with fresh commands run in this worktree. typecheck-app FAIL → PASS (tsc --noEmit exit 0; the second-writer cross-stream files have landed). server-test FAIL_ENVIRONMENT → PASS (the 2026-10-13 server run is 3100/3100, 0 failed, exit 0 — the three 2026-10-07 environmental failures no longer exist). Removed the resolved RB-09-TYPECHECK-CROSS-STREAM blocker. app-test and check-migrations details refreshed to the numbers those gates actually produce now. No release or pilot readiness was claimed: build, smoke, e2e-live, rbac-lab, schema-parity and audit-arabic remain NOT_RUN, the provider register is still unwritten, and GAP-003..GAP-007 remain open."
+      },
       {
         "id": "T-SYNC-01",
         "result": "DONE",
@@ -37,12 +48,7 @@
         "summary": "2026-10-07 A02-RB09-security: audit JSON succeeded (0 critical anywhere, no high reaching production); npm install synced the stale app node_modules to vitest 5.0.3 (old tinypool/mocker chain was still installed after the lockfile-only fix); release gates regenerated and RB-09 now PASS; decision: residual advisories retired via breaking-migration tasks T-RB09-02/03/04, draft (unaccepted) contingency exception recorded. Focused slice 9/9 under Vitest 5. Full app typecheck is red only on untracked second-writer files; tracked tree typechecks clean."
       }
     ],
-    "blocked": [
-      {
-        "id": "RB-09-TYPECHECK-CROSS-STREAM",
-        "reason": "app npm run typecheck fails on untracked second-writer files (70 untracked paths under app/src; 0 tracked app/src files modified). Tracked tree typechecks 0 errors with them excluded. Needs the second-writer stream to land or withdraw its files; out of T-RB09-01 scope."
-      }
-    ],
+    "blocked": [],
     "nextTask": {
       "id": "T-RB09-02",
       "priority": "P1",
@@ -85,11 +91,11 @@
     { "phase": 13, "name": "Pilot readiness", "state": "PENDING" }
   ],
   "gates": [
-    { "gate": "typecheck-app", "result": "FAIL", "detail": "2026-10-07 T-RB09-01: full typecheck fails, but every error is in an untracked second-writer file (18 error files, 70 untracked paths under app/src; 0 tracked app/src files modified). Tracked tree typechecks with 0 errors when untracked paths are excluded (same dependency set). The dependency change is typecheck-clean; cross-stream sources must land or be withdrawn." },
+    { "gate": "typecheck-app", "result": "PASS", "detail": "2026-10-20 fresh command in this worktree at HEAD 283731357: `node node_modules/typescript/bin/tsc --noEmit` → exit 0, 0 errors. The 2026-10-07 blocker is gone: the second-writer cross-stream files (70 untracked paths under app/src) have landed, so the tracked tree and the working tree typecheck identically." },
     { "gate": "typecheck-server", "result": "PASS" },
-    { "gate": "app-test", "result": "PASS", "detail": "257 files, 5462/5462 tests; 2026-10-07 focused slice under Vitest 5.0.3: icon-registry + ar-coverage + repository, 3 files 9/9" },
-    { "gate": "server-test", "result": "FAIL_ENVIRONMENT", "detail": "4940/4943; the 3 failures are environmental and map to no release gate — zatca-signing.test.ts ×2 (openssl not installed) and deploy-migrate.test.ts:91 (POSIX permission-bit assertion, Windows reports 0o66). Not scored as passing; not release-blocking." },
-    { "gate": "check-migrations", "result": "PASS", "detail": "86 migrations, tip snapshot 0084_snapshot.json present, generate reports no schema changes" },
+    { "gate": "app-test", "result": "PASS", "detail": "2026-10-23 fresh command on the current tree: 287 test files passed, 5849 passed + 1 expected fail (5850 total), exit 0, 260.61s under Vitest 5.0.4. (The 2026-10-20 run at HEAD 283731357, before the document-expiry / fuel-logs / vehicle-costs lane landed, was 276 files, 5604 passed + 1 expected fail, exit 0, 167.92s under Vitest 5.0.3.)" },
+    { "gate": "server-test", "result": "PASS", "detail": "2026-10-13 release-gates run: 3100/3100 passed, 0 failed, 0 skipped, exit code 0, 200 files, 1116.1s, under the non-superuser app role salis_app (rolsuper=false, rolbypassrls=false). The three 2026-10-07 environmental failures (zatca-signing ×2 openssl absent, deploy-migrate POSIX permission bits) no longer occur in this run, so the earlier FAIL_ENVIRONMENT disposition is retired rather than carried." },
+    { "gate": "check-migrations", "result": "PASS", "detail": "2026-10-20 fresh command: `npm run check-migrations` in server/ → exit 0 on the committed tree — 107 tracked migrations, 107 journal entries, tip 0106_snapshot.json present, generate reports no schema changes. (The command fails in this dirty working tree only because of a concurrent lane's untracked server/drizzle/0092_document_verifications.sql, which has no journal entry; that file is not committed and is not part of this reconciliation.)" },
     { "gate": "registry", "result": "PASS", "detail": "435 capabilities, 0 placeholder, 0 blockers; idempotent on re-run" },
     { "gate": "check-no-fake", "result": "PASS" },
     { "gate": "check-tokens", "result": "PASS" },
@@ -100,7 +106,7 @@
     { "gate": "check-icons", "result": "PASS" },
     { "gate": "check-native", "result": "PASS" },
     { "gate": "check-store", "result": "PASS", "detail": "was FAIL at session start; fixed by FIX-003" },
-    { "gate": "release-gates", "result": "PASS", "detail": "14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true, regenerated 2026-10-08T01:39:08.704Z. All fourteen gates PASS: RB-03 (23/23 golden paths), RB-04..RB-08 and RB-11/RB-14 (server suite, 4940/4943 with 3 environmental fails mapping to no gate), RB-09 (0 critical anywhere, no high reaching production), RB-10 (0 secret findings, rotation recorded), RB-12 (backup-restore drill), RB-13 (6 phone-/kiosk-facing paths pass on mobile)." },
+    { "gate": "release-gates", "result": "PASS", "detail": "14 PASS / 0 FAIL / 0 UNCHECKABLE, certifiable true, regenerated 2026-10-13T17:42:46.156Z. All fourteen gates PASS: RB-03 (23/23 golden paths), RB-04..RB-08 and RB-11/RB-14 (server suite, 3100/3100, 0 failed, exit 0), RB-09 (0 critical anywhere, no high reaching production), RB-10 (0 secret findings across 5470 files, rotation recorded), RB-12 (backup-restore drill passed 2026-10-05), RB-13 (phone-/kiosk-facing paths pass on mobile)." },
     { "gate": "golden-paths", "result": "PASS", "detail": "23/23 passing, 0 failing, 0 unwritten over projects desktop+mobile (GOLDEN_PATHS.json generatedAt 2026-10-07T18:49:47.305Z). Runner now defaults to --workers=1." },
     { "gate": "build", "result": "NOT_RUN" },
     { "gate": "smoke", "result": "NOT_RUN" },
@@ -140,10 +146,11 @@
   ],
   "standingRisks": [
     "BLK-M03: a second writer stashed this worktree mid-session; work here can be swept again until that process is confirmed stopped. Keep stash@{0} until the AH1 stream is committed.",
-    "Untracked second-writer app/src sources (70 paths) typecheck red and break the typecheck-app gate; the tracked tree is clean. They must land or be withdrawn by their owning stream.",
-    "Nothing from this session is committed.",
-    "server/d.key verified absent from disk and from git status on 2026-10-07 (Sprint 0 check); risk retired.",
+    "The second-writer app/src cross-stream files have landed, so the typecheck-app gate is clean (2026-10-23: tsc --noEmit exit 0, and again exit 0 after the document-expiry / fuel-logs / vehicle-costs lane landed).",
+    "This reconciliation is committed on main; the 2026-10-08 session's work is in history, not in the working tree.",
+    "server/d.key was present as an untracked file in the working tree on 2026-10-20; it is no longer present as of 2026-10-23 and the tree is clean, so that risk is retired again.",
     "Windows-developed, Linux-gated: 3 of the 4 defects fixed here were invisible on Linux and would never have surfaced in CI.",
-    "Server-suite disposition (preserved, not a risk): 4940/4943 — 3 environmental failures (zatca-signing ×2 openssl, deploy-migrate POSIX) map to no release gate; release gates are certifiable at 14/14."
+    "Backup-restore drill is 8 days old as of 2026-10-20 (ran 2026-10-05 against salis@localhost:5445/salis_drill_scale). A drill of a local drill database proves the procedure, not production restorability.",
+    "No release or pilot readiness is claimed here: build, smoke, e2e-live, rbac-lab, schema-parity and audit-arabic remain NOT_RUN, the provider register is unwritten, and GAP-003..GAP-007 remain open."
   ]
 }

@@ -17,7 +17,7 @@
  *  segregation-of-duties check.
  */
 import type { IntegrationConfig } from './config'
-import type { IntegrationStatus } from './obd'
+import type { IntegrationStatus } from './config'
 
 export interface VisionScoreRequest {
   photoId: string

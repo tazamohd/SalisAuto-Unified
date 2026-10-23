@@ -1,0 +1,11 @@
+{
+  "releaseVerification": "not-performed",
+  "quotaStatus": "usage tool did not return within bounded wait; call terminated; previous readings remain stale",
+  "head": "7a3bb30f18f36a982800ac081249df0c5b1fc642",
+  "taskCompletion": "none-inferred",
+  "monitorStatus": "completed",
+  "heartbeatAt": "2026-10-23T05:56:40.688Z",
+  "recordQuotaStatus": "not-run-no-fresh-evidence",
+  "workerLaunch": "disabled-pending-preflight",
+  "otherProviderQuotas": "not-refreshed"
+}
