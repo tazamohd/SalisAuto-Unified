@@ -595,7 +595,7 @@ describe('entitlementsFor feeds the effective matrix to GET /auth/me', () => {
   })
 })
 
-describe('the self scope reads the matrix but never writes it (GAP-004, migration 0120)', () => {
+describe('the self scope reads the matrix but never writes it (GAP-004, migration 0127)', () => {
   /* 0084 denied `self` outright, so a customer principal's loader read zero
    * rows and a cell written for a portal role fell back to static PERMS.
    * 0120 gives `r_self` the read-permitted / write-denied shape 0085 gave
