@@ -48,6 +48,8 @@ import type {
   WarehouseZoneRow,
   InsuranceIncidentRow,
   InsuranceProviderRow,
+  DriverRow,
+  VehiclePartyRow,
 } from './rows'
 import type {
   CallLogRow,
@@ -381,6 +383,13 @@ export const mockRepository: Repository = {
    * form already explains that a live API is needed for stock operations. */
   branches: fixture<BranchRow>([]),
   vehicles: fixture(T.VEHICLES),
+  /* No design fixture for either — the driver roster (MM-01) and vehicle
+   * party roles (V5-05) are new, and the seed loads neither, so empty is the
+   * honest mock. Recording a role needs the server to resolve the party and
+   * copy its name; `VehicleParties.tsx` says so on a build with no API
+   * instead of writing a row here that names nobody. */
+  drivers: fixture<DriverRow>([]),
+  vehicleParties: fixture<VehiclePartyRow>([]),
   invoices: fixture(T.INVOICES),
   invoiceLines: fixture(T.INVOICE_LINES),
   invoicePayments: fixture(T.INVOICE_PAYMENTS),

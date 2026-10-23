@@ -19,6 +19,7 @@ import { EstimateStatusBadge, VehicleStatusBadge } from './badges'
 import { VehicleFormModal } from './VehicleForm'
 import { VehicleMaintenance } from './VehicleMaintenance'
 import { maintenanceApi } from '@/data/repository'
+import { VehiclePartiesSection } from './VehicleParties'
 import { derived, rowId } from './writes'
 
 /** Vehicle 360 — `VehicleDetail.dc.html` and `.Mobile.dc.html`.
@@ -279,6 +280,14 @@ export function VehicleDetail() {
                 },
               ]
             : []),
+          /* V5-05: who owns, operates, drives and pays — independently. */
+          {
+            id: 'roles',
+            title: 'Vehicle roles',
+            icon: 'Users',
+            span: 'full' as const,
+            children: <VehiclePartiesSection vehicleId={vehicle._id} />,
+          },
           ...(mediaItems.length > 0 && !isMobile
             ? [
                 {

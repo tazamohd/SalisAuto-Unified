@@ -72,6 +72,11 @@ import {
   trainingEnrolmentUpdate,
   vehicleCreate,
   vehicleUpdate,
+  /* ── V5-05: vehicle party roles ── */
+  vehiclePartyCreate,
+  vehiclePartyUpdate,
+  type VehiclePartyKind,
+  /* ── end V5-05 ── */
   warehouseZoneCreate,
   warehouseZoneUpdate,
   warrantyCreate,
@@ -156,6 +161,10 @@ import { timeClockPolicies } from './db/schema'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { STAFF_WRITERS } from './staff-writers'
 /* ── end pack U ── */
+/* ── V5-05: vehicle party roles ── */
+import { isoDateOf } from './compliance-derive'
+import { assertNoOverlappingPayer, partyNameOf } from './vehicle-parties'
+/* ── end V5-05 ── */
 
 export interface WriteContext {
   tx: Tx
@@ -298,6 +307,63 @@ const RAW_WRITERS: Record<string, Writer> = {
          * than a stale pair left over from a body that did not carry them. */
         value.vehicleLabel = null
         value.vehiclePlate = null
+      }
+      return value
+    },
+  },
+
+  /* V5-05: vehicle party roles.
+   *
+   *  The vehicle and the party are both resolved here, under the caller's RLS
+   *  context, so a foreign org's vehicle or party and a missing one are the
+   *  same 404. `partyName` is read from the party's own row, never the body.
+   *
+   *  The vehicle row is locked for the rest of the transaction before the
+   *  payer check, so two writers adding a payer to the same car serialise
+   *  instead of each seeing no overlap and both inserting. */
+  vehicleParties: {
+    create: vehiclePartyCreate,
+    update: vehiclePartyUpdate,
+    async toColumns(input, ctx, existing) {
+      /* A portal login holds `vehicles:c` for registering its own car, but
+       * 0107 denies `self` and `external` every row of this table. Refused by
+       * name here rather than left to surface as an RLS WITH CHECK failure. */
+      if (ctx.principal.scope === 'self' || ctx.principal.scope === 'external') {
+        throw forbidden('Vehicle roles are recorded by the workshop, not through a portal.')
+      }
+      const value = { ...input } as Record<string, unknown>
+      const merged = { ...(existing ?? {}), ...value } as Record<string, unknown>
+      const startsOn = isoDateOf(merged.startsOn)
+      const endsOn = isoDateOf(merged.endsOn)
+      /* The contract judges one body; only the merged row can judge a PATCH
+       * that sends `endsOn` alone. A 400 naming the field, not the CHECK's 500. */
+      if (startsOn && endsOn && endsOn < startsOn) {
+        throw badRequest('The end date is before the start date.', 'endsOn')
+      }
+
+      const vehicleId = String(merged.vehicleId)
+      const [vehicle] = await ctx.tx
+        .select({ id: vehicles.id })
+        .from(vehicles)
+        .where(and(eq(vehicles.id, vehicleId), isNull(vehicles.deletedAt)))
+        .limit(1)
+        .for('update')
+      if (!vehicle) throw notFound('Vehicle')
+
+      const partyKind = merged.partyKind as VehiclePartyKind
+      const partyId = String(merged.partyId)
+      if (!existing || 'partyKind' in value || 'partyId' in value) {
+        const name = await partyNameOf(ctx.tx, partyKind, partyId)
+        if (name === null) throw notFound('Party')
+        value.partyName = name
+      }
+
+      if (merged.role === 'responsible_payer' && merged.isActive !== false) {
+        await assertNoOverlappingPayer(ctx.tx, {
+          vehicleId,
+          window: { startsOn, endsOn },
+          exceptId: existing ? String(existing.id) : null,
+        })
       }
       return value
     },

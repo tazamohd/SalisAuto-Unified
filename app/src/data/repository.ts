@@ -84,6 +84,11 @@ export type {
   InsuranceSupplementRespondInput,
   InsuranceIncidentRow,
   InsuranceProviderRow,
+  /* ── V5-05: vehicle party roles ── */
+  DriverRow,
+  VehiclePartyKind,
+  VehiclePartyRole,
+  VehiclePartyRow,
 } from './repository/rows'
 export * from './repository/rows-blk013'
 export * from './repository/collections'

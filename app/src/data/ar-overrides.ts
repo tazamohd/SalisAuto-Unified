@@ -8568,4 +8568,51 @@ export const AR_OVERRIDES: Record<string, string> = {
   // stays red for everyone until someone does, and the translation is not in
   // doubt — see the PR, which flags it as not belonging to this change.
   // (The key itself is translated above, with the Workflow Builder block.)
+  // ── V5-05: vehicle party roles ─────────────────────────────────────────────
+  // The nine roles, the party registers and the responsible-payer card
+  // (`screens/registry/VehicleParties.tsx`). Most reach `t()` through a lookup
+  // table, so check-i18n cannot see them; they are listed here regardless.
+  "Vehicle roles": "أدوار المركبة",
+  "Loading roles...": "جارٍ تحميل الأدوار...",
+  "Add role": "إضافة دور",
+  "Edit role": "تعديل الدور",
+  "Add vehicle role": "إضافة دور للمركبة",
+  "Edit vehicle role": "تعديل دور المركبة",
+  "Role added": "تمت إضافة الدور",
+  "Role updated": "تم تحديث الدور",
+  "Role removed": "تمت إزالة الدور",
+  "Remove this role?": "إزالة هذا الدور؟",
+  "Remove failed": "تعذّرت الإزالة",
+  "No roles recorded": "لا توجد أدوار مسجّلة",
+  "Record who owns, operates, drives and pays for this vehicle. Until then the vehicle’s customer is billed.":
+    "سجّل من يملك هذه المركبة ومن يشغّلها ويقودها ويدفع عنها. وإلى أن يُسجَّل ذلك تُصدر الفاتورة باسم عميل المركبة.",
+  "Vehicle roles are recorded by the server, which checks each party. Set VITE_API_URL to see and edit them.":
+    "تُسجَّل أدوار المركبة عبر الخادم الذي يتحقق من كل طرف. اضبط VITE_API_URL لعرضها وتعديلها.",
+  "Couldn't load the vehicle roles": "تعذّر تحميل أدوار المركبة",
+  "Party type": "نوع الطرف",
+  "Search by name": "ابحث بالاسم",
+  "The name is copied from the party’s own record.": "يُنسخ الاسم من سجل الطرف نفسه.",
+  "Optional. Leave empty if not known.": "اختياري. اتركه فارغًا إن لم يكن معروفًا.",
+  "Optional. Leave empty while the role holds.": "اختياري. اتركه فارغًا ما دام الدور قائمًا.",
+  "Choose a role": "اختر دورًا",
+  "Choose a party type": "اختر نوع الطرف",
+  "Choose the party": "اختر الطرف",
+  "Outside its dates": "خارج تواريخه",
+  "not recorded": "غير مسجّل",
+  "Legal owner": "المالك القانوني",
+  "Registered operator": "المشغّل المسجّل",
+  "Authorized driver": "السائق المفوّض",
+  "Responsible payer": "الجهة المسؤولة عن الدفع",
+  "Beneficiary": "المستفيد",
+  "Approval authority": "جهة الاعتماد",
+  "Warranty provider": "مزوّد الضمان",
+  "Insurance provider": "مزوّد التأمين",
+  "Fleet account": "حساب أسطول",
+  "Recorded as the responsible payer": "مسجّلة بوصفها الجهة المسؤولة عن الدفع",
+  "No payer recorded — the legal owner pays": "لا توجد جهة دفع مسجّلة — يدفع المالك القانوني",
+  "No role recorded — the vehicle’s customer pays": "لا توجد أدوار مسجّلة — يدفع عميل المركبة",
+  "The vehicle names nobody who pays": "لا تحدد المركبة أي جهة تدفع",
+  "No vehicle on this record": "لا توجد مركبة في هذا السجل",
+  "Couldn't load the responsible payer": "تعذّر تحميل الجهة المسؤولة عن الدفع",
+  "Differs from the customer on this record": "تختلف عن العميل المذكور في هذا السجل",
 }

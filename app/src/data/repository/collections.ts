@@ -55,6 +55,8 @@ import type {
   WithMeta,
   InsuranceIncidentRow,
   InsuranceProviderRow,
+  DriverRow,
+  VehiclePartyRow,
 } from './rows'
 import type {
   CallLogRow,
@@ -140,6 +142,9 @@ export interface WorkflowBuilderRow extends EntityMeta {
 export interface Repository {
   branches: Collection<BranchRow>
   vehicles: Collection<VehicleRow>
+  /* ── V5-05: vehicle party roles (and the MM-01 roster they pick drivers from) ── */
+  drivers: Collection<DriverRow>
+  vehicleParties: Collection<VehiclePartyRow>
   invoices: Collection<InvoiceRow>
   invoiceLines: Collection<WithMeta<(typeof T.INVOICE_LINES)[number]>>
   invoicePayments: Collection<WithMeta<(typeof T.INVOICE_PAYMENTS)[number]>>
@@ -275,6 +280,9 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   branches: 'branches',
   customers: 'customers',
   vehicles: 'vehicles',
+  /* ── V5-05 ── */
+  drivers: 'drivers',
+  vehicleParties: 'vehicle-parties',
   fleets: 'fleets',
   services: 'services',
   jobs: 'jobs',

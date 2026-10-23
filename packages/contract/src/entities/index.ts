@@ -120,3 +120,6 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- V5-05: vehicle party roles -- */
+export * from './vehicle-party'
+/* -- end V5-05 -- */

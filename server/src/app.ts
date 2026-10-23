@@ -73,6 +73,8 @@ import { registerTowingRoutes } from './routes/towing'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
 /* ── GV-02: vehicle and driver document verification ── */
 import { registerDocumentVerificationRoutes } from './routes/document-verification'
+/* ── V5-05: vehicle party roles ── */
+import { registerVehiclePartyRoutes } from './routes/vehicle-parties'
 import { registerEstimateVideoRoutes } from './routes/estimate-videos'
 import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
 import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
@@ -875,6 +877,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerMaintenanceScheduleRoutes(api, { db: deps.db, notifier })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
+      /* ── V5-05: vehicle party roles ── */
+      registerVehiclePartyRoutes(api, { db: deps.db })
       registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
       registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
       registerOemSubscriptionRoutes(api, { db: deps.db })

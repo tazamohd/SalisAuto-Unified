@@ -503,6 +503,49 @@ export const drivers = pgTable(
   }),
 )
 
+/** V5-05: who stands in which relation to a vehicle (`drizzle/0107`).
+ *
+ *  The driver is not necessarily the owner and the owner is not necessarily
+ *  the payer. One row is one (vehicle, role, party); roles are independent, so
+ *  the same customer may hold several on one car and one role may carry
+ *  several parties (co-owners, a pool of drivers).
+ *
+ *  `partyKind` names the register `partyId` points into (`customer`, `fleet`,
+ *  `insurance_provider`, `supplier`, `driver`). A soft link, resolved by the
+ *  writer under RLS; `partyName` is the server's copy of that row's name.
+ *
+ *  This table **adds** to the older links and replaces none of them:
+ *  `vehicles.customerId` still drives the customer portal's self scope and
+ *  `drivers.vehicleId` still drives the roster. 0107 copied every existing
+ *  owner, driver and fleet link in. */
+export const vehicleParties = pgTable(
+  'vehicle_parties',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    /** `VEHICLE_PARTY_ROLES` in the contract; 0107's CHECK. */
+    role: varchar('role', { length: 32 }).notNull(),
+    /** `VEHICLE_PARTY_KINDS` in the contract; 0107's CHECK. */
+    partyKind: varchar('party_kind', { length: 24 }).notNull(),
+    partyId: varchar('party_id', { length: ULID_LENGTH }).notNull(),
+    partyName: varchar('party_name', { length: 200 }).notNull(),
+    /** Null means "not recorded" — a link carried over by 0107 has no known
+     *  start, and inventing one would be a date nobody stated. */
+    startsOn: date('starts_on'),
+    /** Null means open-ended. */
+    endsOn: date('ends_on'),
+    isActive: boolean('is_active').notNull().default(true),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byVehicle: index('vehicle_parties_vehicle_idx').on(t.orgId, t.vehicleId, t.role),
+    byParty: index('vehicle_parties_party_idx').on(t.orgId, t.partyKind, t.partyId),
+    liveRoleParty: uniqueIndex('vehicle_parties_live_role_party_idx')
+      .on(t.orgId, t.vehicleId, t.role, t.partyKind, t.partyId)
+      .where(sql`${t.deletedAt} IS NULL AND ${t.isActive}`),
+  }),
+)
+
 /** GV-02 (N01, N03): the paper a workshop holds about a car and about the
  *  person who drives it — registration, insurance, periodic inspection for the
  *  vehicle; driving licence and iqama for the driver.
