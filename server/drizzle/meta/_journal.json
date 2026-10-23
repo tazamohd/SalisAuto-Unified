@@ -860,6 +860,13 @@
       "when": 1795615263139,
       "tag": "0122_sales_targets",
       "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1795615323139,
+      "tag": "0123_repair_case_invoice_uniqueness",
+      "breakpoints": true
     }
   ]
 }

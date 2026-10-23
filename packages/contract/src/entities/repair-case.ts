@@ -41,11 +41,15 @@ export type RepairCaseStage = z.infer<typeof repairCaseStage>
  *  - review → evidence is the insurer's amendment, bumping the revision;
  *  - repair → evidence is a supplement for hidden damage, likewise;
  *  - review → closed is the insurer rejecting the claim outright
- *    (`outcome: 'rejected'`); every other path to closed runs through
- *    settlement and its blockers. */
+ *    (`outcome: 'rejected'`);
+ *  - intake → closed and verify → closed are the audited void
+ *    (`outcome: 'void'`): the identity snapshot was typed wrong at intake and
+ *    nothing attested yet depends on it, so the file closes and frees its
+ *    claim reference for a corrected intake. Every other path to closed runs
+ *    through settlement and its blockers. */
 export const REPAIR_CASE_STAGE_TRANSITIONS: Readonly<Record<RepairCaseStage, readonly RepairCaseStage[]>> = {
-  intake: ['verify'],
-  verify: ['evidence'],
+  intake: ['verify', 'closed'],
+  verify: ['evidence', 'closed'],
   evidence: ['review'],
   review: ['repair', 'evidence', 'closed'],
   repair: ['completion', 'evidence'],
@@ -54,7 +58,7 @@ export const REPAIR_CASE_STAGE_TRANSITIONS: Readonly<Record<RepairCaseStage, rea
   closed: [],
 }
 
-export const repairCaseOutcome = z.enum(['completed', 'rejected'])
+export const repairCaseOutcome = z.enum(['completed', 'rejected', 'void'])
 export type RepairCaseOutcome = z.infer<typeof repairCaseOutcome>
 
 export const repairCaseLineKind = z.enum(['part', 'labour', 'paint'])
@@ -189,6 +193,14 @@ export type RepairCaseDecisionBody = z.infer<typeof repairCaseDecisionBody>
 
 export const repairCaseSupplementBody = z.object({ note: nonEmpty.max(2000) })
 export type RepairCaseSupplementBody = z.infer<typeof repairCaseSupplementBody>
+
+/** Voiding is the way out of a file whose identity snapshot was typed wrong at
+ *  intake (a VIN or plate character, the wrong phone): allowed only at intake
+ *  and verify — before any evidence, money or attestation exists — and the
+ *  note says why, because the void frees the claim reference for a fresh,
+ *  corrected intake. */
+export const repairCaseVoidBody = z.object({ note: z.string().trim().min(10).max(500) })
+export type RepairCaseVoidBody = z.infer<typeof repairCaseVoidBody>
 
 export const repairCasePartsInvoiceBody = z.object({ reference: nonEmpty.max(120) })
 export type RepairCasePartsInvoiceBody = z.infer<typeof repairCasePartsInvoiceBody>

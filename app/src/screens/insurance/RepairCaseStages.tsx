@@ -115,7 +115,43 @@ function IntakeCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
         </Button>
         <RoleNote allowed={may} />
       </div>
+      <VoidCaseControl ws={ws} onChanged={onChanged} />
     </ActionCard>
+  )
+}
+
+/** The way out of a mistyped file: at intake and verify nothing attested yet
+ *  depends on the identity snapshot, so the file can close as `void` and free
+ *  its claim reference for a corrected intake. */
+function VoidCaseControl({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () => void }) {
+  const { t } = usePreferences()
+  const { role } = useSession()
+  const { busy, run } = useAction(onChanged)
+  const [note, setNote] = useState('')
+  const may = can('insurance', 'e', role)
+  return (
+    <div className="mt-2 flex flex-col gap-2 border-0 border-t border-solid border-border pt-3">
+      <p className="m-0 text-[12px] text-muted">
+        {t('Typed the wrong VIN, plate, ID or phone? Void the file and open a corrected one; the claim reference is freed.')}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder={t('Why this file is void (at least ten characters)')}
+          aria-label={t('Why this file is void (at least ten characters)')}
+          className="min-w-56 flex-1"
+        />
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy || !may || note.trim().length < 10}
+          onClick={() => void run(() => api().voidCase(ws.case._id!, note.trim()), 'Repair case voided')}
+        >
+          {t('Void case')}
+        </Button>
+      </div>
+    </div>
   )
 }
 
@@ -298,6 +334,7 @@ function VerifyCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
         </Button>
         <RoleNote allowed={may} />
       </div>
+      <VoidCaseControl ws={ws} onChanged={onChanged} />
     </ActionCard>
   )
 }
@@ -508,7 +545,7 @@ function EvidenceCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: (
       </div>
 
       <div className="flex items-center gap-3">
-        <Button size="sm" disabled={busy || !may || !canSubmit} onClick={() => void run(() => api().submit(row._id!), 'Sent to the insurer')}>
+        <Button size="sm" disabled={busy || !may || !canSubmit} onClick={() => void run(() => api().submit(row._id!), 'Estimate marked ready for the insurer')}>
           {t('Submit to insurer')}
         </Button>
         {damage.length < 4 ? <p className="m-0 text-[12px] text-muted">{t('Needs at least 4 damage photos.')}</p> : null}
@@ -529,8 +566,10 @@ function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () 
   /* Deciding at all needs the authority grant; the ceiling bounds only the
    *  approval amount, so amendment and rejection stay available above it. */
   const mayDecide = can('insurance', 'a', role)
-  const mayApprove = canApprove(role, subtotalSar, 'insurance')
   const [amount, setAmount] = useState(formatSar(subtotalSar, { bare: true }))
+  /* The ceiling bounds the amount actually entered, not the whole subtotal:
+   * a decider whose ceiling sits below the estimate may still approve less. */
+  const mayApprove = canApprove(role, parseSar(amount), 'insurance')
   const [note, setNote] = useState('')
 
   if (!mayDecide) {
@@ -879,15 +918,18 @@ function SettlementCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
 function ClosedCard({ ws }: { ws: RepairCaseWorkspace }) {
   const { t } = usePreferences()
   const rejected = ws.case.outcome === 'rejected'
+  const voided = ws.case.outcome === 'void'
   return (
     <Card className="p-3.5">
       <p className="m-0 text-[13px] font-semibold text-heading">
-        {rejected ? t('Rejected by insurer') : t('Repair case closed')}
+        {rejected ? t('Rejected by insurer') : voided ? t('Voided') : t('Repair case closed')}
       </p>
       <p className="m-0 mt-1 text-[12.5px] text-muted">
         {rejected
           ? t('The customer can continue as a self-pay job; no insurer invoice will be issued from this file.')
-          : t('Closed with the e-invoices cleared or reported and both payments recorded.')}
+          : voided
+            ? t('Voided before verification; the claim reference is free for a corrected intake.')
+            : t('Closed with the e-invoices cleared or reported and both payments recorded.')}
       </p>
     </Card>
   )

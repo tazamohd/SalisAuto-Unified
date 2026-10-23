@@ -400,4 +400,87 @@ describe('the repair-authorization stage machine', () => {
       201,
     )
   })
+
+  it('voids a mistyped file at intake or verify, freeing the claim reference', async () => {
+    const created = expectStatus(
+      await api('accountant').post('/api/v1/repair-cases', undefined, {
+        ...CREATE,
+        claimRef: 'CLM-2026-004933',
+        vehicleVin: `${CREATE.policyVin.slice(0, -1)}X`,
+      }),
+      201,
+    ) as Row
+    const id = created._id
+
+    /* The reason is required: an unexplained void would be an unexplained
+     * freeing of a claim reference. */
+    expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/void', { id }, { note: 'typo' }), 400)
+
+    const voided = expectStatus(
+      await api('accountant').post('/api/v1/repair-cases/:id/void', { id }, {
+        note: 'One VIN character typed wrong at intake; reopening corrected.',
+      }),
+      200,
+    ) as Row
+    expect(voided.stage).toBe('closed')
+    expect(voided.outcome).toBe('void')
+    expect(voided.closedAt).toBeTruthy()
+
+    const audits = await query<{ n: number }>(sql`
+      select count(*)::int as n from audit_log
+      where entity = 'repair_case' and entity_id = ${id} and action = 'cancel' and after->>'outcome' = 'void'
+    `)
+    expect(Number(audits[0]!.n)).toBe(1)
+
+    /* The void freed the reference; the corrected intake can proceed, and a
+     * voided file takes no further action. */
+    const reopened = expectStatus(
+      await api('accountant').post('/api/v1/repair-cases', undefined, { ...CREATE, claimRef: 'CLM-2026-004933' }),
+      201,
+    ) as Row
+    expectStatus(
+      await api('accountant').post('/api/v1/repair-cases/:id/void', { id }, { note: 'voiding twice must refuse' }),
+      422,
+    )
+
+    /* From evidence onwards the file carries attested facts and must run its
+     * machine: the void refuses. */
+    const rid = reopened._id
+    expectStatus(
+      await api('accountant').post('/api/v1/repair-cases/:id/confirm-references', { id: rid }, {
+        policyNo: CREATE.policyNo,
+        claimRef: 'CLM-2026-004933',
+        lossDate: CREATE.lossDate,
+      }),
+      200,
+    )
+    expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/verify-holder', { id: rid }, { idLast4: '4471' }), 200)
+    await pokeOtpVerified(rid)
+    expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/consent', { id: rid }, { kind: 'share' }), 200)
+    expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/consent', { id: rid }, { kind: 'use' }), 200)
+    expectStatus(await api('accountant').post('/api/v1/repair-cases/:id/verification-complete', { id: rid }, {}), 200)
+    expectStatus(
+      await api('accountant').post('/api/v1/repair-cases/:id/void', { id: rid }, { note: 'too late to void this file' }),
+      422,
+    )
+  })
+
+  it('refuses a settlement invoice another case already uses', async () => {
+    /* The main case above closed holding its two invoices. A second case poked
+     * to settlement may not borrow either document. */
+    const other = expectStatus(
+      await api('accountant').post('/api/v1/repair-cases', undefined, { ...CREATE, claimRef: 'CLM-2026-004944' }),
+      201,
+    ) as Row
+    const oid = other._id
+    await query(sql`update repair_cases set stage = 'settlement' where id = ${oid}`)
+
+    const used = await query<{ insurer_invoice_id: string }>(sql`
+      select insurer_invoice_id from repair_cases where id = ${caseId}
+    `)
+    const reuse = await api('accountant').post('/api/v1/repair-cases/:id/link-invoices', { id: oid }, {
+      insurerInvoiceId: used[0]!.insurer_invoice_id,
+    })
+    expect(reuse.status, reuse.text).toBe(409)
+  })
 })
