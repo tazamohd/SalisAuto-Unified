@@ -6532,6 +6532,15 @@ export const repairCases = pgTable(
       .on(t.orgId, t.insurerName, t.claimRef)
       .where(sql`${t.closedAt} is null and ${t.deletedAt} is null`),
     byOrg: index('repair_cases_org_idx').on(t.orgId, t.branchId, t.stage),
+    /** A settlement document settles one case: without these, one cleared
+     *  insurer invoice could satisfy the ZATCA close gate on every open case
+     *  at once. The route refuses first; these hold under concurrency. */
+    insurerInvoiceOnce: uniqueIndex('repair_cases_insurer_invoice_idx')
+      .on(t.insurerInvoiceId)
+      .where(sql`${t.insurerInvoiceId} is not null and ${t.deletedAt} is null`),
+    customerInvoiceOnce: uniqueIndex('repair_cases_customer_invoice_idx')
+      .on(t.customerInvoiceId)
+      .where(sql`${t.customerInvoiceId} is not null and ${t.deletedAt} is null`),
   }),
 )
 
