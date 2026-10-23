@@ -26,9 +26,12 @@ export interface ServiceBayRow extends EntityMeta {
 /** A walkaround or QC photo's metadata. `url` is relative to the API root and
  *  gated like the row; read it through `useAuthenticatedMediaUrl`. */
 export interface WorkshopPhotoRow extends EntityMeta {
-  purpose: 'walkaround' | 'qc'
+  /** `part_new` / `part_old` are a part line's photos (GL-07): the new part
+   *  before fitting and the old part removed. They carry the job card too. */
+  purpose: 'walkaround' | 'qc' | 'part_new' | 'part_old'
   jobCardId: string | null
   walkaroundId: string | null
+  partWarrantyId: string | null
   caption: string | null
   mimeType: string
   sizeBytes: number
@@ -107,6 +110,52 @@ export interface OdometerReadingRow extends EntityMeta {
   overrideReason: string | null
   overrideAt: string | null
 }
+
+// ── GL-07: customer part warranties and supplier/OEM claims ──
+/** One part fitted on a job card, with the customer's warranty on it
+ *  (`server/src/registry-workshop-ops.ts`). Dates are `YYYY-MM-DD`;
+ *  `warrantyEnd` is inclusive. Written only by `routes/part-warranties.ts`. */
+export interface PartWarrantyRow extends EntityMeta {
+  jobCardId: string
+  jobCardCode: string
+  vehicleId: string | null
+  vehicleLabel: string
+  customerId: string | null
+  invoiceLineId: string | null
+  partId: string | null
+  supplierId: string | null
+  partNumber: string
+  partName: string
+  serialNumber: string | null
+  manufactureDate: string | null
+  warrantyStart: string
+  warrantyEnd: string
+  labourWarrantyEnd: string | null
+  status: 'pending' | 'fitted'
+  fittedAt: string | null
+  fittedBy: string | null
+  notes: string | null
+}
+
+/** A claim against the part's supplier or the OEM. Money in halalas. */
+export interface PartWarrantyClaimRow extends EntityMeta {
+  claimNumber: string
+  partWarrantyId: string
+  claimAgainst: 'supplier' | 'oem'
+  supplierId: string | null
+  oemName: string | null
+  reason: string
+  status: 'draft' | 'submitted' | 'accepted' | 'rejected' | 'settled' | 'cancelled'
+  claimedHalalas: number
+  recoveredHalalas: number | null
+  settlementKind: 'replacement' | 'credit' | 'refund' | null
+  externalReference: string | null
+  decisionNotes: string | null
+  submittedAt: string | null
+  decidedAt: string | null
+  settledAt: string | null
+}
+// ── end GL-07 ──
 
 export interface TyreSetRow extends EntityMeta {
   vehicleId: string

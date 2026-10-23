@@ -64,6 +64,8 @@ import type {
   LoanerAgreementRow,
   LoanerVehicleRow,
   OdometerReadingRow,
+  PartWarrantyClaimRow,
+  PartWarrantyRow,
   ServiceBayRow,
   StorageSlotRow,
   StoredItemRow,
@@ -242,6 +244,9 @@ export interface Repository {
   vehicleChecklists: Collection<VehicleChecklistRow>
   vehicleWalkarounds: Collection<VehicleWalkaroundRow>
   odometerReadings: Collection<OdometerReadingRow>
+  /* ── GL-07: part warranties and supplier/OEM claims ── */
+  partWarranties: Collection<PartWarrantyRow>
+  partWarrantyClaims: Collection<PartWarrantyClaimRow>
   tyreSets: Collection<TyreSetRow>
   tyres: Collection<TyreRow>
   tyreMeasurements: Collection<TyreMeasurementRow>
@@ -382,6 +387,8 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   vehicleChecklists: 'vehicle-checklists',
   vehicleWalkarounds: 'vehicle-walkarounds',
   odometerReadings: 'odometer-readings',
+  partWarranties: 'part-warranties',
+  partWarrantyClaims: 'part-warranty-claims',
   tyreSets: 'tyre-sets',
   tyres: 'tyres',
   tyreMeasurements: 'tyre-measurements',

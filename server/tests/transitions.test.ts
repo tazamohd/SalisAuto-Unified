@@ -121,6 +121,9 @@ import { TIME_CLOCK_STATUS_TRANSITIONS, timeClockStatus } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS, performanceReviewStatus } from '@salis/contract'
 /* ── end pack U ── */
+/* ── GL-07 ── */
+import { PART_WARRANTY_CLAIM_TRANSITIONS, partWarrantyClaimStatus } from '@salis/contract'
+/* ── end GL-07 ── */
 
 type Table = Readonly<Record<string, readonly string[]>>
 
@@ -353,6 +356,14 @@ const CASES: readonly {
     terminal: ['acknowledged'],
   },
   /* ── end pack U ── */
+  /* ── GL-07: part warranty claims ── */
+  {
+    key: 'partWarrantyClaim',
+    table: PART_WARRANTY_CLAIM_TRANSITIONS,
+    states: partWarrantyClaimStatus.options,
+    terminal: ['rejected', 'settled', 'cancelled'],
+  },
+  /* ── end GL-07 ── */
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()

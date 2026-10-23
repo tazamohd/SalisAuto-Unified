@@ -769,6 +769,13 @@
       "when": 1795615206008,
       "tag": "0109_job_part_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1795615207008,
+      "tag": "0110_customer_part_warranties",
+      "breakpoints": true
     }
   ]
 }

@@ -21,6 +21,7 @@ import { VehicleMaintenance } from './VehicleMaintenance'
 import { maintenanceApi } from '@/data/repository'
 import { VehiclePartiesSection } from './VehicleParties'
 import { derived, rowId } from './writes'
+import { VehiclePartWarranties } from '../workshop/PartWarrantyHistory'
 
 /** Vehicle 360 — `VehicleDetail.dc.html` and `.Mobile.dc.html`.
  *
@@ -297,6 +298,22 @@ export function VehicleDetail() {
                   on: 'desktop' as const,
                   span: 'full' as const,
                   children: <MediaGallery items={mediaItems} columns={4} />,
+                },
+              ]
+            : []),
+          /* GL-07: the parts fitted to this car, when each one's warranty
+           * ends, and the new/old part photos from the job card. Keyed by the
+           * vehicle's own id — a fixture row without one has no history to
+           * read, so the section is absent rather than empty-by-guess, and a
+           * role without `jobcards:v` (where the cover is read) does not see it. */
+          ...(vehicle._id && can('jobcards', 'v')
+            ? [
+                {
+                  id: 'part-warranties',
+                  title: 'Part Warranties',
+                  icon: 'ShieldCheck',
+                  span: 'full' as const,
+                  children: <VehiclePartWarranties vehicleId={vehicle._id} />,
                 },
               ]
             : []),

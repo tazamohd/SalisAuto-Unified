@@ -16,6 +16,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { ResponsiblePayerCard } from '@/screens/registry/VehicleParties'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
+import { PartWarrantyPanel } from './PartWarrantyPanel'
 
 /** The job card as one record: who, what vehicle, which stage, what it costs.
  *
@@ -183,6 +184,8 @@ export function JobCardDetail() {
         <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
       </div>
 
+      <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} />
+
       <div className="flex justify-end">
         <CostSummary invoice={invoice} className="w-full sm:w-[320px]" />
       </div>
@@ -276,6 +279,7 @@ function MobileLayout({
 
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
+        <PartWarrantyPanel jobCardId={job._id} lines={lines} />
         <CostSummary invoice={invoice} />
 
         {hideContact || !customer ? null : (

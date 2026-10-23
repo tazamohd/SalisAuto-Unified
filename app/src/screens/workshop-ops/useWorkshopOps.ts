@@ -5,6 +5,7 @@ import {
   type BayBoard,
   type ChecklistSummary,
   type LoanerSummary,
+  type PartWarrantySettings,
   type QcResults,
   type QcSummary,
   type ServiceTemplateSummary,
@@ -44,3 +45,6 @@ export const useStorageSummary = () =>
   useQuery<StorageSummary, RepositoryError>(live('storage-summary', (api) => api.storageSummary()))
 export const useLoanerSummary = () =>
   useQuery<LoanerSummary, RepositoryError>(live('loaner-summary', (api) => api.loanerSummary()))
+/** GL-07 — whether the garage requires part photos before a part line closes. */
+export const usePartWarrantySettings = () =>
+  useQuery<PartWarrantySettings, RepositoryError>(live('part-warranty-settings', (api) => api.partWarrantySettings()))
