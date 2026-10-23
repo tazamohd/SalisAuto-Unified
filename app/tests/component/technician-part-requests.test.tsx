@@ -1,0 +1,187 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { renderWithProviders } from '../helpers/render'
+
+/** GL-05: a technician requests more parts from the job; an approver the
+ *  organization names (D-094) decides; the storekeeper issues from stock.
+ *
+ *  The technician side is `TechnicianPortalParts` (via `portalApi`); the staff
+ *  side is `PartRequestsPanel` on Inventory Management (via `partRequestsApi`).
+ *  These pin: the form sends the chosen job, quantity and reason and nothing
+ *  else; the technician's requests show their state and no prices; an unset
+ *  D-094 is named and offers no decision; decisions and issues call the
+ *  server and say why they failed when they do. */
+
+const live = vi.hoisted(() => ({
+  portal: null as Record<string, (...args: unknown[]) => Promise<unknown>> | null,
+  requests: null as Record<string, (...args: unknown[]) => Promise<unknown>> | null,
+}))
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/data/repository')>()
+  return {
+    ...mod,
+    get portalApi() {
+      return live.portal
+    },
+    get partRequestsApi() {
+      return live.requests
+    },
+  }
+})
+
+beforeEach(() => {
+  live.portal = null
+  live.requests = null
+})
+
+function request(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'r1', code: 'JPR-AAAAAA', status: 'requested', jobCardId: 'j1', jobCode: 'A3F8B2C1', vehicle: 'Toyota Camry 2022',
+    technicianName: 'Saeed Al-Zahrani', requestedBy: 'u-tech', description: 'Brake pads — rear', partSku: 'BP-RR-220', qty: 2,
+    reason: 'Worn below limit', decidedBy: null, decidedAt: null, decisionNote: null, issuedBy: null, issuedAt: null,
+    issuedPartSku: null, createdAt: '2026-10-20T08:00:00.000Z',
+    ...overrides,
+  }
+}
+
+describe('technician: requesting parts', () => {
+  it('sends the chosen job, the part, the quantity and the reason', async () => {
+    const createPartRequest = vi.fn(async (body: unknown) => request({ ...(body as object), code: 'JPR-NEW001' }))
+    live.portal = {
+      technicianParts: async () => ({ lines: [], networkRequests: [], partRequests: [] }),
+      createPartRequest,
+    }
+    const { TechnicianPortalParts } = await import('@/screens/portals/technician/TechnicianPortalParts')
+    renderWithProviders(<TechnicianPortalParts />, { role: 'technician' })
+
+    const job = (await screen.findByLabelText('Job')) as HTMLSelectElement
+    const option = within(job).getByText(/A3F8B2C1/) as HTMLOptionElement
+    fireEvent.change(job, { target: { value: option.value } })
+    fireEvent.change(screen.getByLabelText('Part needed'), { target: { value: 'Brake pads — rear' } })
+    fireEvent.change(screen.getByLabelText('Qty'), { target: { value: '2' } })
+
+    const send = screen.getByRole('button', { name: /Send request/ })
+    expect(send).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Worn below limit' } })
+    expect(send).toBeEnabled()
+    fireEvent.click(send)
+
+    await waitFor(() => expect(createPartRequest).toHaveBeenCalledTimes(1))
+    expect(createPartRequest.mock.calls[0]![0]).toEqual({
+      jobCardId: option.value,
+      description: 'Brake pads — rear',
+      qty: 2,
+      reason: 'Worn below limit',
+    })
+    expect(await screen.findByRole('status')).toHaveTextContent('JPR-NEW001')
+  })
+
+  it('shows the server’s refusal instead of a success', async () => {
+    live.portal = {
+      technicianParts: async () => ({ lines: [], networkRequests: [], partRequests: [] }),
+      createPartRequest: async () => {
+        throw new Error('Job card not found.')
+      },
+    }
+    const { TechnicianPortalParts } = await import('@/screens/portals/technician/TechnicianPortalParts')
+    renderWithProviders(<TechnicianPortalParts />, { role: 'technician' })
+    const job = (await screen.findByLabelText('Job')) as HTMLSelectElement
+    fireEvent.change(job, { target: { value: (within(job).getByText(/A3F8B2C1/) as HTMLOptionElement).value } })
+    fireEvent.change(screen.getByLabelText('Part needed'), { target: { value: 'Oil filter' } })
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Service' } })
+    fireEvent.click(screen.getByRole('button', { name: /Send request/ }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Job card not found.')
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('lists requested, approved, declined and issued parts with the decision note, and no prices', async () => {
+    live.portal = {
+      technicianParts: async () => ({
+        lines: [],
+        networkRequests: [],
+        partRequests: [
+          request({ id: 'a', code: 'JPR-REQ001', status: 'requested' }),
+          request({ id: 'b', code: 'JPR-APP001', status: 'approved' }),
+          request({ id: 'c', code: 'JPR-DEC001', status: 'declined', decisionNote: 'Replaced last month' }),
+          request({ id: 'd', code: 'JPR-ISS001', status: 'issued' }),
+        ],
+      }),
+    }
+    const { TechnicianPortalParts } = await import('@/screens/portals/technician/TechnicianPortalParts')
+    const { container } = renderWithProviders(<TechnicianPortalParts />, { role: 'technician' })
+    expect((await screen.findAllByText('Awaiting approval')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Approved — awaiting issue').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Declined').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Issued').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Replaced last month').length).toBeGreaterThan(0)
+    expect(container.textContent).not.toContain('SAR')
+  })
+})
+
+describe('staff: approving and issuing', () => {
+  const queue = (overrides: { configured?: boolean; canDecide?: boolean; canIssue?: boolean; rows?: unknown[] } = {}) => ({
+    rows: overrides.rows ?? [request()],
+    approval: {
+      decision: 'D-094',
+      key: 'inventory.partRequestApproverRoles',
+      configured: overrides.configured ?? true,
+      roles: overrides.configured === false ? [] : ['manager'],
+      canDecide: overrides.canDecide ?? true,
+    },
+    canIssue: overrides.canIssue ?? false,
+  })
+
+  it('names the open decision and offers no approval while D-094 is unset', async () => {
+    live.requests = { list: async () => queue({ configured: false, canDecide: false }) }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'manager' })
+    expect(await screen.findByText('D-094')).toBeInTheDocument()
+    expect(screen.getByText('Brake pads — rear')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Approve/ })).toBeNull()
+  })
+
+  it('approves through the server', async () => {
+    const approve = vi.fn(async () => request({ status: 'approved' }))
+    live.requests = { list: async () => queue(), approve }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'manager' })
+    fireEvent.click(await screen.findByRole('button', { name: /Approve/ }))
+    await waitFor(() => expect(approve).toHaveBeenCalledWith('r1'))
+  })
+
+  it('declines only with a reason', async () => {
+    const decline = vi.fn(async () => request({ status: 'declined' }))
+    live.requests = { list: async () => queue(), decline }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'manager' })
+    fireEvent.click(await screen.findByRole('button', { name: /^Decline$/ }))
+    const dialog = await screen.findByRole('dialog')
+    const confirm = within(dialog).getByRole('button', { name: /^Decline$/ })
+    expect(confirm).toBeDisabled()
+    fireEvent.change(within(dialog).getByLabelText('Reason'), { target: { value: 'Not needed' } })
+    fireEvent.click(confirm)
+    await waitFor(() => expect(decline).toHaveBeenCalledWith('r1', 'Not needed'))
+  })
+
+  it('issues an approved request from stock with its SKU, and shows a stock refusal', async () => {
+    const issue = vi.fn(async () => {
+      throw new Error('Not enough stock on hand.')
+    })
+    live.requests = { list: async () => queue({ canIssue: true, rows: [request({ status: 'approved' })] }), issue }
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'parts' })
+    fireEvent.click(await screen.findByRole('button', { name: /Issue from stock/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText('Part SKU')).toHaveValue('BP-RR-220')
+    fireEvent.click(within(dialog).getByRole('button', { name: /Issue from stock/ }))
+    await waitFor(() => expect(issue).toHaveBeenCalledWith('r1', 'BP-RR-220'))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Not enough stock on hand.')
+  })
+
+  it('says the queue needs a live server on the fixture build', async () => {
+    const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
+    renderWithProviders(<PartRequestsPanel />, { role: 'manager' })
+    expect(screen.getByText('Part requests need a live server')).toBeInTheDocument()
+  })
+})
