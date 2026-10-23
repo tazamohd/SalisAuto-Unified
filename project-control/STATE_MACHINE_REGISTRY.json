@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19",
+  "generatedAt": "2026-10-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 77,
-    "withDeclaredTransitions": 48,
-    "stateSetOnly": 29
+    "machines": 93,
+    "withDeclaredTransitions": 53,
+    "stateSetOnly": 40
   },
   "machines": [
     {
@@ -647,6 +647,130 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
+      "id": "SM-DRIVER-DRIVER_STATUS_TRANSITIONS",
+      "entity": "driver",
+      "name": "DRIVER_STATUS_TRANSITIONS",
+      "statement": "The driver lifecycle (enforced by `checkTransition('driver', …)`). A directory status, like the vehicle's: a driver is on the road, away from it, stood down, or no longer driving here, and any may become any other. The table is declared so a status it does not recognise fails closed.",
+      "states": [
+        "active",
+        "on_leave",
+        "suspended",
+        "inactive"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "on_leave"
+        },
+        {
+          "from": "active",
+          "to": "suspended"
+        },
+        {
+          "from": "active",
+          "to": "inactive"
+        },
+        {
+          "from": "on_leave",
+          "to": "active"
+        },
+        {
+          "from": "on_leave",
+          "to": "suspended"
+        },
+        {
+          "from": "on_leave",
+          "to": "inactive"
+        },
+        {
+          "from": "suspended",
+          "to": "active"
+        },
+        {
+          "from": "suspended",
+          "to": "on_leave"
+        },
+        {
+          "from": "suspended",
+          "to": "inactive"
+        },
+        {
+          "from": "inactive",
+          "to": "active"
+        },
+        {
+          "from": "inactive",
+          "to": "on_leave"
+        },
+        {
+          "from": "inactive",
+          "to": "suspended"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/driver.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-ERASURE-REQUEST-ERASURE_REQUEST_STATUS_TRANSITIONS",
+      "entity": "erasure-request",
+      "name": "ERASURE_REQUEST_STATUS_TRANSITIONS",
+      "statement": "The lifecycle. Two properties are deliberate: - **`completed` is terminal and reachable only from `identity_verified`.** Not from `received`, however obvious the request looks. The erasure is irreversible, so the one path to it runs through a recorded identity check. - **`refused` is reachable from anywhere before completion**, because a request can be refused for reasons that have nothing to do with identity (it names no record we hold; it asks for something the law requires us to keep). It is terminal too: re-opening a refused request would leave the refusal's reason attached to a decision it no longer describes, so the person files a new request instead.",
+      "states": [
+        "received",
+        "identity_pending",
+        "identity_verified",
+        "refused",
+        "completed"
+      ],
+      "transitions": [
+        {
+          "from": "received",
+          "to": "identity_pending"
+        },
+        {
+          "from": "received",
+          "to": "identity_verified"
+        },
+        {
+          "from": "received",
+          "to": "refused"
+        },
+        {
+          "from": "identity_pending",
+          "to": "identity_verified"
+        },
+        {
+          "from": "identity_pending",
+          "to": "refused"
+        },
+        {
+          "from": "identity_verified",
+          "to": "completed"
+        },
+        {
+          "from": "identity_verified",
+          "to": "refused"
+        },
+        {
+          "from": "completed",
+          "to": null
+        },
+        {
+          "from": "refused",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "refused",
+        "completed"
+      ],
+      "evidence": "packages/contract/src/entities/erasure-request.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
       "id": "SM-ESTIMATE-ESTIMATE_STATUS_TRANSITIONS",
       "entity": "estimate",
       "name": "ESTIMATE_STATUS_TRANSITIONS",
@@ -1182,6 +1306,45 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
+      "id": "SM-JOB-TIMER-JOB_TIMER_STATUS_TRANSITIONS",
+      "entity": "job-timer",
+      "name": "JOB_TIMER_STATUS_TRANSITIONS",
+      "statement": "The timer lifecycle. `running` ⇄ `paused`; either live state stops. `stopped` is final: a stopped timer is never reopened — the technician starts a new one on the job.",
+      "states": [
+        "running",
+        "paused",
+        "stopped"
+      ],
+      "transitions": [
+        {
+          "from": "running",
+          "to": "paused"
+        },
+        {
+          "from": "running",
+          "to": "stopped"
+        },
+        {
+          "from": "paused",
+          "to": "running"
+        },
+        {
+          "from": "paused",
+          "to": "stopped"
+        },
+        {
+          "from": "stopped",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "stopped"
+      ],
+      "evidence": "packages/contract/src/entities/job-timer.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
       "id": "SM-JOBCARD-JOB_STATUS_TRANSITIONS",
       "entity": "jobCard",
       "name": "JOB_STATUS_TRANSITIONS",
@@ -1282,6 +1445,59 @@
       ],
       "terminal": [
         "closed"
+      ],
+      "evidence": "packages/contract/src/entities/jobCard.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-JOBCARD-JOB_ASSIGNMENT_STATUS_TRANSITIONS",
+      "entity": "jobCard",
+      "name": "JOB_ASSIGNMENT_STATUS_TRANSITIONS",
+      "statement": "The assignment lifecycle (`checkTransition('jobAssignment', …)`). `accepted` and `rejected` are both final, for the same reason: the offer has been answered. A rejected job returns to the unassigned pool and a later change of plan on an accepted one is a *new* offer from the assigner, never a second answer to this one — which is what keeps \"who was asked, what they said and why\" readable row by row instead of being overwritten in place. `change_requested → offered` is the assigner answering the change request: the ball goes back to the technician, who may then accept, reject or ask again. `change_requested → accepted` and `→ rejected` are the technician settling it without waiting for an answer.",
+      "states": [
+        "offered",
+        "accepted",
+        "rejected",
+        "change_requested"
+      ],
+      "transitions": [
+        {
+          "from": "offered",
+          "to": "accepted"
+        },
+        {
+          "from": "offered",
+          "to": "rejected"
+        },
+        {
+          "from": "offered",
+          "to": "change_requested"
+        },
+        {
+          "from": "accepted",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        },
+        {
+          "from": "change_requested",
+          "to": "offered"
+        },
+        {
+          "from": "change_requested",
+          "to": "accepted"
+        },
+        {
+          "from": "change_requested",
+          "to": "rejected"
+        }
+      ],
+      "terminal": [
+        "accepted",
+        "rejected"
       ],
       "evidence": "packages/contract/src/entities/jobCard.ts"
     },
@@ -1710,6 +1926,68 @@
         "closed"
       ],
       "evidence": "packages/contract/src/entities/procurement.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-REGISTRATION-VERIFICATION_STATUS_TRANSITIONS",
+      "entity": "registration",
+      "name": "VERIFICATION_STATUS_TRANSITIONS",
+      "statement": "The lifecycle of one verification state (`LIFECYCLES.verificationState`). R4 directory-style: nothing is terminal, and every state is named so a legacy or corrupt stored value fails closed rather than moving. `verified` deliberately has a way back. A CR expires, a licence lapses, a representative leaves — a verification is a statement about a moment, and a schema that made `verified` final would force an operator to either leave a false \"verified\" standing or delete the record that explains it. Going back needs a reason, like every other move an operator makes.",
+      "states": [
+        "pending",
+        "in_review",
+        "verified",
+        "rejected"
+      ],
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "in_review"
+        },
+        {
+          "from": "pending",
+          "to": "verified"
+        },
+        {
+          "from": "pending",
+          "to": "rejected"
+        },
+        {
+          "from": "in_review",
+          "to": "pending"
+        },
+        {
+          "from": "in_review",
+          "to": "verified"
+        },
+        {
+          "from": "in_review",
+          "to": "rejected"
+        },
+        {
+          "from": "verified",
+          "to": "in_review"
+        },
+        {
+          "from": "verified",
+          "to": "rejected"
+        },
+        {
+          "from": "rejected",
+          "to": "pending"
+        },
+        {
+          "from": "rejected",
+          "to": "in_review"
+        },
+        {
+          "from": "rejected",
+          "to": "verified"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/registration.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -2238,6 +2516,22 @@
       "evidence": "packages/contract/src/entities/ai.ts"
     },
     {
+      "id": "SM-COMMISSION-commissionLineStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "commission",
+      "name": "commissionLineStatus",
+      "statement": null,
+      "states": [
+        "accrued",
+        "reversed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/commission.ts"
+    },
+    {
       "id": "SM-CRM-LOYALTY-referralStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "crm-loyalty",
@@ -2327,6 +2621,23 @@
       "evidence": "packages/contract/src/entities/document-template.ts"
     },
     {
+      "id": "SM-DOCUMENT-VERIFICATION-documentVerificationStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "document-verification",
+      "name": "documentVerificationStatus",
+      "statement": "Who vouched for the document, and whether the check passed. A `failed` check is a recorded fact with a reason, not an error to hide: an expired iqama is the answer the workshop most needs to see.",
+      "states": [
+        "unverified",
+        "verified",
+        "failed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/document-verification.ts"
+    },
+    {
       "id": "SM-EMERGING-emergingTechStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "emerging",
@@ -2362,6 +2673,23 @@
       "evidence": "packages/contract/src/entities/emerging.ts"
     },
     {
+      "id": "SM-FLEET-fleetVersionStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "fleet",
+      "name": "fleetVersionStatus",
+      "statement": "A version's state. There is no `submitted` step: proposing a version *is* submitting it, and the only question left is the approval.",
+      "states": [
+        "draft",
+        "approved",
+        "rejected"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/fleet.ts"
+    },
+    {
       "id": "SM-FRANCHISE-franchiseStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "franchise",
@@ -2378,6 +2706,22 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/franchise.ts"
+    },
+    {
+      "id": "SM-GATEPASS-gatePassStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "gatePass",
+      "name": "gatePassStatus",
+      "statement": "`issued` — printed, not yet spent. `used` — the vehicle has left.",
+      "states": [
+        "issued",
+        "used"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/gatePass.ts"
     },
     {
       "id": "SM-INSURANCE-insuranceFaultStatus",
@@ -2473,6 +2817,42 @@
       "evidence": "packages/contract/src/entities/insurance.ts"
     },
     {
+      "id": "SM-INTEGRATION-CENTER-integrationStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "integration-center",
+      "name": "integrationStatus",
+      "statement": "The four words. There is no fifth, and no `connected`: \"connected\" was the value the old seed used for integrations nobody had authenticated against, and it cannot say whether it means a sandbox or a live account.",
+      "states": [
+        "not_connected",
+        "needs_credentials",
+        "sandbox",
+        "live"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/integration-center.ts"
+    },
+    {
+      "id": "SM-JOB-TIMER-jobPauseStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "job-timer",
+      "name": "jobPauseStatus",
+      "statement": "Where one pause is. `auto` and `approved` count against the timer; `pending` is awaiting a supervisor; `rejected` counts as working time.",
+      "states": [
+        "auto",
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/job-timer.ts"
+    },
+    {
       "id": "SM-OEM-SUBSCRIPTION-oemSubscriptionStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "oem-subscription",
@@ -2505,6 +2885,72 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/payment-token.ts"
+    },
+    {
+      "id": "SM-PROMOTION-discountCodeStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "promotion",
+      "name": "discountCodeStatus",
+      "statement": null,
+      "states": [
+        "active",
+        "paused"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/promotion.ts"
+    },
+    {
+      "id": "SM-RETENTION-retentionRunStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "retention",
+      "name": "retentionRunStatus",
+      "statement": null,
+      "states": [
+        "completed",
+        "failed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/retention.ts"
+    },
+    {
+      "id": "SM-TIME-CLOCK-timeClockLocationStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "time-clock",
+      "name": "timeClockLocationStatus",
+      "statement": "Where a punch's location falls relative to the branch's geofence. `null` on a row when the punch carried no location.",
+      "states": [
+        "inside",
+        "outside"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/time-clock.ts"
+    },
+    {
+      "id": "SM-TIME-CLOCK-timeClockApprovalStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "time-clock",
+      "name": "timeClockApprovalStatus",
+      "statement": "A supervisor's decision on an outside-the-fence punch. `none` while the punch needs no decision; an outside punch is born `pending`.",
+      "states": [
+        "none",
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/time-clock.ts"
     },
     {
       "id": "SM-TOWING-towProviderStatus",
@@ -2716,6 +3162,25 @@
         "available",
         "maintenance",
         "retired"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-tool.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-TOOL-toolRequestStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-tool",
+      "name": "toolRequestStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "approved",
+        "rejected",
+        "cancelled",
+        "fulfilled"
       ],
       "transitions": [],
       "transitionsDeclared": false,

@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-16
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 34 screens, 127 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 35 screens, 127 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -63,7 +63,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/expenses/:id` | accounting:v | generated | — | 2 |
 | POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | explicit | — | 1 |
 | GET | `/api/v1/accounting/expenses/:id/history` | accounting:v | explicit | — | 1 |
-| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | explicit | — | 1 |
+| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | explicit | — | 2 |
 | GET | `/api/v1/accounting/expenses/export` | accounting:x | generated | — | 2 |
 | GET | `/api/v1/accounting/journal-entries` | accounting:v | generated | — | 2 |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:v | generated | — | 2 |
@@ -80,7 +80,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/supplier-bills/:id` | accounting:v | generated | — | 1 |
 | PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | explicit | — | 1 |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v | explicit | — | **0** |
-| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 1 |
+| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 2 |
 | POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 2 |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:x | generated | — | 1 |
@@ -121,7 +121,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/insurance-claim-supplements/:id` | insurance:v | generated | — | 1 |
 | GET | `/api/v1/insurance-claim-supplements/:id/history` | insurance:v | explicit | — | **0** |
 | GET | `/api/v1/insurance-claim-supplements/export` | insurance:x | generated | — | 1 |
-| GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 3 |
+| GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 4 |
 | POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 8 |
 | GET | `/api/v1/insurance-claims/:id` | insurance:v | generated | — | 3 |
 | POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | explicit | — | 4 |
@@ -309,10 +309,11 @@ stateDiagram-v2
 | F-184 | `/vat-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-185 | `/zakat-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-212 | `/smart-contracts` | app | **mock** | — | — | — | verified | yes |
+| F-238 | `/vehicle-cost-report` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **1 of 34 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **8 of 127 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

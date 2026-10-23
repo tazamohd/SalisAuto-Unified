@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-19
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-10-23
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**217 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 182 tenant-scoped tables, **0 lack a policy**.
+**258 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 225 tenant-scoped tables, **3 lack a policy**: `organization_activities`, `organization_licences`, `organization_representatives`
 
 ## Request context
 
@@ -625,6 +625,178 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `feature_flags` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `feature_flags` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
 | `r_external` | `feature_flags` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `appointment_series` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `appointment_series` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `appointment_series` | RESTRICTIVE | ALL | `true` |
+| `r_external` | `appointment_series` | RESTRICTIVE | ALL | `true` |
+| `p_tenant` | `appointment_series_exceptions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `appointment_series_exceptions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `appointment_series_exceptions` | RESTRICTIVE | ALL | `true` |
+| `r_external` | `appointment_series_exceptions` | RESTRICTIVE | ALL | `true` |
+| `p_tenant` | `customer_notification_preferences` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `customer_notification_preferences` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `customer_notification_preferences` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer())` |
+| `p_tenant` | `marketing_consent_records` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `marketing_consent_records` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `marketing_consent_records` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer())` |
+| `p_tenant` | `vehicle_driver_documents` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `vehicle_driver_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `vehicle_driver_documents` | RESTRICTIVE | ALL | `true` |
+| `r_external` | `vehicle_driver_documents` | RESTRICTIVE | ALL | `true` |
+| `p_tenant` | `job_time_entries` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `job_time_entries` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `job_time_entries` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_own` | `job_time_entries` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','self','assigned') OR user_id = (SELECT app_user())` |
+| `r_external` | `job_time_entries` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `job_pauses` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `job_pauses` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `job_pauses` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_own` | `job_pauses` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','self','assigned') OR user_id = (SELECT app_user())` |
+| `r_external` | `job_pauses` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `job_pause_reasons` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `job_pause_reasons` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `job_pause_reasons` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `job_pause_reasons` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `job_timer_settings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `job_timer_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `job_timer_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `job_timer_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `commission_rules` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `commission_rules` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `commission_rules` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `commission_rules` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `commission_lines` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `commission_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `commission_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `commission_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fuel_logs` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fuel_logs` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `fuel_logs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fuel_logs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `odometer_readings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `odometer_readings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `odometer_readings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `odometer_readings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `tenant_feature_flags` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `tenant_feature_flags` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `p_tenant` | `discount_codes` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_self` | `discount_codes` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `discount_code_redemptions` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_self` | `discount_code_redemptions` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `fleet_contract_versions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_contract_versions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `fleet_contract_versions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_contract_versions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_contract_version_tiers` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_contract_version_tiers` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `fleet_contract_version_tiers` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_contract_version_tiers` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_sla_targets` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_sla_targets` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `fleet_sla_targets` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_sla_targets` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_contract_version_decisions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_contract_version_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `fleet_contract_version_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_contract_version_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `gate_passes` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `gate_passes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_own` | `gate_passes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR job_card_id IN (SELECT id FROM job_cards)` |
+| `r_self` | `gate_passes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR job_card_id IN (SELECT id FROM job_cards)` |
+| `r_external` | `gate_passes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `drivers` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `drivers` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `drivers` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `drivers` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `vehicle_documents` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `vehicle_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `vehicle_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `vehicle_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `document_expiry_settings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `document_expiry_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `document_expiry_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `document_expiry_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `expiry_alerts` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `expiry_alerts` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `expiry_alerts` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `expiry_alerts` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `retention_policies` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `retention_policies` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `retention_policies` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `retention_policies` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `retention_runs` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `retention_runs` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `retention_runs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `retention_runs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `retention_run_items` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `retention_run_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `retention_run_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `retention_run_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `retention_erasures` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `retention_erasures` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `retention_erasures` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `retention_erasures` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `erasure_requests` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `erasure_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `erasure_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `erasure_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `erasure_request_items` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `erasure_request_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `erasure_request_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `erasure_request_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_self` | `tenant_feature_flags` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_external` | `tenant_feature_flags` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `customer_notification_preferences` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `marketing_consent_records` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `discount_codes` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `discount_code_redemptions` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `p_tenant` | `integration_events` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `integration_events` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `integration_events` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `integration_events` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `vehicle_parties` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `vehicle_parties` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `vehicle_parties` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `vehicle_parties` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `admin_ip_allowlist` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `admin_ip_allowlist` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `admin_ip_allowlist` | RESTRICTIVE | ALL | `true` |
+| `r_external` | `admin_ip_allowlist` | RESTRICTIVE | ALL | `true` |
+| `p_tenant` | `user_login_devices` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_user` | `user_login_devices` | RESTRICTIVE | ALL | `user_id = (SELECT app_user())` |
+| `r_self` | `user_login_devices` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR user_id = (SELECT app_user())` |
+| `r_external` | `user_login_devices` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR user_id = (SELECT app_user())` |
+| `p_platform` | `impersonation_sessions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform'` |
+| `p_subject_read` | `impersonation_sessions` | PERMISSIVE | SELECT | `subject_user_id = (SELECT app_user())` |
+| `p_subject_end` | `impersonation_sessions` | PERMISSIVE | UPDATE | `subject_user_id = (SELECT app_user())` |
+| `r_self` | `impersonation_sessions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR subject_user_id = (SELECT app_user())` |
+| `r_external` | `impersonation_sessions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR subject_user_id = (SELECT app_user())` |
+| `p_tenant` | `garage_applications` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_self` | `garage_applications` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `garage_applications` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `organization_verification_states` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `organization_verification_states` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `organization_verification_states` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `organization_verification_states` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_read` | `registration_form_definitions` | PERMISSIVE | SELECT | `true` |
+| `p_platform` | `registration_form_definitions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform'` |
+| `r_self` | `registration_form_definitions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `registration_form_definitions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_self` | `vehicle_driver_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `vehicle_driver_documents` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `job_assignment_offers` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `job_assignment_offers` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `job_assignment_offers` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_own` | `job_assignment_offers` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','self','assigned') OR user_id = (SELECT app_user())` |
+| `r_external` | `job_assignment_offers` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_own` | `job_cards` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('own','assigned') OR created_by = (SELECT app_user()) OR assigned_tech_id IN (SELECT id FROM technicians WHERE user_id = (SELECT app_user()))` |
+| `p_tenant` | `workshop_tool_requests` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `workshop_tool_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `workshop_tool_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `workshop_tool_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `document_expiry_settings` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR (SELECT app_scope()) = 'external' OR org_id = (SELECT app_org())` |
+| `r_branch` | `document_expiry_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_external` | `document_expiry_settings` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external' OR (SELECT app_user()) = 'expiry-sweep-job'` |
 | `p_tenant` | `workflow_runs` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
 | `r_branch` | `workflow_runs` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `workflow_runs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
@@ -844,8 +1016,67 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `workflow_builder_bump_version` | `workflow_builder` | `bump_version` | `server/drizzle/0083_workflow_builder.sql` |
 | `saas_plans_bump_version` | `saas_plans` | `bump_version` | `server/drizzle/0088_saas_plans.sql` |
 | `feature_flags_bump_version` | `feature_flags` | `bump_version` | `server/drizzle/0089_feature_flags.sql` |
-| `workflow_runs_bump_version` | `workflow_runs` | `bump_version` | `server/drizzle/0090_workflow_runs.sql` |
-| `workflow_run_steps_bump_version` | `workflow_run_steps` | `bump_version` | `server/drizzle/0090_workflow_runs.sql` |
+| `customer_notification_preferences_bump_version` | `customer_notification_preferences` | `bump_version` | `server/drizzle/0091_customer_notification_preferences.sql` |
+| `marketing_consent_records_bump_version` | `marketing_consent_records` | `bump_version` | `server/drizzle/0091_customer_notification_preferences.sql` |
+| `marketing_consent_records_no_update` | `marketing_consent_records` | `reject_append_only_mutation` | `server/drizzle/0091_customer_notification_preferences.sql` |
+| `marketing_consent_records_no_delete` | `marketing_consent_records` | `reject_append_only_mutation` | `server/drizzle/0091_customer_notification_preferences.sql` |
+| `marketing_consent_records_no_truncate` | `marketing_consent_records` | `reject_append_only_mutation` | `server/drizzle/0091_customer_notification_preferences.sql` |
+| `customer_notification_preferences_guard` | `customer_notification_preferences` | `customer_notification_preferences_guard` | `server/drizzle/0091_customer_notification_preferences.sql` |
+| `vehicle_driver_documents_bump_version` | `vehicle_driver_documents` | `bump_version` | `server/drizzle/0092_vehicle_driver_documents.sql` |
+| `job_time_entries_bump_version` | `job_time_entries` | `bump_version` | `server/drizzle/0094_job_timer.sql` |
+| `job_pauses_bump_version` | `job_pauses` | `bump_version` | `server/drizzle/0094_job_timer.sql` |
+| `job_pause_reasons_bump_version` | `job_pause_reasons` | `bump_version` | `server/drizzle/0094_job_timer.sql` |
+| `job_timer_settings_bump_version` | `job_timer_settings` | `bump_version` | `server/drizzle/0094_job_timer.sql` |
+| `commission_rules_bump_version` | `commission_rules` | `bump_version` | `server/drizzle/0095_commissions.sql` |
+| `commission_lines_bump_version` | `commission_lines` | `bump_version` | `server/drizzle/0095_commissions.sql` |
+| `fuel_logs_bump_version` | `fuel_logs` | `bump_version` | `server/drizzle/0096_fuel_logs.sql` |
+| `odometer_readings_bump_version` | `odometer_readings` | `bump_version` | `server/drizzle/0097_odometer_readings.sql` |
+| `discount_codes_bump_version` | `discount_codes` | `bump_version` | `server/drizzle/0099_promotions.sql` |
+| `discount_code_redemptions_bump_version` | `discount_code_redemptions` | `bump_version` | `server/drizzle/0099_promotions.sql` |
+| `discount_code_redeem_guard_trg` | `discount_code_redemptions` | `discount_code_redeem_guard` | `server/drizzle/0099_promotions.sql` |
+| `discount_code_release_guard_trg` | `discount_code_redemptions` | `discount_code_release_guard` | `server/drizzle/0099_promotions.sql` |
+| `fleet_contract_versions_no_update` | `fleet_contract_versions` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_contract_versions_no_delete` | `fleet_contract_versions` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_contract_versions_no_truncate` | `fleet_contract_versions` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_contract_version_tiers_no_update` | `fleet_contract_version_tiers` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_contract_version_tiers_no_delete` | `fleet_contract_version_tiers` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_contract_version_tiers_no_truncate` | `fleet_contract_version_tiers` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_sla_targets_no_update` | `fleet_sla_targets` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_sla_targets_no_delete` | `fleet_sla_targets` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_sla_targets_no_truncate` | `fleet_sla_targets` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_contract_version_decisions_no_update` | `fleet_contract_version_decisions` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_contract_version_decisions_no_delete` | `fleet_contract_version_decisions` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `fleet_contract_version_decisions_no_truncate` | `fleet_contract_version_decisions` | `fleet_contract_version_is_immutable` | `server/drizzle/0100_fleet_contract_versions.sql` |
+| `gate_passes_bump_version` | `gate_passes` | `bump_version` | `server/drizzle/0101_gate_passes.sql` |
+| `drivers_bump_version` | `drivers` | `bump_version` | `server/drizzle/0102_drivers.sql` |
+| `vehicle_documents_bump_version` | `vehicle_documents` | `bump_version` | `server/drizzle/0103_document_expiry_alerts.sql` |
+| `document_expiry_settings_bump_version` | `document_expiry_settings` | `bump_version` | `server/drizzle/0103_document_expiry_alerts.sql` |
+| `expiry_alerts_bump_version` | `expiry_alerts` | `bump_version` | `server/drizzle/0103_document_expiry_alerts.sql` |
+| `retention_policies_bump_version` | `retention_policies` | `bump_version` | `server/drizzle/0104_retention.sql` |
+| `retention_runs_bump_version` | `retention_runs` | `bump_version` | `server/drizzle/0104_retention.sql` |
+| `retention_run_items_bump_version` | `retention_run_items` | `bump_version` | `server/drizzle/0104_retention.sql` |
+| `retention_erasures_no_update` | `retention_erasures` | `retention_erasures_append_only` | `server/drizzle/0104_retention.sql` |
+| `retention_erasures_no_truncate` | `retention_erasures` | `retention_erasures_append_only` | `server/drizzle/0104_retention.sql` |
+| `erasure_requests_bump_version` | `erasure_requests` | `bump_version` | `server/drizzle/0105_erasure_requests.sql` |
+| `erasure_request_items_bump_version` | `erasure_request_items` | `bump_version` | `server/drizzle/0105_erasure_requests.sql` |
+| `journal_entries_no_update_posted` | `journal_entries` | `journal_entry_is_immutable` | `server/drizzle/0106_ledger_immutability.sql` |
+| `journal_entries_no_delete_posted` | `journal_entries` | `journal_entry_is_immutable` | `server/drizzle/0106_ledger_immutability.sql` |
+| `journal_lines_no_insert_posted` | `journal_lines` | `journal_line_is_immutable` | `server/drizzle/0106_ledger_immutability.sql` |
+| `journal_lines_no_update_posted` | `journal_lines` | `journal_line_is_immutable` | `server/drizzle/0106_ledger_immutability.sql` |
+| `journal_lines_no_delete_posted` | `journal_lines` | `journal_line_is_immutable` | `server/drizzle/0106_ledger_immutability.sql` |
+| `journal_entries_no_truncate` | `journal_entries` | `ledger_truncate_is_refused` | `server/drizzle/0106_ledger_immutability.sql` |
+| `journal_lines_no_truncate` | `journal_lines` | `ledger_truncate_is_refused` | `server/drizzle/0106_ledger_immutability.sql` |
+| `integration_events_bump_version` | `integration_events` | `bump_version` | `server/drizzle/0108_integration_center.sql` |
+| `vehicle_parties_bump_version` | `vehicle_parties` | `bump_version` | `server/drizzle/0109_vehicle_parties.sql` |
+| `user_login_devices_bump_version` | `user_login_devices` | `bump_version` | `server/drizzle/0111_auth_hardening.sql` |
+| `impersonation_sessions_bump_version` | `impersonation_sessions` | `bump_version` | `server/drizzle/0112_impersonation_and_account_expiry.sql` |
+| `garage_applications_bump_version` | `garage_applications` | `bump_version` | `server/drizzle/0114_business_registration.sql` |
+| `organization_verification_states_bump_version` | `organization_verification_states` | `bump_version` | `server/drizzle/0114_business_registration.sql` |
+| `organization_verification_platform_only` | `organization_verification_states` | `organization_verification_is_platform_only` | `server/drizzle/0114_business_registration.sql` |
+| `job_assignment_offers_bump_version` | `job_assignment_offers` | `bump_version` | `server/drizzle/0116_job_assignment_offers.sql` |
+| `workshop_tool_requests_bump_version` | `workshop_tool_requests` | `bump_version` | `server/drizzle/0117_tool_requests_and_service.sql` |
+| `workflow_runs_bump_version` | `workflow_runs` | `bump_version` | `server/drizzle/0120_workflow_runs.sql` |
+| `workflow_run_steps_bump_version` | `workflow_run_steps` | `bump_version` | `server/drizzle/0120_workflow_runs.sql` |
 
 ## Sequence: a request that reads tenant data
 
