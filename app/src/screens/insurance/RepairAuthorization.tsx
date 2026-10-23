@@ -38,7 +38,7 @@ import { StageCard } from './RepairCaseStages'
 // ── the tab panel ────────────────────────────────────────────────────────────
 
 export function RepairAuthorizationPanel() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { role } = useSession()
   const cases = useCollection('repairCases')
   const [filter, setFilter] = useState<'all' | RepairCaseStage>('all')
@@ -126,7 +126,9 @@ export function RepairAuthorizationPanel() {
                       {row.vehicleMake} {row.vehicleYear} · {row.vehiclePlate}
                     </span>
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted">{row.insurerNameAr ?? row.insurerName}</p>
+                  <p className="mt-0.5 text-[11px] text-muted">
+                    {language === 'ar' ? (row.insurerNameAr ?? row.insurerName) : row.insurerName}
+                  </p>
                   <StageMeter stage={row.stage} />
                 </div>
                 <div className="flex flex-shrink-0 items-center">
@@ -328,12 +330,14 @@ function RepairCaseDetail({ id, onClose }: { id: string; onClose: () => void }) 
 }
 
 function RepairCaseBody({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: () => void }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const row = ws.case
-  /* A rejection closes the file straight from review, so the rail must not
-   * paint the repair/completion/settlement stages it skipped as done. */
+  /* A rejection closes the file straight from review, and a void straight
+   * from intake or verify, so the rail must not paint the stages either one
+   * skipped as done. */
   const rejected = row.outcome === 'rejected'
-  const idx = rejected ? STAGES.indexOf('review') : STAGES.indexOf(row.stage)
+  const voided = row.outcome === 'void'
+  const idx = rejected ? STAGES.indexOf('review') : voided ? STAGES.indexOf('verify') : STAGES.indexOf(row.stage)
   return (
     <div className="flex flex-col gap-4">
       {/* stage rail */}
@@ -363,7 +367,7 @@ function RepairCaseBody({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged:
         <Fact label="Claim ref." value={row.claimRef} mono />
         <Fact label="Policy no." value={row.policyNo} mono />
         <Fact label="Accident report no." value={row.najmRef ?? '—'} mono />
-        <Fact label="Insurer" value={row.insurerNameAr ?? row.insurerName} />
+        <Fact label="Insurer" value={language === 'ar' ? (row.insurerNameAr ?? row.insurerName) : row.insurerName} />
         <Fact label="Loss date" value={row.lossDate} mono />
         {row.authorizationNo ? <Fact label="Authorization no." value={row.authorizationNo} mono /> : null}
         <Fact label="Vehicle" value={`${row.vehicleMake} ${row.vehicleYear} · ${row.vehiclePlate}`} />

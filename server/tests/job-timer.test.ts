@@ -168,11 +168,11 @@ describe('state machine', () => {
     const C = await newTech('Job Timer Tech C')
     await asOrg(SEED.orgId, (tx) => tx.execute(sql`insert into time_clock_entries (id, org_id, branch_id, technician_id, technician_name, user_id, work_date, clock_in_at, status) values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${C.id}, 'Job Timer Tech C', ${C.sub}, (now() at time zone 'Asia/Riyadh')::date, now(), 'open')`))
 
-    /* A job the technician cannot even see (someone else's, `own` scope) gets
-     * the same refusal as a visible-but-unassigned one: under `r_own` the row
-     * never comes back, and the route folds both cases into the one message. */
+    /* A job the technician cannot even see (someone else's, `own` scope) is
+     * not a row the tenant-scoped lookup returns, so the route answers 404
+     * before the assignment check is ever reached. */
     const invisible = await call('POST', '/job-timer/start', C.token, { jobCardId: AJob.id })
-    expect(invisible.statusCode, invisible.body).toBe(422)
+    expect(invisible.statusCode, invisible.body).toBe(404)
 
     /* A job the technician CAN see but is not assigned to — they opened the
      * card themselves, the work went to someone else — is the explicit
