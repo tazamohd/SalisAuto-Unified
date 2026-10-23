@@ -19,6 +19,7 @@ import type {
   DashboardWidgetPrefRow,
   DeclinedJobRow,
   DeliverySignoffRow,
+  GatePassRow,
   EmployeeRow,
   EquipmentWarrantyRow,
   EstimateRow,
@@ -157,6 +158,7 @@ export interface Repository {
   inspectionFindings: Collection<InspectionFindingRow>
   inspectionMedia: Collection<InspectionMediaRow>
   deliverySignoffs: Collection<DeliverySignoffRow>
+  gatePasses: Collection<GatePassRow>
   cannedJobs: Collection<CannedJobRow>
   customers: Collection<CustomerRow>
   fleets: Collection<WithMeta<(typeof T.FLEETS)[number]>>
@@ -297,6 +299,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   inspectionFindings: 'inspection-findings',
   inspectionMedia: 'inspection-media',
   deliverySignoffs: 'delivery-signoffs',
+  gatePasses: 'gate-passes',
   cannedJobs: 'canned-jobs',
   invoices: 'invoices',
   invoiceLines: 'invoice-lines',

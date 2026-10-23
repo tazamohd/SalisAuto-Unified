@@ -43,6 +43,7 @@ export type {
   EquipmentWarrantyRow,
   EstimateRow,
   FeedbackRow,
+  GatePassRow,
   InspectionAnnotation,
   InspectionFindingReviewStatus,
   InspectionFindingRow,
@@ -161,5 +162,6 @@ export * from './repository/apis-finance-portal'
 export * from './repository/apis-customer'
 export * from './repository/apis-promotions'
 export * from './repository/apis-workshop-floor'
+export * from './repository/apis-gate-pass'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-blk013'

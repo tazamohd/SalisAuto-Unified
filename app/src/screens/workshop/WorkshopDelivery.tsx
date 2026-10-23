@@ -21,6 +21,7 @@ import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { StageNotice, stageBusy } from './StageNotice'
 import { OdometerOverrideField, isOdometerRollback, odometerOverrideOf } from './OdometerOverrideField'
 import { useJobStage } from './useJobStage'
+import { GatePassIssuePanel } from './GatePassPanels'
 
 type ChecklistKey = 'customerNotified' | 'keysReturned' | 'documentsReady' | 'invoiceAttached' | 'cleaned' | 'qualityCheck'
 
@@ -315,6 +316,8 @@ export function WorkshopDelivery() {
               />
             ) : null}
           </Panel>
+
+          <GatePassIssuePanel jobCardId={jobCardId} />
         </div>
       </div>
 

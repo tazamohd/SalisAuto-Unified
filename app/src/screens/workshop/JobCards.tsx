@@ -15,6 +15,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { JobCardForm } from './JobCardForm'
+import { GatePassScanPanel } from './GatePassPanels'
 
 type Job = RowOf<'jobs'>
 
@@ -126,6 +127,7 @@ export function JobCards() {
               {activeFilters.length > 0 ? `(${activeFilters.length})` : null}
             </Button>
           </div>
+          <GatePassScanPanel />
           {showFilters ? (
             <AdvancedFilters
               groups={filterGroups}
@@ -201,6 +203,8 @@ export function JobCards() {
           </>
         }
       />
+
+      <GatePassScanPanel />
 
       {showFilters ? (
         <AdvancedFilters
