@@ -55,6 +55,8 @@ import type {
   LoanerAgreementRow,
   LoanerVehicleRow,
   OdometerReadingRow,
+  PartWarrantyClaimRow,
+  PartWarrantyRow,
   ServiceBayRow,
   StorageSlotRow,
   StoredItemRow,
@@ -591,6 +593,9 @@ export const mockRepository: Repository = {
   vehicleChecklists: fixture<VehicleChecklistRow>([]),
   vehicleWalkarounds: fixture<VehicleWalkaroundRow>([]),
   odometerReadings: fixture<OdometerReadingRow>([]),
+  /* GL-07: no fixture — a part line exists only once a workshop fits a part. */
+  partWarranties: fixture<PartWarrantyRow>([]),
+  partWarrantyClaims: fixture<PartWarrantyClaimRow>([]),
   tyreSets: fixture<TyreSetRow>([]),
   tyres: fixture<TyreRow>([]),
   tyreMeasurements: fixture<TyreMeasurementRow>([]),

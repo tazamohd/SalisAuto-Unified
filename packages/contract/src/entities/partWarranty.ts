@@ -110,23 +110,6 @@ export function missingPartPhotos(
   return partPhotoKind.options.filter((kind) => (counts[kind] ?? 0) < 1)
 }
 
-/** Where a warranty stands on `today` (the caller's calendar date). The end
- *  date is inclusive; `expiring` is the last `soonDays` days of cover. */
-export type PartWarrantyCover = 'active' | 'expiring' | 'expired' | 'not_started'
-export function partWarrantyCover(
-  start: string,
-  end: string,
-  today: string,
-  soonDays = 30,
-): PartWarrantyCover {
-  if (today < start) return 'not_started'
-  if (today > end) return 'expired'
-  const endMs = Date.parse(`${end}T00:00:00Z`)
-  const todayMs = Date.parse(`${today}T00:00:00Z`)
-  const daysLeft = Math.round((endMs - todayMs) / 86_400_000)
-  return daysLeft <= soonDays ? 'expiring' : 'active'
-}
-
 export const partWarrantySettings = z.object({ photosRequired: z.boolean() }).strict()
 export type PartWarrantySettings = z.infer<typeof partWarrantySettings>
 

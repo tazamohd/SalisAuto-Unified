@@ -6,11 +6,13 @@ import { ServiceBadge, StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useCollection, MAX_PAGE_SIZE, type RowOf } from '@/data/useCollection'
 import type { JobRow } from './stages'
+import { PartWarrantyTimeline } from './PartWarrantyHistory'
 
 type TechnicianRow = RowOf<'technicians'> & { _id?: string }
 type InvoiceRow = RowOf<'invoices'> & { jobCardId?: string | null; totalHalalas?: number }
@@ -159,6 +161,7 @@ export function VehicleHistory() {
           </div>
         </MobileCard>
         {table}
+        <PartWarrantySection />
       </div>
     )
   }
@@ -179,6 +182,21 @@ export function VehicleHistory() {
       </Card>
 
       {table}
+      <PartWarrantySection />
     </div>
+  )
+}
+
+/** GL-07: every fitted part's warranty expiry, beside the service timeline. */
+function PartWarrantySection() {
+  const { t } = usePreferences()
+  const { can } = useSession()
+  /* The cover is read on `jobcards:v` — the people who fit the parts. */
+  if (!can('jobcards', 'v')) return null
+  return (
+    <section className="flex flex-col gap-3" aria-label={t('Part Warranties')}>
+      <h2 className="m-0 font-display text-base font-bold text-heading">{t('Part Warranties')}</h2>
+      <PartWarrantyTimeline />
+    </section>
   )
 }
