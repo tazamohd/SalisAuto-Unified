@@ -174,6 +174,7 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
         fullName: 'X',
         consent: true,
         reason: 'too late',
+        reasonCategory: 'other',
         challengeId: verified.challengeId,
       },
     })

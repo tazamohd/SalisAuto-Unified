@@ -35,7 +35,7 @@ export type ImportEntity = z.infer<typeof importEntity>
  *  are parsed strictly and refused otherwise, so `"12abc"` is an error rather
  *  than `12`. An empty cell is *absent* for every kind — the schema's own
  *  default or optionality then decides, the same as an omitted JSON key. */
-export type ImportColumnKind = 'text' | 'int' | 'bool'
+export type ImportColumnKind = 'text' | 'int' | 'decimal' | 'bool'
 
 export interface ImportColumn {
   name: string
@@ -43,7 +43,18 @@ export interface ImportColumn {
 }
 
 export interface ImportSpec {
-  entity: ImportEntity
+  /** The entity key this spec describes.
+   *
+   *  `IMPORT_SPECS` below holds the three entities the **generic** importer
+   *  writes through the generic router's own writer. The interface is wider than
+   *  that on purpose: a bespoke importer reuses these same helpers —
+   *  `parseCsv`, `checkImportHeaders`, `validateImportRow` — for an entity the
+   *  generic router cannot write. Fuel logs (MM-04) are the first: their CSV
+   *  carries a **plate**, which only the fuel importer can resolve to a vehicle
+   *  id under the caller's RLS, so they arrive through
+   *  `POST /fuel-logs/import` rather than `POST /data-import/fuelLogs`. The
+   *  helpers are shared; the route is not. */
+  entity: ImportEntity | string
   /** The RBAC module whose `c` grant creating one such record already needs. */
   module: 'customers' | 'vehicles' | 'inventory'
   columns: readonly ImportColumn[]
@@ -76,6 +87,7 @@ export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
       { name: 'ownerName', kind: 'text' },
       { name: 'vin', kind: 'text' },
       { name: 'mileageKm', kind: 'int' },
+      { name: 'tankCapacityLitres', kind: 'decimal' },
       { name: 'status', kind: 'text' },
     ],
     schema: vehicleCreate.strict(),
@@ -131,6 +143,12 @@ export interface ImportResult {
 }
 
 const INT = /^-?\d+$/
+/** A plain decimal: digits, and at most one dot. A comma is never a decimal
+ *  separator here — a spreadsheet in a locale that writes `41,5` is a file
+ *  that has to be refused, not guessed at, because `41,5` read as a thousands
+ *  separator is 415 litres and read as a decimal is 41.5, and the difference
+ *  is a tank. */
+const DECIMAL = /^-?\d+(\.\d+)?$/
 const TRUE = new Set(['true', 'yes', '1'])
 const FALSE = new Set(['false', 'no', '0'])
 
@@ -145,6 +163,16 @@ export function coerceCell(kind: ImportColumnKind, raw: string): { value: unknow
     }
     const n = Number(text)
     if (!Number.isSafeInteger(n)) return { error: `"${text}" is out of range` }
+    return { value: n }
+  }
+  if (kind === 'decimal') {
+    if (!DECIMAL.test(text)) {
+      return {
+        error: `"${text}" is not a decimal number${text.includes(',') ? ' (a decimal separator is a dot: 41.5, not 41,5)' : ''}`,
+      }
+    }
+    const n = Number(text)
+    if (!Number.isFinite(n)) return { error: `"${text}" is out of range` }
     return { value: n }
   }
   const lower = text.toLowerCase()

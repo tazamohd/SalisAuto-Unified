@@ -5,6 +5,107 @@ import { isoDate, nonEmpty, plate, ulid, vin } from '../primitives'
 import { appRow } from './common'
 import { vehicleYear } from './jobCard'
 
+/** How often a series books again: `weekly` every seven days from the first
+ *  date, `monthly` on the same day-of-month, skipping a month whose day the
+ *  first date does not have (31 January → 28 February, then 31 March again).
+ *  There is no "every N weeks": a garage's service interval is stated in
+ *  weeks or months, and an interval of 3 is a cadence, not a rule. */
+export const recurrenceFrequency = z.enum(['weekly', 'monthly'])
+export type RecurrenceFrequency = z.infer<typeof recurrenceFrequency>
+
+/** The bound on how many dates one series may name. A weekly series for a year
+ *  is 53 dates; a monthly one for four years is 48. Anything beyond this is a
+ *  mistake in the end date rather than a booking plan, and materialising it
+ *  would write rows nobody asked for. */
+export const MAX_RECURRENCE_OCCURRENCES = 120
+
+/** What a recurring occurrence was not booked for.
+ *
+ *  - `skipped` — the date passed with no booking against it. The counter says
+ *    "not this week", and the series carries on.
+ *  - `cancelled` — a booking was made for the date and has since been called
+ *    off; it stands cancelled on the board, with its history intact.
+ *
+ *  The two are kept apart because they answer different questions: a customer
+ *  who asks "was my service booked for the 14th?" is answered by a booking, not
+ *  by a skip, and a skip must never be shown as though it were one. */
+export const recurrenceException = z.enum(['skipped', 'cancelled'])
+export type RecurrenceException = z.infer<typeof recurrenceException>
+
+/** `POST /appointment-series/:id/occurrences/skip` and `/cancel` — one date of
+ *  a series, and no other. `date` must be a date the series actually reaches,
+ *  which the server checks against the same `recurrenceDates` it materialised
+ *  from: a typo cannot silently mark a real visit as skipped. */
+export const occurrenceDateBody = z.object({
+  date: isoDate,
+  /** Why the date is passed. Kept so the board can answer "why is there nothing
+   *  on the 14th?" without guessing. */
+  reason: z.string().trim().max(200).optional(),
+})
+
+/** `POST /appointment-series/:id/end` — stop the series after a date. Bookings
+ *  already made are left alone: a customer who turns up for a date the series
+ *  promised has a booking, not a series. */
+export const endSeriesBody = z.object({
+  /** The last date the series may book. Earlier than today ends it outright. */
+  endDate: isoDate,
+})
+
+/** The days of the month, zero-based, so a monthly step is arithmetic on them
+ *  rather than a calendar library. */
+const addMonths = (isoDay: string, months: number): string | null => {
+  const [year, month, day] = isoDay.split('-').map(Number) as [number, number, number]
+  const target = month - 1 + months
+  const daysInTarget = new Date(Date.UTC(year, target + 1, 0)).getUTCDate()
+  /* The 31st has no date in a short month. Rather than drift to the 28th and
+   * then creep forward a day a month, the month is passed over: 31 January,
+   * 28 February, 31 March. A shop booked on the 31st means "the month is out",
+   *  not "the 28th, and the 28th after that". */
+  const landed = Math.min(day, daysInTarget)
+  if (landed !== day) return null
+  return `${String(year + Math.floor(target / 12)).padStart(4, '0')}-${String((target % 12) + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+/** Every date a series books, first date included, up to and including
+ *  `endDate`. Pure and shared: the server materialises from it and the form
+ *  previews from it, so the bookings a counter was shown and the bookings
+ *  written are the same list.
+ *
+ *  Throws rather than truncating: a series whose end date is before its first
+ *  date, or which would name more than `MAX_RECURRENCE_OCCURRENCES` dates, is
+ *  refused at the edge (`appointmentSeriesCreate`) where the message can name
+ *  the field. */
+export function recurrenceDates(args: {
+  startDate: string
+  endDate: string
+  frequency: RecurrenceFrequency
+}): string[] {
+  const { startDate, endDate, frequency } = args
+  if (endDate < startDate) throw new Error('a series must end on or after its first date')
+  const out: string[] = []
+  let cursor = startDate
+  for (let step = 0; cursor <= endDate; step += 1) {
+    if (step >= MAX_RECURRENCE_OCCURRENCES) {
+      throw new Error(`a series may not name more than ${MAX_RECURRENCE_OCCURRENCES} dates`)
+    }
+    out.push(cursor)
+    if (frequency === 'weekly') {
+      const [y, m, d] = cursor.split('-').map(Number) as [number, number, number]
+      cursor = new Date(Date.UTC(y, m - 1, d + 7)).toISOString().slice(0, 10)
+    } else {
+      let probe = 1
+      let next = addMonths(cursor, probe)
+      while (next === null && probe < 12) {
+        probe += 1
+        next = addMonths(cursor, probe)
+      }
+      if (next === null) return out
+      cursor = next
+    }
+  }
+  return out
+}
+
 export const appointmentStatus = z.enum(['confirmed', 'awaiting', 'no-show', 'cancelled', 'completed'])
 export type AppointmentStatus = z.infer<typeof appointmentStatus>
 
@@ -74,6 +175,40 @@ export const appointmentUpdate = appointmentCreate.partial()
 export type AppointmentCreate = z.infer<typeof appointmentCreate>
 export type AppointmentUpdate = z.infer<typeof appointmentUpdate>
 
+/** `POST /appointment-series` — one booking, to be repeated.
+ *
+ *  The body is an ordinary `appointmentCreate` plus how often to repeat it and
+ *  how long for, so a series is booked by the same form a single booking uses
+ *  and cannot drift from it: every occurrence is created from this one body
+ *  through the same bay rule the single booking goes through. */
+export const appointmentSeriesCreate = appointmentCreate
+  .extend({
+    /** How often the booking repeats. */
+    frequency: recurrenceFrequency,
+    /** The last date the series may book, inclusive. Required: a series that
+     *  runs "until it is stopped" is one whose bookings pile up unseen, and
+     *  `endDate` is what bounds the list a counter reads. */
+    endDate: isoDate,
+    /** What to do when an occurrence's bay is already booked for that slot.
+     *
+     *  `skip` (the default) books every occurrence it can and reports the rest
+     *  as conflicts — the customer keeps the series and the garage keeps its
+     *  bay. `fail` refuses the whole series, so a counter who would rather
+     *  choose another bay is told to, before anything is written. Neither
+     *  books over an existing booking: that is the bay rule, unchanged. */
+    onConflict: z.enum(['skip', 'fail']).default('skip'),
+  })
+  /* The start minute is derived from the time label when it is not sent, the
+   *  same way the single-booking writer derives it — so a caller that knows
+   *  "9:00 AM" does not have to do the arithmetic to say so. */
+  .extend({ startMinute: z.number().int().min(0).max(24 * 60 - 1).optional() })
+  .refine((value) => value.endDate >= value.scheduledDate, {
+    message: 'A series must end on or after its first date.',
+    path: ['endDate'],
+  })
+
+export type AppointmentSeriesCreate = z.infer<typeof appointmentSeriesCreate>
+
 export const appointmentRow = appRow({
   time: z.string(),
   cust: z.string(),
@@ -94,6 +229,10 @@ export const appointmentRow = appRow({
   mins: z.number().int(),
   scheduledDate: z.string().nullable(),
   startMinute: z.number().int(),
+  /** The series this booking is one date of, or null for a one-off. Present
+   *  so a screen can offer "skip this date" / "end the series" on exactly the
+   *  bookings that belong to one. */
+  seriesId: ulid.nullable(),
 })
 
 export type AppointmentRow = z.infer<typeof appointmentRow>

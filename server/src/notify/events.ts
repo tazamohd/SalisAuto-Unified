@@ -21,6 +21,7 @@
  *  screen the record lives on. The push payload is
  *  separate and carries neither (see `templates.ts`).
  */
+import type { NotificationSeverity } from '@salis/contract'
 import type { Database } from '../db/client'
 import { systemPrincipal } from '../db/tenant'
 import type { RequestMeta } from '../http/context'
@@ -39,6 +40,16 @@ export const EVENT_TITLES = {
   estimateSigned: 'Customer approved an estimate',
   invoicePaid: 'Invoice paid in full',
   stockLow: 'Part at or below its reorder point',
+  /* ── CC-03: the technician answers an assignment (W9 · N20) ── */
+  jobAssignmentAccepted: 'Technician accepted an assigned job',
+  jobAssignmentRejected: 'Technician rejected an assigned job',
+  jobAssignmentChangeRequested: 'Technician asked for a change on a job',
+  jobAssignmentAnswered: 'Your change request was answered',
+  /* ── end CC-03 ── */
+  /** MM-02: a document's expiry date has come close. The message names what
+   *  expires — the plate, or the driver's name — and the date. It says
+   *  nothing about what follows, because nothing in this system knows. */
+  documentExpiring: 'A document is close to its expiry date',
 } as const
 
 export interface EventTarget {
@@ -49,7 +60,10 @@ export interface EventTarget {
 }
 
 export interface Notifier {
-  emit(target: EventTarget, event: NotificationEvent, meta?: Partial<RequestMeta>): Promise<void>
+  /** Files the event and returns the inbox row's id, so a producer can point
+   *  at the row it created. `undefined` when the event could not be filed —
+   *  the fault is swallowed and logged, exactly as it always was. */
+  emit(target: EventTarget, event: NotificationEvent, meta?: Partial<RequestMeta>): Promise<string | undefined>
 }
 
 interface Log {
@@ -62,9 +76,11 @@ export function createNotifier(deps: { db: Database; push: PushTransport }, log?
       const principal = { ...systemPrincipal(target.orgId, NOTIFIER_USER_ID), branchId: target.branchId }
       const excludeUserIds = [...(event.excludeUserIds ?? []), ...(target.actorUserId ? [target.actorUserId] : [])]
       try {
-        await notify(deps, principal, { ...event, excludeUserIds }, meta)
+        const { notification } = await notify(deps, principal, { ...event, excludeUserIds }, meta)
+        return notification.id
       } catch (error) {
         log?.warn({ err: error, category: event.category, title: event.title }, 'a notification event was not filed')
+        return undefined
       }
     },
   }
@@ -108,6 +124,78 @@ export const events = {
     message: sku,
     link: '/inventory',
     recipientRoles: ['parts', 'procurement', 'manager'],
+  }),
+  /** MM-02: a document's expiry date has come close. The message names what
+   *  is running out and the date it runs out on — two facts and nothing else.
+   *  It says nothing about what follows the date, because nothing in this
+   *  system has been told what follows it.
+   *
+   *  The category is `system`, so the push carries the generic template and
+   *  never the plate, the driver's name or the date: the payload is built
+   *  from the category and the inbox row's id and nothing else. */
+  documentExpiring: (input: {
+    /** The plate of the car, or the name of the driver. */
+    subjectLabel: string
+    /** `YYYY-MM-DD`. */
+    expiryDate: string
+    severity: NotificationSeverity
+  }): NotificationEvent => ({
+    category: 'system',
+    severity: input.severity,
+    title: EVENT_TITLES.documentExpiring,
+    message: `${input.subjectLabel} — ${input.expiryDate}`,
+    link: '/dashboard',
+    recipientRoles: ['owner', 'manager', 'advisor', 'frontdesk'],
+  }),
+}
+
+/** The three answers a technician can give, as the assigner's inbox records
+ *  them, and the assigner's reply as the technician's inbox records it.
+ *
+ *  Addressed to a *person*, not to a role: whoever made the offer is the one
+ *  who has to decide what happens next, and they may be an advisor, a manager
+ *  or the owner. Passing `recipientRoles` as well would narrow the explicit
+ *  recipient out of their own notification whenever their role was not in the
+ *  list, so these events carry only the id. The reason itself is not in the
+ *  message — a notification is a nudge towards the record, and the reason is
+ *  on the record (`notify.ts`: the message is the reference, in one language).
+ *
+ *  A rejection and a change request are `warning`: a car is waiting on an
+ *  answer either way. Accepting is `info`. */
+export const assignmentEvents = {
+  accepted: (jobCode: string, assignerUserId: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'info',
+    title: EVENT_TITLES.jobAssignmentAccepted,
+    message: jobCode,
+    link: '/job-cards',
+    recipientUserIds: [assignerUserId],
+  }),
+  rejected: (jobCode: string, assignerUserId: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'warning',
+    title: EVENT_TITLES.jobAssignmentRejected,
+    message: jobCode,
+    link: '/job-cards',
+    recipientUserIds: [assignerUserId],
+  }),
+  changeRequested: (jobCode: string, assignerUserId: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'warning',
+    title: EVENT_TITLES.jobAssignmentChangeRequested,
+    message: jobCode,
+    link: '/job-cards',
+    recipientUserIds: [assignerUserId],
+  }),
+  /** To the technician, once the assigner has replied — the job is theirs to
+   *  answer again, so the link is their own portal, not the office board. */
+  answered: (jobCode: string, technicianUserId: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'info',
+    title: EVENT_TITLES.jobAssignmentAnswered,
+    message: jobCode,
+    link: '/technician-portal',
+    recipientUserIds: [technicianUserId],
   }),
 }
 

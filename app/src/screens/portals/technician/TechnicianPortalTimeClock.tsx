@@ -18,14 +18,16 @@ import {
   DemoClockNotice,
   EntriesTable,
   NotLinkedNotice,
+  OutsideReasonModal,
+  PdplNotice,
   TIME_CLOCK_KEYS,
   TechnicianFilter,
   VoidModal,
   localDate,
   useClockFormat,
   useServerClock,
-  type PunchAction,
 } from './time-clock-parts'
+import { usePunch } from './usePunch'
 
 /* Technician Portal · Time Clock (BLK-013, pack T). Was MOCK_ONLY (a
  * hardcoded `clockedIn = true`, "6h 30m today") and then an honest gap state:
@@ -90,17 +92,8 @@ export function TechnicianPortalTimeClock() {
     void queryClient.invalidateQueries({ queryKey: TIME_CLOCK_KEYS.all })
     void queryClient.invalidateQueries({ queryKey: ['timeClockEntries'] })
   }
-  const punch = useMutation({
-    mutationFn: (action: PunchAction) =>
-      action === 'in'
-        ? timeClockApi!.clockIn()
-        : action === 'out'
-          ? timeClockApi!.clockOut()
-          : action === 'break'
-            ? timeClockApi!.startBreak()
-            : timeClockApi!.endBreak(),
-    onSettled: refresh,
-  })
+  /* Carries this garage's attendance evidence (CC-05) — see `usePunch`. */
+  const punch = usePunch(current.data)
   const correct = useMutation({
     mutationFn: (input: TimeClockCorrectionInput) =>
       timeClockApi!.correct(correcting!._id ?? '', input, correcting!._version),
@@ -159,15 +152,18 @@ export function TechnicianPortalTimeClock() {
         <>
           {!current.data.linked && role === 'technician' ? <NotLinkedNotice /> : null}
           {current.data.linked ? (
-            <ClockStatusCard
-              current={current.data}
-              canPunch={canPunch}
-              onPunch={(action) => punch.mutate(action)}
-              busy={punch.isPending}
-              error={punch.error}
-              fmt={fmt}
-              nowMs={nowMs}
-            />
+            <>
+              <PdplNotice attendance={current.data.attendance} />
+              <ClockStatusCard
+                current={current.data}
+                canPunch={canPunch}
+                onPunch={punch.punch}
+                busy={punch.busy}
+                error={punch.error}
+                fmt={fmt}
+                nowMs={nowMs}
+              />
+            </>
           ) : null}
           <ClockKpis today={todaySummary} week={weekSummary} />
         </>
@@ -204,6 +200,13 @@ export function TechnicianPortalTimeClock() {
         busy={correct.isPending}
         error={correct.error}
         orgTimeZone={fmt.zone}
+      />
+      <OutsideReasonModal
+        open={punch.outside !== null}
+        onClose={punch.cancelOutside}
+        onSubmit={punch.confirmOutside}
+        busy={punch.busy}
+        error={punch.error}
       />
       <VoidModal
         entry={voiding}

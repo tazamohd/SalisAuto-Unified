@@ -1,3 +1,4 @@
+import type { RepairCaseRow } from './rows-repair-cases'
 import * as T from '../generated/tables'
 import type {
   CalibrationEquipmentRow,
@@ -16,9 +17,12 @@ import type {
   DashboardWidgetPrefRow,
   DeclinedJobRow,
   DeliverySignoffRow,
+  DriverRow,
   EmployeeRow,
   EquipmentWarrantyRow,
   FeedbackRow,
+  FuelLogRow,
+  GatePassRow,
   InspectionFindingRow,
   InspectionMediaRow,
   InsuranceClaimRow,
@@ -54,6 +58,7 @@ import type {
   ChecklistTemplateRow,
   LoanerAgreementRow,
   LoanerVehicleRow,
+  OdometerReadingRow,
   ServiceBayRow,
   StorageSlotRow,
   StoredItemRow,
@@ -61,6 +66,7 @@ import type {
   TyreRow,
   TyreSetRow,
   VehicleChecklistRow,
+  VehiclePartyRow,
   VehicleWalkaroundRow,
   WorkshopPhotoRow,
 } from './rows-blk013'
@@ -76,6 +82,7 @@ import type {
   TowTruckRow,
   VinDecodeRow,
   WorkshopToolCheckoutRow,
+  WorkshopToolRequestRow,
   WorkshopToolRow,
 } from './apis-vehicle'
 import type {
@@ -380,6 +387,12 @@ export const mockRepository: Repository = {
    * form already explains that a live API is needed for stock operations. */
   branches: fixture<BranchRow>([]),
   vehicles: fixture(T.VEHICLES),
+  /* No design fixture — the driver roster is new (MM-01). An empty mock is the
+   * honest one: the fixture repository never invents rows, and a driver is
+   * written through `POST /drivers`, which the fixture repository cannot
+   * perform (`isLive` is false). The live API serves the roster once the
+   * workshop has entered one. */
+  drivers: fixture<DriverRow>([]),
   invoices: fixture(T.INVOICES),
   invoiceLines: fixture(T.INVOICE_LINES),
   invoicePayments: fixture(T.INVOICE_PAYMENTS),
@@ -408,6 +421,14 @@ export const mockRepository: Repository = {
    * refuses it outright in that mode rather than routing through this
    * collection. */
   deliverySignoffs: fixture<DeliverySignoffRow>([]),
+  /* No design fixture — the QR gate pass is new (MM-09). An empty
+   * read-only mock is the honest fixture, same reasoning as
+   * deliverySignoffs: every row is born from
+   * `POST /job-cards/:id/gate-pass` and is spent by
+   * `POST /gate-passes/scan`, neither of which the fixture repository can
+   * perform (`isLive` is false) — `screens/workshop/gate-pass-api.ts` refuses
+   * them outright in that mode rather than routing through this collection. */
+  gatePasses: fixture<GatePassRow>([]),
   /* No design fixture — canned jobs are new (build-order item 5). An empty
    * read-only mock is the honest fixture, same reasoning as declinedJobs:
    * every row is born from `POST /canned-jobs`, which the fixture
@@ -451,6 +472,7 @@ export const mockRepository: Repository = {
   insurancePolicies: fixture<InsurancePolicyRow>([]),
   insuranceClaims: fixture<InsuranceClaimRow>([]),
   insuranceIncidents: fixture<InsuranceIncidentRow>([]),
+  repairCases: fixture<RepairCaseRow>([]),
   insuranceProviders: fixture<InsuranceProviderRow>([]),
   loanContracts: fixture<LoanContractRow>([]),
   loanRepayments: fixture<LoanRepaymentRow>([]),
@@ -578,6 +600,7 @@ export const mockRepository: Repository = {
   franchiseUnits: fixture<FranchiseUnitRow>([]),
   workshopTools: fixture<WorkshopToolRow>([]),
   workshopToolCheckouts: fixture<WorkshopToolCheckoutRow>([]),
+  workshopToolRequests: fixture<WorkshopToolRequestRow>([]),
   salesPlaybookEntries: fixture<SalesPlaybookEntryRow>([]),
   // ── BLK-013 wave 2 · pack AC ──
   /* Empty, not invented: none of these has a design fixture, and a fabricated
@@ -589,6 +612,7 @@ export const mockRepository: Repository = {
   checklistTemplates: fixture<ChecklistTemplateRow>([]),
   vehicleChecklists: fixture<VehicleChecklistRow>([]),
   vehicleWalkarounds: fixture<VehicleWalkaroundRow>([]),
+  odometerReadings: fixture<OdometerReadingRow>([]),
   tyreSets: fixture<TyreSetRow>([]),
   tyres: fixture<TyreRow>([]),
   tyreMeasurements: fixture<TyreMeasurementRow>([]),
@@ -596,11 +620,16 @@ export const mockRepository: Repository = {
   storedItems: fixture<StoredItemRow>([]),
   loanerVehicles: fixture<LoanerVehicleRow>([]),
   loanerAgreements: fixture<LoanerAgreementRow>([]),
+  /* ── MM-04: the fuel log ── Empty, never invented: a fill is a receipt, and
+   * a seeded one here would be a fuel receipt nobody bought. Every row is born
+   * from a real file imported against the live API. */
+  fuelLogs: fixture<FuelLogRow>([]),
   /* ── BLK-013 pack R: call center ── Empty, never invented: the design's call
    * log was eight fictional calls, and a seeded one here would be the caller
    * the console used to make up. Every row is born from an agent logging a
    * call against the live API. */
   callLogs: fixture<CallLogRow>([]),
+  vehicleParties: fixture<VehiclePartyRow>([]),
   /* ── end pack R ── */
   /* ── BLK-013 pack S: accounts payable & refunds ──
    * No fixture: every supplier bill is born from the bespoke create route

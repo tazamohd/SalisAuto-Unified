@@ -20,6 +20,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://salisauto.app/spare-parts.html?lang=en"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://salisauto.app/spare-parts.html?lang=ar"/>
   </url>
+  <url><loc>https://salisauto.app/store.html</loc><lastmod>2026-09-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://salisauto.app/store.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://salisauto.app/store.html?lang=ar"/>
+  </url>
   <url><loc>https://salisauto.app/fleet.html</loc><lastmod>2026-09-05</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://salisauto.app/fleet.html?lang=en"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://salisauto.app/fleet.html?lang=ar"/>

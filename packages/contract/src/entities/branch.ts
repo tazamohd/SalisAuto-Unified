@@ -14,6 +14,12 @@ import { appRow } from './common'
 const pinLat = z.number().int().min(-90_000_000).max(90_000_000)
 const pinLng = z.number().int().min(-180_000_000).max(180_000_000)
 
+/** The attendance geofence, if the garage requires a location punch. Centre and
+ *  radius are all present together or all absent. */
+const geofenceLat = z.number().int().min(-90_000_000).max(90_000_000)
+const geofenceLng = z.number().int().min(-180_000_000).max(180_000_000)
+const geofenceRadiusM = z.number().int().min(1).max(500_000)
+
 export const branchCreate = z
   .object({
     name: nonEmpty.max(200),
@@ -38,12 +44,28 @@ export const branchUpdate = z
     phone: z.string().trim().max(32).nullable().optional(),
     latMicro: pinLat.nullable().optional(),
     lngMicro: pinLng.nullable().optional(),
+    geofenceLatMicro: geofenceLat.nullable().optional(),
+    geofenceLngMicro: geofenceLng.nullable().optional(),
+    geofenceRadiusM: geofenceRadiusM.nullable().optional(),
+    requireLocation: z.boolean().optional(),
+    requireBiometric: z.boolean().optional(),
+    pdplNoticeAr: z.string().trim().max(2_000).nullable().optional(),
+    pdplNoticeEn: z.string().trim().max(2_000).nullable().optional(),
   })
   .refine(
     (value) =>
       (value.latMicro === undefined && value.lngMicro === undefined) ||
       (value.latMicro === null) === (value.lngMicro === null),
     { message: 'A pin needs both a latitude and a longitude.', path: ['lngMicro'] },
+  )
+  .refine(
+    (value) =>
+      (value.geofenceLatMicro === undefined &&
+        value.geofenceLngMicro === undefined &&
+        value.geofenceRadiusM === undefined) ||
+      ((value.geofenceLatMicro === null) === (value.geofenceLngMicro === null) &&
+        (value.geofenceLatMicro === null) === (value.geofenceRadiusM === null)),
+    { message: 'A geofence needs a latitude, a longitude and a radius.', path: ['geofenceRadiusM'] },
   )
 
 export type BranchCreate = z.infer<typeof branchCreate>
@@ -58,6 +80,13 @@ export const branchRow = appRow({
   phone: z.string(),
   latMicro: z.number().int().nullable(),
   lngMicro: z.number().int().nullable(),
+  geofenceLatMicro: z.number().int().nullable(),
+  geofenceLngMicro: z.number().int().nullable(),
+  geofenceRadiusM: z.number().int().nullable(),
+  requireLocation: z.boolean(),
+  requireBiometric: z.boolean(),
+  pdplNoticeAr: z.string().nullable(),
+  pdplNoticeEn: z.string().nullable(),
 })
 
 export type BranchRow = z.infer<typeof branchRow>

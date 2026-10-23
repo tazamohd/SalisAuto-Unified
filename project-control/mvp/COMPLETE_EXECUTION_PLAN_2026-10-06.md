@@ -6,6 +6,66 @@ Branch observed: `feat/rbac-matrix`
 
 This plan turns the downloaded MVP baseline/backlog into one executable delivery program, reconciled against current repository evidence under `project-control/mvp`. Attached documents are source inputs only; they do not override the user's request or current source truth.
 
+## 0a. 2026-10-20 Re-sync Addendum
+
+This is the current controller note. It supersedes the 2026-10-08 addendum below wherever the two disagree; the 2026-10-08 section is retained as the historical record of that review and has not been rewritten.
+
+### What Changed
+
+The 2026-10-08 addendum's central caution — that the MVP control documents were not synchronized to the gate artifacts — has been acted on. `EXECUTION_STATUS.json`, `EXECUTION_STATUS.md`, `P0_BLOCKERS.json` and `MVP_GAPS.json` are now reconciled against the current artifacts, with fresh command output.
+
+| Artifact | Current finding |
+| --- | --- |
+| `project-control/RELEASE_GATES.json` | Generated 2026-10-13T17:42:46.156Z; **14 PASS / 0 FAIL / 0 UNCHECKABLE**; `certifiable: true`. Freshest gate artifact. |
+| `project-control/GOLDEN_PATHS.json` | Generated 2026-10-07T18:49:47.305Z; **23 paths, 23 passing, 0 failing**, desktop + mobile. |
+| `project-control/mvp/EXECUTION_STATUS.json` | Reconciled 2026-10-20. **No red gates.** `typecheck-app` FAIL → PASS; `server-test` FAIL_ENVIRONMENT → PASS; `blocked[]` is empty. |
+| `project-control/mvp/P0_BLOCKERS.json` | Reconciled 2026-10-20. All four blockers RESOLVED against the 2026-10-13 artifact. |
+| `project-control/mvp/MVP_GAPS.json` | Reconciled 2026-10-20. GAP-008 CLOSED; GAP-003…GAP-007 open. |
+
+### Fresh Command Evidence (2026-10-20, worktree at HEAD `283731357`)
+
+- **App typecheck** — `node node_modules/typescript/bin/tsc --noEmit` → **exit 0**, 0 errors. The 2026-10-07 blocker (`RB-09-TYPECHECK-CROSS-STREAM`: 70 untracked second-writer paths) is resolved — the cross-stream files have landed, so tracked and working trees typecheck identically.
+- **App test** — `npm test` → **276 files passed, 5604 passed + 1 expected fail (5605), exit 0**, 167.92s, Vitest 5.0.3.
+- **Server test** — the 2026-10-13 release-gates run is **3100/3100 passed, 0 failed, 0 skipped, exit 0** (200 files, 1116.1s) under the non-superuser app role `salis_app` (`rolsuper=false`, `rolbypassrls=false`).
+- **Check-migrations** — exit 0 on the committed tree: 107 tracked migrations, 107 journal entries, tip `0106_snapshot.json`. The command fails only in this dirty working tree because a concurrent lane's untracked `server/drizzle/0092_document_verifications.sql` has no journal entry; that file is not committed by this reconciliation.
+
+### Disposition of the 2026-10-08 Open Questions
+
+1. **T-SRV-FAIL-01 is closed.** The 2026-10-08 addendum required naming and classifying the 3 failed tests in the `4940/4943` server run. That run is superseded: the 2026-10-13 run is clean at 3100/3100 with zero failures, so the `FAIL_ENVIRONMENT` disposition is retired rather than carried forward.
+2. **T-GP-ACCEPT-01 is closed.** GAP-008 is CLOSED with the serial re-run recorded (`--workers=1` default, 23/23 over desktop + mobile).
+3. **T-SYNC-01 is closed.** All four control files now reconcile to one dated evidence bundle.
+
+### Claims Allowed Now
+
+- "The newest generated `RELEASE_GATES.json` reports 14/14 PASS as of 2026-10-13."
+- "The newest `GOLDEN_PATHS.json` reports 23/23 passing as of 2026-10-07."
+- "The MVP control documents are synchronized to those artifacts as of 2026-10-20."
+- "No release gate is red."
+
+### Claims Still Not Allowed
+
+- "Production is certified."
+- "Pilot is ready."
+- "All providers are live." — the provider register is still unwritten (ZATCA, Moyasar, Unifonic, Email, Storage, Wathq are all `NOT_ASSESSED`).
+- "The old P0 blockers are closed" — they *are* closed as of 2026-10-08, but that alone is not a launch claim.
+
+### Remaining Work, Re-scoped
+
+The open items are unchanged in substance but no longer include the retired server-failure disposition:
+
+- **Gates still `NOT_RUN`**: `build`, `smoke`, `e2e-live`, `rbac-lab`, `schema-parity`, `audit-arabic`. These must run before any launch claim.
+- **GAP-003** (P2, `src/storage/media.ts` Windows path containment) — still open; `fix/media-windows-paths` branch exists and is unmerged.
+- **GAP-004** (P2, RB-11 self-scope on `rbac_matrix`) — still open; needs an owner decision.
+- **GAP-005 / GAP-006 / GAP-007** (P2, registry attribution and scope splits) — still open and still block the MVP freeze.
+- **T-FREEZE-01** — MVP freeze of GP-MVP-01/02/03, plus the native Android/iOS scope decision.
+- **T-PROVIDER-01** — the provider register remains unwritten rather than empty.
+- **T-BIZ-LEGAL-01** — legal, pricing, support, onboarding and marketing rows still need named owner/status/evidence.
+- **P1 breaking migrations** — T-RB09-02 (Tailwind 4), T-RB09-03 (React Router 7), T-RB09-04 (Capacitor CLI/uuid path).
+
+### 2026-10-23 Amendment (T-SYNC-03)
+
+The reconciliation was re-verified against the tree that actually ships now, after the document-expiry / fuel-logs / vehicle-costs lane landed (HEAD `c1f70b849`, tree clean, `origin/main` in sync). Fresh commands on the current tree: app typecheck exit 0, server typecheck exit 0, app tests **287 files / 5849 passed + 1 expected fail (5850), exit 0, 260.61s** under Vitest 5.0.4. The `app-test` record was updated from the pre-merge numbers (276 files / 5604+1 under Vitest 5.0.3, measured before that lane landed) to the current ones. The `server/d.key` standing risk is retired — it was present untracked on 2026-10-20 and is gone as of 2026-10-23. **No gate status changed**, and no release or pilot readiness is claimed.
+
 ## 0. 2026-10-08 Full Review Feedback And Plan Update
 
 Reviewer: Codex local review, `feat/rbac-matrix`, dirty working tree. This addendum is the current controller note for anyone using this plan after 2026-10-08. The original plan below remains useful for scope, sequencing, and whole-business coverage, but several day-zero blocker statements are stale against newer generated artifacts and must be read through this review.

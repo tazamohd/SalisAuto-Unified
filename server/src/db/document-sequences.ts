@@ -110,6 +110,11 @@ export type SequencePrefix =
   | 'INS-RAA'
   | 'INS-SUP'
   /* ── end NS7 ── */
+  /* ── repair authorization workspace ── RAC-NNNN case numbers and RAUTH-NNNN
+   * authorization numbers, allocated at creation / approval. Never reset. */
+  | 'RAC'
+  | 'RAUTH'
+  /* ── end repair authorization ── */
   | 'NWM'
   | 'NRQ'
   | 'NQT'

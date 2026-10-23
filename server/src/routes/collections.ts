@@ -25,6 +25,7 @@ import { metaOf, parseListQuery, principalOf } from '../http/context'
 import { findOne, listRows } from '../query'
 import { COLLECTIONS, REDACTIONS, type CollectionDef } from '../registry'
 import { redact, requirePermission } from '../security/permissions'
+import { assertNotImpersonating } from '../security/impersonation'
 import { WRITERS, type Writer } from '../writers'
 
 export interface RouteDeps {
@@ -363,18 +364,43 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
   if (!writer) return
 
+  /** The generic router's share of OC-07's blocked actions.
+   *
+   *  Two rules, applied on every collection rather than named collection by
+   *  collection, because a list of exceptions is a list somebody forgets to
+   *  add the next collection to:
+   *
+   *   - **every delete** is refused while impersonating. A soft delete is
+   *     recoverable by someone who knows the row was there; the person whose
+   *     identity performed it does not, and `includeDeleted` needs the same
+   *     `d` grant to go looking.
+   *   - **every write to the `payments` module** — `payments` and `receipts`
+   *     today — is refused. Recording a payment that did not happen, or one
+   *     that did against the wrong invoice, moves money in the ledger as
+   *     surely as the gateway routes do.
+   *
+   *  Reads are untouched on purpose. Support seeing the tenant's payments
+   *  through the subject's eyes is the feature working; writing them is not. */
+  const blockedWhileImpersonating = (principal: Principal) => {
+    if (def.module === 'payments') assertNotImpersonating(principal, 'payments')
+  }
+
   app.post(base, async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'c')
+    blockedWhileImpersonating(principal)
     rejectServerOwnedKeys(request.body)
     const parsed = parseOr422(writer.create, request.body)
 
     const created = await withTenant(deps.db, principal, async (tx) => {
-      const columns = await writer.toColumns(parsed, { tx, principal }, null)
+      /* Mint the id before the writer runs so a writer that records a side
+       * effect can link it back to the row being created. */
+      const newId = ulid()
+      const columns = await writer.toColumns(parsed, { tx, principal, newId }, null)
       const [row] = (await tx
         .insert(def.table)
         .values({
-          id: ulid(),
+          id: newId,
           ...tenantColumns(def, principal),
           ...columns,
           ...selfColumns(def, principal),
@@ -402,6 +428,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
   app.patch(`${base}/:id`, async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'e')
+    blockedWhileImpersonating(principal)
     rejectServerOwnedKeys(request.body)
     const parsed = parseOr422(writer.update, request.body)
     const { id } = request.params as { id: string }
@@ -433,6 +460,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
   app.post(`${base}/bulk-update`, async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'e')
+    blockedWhileImpersonating(principal)
     const body = bulkUpdateBody.safeParse(request.body)
     if (!body.success) throw badRequest('Expected { ids: [...], patch: {...} }.')
     rejectServerOwnedKeys(body.data.patch)
@@ -478,6 +506,8 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
      * job cards, estimates, inventory and the audit log, technician on the
      * technician portal, customer on the customer portal. */
     requirePermission(principal, def.module, 'd')
+    /* OC-07: no deletes while acting as somebody else, on any collection. */
+    assertNotImpersonating(principal, 'delete')
     const { id } = request.params as { id: string }
 
     await withTenant(deps.db, principal, async (tx) => {
@@ -501,6 +531,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
   app.post(`${base}/bulk-delete`, async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, def.module, 'd')
+    assertNotImpersonating(principal, 'delete')
     const body = bulkDeleteBody.safeParse(request.body)
     if (!body.success) throw badRequest('Expected { ids: [...] }.')
 

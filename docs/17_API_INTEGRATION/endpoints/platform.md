@@ -10,12 +10,15 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-17 · 47 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-19 · 50 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/admin/access-policy` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
 | PATCH | `/api/v1/admin/access-policy` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
+| GET | `/api/v1/admin/feature-flags` | — | token | — | — | 1 | `server/src/routes/feature-flags.ts` |
+| DELETE | `/api/v1/admin/feature-flags/:key` | — | token | — | — | 1 | `server/src/routes/feature-flags.ts` |
+| PUT | `/api/v1/admin/feature-flags/:key` | — | token | — | — | 1 | `server/src/routes/feature-flags.ts` |
 | GET | `/api/v1/admin/user-access-grants` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
 | PUT | `/api/v1/admin/user-access-grants` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
 | DELETE | `/api/v1/admin/user-access-grants/:id` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
@@ -30,7 +33,7 @@
 | DELETE | `/api/v1/devices/push-token` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | POST | `/api/v1/devices/push-token` | — | token | — | — | 3 | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | — | token | — | — | 1 | `server/src/routes/push.ts` |
-| GET | `/api/v1/feature-flags` | — | token | — | — | 2 | `server/src/routes/feature-flags.ts` |
+| GET | `/api/v1/feature-flags` | — | token | — | — | 3 | `server/src/routes/feature-flags.ts` |
 | GET | `/api/v1/notification-preferences` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | GET | `/api/v1/org-settings/effective` | — | token | — | — | 1 | `server/src/routes/org-settings.ts` |

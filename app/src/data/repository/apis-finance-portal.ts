@@ -439,12 +439,90 @@ export interface CustomerValueReport {
   rowLimit: number
 }
 
+/** One service category's revenue, from the paid invoice lines that carry it. */
+export interface RevenueByServiceCategory {
+  /** The catalog's own `canned_jobs.category`, or null for the lines no single
+   *  category claims — the screen labels that bucket in the reader's own
+   *  language, so it is never an English word in an Arabic screen. */
+  category: string | null
+  lines: number
+  invoices: number
+  netHalalas: number
+  paidHalalas: number
+  shareOfNetBps: number | null
+  shareOfPaidBps: number | null
+}
+
+/** `GET /bi/reports/revenue-by-service`.
+ *
+ *  The reconciliation block is the point of the report: it carries the
+ *  invoices' own totals beside the categories' sum, so a reader can check
+ *  that the categories are the invoices rather than take it on trust. */
+export interface RevenueByServiceReport {
+  period: StatementPeriod
+  basis: {
+    invoices: 'paid'
+    datedBy: string
+    excludedStatuses: string[]
+    categorySource: string
+    attribution: string
+  }
+  byCategory: RevenueByServiceCategory[]
+  uncategorised: { lines: number; netHalalas: number; paidHalalas: number }
+  reconciliation: {
+    invoices: number
+    lines: number
+    invoiceSubtotalHalalas: number
+    lineNetHalalas: number
+    categoryNetHalalas: number
+    netRoundingHalalas: number
+    invoicePaidHalalas: number
+    categoryPaidHalalas: number
+    paidRoundingHalalas: number
+  }
+}
+
+/** `GET /crm/reports/first-visit-conversion`.
+ *
+ *  `definition` is the report's own statement of what "converted" means, in
+ *  the server's words, so the screen never has to paraphrase a definition the
+ *  server also has to hold to. */
+export interface FirstVisitConversionReport {
+  period: StatementPeriod
+  definition: {
+    visit: string
+    firstVisit: string
+    converted: string
+    datedBy: string
+    byMonth: string
+  }
+  returnWindow: { days: number | null; configured: boolean; decision: string; settingKey: string }
+  counts: {
+    firstVisits: number
+    converted: number | null
+    returnedEver: number
+    conversionRateBps: number | null
+    returnedEverRateBps: number | null
+  }
+  byMonth: {
+    month: string
+    firstVisits: number
+    converted: number | null
+    returnedEver: number
+    conversionRateBps: number | null
+    returnedEverRateBps: number | null
+  }[]
+  monthlyReconciles: boolean
+}
+
 export interface BiReportsApi {
   overview(query?: PeriodQuery): Promise<BiOverview>
   profit(query?: PeriodQuery): Promise<ProfitReport>
   heatmap(query?: PeriodQuery): Promise<HeatmapReport>
   kpis(month?: string): Promise<KpiReport>
   customerValue(query?: PeriodQuery): Promise<CustomerValueReport>
+  revenueByService(query?: PeriodQuery): Promise<RevenueByServiceReport>
+  firstVisitConversion(query?: PeriodQuery): Promise<FirstVisitConversionReport>
 }
 
 export function createBiReportsApi(baseUrl: string): BiReportsApi {
@@ -463,6 +541,14 @@ export function createBiReportsApi(baseUrl: string): BiReportsApi {
     },
     async customerValue(query = {}) {
       return request<CustomerValueReport>(reportUrl(baseUrl, 'crm/reports/customer-value', periodParams(query)))
+    },
+    async revenueByService(query = {}) {
+      return request<RevenueByServiceReport>(reportUrl(baseUrl, 'bi/reports/revenue-by-service', periodParams(query)))
+    },
+    async firstVisitConversion(query = {}) {
+      return request<FirstVisitConversionReport>(
+        reportUrl(baseUrl, 'crm/reports/first-visit-conversion', periodParams(query)),
+      )
     },
   }
 }

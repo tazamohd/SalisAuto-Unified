@@ -109,6 +109,19 @@ export async function resetDatabase(): Promise<Env> {
      * local initdb said. template0, because template1 may carry the
      * cluster's encoding and CREATE DATABASE refuses to change it. */
     await maintenance.unsafe(`create database ${TEST_DATABASE} with template template0 encoding 'UTF8'`)
+    /* The session time zone, for the same reason as the encoding above. A
+     * `timestamp with time zone` is stored as an instant, so what a calendar
+     * date means depends on the zone the reader is in — and the cluster's
+     * default is the machine's: UTC in the CI image, Asia/Riyadh on a
+     * developer's laptop. The BI aggregates read a timestamp as a UTC calendar
+     * date (D-016), and the suite is written against that, so on a Riyadh
+     * machine a visit inserted as `'2019-03-01'::timestamptz` is the instant
+     * 2019-02-28T21:00Z and the report names February where CI names March.
+     * The suite was passing or failing on which clock the laptop was set to.
+     * The test database is pinned to UTC so it reads the same everywhere.
+     * `CREATE DATABASE` has no TIME ZONE option, so it is set afterwards;
+     * ALTER DATABASE applies to every later connection to this database. */
+    await maintenance.unsafe(`alter database ${TEST_DATABASE} set timezone to 'UTC'`)
   } finally {
     await maintenance.end({ timeout: 5 })
   }

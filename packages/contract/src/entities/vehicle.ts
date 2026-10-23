@@ -1,6 +1,6 @@
 /** Vehicles. VIN is unique per tenant (`DATA_MODEL.md` §VEHICLES). */
 import { z } from 'zod'
-import { nonEmpty, plate, ulid, vin } from '../primitives'
+import { nonEmpty, litres, plate, ulid, vin } from '../primitives'
 import { appRow } from './common'
 import { vehicleYear } from './jobCard'
 
@@ -36,6 +36,13 @@ export const vehicleCreate = z.object({
   ownerName: nonEmpty.max(160).optional(),
   vin: vin.optional(),
   mileageKm: z.number().int().min(0).max(10_000_000).default(0),
+  /** How big the tank is, in litres — a property of the car, recorded once
+   *  (MM-04, `drizzle/0088`) and never guessed from a fill. Absent means "not
+   *  recorded", which is a different statement from zero: the fuel
+   *  reconciliation reports such a vehicle as **unmeasured** rather than as
+   *  passing (`reconcileFuelLog` in `fuel-log.ts`), because a capacity check
+   *  against no capacity has not passed anything. */
+  tankCapacityLitres: litres.optional(),
   status: vehicleStatus.default('active'),
 })
 

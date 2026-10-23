@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { repository, type CollectionKey } from '@/data/repository'
+import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
 /** Technician Time Clock — portal and app (BLK-013, pack T).
@@ -45,6 +45,18 @@ const POLICY = {
   paidBreaks: false,
   maxShiftMinutes: 960,
   configured: false,
+}
+
+/** `GET /time-clock/current` always carries the branch's attendance rules
+ *  (CC-05). Both checks off is the shipped default: a garage opts in to the
+ *  geofence and the device biometric per branch, so this is what the screens
+ *  see until a manager turns one on. */
+const ATTENDANCE_OFF = {
+  requireLocation: false,
+  requireBiometric: false,
+  geofenceConfigured: false,
+  pdplNoticeAr: null,
+  pdplNoticeEn: null,
 }
 
 const OPEN_ENTRY = {
@@ -98,6 +110,7 @@ function liveApi(overrides: Partial<Api> = {}): Api {
       entry: OPEN_ENTRY,
       needsCorrection: false,
       policy: POLICY,
+      attendance: ATTENDANCE_OFF,
     }),
     /* Today's call names a range; the week's does not. */
     summary: async (q?: unknown) =>
@@ -186,6 +199,7 @@ for (const [name, load] of SCREENS) {
           entry: null,
           needsCorrection: false,
           policy: POLICY,
+          attendance: ATTENDANCE_OFF,
         }),
       })
       const mod = (await load()) as Record<string, () => JSX.Element>
@@ -194,6 +208,147 @@ for (const [name, load] of SCREENS) {
 
       expect(await screen.findByText('Your account is not linked to a technician record')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /Clock In/ })).not.toBeInTheDocument()
+    })
+
+    /* ── CC-05: location and device biometric at the punch ────────────── */
+
+    it('live: shows no privacy notice while the garage requires neither check', async () => {
+      live.api = liveApi()
+      const mod = (await load()) as Record<string, () => JSX.Element>
+      const Screen = mod[name]!
+      renderWithProviders(<Screen />, { role: 'technician' })
+
+      await screen.findByText('On shift', { selector: 'p' })
+      /* A PDPL notice about data we do not collect would be noise. */
+      expect(screen.queryByText('Before you punch')).not.toBeInTheDocument()
+    })
+
+    it('live: states the PDPL limits before reading any location', async () => {
+      live.api = liveApi({
+        current: async () => ({
+          serverNow: '2026-09-26T07:30:00.000Z',
+          linked: true,
+          technician: { id: OPEN_ENTRY.technicianId, name: OPEN_ENTRY.technicianName },
+          entry: null,
+          needsCorrection: false,
+          policy: POLICY,
+          attendance: { ...ATTENDANCE_OFF, requireLocation: true, geofenceConfigured: true },
+        }),
+      })
+      const mod = (await load()) as Record<string, () => JSX.Element>
+      const Screen = mod[name]!
+      renderWithProviders(<Screen />, { role: 'technician' })
+
+      expect(await screen.findByText('Before you punch')).toBeInTheDocument()
+      expect(
+        screen.getByText(/read once, at the moment you punch/),
+      ).toBeInTheDocument()
+      expect(screen.getByText(/never tracked between punches/)).toBeInTheDocument()
+    })
+
+    it('live: says so when the garage requires a location but set no area', async () => {
+      live.api = liveApi({
+        current: async () => ({
+          serverNow: '2026-09-26T07:30:00.000Z',
+          linked: true,
+          technician: { id: OPEN_ENTRY.technicianId, name: OPEN_ENTRY.technicianName },
+          entry: null,
+          needsCorrection: false,
+          policy: POLICY,
+          attendance: { ...ATTENDANCE_OFF, requireLocation: true, geofenceConfigured: false },
+        }),
+      })
+      const mod = (await load()) as Record<string, () => JSX.Element>
+      const Screen = mod[name]!
+      renderWithProviders(<Screen />, { role: 'technician' })
+
+      /* An un-set fence is the manager's problem to fix, and the technician is
+       * told whose problem it is rather than just being refused. */
+      expect(
+        await screen.findByText('This garage has no attendance area set yet. Ask a manager to set it before punching.'),
+      ).toBeInTheDocument()
+    })
+
+    it('live: sends the punch-time fix, and shows the garage its own notice', async () => {
+      const api = liveApi({
+        current: async () => ({
+          serverNow: '2026-09-26T07:30:00.000Z',
+          linked: true,
+          technician: { id: OPEN_ENTRY.technicianId, name: OPEN_ENTRY.technicianName },
+          entry: null,
+          needsCorrection: false,
+          policy: POLICY,
+          attendance: {
+            requireLocation: true,
+            requireBiometric: false,
+            geofenceConfigured: true,
+            pdplNoticeAr: null,
+            pdplNoticeEn: 'Riyadh Central records where you punch.',
+          },
+        }),
+      })
+      live.api = api
+      /* One fix, supplied by the device at the tap. */
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          getCurrentPosition: (ok: PositionCallback) =>
+            ok({
+              coords: { latitude: 24.7136, longitude: 46.6753, accuracy: 8 },
+            } as unknown as GeolocationPosition),
+        },
+      })
+
+      const mod = (await load()) as Record<string, () => JSX.Element>
+      const Screen = mod[name]!
+      renderWithProviders(<Screen />, { role: 'technician' })
+
+      /* The garage's own wording replaces the built-in fallback. */
+      expect(await screen.findByText('Riyadh Central records where you punch.')).toBeInTheDocument()
+
+      fireEvent.click(await screen.findByRole('button', { name: /Clock In/ }))
+      await waitFor(() => expect(api.clockIn).toHaveBeenCalledTimes(1))
+      expect(api.clockIn).toHaveBeenCalledWith({
+        location: { latMicro: 24_713_600, lngMicro: 46_675_300, accuracyM: 8 },
+      })
+    })
+
+    it('live: asks for a reason when the server says the punch was outside', async () => {
+      const api = liveApi({
+        current: async () => ({
+          serverNow: '2026-09-26T07:30:00.000Z',
+          linked: true,
+          technician: { id: OPEN_ENTRY.technicianId, name: OPEN_ENTRY.technicianName },
+          entry: null,
+          needsCorrection: false,
+          policy: POLICY,
+          attendance: { ...ATTENDANCE_OFF, requireLocation: true, geofenceConfigured: true },
+        }),
+        clockIn: vi.fn(async () => {
+          throw new RepositoryError('rule_violated', 'A reason is required.', {
+            field: 'outsideReason',
+            status: 422,
+          })
+        }),
+      })
+      live.api = api
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          getCurrentPosition: (ok: PositionCallback) =>
+            ok({ coords: { latitude: 24.0, longitude: 46.0, accuracy: 20 } } as unknown as GeolocationPosition),
+        },
+      })
+
+      const mod = (await load()) as Record<string, () => JSX.Element>
+      const Screen = mod[name]!
+      renderWithProviders(<Screen />, { role: 'technician' })
+
+      fireEvent.click(await screen.findByRole('button', { name: /Clock In/ }))
+
+      /* The refusal becomes a question, not an error message. */
+      expect(await screen.findByText('You are outside the workshop area')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Submit for approval/ })).toBeInTheDocument()
     })
   })
 }
