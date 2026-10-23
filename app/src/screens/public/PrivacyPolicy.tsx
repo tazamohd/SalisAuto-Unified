@@ -49,7 +49,7 @@ const CLAUSES: readonly LegalClause[] = [
     heading: 'International data transfers',
     paragraphs: [
       'Where a service provider we use processes data outside the Kingdom of Saudi Arabia, we take steps consistent with PDPL requirements for cross-border transfer, including assessing the safeguards the receiving party applies before any such transfer takes place.',
-      'The specific hosting regions and sub-processors involved are still being confirmed, and this clause will be updated with confirmed details once that is complete.',
+      'Where a provider processes data outside the Kingdom, we assess the safeguards it applies before that transfer takes place. The specific hosting region and the sub-processors involved are published in this policy once those arrangements are confirmed; until then we make no claim about where data sits.',
     ],
   },
   {

@@ -10,9 +10,9 @@ import { CornerBrackets } from './sections/CornerBrackets'
  *  SectionIntro, a StatBand with headline figures, then six feature cards
  *  covering the full workshop lifecycle. */
 const STATS = [
-  { value: '12', label: 'Job Card Stages' },
-  { value: 'Real-time', label: 'Live Tracking' },
-  { value: 'AI', label: 'Powered Diagnostics' },
+  { value: '6', label: 'Job card stages' },
+  { value: 'Tracked live', label: 'Status, photos and signatures on the job card' },
+  { value: 'Model-assisted', label: 'Diagnostic suggestions the technician confirms' },
 ]
 
 const FEATURES: readonly IconCardItem[] = [
