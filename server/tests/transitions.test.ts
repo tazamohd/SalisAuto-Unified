@@ -46,6 +46,9 @@ import {
   /* ── MM-01: driver master record ── */
   DRIVER_STATUS_TRANSITIONS,
   driverStatus,
+  /* ── GL-05: technician part requests ── */
+  JOB_PART_REQUEST_STATUS_TRANSITIONS,
+  jobPartRequestStatus,
   appointmentStatus,
   crmTaskStatus,
   declinedJobStatus,
@@ -295,6 +298,14 @@ const CASES: readonly {
    * no final state, so a driver who comes back onto the roster is not
    * refused. ── */
   { key: 'driver', table: DRIVER_STATUS_TRANSITIONS, states: driverStatus.options, terminal: [] },
+  /* ── GL-05: technician part requests. Not in WIRED: no writer — each move
+   * is an action on `routes/part-requests.ts`. ── */
+  {
+    key: 'jobPartRequest',
+    table: JOB_PART_REQUEST_STATUS_TRANSITIONS,
+    states: jobPartRequestStatus.options,
+    terminal: ['declined', 'issued'],
+  },
   /* ── BLK-013 pack Q: platform administration. Not in WIRED below: there is
    * no writer — `routes/platform.ts` moves it as an action, backed by 0036's
    * trigger. ── */

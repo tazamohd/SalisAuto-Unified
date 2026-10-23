@@ -119,3 +119,6 @@ export * from './promotion'
 /* -- MM-01: driver master record -- */
 export * from './driver'
 /* -- end MM-01 -- */
+/* -- GL-05: technician part requests -- */
+export * from './job-part-request'
+/* -- end GL-05 -- */

@@ -6019,3 +6019,50 @@ export const discountCodeRedemptions = pgTable(
 )
 
 /* ── end MM-11 ── */
+
+/* ── GL-05 · Technician part requests ── */
+
+/** A technician's request for more parts on a job (`drizzle/0104`).
+ *
+ *  `requested → approved | declined`, then `approved → issued`. The approver
+ *  holds a role the organization lists under D-094 and is never the
+ *  requester (`job_part_requests_independent_chk`); the storekeeper issues the
+ *  part through the inventory ledger, and `movement_id` is the
+ *  `inventory_movements` row that issue wrote. No price column: a technician
+ *  reads this table, and what a part costs is not theirs to see. */
+export const jobPartRequests = pgTable(
+  'job_part_requests',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    /** Denormalised from the job card at request time, never from the body. */
+    jobCode: varchar('job_code', { length: 32 }).notNull(),
+    vehicleLabel: varchar('vehicle_label', { length: 200 }),
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    requestedBy: varchar('requested_by', { length: ULID_LENGTH }).notNull(),
+    description: varchar('description', { length: 200 }).notNull(),
+    partSku: varchar('part_sku', { length: 64 }),
+    qty: integer('qty').notNull(),
+    reason: varchar('reason', { length: 500 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('requested'),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decisionNote: varchar('decision_note', { length: 500 }),
+    issuedBy: varchar('issued_by', { length: ULID_LENGTH }),
+    issuedAt: timestamp('issued_at', { withTimezone: true }),
+    issuedPartId: varchar('issued_part_id', { length: ULID_LENGTH }),
+    issuedPartSku: varchar('issued_part_sku', { length: 64 }),
+    movementId: varchar('movement_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byCode: uniqueIndex('job_part_requests_org_code_idx').on(t.orgId, t.code),
+    byJob: index('job_part_requests_job_idx').on(t.orgId, t.jobCardId),
+    byRequester: index('job_part_requests_requester_idx').on(t.orgId, t.requestedBy),
+    open: index('job_part_requests_open_idx')
+      .on(t.orgId, t.status)
+      .where(sql`${t.status} in ('requested','approved') and ${t.deletedAt} is null`),
+  }),
+)
+
+/* ── end GL-05 ── */

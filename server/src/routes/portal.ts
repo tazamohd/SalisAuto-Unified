@@ -53,6 +53,7 @@ import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission, type GrantAction } from '../security/permissions'
 import { readOrgDecision } from './org-decisions'
+import { listOwnPartRequests } from './part-requests'
 
 export interface PortalDeps {
   db: Database
@@ -82,7 +83,7 @@ export interface Persona {
 }
 
 export const CUSTOMER: Persona = { module: 'portalcustomer', scope: 'self', who: 'customer' }
-const TECHNICIAN: Persona = { module: 'portaltech', scope: 'own', who: 'technician' }
+export const TECHNICIAN: Persona = { module: 'portaltech', scope: 'own', who: 'technician' }
 const SUPPLIER: Persona = { module: 'portalsupplier', scope: 'external', who: 'supplier' }
 
 /** The module grant, then the persona. A role without the module is refused by
@@ -894,6 +895,9 @@ function registerTechnicianRoutes(app: FastifyInstance, deps: PortalDeps): void 
              where r.deleted_at is null
              order by r.created_at desc`,
       )
+      /* The technician's own requests for more parts (GL-05), narrowed to
+       * their rows by `job_part_requests.r_own`. No price column exists. */
+      const partRequests = await listOwnPartRequests(tx)
       return {
         /* Quoted on an estimate for the job = requested; billed on the job's
          * invoice = fitted. */
@@ -918,6 +922,7 @@ function registerTechnicianRoutes(app: FastifyInstance, deps: PortalDeps): void 
           jobCode: r.job_code,
           vehicle: r.vehicle_label,
         })),
+        partRequests,
       }
     })
   })
