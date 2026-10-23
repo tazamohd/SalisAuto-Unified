@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-94 lifecycles exist in the contract. **54 declares a machine-readable transition table**; the other 40 declare a set of states with no table of legal moves.
+95 lifecycles exist in the contract. **55 declares a machine-readable transition table**; the other 40 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -1085,6 +1085,45 @@ stateDiagram-v2
 | `cancelled` | _terminal_ |
 
 Terminal states: `received`, `cancelled`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
+
+## pdpl — `DATA_SUBJECT_REQUEST_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/pdpl.ts` · 6 states, 12 legal transitions
+
+The request lifecycle (enforced by `checkTransition('dataSubjectRequest', …)`). Forward only, and the three endings are terminal. A closed request is not reopened: the answer was given, or refused on a stated ground, or the person withdrew it, and reopening would blur which of those happened. A person who asks again raises a new request, which is the honest record of a second ask. `withdrawn` is reachable from every live state, because the person may change their mind at any point before the work is finished.
+
+```mermaid
+stateDiagram-v2
+  received --> verifying
+  received --> refused
+  received --> withdrawn
+  verifying --> in_progress
+  verifying --> refused
+  verifying --> withdrawn
+  in_progress --> completed
+  in_progress --> refused
+  in_progress --> withdrawn
+  refused --> [*]
+  withdrawn --> [*]
+  completed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `received` | `verifying` |
+| `received` | `refused` |
+| `received` | `withdrawn` |
+| `verifying` | `in_progress` |
+| `verifying` | `refused` |
+| `verifying` | `withdrawn` |
+| `in_progress` | `completed` |
+| `in_progress` | `refused` |
+| `in_progress` | `withdrawn` |
+| `completed` | _terminal_ |
+| `refused` | _terminal_ |
+| `withdrawn` | _terminal_ |
+
+Terminal states: `refused`, `withdrawn`, `completed`. Enforced by `checkLifecycleTransition` (`packages/contract/src/rules/lifecycles.ts`) and the routes and writers that own this lifecycle's writes.
 
 ## procurement — `SUPPLIER_STATUS_TRANSITIONS`
 

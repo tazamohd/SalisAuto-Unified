@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-10-23 · 76 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 84 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,14 +23,22 @@
 | PUT | `/api/v1/admin/user-access-grants` | — | token | — | — | 1 | `server/src/routes/access-policy.ts` |
 | DELETE | `/api/v1/admin/user-access-grants/:id` | — | token | — | — | 2 | `server/src/routes/access-policy.ts` |
 | POST | `/api/v1/auth/impersonation/end` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
+| GET | `/api/v1/branded-documents` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| GET | `/api/v1/branded-documents/:id/file` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents/:id/send` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
+| POST | `/api/v1/branded-documents/preview` | — | token | — | — | 1 | `server/src/routes/branded-documents.ts` |
 | GET | `/api/v1/customer-app/insurance` | — | token | — | — | 3 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/insurance/incidents` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/notification-preferences` | — | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | — | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
-| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | — | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
+| POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | — | token | — | — | 2 | `server/src/routes/customer-notification-preferences.ts` |
 | GET | `/api/v1/customer-app/notifications` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/notifications/:id/read` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/notifications/read-all` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/customer-app/privacy-requests` | — | token | — | — | 1 | `server/src/routes/pdpl.ts` |
+| POST | `/api/v1/customer-app/privacy-requests` | — | token | — | — | 1 | `server/src/routes/pdpl.ts` |
+| POST | `/api/v1/customer-app/privacy-requests/:id/withdraw` | — | token | — | — | 1 | `server/src/routes/pdpl.ts` |
 | GET | `/api/v1/customer-app/wallet` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/wallet/tokens` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |

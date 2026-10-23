@@ -10,13 +10,13 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-10-23
 
-Every one of the 1786 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 1788 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 207 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 209 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 9 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -1487,6 +1487,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | --- | --- | --- | --- | --- |
 | [`gov-access/admin-ip-allowlist.md`](../gov-access/admin-ip-allowlist.md) | OC-06 — administrator IP allowlist: open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/auth-device-history.md`](../gov-access/auth-device-history.md) | Sign-in device history — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
+| [`gov-access/branded-documents.md`](../gov-access/branded-documents.md) | Branded documents and ZATCA — open questions (V5-02) | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/commercial-registry.md`](../gov-access/commercial-registry.md) | Commercial registry / licence check — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/document-expiry.md`](../gov-access/document-expiry.md) | Document expiry alerts (MM-02) — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/driver-licence-and-iqama.md`](../gov-access/driver-licence-and-iqama.md) | Driver licence and residence permit — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
@@ -1945,6 +1946,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | --- | --- | --- | --- | --- |
 | [`salis/AUTHZ_MATRIX.md`](../salis/AUTHZ_MATRIX.md) | Authorization matrix over routes — recorded result (P7 readiness, V5-25) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/BACKUP_RESTORE_DRILL.json`](../salis/BACKUP_RESTORE_DRILL.json) | BACKUP_RESTORE_DRILL.json | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
+| [`salis/DECISIONS.md`](../salis/DECISIONS.md) | SALIS decisions | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/DEPLOYMENT_PROCEDURE.md`](../salis/DEPLOYMENT_PROCEDURE.md) | Deployment procedure — recorded result (P7 readiness, V5-25) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/DISCOVERY.md`](../salis/DISCOVERY.md) | Discovery — security gate re-check (V5-00, checklist P0-01 step 0) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
 | [`salis/HUMAN_ACTIONS.md`](../salis/HUMAN_ACTIONS.md) | Human actions — security gate re-check (V5-00) | `KEEP` | `04_PROJECT_MANAGEMENT` | V5 task-programme working records (discovery findings, the human-action list); the task briefs write to these paths by name. |
