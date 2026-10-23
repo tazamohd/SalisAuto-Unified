@@ -39,7 +39,7 @@
       "status": "RESOLVED",
       "severity": "P0",
       "acceptance": "Server suite completes under non-superuser app role and all mapped release gates PASS",
-      "resolution": "Full server suite ran (181 files, 4940/4943 passed, 3 failed, 0 skipped, 1573.5s) under the non-superuser app role salis_app. All six server-backed gates are PASS. The 3 failed tests are environmental and map to no release gate: zatca-signing.test.ts ×2 (openssl not installed on this host) and deploy-migrate.test.ts:91 (POSIX permission-bit assertion, Windows reports 0o66). Disposition preserved: 4940/4943, not scored as passing, not release-blocking."
+      "resolution": "Full server suite ran (200 files, 3100/3100 passed, 0 failed, 0 skipped, 1116.1s) under the non-superuser app role salis_app (rolsuper=false, rolbypassrls=false). All six server-backed gates are PASS. The earlier 2026-10-07 disposition at 4940/4943 with 3 environmental failures (zatca-signing ×2 openssl absent, deploy-migrate POSIX permission bits) is retired: the 2026-10-13 run in RELEASE_GATES.json (2026-10-13T17:42:46.156Z) is clean at 3100/3100 with zero failures."
     },
     {
       "id": "B-P0-04",
