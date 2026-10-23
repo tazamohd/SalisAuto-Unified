@@ -8,7 +8,7 @@
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-16 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-10-23 · 8 tables
 
 ### ENTERPRISE
 
@@ -39,6 +39,11 @@ erDiagram
     varchar phone
     integer lat_micro
     integer lng_micro
+    integer geofence_lat_micro
+    integer geofence_lng_micro
+    integer geofence_radius_m
+    boolean require_location
+    boolean require_biometric
   }
   users {
     varchar id PK
@@ -50,8 +55,10 @@ erDiagram
     varchar customer_id FK
     varchar supplier_id FK
     text password_hash
+    boolean must_change_password
     varchar status
     timestamptz last_login_at
+    timestamptz expires_at
   }
   user_sessions {
     varchar id PK
@@ -98,7 +105,7 @@ erDiagram
     varchar request_id FK
     varchar ip
     text user_agent
-    timestamptz ts
+    varchar impersonator_id FK
   }
   idempotency_keys {
     varchar id PK

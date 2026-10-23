@@ -6,7 +6,7 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
-import { Badge } from '@/components/ui/Badge'
+import { IntegrationStatusBadge } from '@/components/ui/IntegrationStatusBadge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Loading } from '@/components/ui/States'
@@ -404,11 +404,9 @@ export function ConversationHistory() {
 // ── Integrations ────────────────────────────────────────────────────────────
 type Integration = RowOf<'integrations'>
 
-const INTEGRATION_STATUS: Record<string, readonly [string, string]> = {
-  connected: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
-  available: ['var(--tint-neutral)', 'var(--text-muted)'],
-}
+/** `integrations.status` is `not_connected | needs_credentials | sandbox | live`
+ *  (`integrations_status_check`). Usable = live or sandbox. */
+const isWorking = (i: Integration) => i.status === 'live' || i.status === 'sandbox'
 
 export function Integrations() {
   const { t, rtl } = usePreferences()
@@ -433,12 +431,11 @@ export function Integrations() {
       <>
         <MobilePageHeader icon="Plug" title={t('Integrations')} />
         <StatRow stats={[
-          { label: 'Connected', value: integrations.filter((i) => i.status === 'connected').length, caption: 'Live', highlight: true },
-          { label: 'Pending', value: integrations.filter((i) => i.status === 'pending').length, caption: 'Setup incomplete', tone: 'warning' },
+          { label: 'Connected', value: integrations.filter(isWorking).length, caption: 'Live', highlight: true },
+          { label: 'Pending', value: integrations.filter((i) => i.status === 'needs_credentials').length, caption: 'Setup incomplete', tone: 'warning' },
         ]} />
         <div className="flex flex-col gap-3">
           {filtered.map((integration: Integration) => {
-            const [bg, fg] = INTEGRATION_STATUS[integration.status] ?? INTEGRATION_STATUS.available
             return (
               <Card key={integration.name} className="flex flex-col gap-3 rounded-lg p-4">
                 <div className="flex items-start gap-3">
@@ -451,9 +448,7 @@ export function Integrations() {
                     </h2>
                     <p className="text-xs text-muted">{t(integration.cat)}</p>
                   </div>
-                  <Badge background={bg} color={fg}>
-                    {t(integration.status[0].toUpperCase() + integration.status.slice(1))}
-                  </Badge>
+                  <IntegrationStatusBadge status={integration.status} />
                 </div>
               </Card>
             )
@@ -474,19 +469,19 @@ export function Integrations() {
         stats={[
           {
             label: 'Connected',
-            value: integrations.filter((i) => i.status === 'connected').length,
+            value: integrations.filter(isWorking).length,
             caption: 'Live',
             highlight: true,
           },
           {
             label: 'Pending',
-            value: integrations.filter((i) => i.status === 'pending').length,
+            value: integrations.filter((i) => i.status === 'needs_credentials').length,
             caption: 'Setup incomplete',
             tone: 'warning',
           },
           {
             label: 'Available',
-            value: integrations.filter((i) => i.status === 'available').length,
+            value: integrations.filter((i) => i.status === 'not_connected').length,
             caption: 'Not connected',
             tone: 'info',
           },
@@ -507,7 +502,6 @@ export function Integrations() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((integration: Integration) => {
-          const [bg, fg] = INTEGRATION_STATUS[integration.status] ?? INTEGRATION_STATUS.available
           return (
             <Card key={integration.name} className="flex flex-col gap-3 rounded-lg p-5">
               <div className="flex items-start gap-3">
@@ -520,9 +514,7 @@ export function Integrations() {
                   </h2>
                   <p className="text-xs text-muted">{t(integration.cat)}</p>
                 </div>
-                <Badge background={bg} color={fg}>
-                  {t(integration.status[0].toUpperCase() + integration.status.slice(1))}
-                </Badge>
+                <IntegrationStatusBadge status={integration.status} />
               </div>
               <p className="text-[13px] text-body">
                 {rtl ? integration.ar_detail : integration.detail}

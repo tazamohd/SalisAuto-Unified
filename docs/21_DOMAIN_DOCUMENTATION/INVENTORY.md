@@ -12,11 +12,11 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-08
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 53 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 62 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -91,22 +91,31 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | generated | — | 2 |
 | POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | generated | — | 2 |
 | GET | `/api/v1/warehouse-zones/export` | inventory:x | generated | — | 3 |
-| GET | `/api/v1/workshop-tool-checkouts` | inventory:v | generated | — | 2 |
+| GET | `/api/v1/workshop-tool-checkouts` | inventory:v | generated | — | 3 |
 | GET | `/api/v1/workshop-tool-checkouts/:id` | inventory:v | generated | — | 1 |
 | GET | `/api/v1/workshop-tool-checkouts/:id/history` | inventory:v | explicit | — | **0** |
 | GET | `/api/v1/workshop-tool-checkouts/export` | inventory:x | generated | — | 1 |
+| GET | `/api/v1/workshop-tool-requests` | inventory:v | generated | — | **0** |
+| GET | `/api/v1/workshop-tool-requests/:id` | inventory:v | generated | — | 1 |
+| POST | `/api/v1/workshop-tool-requests/:id/cancel` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/workshop-tool-requests/:id/history` | inventory:v | explicit | — | **0** |
+| GET | `/api/v1/workshop-tool-requests/export` | inventory:x | generated | — | 1 |
 | GET | `/api/v1/workshop-tools` | inventory:v | generated | — | 1 |
-| POST | `/api/v1/workshop-tools` | inventory:c | generated | — | 2 |
+| POST | `/api/v1/workshop-tools` | inventory:c | generated | — | 3 |
 | DELETE | `/api/v1/workshop-tools/:id` | inventory:d | generated | — | 1 |
-| GET | `/api/v1/workshop-tools/:id` | inventory:v | generated | — | 2 |
-| PATCH | `/api/v1/workshop-tools/:id` | inventory:e | generated | — | 1 |
-| POST | `/api/v1/workshop-tools/:id/checkout` | inventory:e | explicit | — | 2 |
+| GET | `/api/v1/workshop-tools/:id` | inventory:v | generated | — | 3 |
+| PATCH | `/api/v1/workshop-tools/:id` | inventory:e | generated | — | 2 |
+| POST | `/api/v1/workshop-tools/:id/checkout` | inventory:e | explicit | — | 3 |
 | GET | `/api/v1/workshop-tools/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/workshop-tools/:id/return` | inventory:e | explicit | — | 1 |
+| POST | `/api/v1/workshop-tools/:id/requests` | inventory:v | explicit | — | 1 |
+| POST | `/api/v1/workshop-tools/:id/return` | inventory:e | explicit | — | 2 |
+| POST | `/api/v1/workshop-tools/:id/service` | inventory:e | explicit | — | 1 |
 | POST | `/api/v1/workshop-tools/bulk-delete` | inventory:d | generated | — | 1 |
 | POST | `/api/v1/workshop-tools/bulk-update` | inventory:e | generated | — | 1 |
 | GET | `/api/v1/workshop-tools/export` | inventory:x | generated | — | 2 |
-| GET | `/api/v1/workshop-tools/summary` | inventory:v | explicit | — | 2 |
+| GET | `/api/v1/workshop-tools/late-returns` | inventory:v | explicit | — | 3 |
+| GET | `/api/v1/workshop-tools/maintenance-due` | inventory:v | explicit | — | 3 |
+| GET | `/api/v1/workshop-tools/summary` | inventory:v | explicit | — | 3 |
 
 ## Business rules
 
@@ -178,6 +187,10 @@ stateDiagram-v2
 
 **State set only** — states: `available`, `maintenance`, `retired`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `toolRequestStatus` (workshop-tool)
+
+**State set only** — states: `pending`, `approved`, `rejected`, `cancelled`, `fulfilled`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -197,8 +210,8 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **3 of 53 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **9 lifecycles (`serviceBayStatus`, `vehicleChecklistStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`, `toolStatus`, `toolWritableStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **5 of 62 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **10 lifecycles (`serviceBayStatus`, `vehicleChecklistStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`, `toolStatus`, `toolWritableStatus`, `toolRequestStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

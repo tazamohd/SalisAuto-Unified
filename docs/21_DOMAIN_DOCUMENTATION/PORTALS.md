@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-10-23
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 49 screens, 6 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 50 screens, 6 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -118,10 +118,11 @@ _No lifecycle in the contract belongs to this domain._
 | F-124 | `/portal-invoices` | app | yes | yes | yes | yes | verified | yes |
 | F-125 | `/portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
 | F-126 | `/portal-communications` | app | yes | yes | yes | yes | verified | yes |
+| F-236 | `/client-portal-notification-preferences` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **3 of 49 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **3 of 50 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 

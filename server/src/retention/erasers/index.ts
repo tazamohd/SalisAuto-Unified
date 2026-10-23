@@ -26,7 +26,29 @@
  */
 import { and, eq, inArray, isNull, lt, or, sql, type SQL } from 'drizzle-orm'
 import type { DataClassId, RetentionAction } from '@salis/contract'
-import { callLogs, customers, leads, retentionErasures, vehicles } from '../../db/schema'
+import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
+import {
+  appointmentSeries,
+  appointments,
+  callLogs,
+  customerFeedback,
+  customers,
+  declinedJobs,
+  estimates,
+  gatePasses,
+  insuranceIncidentParties,
+  insuranceIncidents,
+  jobCards,
+  leads,
+  loanerAgreements,
+  portalMessages,
+  retentionErasures,
+  storedItems,
+  towRequests,
+  userSessions,
+  users,
+  vehicles,
+} from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import {
   ANONYMISED_PREFIX,
@@ -527,10 +549,606 @@ async function currentOrgId(tx: Tx): Promise<string> {
   return orgId
 }
 
+
+/* ══════════════ the person's details on an operational record ══════════════
+ *
+ * Anonymising `customers` does not reach the copies. A job card, an
+ * appointment, an estimate and a gate pass each carry their own
+ * `customer_name` so a screen can render without a join, and the portal
+ * carries the account, the messages and the push tokens. Before these classes
+ * existed a completed erasure left the person's name readable in ten tables
+ * and their portal session still rotating.
+ *
+ * Every class below has the identical four-step shape the file header
+ * describes, and differs only in four facts: which table, which column points
+ * at the subject, which date the retention clock reads, and which columns are
+ * overwritten. So the plumbing is written once in `operationalEraser` and each
+ * class is a declaration of those four facts plus the header that argues for
+ * them — rather than fourteen near-copies of `plan` and `apply` in which one
+ * could quietly differ.
+ *
+ * `clear` is a function of the row's own columns rather than a constant,
+ * because a column under a UNIQUE index needs `'anon:' || id` instead of a
+ * literal (see `customers.phone`, and `users.email` below). */
+
+interface OperationalEraserSpec {
+  dataClass: DataClassId
+  sourceTable: string
+  table: PgTable
+  id: PgColumn
+  orgId: PgColumn
+  /** Null for a table with no soft-delete column. */
+  deletedAt: PgColumn | null
+  /** The column that points at the `customers` row, for OC-03's selector. */
+  subjectColumn: string
+  subject: PgColumn
+  /** The date the retention clock reads, as an expression — most of these
+   *  coalesce a lifecycle date with `created_at`, because a record whose
+   *  lifecycle date never arrived is still a record of a person and counting
+   *  from "never" would keep it forever. */
+  clock: SQL
+  /** The columns this class overwrites. */
+  clear: () => Record<string, unknown>
+  /** Anything else `apply` must do in the same transaction. Only the portal
+   *  login uses it, to end the sessions the erased account still holds. */
+  alsoApply?: (tx: Tx, ids: string[], orgId: string) => Promise<unknown>
+  /** Overrides the subject predicate where the link is indirect — only
+   *  `gate_passes`, which reaches a customer through its job card. */
+  subjectPredicate?: (subjectIds: readonly string[]) => SQL
+  /** Narrows the class to a subset of its table's rows, on BOTH selectors.
+   *
+   *  Only `portal_login` uses it, and it is load-bearing there rather than a
+   *  convenience: `users` holds staff accounts and customer portal logins in
+   *  one table, and without this an age-based sweep would anonymise a
+   *  colleague who had not signed in for a while and revoke their sessions.
+   *  `tests/retention-coverage.test.ts` fails without it. */
+  restrictTo?: SQL
+}
+
+function operationalEraser(spec: OperationalEraserSpec): DataClassEraser {
+  const live = (extra: SQL): SQL[] => {
+    const parts: SQL[] = [sameTenant(spec.sourceTable), extra]
+    if (spec.restrictTo) parts.push(spec.restrictTo)
+    if (spec.deletedAt) parts.unshift(sql`${spec.deletedAt} is null`)
+    return parts
+  }
+  /* The cast is the price of the shared builder: `spec.id` is a generic
+   * `PgColumn`, so drizzle cannot infer that the projection yields a string id
+   * the way it does for a concrete table reference. The column is a `varchar`
+   * primary key on every table any eraser names, which
+   * `tests/retention-coverage.test.ts` checks against
+   * `information_schema.columns` for every entry in `SHIPPED_ERASERS` rather
+   * than taking it on trust. */
+  const idsWhere = (tx: Tx, extra: SQL): Promise<{ id: string }[]> =>
+    tx
+      .select({ id: spec.id })
+      .from(spec.table)
+      .where(
+        and(...live(extra), notAlreadyErased(spec.dataClass, spec.sourceTable)),
+      ) as unknown as Promise<{ id: string }[]>
+
+  return {
+    dataClass: spec.dataClass,
+    sourceTable: spec.sourceTable,
+    subjectColumn: spec.subjectColumn,
+
+    plan(tx, selector) {
+      return planIds({
+        dataClass: spec.dataClass,
+        sourceTable: spec.sourceTable,
+        subjectColumn: spec.subjectColumn,
+        selector,
+        due: (cutoff) => idsWhere(tx, olderThan(spec.clock, cutoff)),
+        /* No age condition: a person who asks for erasure is asking whatever
+         * the age of the record. */
+        forSubjects: (subjectIds) =>
+          idsWhere(
+            tx,
+            spec.subjectPredicate
+              ? spec.subjectPredicate(subjectIds)
+              : /* The column reference rather than `belongsToSubject`'s string
+                 * interpolation: the spec already holds the typed column, so
+                 * a name that did not exist on the table would not compile. */
+                sql`${spec.subject} in ${subjectIds}`,
+          ),
+      })
+    },
+
+    async apply(tx, plan, action, by) {
+      return applyWithColumns(tx, plan, action, by, {
+        snapshotSelect: () =>
+          tx
+            .select()
+            .from(spec.table)
+            .where(inArray(spec.id, [...plan.sourceIds])) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+        anonymise: async (ids, orgId) => {
+          await tx
+            .update(spec.table)
+            .set(spec.clear() as never)
+            .where(and(eq(spec.orgId, orgId), inArray(spec.id, ids)))
+          if (spec.alsoApply) await spec.alsoApply(tx, ids, orgId)
+        },
+      })
+    },
+  }
+}
+
+/* ── portal_login ──────────────────────────────────────────────────────────── */
+
+/** The customer's portal account, and the credentials it still holds.
+ *
+ *  **Cleared:** `name`, `name_ar`, `email` and `password_hash` on the account,
+ *  and in the same transaction every live session is revoked and every push
+ *  token overwritten.
+ *
+ *  **Why the sessions matter.** Clearing the password alone does not sign
+ *  anyone out. `auth/service.ts`'s refresh path checks the account's status and
+ *  the session row and never looks at the password hash, so an erased customer
+ *  holding a refresh token keeps rotating it for its full lifetime — reading
+ *  their own portal after the workshop has recorded their data as erased. So
+ *  `user_sessions.revoked_at` is stamped (the table's own revocation
+ *  mechanism, not a delete) and `user_agent` / `ip` are cleared with it, both
+ *  being personal data about the person's device.
+ *
+ *  **Push tokens are NOT reached, and cannot be from here.** `device_tokens`
+ *  carries an unconditional RESTRICTIVE policy — `r_user`, which admits a row
+ *  only when `user_id = app_user()` or the caller presents that very token —
+ *  so under RLS no principal can see another user's push tokens, and the
+ *  retention engine deliberately runs on the application role precisely so
+ *  that RLS applies to it. Widening that policy would open every tenant's push
+ *  tokens to any org-scoped caller, which is a security decision worth more
+ *  than this class's convenience, so it is not taken here. The consequence is
+ *  stated rather than hidden: an erased customer's device may still receive a
+ *  push until the token is pruned, and `docs/gov-access/pdpl-retention.md`
+ *  carries it as an open item.
+ *  `tests/retention-coverage.test.ts` pins the limitation so that it cannot
+ *  quietly become untrue in either direction.
+ *
+ *  **Kept:** the account row, its `role` and its `status`. The row is what
+ *  `audit_log.actor_user_id` points at, so deleting it would orphan the record
+ *  of everything that account did — including this erasure. `status` is left
+ *  alone deliberately: this codebase's user-status vocabulary is `pending` and
+ *  `active`, there is no word in it for "erased", and a value no screen renders
+ *  would be worse than none. Removing the credential is the effective control.
+ *
+ *  **Staff accounts are never in this class.** The predicate requires
+ *  `customer_id IS NOT NULL`, so only portal logins are selectable — an
+ *  age-based sweep that caught a quiet staff account would lock a colleague
+ *  out of the product. `tests/retention-coverage.test.ts` pins it.
+ *
+ *  **Counted from** `last_login_at`, falling back to `created_at` for an
+ *  account that was created and never used. */
+export const portalLoginEraser: DataClassEraser = operationalEraser({
+  dataClass: 'portal_login',
+  sourceTable: 'users',
+  table: users,
+  id: users.id,
+  orgId: users.orgId,
+  deletedAt: users.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: users.customerId,
+  clock: sql`coalesce(${users.lastLoginAt}, ${users.createdAt})`,
+  /* Portal logins only. A staff account has no `customer_id`, and sweeping one
+   * up would lock a colleague out of the product and revoke their sessions. */
+  restrictTo: sql`${users.customerId} is not null`,
+  clear: () => ({
+    name: 'Erased customer',
+    nameAr: null,
+    /* NOT NULL and UNIQUE (org_id, email), so it cannot be nulled or set to a
+     * constant. `.invalid` is reserved by RFC 2606 precisely so that it can
+     * never resolve or be delivered to. */
+    email: sql`${ANONYMISED_PREFIX} || ${users.id} || '@invalid'`,
+    passwordHash: null,
+  }),
+  alsoApply: async (tx, ids, orgId) => {
+    await tx
+      .update(userSessions)
+      .set({ revokedAt: sql`now()`, userAgent: null, ip: null })
+      .where(
+        and(
+          eq(userSessions.orgId, orgId),
+          inArray(userSessions.userId, ids),
+          isNull(userSessions.revokedAt),
+        ),
+      )
+  },
+})
+
+
+/* ── portal_correspondence ─────────────────────────────────────────────────── */
+
+/** What the customer and the workshop wrote to each other.
+ *
+ *  **Cleared:** `body` and `author_name`. The name is cleared as well as the
+ *  body because `routes/portal.ts` stores the customer's own name on the
+ *  messages they send, so emptying only the text would leave the person named
+ *  on every line of a conversation whose contents were erased.
+ *
+ *  **Kept:** the thread, its timestamps and who the counterparty was. That the
+ *  workshop and this customer corresponded is part of the service record; what
+ *  was said is not.
+ *
+ *  **Counted from** `created_at` — a message has no other date. */
+export const portalCorrespondenceEraser: DataClassEraser = operationalEraser({
+  dataClass: 'portal_correspondence',
+  sourceTable: 'portal_messages',
+  table: portalMessages,
+  id: portalMessages.id,
+  orgId: portalMessages.orgId,
+  deletedAt: portalMessages.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: portalMessages.customerId,
+  clock: sql`${portalMessages.createdAt}`,
+  /* Both columns are NOT NULL, so each takes a marker rather than null. */
+  clear: () => ({ body: 'Erased message', authorName: 'Erased customer' }),
+})
+
+/* ── tow_contact ───────────────────────────────────────────────────────────── */
+
+/** The contact details given for a recovery.
+ *
+ *  **Cleared:** `contact_name`, `contact_phone` and `notes`. The phone is the
+ *  personal datum itself rather than a copy of one. It takes a plain marker
+ *  rather than `'anon:' || id`: the column is `varchar(24)` and a prefixed
+ *  ULID is 31 characters, so the per-row form would abort the run — and it is
+ *  not needed here, because unlike `customers.phone` this column carries no
+ *  UNIQUE index (only `(org_id, code)` is unique on this table).
+ *
+ *  `pickup_location` goes with them. It is free text and in practice it is
+ *  where the person was or lives — the fixture's "<name>'s home" is the
+ *  realistic case, and the name-sweep in `tests/retention-coverage.test.ts`
+ *  found it there. NOT NULL, so it takes a marker.
+ *
+ *  **Kept:** `drop_location` (the workshop, not the person), the pickup and
+ *  drop coordinates, the provider and the timestamps — the workshop's record of
+ *  a recovery it paid for. Whether a pickup *coordinate* is personal data about
+ *  the person rather than about the vehicle is an open question recorded in
+ *  `docs/gov-access/pdpl-retention.md`, not decided here; the free-text
+ *  address is not a close question, which is why it is cleared.
+ *
+ *  **Counted from** the recovery finishing — `completed_at`, then
+ *  `cancelled_at`, then `requested_at`. */
+export const towContactEraser: DataClassEraser = operationalEraser({
+  dataClass: 'tow_contact',
+  sourceTable: 'tow_requests',
+  table: towRequests,
+  id: towRequests.id,
+  orgId: towRequests.orgId,
+  deletedAt: towRequests.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: towRequests.customerId,
+  clock: sql`coalesce(${towRequests.completedAt}, ${towRequests.cancelledAt}, ${towRequests.requestedAt}, ${towRequests.createdAt})`,
+  clear: () => ({
+    contactName: 'Erased contact',
+    contactPhone: 'anon:erased',
+    pickupLocation: 'Erased address',
+    notes: null,
+  }),
+})
+
+/* ── insurance_party ───────────────────────────────────────────────────────── */
+
+/** A party to an insurance incident.
+ *
+ *  **Cleared:** `driver_name`, `claimant_name`, `driver_license` and `notes`.
+ *  The licence number is the sharpest identifier anywhere in this taxonomy —
+ *  a government-issued number about a named person — and it was reachable by
+ *  nothing before this class existed.
+ *
+ *  **Kept:** the party's role, the policy reference and the vehicle it names.
+ *  Those are the facts of the claim; the claim itself may still be live, and
+ *  the insurer's own record of it is not the workshop's to rewrite.
+ *
+ *  **Counted from** `created_at` — a party row has no date of its own. */
+export const insurancePartyEraser: DataClassEraser = operationalEraser({
+  dataClass: 'insurance_party',
+  sourceTable: 'insurance_incident_parties',
+  table: insuranceIncidentParties,
+  id: insuranceIncidentParties.id,
+  orgId: insuranceIncidentParties.orgId,
+  deletedAt: insuranceIncidentParties.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: insuranceIncidentParties.customerId,
+  clock: sql`${insuranceIncidentParties.createdAt}`,
+  clear: () => ({
+    driverName: null,
+    claimantName: null,
+    driverLicense: null,
+    notes: null,
+  }),
+})
+
+/* ── insurance_incident_detail ─────────────────────────────────────────────── */
+
+/** The free-text account of an incident.
+ *
+ *  **Cleared:** `description` and `notes`. Both are free text and both
+ *  routinely name the people present and where they were — `description` is
+ *  the account of what happened and is NOT NULL, so it takes a marker rather
+ *  than null. It was missed on the first pass here and the name-sweep in
+ *  `tests/retention-coverage.test.ts` is what found it, which is the argument
+ *  for sweeping every text column rather than listing the ones we remembered.
+ *
+ *  **Kept:** when and where it happened and which vehicles were involved —
+ *  the claim's own facts, which the parties class handles the people of.
+ *
+ *  **Counted from** `occurred_at`, falling back to `created_at`. */
+export const insuranceIncidentDetailEraser: DataClassEraser = operationalEraser({
+  dataClass: 'insurance_incident_detail',
+  sourceTable: 'insurance_incidents',
+  table: insuranceIncidents,
+  id: insuranceIncidents.id,
+  orgId: insuranceIncidents.orgId,
+  deletedAt: insuranceIncidents.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: insuranceIncidents.customerId,
+  clock: sql`coalesce(${insuranceIncidents.occurredAt}, ${insuranceIncidents.createdAt})`,
+  clear: () => ({ description: 'Erased incident account', notes: null }),
+})
+
+/* ── job_card_contact ──────────────────────────────────────────────────────── */
+
+/** The customer's name as copied onto a job.
+ *
+ *  **Cleared:** `customer_name` only.
+ *
+ *  **Kept:** everything about the work — the vehicle, the service, the stage,
+ *  the technician, the money. That is the workshop's own record of what it did,
+ *  it identifies nobody once the name is gone, and a warranty claim is honoured
+ *  against it. `customer_id` is kept and points at a `customers` row the
+ *  `customer_contact` class anonymises on its own clock.
+ *
+ *  **Counted from** `created_at`. A job card carries no completion date —
+ *  `expected_set_at` is when an estimate of its duration was recorded, not
+ *  when the work finished — so there is nothing better to count from, and
+ *  saying so is better than counting from a column that means something else. */
+export const jobCardContactEraser: DataClassEraser = operationalEraser({
+  dataClass: 'job_card_contact',
+  sourceTable: 'job_cards',
+  table: jobCards,
+  id: jobCards.id,
+  orgId: jobCards.orgId,
+  deletedAt: jobCards.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: jobCards.customerId,
+  clock: sql`${jobCards.createdAt}`,
+  clear: () => ({ customerName: 'Erased customer' }),
+})
+
+/* ── appointment_contact ───────────────────────────────────────────────────── */
+
+/** The customer's name on a booking.
+ *
+ *  **Cleared:** `customer_name` and `vin`, matching what `vehicle_owner`
+ *  decided for the master row — the same two facts, copied.
+ *
+ *  **Kept:** the plate, for the reason `vehicle_owner` gives at length: it
+ *  identifies a car rather than a person and the workshop's history is filed
+ *  under it. Keeping the two copies consistent with the master row matters more
+ *  than either judgement in isolation.
+ *
+ *  **Counted from** `scheduled_date`, falling back to `created_at`. */
+export const appointmentContactEraser: DataClassEraser = operationalEraser({
+  dataClass: 'appointment_contact',
+  sourceTable: 'appointments',
+  table: appointments,
+  id: appointments.id,
+  orgId: appointments.orgId,
+  deletedAt: appointments.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: appointments.customerId,
+  clock: sql`coalesce(${appointments.scheduledDate}::timestamptz, ${appointments.createdAt})`,
+  clear: () => ({ customerName: 'Erased customer', vin: null }),
+})
+
+/* ── appointment_series_contact ────────────────────────────────────────────── */
+
+/** The same copy on a repeating booking's own record.
+ *
+ *  A series outlives each occurrence it books, so anonymising the appointments
+ *  and not the series would leave the name on the row that generates them.
+ *
+ *  **Counted from** `end_date` — the last date the series books — falling back
+ *  to `scheduled_date` and then `created_at`, because an open-ended series has
+ *  no end date and would otherwise never come due. */
+export const appointmentSeriesContactEraser: DataClassEraser = operationalEraser({
+  dataClass: 'appointment_series_contact',
+  sourceTable: 'appointment_series',
+  table: appointmentSeries,
+  id: appointmentSeries.id,
+  orgId: appointmentSeries.orgId,
+  deletedAt: appointmentSeries.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: appointmentSeries.customerId,
+  clock: sql`coalesce(${appointmentSeries.endDate}::timestamptz, ${appointmentSeries.scheduledDate}::timestamptz, ${appointmentSeries.createdAt})`,
+  clear: () => ({ customerName: 'Erased customer', vin: null }),
+})
+
+/* ── estimate_contact ──────────────────────────────────────────────────────── */
+
+/** The customer's name and the notes on a quotation.
+ *
+ *  **Cleared:** `customer_name` and `notes`. Unlike an invoice an estimate
+ *  carries no ZATCA hash and is not part of the statutory record, so its free
+ *  text goes too — the one place this taxonomy treats a money document and its
+ *  draft differently, and the reason is exactly that difference.
+ *
+ *  **Kept:** the lines, the totals and the approval state. An approved estimate
+ *  is what authorised the work.
+ *
+ *  **Counted from** `approved_at`, falling back to `created_at`. */
+export const estimateContactEraser: DataClassEraser = operationalEraser({
+  dataClass: 'estimate_contact',
+  sourceTable: 'estimates',
+  table: estimates,
+  id: estimates.id,
+  orgId: estimates.orgId,
+  deletedAt: estimates.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: estimates.customerId,
+  clock: sql`coalesce(${estimates.approvedAt}, ${estimates.createdAt})`,
+  clear: () => ({ customerName: 'Erased customer', notes: null }),
+})
+
+/* ── declined_job_contact ──────────────────────────────────────────────────── */
+
+/** Work the customer turned down, and what was said afterwards.
+ *
+ *  **Cleared:** `customer_name`, `reason_notes` and `follow_up_notes`. The two
+ *  note columns are about the person rather than about the work — why they said
+ *  no, and what was said to them when the workshop chased it.
+ *
+ *  **Kept:** what was declined and its value, which is the workshop's own sales
+ *  record.
+ *
+ *  **Counted from** `resolved_at`, falling back to `declined_at`. */
+export const declinedJobContactEraser: DataClassEraser = operationalEraser({
+  dataClass: 'declined_job_contact',
+  sourceTable: 'declined_jobs',
+  table: declinedJobs,
+  id: declinedJobs.id,
+  orgId: declinedJobs.orgId,
+  deletedAt: declinedJobs.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: declinedJobs.customerId,
+  clock: sql`coalesce(${declinedJobs.resolvedAt}, ${declinedJobs.declinedAt}, ${declinedJobs.createdAt})`,
+  clear: () => ({
+    customerName: 'Erased customer',
+    reasonNotes: null,
+    followUpNotes: null,
+  }),
+})
+
+/* ── feedback_contact ──────────────────────────────────────────────────────── */
+
+/** The name shown against a review.
+ *
+ *  **Cleared:** `customer_name` only.
+ *
+ *  **Kept:** the rating and the comment, on the view that a review detached
+ *  from its author is the workshop's record of its own service quality rather
+ *  than personal data. That is a judgement and not a certainty — whether an
+ *  unattributed review is still the subject's personal data is recorded as open
+ *  in `docs/gov-access/pdpl-retention.md`.
+ *
+ *  **Counted from** `created_at` — feedback has no other date. */
+export const feedbackContactEraser: DataClassEraser = operationalEraser({
+  dataClass: 'feedback_contact',
+  sourceTable: 'customer_feedback',
+  table: customerFeedback,
+  id: customerFeedback.id,
+  orgId: customerFeedback.orgId,
+  deletedAt: customerFeedback.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: customerFeedback.customerId,
+  clock: sql`${customerFeedback.createdAt}`,
+  clear: () => ({ customerName: 'Erased customer' }),
+})
+
+/* ── loaner_contact ────────────────────────────────────────────────────────── */
+
+/** A courtesy-car agreement.
+ *
+ *  **Cleared:** `customer_name` and `notes`.
+ *
+ *  **Kept:** which car went out, when it went and when it came back, and the
+ *  mileage — the workshop's record of its own asset.
+ *
+ *  **Counted from** `returned_at`, falling back to `due_at` then `out_at`: a
+ *  car still out has no return date and must not be unerasable forever. */
+export const loanerContactEraser: DataClassEraser = operationalEraser({
+  dataClass: 'loaner_contact',
+  sourceTable: 'loaner_agreements',
+  table: loanerAgreements,
+  id: loanerAgreements.id,
+  orgId: loanerAgreements.orgId,
+  deletedAt: loanerAgreements.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: loanerAgreements.customerId,
+  clock: sql`coalesce(${loanerAgreements.returnedAt}, ${loanerAgreements.dueAt}, ${loanerAgreements.outAt}, ${loanerAgreements.createdAt})`,
+  clear: () => ({ customerName: 'Erased customer', notes: null }),
+})
+
+/* ── gate_pass_contact ─────────────────────────────────────────────────────── */
+
+/** The customer's name on a gate pass.
+ *
+ *  **The one class whose link to a subject is indirect.** `gate_passes` carries
+ *  `customer_name` but no `customer_id`; the pass is raised against a job card,
+ *  and that is where its copy of the name came from. So the subject predicate
+ *  is a subquery through `job_cards` rather than a column comparison, and
+ *  `subjectColumn` names the column the eraser resolves *through*.
+ *
+ *  Declaring it `null` instead — "no link to a subject", as `leads` honestly
+ *  is — would have been wrong: the link exists, it is just one join away, and
+ *  reporting the class as unlinkable would tell a data subject their name could
+ *  not be found when it could.
+ *
+ *  **Cleared:** `customer_name` only. The code, the expiry and whether the pass
+ *  was used are the gate's own record.
+ *
+ *  **Counted from** `used_at`, falling back to `expires_at`. */
+export const gatePassContactEraser: DataClassEraser = operationalEraser({
+  dataClass: 'gate_pass_contact',
+  sourceTable: 'gate_passes',
+  table: gatePasses,
+  id: gatePasses.id,
+  orgId: gatePasses.orgId,
+  deletedAt: gatePasses.deletedAt,
+  subjectColumn: 'job_card_id',
+  subject: gatePasses.jobCardId,
+  clock: sql`coalesce(${gatePasses.usedAt}, ${gatePasses.expiresAt}, ${gatePasses.createdAt})`,
+  clear: () => ({ customerName: 'Erased customer' }),
+  subjectPredicate: (subjectIds) => sql`${gatePasses.jobCardId} in (
+    select j.id from ${jobCards} j
+     where j.org_id = ${gatePasses.orgId}
+       and j.customer_id in ${subjectIds}
+  )`,
+})
+
+/* ── stored_item_detail ────────────────────────────────────────────────────── */
+
+/** Notes on an item the workshop is holding.
+ *
+ *  **Cleared:** `notes` only — free text about the person who left it.
+ *
+ *  **Kept:** what the item is and where it is, so the workshop can still give
+ *  it back.
+ *
+ *  **Counted from** `checked_out_at`, falling back to `checked_in_at`. */
+export const storedItemDetailEraser: DataClassEraser = operationalEraser({
+  dataClass: 'stored_item_detail',
+  sourceTable: 'stored_items',
+  table: storedItems,
+  id: storedItems.id,
+  orgId: storedItems.orgId,
+  deletedAt: storedItems.deletedAt,
+  subjectColumn: 'customer_id',
+  subject: storedItems.customerId,
+  clock: sql`coalesce(${storedItems.checkedOutAt}, ${storedItems.checkedInAt}, ${storedItems.createdAt})`,
+  clear: () => ({ notes: null }),
+})
+
 /** Every eraser, in taxonomy order. */
 export const SHIPPED_ERASERS: readonly DataClassEraser[] = [
   customerContactEraser,
   vehicleOwnerEraser,
   leadContactEraser,
   callLogContactEraser,
+  portalLoginEraser,
+  portalCorrespondenceEraser,
+  towContactEraser,
+  insurancePartyEraser,
+  insuranceIncidentDetailEraser,
+  jobCardContactEraser,
+  appointmentContactEraser,
+  appointmentSeriesContactEraser,
+  estimateContactEraser,
+  declinedJobContactEraser,
+  feedbackContactEraser,
+  loanerContactEraser,
+  gatePassContactEraser,
+  storedItemDetailEraser,
 ]

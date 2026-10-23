@@ -33,6 +33,7 @@ import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerFinanceStatementRoutes } from './routes/finance-statements'
 import { registerBudgetRoutes } from './routes/budgets'
+import { registerSalesTargetRoutes } from './routes/sales-targets'
 import { registerBiReportRoutes } from './routes/bi-reports'
 import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
@@ -188,6 +189,9 @@ import type { Env } from './env'
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
 import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
+/* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
+import { registerPdplRoutes } from './routes/pdpl'
+/* ── end OC-03 ── */
 import { registerBackupDrillRoutes } from './routes/backup-drills'
 import { registerDataImportRoutes } from './routes/data-import'
 // ── BLK-013 wave 2 · pack AG ──
@@ -1025,6 +1029,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerFinanceStatementRoutes(api, { db: deps.db })
       registerBudgetRoutes(api, { db: deps.db })
+      registerSalesTargetRoutes(api, { db: deps.db })
       registerBiReportRoutes(api, { db: deps.db })
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })
@@ -1122,6 +1127,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerBackupDrillRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
       registerCustomerNotificationPreferenceRoutes(api, { db: deps.db })
+      /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
+      registerPdplRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AG ──
       registerLoyaltyRoutes(api, { db: deps.db })
       registerReferralRoutes(api, { db: deps.db })

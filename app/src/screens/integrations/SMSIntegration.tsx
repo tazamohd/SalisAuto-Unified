@@ -1,6 +1,6 @@
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Badge } from '@/components/ui/Badge'
+import { IntegrationStatusBadge } from '@/components/ui/IntegrationStatusBadge'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -28,22 +28,6 @@ import { useCollection, type RowOf } from '@/data/useCollection'
  *  `PortalCommunications.tsx` uses. */
 
 type Integration = RowOf<'integrations'>
-
-const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
-  connected: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  pending: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
-  available: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
-}
-
-function StatusBadge({ value }: { value: string }) {
-  const { t } = usePreferences()
-  const style = STATUS_STYLES[value] ?? STATUS_STYLES.available
-  return (
-    <Badge background={style.bg} color={style.fg}>
-      {t(value.charAt(0).toUpperCase() + value.slice(1))}
-    </Badge>
-  )
-}
 
 /** What `GET /integrations` does not return, named rather than invented. */
 function FieldGap() {
@@ -97,7 +81,7 @@ export function SMSIntegration() {
                   </span>
                   <p className="text-sm font-bold text-heading">{label(provider)}</p>
                 </div>
-                <StatusBadge value={provider.status} />
+                <IntegrationStatusBadge status={provider.status} />
               </div>
               <p className="mt-3 text-xs text-muted">{detail(provider)}</p>
             </Card>

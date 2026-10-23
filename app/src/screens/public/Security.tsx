@@ -38,7 +38,7 @@ const IMPLEMENTED: readonly Control[] = [
     icon: 'Users',
     title: 'Role-based permissions',
     description:
-      '14 operational roles across 37 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.',
+      '14 operational roles across 38 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.',
     status: 'live',
   },
   {

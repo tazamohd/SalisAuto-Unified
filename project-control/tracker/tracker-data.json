@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19",
+  "generatedAt": "2026-10-23",
   "domains": [
     {
       "id": "workshop",
@@ -48,7 +48,7 @@
           "route": "/dashboard",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -4063,8 +4063,17 @@
           "category": "PRODUCT"
         },
         {
-          "name": "Brand Identity",
-          "route": "/brand-identity",
+          "name": "Privacy Requests",
+          "route": "/privacy-requests",
+          "status": "kit",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "spec",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Client Portal Privacy Requests",
+          "route": "/client-portal-privacy-requests",
           "status": "kit",
           "mobile": "responsive",
           "mobileDone": false,
@@ -4075,8 +4084,8 @@
     }
   ],
   "totals": {
-    "total": 440,
-    "built": 440,
+    "total": 441,
+    "built": 441,
     "designedMobile": 114
   }
 }

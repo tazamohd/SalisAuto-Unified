@@ -33,6 +33,16 @@
  *  so an approver who may see the queue but not estimates sees no estimate rows
  *  rather than a leak.
  *
+ *  **Multi-step approval (V5-09).** Requisitions may walk an approval chain
+ *  (`workflow/runner.ts`) when their organization has drawn one. A chain needs
+ *  no fourth design commitment and no new row shape: a requisition mid-chain
+ *  is still `submitted`, so it stays in this queue until the chain completes,
+ *  and commitment 2 already says the standing is the server's honest answer —
+ *  which now means `canApprove` requires the caller to hold the *current*
+ *  step's role as well. The `workflow` block beside it exists so a screen can
+ *  say which signature the row is waiting on instead of only greying out a
+ *  button. Rows from a source with no runner carry `workflow: null`.
+ *
  *  ### What is deliberately not here
  *
  *  **Payroll runs.** A draft run moves to `posted` through
@@ -53,6 +63,7 @@ import { estimates, insuranceClaims, purchaseOrders, requisitions } from '../db/
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { sarString } from '../present'
+import { liveRunsFor, stepStanding } from '../workflow/runner'
 import {
   ceilingHalalas,
   hasPermission,
@@ -108,6 +119,23 @@ interface ApprovalItem {
     withinCeiling: boolean
     isSubmitter: boolean
   }
+  /** The approval chain deciding this row, when one is (V5-09). Null for every
+   *  source that has no runner behind it and for a subject whose organization
+   *  has drawn no chain — which is the unchanged single-step case.
+   *
+   *  When it is present, `approval.canApprove` already folds in
+   *  `isCurrentApprover`: a chain's second step must not offer its button to
+   *  the first step's approver, because `approveStep` would refuse it. The
+   *  block is here so a screen can explain the refusal ("waiting on the
+   *  accountant") rather than only disabling a control. */
+  workflow: {
+    runId: string
+    stepNumber: number
+    stepCount: number
+    stepTitle: string
+    approverRole: string
+    isCurrentApprover: boolean
+  } | null
 }
 
 /** The caller's standing on one amount in one module — the same three questions
@@ -159,13 +187,23 @@ async function estimateItems(tx: Tx, principal: Principal): Promise<ApprovalItem
     approvePath: `estimates/${row.id}/approve`,
     rejectPath: `estimates/${row.id}/reject`,
     approval: standing(principal, row.totalHalalas, module, row.submittedBy ?? null),
+    /* No runner behind estimates: approval here is the single-step path. */
+    workflow: null,
   }))
 }
 
 /** Pending requisitions. `submitted` is the pending state — the approve route
  *  refuses anything else ("A requisition must be submitted before it can be
  *  approved"), and the ceiling it enforces is against `estimatedTotalHalalas`,
- *  so that is the amount this row reports. */
+ *  so that is the amount this row reports.
+ *
+ *  Requisitions are the one source with a runner behind them (V5-09). A
+ *  submitted requisition stays submitted — and so stays in this queue —
+ *  until its chain completes, which is what makes a multi-step approval
+ *  visible here without a second endpoint. Where a chain is deciding the row,
+ *  `canApprove` also requires the caller to hold the *current* step's role,
+ *  because `approveStep` would refuse anyone else: the queue must not offer a
+ *  button the server will reject (F-002). */
 async function requisitionItems(tx: Tx, principal: Principal): Promise<ApprovalItem[]> {
   const rows = await tx
     .select()
@@ -174,27 +212,52 @@ async function requisitionItems(tx: Tx, principal: Principal): Promise<ApprovalI
     .orderBy(desc(requisitions.createdAt))
 
   const module: ModuleId = 'procurement'
-  return rows.map((row) => ({
-    _id: row.id,
-    _version: row.version,
-    _createdAt: new Date(row.createdAt).toISOString(),
-    _updatedAt: new Date(row.updatedAt).toISOString(),
-    kind: 'requisition' as const,
-    module,
-    entityId: row.id,
-    reference: row.code,
-    title: row.department ? `${row.requesterName} — ${row.department}` : row.requesterName,
-    party: row.requesterName,
-    subject: row.department ?? '',
-    amountHalalas: row.estimatedTotalHalalas,
-    amount: sarString(row.estimatedTotalHalalas),
-    submittedBy: row.submittedBy ?? null,
-    status: row.status,
-    submittedAt: new Date(row.createdAt).toISOString(),
-    approvePath: `procurement/requisitions/${row.id}/approve`,
-    rejectPath: `procurement/requisitions/${row.id}/reject`,
-    approval: standing(principal, row.estimatedTotalHalalas, module, row.submittedBy ?? null),
-  }))
+  /* One lookup for the whole page, not one per row: a queue of fifty pending
+   * requisitions used to cost a hundred queries to answer one request. */
+  const live = await liveRunsFor(
+    tx,
+    'requisition',
+    rows.map((r) => r.id),
+  )
+  const items: ApprovalItem[] = []
+  for (const row of rows) {
+    const run = live.get(row.id) ?? null
+    const base = standing(principal, row.estimatedTotalHalalas, module, row.submittedBy ?? null)
+    const step = run ? stepStanding(principal, run) : null
+    items.push({
+      _id: row.id,
+      _version: row.version,
+      _createdAt: new Date(row.createdAt).toISOString(),
+      _updatedAt: new Date(row.updatedAt).toISOString(),
+      kind: 'requisition' as const,
+      module,
+      entityId: row.id,
+      reference: row.code,
+      title: row.department ? `${row.requesterName} — ${row.department}` : row.requesterName,
+      party: row.requesterName,
+      subject: row.department ?? '',
+      amountHalalas: row.estimatedTotalHalalas,
+      amount: sarString(row.estimatedTotalHalalas),
+      submittedBy: row.submittedBy ?? null,
+      status: row.status,
+      submittedAt: new Date(row.createdAt).toISOString(),
+      approvePath: `procurement/requisitions/${row.id}/approve`,
+      rejectPath: `procurement/requisitions/${row.id}/reject`,
+      approval: step ? { ...base, canApprove: base.canApprove && step.isCurrentApprover } : base,
+      workflow:
+        run && step
+          ? {
+              runId: run.run.id,
+              stepNumber: step.stepNumber,
+              stepCount: run.run.stepCount,
+              stepTitle: step.stepTitle,
+              approverRole: step.approverRole,
+              isCurrentApprover: step.isCurrentApprover,
+            }
+          : null,
+    })
+  }
+  return items
 }
 
 /** Pending purchase orders. `draft` is the pending state and the only one
@@ -232,6 +295,8 @@ async function purchaseOrderItems(tx: Tx, principal: Principal): Promise<Approva
      * give the inbox a button that 404s. */
     rejectPath: null,
     approval: standing(principal, row.totalHalalas, module, row.submittedBy ?? null),
+    /* No runner behind purchase orders. */
+    workflow: null,
   }))
 }
 
@@ -273,6 +338,8 @@ async function insuranceClaimItems(tx: Tx, principal: Principal): Promise<Approv
     approvePath: `insurance-claims/${row.id}/approve`,
     rejectPath: `insurance-claims/${row.id}/reject`,
     approval: standing(principal, row.amountClaimedHalalas, module, row.submittedBy ?? null),
+    /* No runner behind insurance claims. */
+    workflow: null,
   }))
 }
 

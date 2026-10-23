@@ -7,9 +7,9 @@
 
 # RBAC matrix
 
-**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-10-23
 
-37 modules × 15 roles = 555 cells, of which 258 carry at least one grant.
+38 modules × 15 roles = 570 cells, of which 260 carry at least one grant.
 
 ## Grant alphabet
 
@@ -67,6 +67,7 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | safety | vcedax | v | vce | · | · | · | · | · | v | · | · | · | · | · | vcedax |
 | timeclock | vcedax | v | vcex | · | vc | · | · | · | vex | · | · | · | · | · | vcedax |
 | performance | vcedax | · | vce | · | · | · | · | · | vcedax | · | · | · | · | · | vcedax |
+| impersonation | · | vcd | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 
 ## Roles: data scope and approval ceiling
 

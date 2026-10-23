@@ -93,6 +93,9 @@ export interface RepairCasesApi {
     id: string,
     body: { decision: 'approve' | 'amend' | 'reject'; approvedHalalas?: number; note?: string },
   ): Promise<RepairCaseRow>
+  /** Closes a mistyped file at intake or verify with the `void` outcome,
+   *  freeing its claim reference for a corrected intake. */
+  voidCase(id: string, note: string): Promise<RepairCaseRow>
   startRepair(id: string): Promise<RepairCaseRow>
   requestSupplement(id: string, note: string): Promise<RepairCaseRow>
   finishRepair(id: string): Promise<RepairCaseRow>
@@ -191,6 +194,9 @@ export function createRepairCasesApi(baseUrl: string): RepairCasesApi {
     async decide(id, body) {
       return post(`${kase(id)}/decision`, body)
     },
+    async voidCase(id, note) {
+      return post(`${kase(id)}/void`, { note })
+    },
     async startRepair(id) {
       return post(`${kase(id)}/start-repair`)
     },
@@ -236,10 +242,10 @@ export function createRepairCasesApi(baseUrl: string): RepairCasesApi {
       return `repair-case-photos/${encodeURIComponent(photoId)}/file`
     },
     async decisions(id) {
-      const result = await request<{ data?: RepairCaseDecisionRow[] } | RepairCaseDecisionRow[]>(
+      const result = await request<{ rows?: RepairCaseDecisionRow[] } | RepairCaseDecisionRow[]>(
         `${root}/repair-case-decisions?filter[caseId]=${encodeURIComponent(id)}`,
       )
-      return Array.isArray(result) ? result : (result.data ?? [])
+      return Array.isArray(result) ? result : (result.rows ?? [])
     },
   }
 }

@@ -13,7 +13,7 @@ import { SectionIntro } from '../../sections/SectionIntro'
 export function ProofBand({ t }: { t: T }) {
   const stats: readonly StatItem[] = [
     { value: '13', label: 'Functional domains, one tenancy' },
-    { value: '14 × 37', label: 'Roles and permission modules' },
+    { value: '14 × 38', label: 'Roles and permission modules' },
     { value: '6', label: 'Separation-of-duty pairs, enforced server-side' },
   ]
 

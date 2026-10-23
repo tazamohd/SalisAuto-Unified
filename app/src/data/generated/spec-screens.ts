@@ -1655,9 +1655,16 @@ export const SPEC_SCREENS: readonly SpecScreenRef[] = [
   },
   {
     "id": "239",
-    "name": "Brand-Identity",
-    "title": "Brand Identity",
-    "route": "/brand-identity",
+    "name": "Privacy-Requests",
+    "title": "Privacy Requests",
+    "route": "/privacy-requests",
+    "designScreen": null
+  },
+  {
+    "id": "240",
+    "name": "Client-Portal-Privacy-Requests",
+    "title": "Client Portal Privacy Requests",
+    "route": "/client-portal-privacy-requests",
     "designScreen": null
   }
 ]
