@@ -32282,38 +32282,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "repair_cases_insurer_invoice_idx": {
-          "name": "repair_cases_insurer_invoice_idx",
-          "columns": [
-            {
-              "expression": "insurer_invoice_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"repair_cases\".\"insurer_invoice_id\" is not null and \"repair_cases\".\"deleted_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "repair_cases_customer_invoice_idx": {
-          "name": "repair_cases_customer_invoice_idx",
-          "columns": [
-            {
-              "expression": "customer_invoice_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"repair_cases\".\"customer_invoice_id\" is not null and \"repair_cases\".\"deleted_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {

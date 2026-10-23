@@ -192,7 +192,7 @@ EXCEPTION WHEN duplicate_object THEN null; END $$;
 DO $$ BEGIN
   ALTER TABLE "repair_cases" ADD CONSTRAINT "repair_cases_closed_check"
     CHECK (
-      (stage = 'closed' AND outcome IN ('completed','rejected','void') AND closed_at IS NOT NULL)
+      (stage = 'closed' AND outcome IN ('completed','rejected') AND closed_at IS NOT NULL)
       OR (stage <> 'closed' AND outcome IS NULL AND closed_at IS NULL)
     );
 EXCEPTION WHEN duplicate_object THEN null; END $$;
@@ -267,17 +267,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS "repair_cases_org_claim_ref_open_idx"
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "repair_cases_org_idx"
   ON "repair_cases" ("org_id","branch_id","stage");
---> statement-breakpoint
--- A settlement document settles one case: without these, one cleared insurer
--- invoice could satisfy the ZATCA close gate on every open case at once. The
--- route refuses first; these hold under concurrency.
-CREATE UNIQUE INDEX IF NOT EXISTS "repair_cases_insurer_invoice_idx"
-  ON "repair_cases" ("insurer_invoice_id")
-  WHERE "insurer_invoice_id" is not null and "deleted_at" is null;
---> statement-breakpoint
-CREATE UNIQUE INDEX IF NOT EXISTS "repair_cases_customer_invoice_idx"
-  ON "repair_cases" ("customer_invoice_id")
-  WHERE "customer_invoice_id" is not null and "deleted_at" is null;
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "repair_case_lines_case_idx"
   ON "repair_case_lines" ("org_id","case_id");
