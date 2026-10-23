@@ -1,4 +1,41 @@
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── GL-06 · Workshop > Vehicle Inspections > findings review ──
+  // Photo finding → supervisor → service advisor → customer. Stage labels,
+  // the three action forms, and their toasts (several reach `t()` through a
+  // variable, so check-i18n cannot see them; they are listed all the same).
+  "Awaiting advisor": "بانتظار مستشار الخدمة",
+  "Not told to customer": "لم يُبلَّغ العميل",
+  "With customer": "لدى العميل",
+  "Customer approved": "وافق العميل",
+  "Customer declined": "رفض العميل",
+  "Check requested": "طُلبت المراجعة",
+  "Supervisor decided": "قرّر المشرف",
+  "Released by advisor": "أصدره مستشار الخدمة",
+  "Customer answered": "ردّ العميل",
+  "Nothing for you to do at this stage.": "لا يوجد إجراء مطلوب منك في هذه المرحلة.",
+  "Attach at least one photo, then ask a supervisor whether the customer should hear about this.":
+    "أرفق صورة واحدة على الأقل، ثم اسأل المشرف هل ينبغي إبلاغ العميل بهذه الملاحظة.",
+  "Note to supervisor": "ملاحظة للمشرف",
+  "Ask supervisor": "اسأل المشرف",
+  "Could not request a check": "تعذّر طلب المراجعة",
+  "Decide whether the customer should be told. Saying no needs a note explaining why.":
+    "قرّر هل يُبلَّغ العميل. الرفض يتطلب ملاحظة توضّح السبب.",
+  "Supervisor note": "ملاحظة المشرف",
+  "Not worth telling": "لا يستحق الإبلاغ",
+  "Worth telling": "يستحق الإبلاغ",
+  "Kept from the customer": "لن يُبلَّغ العميل",
+  "Sent to the advisor": "أُرسلت إلى مستشار الخدمة",
+  "Could not record the decision": "تعذّر تسجيل القرار",
+  "Rewrite the wording for the customer and set the price. It goes on the estimate as one line, and the customer answers it there.":
+    "أعد صياغة النص للعميل وحدّد السعر. يُضاف إلى عرض السعر كبند واحد، ويردّ عليه العميل هناك.",
+  "No open estimate on this job": "لا يوجد عرض سعر مفتوح لهذا الأمر",
+  "Customer wording": "النص الموجّه للعميل",
+  "Estimate line": "بند عرض السعر",
+  "Estimate line (Arabic)": "بند عرض السعر (بالعربية)",
+  "Price (SAR)": "السعر (ريال)",
+  "Release to customer": "إصدار للعميل",
+  "Released to the customer": "أُصدرت للعميل",
+  "Could not release the finding": "تعذّر إصدار الملاحظة",
   // ── MM-08 · Client Portal > Notification preferences ──
   // The per-channel, per-event grid and the marketing consent. The grid labels
   // are full sentences ("Invoices by WhatsApp") rather than the row and column

@@ -9,8 +9,8 @@
  *  Declared lifecycles:
  *
  *   - workshop — the job stage machine and its board-status projection, the
- *     appointment, the inspection-media stage (fixed at upload), the declined
- *     job follow-up;
+ *     appointment, the inspection-media stage (fixed at upload), the findings
+ *     review flow (GL-06), the declined job follow-up;
  *   - money — estimate, invoice, requisition, purchase order, payroll run,
  *     insurance policy and claim, loan contract and repayment;
  *   - people — employment, timesheet, leave request, training course and
@@ -73,7 +73,10 @@ import {
   TIMESHEET_STATUS_TRANSITIONS,
 } from '../entities/hr'
 import { APPOINTMENT_STATUS_TRANSITIONS } from '../entities/appointment'
-import { INSPECTION_MEDIA_STAGE_TRANSITIONS } from '../entities/inspection'
+import {
+  INSPECTION_FINDING_REVIEW_TRANSITIONS,
+  INSPECTION_MEDIA_STAGE_TRANSITIONS,
+} from '../entities/inspection'
 import { DECLINED_JOB_STATUS_TRANSITIONS } from '../entities/declined-job'
 import {
   PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS,
@@ -137,6 +140,9 @@ export type LifecycleKey =
   | 'jobStatus'
   | 'appointment'
   | 'inspectionMediaStage'
+  /* ── GL-06: findings review flow ── */
+  | 'inspectionFindingReview'
+  /* ── end GL-06 ── */
   | 'declinedJob'
   | 'supplier'
   | 'employment'
@@ -303,6 +309,19 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     field: 'stage',
     editable: [],
   },
+  /* ── GL-06: findings review flow ── */
+  /* Every move is an action on `routes/inspection.ts` (request a check, the
+   * supervisor's decision, the advisor's release) or a customer answer
+   * settled by the estimate's approval paths. Nothing is set by an edit, so a
+   * PATCH can never carry a finding past a gate. */
+  inspectionFindingReview: {
+    table: INSPECTION_FINDING_REVIEW_TRANSITIONS,
+    label: 'An inspection finding',
+    field: 'reviewStatus',
+    editable: [],
+    editHint: 'Request a check, record the supervisor decision, then release it from the advisor review.',
+  },
+  /* ── end GL-06 ── */
   declinedJob: {
     table: DECLINED_JOB_STATUS_TRANSITIONS,
     label: 'A declined job',
