@@ -20635,6 +20635,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "booked_start_at": {
+          "name": "booked_start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "bay_id": {
           "name": "bay_id",
           "type": "varchar(26)",
@@ -32282,38 +32288,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "repair_cases_insurer_invoice_idx": {
-          "name": "repair_cases_insurer_invoice_idx",
-          "columns": [
-            {
-              "expression": "insurer_invoice_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"repair_cases\".\"insurer_invoice_id\" is not null and \"repair_cases\".\"deleted_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "repair_cases_customer_invoice_idx": {
-          "name": "repair_cases_customer_invoice_idx",
-          "columns": [
-            {
-              "expression": "customer_invoice_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"repair_cases\".\"customer_invoice_id\" is not null and \"repair_cases\".\"deleted_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -43130,6 +43104,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "537c4b8b-eb98-48c6-a4dd-5d7c2ab772e2",
+  "id": "4e6f7464-ff3c-44f7-812e-42cd47a850a4",
   "prevId": "ab390ced-545e-4429-80d5-c0c62329c44c"
 }

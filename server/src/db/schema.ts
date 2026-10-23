@@ -1014,6 +1014,15 @@ export const jobCards = pgTable(
      *  (DF-007). A partial unique index makes one appointment produce at most
      *  one live job card. Null for a car that arrived at the counter. */
     appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
+    /** The instant the booking behind this card was due to start, applied in
+     *  the organization's own time zone when the card was opened from it
+     *  (0120). Null for a car that arrived at the counter.
+     *
+     *  It lives on the card, rather than being read back from `appointments`,
+     *  because the late-arrival rule must not depend on whether the reader's
+     *  row scope can see the booking — `appointments` carries `r_own`, so a
+     *  technician sees the card and not the slot. See 0120. */
+    bookedStartAt: timestamp('booked_start_at', { withTimezone: true }),
     /** The service bay the car is in (BLK-013 wave 2 · pack AC). Set through
      *  `PUT /jobs/:id/bay`, never the generic PATCH. A bay's occupancy is read
      *  from this column on a job in a live stage — see `service_bays`. */
@@ -2337,6 +2346,31 @@ export const budgets = pgTable(
     accountPeriod: uniqueIndex('budgets_org_account_period_idx').on(
       t.orgId,
       t.accountCode,
+      t.periodStart,
+      t.periodEnd,
+    ),
+  }),
+)
+
+/** Sales targets (V5-10) — a revenue goal per organization per period. Only
+ *  the goal is stored; the achievement it is compared against is derived from
+ *  non-draft invoices over the same period whenever it is read
+ *  (`routes/sales-targets.ts`), the same plan-vs-actual discipline as
+ *  `budgets`. Organization-owned, so `branch_id` is null. */
+export const salesTargets = pgTable(
+  'sales_targets',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    targetHalalas: money('target_halalas').notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('sales_targets_org_code_idx').on(t.orgId, t.code),
+    orgPeriod: uniqueIndex('sales_targets_org_period_idx').on(
+      t.orgId,
       t.periodStart,
       t.periodEnd,
     ),
