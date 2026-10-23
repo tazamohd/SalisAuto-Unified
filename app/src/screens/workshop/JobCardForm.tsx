@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { z } from 'zod'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
@@ -14,9 +15,10 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
+import { useCollection, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { RepositoryError, isLive } from '@/data/repository'
 import type { JobRow } from './stages'
+import { isOdometerRollback } from './OdometerOverrideField'
 import {
   VehicleFields,
   vehicleFormFields,
@@ -70,6 +72,12 @@ const jobCardSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
     priority: z.enum(['low', 'medium', 'high', 'urgent']),
     complaint: z.string().trim().max(4000).optional(),
     authorization: z.string().optional(),
+    /** The registered vehicle this card is for, when there is one. It is what
+     *  ties the check-in odometer reading to the vehicle's history (CC-04). */
+    vehicleId: z.string().optional(),
+    /** Asked for only after the server refused a reading lower than the
+     *  vehicle's highest; sent as the supervisor override. */
+    odometerOverrideReason: z.string().trim().max(500).optional(),
   })
 
 const jobCardForm = jobCardSchema(vehicleFormFields)
@@ -114,6 +122,16 @@ export function JobCardForm({
   const update = useUpdate('jobs')
   const remove = useDelete('jobs')
   const editing = Boolean(job)
+  const registered = useCollection('vehicles', undefined, { enabled: open && !job })
+  /* Set when the server refused a check-in reading lower than the vehicle's
+   * highest recorded one. */
+  const [rollback, setRollback] = useState(false)
+  const vehicleOptions = [
+    { value: '', label: 'Not in the vehicle register' },
+    ...(registered.data ?? []).flatMap((row) =>
+      row._id ? [{ value: row._id, label: `${row.plate} · ${row.make}` }] : []
+    ),
+  ]
 
   const legacyVehicle = vehicleIsLegacy(job)
 
@@ -127,11 +145,16 @@ export function JobCardForm({
       priority: (job?.pr ?? 'medium') as JobCardFormValues['priority'],
       complaint: '',
       authorization: '',
+      vehicleId: '',
+      odometerOverrideReason: '',
     } satisfies JobCardFormValues,
     async onSubmit(values) {
-      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, ...rest } = values
+      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vehicleId, odometerOverrideReason, ...rest } =
+        values
       const input = {
         ...rest,
+        ...(vehicleId && !job ? { vehicleId } : {}),
+        ...(odometerOverrideReason ? { odometerOverride: { reason: odometerOverrideReason } } : {}),
         ...vehicleSave(
           { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear },
           { legacy: legacyVehicle, dirtyFields: form.dirtyFields }
@@ -153,6 +176,7 @@ export function JobCardForm({
          * Everything else — a permission refusal, a rule violation, the fixture
          * repository refusing writes — becomes the form-level message, because
          * a failure with nowhere to attach still has to be visible. */
+        if (isOdometerRollback(cause)) setRollback(true)
         if (cause instanceof RepositoryError) {
           if (cause.field) throw new ServerValidationError({ [cause.field]: cause.message })
           throw new Error(cause.message)
@@ -270,6 +294,22 @@ export function JobCardForm({
           required
           hint="The reading on the dash at check-in, in kilometres."
         />
+        {rollback ? (
+          <Field
+            name="odometerOverrideReason"
+            label="Supervisor override reason"
+            hint="A supervisor must record why this reading is lower, then save again."
+          />
+        ) : null}
+        {editing ? null : (
+          <Field
+            name="vehicleId"
+            label="Registered vehicle"
+            kind="select"
+            options={vehicleOptions}
+            hint="Pick the vehicle on file so its odometer history is kept."
+          />
+        )}
         <Field name="service" label="Service" kind="select" options={SERVICE_OPTIONS} required />
         <Field name="priority" label="Priority" kind="select" options={PRIORITY_OPTIONS} required />
         <Field

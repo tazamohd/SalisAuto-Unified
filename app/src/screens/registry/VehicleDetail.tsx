@@ -10,12 +10,13 @@ import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { Comments, type Comment } from '@/components/ui/Comments'
 import { MediaGallery, type MediaItem } from '@/components/ui/MediaGallery'
 import { useToast } from '@/components/ui/Toast'
+import { DATE_TIME, formatDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
-import { EstimateStatusBadge, VehicleStatusBadge } from './badges'
+import { EstimateStatusBadge, TintBadge, VehicleStatusBadge } from './badges'
 import { VehicleFormModal } from './VehicleForm'
 import { VehicleMaintenance } from './VehicleMaintenance'
 import { maintenanceApi } from '@/data/repository'
@@ -31,10 +32,10 @@ import { VehiclePartWarranties } from '../workshop/PartWarrantyHistory'
  *
  *  Three departures from the prototype, each because the data does not exist:
  *
- *  - **Mileage Log** is dropped. The design plots five historical odometer
- *    readings; a vehicle row carries one number, `mileageKm`, and there is no
- *    reading history anywhere in the schema. Five plausible earlier numbers
- *    would be invented data on a screen whose whole purpose is the record.
+ *  - **Mileage Log** is the odometer history (CC-04): the real readings
+ *    recorded at check-in, walkaround and delivery, newest first, with a
+ *    rollback the supervisor overrode marked and its reason shown. Nothing is
+ *    plotted from invented numbers; an empty history says so.
  *  - **Parts Replaced** is dropped, for the same reason: nothing links a part
  *    to a vehicle. `DIAG_PARTS` is the diagnostics workflow's fixed basket and
  *    is keyed to neither a job nor a vehicle.
@@ -51,8 +52,15 @@ import { VehiclePartWarranties } from '../workshop/PartWarrantyHistory'
 type Vehicle = RowOf<'vehicles'>
 type Job = RowOf<'jobs'>
 
+/** English source labels for the three capture points; translated at render. */
+const ODOMETER_SOURCE_LABEL = {
+  checkin: 'Check-in',
+  walkaround: 'Walkaround',
+  delivery: 'Delivery',
+} as const
+
 export function VehicleDetail() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -79,6 +87,12 @@ export function VehicleDetail() {
   const panelOpts = { enabled: Boolean(vehicleMake) }
   const jobs = useCollection('jobs', byVehicle, panelOpts)
   const estimates = useCollection('estimates', byVehicle, panelOpts)
+  const vehicleKey = vehicle ? rowId(vehicle) : undefined
+  const readings = useCollection(
+    'odometerReadings',
+    { filter: { vehicleId: vehicleKey ?? '' }, pageSize: MAX_PAGE_SIZE },
+    { enabled: Boolean(vehicleKey) }
+  )
   const remove = useDelete('vehicles')
   const worked = (jobs.data ?? []).filter((row: Job) => vehicleMake && row.veh === vehicleMake)
   const quoted = (estimates.data ?? []).filter((row) => vehicleMake && row.veh === vehicleMake)
@@ -207,6 +221,24 @@ export function VehicleDetail() {
     badge: <EstimateStatusBadge value={estimate.status} />,
   }))
 
+  const readingRecords: DetailRecord[] = (readings.data ?? []).map((reading) => ({
+    id: reading._id ?? `${reading.source}-${reading.recordedAt}`,
+    icon: 'Gauge',
+    primary: (
+      <span dir="ltr" className="font-mono">
+        {`${reading.km.toLocaleString('en-US')} km`}
+      </span>
+    ),
+    secondary: (
+      <>
+        {t(ODOMETER_SOURCE_LABEL[reading.source])}
+        {reading.recordedAt ? ` · ${formatDate(reading.recordedAt, language, DATE_TIME)}` : ''}
+        {reading.flagged && reading.overrideReason ? ` · ${reading.overrideReason}` : ''}
+      </>
+    ),
+    badge: reading.flagged ? <TintBadge tint="orange" label="Lower than earlier reading" /> : undefined,
+  }))
+
   return (
     <>
       <DetailPage
@@ -319,6 +351,19 @@ export function VehicleDetail() {
             : []),
         ]}
         related={[
+          {
+            id: 'odometer',
+            title: 'Odometer History',
+            icon: 'Gauge',
+            span: 'full',
+            loading: readings.isLoading,
+            records: readingRecords,
+            empty: {
+              icon: 'Gauge',
+              title: 'No odometer readings yet',
+              description: 'A reading is recorded at check-in, walkaround and delivery.',
+            },
+          },
           {
             id: 'jobs',
             title: 'Latest Job Cards',

@@ -230,6 +230,9 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   checklistTemplates: [],
   vehicleChecklists: [],
   vehicleWalkarounds: [],
+  /* Written only by the three odometer capture points; exercised with real
+   * rows in tests/odometer-rollback.test.ts. */
+  odometerReadings: [],
   tyreSets: [],
   tyres: [],
   tyreMeasurements: [],

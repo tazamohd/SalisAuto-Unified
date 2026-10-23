@@ -12,6 +12,7 @@ import type { DamageMarkRow } from '@/data/repository'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { OdometerOverrideField, isOdometerRollback, odometerOverrideOf } from '../workshop/OdometerOverrideField'
 import { AbsentNote, JobSelect, KpiGrid, Labeled, OpsPage, Section, ServerTotalsNote, VehicleSelect, useOpsAction, when } from './OpsKit'
 import { PhotoGrid } from './PhotoGrid'
 import { fuelLabel, liveOnly, opsApi } from './ops-api'
@@ -146,6 +147,9 @@ export function DigitalVehicleWalkaround() {
 
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(BLANK)
+  /* Set when the server refused a reading lower than the vehicle's highest. */
+  const [rollbackMessage, setRollbackMessage] = useState<string | null>(null)
+  const [overrideReason, setOverrideReason] = useState('')
   const [viewing, setViewing] = useState<Walkaround | null>(null)
 
   const rows = (walkarounds.data ?? []) as readonly Walkaround[]
@@ -168,18 +172,29 @@ export function DigitalVehicleWalkaround() {
   const record = async () => {
     const odometer = draft.odometer.trim() === '' ? undefined : Number.parseInt(draft.odometer, 10)
     const fuel = draft.fuel === '' ? undefined : Number(draft.fuel)
+    const override = rollbackMessage ? odometerOverrideOf(overrideReason) : undefined
     const created = await action.run(async () => {
       if (!opsApi) throw liveOnly()
-      return opsApi.recordWalkaround({
-        ...(draft.subject === 'vehicle' ? { vehicleId: draft.vehicleId } : { jobCardId: draft.jobCardId }),
-        kind: draft.kind,
-        ...(odometer !== undefined && Number.isFinite(odometer) ? { odometerKm: odometer } : {}),
-        ...(fuel !== undefined ? { fuelEighths: fuel } : {}),
-        damage: draft.damage,
-        ...(draft.notes.trim() ? { notes: draft.notes.trim() } : {}),
-      })
+      try {
+        return await opsApi.recordWalkaround({
+          ...(draft.subject === 'vehicle' ? { vehicleId: draft.vehicleId } : { jobCardId: draft.jobCardId }),
+          kind: draft.kind,
+          ...(odometer !== undefined && Number.isFinite(odometer) ? { odometerKm: odometer } : {}),
+          ...(override ? { odometerOverride: override } : {}),
+          ...(fuel !== undefined ? { fuelEighths: fuel } : {}),
+          damage: draft.damage,
+          ...(draft.notes.trim() ? { notes: draft.notes.trim() } : {}),
+        })
+      } catch (cause) {
+        /* The reading is lower than the vehicle's highest: keep the dialog open
+         * and ask for the supervisor's reason. The action still toasts why. */
+        if (isOdometerRollback(cause)) setRollbackMessage(cause.message)
+        throw cause
+      }
     }, 'Walkaround recorded')
     if (created) {
+      setRollbackMessage(null)
+      setOverrideReason('')
       setOpen(false)
       setDraft(BLANK)
       setViewing(created)
@@ -300,6 +315,14 @@ export function DigitalVehicleWalkaround() {
               </Select>
             </Labeled>
           </div>
+          {rollbackMessage ? (
+            <OdometerOverrideField
+              id="walkaround-odometer-override"
+              message={rollbackMessage}
+              reason={overrideReason}
+              onReason={setOverrideReason}
+            />
+          ) : null}
           <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
             <p className="m-0 text-[12.5px] font-semibold text-heading">{t('Damage Marks')}</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

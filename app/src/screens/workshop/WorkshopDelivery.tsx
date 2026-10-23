@@ -19,6 +19,7 @@ import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { RepositoryError, type DeliverySignoffChecklist } from '@/data/repository'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { StageNotice, stageBusy } from './StageNotice'
+import { OdometerOverrideField, isOdometerRollback, odometerOverrideOf } from './OdometerOverrideField'
 import { useJobStage } from './useJobStage'
 
 type ChecklistKey = 'customerNotified' | 'keysReturned' | 'documentsReady' | 'invoiceAttached' | 'cleaned' | 'qualityCheck'
@@ -69,6 +70,9 @@ export function WorkshopDelivery() {
   const stage = useJobStage()
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [odometerOut, setOdometerOut] = useState('')
+  /* Set when the server refused a reading lower than the vehicle's highest. */
+  const [rollbackMessage, setRollbackMessage] = useState<string | null>(null)
+  const [overrideReason, setOverrideReason] = useState('')
   const [completing, setCompleting] = useState(false)
   const updateSignoff = useUpdate('deliverySignoffs')
 
@@ -146,13 +150,23 @@ export function WorkshopDelivery() {
     const checklist = {} as DeliverySignoffChecklist
     for (const c of DELIVERY_CHECKS) checklist[c.key] = Boolean(checked[c.label])
 
+    const override = rollbackMessage ? odometerOverrideOf(overrideReason) : undefined
     setCompleting(true)
     try {
       await updateSignoff.mutateAsync({
         id: signoff._id,
-        patch: { checklist, odometerOut: odometerValue },
+        patch: {
+          checklist,
+          odometerOut: odometerValue,
+          ...(override ? { odometerOverride: override } : {}),
+        },
       })
     } catch (cause) {
+      if (isOdometerRollback(cause)) {
+        setRollbackMessage(cause.message)
+        setCompleting(false)
+        return
+      }
       const message = cause instanceof RepositoryError ? cause.message : t('The checklist could not be saved.')
       toast.show({ title: t('Could not save'), description: message, error: true })
       setCompleting(false)
@@ -292,6 +306,14 @@ export function WorkshopDelivery() {
                 placeholder="0"
               />
             </div>
+            {rollbackMessage ? (
+              <OdometerOverrideField
+                id="odometer-out-override"
+                message={rollbackMessage}
+                reason={overrideReason}
+                onReason={setOverrideReason}
+              />
+            ) : null}
           </Panel>
         </div>
       </div>

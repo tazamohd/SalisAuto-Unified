@@ -217,6 +217,8 @@ export interface WalkaroundInput {
   vehicleId?: string
   kind: 'checkin' | 'checkout'
   odometerKm?: number
+  /** Carried when the reading is lower than the vehicle's highest earlier one. */
+  odometerOverride?: { reason: string }
   fuelEighths?: number
   damage: { zone: string; kind: string; note?: string }[]
   notes?: string

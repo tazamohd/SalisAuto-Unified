@@ -15160,6 +15160,7 @@
       "dataSource": [
         "estimates",
         "jobs",
+        "odometerReadings",
         "vehicles"
       ],
       "crud": {
